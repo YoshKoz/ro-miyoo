@@ -28,3 +28,23 @@ Thumbs.db
 *~
 .vscode/
 .idea/
+
+# --- Added for review hand-off (2026-11-11) ---
+# On-device benchmark ELF (5 MB, rebuild with bench/build-bench.sh)
+bench/robench
+# Runtime output / saves / packaged zips
+save.dat
+log.txt
+results.txt
+*.zip
+# Caches
+.ruff_cache/
+__pycache__/
+*.pyc
+node_modules/
+# Secrets / credentials (none present; belt and braces)
+.env
+*.pem
+*.key
+id_*
+authorized_keys

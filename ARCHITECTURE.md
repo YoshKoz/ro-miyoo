@@ -1,0 +1,49 @@
+# Architecture
+
+Facts below come from reading the source (`engine/`, `tools/`, `build.sh`) and `docs/progress.md`. Nothing here was measured on a Miyoo device.
+
+## Big picture
+
+```
+ PC (one-time, needs the user's own data.grf)            Device / host runtime
+ ┌────────────────────────────────────────────┐          ┌───────────────────────────────┐
+ │ extract-grf.mjs  (NOT in repo, see BUILD)   │          │ main.c   SDL2 window + GLES2  │
+ │   data.grf ──► raw .spr .act .gat .gnd      │          │   │  fixed 25 ms tick loop    │
+ │ tools/ro_convert.py                         │  assets  │   ▼                           │
+ │   .spr/.act ─► PNG atlas + .rspr            ├─────────►│ core.c   pure C simulation    │
+ │   .gat      ─► .rmap (walk grid)            │ (SD card)│   │  RoWorld, RoInput         │
+ │   .gnd      ─► .rgnd + ground PNG           │          │   ▼                           │
+ └────────────────────────────────────────────┘          │ render.c GLES2 draw + HUD     │
+                                                          │ atlas.c  procedural fallback  │
+                                                          └───────────────────────────────┘
+```
+
+## Components
+
+| Path | Role |
+|---|---|
+| `engine/core.h`, `core.c` | Pure-C99 simulation. No SDL, no GL. `RoWorld` holds map, player, up to 32 monsters, 32 ground items. `ro_tick()` advances one 25 ms step (40 Hz). Map parsing (`.rmap` binary, plus a legacy ASCII format), monster AI (idle/chase/attack/dead + respawn), player movement/attack, potions, EXP/level, xorshift32 RNG, versioned binary save/load (`save.dat`, magic `ROMS`, v1). Only allocation: map tile buffer (`ro_world_new` / `ro_world_free`). |
+| `engine/render.c`, `render.h` | GLES2 renderer: RO ground mesh from `.rgnd`, sprite atlases from `.rspr` + PNG (decoded via vendored `stb_image`), Y-sorted entities, SDL2_ttf text HUD (4 cached text slots). Up to 4096 quads/frame. |
+| `engine/atlas.c`, `atlas.h` | Deterministic procedural placeholder tile atlas, used when no assets exist. |
+| `engine/main.c` | Entry point. SDL2 init, input mapping, fixed-timestep loop, `--headless`, `--map`, `--font`, `--assets`, `--save-path`, screenshot/demo autoplay flags. |
+| `engine/test_headless.c` | Core-only test (movement, collision, combat, pickup, save/load round-trip). 14 assertions. |
+| `tools/ro_convert.py` | PC-side converter, run with `uv` (Pillow). Subcommands: `sprite`, `gat`, `gnd`. |
+| `toolchain/` | Cross toolchain files, `build-wsl.sh` (static SDL2 family), `Dockerfile` (never executed, see BUILD). |
+| `packaging/` | Onion OS app manifest (`config.json`) and `launch.sh` (pauses MainUI, sets `LD_LIBRARY_PATH`, runs binary). |
+| `bench/` | M1 on-device benchmark (meminfo, GLES sprite throughput). Source only; ELF is gitignored. |
+| `build.sh` | Orchestrates assets staging, host test, host build, ARM build, Onion package. |
+
+## Key interfaces
+
+- Input is a per-tick `RoInput` (held direction flags + edge-triggered attack/interact/pause). Core never touches SDL.
+- Render reads `RoWorld` read-only each frame.
+- Constants of note (`core.h`): 640x480 screen, 48 px tile, 25 ms tick, 512x512 max map, 24 inventory slots.
+- Asset formats are private to this project: `.rmap` ("RMAP", u16 w, u16 h, w*h cells), `.rgnd` ("RGND", 20 bytes/cell), `.rspr` ("RSPR", actions/frames). Defined by `ro_convert.py` (writer) and `core.c`/`render.c` (readers); there is no separate spec.
+
+## Runtime model
+
+Single process, single thread (the `-lpthread` link is for SDL2/driver needs; the engine code itself starts no threads, from reading — not verified at runtime). On device the SDL2 build is the steward-fu Miyoo port, which forces EGL/GLES2 via `libmi_gfx`; `launch.sh` `SIGSTOP`s `MainUI` for the duration.
+
+## Design intent vs. current state
+
+Documented in `README.md` (A* pathing, streaming per-map, rAthena formulas, 2nd jobs, skills) but **not present in code yet**: monsters chase greedily (`ro_monster_step`), there is no A*, no skills, no NPCs, one hardcoded map, 3 monster types, 2 item types, combat/EXP formulas are placeholders (`core.h`: "exact rAthena port in stage E").

@@ -75,9 +75,37 @@ No undefined SDL_/IMG_/Mix_/TTF_ symbols (all statically linked).
 - harfbuzz (better Korean text shaping) was left OFF for SDL2_ttf to minimize
   deps; can be enabled later if M5 text needs it.
 
-## M1 — Device measurements  [pending]
-## M2 — PC asset pipeline  [pending]
-## M3 — Engine core  [pending]
+## M1 — Device measurements  [DEFERRED]
+
+The M1 benchmark was fully built and packaged as the Onion app `E:\App\ROBench`
+(`bench/robench`, 5,267,308 B ARM ELF; `file` + `readelf -A` confirm ARMv7
+hard-float, NEEDED = device-provided libs only). Per user direction (2026-11-11)
+the on-device run is **deferred**: the user chose to keep building rather than
+pause for the measurement. The app remains installed and ready; `results.txt`
+will be read and the gate (sprites >=30 fps AND free RAM >=64 MB) evaluated when
+the user runs it.
+
+- SSH to the device is blocked: dropbear (192.168.178.203) rejected both offered
+  keys; it reads `/root/.ssh/authorized_keys` (internal), not the SD-card
+  `E:\.ssh\authorized_keys`. The Onion app path is used instead.
+
+## M2 — PC asset pipeline  [BLOCKED on assets]
+
+The GRF reader and converters can be built and tested on synthetic data, but the
+M2 gate (convert prontera + prt_fild08 + 20 mobs + novice/1st-job sprites, with a
+size report) requires the user's `data.grf`, which is not present on this machine
+(searched `C:\Development` and `C:\Users\yoshi` — no `*.grf`). No rAthena source
+checkout is present either (needed for the db→binary converter). Proceeding with
+M3 (engine core) in parallel; M2 resumes when `data.grf` is supplied.
+
+## M3 — Engine core  [STARTED]
+
+Fixed 25 ms tick, map streaming, camera follow, A* on the walk grid, .act-style
+animation, and the full input map. Built in C, rendered with GLES2 (the only
+on-device presentation path). Core logic is unit-tested on the PC host; the full
+engine is cross-compiled to ARM. The device gate (walk prontera >=30 fps, RSS
+under budget) is deferred together with M1's on-device measurement.
+
 ## M4 — Combat / stats  [pending]
 ## M5 — Content slice  [pending]
 ## M6 — Polish  [pending]
