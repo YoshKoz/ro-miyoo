@@ -1,0 +1,30 @@
+# --- Gravity assets: NEVER committed (user supplies own data.grf) ---
+*.grf
+data/
+assets/
+
+# --- Generated / extracted assets (M2 pipeline output) ---
+out/
+build/
+atlas/
+*.png
+*.act
+*.spr
+*.gnd
+*.rsw
+*.gat
+
+# --- Build artifacts (compiled objects / libraries) ---
+*.o
+*.a
+*.so
+*.elf
+*.obj
+
+# --- Editor / OS cruft ---
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
