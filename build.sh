@@ -17,6 +17,7 @@ assets() {
         cp "data/conv/maps/$m.rmap" "data/conv/maps/$m.rgnd" "data/conv/maps/${m}_ground.png" assets/maps/
     done
     [ -f assets/fonts/LiberationSans-Regular.ttf ] || cp /usr/share/fonts/liberation/LiberationSans-Regular.ttf assets/fonts/
+    cp data/conv/icon.png assets/icon.png
     du -sh assets
 }
 
@@ -53,9 +54,11 @@ package() {
     mkdir -p "$out/lib"
     cp build/ro_miyoo "$out/"
     cp -r assets "$out/"
-    cp "$SYSROOT/usr/lib/libfreetype.so.6" "$out/lib/"
-    cp packaging/launch.sh packaging/config.json "$out/"
-    [ -f packaging/icon.png ] && cp packaging/icon.png "$out/"
+    for l in libfreetype.so.6 libpng16.so.16 libz.so.1; do cp -L "$SYSROOT/usr/lib/$l" "$out/lib/"; done
+    cp $SDLC/steward/prebuilt/640x480/libEGL.so $SDLC/steward/prebuilt/640x480/libGLESv2.so "$out/lib/"
+    sed 's/\r$//' packaging/launch.sh > "$out/launch.sh"
+    cp packaging/config.json "$out/"
+    cp assets/icon.png "$out/icon.png"
     chmod +x "$out/launch.sh" "$out/ro_miyoo"
     (cd build && rm -f ROMiyoo.zip && zip -qr ROMiyoo.zip ROMiyoo)
     du -sh "$out" build/ROMiyoo.zip
