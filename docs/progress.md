@@ -62,6 +62,10 @@ No undefined SDL_/IMG_/Mix_/TTF_ symbols (all statically linked).
 
 **M0 gate: PASS.**
 
+### Commits
+- `f6b01c0` M0: cross toolchain + static SDL2 family, gate ELF passes
+- `fa9a714` Add GPLv3 LICENSE
+
 ### Notes / open items
 - The mini video driver (`SDL_video_mini.c`) hard-wires GL context setup, so a
   pure 2D app still links `libEGL.so` + `libGLESv2.so` at link time. On device
