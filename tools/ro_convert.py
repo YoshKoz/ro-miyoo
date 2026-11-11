@@ -147,7 +147,7 @@ def compose(frame, sprites, n_pal):
             im = im.rotate(-L["angle"], expand=True, resample=Image.Resampling.NEAREST)
         if L["color"] != (255, 255, 255, 255):
             cr, cg, cb, ca = L["color"]
-            bands = [b.point(lambda v, m=m: v * m // 255) for b, m in zip(im.split(), (cr, cg, cb, ca))]
+            bands = [b.point([i * m // 255 for i in range(256)]) for b, m in zip(im.split(), (cr, cg, cb, ca))]
             im = Image.merge("RGBA", bands)
         # layer pos is the sprite centre relative to the anchor
         parts.append((im, L["x"] - im.width // 2, L["y"] - im.height // 2))
@@ -163,6 +163,10 @@ def compose(frame, sprites, n_pal):
     return canvas, -x0, -y0
 
 
+MAX_FRAME = 256
+MAX_TEX = 2048
+
+
 def cmd_sprite(spr_path, act_path, out_prefix, pal_path=None):
     pal = Path(pal_path).read_bytes() if pal_path else None
     sprites, n_pal = load_spr(Path(spr_path).read_bytes(), pal)
@@ -170,50 +174,55 @@ def cmd_sprite(spr_path, act_path, out_prefix, pal_path=None):
 
     cells = []
     uniq = {}
+    owner = {}  # (action, frame) -> index into cells
+    anchors = {}
     for ai, a in enumerate(actions):
         for fi, f in enumerate(a["frames"]):
+            anchors[(ai, fi)] = f["anchors"][0] if f["anchors"] else (0, 0)
             im, ox, oy = compose(f, sprites, n_pal)
-            key = (im.size, im.tobytes(), ox, oy)
-            if key in uniq:
-                uniq[key].append((ai, fi))
+            if im.width > MAX_FRAME or im.height > MAX_FRAME:
+                # oversized effect frames blow the atlas; reuse the previous frame
+                owner[(ai, fi)] = owner.get((ai, fi - 1), owner.get((0, 0), 0))
                 continue
-            uniq[key] = [(ai, fi)]
-            cells.append((ai, fi, im, ox, oy))
-    alias = {users[0]: users[1:] for users in uniq.values()}
+            key = (im.size, im.tobytes(), ox, oy)
+            if key not in uniq:
+                uniq[key] = len(cells)
+                cells.append((im, ox, oy))
+            owner[(ai, fi)] = uniq[key]
 
-    # shelf-pack into a power-of-two-wide atlas (GLES2 on the Miyoo wants POT)
-    width = 512 if sum(c[2].width for c in cells) > 512 else 256
-    x = y = shelf = 0
-    rects = []
-    for c in sorted(range(len(cells)), key=lambda i: -cells[i][2].height):
-        im = cells[c][2]
-        if x + im.width > width:
-            x, y, shelf = 0, y + shelf, 0
-        rects.append((c, x, y))
-        x += im.width + 1
-        shelf = max(shelf, im.height + 1)
-    height = 1 << math.ceil(math.log2(max(1, y + shelf)))
+    # shelf-pack; widen until the atlas fits the GLES2 texture limit
+    for width in (256, 512, 1024, 2048):
+        x = y = shelf = 0
+        pos: list[tuple[int, int]] = [(0, 0)] * len(cells)
+        for c in sorted(range(len(cells)), key=lambda i: -cells[i][0].height):
+            im = cells[c][0]
+            if x + im.width > width:
+                x, y, shelf = 0, y + shelf, 0
+            pos[c] = (x, y)
+            x += im.width + 1
+            shelf = max(shelf, im.height + 1)
+        height = 1 << math.ceil(math.log2(max(1, y + shelf)))
+        if height <= MAX_TEX:
+            break
+    else:
+        raise ValueError(f"{out_prefix}: frames do not fit a {MAX_TEX}px atlas")
     atlas = Image.new("RGBA", (width, height))
-    meta_frames = {}
-    for c, px, py in rects:
-        ai, fi, im, ox, oy = cells[c]
-        atlas.alpha_composite(im, (px, py))
-        rect = {"x": px, "y": py, "w": im.width, "h": im.height, "ox": ox, "oy": oy}
-        for k in [(ai, fi)] + alias[(ai, fi)]:
-            meta_frames[k] = rect
+    for (im, _, _), p in zip(cells, pos):
+        atlas.alpha_composite(im, p)
 
-    meta = {
-        "atlas": Path(out_prefix).name + ".png",
-        "size": [width, height],
-        "actions": [
-            {"delay_ms": round(a["delay"], 1), "frames": [meta_frames[(ai, fi)] for fi in range(len(a["frames"]))]}
-            for ai, a in enumerate(actions)
-        ],
-    }
+    # .rspr: "RSPR", u16 atlas w, h, n_actions; per action u16 delay_ms, n_frames;
+    # per frame u16 x, y, w, h, i16 ox, oy (feet origin in frame px), ax, ay (attach anchor)
+    out = bytearray(b"RSPR" + struct.pack("<HHH", width, height, len(actions)))
+    for ai, a in enumerate(actions):
+        out += struct.pack("<HH", round(a["delay"]), len(a["frames"]))
+        for fi in range(len(a["frames"])):
+            c = owner[(ai, fi)]
+            im, ox, oy = cells[c]
+            out += struct.pack("<HHHHhhhh", *pos[c], im.width, im.height, ox, oy, *anchors[(ai, fi)])
     Path(out_prefix).parent.mkdir(parents=True, exist_ok=True)
     atlas.save(out_prefix + ".png", optimize=True)
-    Path(out_prefix + ".json").write_text(json.dumps(meta, separators=(",", ":")))
-    print(f"{out_prefix}: {len(sprites)} spr frames, {len(actions)} actions, {len(cells)} unique frames, atlas {width}x{height}, max frame {max(c[2].width for c in cells)}x{max(c[2].height for c in cells)}")
+    Path(out_prefix + ".rspr").write_bytes(bytes(out))
+    print(f"{out_prefix}: {len(actions)} actions, {len(cells)} unique frames, atlas {width}x{height}")
 
 
 GAT_WALK, GAT_BLOCK, GAT_WATER, GAT_SNIPE = 0, 1, 3, 5
@@ -245,11 +254,107 @@ def cmd_gat(gat_path, out_prefix):
     print(f"{out_prefix}: {w}x{h} cells, {walk / (w * h):.0%} walkable, height range {min(heights):.0f}..{max(heights):.0f}")
 
 
+GND_TEX = 128  # per-texture size in the ground atlas
+
+
+def cmd_gnd(gnd_path, manifest_path, out_prefix):
+    """Ground mesh -> top-down quads: atlas PNG + .rgnd (per gnd cell: slot, 4 uv corners, rgb)."""
+    man = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    root = Path(manifest_path).parent
+    r = Reader(Path(gnd_path).read_bytes())
+    if r.take("4s") != b"GRGN":
+        raise ValueError("not a GND file")
+    r.skip(2)
+    w, h = r.take("II")
+    r.skip(4)  # zoom
+    n_tex, name_len = r.take("II")
+    names = [r.take(f"{name_len}s").split(b"\0")[0].decode("euc-kr").replace("\\", "/") for _ in range(n_tex)]
+    n_lm, lx, ly, lc = r.take("Iiii")
+    per = lx * ly * lc
+    lm = r.d[r.p:r.p + n_lm * per * 4]
+    r.skip(n_lm * per * 4)
+
+    slots, slot_of = [], {}
+    for n in names:
+        if n.lower() not in slot_of:
+            slot_of[n.lower()] = len(slots)
+            slots.append(n)
+    cols = 8
+    rows = math.ceil(len(slots) / cols)
+    aw, ah = cols * GND_TEX, 1 << math.ceil(math.log2(max(1, rows * GND_TEX)))
+    atlas = Image.new("RGB", (aw, ah), (255, 0, 255))
+    lower = {k.lower(): v for k, v in man["textures"].items()}
+    for i, n in enumerate(slots):
+        src = lower.get(n.lower())
+        if src and (root / src).exists():
+            im = Image.open(root / src).convert("RGB").resize((GND_TEX, GND_TEX), Image.Resampling.LANCZOS)
+            atlas.paste(im, ((i % cols) * GND_TEX, (i // cols) * GND_TEX))
+        else:
+            print(f"  missing texture {n}")
+
+    n_tiles = r.take("I")
+    tiles = []
+    for _ in range(n_tiles):
+        u = r.take("ffff")
+        v = r.take("ffff")
+        tex, light = r.take("Hh")
+        b, g, rr, _a = r.take("BBBB")
+        tiles.append((u, v, slot_of[names[tex].lower()] if tex < len(names) else 255, light, (rr, g, b)))
+
+    def uv_px(slot, uu, vv):
+        inset = 0.5 / GND_TEX
+        uu = min(max(uu, inset), 1 - inset)
+        vv = min(max(vv, inset), 1 - inset)
+        return ((slot % cols) * GND_TEX + uu * GND_TEX) / aw, ((slot // cols) * GND_TEX + vv * GND_TEX) / ah
+
+    cells = []
+    for _ in range(w * h):
+        r.skip(16)  # corner heights; top-down view ignores them
+        up, _front, _right = r.take("iii")
+        cells.append(up)
+    rows_out = [cells[y * w:(y + 1) * w] for y in range(h)][::-1]  # row 0 = north
+
+    out = bytearray(b"RGND" + struct.pack("<HHHH", w, h, aw, ah))
+    prev = Image.new("RGB", (w * 8, h * 8))
+    for y, row in enumerate(rows_out):
+        for x, up in enumerate(row):
+            if up < 0 or up >= len(tiles) or tiles[up][2] == 255:
+                out += struct.pack("<B", 255) + b"\0" * 19
+                continue
+            (u1, u2, u3, u4), (v1, v2, v3, v4), slot, light, col = tiles[up]
+            shade = 255
+            if 0 <= light < n_lm:
+                sh = lm[light * per * 4: light * per * 4 + lx * ly]
+                shade = sum(sh) // max(1, len(sh))
+            col = tuple(min(255, c * shade // 255) for c in col)
+            # gnd corner order: 1=(x,y) 2=(x+1,y) 3=(x,y+1) 4=(x+1,y+1), y up; emit TL TR BL BR
+            corners = [(u3, v3), (u4, v4), (u1, v1), (u2, v2)]
+            uvs = [uv_px(slot, cu, cv) for cu, cv in corners]
+            out += struct.pack("<B", slot)
+            for cu, cv in uvs:
+                out += struct.pack("<HH", round(cu * 65535), round(cv * 65535))
+            out += struct.pack("<BBB", *col)
+            quad = []
+            for i in (0, 2, 3, 1):  # PIL QUAD wants TL, BL, BR, TR in source px
+                quad += [uvs[i][0] * aw, uvs[i][1] * ah]
+            tile_im = atlas.transform((8, 8), Image.Transform.QUAD, quad, Image.Resampling.BILINEAR)
+            if col != (255, 255, 255):
+                tile_im = Image.merge("RGB", [b.point([i * m // 255 for i in range(256)]) for b, m in zip(tile_im.split(), col)])
+            prev.paste(tile_im, (x * 8, y * 8))
+    Path(out_prefix).parent.mkdir(parents=True, exist_ok=True)
+    atlas.save(out_prefix + "_ground.png", optimize=True)
+    Path(out_prefix + ".rgnd").write_bytes(bytes(out))
+    prev.save(out_prefix + "_ground_preview.png")
+    print(f"{out_prefix}: gnd {w}x{h}, {len(slots)} textures, atlas {aw}x{ah}, {len(out) // 1024} KiB")
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["sprite"] and len(a) >= 4:
         cmd_sprite(a[1], a[2], a[3], a[a.index("--pal") + 1] if "--pal" in a else None)
     elif a[:1] == ["gat"] and len(a) == 3:
         cmd_gat(a[1], a[2])
+    elif a[:1] == ["gnd"] and len(a) == 4:
+        cmd_gnd(a[1], a[2], a[3])
     else:
         sys.exit(__doc__)
