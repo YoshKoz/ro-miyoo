@@ -26,7 +26,7 @@ class Reader:
     def take(self, fmt: str) -> Any:
         v: tuple[Any, ...] = struct.unpack_from("<" + fmt, self.d, self.p)
         self.p += struct.calcsize("<" + fmt)
-        return v if len(v) > 1 else v[0]
+        return v[0] if len(v) == 1 else v
 
     def skip(self, n: int):
         self.p += n
