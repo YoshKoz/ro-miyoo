@@ -1,0 +1,192 @@
+/* ro-miyoo engine core: pure-C fixed-timestep simulation. No SDL, no GL.
+ * C99. All allocation happens in ro_world_new / ro_world_free only.
+ */
+#ifndef RO_CORE_H
+#define RO_CORE_H
+
+#include <stdint.h>
+
+#define RO_SCREEN_W 640
+#define RO_SCREEN_H 480
+#define RO_TILE 48
+#define RO_TICK_MS 25
+#define RO_TICKS_PER_SEC 40
+
+#define RO_MAX_MONSTERS 32
+#define RO_MAX_GROUND_ITEMS 32
+#define RO_MAX_INV 24
+#define RO_MAX_MAP_W 64
+#define RO_MAX_MAP_H 64
+
+/* Tile ids */
+enum {
+    TILE_GRASS = 0,
+    TILE_GRASS2,
+    TILE_DIRT,
+    TILE_WATER,
+    TILE_TREE,
+    TILE_WALL,
+    TILE_FLOOR,
+    TILE_ROAD,
+    TILE_COUNT
+};
+
+/* Monster types */
+enum {
+    MON_PORING = 0,
+    MON_LUNATIC,
+    MON_FABRE,
+    MON_COUNT
+};
+
+/* Monster states */
+enum {
+    RO_MON_IDLE = 0,
+    RO_MON_CHASE,
+    RO_MON_ATTACK,
+    RO_MON_DEAD
+};
+
+/* Item types (0 = empty) */
+enum {
+    ITEM_NONE = 0,
+    ITEM_POTION,
+    ITEM_POTION_HIGH,
+    ITEM_COUNT
+};
+
+typedef struct { float x, y; } RVec2;
+
+typedef struct {
+    int w, h;
+    uint8_t *tiles;                 /* w*h, tile ids */
+    int spawn_x, spawn_y;           /* tile coords */
+    int n_mons;
+    int mon_type[RO_MAX_MONSTERS];
+    int mon_tx[RO_MAX_MONSTERS];
+    int mon_ty[RO_MAX_MONSTERS];
+    int n_items;
+    int item_type[RO_MAX_GROUND_ITEMS];
+    int item_tx[RO_MAX_GROUND_ITEMS];
+    int item_ty[RO_MAX_GROUND_ITEMS];
+} RoMap;
+
+typedef struct {
+    int id;
+    int type;                       /* MON_* */
+    RVec2 pos;                     /* px, top-left of 48x48 sprite */
+    int facing;                    /* 0..7: 0 down,1 right,2 up,3 left,4 dr,5 ur,6 ul,7 dl */
+    int hp, max_hp;
+    int atk_min, atk_max, def, agi, dex, luk, mlevel;
+    int exp, sp;
+    int state;                     /* RO_MON_* */
+    int attack_cd;                 /* ticks */
+    int respawn_cd;                /* ticks until respawn */
+    int spawn_tx, spawn_ty;        /* tile coords */
+    int anim_t;
+    int anim_frame;
+    int wander_t;
+    int wander_dir;
+} RoMonster;
+
+typedef struct {
+    int id;
+    int type;                      /* ITEM_* */
+    RVec2 pos;
+    int bob_t;
+} RoGroundItem;
+
+typedef struct {
+    RVec2 pos;                    /* px, top-left of 48x48 sprite */
+    int facing;
+    int anim_frame, anim_t;
+    int hp, max_hp, sp, max_sp;
+    int level, job_level;
+    int exp, exp_next;
+    int str, agi, vit, int_, dex, luk;
+    int atk, def;
+    int gold;
+    int inv[RO_MAX_INV];           /* ITEM_*, 0 = empty */
+    int attack_cd;
+    char msg[80];
+    int msg_t;                     /* ticks remaining */
+} RoPlayer;
+
+typedef struct {
+    RoMap map;
+    RoPlayer player;
+    RoMonster mons[RO_MAX_MONSTERS];
+    int n_mons;
+    RoGroundItem items[RO_MAX_GROUND_ITEMS];
+    int n_items;
+    int tick;
+    uint32_t rng;
+    int paused;
+    int kills;
+} RoWorld;
+
+/* Input fed to the core once per tick. Held flags are level; action flags
+ * are edges (pressed during this tick). */
+typedef struct {
+    int up, down, left, right;
+    int attack;
+    int interact;
+    int pause;
+} RoInput;
+
+/* Definitions */
+typedef struct {
+    const char *name;
+    int level;
+    int hp;
+    int atk_min, atk_max, def;
+    int str, agi, vit, int_, dex, luk;
+    int exp, sp;
+    int drop_item;                 /* ITEM_* */
+    int drop_chance;               /* 0..100 */
+} RoMonDef;
+
+typedef struct {
+    const char *name;
+    int heal;
+    int price;
+} RoItemDef;
+
+const RoMonDef *ro_mon_def(int type);
+const RoItemDef *ro_item_def(int type);
+
+/* Lifecycle */
+int  ro_world_new(RoWorld *w, const char *map_path);
+void ro_world_free(RoWorld *w);
+
+/* Simulation */
+void ro_tick(RoWorld *w, const RoInput *in);
+
+/* Map queries */
+int  ro_map_tile(const RoWorld *w, int tx, int ty);      /* -1 out of range */
+int  ro_map_walkable(const RoWorld *w, int tx, int ty);
+int  ro_can_move_box(const RoWorld *w, RVec2 pos);       /* 24x24 hitbox, bottom half of sprite */
+
+/* Camera, px top-left of screen, clamped to map */
+void ro_camera(const RoWorld *w, int *cam_x, int *cam_y);
+
+/* Progression (placeholder pre-renewal formulas; exact rAthena port in stage E) */
+int  ro_exp_next(int level);
+void ro_recalc_stats(RoPlayer *p);
+
+/* RNG (xorshift32) */
+uint32_t ro_rng(RoWorld *w);
+int  ro_rand_range(RoWorld *w, int lo, int hi);          /* inclusive */
+
+/* Status message */
+void ro_msg(RoWorld *w, const char *fmt, ...);
+
+/* Save / load (versioned binary) */
+int  ro_save(const RoWorld *w, const char *path);
+int  ro_load(RoWorld *w, const char *path, const char *map_path);
+
+#define RO_SAVE_PATH "save.dat"
+#define RO_SAVE_MAGIC "ROMS"
+#define RO_SAVE_VERSION 1
+
+#endif /* RO_CORE_H */
