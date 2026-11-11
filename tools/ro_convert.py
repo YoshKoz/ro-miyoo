@@ -14,6 +14,7 @@ import math
 import struct
 import sys
 from pathlib import Path
+from typing import Any
 
 from PIL import Image
 
@@ -22,7 +23,7 @@ class Reader:
     def __init__(self, data: bytes):
         self.d, self.p = data, 0
 
-    def take(self, fmt: str):
+    def take(self, fmt: str) -> Any:
         v = struct.unpack_from("<" + fmt, self.d, self.p)
         self.p += struct.calcsize("<" + fmt)
         return v if len(v) > 1 else v[0]
@@ -31,7 +32,7 @@ class Reader:
         self.p += n
 
 
-def load_spr(data: bytes, pal_override: bytes | None = None) -> list[Image.Image]:
+def load_spr(data: bytes, pal_override: bytes | None = None) -> tuple[list[Image.Image], int]:
     r = Reader(data)
     if r.take("2s") != b"SP":
         raise ValueError("not an SPR file")
