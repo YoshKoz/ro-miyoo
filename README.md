@@ -6,6 +6,13 @@ network, no database, no rAthena runtime on the device. All rendering is
 software (2D tile blitting); maps and sprites are pre-rendered to 2D tiles and
 loaded per-map from the SD card.
 
+> **Doc/code mismatch (found during review prep):** the paragraph above and the
+> "Hard constraints" list describe the *design intent*. The current code
+> (`engine/render.c`) renders through **GLES2** (the only presentation path on
+> the device's SDL2 port), not software blitting, and the formulas in
+> `engine/core.c` are still **placeholders**, not yet ported from rAthena.
+> See `AI_REVIEW.md` and `docs/progress.md` for the verified state.
+
 Game rules and combat formulas are ported from **rAthena** (pre-renewal), which
 is GPL-3 — therefore this repository is **GPL-3** and credits rAthena.
 
@@ -70,6 +77,13 @@ launch "RO Miyoo" from Apps. Controls: D-pad move, A attack (hold to keep
 attacking), B drink a potion, START pause, SELECT save + quit. Items are picked
 up by walking over them. Progress autosaves on quit (`save.dat` in the app
 folder); errors go to `log.txt` there.
+
+## Review / further docs
+- `ARCHITECTURE.md` — subsystems and data flow
+- `BUILD.md` — build + deploy, with what is and is not reproducible from this repo
+- `AI_REVIEW.md` — hand-off brief for an independent reviewer, known issues, verified vs unverified
+- `CHANGELOG.md` — history reconstructed from git
+- `THIRD_PARTY.md` — dependencies, licenses, asset/IP notes
 
 ## Legal
 - This project is licensed under the GNU GPL v3.0 (see `LICENSE`).
