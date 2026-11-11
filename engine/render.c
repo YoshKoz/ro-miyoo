@@ -1,4 +1,5 @@
-/* GLES2 renderer: procedural atlas quads, Y-sorted entities, SDL2_ttf HUD. */
+/* GLES2 renderer: RO ground mesh, RO sprite atlases, Y-sorted entities, SDL2_ttf HUD.
+ * Assets come from tools/ro_convert.py (.rgnd/.rspr + PNG atlases). */
 #include "render.h"
 #include "atlas.h"
 
@@ -9,9 +10,27 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MAX_QUADS 1024
-#define TEXT_TEX_W 512
-#define TEXT_TEX_H 64
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_PNG
+#define STBI_NO_STDIO_ERRORS
+#include "third_party/stb_image.h"
+
+#define MAX_QUADS 4096
+#define CELL_PX 26.0f                  /* screen px per RO cell */
+#define ZOOM (CELL_PX / (float)RO_TILE)
+#define TEXT_SLOTS 4
+
+typedef struct { uint16_t x, y, w, h; int16_t ox, oy, ax, ay; } SprFrame;
+typedef struct { uint16_t delay, n; SprFrame *f; } SprAction;
+typedef struct { GLuint tex; float iw, ih; int n_actions; SprAction *a; } Spr;
+
+typedef struct { uint8_t slot; uint16_t uv[8]; uint8_t rgb[3]; } GndCell;
+typedef struct { int w, h; GLuint tex; GndCell *c; } Gnd;
+
+typedef struct { GLuint tex; int w, h; char s[96]; } TextSlot;
+
+enum { SPR_PORING, SPR_LUNATIC, SPR_FABRE, SPR_BODY, SPR_HEAD, SPR_COUNT };
+static const char *SPR_FILES[SPR_COUNT] = { "poring", "lunatic", "fabre", "novice_m_body", "novice_m_head" };
 
 struct RoRenderer {
     GLuint prog;
@@ -19,13 +38,15 @@ struct RoRenderer {
     GLuint vbo;
     float *verts;
     int n_verts;
-    GLuint atlas_tex;
+    GLuint bound;
+    GLuint atlas_tex, white_tex;
     uint8_t *atlas_px;
     TTF_Font *font;
-    GLuint text_tex;
-    int text_w, text_h;
-    int text_cur_w, text_cur_h;
-    char text_cached[160];
+    TextSlot text[TEXT_SLOTS];
+    Spr spr[SPR_COUNT];
+    Gnd gnd;
+    RVec2 last_pos[RO_MAX_MONSTERS + 1];
+    int moving[RO_MAX_MONSTERS + 1];
 };
 
 static const char VS_SRC[] =
@@ -58,13 +79,101 @@ static GLuint compile(GLenum type, const char *src) {
     return s;
 }
 
-RoRenderer *ro_render_alloc(void) {
-    RoRenderer *r = (RoRenderer *)calloc(1, sizeof *r);
-    return r;
+static GLuint make_tex(int w, int h, GLenum fmt, const void *px, GLint filter) {
+    GLuint t;
+    glGenTextures(1, &t);
+    glBindTexture(GL_TEXTURE_2D, t);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexImage2D(GL_TEXTURE_2D, 0, (GLint)fmt, w, h, 0, fmt, GL_UNSIGNED_BYTE, px);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    return t;
 }
 
-int ro_render_init(RoRenderer *r, const char *font_path) {
-    memset(r, 0, sizeof *r);
+static GLuint load_png(const char *path, int *w, int *h, GLint filter) {
+    int n;
+    unsigned char *px = stbi_load(path, w, h, &n, 4);
+    if (!px) { fprintf(stderr, "png %s: %s\n", path, stbi_failure_reason()); return 0; }
+    GLuint t = make_tex(*w, *h, GL_RGBA, px, filter);
+    stbi_image_free(px);
+    return t;
+}
+
+static void *slurp(const char *path, long *len) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return NULL;
+    fseek(f, 0, SEEK_END);
+    *len = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    void *b = malloc((size_t)*len);
+    if (b && fread(b, 1, (size_t)*len, f) != (size_t)*len) { free(b); b = NULL; }
+    fclose(f);
+    return b;
+}
+
+static int load_spr(Spr *s, const char *dir, const char *name) {
+    char path[512];
+    long len;
+    snprintf(path, sizeof path, "%s/sprites/%s.rspr", dir, name);
+    uint8_t *b = (uint8_t *)slurp(path, &len);
+    if (!b || len < 10 || memcmp(b, "RSPR", 4) != 0) { fprintf(stderr, "bad %s\n", path); free(b); return 0; }
+    uint16_t hdr[3];
+    memcpy(hdr, b + 4, 6);
+    s->n_actions = hdr[2];
+    s->a = (SprAction *)calloc((size_t)s->n_actions, sizeof *s->a);
+    long p = 10;
+    for (int i = 0; i < s->n_actions && p + 4 <= len; i++) {
+        memcpy(&s->a[i].delay, b + p, 2);
+        memcpy(&s->a[i].n, b + p + 2, 2);
+        p += 4;
+        s->a[i].f = (SprFrame *)malloc((size_t)s->a[i].n * sizeof(SprFrame));
+        memcpy(s->a[i].f, b + p, (size_t)s->a[i].n * sizeof(SprFrame));
+        p += (long)s->a[i].n * (long)sizeof(SprFrame);
+    }
+    free(b);
+    int w, h;
+    snprintf(path, sizeof path, "%s/sprites/%s.png", dir, name);
+    s->tex = load_png(path, &w, &h, GL_NEAREST);
+    s->iw = 1.0f / (float)w;
+    s->ih = 1.0f / (float)h;
+    return s->tex != 0 && p == len;
+}
+
+static int load_gnd(Gnd *g, const char *map_path) {
+    char base[480], path[512];
+    snprintf(base, sizeof base, "%s", map_path);
+    char *dot = strrchr(base, '.');
+    if (dot) *dot = 0;
+    long len;
+    snprintf(path, sizeof path, "%s.rgnd", base);
+    uint8_t *b = (uint8_t *)slurp(path, &len);
+    if (!b || len < 12 || memcmp(b, "RGND", 4) != 0) { free(b); return 0; }
+    uint16_t hdr[4];
+    memcpy(hdr, b + 4, 8);
+    g->w = hdr[0];
+    g->h = hdr[1];
+    if (len != 12 + (long)g->w * g->h * 20) { free(b); return 0; }
+    g->c = (GndCell *)malloc((size_t)g->w * g->h * sizeof(GndCell));
+    for (int i = 0; i < g->w * g->h; i++) {
+        const uint8_t *q = b + 12 + (size_t)i * 20;
+        g->c[i].slot = q[0];
+        memcpy(g->c[i].uv, q + 1, 16);
+        memcpy(g->c[i].rgb, q + 17, 3);
+    }
+    free(b);
+    int w, h;
+    snprintf(path, sizeof path, "%s_ground.png", base);
+    g->tex = load_png(path, &w, &h, GL_LINEAR);
+    return g->tex != 0;
+}
+
+RoRenderer *ro_render_alloc(void) {
+    return (RoRenderer *)calloc(1, sizeof(RoRenderer));
+}
+
+int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, const char *map_path) {
     if (TTF_Init() != 0) return 0;
     r->font = TTF_OpenFont(font_path, 16);
     if (!r->font) { TTF_Quit(); return 0; }
@@ -86,38 +195,26 @@ int ro_render_init(RoRenderer *r, const char *font_path) {
 
     glGenBuffers(1, &r->vbo);
     r->verts = (float *)malloc((size_t)MAX_QUADS * 6 * 8 * sizeof(float));
-    if (!r->verts) return 0;
-
     r->atlas_px = (uint8_t *)malloc((size_t)RO_ATLAS_SIZE * RO_ATLAS_SIZE * 4);
-    if (!r->atlas_px) return 0;
+    if (!r->verts || !r->atlas_px) return 0;
     ro_atlas_build(r->atlas_px, RO_ATLAS_SIZE, RO_ATLAS_SIZE);
-    glGenTextures(1, &r->atlas_tex);
-    glBindTexture(GL_TEXTURE_2D, r->atlas_tex);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, RO_ATLAS_SIZE, RO_ATLAS_SIZE, 0,
-                 GL_RGBA, GL_UNSIGNED_BYTE, r->atlas_px);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    r->atlas_tex = make_tex(RO_ATLAS_SIZE, RO_ATLAS_SIZE, GL_RGBA, r->atlas_px, GL_NEAREST);
+    static const uint8_t white[4] = { 255, 255, 255, 255 };
+    r->white_tex = make_tex(1, 1, GL_RGBA, white, GL_NEAREST);
 
-    glGenTextures(1, &r->text_tex);
-    glBindTexture(GL_TEXTURE_2D, r->text_tex);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, TEXT_TEX_W, TEXT_TEX_H, 0,
-                 GL_RGB, GL_UNSIGNED_BYTE, NULL);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    for (int i = 0; i < SPR_COUNT; i++)
+        if (!load_spr(&r->spr[i], asset_dir, SPR_FILES[i])) return 0;
+    if (!load_gnd(&r->gnd, map_path))
+        fprintf(stderr, "no ground mesh for %s, drawing walk grid\n", map_path);
 
     glBindBuffer(GL_ARRAY_BUFFER, r->vbo);
-    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(MAX_QUADS * 6 * 8 * sizeof(float)),
-                 NULL, GL_DYNAMIC_DRAW);
-    glVertexAttribPointer(r->aPos, 2, GL_FLOAT, GL_FALSE, 32, (const GLvoid *)0);
-    glVertexAttribPointer(r->aUV, 2, GL_FLOAT, GL_FALSE, 32, (const GLvoid *)8);
-    glVertexAttribPointer(r->aColor, 4, GL_FLOAT, GL_FALSE, 32, (const GLvoid *)16);
-    glEnableVertexAttribArray(r->aPos);
-    glEnableVertexAttribArray(r->aUV);
-    glEnableVertexAttribArray(r->aColor);
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(MAX_QUADS * 6 * 8 * sizeof(float)), NULL, GL_DYNAMIC_DRAW);
+    glVertexAttribPointer((GLuint)r->aPos, 2, GL_FLOAT, GL_FALSE, 32, (const GLvoid *)0);
+    glVertexAttribPointer((GLuint)r->aUV, 2, GL_FLOAT, GL_FALSE, 32, (const GLvoid *)8);
+    glVertexAttribPointer((GLuint)r->aColor, 4, GL_FLOAT, GL_FALSE, 32, (const GLvoid *)16);
+    glEnableVertexAttribArray((GLuint)r->aPos);
+    glEnableVertexAttribArray((GLuint)r->aUV);
+    glEnableVertexAttribArray((GLuint)r->aColor);
 
     glDisable(GL_DEPTH_TEST);
     glEnable(GL_BLEND);
@@ -126,10 +223,19 @@ int ro_render_init(RoRenderer *r, const char *font_path) {
 }
 
 void ro_render_free(RoRenderer *r) {
+    if (!r) return;
     if (r->prog) glDeleteProgram(r->prog);
     if (r->vbo) glDeleteBuffers(1, &r->vbo);
-    if (r->atlas_tex) glDeleteTextures(1, &r->atlas_tex);
-    if (r->text_tex) glDeleteTextures(1, &r->text_tex);
+    glDeleteTextures(1, &r->atlas_tex);
+    glDeleteTextures(1, &r->white_tex);
+    for (int i = 0; i < SPR_COUNT; i++) {
+        glDeleteTextures(1, &r->spr[i].tex);
+        for (int a = 0; a < r->spr[i].n_actions; a++) free(r->spr[i].a[a].f);
+        free(r->spr[i].a);
+    }
+    glDeleteTextures(1, &r->gnd.tex);
+    free(r->gnd.c);
+    for (int i = 0; i < TEXT_SLOTS; i++) glDeleteTextures(1, &r->text[i].tex);
     if (r->font) TTF_CloseFont(r->font);
     TTF_Quit();
     free(r->verts);
@@ -137,168 +243,228 @@ void ro_render_free(RoRenderer *r) {
     free(r);
 }
 
-static void quad(RoRenderer *r, float x0, float y0, float x1, float y1,
-                 float u0, float v0, float u1, float v1,
-                 float cr, float cg, float cb, float ca) {
-    if (r->n_verts + 6 > MAX_QUADS * 6) return;
+static void flush(RoRenderer *r) {
+    if (!r->n_verts) return;
+    glBindTexture(GL_TEXTURE_2D, r->bound);
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)r->n_verts * 8 * (GLsizeiptr)sizeof(float), r->verts, GL_DYNAMIC_DRAW);
+    glDrawArrays(GL_TRIANGLES, 0, r->n_verts);
+    r->n_verts = 0;
+}
+
+static void use_tex(RoRenderer *r, GLuint t) {
+    if (t != r->bound) { flush(r); r->bound = t; }
+}
+
+/* corners: TL, TR, BL, BR positions and uvs */
+static void quad4(RoRenderer *r, const float xy[8], const float uv[8], const float c[4]) {
+    if (r->n_verts + 6 > MAX_QUADS * 6) flush(r);
+    static const int idx[6] = { 0, 1, 2, 2, 1, 3 };
     float *v = r->verts + (size_t)r->n_verts * 8;
-    float pts[6][2] = { {x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}, {x1, y1}, {x0, y1} };
-    float uv[6][2] = { {u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}, {u1, v1}, {u0, v1} };
     for (int i = 0; i < 6; i++) {
-        v[i * 8 + 0] = pts[i][0];
-        v[i * 8 + 1] = pts[i][1];
-        v[i * 8 + 2] = uv[i][0];
-        v[i * 8 + 3] = uv[i][1];
-        v[i * 8 + 4] = cr;
-        v[i * 8 + 5] = cg;
-        v[i * 8 + 6] = cb;
-        v[i * 8 + 7] = ca;
+        int k = idx[i];
+        v[0] = xy[k * 2]; v[1] = xy[k * 2 + 1];
+        v[2] = uv[k * 2]; v[3] = uv[k * 2 + 1];
+        v[4] = c[0]; v[5] = c[1]; v[6] = c[2]; v[7] = c[3];
+        v += 8;
     }
     r->n_verts += 6;
 }
 
-/* 8-dir facing -> 4-dir sprite index (0 down,1 right,2 up,3 left) */
-static int facing_to_dir4(int facing) {
-    switch (facing) {
-    case 0: case 4: case 7: return 0;
-    case 1: case 5: return 1;
-    case 2: case 6: return 2;
-    default: return 3;
-    }
+static void quad(RoRenderer *r, float x0, float y0, float x1, float y1,
+                 float u0, float v0, float u1, float v1, float cr, float cg, float cb, float ca) {
+    const float xy[8] = { x0, y0, x1, y0, x0, y1, x1, y1 };
+    const float uv[8] = { u0, v0, u1, v0, u0, v1, u1, v1 };
+    const float c[4] = { cr, cg, cb, ca };
+    quad4(r, xy, uv, c);
 }
 
-static void text_quad(RoRenderer *r, const char *s, float x, float y,
-                      float cr, float cg, float cb) {
+static void rect(RoRenderer *r, float x0, float y0, float x1, float y1, float cr, float cg, float cb, float ca) {
+    use_tex(r, r->white_tex);
+    quad(r, x0, y0, x1, y1, 0, 0, 1, 1, cr, cg, cb, ca);
+}
+
+/* engine facing (0 down,1 right,2 up,3 left,4 dr,5 ur,6 ul,7 dl) -> RO dir (0 S,1 SW,2 W,3 NW,4 N,5 NE,6 E,7 SE) */
+static const int RO_DIR[8] = { 0, 6, 4, 2, 7, 5, 3, 1 };
+
+static const SprFrame *spr_frame(const Spr *s, int group, int facing, int t_ms) {
+    int ai = group * 8 + RO_DIR[facing & 7];
+    if (ai >= s->n_actions) ai = RO_DIR[facing & 7];
+    const SprAction *a = &s->a[ai];
+    if (!a->n) return NULL;
+    int d = a->delay ? a->delay : 150;
+    return &a->f[(t_ms / d) % a->n];
+}
+
+static void draw_frame(RoRenderer *r, const Spr *s, const SprFrame *f, float fx, float fy, float alpha) {
+    if (!f || !f->w) return;
+    use_tex(r, s->tex);
+    float x0 = floorf(fx - f->ox), y0 = floorf(fy - f->oy);
+    quad(r, x0, y0, x0 + f->w, y0 + f->h,
+         f->x * s->iw, f->y * s->ih, (f->x + f->w) * s->iw, (f->y + f->h) * s->ih, 1, 1, 1, alpha);
+}
+
+static void text_line(RoRenderer *r, int slot, const char *s, float x, float y, float cr, float cg, float cb) {
+    TextSlot *t = &r->text[slot];
     if (!s || !*s) return;
-    if (strcmp(s, r->text_cached) != 0) {
-        SDL_Surface *surf = TTF_RenderText_Blended(
-            r->font, s, (SDL_Color){ (int)(cr * 255), (int)(cg * 255), (int)(cb * 255), 255 });
+    if (strcmp(s, t->s) != 0 || !t->tex) {
+        SDL_Surface *src = TTF_RenderUTF8_Blended(r->font, s, (SDL_Color){ 255, 255, 255, 255 });
+        if (!src) return;
+        SDL_Surface *surf = SDL_ConvertSurfaceFormat(src, SDL_PIXELFORMAT_ABGR8888, 0);
+        SDL_FreeSurface(src);
         if (!surf) return;
-        if (surf->w > TEXT_TEX_W) surf->w = TEXT_TEX_W; /* never: our lines are short */
-        uint8_t *tmp = (uint8_t *)malloc((size_t)surf->w * surf->h * 3);
-        if (tmp) {
-            for (int yy = 0; yy < surf->h; yy++)
-                memcpy(tmp + (size_t)yy * surf->w * 3,
-                       (const uint8_t *)surf->pixels + (size_t)yy * surf->pitch,
-                       (size_t)surf->w * 3);
-            glBindTexture(GL_TEXTURE_2D, r->text_tex);
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, surf->w, surf->h,
-                            GL_RGB, GL_UNSIGNED_BYTE, tmp);
-            free(tmp);
-        }
+        flush(r);
+        if (t->tex) glDeleteTextures(1, &t->tex);
+        t->tex = make_tex(surf->w, surf->h, GL_RGBA, NULL, GL_NEAREST);
+        for (int yy = 0; yy < surf->h; yy++)
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, yy, surf->w, 1, GL_RGBA, GL_UNSIGNED_BYTE,
+                            (const uint8_t *)surf->pixels + (size_t)yy * surf->pitch);
+        t->w = surf->w;
+        t->h = surf->h;
+        snprintf(t->s, sizeof t->s, "%s", s);
         SDL_FreeSurface(surf);
-        snprintf(r->text_cached, sizeof r->text_cached, "%s", s);
-        r->text_cur_w = surf->w;
-        r->text_cur_h = surf->h;
+        r->bound = 0;
     }
-    quad(r, x, y, x + (float)r->text_cur_w, y + (float)r->text_cur_h,
-         0, 0, 1, 1, 1, 1, 1, 1);
+    use_tex(r, t->tex);
+    quad(r, x + 1, y + 1, x + 1 + t->w, y + 1 + t->h, 0, 0, 1, 1, 0, 0, 0, 0.8f);
+    quad(r, x, y, x + t->w, y + t->h, 0, 0, 1, 1, cr, cg, cb, 1);
 }
 
 void ro_render_frame(RoRenderer *r, const RoWorld *w) {
     glViewport(0, 0, RO_SCREEN_W, RO_SCREEN_H);
-    glClearColor(0.08f, 0.08f, 0.10f, 1.0f);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     glUseProgram(r->prog);
     glUniform1i(r->uTex, 0);
-
-    /* ---- world pass ---- */
+    glUniform2f(r->uCam, RO_SCREEN_W / 2.0f, RO_SCREEN_H / 2.0f);
+    glUniform2f(r->uScale, 2.0f / RO_SCREEN_W, -2.0f / RO_SCREEN_H);
+    glBindBuffer(GL_ARRAY_BUFFER, r->vbo);
+    r->bound = 0;
     r->n_verts = 0;
-    int cam_x, cam_y;
-    ro_camera(w, &cam_x, &cam_y);
-    glUniform2f(r->uCam, (float)cam_x, (float)cam_y);
-    glUniform2f(r->uScale, 1.0f / 320.0f, -1.0f / 240.0f);
-    glBindTexture(GL_TEXTURE_2D, r->atlas_tex);
 
-    int tx0 = cam_x / RO_TILE, ty0 = cam_y / RO_TILE;
-    int tx1 = (cam_x + RO_SCREEN_W - 1) / RO_TILE;
-    int ty1 = (cam_y + RO_SCREEN_H - 1) / RO_TILE;
-    for (int ty = ty0; ty <= ty1; ty++)
-        for (int tx = tx0; tx <= tx1; tx++) {
-            int t = ro_map_tile(w, tx, ty);
-            if (t < 0) continue;
-            float u0, v0, u1, v1;
-            ro_atlas_tile_uv(t, &u0, &v0, &u1, &v1);
-            quad(r, tx * 48.0f, ty * 48.0f, tx * 48.0f + 48.0f, ty * 48.0f + 48.0f,
-                 u0, v0, u1, v1, 1, 1, 1, 1);
-        }
+    const RoPlayer *p = &w->player;
+    /* camera in world units, centred on the player's feet */
+    float view_w = RO_SCREEN_W / ZOOM, view_h = RO_SCREEN_H / ZOOM;
+    float cx = p->pos.x + 24.0f - view_w / 2, cy = p->pos.y + 40.0f - view_h / 2;
+    float mw = (float)(w->map.w * RO_TILE), mh = (float)(w->map.h * RO_TILE);
+    cx = mw <= view_w ? (mw - view_w) / 2 : fminf(fmaxf(cx, 0), mw - view_w);
+    cy = mh <= view_h ? (mh - view_h) / 2 : fminf(fmaxf(cy, 0), mh - view_h);
+#define SX(wx) (((wx) - cx) * ZOOM)
+#define SY(wy) (((wy) - cy) * ZOOM)
 
-    /* Y-sorted entities */
+    if (r->gnd.c) {
+        use_tex(r, r->gnd.tex);
+        float gs = RO_TILE * 2.0f; /* one gnd cell covers 2x2 gat cells */
+        int gx0 = (int)(cx / gs), gy0 = (int)(cy / gs);
+        int gx1 = (int)((cx + view_w) / gs), gy1 = (int)((cy + view_h) / gs);
+        for (int gy = gy0 < 0 ? 0 : gy0; gy <= gy1 && gy < r->gnd.h; gy++)
+            for (int gx = gx0 < 0 ? 0 : gx0; gx <= gx1 && gx < r->gnd.w; gx++) {
+                const GndCell *c = &r->gnd.c[gy * r->gnd.w + gx];
+                if (c->slot == 255) continue;
+                float x0 = floorf(SX(gx * gs)), y0 = floorf(SY(gy * gs));
+                float x1 = floorf(SX((gx + 1) * gs)), y1 = floorf(SY((gy + 1) * gs));
+                const float xy[8] = { x0, y0, x1, y0, x0, y1, x1, y1 };
+                float uv[8];
+                for (int i = 0; i < 8; i++) uv[i] = c->uv[i] / 65535.0f;
+                const float col[4] = { c->rgb[0] / 255.0f, c->rgb[1] / 255.0f, c->rgb[2] / 255.0f, 1 };
+                quad4(r, xy, uv, col);
+            }
+    } else {
+        int tx0 = (int)(cx / RO_TILE), ty0 = (int)(cy / RO_TILE);
+        for (int ty = ty0; ty <= ty0 + (int)(view_h / RO_TILE) + 1; ty++)
+            for (int tx = tx0; tx <= tx0 + (int)(view_w / RO_TILE) + 1; tx++) {
+                int t = ro_map_tile(w, tx, ty);
+                if (t < 0) continue;
+                float g = ro_map_walkable(w, tx, ty) ? 0.35f : 0.12f;
+                rect(r, SX(tx * RO_TILE), SY(ty * RO_TILE), SX((tx + 1) * RO_TILE), SY((ty + 1) * RO_TILE),
+                     g * 0.8f, g * 1.3f, g * 0.6f, 1);
+            }
+    }
+
+    /* animation state from movement since last frame */
+    for (int i = 0; i <= w->n_mons; i++) {
+        RVec2 cur = i < w->n_mons ? w->mons[i].pos : p->pos;
+        r->moving[i] = (cur.x != r->last_pos[i].x || cur.y != r->last_pos[i].y) ? 6 : (r->moving[i] > 0 ? r->moving[i] - 1 : 0);
+        r->last_pos[i] = cur;
+    }
+    int t_ms = w->tick * RO_TICK_MS;
+
     typedef struct { float y; int kind; int idx; } Ent;
     Ent ents[RO_MAX_MONSTERS + RO_MAX_GROUND_ITEMS + 1];
     int n = 0;
     for (int i = 0; i < w->n_mons; i++)
-        if (w->mons[i].state != RO_MON_DEAD)
-            ents[n++] = (Ent){ w->mons[i].pos.y, 0, i };
-    for (int i = 0; i < w->n_items; i++)
-        ents[n++] = (Ent){ w->items[i].pos.y, 1, i };
-    ents[n++] = (Ent){ w->player.pos.y, 2, 0 };
+        if (w->mons[i].state != RO_MON_DEAD) ents[n++] = (Ent){ w->mons[i].pos.y, 0, i };
+    for (int i = 0; i < w->n_items; i++) ents[n++] = (Ent){ w->items[i].pos.y, 1, i };
+    ents[n++] = (Ent){ p->pos.y, 2, 0 };
     for (int i = 1; i < n; i++) {
         Ent k = ents[i];
         int j = i - 1;
         while (j >= 0 && ents[j].y > k.y) { ents[j + 1] = ents[j]; j--; }
         ents[j + 1] = k;
     }
+
+    /* shadows first so no sprite is covered by another's shadow */
+    for (int i = 0; i < n; i++) {
+        if (ents[i].kind == 1) continue;
+        RVec2 pos = ents[i].kind == 0 ? w->mons[ents[i].idx].pos : p->pos;
+        float fx = SX(pos.x + 24), fy = SY(pos.y + 40);
+        rect(r, fx - 9, fy - 3, fx + 9, fy + 3, 0, 0, 0, 0.25f);
+    }
+
     for (int i = 0; i < n; i++) {
         if (ents[i].kind == 0) {
             const RoMonster *m = &w->mons[ents[i].idx];
-            float u0, v0, u1, v1;
-            ro_atlas_monster_uv(m->type, facing_to_dir4(m->facing), m->anim_frame,
-                                &u0, &v0, &u1, &v1);
-            quad(r, m->pos.x, m->pos.y, m->pos.x + 48, m->pos.y + 48,
-                 u0, v0, u1, v1, 1, 1, 1, 1);
+            const Spr *s = &r->spr[m->type == MON_PORING ? SPR_PORING : m->type == MON_LUNATIC ? SPR_LUNATIC : SPR_FABRE];
+            int group = m->state == RO_MON_ATTACK ? 2 : r->moving[ents[i].idx] ? 1 : 0;
+            float fx = SX(m->pos.x + 24), fy = SY(m->pos.y + 40);
+            draw_frame(r, s, spr_frame(s, group, m->facing, t_ms + m->id * 97), fx, fy, 1);
             if (m->hp < m->max_hp) {
-                float bw = 48.0f * (float)m->hp / (float)m->max_hp;
-                quad(r, m->pos.x, m->pos.y - 6, m->pos.x + 48, m->pos.y - 2,
-                     0, 0, 1, 1, 0.2f, 0.2f, 0.2f, 1);
-                quad(r, m->pos.x, m->pos.y - 6, m->pos.x + bw, m->pos.y - 2,
-                     0, 0, 1, 1, 0.9f, 0.2f, 0.2f, 1);
+                float bw = 30.0f * (float)m->hp / (float)m->max_hp;
+                rect(r, fx - 15, fy + 4, fx + 15, fy + 8, 0.1f, 0.1f, 0.1f, 0.9f);
+                rect(r, fx - 15, fy + 4, fx - 15 + bw, fy + 8, 0.2f, 0.9f, 0.2f, 1);
             }
         } else if (ents[i].kind == 1) {
             const RoGroundItem *it = &w->items[ents[i].idx];
             float u0, v0, u1, v1;
             ro_atlas_item_uv(it->type, &u0, &v0, &u1, &v1);
-            float bob = sinf((float)it->bob_t * 0.12f) * 3.0f;
-            quad(r, it->pos.x, it->pos.y + 24.0f + bob, it->pos.x + 24, it->pos.y + 48 + bob,
-                 u0, v0, u1, v1, 1, 1, 1, 1);
+            float bob = sinf((float)it->bob_t * 0.12f) * 2.0f;
+            float fx = SX(it->pos.x + 24), fy = SY(it->pos.y + 40) + bob;
+            use_tex(r, r->atlas_tex);
+            quad(r, fx - 12, fy - 20, fx + 12, fy + 4, u0, v0, u1, v1, 1, 1, 1, 1);
         } else {
-            const RoPlayer *p = &w->player;
-            float u0, v0, u1, v1;
-            ro_atlas_player_uv(p->facing, p->anim_frame, &u0, &v0, &u1, &v1);
-            quad(r, p->pos.x, p->pos.y, p->pos.x + 48, p->pos.y + 48,
-                 u0, v0, u1, v1, 1, 1, 1, 1);
+            int attacking = p->attack_cd > 28;
+            int group = attacking ? 10 : r->moving[w->n_mons] ? 1 : 0;
+            int pt = attacking ? (40 - p->attack_cd) * RO_TICK_MS : t_ms;
+            float fx = SX(p->pos.x + 24), fy = SY(p->pos.y + 40);
+            const SprFrame *bf = spr_frame(&r->spr[SPR_BODY], group, p->facing, pt);
+            const SprFrame *hf = spr_frame(&r->spr[SPR_HEAD], group, p->facing, pt);
+            draw_frame(r, &r->spr[SPR_BODY], bf, fx, fy, 1);
+            if (bf && hf)
+                draw_frame(r, &r->spr[SPR_HEAD], hf, fx + bf->ax - hf->ax, fy + bf->ay - hf->ay, 1);
         }
     }
 
-    glBindBuffer(GL_ARRAY_BUFFER, r->vbo);
-    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)r->n_verts * 8 * sizeof(float),
-                 r->verts, GL_DYNAMIC_DRAW);
-    glDrawArrays(GL_TRIANGLES, 0, r->n_verts);
-
-    /* ---- HUD pass (screen space) ---- */
-    r->n_verts = 0;
-    glUniform2f(r->uCam, 0.0f, 0.0f);
-    glUniform2f(r->uScale, 1.0f / 320.0f, 1.0f / 240.0f);
-    const RoPlayer *p = &w->player;
+    /* HUD */
+    char line[96];
     int potions = 0, high = 0;
     for (int i = 0; i < RO_MAX_INV; i++) {
         if (p->inv[i] == ITEM_POTION) potions++;
         else if (p->inv[i] == ITEM_POTION_HIGH) high++;
     }
-    char line[160];
-    snprintf(line, sizeof line, "LV %d  HP %d/%d  EXP %d/%d  %d zeny",
-             p->level, p->hp, p->max_hp, p->exp, p->exp_next, p->gold);
-    text_quad(r, line, 8, 8, 1, 1, 1);
-    snprintf(line, sizeof line, "Potion: %d   High: %d", potions, high);
-    text_quad(r, line, 8, 30, 0.8f, 1.0f, 0.8f);
-    if (p->msg_t > 0)
-        text_quad(r, p->msg, 8, RO_SCREEN_H - 28, 1.0f, 0.95f, 0.7f);
-    if (w->paused)
-        text_quad(r, "PAUSED  (START to resume)", 150, 220, 1, 1, 1);
-
-    glBindTexture(GL_TEXTURE_2D, r->text_tex);
-    glBindBuffer(GL_ARRAY_BUFFER, r->vbo);
-    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)r->n_verts * 8 * sizeof(float),
-                 r->verts, GL_DYNAMIC_DRAW);
-    glDrawArrays(GL_TRIANGLES, 0, r->n_verts);
+    rect(r, 0, 0, 640, 46, 0, 0, 0, 0.45f);
+    rect(r, 8, 30, 168, 36, 0.15f, 0.15f, 0.15f, 1);
+    rect(r, 8, 30, 8 + 160.0f * (float)p->hp / (float)(p->max_hp ? p->max_hp : 1), 36, 0.2f, 0.8f, 0.3f, 1);
+    rect(r, 8, 38, 168, 42, 0.15f, 0.15f, 0.15f, 1);
+    rect(r, 8, 38, 8 + 160.0f * (float)p->exp / (float)(p->exp_next ? p->exp_next : 1), 42, 0.9f, 0.7f, 0.2f, 1);
+    snprintf(line, sizeof line, "Novice  Lv %d   HP %d/%d   Zeny %d", p->level, p->hp, p->max_hp, p->gold);
+    text_line(r, 0, line, 8, 6, 1, 1, 1);
+    snprintf(line, sizeof line, "Red Potion %d  Yellow Potion %d", potions, high);
+    text_line(r, 1, line, 380, 24, 1, 0.85f, 0.85f);
+    if (p->msg_t > 0) text_line(r, 2, p->msg, 8, RO_SCREEN_H - 28, 1, 0.95f, 0.7f);
+    if (w->paused) {
+        rect(r, 0, 0, 640, 480, 0, 0, 0, 0.5f);
+        text_line(r, 3, "PAUSED   START resume   SELECT save + quit", 150, 228, 1, 1, 1);
+    }
+    flush(r);
+#undef SX
+#undef SY
 }

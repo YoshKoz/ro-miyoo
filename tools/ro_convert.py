@@ -325,7 +325,8 @@ def cmd_gnd(gnd_path, manifest_path, out_prefix):
             shade = 255
             if 0 <= light < n_lm:
                 sh = lm[light * per * 4: light * per * 4 + lx * ly]
-                shade = sum(sh) // max(1, len(sh))
+                # half strength: without the tree models a full shadow reads as a black square
+                shade = 128 + sum(sh) // max(1, len(sh)) // 2
             col = tuple(min(255, c * shade // 255) for c in col)
             # gnd corner order: 1=(x,y) 2=(x+1,y) 3=(x,y+1) 4=(x+1,y+1), y up; emit TL TR BL BR
             corners = [(u3, v3), (u4, v4), (u1, v1), (u2, v2)]

@@ -94,11 +94,60 @@ void ro_camera(const RoWorld *w, int *cam_x, int *cam_y) {
     *cam_y = (int)cy;
 }
 
+/* .rmap from tools/ro_convert.py: "RMAP", u16 w, u16 h, w*h cells
+ * (0 walk, 1 blocked, 2 water, 3 blocked-but-shootable), row 0 = north. */
+static int parse_rmap(RoMap *m, FILE *f) {
+    uint16_t wh[2];
+    if (fread(wh, 2, 2, f) != 2) return 0;
+    int w = wh[0], h = wh[1];
+    if (w <= 0 || h <= 0 || w > RO_MAX_MAP_W || h > RO_MAX_MAP_H) return 0;
+    m->tiles = (uint8_t *)malloc((size_t)w * h);
+    if (!m->tiles || fread(m->tiles, 1, (size_t)w * h, f) != (size_t)w * h) return 0;
+    static const uint8_t remap[4] = { TILE_GRASS, TILE_WALL, TILE_DIRT, TILE_TREE };
+    for (int i = 0; i < w * h; i++) m->tiles[i] = remap[m->tiles[i] & 3];
+    m->w = w; m->h = h;
+
+    /* player spawn: walkable cell nearest the map centre */
+    int best = -1, bd = 1 << 30;
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            if (m->tiles[y * w + x] == TILE_WALL || m->tiles[y * w + x] == TILE_TREE) continue;
+            int d = (x - w / 2) * (x - w / 2) + (y - h / 2) * (y - h / 2);
+            if (d < bd) { bd = d; best = y * w + x; }
+        }
+    if (best < 0) return 0;
+    m->spawn_x = best % w; m->spawn_y = best / w;
+
+    /* monsters scattered on walkable cells within 24 cells of the spawn */
+    static const int mix[10] = { 0, 0, 0, 0, 0, 1, 1, 1, 2, 2 }; /* poring 50%, lunatic 30%, fabre 20% */
+    uint32_t s = 0x9E3779B9u;
+    for (int tries = 0; tries < 20000 && m->n_mons < RO_MAX_MONSTERS; tries++) {
+        s ^= s << 13; s ^= s >> 17; s ^= s << 5;
+        int x = m->spawn_x - 24 + (int)(s % 49);
+        int y = m->spawn_y - 24 + (int)((s >> 8) % 49);
+        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        if (abs(x - m->spawn_x) + abs(y - m->spawn_y) < 6) continue;
+        uint8_t t = m->tiles[y * w + x];
+        if (t == TILE_WALL || t == TILE_TREE) continue;
+        m->mon_type[m->n_mons] = mix[(s >> 16) % 10];
+        m->mon_tx[m->n_mons] = x;
+        m->mon_ty[m->n_mons] = y;
+        m->n_mons++;
+    }
+    return 1;
+}
+
 static int parse_map_file(RoMap *m, const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f) return 0;
     int ok = 0;
     char line[256];
+    if (fread(line, 1, 4, f) == 4 && memcmp(line, "RMAP", 4) == 0) {
+        ok = parse_rmap(m, f);
+        fclose(f);
+        return ok;
+    }
+    rewind(f);
     if (fgets(line, sizeof line, f)) {
         int w = 0, h = 0;
         if (sscanf(line, " %d %d", &w, &h) == 2 && w > 0 && h > 0 &&

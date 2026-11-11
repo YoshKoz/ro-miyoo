@@ -15,8 +15,8 @@
 #define RO_MAX_MONSTERS 32
 #define RO_MAX_GROUND_ITEMS 32
 #define RO_MAX_INV 24
-#define RO_MAX_MAP_W 64
-#define RO_MAX_MAP_H 64
+#define RO_MAX_MAP_W 512
+#define RO_MAX_MAP_H 512
 
 /* Tile ids */
 enum {
