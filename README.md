@@ -40,8 +40,8 @@ docs/       progress.md, sources.md, measurements.md
 |----|-----------|--------|
 | M0 | Toolchain (GCC 8.3 armv7 hard-float + sysroot, SDL2 family) | DONE |
 | M1 | Device measurements (meminfo, sprites, map scroll) | pending |
-| M2 | PC asset pipeline (GRF → PNG atlas + tile/gat + packed db) | pending |
-| M3 | Engine core (tick, streaming, camera, A*, animation, input) | pending |
+| M2 | PC asset pipeline (GRF → PNG atlas + tile/gat + packed db) | sprites, gat, gnd done |
+| M3 | Engine core (tick, streaming, camera, A*, animation, input) | playable slice |
 | M4 | Combat / stats (pre-renewal formulas, mob AI) | pending |
 | M5 | Content slice (Novice→Knight, skills, NPC scripts, save/load) | pending |
 | M6 | Polish (BGM/SFX, UI, Onion app package, cold start) | pending |
@@ -53,6 +53,23 @@ source of every format/flag/formula used.
 The toolchain is defined in `toolchain/Dockerfile`. On the dev host (Windows,
 no Docker) the identical build runs under WSL via `toolchain/build-wsl.sh`.
 See `docs/progress.md` (M0) for the exact commands and gate evidence.
+
+Game build, from your own `data.grf` (iRO 0x300 supported):
+
+```sh
+# Windows: extract + convert (node, uv)
+node C:\Tools\ragassets\extract-grf.mjs --extract data/raw --grf data.grf --match "<sprite/map regex>"
+node C:\Tools\ragassets\extract-grf.mjs --maps data/rawmaps --grf data.grf --map prt_fild08
+uv run tools/ro_convert.py sprite|gat|gnd ...      # outputs to data/conv/
+# WSL: stage assets, test, host + ARM build, Onion package
+./build.sh all            # -> build/ROMiyoo.zip
+```
+
+Install: unzip `build/ROMiyoo.zip` into `/mnt/SDCARD/App/` on the SD card and
+launch "RO Miyoo" from Apps. Controls: D-pad move, A attack (hold to keep
+attacking), B drink a potion, START pause, SELECT save + quit. Items are picked
+up by walking over them. Progress autosaves on quit (`save.dat` in the app
+folder); errors go to `log.txt` there.
 
 ## Legal
 - This project is licensed under the GNU GPL v3.0 (see `LICENSE`).
