@@ -24,7 +24,7 @@ class Reader:
         self.d, self.p = data, 0
 
     def take(self, fmt: str) -> Any:
-        v = struct.unpack_from("<" + fmt, self.d, self.p)
+        v: tuple[Any, ...] = struct.unpack_from("<" + fmt, self.d, self.p)
         self.p += struct.calcsize("<" + fmt)
         return v if len(v) > 1 else v[0]
 
