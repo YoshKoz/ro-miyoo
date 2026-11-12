@@ -30,9 +30,12 @@ Controleer na het bouwen in de uitvoer van `assets` de regels
 | D-pad | lopen |
 | A | dichtstbijzijnde monster aanvallen (vasthouden = blijven aanvallen) |
 | X | Bash |
-| B | potion drinken (oppakken gaat vanzelf: loop over een drop) |
-| START (of MENU) | pauze |
+| B | naast een NPC: praten (winkel); anders potion drinken. Oppakken gaat vanzelf: loop over een drop |
+| START (of MENU) | menu (spel staat stil): Items (A = gebruiken) en Status (A = stat verhogen), links/rechts = tab, B = sluiten |
 | SELECT | opslaan en afsluiten |
+
+In de winkel: links/rechts = Kopen/Verkopen, A = 1 stuk, B = sluiten. Nieuwe spelers beginnen in Prontera;
+de zuidpoort leidt naar het veld prt_fild08. De Tool Dealer (potions) staat binnen, in prt_in.
 
 ## Wat te testen (ca. 4 minuten)
 Elke fase duurt minstens 60 seconden, zodat er per fase zes `prof`-regels zijn.

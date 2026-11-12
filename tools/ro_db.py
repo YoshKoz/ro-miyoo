@@ -19,11 +19,16 @@ Writes, all little-endian:
   data/conv/db/items.rdb  "RITM" u16 n, n x ITEM
       ITEM = u16 id, char name[24], u8 type, u16 hp_min, hp_max, sp_min, sp_max, u32 buy, u16 weight
       type: 0 etc, 1 healing, 2 usable, 3 weapon, 4 armor, 5 card, 6 other
-  data/conv/maps/MAP.rinfo "RINF" char bgm[16], u16 n_spawn, n_spawn x SPAWN, u16 n_warp, n_warp x WARP
+  data/conv/maps/MAP.rinfo "RINF" char bgm[16], u16 n_spawn, n_spawn x SPAWN, u16 n_warp, n_warp x WARP,
+                           u16 n_npc, n_npc x NPC
       SPAWN = u16 mob_id, count, x, y, xs, ys, u32 delay1_ms, delay2_ms   (x = y = 0: anywhere on the map)
       WARP  = u16 x, y, xs, ys, char dest[16], u16 dest_x, dest_y
+      NPC   = u16 x, y, u8 dir (RO 0..7), char name[24], char sprite[24], u8 n_shop, n_shop x u16 item_id
+              (shop NPCs from npc/merchants/shops.txt; sprite = lowercase e_job_types name from src/map/npc.hpp)
   Cell coordinates are engine cells: column = rAthena x, row = map height - 1 - rAthena y (row 0 = north).
   data/conv/db/sprites.txt  monster sprite names (lowercase AegisName) the maps need, one per line.
+  data/conv/db/npc_sprites.txt  NPC sprite names, one per line.
+  data/conv/db/item_ids.txt  item ids of items.rdb, one per line (for the icon extraction).
 
 Mode bits are rAthena's e_mode (src/common/mmo.hpp); Ai codes map through MONSTER_TYPE_xx (src/map/mob.hpp).
 Only warps whose destination is one of the given maps are kept.
@@ -54,6 +59,22 @@ MODE_BITS = {"CanMove": 0x1, "Looter": 0x2, "Aggressive": 0x4, "Assist": 0x8, "C
              "Angry": 0x800, "ChangeTargetMelee": 0x1000, "ChangeTargetChase": 0x2000, "TargetWeak": 0x4000,
              "RandomTarget": 0x8000, "Mvp": 0x80000, "KnockBackImmune": 0x200000}
 STARTER_ITEMS = ["Red_Potion", "Orange_Potion", "Yellow_Potion", "White_Potion", "Blue_Potion", "Wing_Of_Fly", "Wing_Of_Butterfly"]
+
+
+def npc_job_names(root: Path) -> dict[int, str]:
+    """e_job_types in src/map/npc.hpp: value -> sprite name (JT_ dropped, lowercase)."""
+    out, val = {}, -1
+    for f in find(root, "npc.hpp"):
+        s = f.read_text(encoding="utf-8", errors="replace")
+        body = s[s.index("enum e_job_types"):]
+        body = body[:body.index("};")]
+        for line in body.splitlines():
+            m = re.match(r"\s*([A-Z][A-Z0-9_]+)\s*(?:=\s*(\d+))?\s*,", line)
+            if m:
+                val = int(m.group(2)) if m.group(2) else val + 1
+                if m.group(1).startswith("JT_"):
+                    out.setdefault(val, m.group(1)[3:].lower())
+    return out
 
 
 def find(root: Path, name: str) -> list[Path]:
@@ -99,6 +120,7 @@ def main():
     # spawns + warps from the npc scripts
     spawns = {m: [] for m in maps}
     warps = {m: [] for m in maps}
+    npcs = {m: [] for m in maps}
     skipped_warps = 0
     npc_files = find(a.rathena, "*.txt")
     for f in npc_files:
@@ -124,6 +146,13 @@ def main():
                 d2 = int(v[3]) if len(v) > 3 and v[3] else 0
                 row = 0 if (x == 0 and y == 0) else h - 1 - y
                 spawns[m].append((mob_id, count, x, row, xs, ys, d1, d2))
+            elif kind == "shop":
+                name = parts[2].split("#")[0].strip()
+                v = [t.strip() for t in parts[3].split(",")]
+                sprite_id = int(v[0])
+                shop_items = [int(t.split(":")[0]) for t in v[1:] if t]
+                d = int(loc[3]) if len(loc) > 3 else 0
+                npcs[m].append((int(loc[1]), h - 1 - int(loc[2]), d, name, sprite_id, shop_items))
             elif kind == "warp":
                 v = [s.strip() for s in parts[3].split(",")]
                 xs, ys, dest, dx, dy = int(v[0]), int(v[1]), v[2].lower(), int(v[3]), int(v[4])
@@ -150,8 +179,12 @@ def main():
         for f in find(a.rathena, name):
             for e in load_yaml_body(f):
                 item_db[e["AegisName"]] = e
-    want = list(dict.fromkeys(STARTER_ITEMS + [d["Item"] for e in mobs for d in (e.get("Drops") or [])]))
+    by_id = {e["Id"]: e for e in item_db.values()}
+    shop_names = [by_id[i]["AegisName"] for m in maps for n in npcs[m] for i in n[5] if i in by_id]
+    want = list(dict.fromkeys(STARTER_ITEMS + [d["Item"] for e in mobs for d in (e.get("Drops") or [])] + shop_names))
     items = [item_db[n] for n in want if n in item_db]
+    known_ids = {e["Id"] for e in items}
+    jobs = npc_job_names(a.rathena)
     missing_items = [n for n in want if n not in item_db]
 
     out_db = a.conv / "db"
@@ -192,6 +225,7 @@ def main():
         p = line.split("#")
         if len(p) >= 2 and p[0].lower().endswith(".rsw"):
             bgm[p[0].lower()[:-4]] = p[1].replace("\\", "/").split("/")[-1]
+    npc_sprites = set()
     for m in maps:
         blob = bytearray(b"RINF" + cstr(bgm.get(m, ""), 16) + struct.pack("<H", len(spawns[m])))
         for s in spawns[m]:
@@ -199,9 +233,20 @@ def main():
         blob += struct.pack("<H", len(warps[m]))
         for x, y, xs, ys, dest, dx, dy in warps[m]:
             blob += struct.pack("<4H", x, y, xs, ys) + cstr(dest, 16) + struct.pack("<HH", dx, dy)
+        blob += struct.pack("<H", len(npcs[m]))
+        for x, y, d, name, sid, shop in npcs[m]:
+            shop = [i for i in shop if i in known_ids][:32]
+            spr = jobs.get(sid, "")
+            if not spr:
+                raise SystemExit(f"{m}: npc {name}: sprite id {sid} not in npc.hpp")
+            npc_sprites.add(spr)
+            blob += struct.pack("<HHB", x, y, d & 7) + cstr(name, 24) + cstr(spr, 24) + struct.pack("<B", len(shop))
+            blob += struct.pack(f"<{len(shop)}H", *shop)
         (a.conv / "maps" / f"{m}.rinfo").write_bytes(bytes(blob))
         print(f"{m}: bgm {bgm.get(m, '-')}, {len(spawns[m])} spawn lines "
-              f"({sum(s[1] for s in spawns[m])} monsters), {len(warps[m])} warps")
+              f"({sum(s[1] for s in spawns[m])} monsters), {len(warps[m])} warps, {len(npcs[m])} shops")
+    (out_db / "npc_sprites.txt").write_text("".join(n + "\n" for n in sorted(npc_sprites)), encoding="ascii")
+    (out_db / "item_ids.txt").write_text("".join(f"{e['Id']}\n" for e in items), encoding="ascii")
     print(f"mobs.rdb: {len(mobs)} monsters ({', '.join(e['Name'] for e in mobs)})")
     print(f"items.rdb: {len(items)} items; not in item_db: {missing_items or 'none'}; "
           f"warps to maps outside the slice skipped: {skipped_warps}")

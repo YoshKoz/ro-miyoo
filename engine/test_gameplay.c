@@ -138,6 +138,24 @@ static void path_tests(void) {
 }
 
 /* ---- rAthena pre-renewal rules (values worked out by hand from the cited sources) ---- */
+static void status_point_tests(void) {
+    CHECK(ro_stat_cost(1) == 2 && ro_stat_cost(10) == 2 && ro_stat_cost(11) == 3 && ro_stat_cost(98) == 11,
+          "stat cost: 1 + (value + 9) / 10 -> 2 at 1..10, 3 at 11, 11 at 98");
+    CHECK(ro_status_points_gain(2) == 3 && ro_status_points_gain(6) == 4 && ro_status_points_gain(11) == 5 &&
+              ro_status_points_gain(99) == 22,
+          "status points per level match statpoint.yml (3, 4, 5 .. 22)");
+    RoPlayer p;
+    memset(&p, 0, sizeof p);
+    p.level = 1; p.str = p.agi = p.vit = p.int_ = p.dex = p.luk = 10;
+    p.status_points = 5;
+    CHECK(ro_raise_stat(&p, 0) && p.str == 11 && p.status_points == 3, "raise STR 10 -> 11 costs 2");
+    CHECK(ro_raise_stat(&p, 0) && p.str == 12 && p.status_points == 0, "raise STR 11 -> 12 costs 3");
+    CHECK(!ro_raise_stat(&p, 0) && p.str == 12, "no points left: refused");
+    p.status_points = 99; p.luk = 99;
+    CHECK(!ro_raise_stat(&p, 5) && p.luk == 99, "stats cap at 99");
+    CHECK(!ro_raise_stat(&p, 6), "unknown stat index refused");
+}
+
 
 static void rules_tests(void) {
     CHECK(ro_exp_next(1) == 9 && ro_exp_next(2) == 16 && ro_exp_next(4) == 36 && ro_exp_next(5) == 77,
@@ -222,6 +240,7 @@ static void rules_tests(void) {
 }
 
 int main(void) {
+    status_point_tests();
     write_map();
     RoWorld w;
     RoInput none, bash;
@@ -302,10 +321,11 @@ int main(void) {
     for (int i = 0; i < 400 && w.player.level == lv0; i++) { ticks(&w, 1, &atk); ticks(&w, 40, &none); }
     int gained = w.player.level - lv0;
     CHECK(gained >= 4, "several level-ups from one kill");
-    CHECK((w.player.str - str0) + (w.player.vit - vit0) + (w.player.agi - agi0) + (w.player.dex - dex0) == gained,
-          "exactly one stat point per level");
-    CHECK(w.player.str > str0 && w.player.vit > vit0 && w.player.agi > agi0 && w.player.dex > dex0,
-          "points spread over STR/VIT/AGI/DEX");
+    int want = 0;
+    for (int lv = lv0 + 1; lv <= w.player.level; lv++) want += ro_status_points_gain(lv);
+    CHECK(w.player.status_points == want, "level-ups grant the statpoint.yml points (unspent)");
+    CHECK(w.player.str == str0 && w.player.vit == vit0 && w.player.agi == agi0 && w.player.dex == dex0,
+          "stats change only when the player spends points");
     CHECK(w.player.hp == w.player.max_hp && w.player.sp == w.player.max_sp, "level-up refills HP and SP");
     ro_world_free(&w);
 

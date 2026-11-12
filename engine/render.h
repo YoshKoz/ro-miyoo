@@ -26,6 +26,13 @@ typedef struct {
 } RoRenderProf;
 /* Copy the accumulated counters into *out and reset them. */
 void ro_render_prof_take(RoRenderer *r, RoRenderProf *out);
+/* Drawing API for the UI layer, on top of the finished frame (call after ro_render_frame). Colours are 0..255,
+ * alpha32 is 0..32 (32 = opaque). */
+void ro_draw_text(RoRenderer *r, const char *s, int x, int y, int cr, int cg, int cb);
+int  ro_text_width(RoRenderer *r, const char *s);
+void ro_draw_rect(RoRenderer *r, int x, int y, int w, int h, int cr, int cg, int cb, int alpha32);
+void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *title);
+void ro_draw_icon(RoRenderer *r, int item_id, int x, int y);   /* 24x24 */
 /* Short status line drawn top-right (e.g. fps); empty string hides it. */
 void ro_render_set_debug(RoRenderer *r, const char *line);
 

@@ -12,6 +12,7 @@
 
 #include "core.h"
 #include "render.h"
+#include "ui.h"
 
 #define DEFAULT_ASSETS "assets"
 #define DEFAULT_MAP "assets/maps/prontera.rmap"
@@ -217,6 +218,8 @@ int main(int argc, char **argv) {
 
     RoInput in;
     memset(&in, 0, sizeof in);
+    RoUi ui;
+    ro_ui_init(&ui);
     int running = 1, quit_save = 0;
     Uint64 last = SDL_GetTicks64();
     Uint64 t_start = last, perf_t0 = last, ui_t0 = last;
@@ -231,19 +234,29 @@ int main(int argc, char **argv) {
     const double freq_ms = (double)SDL_GetPerformanceFrequency() / 1000.0;
     while (running) {
         SDL_Event e;
+        RoUiKeys uk;
+        memset(&uk, 0, sizeof uk);
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_QUIT) running = 0;
             else if (e.type == SDL_KEYDOWN && !e.key.repeat) {
                 switch (e.key.keysym.sym) {
-                case SDLK_RETURN: case SDLK_ESCAPE: in.pause = 1; break;
-                case SDLK_SPACE: case SDLK_j: in.attack = 1; break;
-                case SDLK_LCTRL: case SDLK_k: in.interact = 1; break;
+                case SDLK_RETURN: case SDLK_ESCAPE: uk.start = 1; break;     /* START / MENU: open or close the menu */
+                case SDLK_SPACE: case SDLK_j: in.attack = 1; uk.a = 1; break;
+                case SDLK_LCTRL: case SDLK_k: in.interact = 1; uk.b = 1; break;
                 case SDLK_LSHIFT: case SDLK_l: in.skill = 1; break;
+                case SDLK_UP: case SDLK_w: uk.up = 1; break;
+                case SDLK_DOWN: case SDLK_s: uk.down = 1; break;
+                case SDLK_LEFT: case SDLK_a: uk.left = 1; break;
+                case SDLK_RIGHT: case SDLK_d: uk.right = 1; break;
                 case SDLK_RCTRL: case SDLK_q: quit_save = 1; running = 0; break;
                 default: break;
                 }
             }
         }
+        /* A frame in which a window was open (or opened or closed) gives the world no player input, so the B that
+         * closes a shop does not also drink a potion. The world is paused while a window is open. */
+        int ui_was_open = ro_ui_open(&ui);
+        int ui_busy = ro_ui_update(&ui, &world, &uk) || ui_was_open;
         const Uint8 *ks = SDL_GetKeyboardState(NULL);
         in.up = ks[SDL_SCANCODE_UP] || ks[SDL_SCANCODE_W];
         in.down = ks[SDL_SCANCODE_DOWN] || ks[SDL_SCANCODE_S];
@@ -251,6 +264,8 @@ int main(int argc, char **argv) {
         in.right = ks[SDL_SCANCODE_RIGHT] || ks[SDL_SCANCODE_D];
         /* holding A keeps attacking, like RO's auto-attack */
         if (ks[SDL_SCANCODE_SPACE] || ks[SDL_SCANCODE_J]) in.attack = 1;
+        if (ui_busy) memset(&in, 0, sizeof in);
+        else if (demo) demo_input(&world, &in);
 
         if (shot_path) {
             for (int i = 0; i < shot_ticks; i++) {
@@ -281,6 +296,7 @@ int main(int argc, char **argv) {
         }
         Uint64 c1 = SDL_GetPerformanceCounter();
         ro_render_frame(r, &world);
+        ro_ui_draw(&ui, &world, r);
         Uint64 c2 = SDL_GetPerformanceCounter();
         SDL_UpdateTexture(tex, NULL, ro_render_pixels(r), RO_SCREEN_W * 2);
         SDL_RenderCopy(ren, tex, NULL, NULL);

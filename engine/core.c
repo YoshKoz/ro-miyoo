@@ -324,6 +324,29 @@ static int parse_rinfo(RoMap *m, const char *path) {
         }
         m->n_warps++;
     }
+    int nn = 0;
+    if (ok) {
+        if (p + 2 > len) ok = 0;
+        else nn = (int)rd16(b + p);
+        p += 2;
+    }
+    for (int i = 0; ok && i < nn; i++) {
+        if (p + 54 > len || m->n_npcs >= RO_MAX_NPCS) { ok = 0; break; }
+        RoNpc *n = &m->npcs[m->n_npcs];
+        memset(n, 0, sizeof *n);
+        n->x = (int)rd16(b + p); n->y = (int)rd16(b + p + 2); n->dir = b[p + 4] & 7;
+        if (!get_name(n->name, b + p + 5, RO_NAME_LEN, 0) || !get_name(n->sprite, b + p + 29, RO_NAME_LEN, 1) ||
+            n->x >= m->w || n->y >= m->h) { ok = 0; break; }
+        int ns = b[p + 53];
+        p += 54;
+        if (ns > RO_MAX_SHOP || p + 2 * ns > len) { ok = 0; break; }
+        for (int k = 0; k < ns; k++) {
+            int id = (int)rd16(b + p + 2 * k);
+            if (ro_item_known(id)) n->shop[n->n_shop++] = id;   /* items the db lacks are left out */
+        }
+        p += 2 * ns;
+        m->n_npcs++;
+    }
     if (ok && p != len) ok = 0;
     free(b);
     return ok;
@@ -592,6 +615,7 @@ int ro_world_new(RoWorld *w, const char *map_path) {
     p->hp = p->max_hp; p->sp = p->max_sp;
     memcpy(w->save_map, w->map.name, sizeof w->save_map);
     w->save_x = w->map.spawn_x; w->save_y = w->map.spawn_y;
+    w->talk_npc = -1;
     return 1;
 }
 
@@ -621,6 +645,7 @@ int ro_world_goto(RoWorld *w, const char *name, int x, int y) {
     populate(w);
     w->map_gen++;
     w->warp_cd = 40;
+    w->talk_npc = -1;
     return 1;
 }
 
@@ -731,18 +756,12 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     while (p->level < RO_MAX_LEVEL && p->exp >= p->exp_next) {
         p->exp -= p->exp_next;
         p->level++;
-        /* no stat-point UI yet: each level adds one point, cycling STR / VIT / AGI / DEX */
-        switch (p->level % 4) {
-        case 0: p->str++; break;
-        case 1: p->vit++; break;
-        case 2: p->agi++; break;
-        default: p->dex++; break;
-        }
+        p->status_points += ro_status_points_gain(p->level);
         ro_recalc_stats(p);
         p->hp = p->max_hp;
         p->sp = p->max_sp;
         p->exp_next = ro_exp_next(p->level);
-        ro_msg(w, "Level up! Now level %d", p->level);
+        ro_msg(w, "Level up! Now level %d (+%d status points)", p->level, ro_status_points_gain(p->level));
     }
 }
 
@@ -853,6 +872,73 @@ int ro_use_item(RoWorld *w, int id) {
     p->sp = p->sp + sp > p->max_sp ? p->max_sp : p->sp + sp;
     if (sp && !hp) ro_msg(w, "Used %s. +%d SP", d->name, sp);
     else ro_msg(w, "Used %s. +%d HP", d->name, hp);
+    return 1;
+}
+
+int ro_sell_price(int id) { return ro_item_def(id)->price / 2; }
+
+int ro_shop_buy(RoWorld *w, int id, int n) {
+    RoPlayer *p = &w->player;
+    const RoItemDef *d = ro_item_def(id);
+    if (!ro_item_known(id) || n <= 0 || n > RO_MAX_STACK) return 0;
+    long cost = (long)d->price * n;
+    if (cost > p->gold) { ro_msg(w, "Not enough zeny for %s.", d->name); return 0; }
+    if (!ro_inv_add(p, id, n)) { ro_msg(w, "Inventory full."); return 0; }
+    p->gold -= (int)cost;
+    ro_msg(w, "Bought %d %s for %ld zeny.", n, d->name, cost);
+    return 1;
+}
+
+int ro_shop_sell(RoWorld *w, int id, int n) {
+    RoPlayer *p = &w->player;
+    if (n <= 0 || ro_inv_count(p, id) < n) return 0;
+    for (int i = 0; i < n; i++) ro_inv_take(p, id);
+    long gain = (long)ro_sell_price(id) * n;
+    p->gold = gain > 0x7FFFFFFF - (long)p->gold ? 0x7FFFFFFF : p->gold + (int)gain;
+    ro_msg(w, "Sold %d %s for %ld zeny.", n, ro_item_def(id)->name, gain);
+    return 1;
+}
+
+int ro_npc_near(const RoWorld *w) {
+    int fx = (int)((w->player.pos.x + 24) / RO_TILE), fy = (int)((w->player.pos.y + 40) / RO_TILE);
+    int best = -1, bd = 1 << 30;
+    for (int i = 0; i < w->map.n_npcs; i++) {
+        int dx = w->map.npcs[i].x - fx, dy = w->map.npcs[i].y - fy;
+        int d = dx * dx + dy * dy;
+        if (abs(dx) <= 2 && abs(dy) <= 2 && d < bd) { bd = d; best = i; }
+    }
+    return best;
+}
+
+/* Status points, rAthena pre-renewal: PC_STATUS_POINT_COST(low) = 1 + (low + 9) / 10 (src/map/pc.cpp), and the
+ * points per level from db/pre-re/statpoint.yml, which follow (level - 1) / 5 + 3 for levels 2..99. */
+int ro_stat_cost(int value) { return 1 + (value + 9) / 10; }
+
+int ro_status_points_gain(int new_level) { return new_level < 2 ? 0 : (new_level - 1) / 5 + 3; }
+
+static int *stat_ref(RoPlayer *p, int stat) {
+    switch (stat) {
+    case 0: return &p->str;
+    case 1: return &p->agi;
+    case 2: return &p->vit;
+    case 3: return &p->int_;
+    case 4: return &p->dex;
+    case 5: return &p->luk;
+    default: return NULL;
+    }
+}
+
+int ro_stat(const RoPlayer *p, int stat) {
+    int *v = stat_ref((RoPlayer *)p, stat);
+    return v ? *v : 0;
+}
+
+int ro_raise_stat(RoPlayer *p, int stat) {
+    int *v = stat_ref(p, stat);
+    if (!v || *v >= RO_MAX_STAT || p->status_points < ro_stat_cost(*v)) return 0;
+    p->status_points -= ro_stat_cost(*v);
+    (*v)++;
+    ro_recalc_stats(p);
     return 1;
 }
 
@@ -1139,8 +1225,11 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         }
     }
 
-    /* interact: drink the weakest healing potion carried (red, orange, yellow, white) */
-    if (in->interact) {
+    /* interact: talk to an NPC next to the player (the UI opens its shop), else drink the weakest healing potion
+     * carried (red, orange, yellow, white) */
+    if (in->interact && (w->talk_npc = ro_npc_near(w)) >= 0) {
+        /* handled by the UI */
+    } else if (in->interact) {
         static const int order[4] = { ITEM_POTION, ITEM_POTION_ORANGE, ITEM_POTION_HIGH, ITEM_POTION_WHITE };
         int used = 0;
         for (int k = 0; k < 4 && !used; k++) used = ro_use_item(w, order[k]);
@@ -1156,7 +1245,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
  *   "ROMS" u32 version, char map[24]
  *   u32 tick, u32 kills
  *   player: f32 x, f32 y, u8 facing, u16 level, u16 job_level, u32 exp,
- *           6 x u16 stats (str agi vit int dex luk), u32 hp, u32 sp, u32 gold,
+ *           6 x u16 stats (str agi vit int dex luk), u32 hp, u32 sp, u32 gold, u16 status points,
  *           RO_MAX_INV x (u16 item id, u16 count)
  *   char save_map[24], u16 save_x, u16 save_y
  *   u16 n_mons, n x (u16 type, f32 x, f32 y, u32 hp, u8 state, u32 respawn_cd)
@@ -1225,6 +1314,7 @@ int ro_save(const RoWorld *w, const char *path) {
     put_u16(&io, clamp_u32(p->str)); put_u16(&io, clamp_u32(p->agi)); put_u16(&io, clamp_u32(p->vit));
     put_u16(&io, clamp_u32(p->int_)); put_u16(&io, clamp_u32(p->dex)); put_u16(&io, clamp_u32(p->luk));
     put_u32(&io, clamp_u32(p->hp)); put_u32(&io, clamp_u32(p->sp)); put_u32(&io, clamp_u32(p->gold));
+    put_u16(&io, clamp_u32(p->status_points));
     for (int i = 0; i < RO_MAX_INV; i++) {
         put_u16(&io, clamp_u32(p->inv[i]));
         put_u16(&io, clamp_u32(p->inv_n[i]));
@@ -1310,6 +1400,8 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
     ok = io.ok && facing < 8 && in_range(level, 1, 99) && in_range(job, 1, 99) &&
          exp <= 0x7FFFFFFFu && gold <= 0x7FFFFFFFu && hp <= 0x7FFFFFFFu && sp <= 0x7FFFFFFFu;
     for (int i = 0; i < 6; i++) ok = ok && in_range(st[i], 1, 255);
+    uint32_t spts = ver >= 3 ? get_u16(&io) : 0;
+    ok = ok && spts <= 9999;
     for (int i = 0; i < RO_MAX_INV; i++) {
         uint32_t ty = ver >= 3 ? get_u16(&io) : get_u8(&io), n = get_u16(&io);
         int id = ver >= 3 ? (int)ty : (ty == 0 ? 0 : v2_item(ty));
@@ -1331,6 +1423,7 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
         p->str = (int)st[0]; p->agi = (int)st[1]; p->vit = (int)st[2];
         p->int_ = (int)st[3]; p->dex = (int)st[4]; p->luk = (int)st[5];
         p->gold = (int)gold;
+        p->status_points = (int)spts;
         ro_recalc_stats(p);
         p->hp = hp > (uint32_t)p->max_hp ? p->max_hp : (int)hp;
         p->sp = sp > (uint32_t)p->max_sp ? p->max_sp : (int)sp;

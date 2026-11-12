@@ -1,17 +1,19 @@
 #!/bin/bash
 # Build every converted asset the engine needs from your own data.grf (M2 pipeline). Output: data/conv/.
 #
-#   tools/ro_assets.sh <data.grf> <extract-grf.mjs> <rathena dir> [MAP ...]     (default maps: prontera prt_fild08)
+#   tools/ro_assets.sh <data.grf> <extract-grf.mjs> <rathena dir> [MAP ...]  (default: prontera prt_fild08 prt_in)
 #
 # Needs node 18+ and uv. <rathena dir> holds the rAthena files listed in tools/ro_db.py at the commit pinned in
-# docs/sources.md. Raw extracts go to data/raw*/, converted assets to data/conv/; neither is committed.
+# docs/sources.md. Item icons resolve ids through the client's iteminfo: ITEMINFO=<path> overrides the copy inside
+# the GRF (data/luafiles514/lua files/datainfo/iteminfo.lub). Raw extracts go to data/raw*/, converted assets to
+# data/conv/; neither is committed.
 set -euo pipefail
 grf=$1 ex=$2 ra=$3
 shift 3
 maps=("$@")
-[ ${#maps[@]} -gt 0 ] || maps=(prontera prt_fild08)
+[ ${#maps[@]} -gt 0 ] || maps=(prontera prt_fild08 prt_in)
 cd "$(dirname "$0")/.."
-mkdir -p data/conv/maps data/conv/sprites data/conv/db
+mkdir -p data/conv/maps data/conv/sprites data/conv/db data/conv/icons
 
 for m in "${maps[@]}"; do
     node "$ex" --maps data/rawmaps --grf "$grf" --map "$m" > /dev/null
@@ -31,6 +33,29 @@ while read -r s; do
     uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/몬스터/$s.spr" "data/raw/data/sprite/몬스터/$s.act" \
         "data/conv/sprites/$s"
 done < data/conv/db/sprites.txt
+npcs=$(paste -sd'|' data/conv/db/npc_sprites.txt)
+if [ -n "$npcs" ]; then
+    node "$ex" --extract data/raw --grf "$grf" --match "^data\\\\sprite\\\\npc\\\\($npcs)\\.(spr|act)\$" > /dev/null
+    while read -r s; do
+        uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/npc/$s.spr" "data/raw/data/sprite/npc/$s.act" \
+            "data/conv/sprites/npc_$s"
+    done < data/conv/db/npc_sprites.txt
+fi
+
+# 24x24 inventory icons keyed by item id (only the ids items.rdb has)
+if [ -z "${ITEMINFO:-}" ]; then
+    node "$ex" --extract data/raw --grf "$grf" --match '^data\\luafiles514\\lua files\\datainfo\\iteminfo\.lub$' > /dev/null
+    ITEMINFO="data/raw/data/luafiles514/lua files/datainfo/iteminfo.lub"
+fi
+node "$ex" --icons data/rawicons --grf "$grf" --iteminfo "$ITEMINFO" > /dev/null
+n_icons=0
+while read -r id; do
+    for f in "data/rawicons/$id.png" "data/rawicons/item/$id.png" "data/rawicons/items/$id.png"; do
+        if [ -f "$f" ]; then cp "$f" "data/conv/icons/$id.png"; n_icons=$((n_icons + 1)); break; fi
+    done
+done < data/conv/db/item_ids.txt
+echo "icons: $n_icons of $(wc -l < data/conv/db/item_ids.txt) items"
+
 uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/몸통/남/초보자_남.spr" \
     "data/raw/data/sprite/인간족/몸통/남/초보자_남.act" data/conv/sprites/novice_m_body
 uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/머리통/남/1_남.spr" \
