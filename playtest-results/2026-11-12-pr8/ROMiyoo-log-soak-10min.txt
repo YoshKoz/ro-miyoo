@@ -1,0 +1,68 @@
+Thu Nov 12 17:56:46 UTC 2026
+MemAvailable:      68592 kB
+SwapFree:         130576 kB
+ro-miyoo unknown start: map=assets/maps/prt_fild08.rmap assets=assets MemAvailable=68368 kB
+render driver: Miyoo Mini
+init done: VmRSS=13276 kB
+perf t=10s fps=59.2 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58612 kB mons=32
+perf t=20s fps=59.1 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58564 kB mons=32
+perf t=30s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58564 kB mons=32
+perf t=40s fps=59.1 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58600 kB mons=32
+perf t=50s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58572 kB mons=32
+perf t=60s fps=59.4 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58576 kB mons=32
+perf t=70s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58576 kB mons=32
+perf t=80s fps=59.6 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58576 kB mons=32
+perf t=90s fps=59.1 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58588 kB mons=32
+perf t=100s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58576 kB mons=32
+perf t=110s fps=59.5 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58572 kB mons=32
+perf t=120s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58588 kB mons=32
+perf t=130s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58576 kB mons=32
+perf t=140s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58624 kB mons=32
+perf t=150s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58576 kB mons=32
+perf t=160s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58624 kB mons=32
+perf t=170s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58548 kB mons=32
+perf t=180s fps=59.6 worst_frame=33ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58612 kB mons=32
+perf t=190s fps=59.6 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58588 kB mons=32
+perf t=200s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58552 kB mons=32
+perf t=210s fps=59.3 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58564 kB mons=32
+perf t=220s fps=59.6 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58620 kB mons=32
+perf t=230s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58568 kB mons=32
+perf t=240s fps=59.5 worst_frame=33ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58620 kB mons=32
+perf t=250s fps=59.5 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58608 kB mons=32
+perf t=260s fps=59.6 worst_frame=33ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58596 kB mons=32
+perf t=270s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58560 kB mons=32
+perf t=280s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58572 kB mons=32
+perf t=290s fps=59.4 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58544 kB mons=32
+perf t=300s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58584 kB mons=32
+perf t=310s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58560 kB mons=32
+perf t=320s fps=59.4 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58572 kB mons=32
+perf t=330s fps=59.4 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58560 kB mons=32
+perf t=340s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58580 kB mons=32
+perf t=350s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58556 kB mons=32
+perf t=360s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58620 kB mons=32
+perf t=370s fps=59.4 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58560 kB mons=32
+perf t=380s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58572 kB mons=32
+perf t=390s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58584 kB mons=32
+perf t=400s fps=59.4 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58608 kB mons=32
+perf t=410s fps=59.6 worst_frame=33ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58588 kB mons=32
+perf t=420s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58560 kB mons=32
+perf t=430s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58560 kB mons=32
+perf t=440s fps=59.7 worst_frame=18ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58572 kB mons=32
+perf t=450s fps=57.6 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58560 kB mons=32
+perf t=460s fps=58.9 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58588 kB mons=32
+perf t=470s fps=58.6 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58544 kB mons=32
+perf t=480s fps=58.5 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58548 kB mons=32
+perf t=490s fps=59.0 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58560 kB mons=32
+perf t=500s fps=58.9 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58560 kB mons=32
+perf t=510s fps=59.1 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58548 kB mons=32
+perf t=520s fps=58.7 worst_frame=35ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58560 kB mons=32
+perf t=530s fps=58.7 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58560 kB mons=32
+perf t=540s fps=58.1 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58548 kB mons=32
+perf t=550s fps=58.6 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58548 kB mons=32
+perf t=560s fps=58.5 worst_frame=35ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58532 kB mons=32
+perf t=570s fps=59.0 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58596 kB mons=32
+perf t=580s fps=59.1 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58528 kB mons=32
+perf t=590s fps=58.3 worst_frame=34ms VmRSS=14132 kB VmHWM=16872 kB MemAvailable=58560 kB mons=32
+exit: 600 s, avg fps=59.3, peak VmHWM=16872 kB
+saved /tmp/soak.dat
+exit code: 0
