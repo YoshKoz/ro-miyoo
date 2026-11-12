@@ -1,0 +1,208 @@
+/* START menu (Items, Status) and NPC shops. See ui.h. */
+#include "ui.h"
+
+#include <stdio.h>
+#include <string.h>
+
+static const char *STAT_NAMES[6] = { "STR", "AGI", "VIT", "INT", "DEX", "LUK" };
+static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status" };
+
+void ro_ui_init(RoUi *ui) {
+    memset(ui, 0, sizeof *ui);
+    ui->npc = -1;
+}
+
+int ro_ui_open(const RoUi *ui) { return ui->mode != RO_UI_NONE; }
+
+int ro_ui_rows(const RoUi *ui, const RoWorld *w, int *ids, int max) {
+    int n = 0;
+    const RoPlayer *p = &w->player;
+    if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_STATUS) {
+        for (int i = 0; i < 6 && n < max; i++) ids[n++] = i;
+    } else if (ui->mode == RO_UI_SHOP && ui->tab == RO_SHOP_BUY) {
+        if (ui->npc >= 0 && ui->npc < w->map.n_npcs)
+            for (int i = 0; i < w->map.npcs[ui->npc].n_shop && n < max; i++) ids[n++] = w->map.npcs[ui->npc].shop[i];
+    } else if (ui->mode != RO_UI_NONE) {
+        /* inventory slots in order; the shop's sell tab lists only what has a price */
+        for (int i = 0; i < RO_MAX_INV && n < max; i++) {
+            if (p->inv[i] == ITEM_NONE) continue;
+            if (ui->mode == RO_UI_SHOP && ro_sell_price(p->inv[i]) <= 0) continue;
+            ids[n++] = p->inv[i];
+        }
+    }
+    return n;
+}
+
+static void close_ui(RoUi *ui, RoWorld *w) {
+    ui->mode = RO_UI_NONE;
+    ui->npc = -1;
+    w->paused = 0;
+}
+
+static void open_ui(RoUi *ui, RoWorld *w, int mode, int npc) {
+    ui->mode = mode;
+    ui->tab = 0;
+    ui->sel = 0;
+    ui->scroll = 0;
+    ui->npc = npc;
+    w->paused = 1;
+}
+
+static void select_row(RoUi *ui, int n) {
+    if (ui->sel >= n) ui->sel = n > 0 ? n - 1 : 0;
+    if (ui->sel < 0) ui->sel = 0;
+    if (ui->sel < ui->scroll) ui->scroll = ui->sel;
+    if (ui->sel >= ui->scroll + RO_UI_ROWS) ui->scroll = ui->sel - RO_UI_ROWS + 1;
+}
+
+int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
+    if (ui->mode == RO_UI_NONE) {
+        if (w->talk_npc >= 0 && w->talk_npc < w->map.n_npcs) {
+            int npc = w->talk_npc;
+            w->talk_npc = -1;
+            if (w->map.npcs[npc].n_shop > 0) open_ui(ui, w, RO_UI_SHOP, npc);
+            else ro_msg(w, "%s has nothing to sell.", w->map.npcs[npc].name);
+        } else if (k->start) {
+            open_ui(ui, w, RO_UI_MENU, -1);
+        }
+        return ro_ui_open(ui);
+    }
+    w->talk_npc = -1;
+    if (k->start || k->b) { close_ui(ui, w); return 0; }
+
+    int tabs = ui->mode == RO_UI_MENU ? RO_TAB_COUNT : 2;
+    if (k->left || k->right) {
+        ui->tab = (ui->tab + (k->right ? 1 : tabs - 1)) % tabs;
+        ui->sel = ui->scroll = 0;
+    }
+    int ids[64];
+    int n = ro_ui_rows(ui, w, ids, 64);
+    if (k->up) ui->sel--;
+    if (k->down) ui->sel++;
+    select_row(ui, n);
+    if (k->a && n > 0) {
+        int id = ids[ui->sel];
+        if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_STATUS) {
+            int cost = ro_stat_cost(ro_stat(&w->player, id));
+            if (ro_raise_stat(&w->player, id)) ro_msg(w, "%s raised to %d.", STAT_NAMES[id], ro_stat(&w->player, id));
+            else if (ro_stat(&w->player, id) >= RO_MAX_STAT) ro_msg(w, "%s is at its maximum.", STAT_NAMES[id]);
+            else ro_msg(w, "Need %d status points for %s.", cost, STAT_NAMES[id]);
+        } else if (ui->mode == RO_UI_MENU) {
+            if (!ro_use_item(w, id)) ro_msg(w, "%s cannot be used.", ro_item_def(id)->name);
+        } else if (ui->tab == RO_SHOP_BUY) {
+            ro_shop_buy(w, id, 1);
+        } else {
+            ro_shop_sell(w, id, 1);
+        }
+        n = ro_ui_rows(ui, w, ids, 64);
+        select_row(ui, n);
+    }
+    return 1;
+}
+
+/* ---- drawing ---- */
+
+#define PX 70
+#define PY 60
+#define PW 500
+#define PH 360
+#define ROW_H 28
+
+static void draw_tabs(RoRenderer *r, const char *const *names, int n, int cur) {
+    int x = PX + 10;
+    for (int i = 0; i < n; i++) {
+        int w = ro_text_width(r, names[i]) + 20;
+        if (i == cur) ro_draw_rect(r, x, PY + 28, w, 22, 98, 128, 196, 32);
+        else ro_draw_rect(r, x, PY + 28, w, 22, 200, 206, 222, 32);
+        ro_draw_text(r, names[i], x + 10, PY + 30, i == cur ? 255 : 40, i == cur ? 255 : 48, i == cur ? 255 : 70);
+        x += w + 4;
+    }
+    ro_draw_rect(r, PX + 6, PY + 50, PW - 12, 1, 98, 128, 196, 32);
+}
+
+static void draw_row_bg(RoRenderer *r, int row, int selected) {
+    int y = PY + 56 + row * ROW_H;
+    if (selected) ro_draw_rect(r, PX + 8, y, PW - 16, ROW_H - 2, 255, 226, 150, 32);
+    else if (row & 1) ro_draw_rect(r, PX + 8, y, PW - 16, ROW_H - 2, 226, 230, 240, 32);
+}
+
+static void draw_item_rows(const RoUi *ui, const RoWorld *w, RoRenderer *r, const int *ids, int n, int shop_price) {
+    char line[96];
+    for (int row = 0; row < RO_UI_ROWS && ui->scroll + row < n; row++) {
+        int i = ui->scroll + row, id = ids[i];
+        const RoItemDef *d = ro_item_def(id);
+        int y = PY + 56 + row * ROW_H;
+        draw_row_bg(r, row, i == ui->sel);
+        ro_draw_icon(r, id, PX + 14, y + 1);
+        ro_draw_text(r, d->name, PX + 46, y + 4, 30, 34, 50);
+        if (shop_price == 1) snprintf(line, sizeof line, "%d z", d->price);
+        else if (shop_price == 2) snprintf(line, sizeof line, "%d z  x%d", ro_sell_price(id), ro_inv_count(&w->player, id));
+        else snprintf(line, sizeof line, "x %d", ro_inv_count(&w->player, id));
+        ro_draw_text(r, line, PX + PW - 20 - ro_text_width(r, line), y + 4, 60, 64, 90);
+    }
+    if (n == 0) ro_draw_text(r, "(nothing)", PX + 20, PY + 62, 120, 120, 140);
+    if (n > RO_UI_ROWS) {
+        snprintf(line, sizeof line, "%d-%d of %d", ui->scroll + 1, ui->scroll + RO_UI_ROWS < n ? ui->scroll + RO_UI_ROWS : n, n);
+        ro_draw_text(r, line, PX + PW - 20 - ro_text_width(r, line), PY + 30, 60, 64, 90);
+    }
+}
+
+static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+    const RoPlayer *p = &w->player;
+    char line[96];
+    for (int i = 0; i < 6; i++) {
+        int y = PY + 56 + i * ROW_H;
+        draw_row_bg(r, i, i == ui->sel);
+        int v = ro_stat(p, i);
+        snprintf(line, sizeof line, "%s", STAT_NAMES[i]);
+        ro_draw_text(r, line, PX + 20, y + 4, 30, 34, 50);
+        snprintf(line, sizeof line, "%d", v);
+        ro_draw_text(r, line, PX + 80, y + 4, 30, 34, 50);
+        if (v < RO_MAX_STAT) {
+            int cost = ro_stat_cost(v), ok = p->status_points >= cost;
+            snprintf(line, sizeof line, "+  (%d)", cost);
+            ro_draw_text(r, line, PX + 120, y + 4, ok ? 30 : 150, ok ? 110 : 150, ok ? 40 : 160);
+        }
+    }
+    int x = PX + 260, y = PY + 60;
+    const char *fmt[] = { "Lv %d   Exp %d%%", "HP %d / %d", "SP %d / %d", "ATK %d + %d", "DEF %d", "HIT %d   FLEE %d",
+                          "CRIT %d.%d%%", "Zeny %d" };
+    int expct = p->exp_next ? (int)((long)p->exp * 100 / p->exp_next) : 0;
+    snprintf(line, sizeof line, fmt[0], p->level, expct); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
+    snprintf(line, sizeof line, fmt[1], p->hp, p->max_hp); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
+    snprintf(line, sizeof line, fmt[2], p->sp, p->max_sp); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
+    snprintf(line, sizeof line, fmt[3], p->atk, RO_WEAPON_ATK); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
+    snprintf(line, sizeof line, fmt[4], p->def); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
+    snprintf(line, sizeof line, fmt[5], p->hit, p->flee); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
+    snprintf(line, sizeof line, fmt[6], p->cri / 10, p->cri % 10); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
+    snprintf(line, sizeof line, fmt[7], p->gold); ro_draw_text(r, line, x, y, 30, 34, 50); y += 34;
+    snprintf(line, sizeof line, "Status points: %d", p->status_points);
+    ro_draw_text(r, line, x, y, p->status_points ? 200 : 60, p->status_points ? 90 : 64, p->status_points ? 20 : 90);
+}
+
+void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+    if (ui->mode == RO_UI_NONE) return;
+    int ids[64];
+    int n = ro_ui_rows(ui, w, ids, 64);
+    ro_draw_rect(r, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0, 0, 0, 12);
+    char line[96];
+    if (ui->mode == RO_UI_MENU) {
+        ro_draw_panel(r, PX, PY, PW, PH, "Menu");
+        draw_tabs(r, TAB_NAMES, RO_TAB_COUNT, ui->tab);
+        if (ui->tab == RO_TAB_STATUS) draw_status(ui, w, r);
+        else draw_item_rows(ui, w, r, ids, n, 0);
+        ro_draw_text(r, ui->tab == RO_TAB_STATUS ? "A raise   </> tab   B close   SELECT save + quit"
+                                                 : "A use   </> tab   B close   SELECT save + quit",
+                     PX + 12, PY + PH - 24, 70, 76, 100);
+    } else {
+        const RoNpc *np = &w->map.npcs[ui->npc];
+        ro_draw_panel(r, PX, PY, PW, PH, np->name);
+        static const char *const shop_tabs[2] = { "Buy", "Sell" };
+        draw_tabs(r, shop_tabs, 2, ui->tab);
+        draw_item_rows(ui, w, r, ids, n, ui->tab == RO_SHOP_BUY ? 1 : 2);
+        snprintf(line, sizeof line, "Zeny %d", w->player.gold);
+        ro_draw_text(r, line, PX + PW - 20 - ro_text_width(r, line), PY + PH - 24, 30, 34, 50);
+        ro_draw_text(r, ui->tab == RO_SHOP_BUY ? "A buy 1   </> sell   B close" : "A sell 1   </> buy   B close",
+                     PX + 12, PY + PH - 24, 70, 76, 100);
+    }
+}

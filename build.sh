@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SRC=(engine/core.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/main.c)
+SRC=(engine/core.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/main.c)
 CFLAGS=(-std=c99 -O2 -Wall -Wextra -Iengine)
 ARMFLAGS=(-march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard)
 CROSS="${MIYOO_CROSS:-/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-}"
@@ -56,6 +56,11 @@ assets() {
         fi
         echo "assets: map $m from data/conv"
     done
+    if compgen -G "data/conv/icons/*.png" >/dev/null; then
+        mkdir -p assets/icons
+        cp data/conv/icons/*.png assets/icons/
+        echo "assets: $(find assets/icons -name '*.png' | wc -l) item icons from data/conv"
+    fi
     if [ -f data/conv/db/mobs.rdb ]; then
         mkdir -p assets/db
         cp data/conv/db/mobs.rdb data/conv/db/items.rdb assets/db/
@@ -191,7 +196,7 @@ ui() {
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -Dmain=ro_game_main -c engine/main.c -o build/ui/main.o $(pkg-config --cflags sdl2)
     # shellcheck disable=SC2046
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_ui build/ui/main.o engine/core.c engine/assets.c engine/atlas.c \
-        engine/soft_gfx.c engine/render.c engine/test_ui.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm \
+        engine/soft_gfx.c engine/render.c engine/ui.c engine/test_ui.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm \
         -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=SDL_UpdateTexture,--wrap=ro_tick
     rm -f build/ui/save.dat build/ui/*.ppm
     ./build/ro_ui build/ui/save.dat build/ui

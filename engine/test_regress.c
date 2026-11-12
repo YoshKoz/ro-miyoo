@@ -377,14 +377,37 @@ int main(void) {
         b16(&ri, 9999); b16(&ri, 3); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b32(&ri, 0); b32(&ri, 0);
         b16(&ri, 1);
         b16(&ri, 15); b16(&ri, 25); b16(&ri, 1); b16(&ri, 1); bstr(&ri, "rt_wb", 16); b16(&ri, 10); b16(&ri, 10);
+        b16(&ri, 1);                                              /* one shop NPC selling Red Potion + an unknown id */
+        b16(&ri, 5); b16(&ri, 5); b8(&ri, 4); bstr(&ri, "Tool Dealer", 24); bstr(&ri, "1_m_innkeeper", 24);
+        b8(&ri, 2); b16(&ri, 501); b16(&ri, 4242);
         write_file("rt_wa.rinfo", ri.b, (size_t)ri.n);
         Buf rb; rb.n = 0;
-        memcpy(rb.b, "RINF", 4); rb.n = 4; bstr(&rb, "", 16); b16(&rb, 0); b16(&rb, 0);   /* town: no spawns, no warps */
+        memcpy(rb.b, "RINF", 4); rb.n = 4; bstr(&rb, "", 16); b16(&rb, 0); b16(&rb, 0); b16(&rb, 0);   /* nothing */
         write_file("rt_wb.rinfo", rb.b, (size_t)rb.n);
         RoWorld w;
         CHECK(ro_world_new(&w, "./rt_wa.rmap") && w.n_mons == 5 && w.map.n_warps == 1 && strcmp(w.map.bgm, "12.mp3") == 0 &&
                   strcmp(w.map.name, "rt_wa") == 0,
               ".rinfo: 5 Porings spawned, unknown mob line skipped, 1 warp, bgm name");
+        CHECK(w.map.n_npcs == 1 && w.map.npcs[0].n_shop == 1 && w.map.npcs[0].shop[0] == 501 &&
+                  strcmp(w.map.npcs[0].sprite, "1_m_innkeeper") == 0 && w.map.npcs[0].dir == 4,
+              ".rinfo: shop NPC parsed, item the db lacks left out of its list");
+        {
+            RVec2 keep = w.player.pos;
+            w.player.pos.x = 5 * RO_TILE; w.player.pos.y = 6 * RO_TILE - 40;   /* feet at (5,6): next to the NPC */
+            RoInput b; memset(&b, 0, sizeof b); b.interact = 1;
+            ro_inv_add(&w.player, ITEM_POTION, 1);
+            ro_tick(&w, &b);
+            CHECK(w.talk_npc == 0 && ro_inv_count(&w.player, ITEM_POTION) == 1, "B next to an NPC talks to it (no potion drunk)");
+            w.player.gold = 120;
+            CHECK(ro_shop_buy(&w, ITEM_POTION, 2) && w.player.gold == 20 && ro_inv_count(&w.player, ITEM_POTION) == 3,
+                  "shop: buy 2 Red Potions for 100 zeny");
+            CHECK(!ro_shop_buy(&w, ITEM_POTION, 1) && w.player.gold == 20, "shop: not enough zeny, nothing bought");
+            CHECK(ro_shop_sell(&w, ITEM_POTION, 3) && w.player.gold == 95 && ro_inv_count(&w.player, ITEM_POTION) == 0,
+                  "shop: sell 3 for half the Buy price (3 x 25)");
+            CHECK(!ro_shop_sell(&w, ITEM_POTION, 1), "shop: cannot sell what you do not have");
+            w.player.pos = keep;
+            w.talk_npc = -1;
+        }
         int in_map = 1;
         for (int i = 0; i < w.n_mons; i++) if (!ro_can_move_box(&w, w.mons[i].pos)) in_map = 0;
         CHECK(in_map, ".rinfo: spawned monsters stand on walkable cells");
