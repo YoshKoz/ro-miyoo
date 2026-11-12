@@ -1,10 +1,14 @@
 #!/bin/sh
-# Onion OS launcher for RO Miyoo. Runs from the app folder, logs to log.txt.
+# Onion OS launcher for RO Miyoo. Runs from the app folder, logs to log.txt (earlier sessions: log.<n>.txt).
 # Pauses MainUI; lib/ holds the bundled libs (libEGL/libGLESv2 only because libSDL2.a links them).
 # Sound: the SDL port plays through MI_AO directly, which Onion's audioserver holds while an app runs, so the
 # audioserver is stopped for the game and restarted afterwards the way .tmp_update/runtime.sh starts it.
 cd "$(dirname "$0")" || exit 1
 export LD_LIBRARY_PATH="$PWD/lib:/config/lib:/customer/lib:$LD_LIBRARY_PATH"
+# Keep the previous session's log: a relaunch after a crash or a save/reload test must not erase it.
+n=1
+while [ -f "log.$n.txt" ]; do n=$((n + 1)); done
+[ -f log.txt ] && mv log.txt "log.$n.txt"
 {
     echo "=== $(date) ==="
     echo "cpu governor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)"
