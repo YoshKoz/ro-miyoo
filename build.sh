@@ -43,15 +43,23 @@ assets() {
     else
         echo "assets: no data/conv sprites, engine will use placeholder sprites"
     fi
-    if [ -f data/conv/maps/prt_fild08.rmap ]; then
-        cp data/conv/maps/prt_fild08.rmap data/conv/maps/prt_fild08.rgnd data/conv/maps/prt_fild08_ground.png assets/maps/
-        echo "assets: prt_fild08 from data/conv"
-    fi
-    if [ -f data/conv/maps/prt_fild08.rdec ] && [ -d data/conv/decor/prt_fild08 ]; then
-        mkdir -p assets/decor/prt_fild08
-        cp data/conv/maps/prt_fild08.rdec assets/maps/
-        cp data/conv/decor/prt_fild08/*.png assets/decor/prt_fild08/
-        echo "assets: prt_fild08 decor from data/conv"
+    # every converted map: walk grid, ground, decor, spawns/warps/bgm (tools/ro_assets.sh)
+    for f in data/conv/maps/*.rmap; do
+        [ -f "$f" ] || continue
+        m=$(basename "$f" .rmap)
+        for ext in .rmap .rgnd _ground.png .rdec .rinfo; do
+            [ -f "data/conv/maps/$m$ext" ] && cp "data/conv/maps/$m$ext" assets/maps/
+        done
+        if [ -d "data/conv/decor/$m" ]; then
+            mkdir -p "assets/decor/$m"
+            cp "data/conv/decor/$m"/*.png "assets/decor/$m/"
+        fi
+        echo "assets: map $m from data/conv"
+    done
+    if [ -f data/conv/db/mobs.rdb ]; then
+        mkdir -p assets/db
+        cp data/conv/db/mobs.rdb data/conv/db/items.rdb assets/db/
+        echo "assets: game db from data/conv"
     fi
     python3 tools/gen_playtest_map.py assets/maps/playtest.txt
     cp "$(find_font)" assets/fonts/LiberationSans-Regular.ttf

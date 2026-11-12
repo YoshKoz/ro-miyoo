@@ -74,10 +74,11 @@ Install and test steps: `packaging/PLAYTEST.md`.
 ## 4. Asset conversion (needs your own `data.grf`)
 
 ```sh
-node extract-grf.mjs --extract data/raw --grf data.grf --match "<regex>"
-node extract-grf.mjs --maps data/rawmaps --grf data.grf --map prt_fild08
-uv run tools/ro_convert.py sprite|gat|gnd ...    # -> data/conv/
-./build.sh assets
+# rAthena files at the commit pinned in docs/sources.md, any layout under one folder:
+#   db/pre-re/{mob_db,item_db_usable,item_db_etc,item_db_equip}.yml
+#   npc/pre-re/mobs/fields/prontera.txt  npc/warps/cities/prontera.txt  npc/pre-re/warps/fields/prontera_fild.txt
+tools/ro_assets.sh /path/to/data.grf /path/to/extract-grf.mjs /path/to/rathena prontera prt_fild08
+./build.sh assets        # stages data/conv into assets/
 ```
 
-Not run during review prep (no `data.grf` on the review machine). Per `docs/progress.md`, M2 is "BLOCKED on assets" for the full gate; that file records a map and sprites as converted, so the author has run parts of it.
+Needs node 18+ and uv. Output: `data/conv/{maps,decor,sprites,db}` (never committed).
