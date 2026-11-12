@@ -30,7 +30,7 @@ Controleer na het bouwen in de uitvoer van `assets` de regels
 | D-pad | lopen |
 | A | dichtstbijzijnde monster aanvallen (vasthouden = blijven aanvallen) |
 | X | Bash |
-| B | oppakken / potion drinken |
+| B | potion drinken (oppakken gaat vanzelf: loop over een drop) |
 | START (of MENU) | pauze |
 | SELECT | opslaan en afsluiten |
 
