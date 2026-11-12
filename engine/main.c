@@ -13,6 +13,7 @@
 #include "core.h"
 #include "render.h"
 #include "ui.h"
+#include "audio.h"
 
 #define DEFAULT_ASSETS "assets"
 #define DEFAULT_MAP "assets/maps/prontera.rmap"
@@ -201,6 +202,7 @@ int main(int argc, char **argv) {
         }
         SDL_RendererInfo info;
         if (SDL_GetRendererInfo(ren, &info) == 0) printf("render driver: %s\n", info.name);
+        ro_audio_init(asset_dir);
     }
 
     RoRenderer *r = ro_render_alloc();
@@ -295,6 +297,8 @@ int main(int argc, char **argv) {
             in.pause = 0;
         }
         Uint64 c1 = SDL_GetPerformanceCounter();
+        ro_audio_map(&world);
+        ro_audio_events(&world);
         ro_render_frame(r, &world);
         ro_ui_draw(&ui, &world, r);
         Uint64 c2 = SDL_GetPerformanceCounter();
@@ -357,6 +361,7 @@ int main(int argc, char **argv) {
         if (ro_save(&world, save_path)) printf("saved %s\n", save_path);
         else fprintf(stderr, "save to %s FAILED\n", save_path);
     }
+    ro_audio_quit();
     ro_render_free(r);
     if (tex) SDL_DestroyTexture(tex);
     if (ren) SDL_DestroyRenderer(ren);
