@@ -23,6 +23,115 @@ static void write_map(void) {
 
 static void ticks(RoWorld *w, int n, const RoInput *in) { for (int i = 0; i < n; i++) ro_tick(w, in); }
 
+
+/* ---- pathfinding ---- */
+
+/* rows of text -> map file; '#' wall, 't' tree (both unwalkable), '.' grass, P spawn, 1 Poring */
+static void write_rows(const char *path, int w, int h, const char *const *rows) {
+    FILE *f = fopen(path, "w");
+    if (!f) { perror(path); exit(2); }
+    fprintf(f, "%d %d\n", w, h);
+    for (int y = 0; y < h; y++) fprintf(f, "%s\n", rows[y]);
+    fclose(f);
+}
+
+static void path_tests(void) {
+    const char *PM = "gp_path.txt";
+    /* a vertical wall at x=6 with a single gap at y=7 */
+    const char *rows[9] = {
+        "##############",
+        "#.....#......#",
+        "#.....#......#",
+        "#.....#......#",
+        "#.....#......#",
+        "#.....#......#",
+        "#.....#......#",
+        "#............#",
+        "##############",
+    };
+    write_rows(PM, 14, 9, rows);
+    RoWorld w;
+    if (!ro_world_new(&w, PM)) exit(2);
+    int nx = -1, ny = -1;
+
+    CHECK(!ro_path_next(&w, 3, 3, 3, 3, &nx, &ny), "path: start == goal gives no step");
+    CHECK(ro_path_next(&w, 3, 3, 5, 3, &nx, &ny) && nx == 4 && ny == 3, "path: open ground steps straight at the goal");
+    CHECK(ro_path_next(&w, 5, 3, 8, 3, &nx, &ny) && ny > 3, "path: wall in the way, first step heads for the gap");
+    CHECK(!(nx == 6 && ny == 3), "path: never steps into the wall");
+    CHECK(!ro_path_next(&w, 3, 3, 6, 3, &nx, &ny), "path: goal inside the wall gives no path");
+
+    /* walk a full path and check it arrives in a sane number of steps and never crosses the wall */
+    int cx = 5, cy = 3, steps = 0, crossed = 0;
+    while (!(cx == 8 && cy == 3) && steps < 40 && ro_path_next(&w, cx, cy, 8, 3, &nx, &ny)) {
+        if (!ro_map_walkable(&w, nx, ny)) crossed = 1;
+        cx = nx; cy = ny; steps++;
+    }
+    CHECK(cx == 8 && cy == 3, "path: reaches the goal tile around the wall");
+    CHECK(steps <= 12 && !crossed, "path: route is short and only uses walkable tiles");
+    ro_world_free(&w);
+
+    /* a goal farther than RO_PATH_R tiles is outside the search window */
+    const char *far[3] = {
+        "################################",
+        "#..............................#",
+        "################################",
+    };
+    write_rows(PM, 32, 3, far);
+    if (!ro_world_new(&w, PM)) exit(2);
+    CHECK(!ro_path_next(&w, 2, 1, 2 + RO_PATH_R + 1, 1, &nx, &ny), "path: goal outside the search window gives no path");
+    CHECK(ro_path_next(&w, 2, 1, 2 + RO_PATH_R, 1, &nx, &ny) && nx == 3, "path: goal on the window edge is still found");
+    ro_world_free(&w);
+
+    /* a goal sealed in by walls on every side */
+    const char *sealed[5] = { "#######", "#.#...#", "###...#", "#.....#", "#######" };
+    write_rows(PM, 7, 5, sealed);
+    if (!ro_world_new(&w, PM)) exit(2);
+    CHECK(!ro_path_next(&w, 4, 3, 1, 1, &nx, &ny), "path: sealed-off goal gives no path");
+    ro_world_free(&w);
+
+    /* two diagonal walls: the path may not squeeze between them */
+    const char *diag[5] = { "#####", "#.#.#", "##.##", "#.#.#", "#####" };
+    write_rows(PM, 5, 5, diag);
+    if (!ro_world_new(&w, PM)) exit(2);
+    CHECK(!ro_path_next(&w, 1, 1, 3, 3, &nx, &ny), "path: no diagonal squeeze between two blocked corners");
+    ro_world_free(&w);
+
+    /* a Poring chases the player around the wall and reaches attack range */
+    const char *chase[9] = {
+        "##############",
+        "#.....#......#",
+        "#.....#......#",
+        "#.....#......#",
+        "#.....#......#",
+        "#.....#......#",
+        "#.....#......#",
+        "#............#",
+        "##############",
+    };
+    /* player at (5,3), Poring at (7,3): 96 px apart, inside aggro range, wall between */
+    write_rows(PM, 14, 9, chase);
+    if (!ro_world_new(&w, PM)) exit(2);
+    w.n_mons = 1;
+    w.mons[0].type = MON_PORING;
+    w.mons[0].state = RO_MON_IDLE;
+    w.mons[0].hp = w.mons[0].max_hp = 100000;
+    w.mons[0].atk_min = w.mons[0].atk_max = 0;
+    w.mons[0].pos.x = 7 * RO_TILE;
+    w.mons[0].pos.y = 3 * RO_TILE - 12;
+    w.player.pos.x = 5 * RO_TILE;
+    w.player.pos.y = 3 * RO_TILE - 12;
+    w.player.hp = w.player.max_hp = 1000000;
+    RoInput none; memset(&none, 0, sizeof none);
+    int reached = -1;
+    for (int t = 0; t < 600; t++) {
+        ro_tick(&w, &none);
+        if (w.mons[0].state == RO_MON_ATTACK) { reached = t; break; }
+    }
+    CHECK(reached >= 0, "chase: a monster behind a wall finds the gap and reaches the player");
+    ro_world_free(&w);
+    remove(PM);
+}
+
 int main(void) {
     write_map();
     RoWorld w;
@@ -110,6 +219,8 @@ int main(void) {
           "points spread over STR/VIT/AGI/DEX");
     CHECK(w.player.hp == w.player.max_hp && w.player.sp == w.player.max_sp, "level-up refills HP and SP");
     ro_world_free(&w);
+
+    path_tests();
 
     remove(MAP);
     printf(fails ? "GAMEPLAY TESTS FAILED: %d\n" : "ALL GAMEPLAY TESTS PASSED\n", fails);

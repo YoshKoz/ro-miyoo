@@ -479,6 +479,75 @@ int ro_inv_take(RoPlayer *p, int type) {
 
 /* ---------------- monster AI ---------------- */
 
+/* ---------------- pathfinding ---------------- */
+
+/* Straight tile line (Bresenham) from a to b; 1 when every tile on it is walkable. */
+static int ro_line_clear(const RoWorld *w, int ax, int ay, int bx, int by) {
+    int dx = abs(bx - ax), dy = -abs(by - ay);
+    int sx = ax < bx ? 1 : -1, sy = ay < by ? 1 : -1;
+    int err = dx + dy;
+    for (;;) {
+        if (!ro_map_walkable(w, ax, ay)) return 0;
+        if (ax == bx && ay == by) return 1;
+        int e2 = 2 * err;
+        if (e2 >= dy) { err += dy; ax += sx; }
+        if (e2 <= dx) { err += dx; ay += sy; }
+    }
+}
+
+#define PATH_W (2 * RO_PATH_R + 1)
+#define PATH_N (PATH_W * PATH_W)
+#define PATH_MAX_EXPAND 400
+
+int ro_path_next(const RoWorld *w, int sx, int sy, int gx, int gy, int *nx, int *ny) {
+    if (sx == gx && sy == gy) return 0;
+    int ox = sx - RO_PATH_R, oy = sy - RO_PATH_R;           /* window origin in map tiles */
+    int lgx = gx - ox, lgy = gy - oy;
+    if (lgx < 0 || lgy < 0 || lgx >= PATH_W || lgy >= PATH_W) return 0;
+    if (!ro_map_walkable(w, gx, gy) || !ro_map_walkable(w, sx, sy)) return 0;
+
+    static const int D[8][2] = { {1,0},{-1,0},{0,1},{0,-1},{1,1},{-1,1},{1,-1},{-1,-1} };
+    int g[PATH_N], f[PATH_N], parent[PATH_N];
+    uint8_t state[PATH_N];                                  /* 0 unseen, 1 open, 2 closed */
+    for (int i = 0; i < PATH_N; i++) { g[i] = 0; f[i] = 0; parent[i] = -1; state[i] = 0; }
+
+    int start = RO_PATH_R * PATH_W + RO_PATH_R, goal = lgy * PATH_W + lgx;
+    #define H(ix, iy) (10 * (abs((ix) - lgx) + abs((iy) - lgy)) - 6 * ((abs((ix) - lgx) < abs((iy) - lgy)) ? abs((ix) - lgx) : abs((iy) - lgy)))
+    state[start] = 1;
+    f[start] = H(RO_PATH_R, RO_PATH_R);
+    for (int expanded = 0; expanded < PATH_MAX_EXPAND; expanded++) {
+        int cur = -1;
+        for (int i = 0; i < PATH_N; i++)                    /* linear scan: the window is only 625 nodes */
+            if (state[i] == 1 && (cur < 0 || f[i] < f[cur])) cur = i;
+        if (cur < 0) return 0;
+        if (cur == goal) {
+            int step = goal;
+            while (parent[step] != start) step = parent[step];
+            *nx = ox + step % PATH_W;
+            *ny = oy + step / PATH_W;
+            return 1;
+        }
+        state[cur] = 2;
+        int cx = cur % PATH_W, cy = cur / PATH_W;
+        for (int k = 0; k < 8; k++) {
+            int ax = cx + D[k][0], ay = cy + D[k][1];
+            if (ax < 0 || ay < 0 || ax >= PATH_W || ay >= PATH_W) continue;
+            if (!ro_map_walkable(w, ox + ax, oy + ay)) continue;
+            if (k >= 4 && (!ro_map_walkable(w, ox + cx + D[k][0], oy + cy) ||
+                           !ro_map_walkable(w, ox + cx, oy + cy + D[k][1])))
+                continue;                                   /* no cutting corners */
+            int ni = ay * PATH_W + ax, ng = g[cur] + (k < 4 ? 10 : 14);
+            if (state[ni] == 2 || (state[ni] == 1 && ng >= g[ni])) continue;
+            g[ni] = ng;
+            f[ni] = ng + H(ax, ay);
+            parent[ni] = cur;
+            state[ni] = 1;
+        }
+    }
+    #undef H
+    return 0;
+}
+
 static void ro_monster_step(RoWorld *w, RoMonster *m, int dir, float speed) {
     /* Try dir, then rotated alternatives; update facing on success. */
     int order[4] = { dir, (dir + 1) & 7, (dir + 3) & 7, (dir + 2) & 7 };
@@ -533,7 +602,24 @@ static void ro_monster_tick(RoWorld *w, int i) {
         } else if (dist > aggro_range * 2) {
             m->state = RO_MON_IDLE;
         } else {
-            ro_monster_step(w, m, ro_facing_f(dx, dy), 2.0f);
+            /* Straight at the player when the way is clear; otherwise follow an A* waypoint
+             * (recomputed every 10 ticks) so trees and walls do not trap the monster. */
+            int mtx = (int)((m->pos.x + 24) / RO_TILE), mty = (int)((m->pos.y + 36) / RO_TILE);
+            int ptx = (int)((p->pos.x + 24) / RO_TILE), pty = (int)((p->pos.y + 36) / RO_TILE);
+            float tx = dx, ty = dy;
+            if (ro_line_clear(w, mtx, mty, ptx, pty)) {
+                m->wp_ok = 0;
+            } else {
+                if (m->path_t-- <= 0) {
+                    m->path_t = 10;
+                    m->wp_ok = ro_path_next(w, mtx, mty, ptx, pty, &m->wp_x, &m->wp_y);
+                }
+                if (m->wp_ok) {
+                    tx = (float)(m->wp_x * RO_TILE + 24) - (m->pos.x + 24);
+                    ty = (float)(m->wp_y * RO_TILE + 24) - (m->pos.y + 36);
+                }
+            }
+            ro_monster_step(w, m, ro_facing_f(tx, ty), 2.0f);
             moved = 1;
         }
         break;

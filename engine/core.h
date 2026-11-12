@@ -92,6 +92,8 @@ typedef struct {
     int anim_frame;
     int wander_t;
     int wander_dir;
+    int path_t;                    /* ticks until the chase path is recomputed (not saved) */
+    int wp_ok, wp_x, wp_y;         /* next waypoint tile from the last A* (not saved) */
 } RoMonster;
 
 typedef struct {
@@ -180,6 +182,12 @@ void ro_tick(RoWorld *w, const RoInput *in);
 int  ro_map_tile(const RoWorld *w, int tx, int ty);      /* -1 out of range */
 int  ro_map_walkable(const RoWorld *w, int tx, int ty);
 int  ro_can_move_box(const RoWorld *w, RVec2 pos);       /* 24x24 hitbox, bottom half of sprite */
+
+/* Bounded A* on the tile grid: 8-way, no corner cutting, searched inside a window of
+ * +-RO_PATH_R tiles around (sx, sy). Writes the first tile of the path to (*nx, *ny).
+ * Returns 1 if a path exists, 0 if none, the goal is outside the window or start == goal. */
+#define RO_PATH_R 12
+int  ro_path_next(const RoWorld *w, int sx, int sy, int gx, int gy, int *nx, int *ny);
 
 /* Camera, px top-left of screen, clamped to map */
 void ro_camera(const RoWorld *w, int *cam_x, int *cam_y);
