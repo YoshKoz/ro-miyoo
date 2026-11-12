@@ -18,7 +18,9 @@
 
 #define CELL_PX 26.0f                  /* screen px per RO cell */
 #define ZOOM (CELL_PX / (float)RO_TILE)
-#define TEXT_SLOTS 5
+#define TEXT_CACHE 64               /* rendered strings kept (HUD + menu lines), least recently used is replaced */
+#define ICON_CACHE 96
+#define NPC_SPR_CACHE 16
 #define KEY 0xF81Fu                    /* colour key = transparent (RGBA alpha < 128 in the source PNG) */
 
 typedef RoSprFrame SprFrame;
@@ -28,7 +30,9 @@ typedef struct { SgSurf tex; int n_actions; SprAction *a; RoSprMeta meta; } Spr;
 typedef RoGndCell GndCell;
 typedef struct { int w, h; SgSurf tex; GndCell *c; RoGndMeta meta; } Gnd;
 
-typedef struct { uint8_t *m; int w, h; char s[96]; } TextSlot;   /* m = 8-bit glyph coverage */
+typedef struct { uint8_t *m; int w, h; char s[96]; long used; } TextSlot;   /* m = 8-bit glyph coverage */
+typedef struct { int id; SgSurf s; } IconSlot;                            /* id 0 = free, s.px NULL = no icon file */
+typedef struct { char name[RO_NAME_LEN]; Spr spr; int ok; } NpcSpr;
 
 /* Ground chunk cache. A gnd cell is 2x2 gat cells = 96 world units = exactly 52 screen px, so the ground can be
  * rasterised once per chunk in screen space and then only copied: rasterising 140 tinted cells every frame cost
@@ -51,7 +55,10 @@ struct RoRenderer {
     SgSurf scr;
     SgSurf atlas;                  /* procedural placeholder atlas, colour-keyed */
     TTF_Font *font;
-    TextSlot text[TEXT_SLOTS];
+    TextSlot text[TEXT_CACHE];
+    long text_clock;
+    IconSlot icon[ICON_CACHE];
+    NpcSpr npc[NPC_SPR_CACHE];
     Spr spr[SPR_COUNT];
     int have_spr;                  /* 1 = real player sprites loaded, 0 = procedural placeholder */
     Spr mspr[RO_MAX_MOB_DEFS];     /* per monster definition (ro_mon_def(i)->sprite); tex.px NULL = placeholder */
@@ -246,7 +253,9 @@ void ro_render_free(RoRenderer *r) {
     ro_rgnd_free(&r->gnd.meta);
     for (int i = 0; i < CHUNK_SLOTS; i++) surf_free(&r->chunk[i].s);
     decor_free(&r->dec);
-    for (int i = 0; i < TEXT_SLOTS; i++) free(r->text[i].m);
+    for (int i = 0; i < TEXT_CACHE; i++) free(r->text[i].m);
+    for (int i = 0; i < ICON_CACHE; i++) surf_free(&r->icon[i].s);
+    for (int i = 0; i < NPC_SPR_CACHE; i++) spr_free(&r->npc[i].spr);
     if (r->font) TTF_CloseFont(r->font);
     if (TTF_WasInit()) TTF_Quit();
     free(r->fb);
@@ -310,34 +319,109 @@ void ro_render_prof_take(RoRenderer *r, RoRenderProf *out) {
     memset(&r->prof, 0, sizeof r->prof);
 }
 
-static void text_line(RoRenderer *r, int slot, const char *s, float x, float y, float cr, float cg, float cb) {
-    TextSlot *t = &r->text[slot];
-    if (!r->font || !s || !*s) return;
-    if (strcmp(s, t->s) != 0 || !t->m) {
-        double t0 = prof_now();
-        r->prof.text_renders++;
-        SDL_Surface *src = TTF_RenderUTF8_Blended(r->font, s, (SDL_Color){ 255, 255, 255, 255 });
-        if (!src) return;
-        SDL_Surface *surf = SDL_ConvertSurfaceFormat(src, SDL_PIXELFORMAT_ARGB8888, 0);
-        SDL_FreeSurface(src);
-        if (!surf) return;
-        uint8_t *m = (uint8_t *)realloc(t->m, (size_t)surf->w * surf->h);
-        if (!m) { SDL_FreeSurface(surf); return; }
-        t->m = m;
-        for (int yy = 0; yy < surf->h; yy++) {
-            const uint32_t *row = (const uint32_t *)((const uint8_t *)surf->pixels + (size_t)yy * surf->pitch);
-            for (int xx = 0; xx < surf->w; xx++) m[(size_t)yy * surf->w + xx] = (uint8_t)(row[xx] >> 24);
-        }
-        t->w = surf->w;
-        t->h = surf->h;
-        snprintf(t->s, sizeof t->s, "%s", s);
-        SDL_FreeSurface(surf);
-        double d = prof_now() - t0; /* SDL_ttf time: book it on RP_TEXT, not RP_HUD */
-        r->prof.ms[RP_TEXT] += d;
-        r->prof.ms[RP_HUD] -= d;
+/* Cached glyph mask for s (rendered once with SDL_ttf, then reused until it is the least recently used). */
+static const TextSlot *text_get(RoRenderer *r, const char *s) {
+    if (!r->font || !s || !*s) return NULL;
+    TextSlot *lru = &r->text[0];
+    for (int i = 0; i < TEXT_CACHE; i++) {
+        TextSlot *t = &r->text[i];
+        if (t->m && strcmp(t->s, s) == 0) { t->used = ++r->text_clock; return t; }
+        if (!t->m || t->used < lru->used) lru = t;
     }
+    double t0 = prof_now();
+    r->prof.text_renders++;
+    SDL_Surface *src = TTF_RenderUTF8_Blended(r->font, s, (SDL_Color){ 255, 255, 255, 255 });
+    if (!src) return NULL;
+    SDL_Surface *surf = SDL_ConvertSurfaceFormat(src, SDL_PIXELFORMAT_ARGB8888, 0);
+    SDL_FreeSurface(src);
+    if (!surf) return NULL;
+    uint8_t *m = (uint8_t *)realloc(lru->m, (size_t)surf->w * surf->h);
+    if (!m) { SDL_FreeSurface(surf); return NULL; }
+    lru->m = m;
+    for (int yy = 0; yy < surf->h; yy++) {
+        const uint32_t *row = (const uint32_t *)((const uint8_t *)surf->pixels + (size_t)yy * surf->pitch);
+        for (int xx = 0; xx < surf->w; xx++) m[(size_t)yy * surf->w + xx] = (uint8_t)(row[xx] >> 24);
+    }
+    lru->w = surf->w;
+    lru->h = surf->h;
+    snprintf(lru->s, sizeof lru->s, "%s", s);
+    lru->used = ++r->text_clock;
+    SDL_FreeSurface(surf);
+    double d = prof_now() - t0; /* SDL_ttf time: book it on RP_TEXT, not RP_HUD */
+    r->prof.ms[RP_TEXT] += d;
+    r->prof.ms[RP_HUD] -= d;
+    return lru;
+}
+
+static void text_line(RoRenderer *r, const char *s, float x, float y, float cr, float cg, float cb) {
+    const TextSlot *t = text_get(r, s);
+    if (!t) return;
     sg_mask(&r->scr, t->m, t->w, t->h, (int)x + 1, (int)y + 1, sg_rgb(0, 0, 0), 26);
     sg_mask(&r->scr, t->m, t->w, t->h, (int)x, (int)y, col(cr, cg, cb), 32);
+}
+
+/* ---- drawing API for the UI layer (engine/ui.c) ---- */
+
+void ro_draw_text(RoRenderer *r, const char *s, int x, int y, int cr, int cg, int cb) {
+    const TextSlot *t = text_get(r, s);
+    if (t) sg_mask(&r->scr, t->m, t->w, t->h, x, y, sg_rgb(cr, cg, cb), 32);
+}
+
+int ro_text_width(RoRenderer *r, const char *s) {
+    const TextSlot *t = text_get(r, s);
+    return t ? t->w : 0;
+}
+
+void ro_draw_rect(RoRenderer *r, int x, int y, int w, int h, int cr, int cg, int cb, int alpha32) {
+    if (alpha32 >= 32) sg_fill(&r->scr, x, y, w, h, sg_rgb(cr, cg, cb));
+    else sg_blend(&r->scr, x, y, w, h, sg_rgb(cr, cg, cb), alpha32);
+}
+
+/* RO-style window: light body, blue title strip, thin dark frame. */
+void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *title) {
+    sg_fill(&r->scr, x - 1, y - 1, w + 2, h + 2, sg_rgb(40, 52, 82));
+    sg_fill(&r->scr, x, y, w, h, sg_rgb(236, 238, 246));
+    sg_fill(&r->scr, x, y, w, 22, sg_rgb(98, 128, 196));
+    sg_fill(&r->scr, x, y + 21, w, 1, sg_rgb(60, 80, 140));
+    if (title) ro_draw_text(r, title, x + 8, y + 2, 255, 255, 255);
+}
+
+/* 24x24 item icon from <assets>/icons/<id>.png (tools/ro_assets.sh), the placeholder atlas when there is none. */
+void ro_draw_icon(RoRenderer *r, int id, int x, int y) {
+    IconSlot *slot = NULL;
+    for (int i = 0; i < ICON_CACHE && !slot; i++)
+        if (r->icon[i].id == id) slot = &r->icon[i];
+    if (!slot) {
+        slot = &r->icon[(unsigned)id % ICON_CACHE];
+        surf_free(&slot->s);
+        slot->id = id;
+        char path[512];
+        snprintf(path, sizeof path, "%s/icons/%d.png", r->asset_dir, id);
+        FILE *f = fopen(path, "rb");
+        if (f) { fclose(f); load_png(&slot->s, path); }
+    }
+    if (slot->s.px) {
+        sg_blit_key(&r->scr, &slot->s, 0, 0, slot->s.w, slot->s.h, x, y, (uint16_t)KEY);
+    } else {
+        float u0, v0, u1, v1;
+        ro_atlas_item_uv(id, &u0, &v0, &u1, &v1);
+        sg_blit_key(&r->scr, &r->atlas, (int)(u0 * RO_ATLAS_SIZE + 0.5f), (int)(v0 * RO_ATLAS_SIZE + 0.5f), 24, 24, x, y,
+                    (uint16_t)KEY);
+    }
+}
+
+/* NPC sprite sprites/npc_<name>, loaded on first use; NULL when missing (the NPC is drawn as a placeholder). */
+static const Spr *npc_sprite(RoRenderer *r, const char *name) {
+    for (int i = 0; i < NPC_SPR_CACHE; i++)
+        if (r->npc[i].name[0] && strcmp(r->npc[i].name, name) == 0) return r->npc[i].ok ? &r->npc[i].spr : NULL;
+    NpcSpr *e = NULL;
+    for (int i = 0; i < NPC_SPR_CACHE && !e; i++) if (!r->npc[i].name[0]) e = &r->npc[i];
+    if (!e) { e = &r->npc[0]; spr_free(&e->spr); }
+    snprintf(e->name, sizeof e->name, "%s", name);
+    char file[64];
+    snprintf(file, sizeof file, "npc_%s", name);
+    e->ok = load_spr(&e->spr, r->asset_dir, file);
+    return e->ok ? &e->spr : NULL;
 }
 
 /* Rasterise ground chunk (ccx, ccy) into s: gnd cells overlapping it, black where the map has none. */
@@ -429,6 +513,15 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
             }
     }
 
+    /* warp portals: a pulsing blue glow on the warp cell */
+    for (int i = 0; i < w->map.n_warps; i++) {
+        const RoWarp *wp = &w->map.warps[i];
+        int fx = (int)floorf(SX(wp->x * RO_TILE + 24)), fy = (int)floorf(SY(wp->y * RO_TILE + 24));
+        if (fx < -40 || fx > RO_SCREEN_W + 40 || fy < -40 || fy > RO_SCREEN_H + 40) continue;
+        int pulse = (w->tick / 4) % 8;
+        sg_ellipse_blend(scr, fx, fy, 16 + pulse / 2, 7 + pulse / 4, sg_rgb(90, 160, 255), 12);
+        sg_ellipse_blend(scr, fx, fy, 8, 3, sg_rgb(220, 240, 255), 18);
+    }
     prof_mark(r, RP_GROUND, &prof_t);
 
     /* animation state from movement since last frame */
@@ -439,9 +532,14 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
     }
     int t_ms = w->tick * RO_TICK_MS;
 
-    typedef struct { float y; int kind; int idx; } Ent;   /* kind 0 monster, 1 item, 2 player, 3 decor */
-    Ent ents[RO_MAX_MONSTERS + RO_MAX_GROUND_ITEMS + 1 + MAX_VIS_DECOR];
+    typedef struct { float y; int kind; int idx; } Ent;   /* kind 0 monster, 1 item, 2 player, 3 decor, 4 NPC */
+    Ent ents[RO_MAX_MONSTERS + RO_MAX_GROUND_ITEMS + 1 + MAX_VIS_DECOR + RO_MAX_NPCS];
     int n = 0;
+    for (int i = 0; i < w->map.n_npcs; i++) {
+        float fx = SX(w->map.npcs[i].x * RO_TILE + 24), fy = SY(w->map.npcs[i].y * RO_TILE + 40);
+        if (fx > -80 && fx < RO_SCREEN_W + 80 && fy > -20 && fy < RO_SCREEN_H + 120)
+            ents[n++] = (Ent){ (float)(w->map.npcs[i].y * RO_TILE), 4, i };
+    }
     /* visible decor; sort key = foot y - 40 so it compares with the entities' pos.y (feet at pos.y + 40) */
     for (int i = 0, nd = 0; i < r->dec.meta.n_inst && nd < MAX_VIS_DECOR; i++) {
         const RoDecInst *d = &r->dec.meta.i[i];
@@ -508,6 +606,20 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
             float fx = SX(it->pos.x + 24), fy = SY(it->pos.y + 40) + bob;
             sg_blit_key(scr, &r->atlas, (int)(u0 * RO_ATLAS_SIZE + 0.5f), (int)(v0 * RO_ATLAS_SIZE + 0.5f), 24, 24,
                         (int)floorf(fx - 12), (int)floorf(fy - 20), (uint16_t)KEY);
+        } else if (ents[i].kind == 4) {
+            const RoNpc *np = &w->map.npcs[ents[i].idx];
+            float fx = SX(np->x * RO_TILE + 24), fy = SY(np->y * RO_TILE + 40);
+            const Spr *ns = npc_sprite(r, np->sprite);
+            int ro_dir = (4 - np->dir) & 7;                  /* rAthena 0 N counter-clockwise -> act 0 S clockwise */
+            if (ns && ns->n_actions > ro_dir && ns->a[ro_dir].n) {
+                const SprAction *a = &ns->a[ro_dir];
+                draw_frame(r, ns, &a->f[(t_ms / (a->delay ? a->delay : 150)) % a->n], fx, fy);
+            } else {
+                float u0, v0, u1, v1;
+                ro_atlas_player_uv(0, 0, &u0, &v0, &u1, &v1);
+                float hs = 24.0f * ZOOM * 1.6f;
+                atlas_quad(r, (int)(fx - hs), (int)(fy - 2 * hs + 4), (int)(fx + hs), (int)(fy + 4), u0, v0, u1, v1);
+            }
         } else if (ents[i].kind == 3) {
             const RoDecInst *d = &r->dec.meta.i[ents[i].idx];
             const RoDecType *t = &r->dec.meta.t[d->type];
@@ -560,14 +672,19 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
     rect(r, 8, 38, 8 + 160.0f * (float)p->exp / (float)(p->exp_next ? p->exp_next : 1), 42, 0.9f, 0.7f, 0.2f, 1);
     snprintf(line, sizeof line, "Novice  Lv %d   HP %d/%d   SP %d/%d   Zeny %d", p->level, p->hp, p->max_hp, p->sp,
              p->max_sp, p->gold);
-    text_line(r, 0, line, 8, 6, 1, 1, 1);
+    text_line(r, line, 8, 6, 1, 1, 1);
     snprintf(line, sizeof line, "Red Potion %d  Yellow Potion %d", potions, high);
-    text_line(r, 1, line, 380, 24, 1, 0.85f, 0.85f);
-    if (p->msg_t > 0) text_line(r, 2, p->msg, 8, RO_SCREEN_H - 28, 1, 0.95f, 0.7f);
-    if (r->debug[0]) text_line(r, 4, r->debug, 470, 6, 0.7f, 1, 0.7f);
-    if (w->paused) {
-        rect(r, 0, 0, 640, 480, 0, 0, 0, 0.5f);
-        text_line(r, 3, "PAUSED   START resume   SELECT save + quit", 150, 228, 1, 1, 1);
+    text_line(r, line, 380, 24, 1, 0.85f, 0.85f);
+    if (p->status_points > 0) {
+        snprintf(line, sizeof line, "%d status points (START)", p->status_points);
+        text_line(r, line, 380, 48, 1, 0.9f, 0.4f);
+    }
+    if (p->msg_t > 0) text_line(r, p->msg, 8, RO_SCREEN_H - 28, 1, 0.95f, 0.7f);
+    if (r->debug[0]) text_line(r, r->debug, 470, 6, 0.7f, 1, 0.7f);
+    int near = ro_npc_near(w);
+    if (near >= 0 && !w->paused) {
+        snprintf(line, sizeof line, "B: talk to %s", w->map.npcs[near].name);
+        text_line(r, line, 8, RO_SCREEN_H - 52, 0.7f, 0.9f, 1);
     }
     prof_mark(r, RP_HUD, &prof_t); /* minus the SDL_ttf time moved to RP_TEXT in text_line */
 #undef SX

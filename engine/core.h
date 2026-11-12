@@ -15,7 +15,10 @@
 #define RO_MAX_GROUND_ITEMS 64
 #define RO_MAX_INV 24
 #define RO_MAX_LEVEL 99
-#define RO_MAX_WARPS 16
+#define RO_MAX_WARPS 64
+#define RO_MAX_NPCS 32
+#define RO_MAX_SHOP 32
+#define RO_MAX_STAT 99
 #define RO_MAX_DROPS 8
 #define RO_MAX_MOB_DEFS 64
 #define RO_MAX_ITEM_DEFS 256
@@ -81,6 +84,15 @@ typedef struct { float x, y; } RVec2;
 
 typedef struct { int x, y, xs, ys; char dest[RO_NAME_LEN]; int dx, dy; } RoWarp;   /* engine cells, row 0 = north */
 
+/* Shop NPC (rAthena npc/merchants/shops.txt). dir is rAthena's 0 N, 1 NW .. 7 NE. */
+typedef struct {
+    int x, y, dir;
+    char name[RO_NAME_LEN];
+    char sprite[RO_NAME_LEN];      /* npc sprite name, file sprites/npc_<sprite> */
+    int n_shop;
+    int shop[RO_MAX_SHOP];         /* item ids sold, at their db Buy price */
+} RoNpc;
+
 typedef struct {
     char name[RO_NAME_LEN];         /* file name without extension, e.g. "prt_fild08" */
     char bgm[16];                   /* BGM file name from mp3nametable.txt, "" = none */
@@ -99,6 +111,8 @@ typedef struct {
     int item_ty[RO_MAX_GROUND_ITEMS];
     int n_warps;
     RoWarp warps[RO_MAX_WARPS];
+    int n_npcs;
+    RoNpc npcs[RO_MAX_NPCS];
 } RoMap;
 
 typedef struct {
@@ -141,6 +155,7 @@ typedef struct {
     int hit, flee;                 /* level + DEX, level + AGI */
     int cri, flee2;                /* critical / perfect flee, in 1/10 %: 10 + 10*LUK/3, LUK + 10 */
     int gold;
+    int status_points;             /* unspent; gained on level up (rAthena db/pre-re/statpoint.yml) */
     int inv[RO_MAX_INV];           /* item id per slot, 0 = empty */
     int inv_n[RO_MAX_INV];         /* stack count per slot (1..RO_MAX_STACK), 0 when empty */
     int attack_cd;
@@ -165,6 +180,7 @@ typedef struct {
     int warp_cd;                   /* ticks a fresh arrival ignores warps */
     char save_map[RO_NAME_LEN];    /* respawn point after death */
     int save_x, save_y;            /* engine cells */
+    int talk_npc;                  /* set by B next to an NPC: index into map.npcs for the UI, -1 none */
 } RoWorld;
 
 /* Input fed to the core once per tick. Held flags are level; action flags
@@ -228,6 +244,19 @@ int  ro_inv_add(RoPlayer *p, int type, int n);            /* 1 if all n fit, els
 int  ro_inv_take(RoPlayer *p, int type);                  /* remove one; 1 on success */
 /* Use item id from the inventory (healing items heal). 1 if used. */
 int  ro_use_item(RoWorld *w, int id);
+
+/* Shops: buy at the item's Buy price, sell at half of it (rAthena: Sell defaults to Buy / 2). 1 on success. */
+int  ro_sell_price(int id);
+int  ro_shop_buy(RoWorld *w, int id, int n);
+int  ro_shop_sell(RoWorld *w, int id, int n);
+/* NPC within 2 cells of the player's feet, -1 if none */
+int  ro_npc_near(const RoWorld *w);
+
+/* Stats: 0 STR, 1 AGI, 2 VIT, 3 INT, 4 DEX, 5 LUK. */
+int  ro_stat(const RoPlayer *p, int stat);
+int  ro_stat_cost(int value);                             /* points to go from value to value + 1 */
+int  ro_raise_stat(RoPlayer *p, int stat);                /* 1 if raised (enough points, below 99) */
+int  ro_status_points_gain(int new_level);                /* points granted on reaching new_level */
 
 /* Simulation */
 void ro_tick(RoWorld *w, const RoInput *in);
