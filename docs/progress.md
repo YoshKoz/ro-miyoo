@@ -146,6 +146,14 @@ on-device presentation path). Core logic is unit-tested on the PC host; the full
 engine is cross-compiled to ARM. The device gate (walk prontera >=30 fps, RSS
 under budget) is deferred together with M1's on-device measurement.
 
+## Decor billboards (tools/ro_decor.py)  [converter done, engine not wired]
+
+The converter drops the `.rsm` models, so converted maps had no trees and showed their baked shadows as dark
+blocks. `tools/ro_decor.py` renders each model once to an RGBA billboard and writes `.rdec` placements (format in
+the script header). prt_fild08: 14 types, 511 instances; composited over the ground it lines up with the shadows.
+Not done: the engine does not read `.rdec` yet (needs a decor draw pass in the renderer that PR #3 is replacing),
+and castle walls/Izlude buildings are skipped because a south-facing billboard reads wrong for them.
+
 ## M4 — Combat / stats  [pending]
 ## M5 — Content slice  [pending]
 ## M6 — Polish  [pending]
