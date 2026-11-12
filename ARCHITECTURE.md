@@ -32,7 +32,8 @@ Facts below come from reading the source (`engine/`, `tools/`, `build.sh`) and `
 | `tools/ro_convert.py` | PC-side converter, run with `uv` (Pillow). Subcommands: `sprite`, `gat`, `gnd`. |
 | `toolchain/` | Cross toolchain files, `build-wsl.sh` (static SDL2 family), `Dockerfile` (never executed, see BUILD). |
 | `packaging/` | Onion OS app manifest (`config.json`) and `launch.sh` (pauses MainUI, sets `LD_LIBRARY_PATH`, runs binary). |
-| `bench/` | M1 on-device benchmark (meminfo, GLES sprite throughput). Source only; ELF is gitignored. |
+| `engine/soft_gfx.c` | GL-free RGB565 2D rasteriser (candidate replacement for the GLES2 renderer); tested by `engine/test_soft.c`. |
+| `bench/` | On-device benchmark: `robench` (meminfo + software 2D path, `soft.c`) and `robench_gl` (GLES2/SwiftShader baseline, `gles.c`). Source only; ELFs are gitignored. |
 | `build.sh` | Orchestrates assets staging, host test, host build, ARM build, Onion package. |
 
 ## Key interfaces

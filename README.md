@@ -47,7 +47,7 @@ docs/       progress.md, sources.md, measurements.md
 | M  | Milestone | Status |
 |----|-----------|--------|
 | M0 | Toolchain (GCC 8.3 armv7 hard-float + sysroot, SDL2 family) | DONE |
-| M1 | Device measurements (meminfo, sprites, map scroll) | playtest package built, awaiting device run |
+| M1 | Device measurements (meminfo, sprites, map scroll) | GL path measured 2026-11-12 (too slow); software 2D bench awaiting device run |
 | M2 | PC asset pipeline (GRF → PNG atlas + tile/gat + packed db) | sprites, gat, gnd done |
 | M3 | Engine core (tick, streaming, camera, A*, animation, input) | playable slice |
 | M4 | Combat / stats (pre-renewal formulas, mob AI) | pending |
