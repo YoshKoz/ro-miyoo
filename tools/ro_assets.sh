@@ -6,14 +6,15 @@
 # Needs node 18+ and uv. <rathena dir> holds the rAthena files listed in tools/ro_db.py at the commit pinned in
 # docs/sources.md. Item icons resolve ids through the client's iteminfo: ITEMINFO=<path> overrides the copy inside
 # the GRF (data/luafiles514/lua files/datainfo/iteminfo.lub). Raw extracts go to data/raw*/, converted assets to
-# data/conv/; neither is committed.
+# data/conv/; neither is committed. Music is not in the GRF: BGM_DIR=<client>/BGM copies the tracks the maps play
+# (the engine runs silent without them).
 set -euo pipefail
 grf=$1 ex=$2 ra=$3
 shift 3
 maps=("$@")
 [ ${#maps[@]} -gt 0 ] || maps=(prontera prt_fild08 prt_in)
 cd "$(dirname "$0")/.."
-mkdir -p data/conv/maps data/conv/sprites data/conv/db data/conv/icons
+mkdir -p data/conv/maps data/conv/sprites data/conv/db data/conv/icons data/conv/wav data/conv/bgm
 
 for m in "${maps[@]}"; do
     node "$ex" --maps data/rawmaps --grf "$grf" --map "$m" > /dev/null
@@ -55,6 +56,18 @@ while read -r id; do
     done
 done < data/conv/db/item_ids.txt
 echo "icons: $n_icons of $(wc -l < data/conv/db/item_ids.txt) items"
+
+# sound effects: the knife swing/hit, Bash, healing, level up, portal, and each monster's attack/damage/die/move
+node "$ex" --extract data/raw --grf "$grf" \
+    --match "^data\\\\wav\\\\((effect\\\\)?(_attack_dagger|_hit_dagger|_heal_effect|levelup|ef_bash|ef_portal)|($mobs)_(attack|damage|die|move))\\.wav\$" > /dev/null
+find data/raw/data/wav -name '*.wav' -exec cp {} data/conv/wav/ \;
+echo "sfx: $(find data/conv/wav -name '*.wav' | wc -l) wav files"
+if [ -n "${BGM_DIR:-}" ]; then
+    while read -r t; do
+        if [ -f "$BGM_DIR/$t" ]; then cp "$BGM_DIR/$t" data/conv/bgm/; else echo "bgm: $t not in $BGM_DIR"; fi
+    done < data/conv/db/bgm.txt
+fi
+echo "bgm: $(find data/conv/bgm -name '*.mp3' | wc -l) tracks"
 
 uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/몸통/남/초보자_남.spr" \
     "data/raw/data/sprite/인간족/몸통/남/초보자_남.act" data/conv/sprites/novice_m_body

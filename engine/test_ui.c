@@ -332,6 +332,7 @@ int main(int argc, char **argv) {
     if (argc < 2) { fprintf(stderr, "usage: %s <save path> [shot dir]\n", argv[0]); return 2; }
     shot_dir = argc > 2 ? argv[2] : NULL;
     setenv("SDL_VIDEODRIVER", "dummy", 1);
+    setenv("SDL_AUDIODRIVER", "dummy", 1);
     char *gargv[] = { argv[0], "--new", "--no-perf", "--save-path", argv[1], NULL };
     int rc = ro_game_main(5, gargv);
     check(rc == 0, "game exits cleanly", "rc=%d", rc);

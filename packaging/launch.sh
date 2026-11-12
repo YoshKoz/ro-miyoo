@@ -1,6 +1,8 @@
 #!/bin/sh
 # Onion OS launcher for RO Miyoo. Runs from the app folder, logs to log.txt.
 # Pauses MainUI; lib/ holds the bundled libs (libEGL/libGLESv2 only because libSDL2.a links them).
+# Sound: the SDL port plays through MI_AO directly, which Onion's audioserver holds while an app runs, so the
+# audioserver is stopped for the game and restarted afterwards the way .tmp_update/runtime.sh starts it.
 cd "$(dirname "$0")" || exit 1
 export LD_LIBRARY_PATH="$PWD/lib:/config/lib:/customer/lib:$LD_LIBRARY_PATH"
 {
@@ -11,7 +13,17 @@ export LD_LIBRARY_PATH="$PWD/lib:/config/lib:/customer/lib:$LD_LIBRARY_PATH"
 } > log.txt 2>&1
 MAINUI=$(pidof MainUI)
 [ -n "$MAINUI" ] && kill -STOP "$MAINUI"
+AUDIOSERVER=$(pidof audioserver)
+if [ -n "$AUDIOSERVER" ]; then
+    kill "$AUDIOSERVER"
+    sleep 0.3
+fi
 ./ro_miyoo >> log.txt 2>&1
 echo "exit code: $?" >> log.txt
+if [ -n "$AUDIOSERVER" ] && [ -z "$(pidof audioserver)" ]; then
+    # same volume formula as start_audioserver in runtime.sh
+    defvol=$(/customer/app/jsonval vol | awk '{ printf "%.0f\n", 48 * (log(1 + $1) / log(10)) - 60 }')
+    /mnt/SDCARD/miyoo/app/audioserver "$defvol" > /dev/null 2>&1 &
+fi
 [ -n "$MAINUI" ] && kill -CONT "$MAINUI"
 sync

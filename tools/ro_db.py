@@ -29,6 +29,7 @@ Writes, all little-endian:
   data/conv/db/sprites.txt  monster sprite names (lowercase AegisName) the maps need, one per line.
   data/conv/db/npc_sprites.txt  NPC sprite names, one per line.
   data/conv/db/item_ids.txt  item ids of items.rdb, one per line (for the icon extraction).
+  data/conv/db/bgm.txt  BGM file names the maps play, one per line.
 
 Mode bits are rAthena's e_mode (src/common/mmo.hpp); Ai codes map through MONSTER_TYPE_xx (src/map/mob.hpp).
 Only warps whose destination is one of the given maps are kept.
@@ -245,6 +246,7 @@ def main():
         (a.conv / "maps" / f"{m}.rinfo").write_bytes(bytes(blob))
         print(f"{m}: bgm {bgm.get(m, '-')}, {len(spawns[m])} spawn lines "
               f"({sum(s[1] for s in spawns[m])} monsters), {len(warps[m])} warps, {len(npcs[m])} shops")
+    (out_db / "bgm.txt").write_text("".join(sorted({bgm[m] + "\n" for m in maps if bgm.get(m)})), encoding="ascii")
     (out_db / "npc_sprites.txt").write_text("".join(n + "\n" for n in sorted(npc_sprites)), encoding="ascii")
     (out_db / "item_ids.txt").write_text("".join(f"{e['Id']}\n" for e in items), encoding="ascii")
     print(f"mobs.rdb: {len(mobs)} monsters ({', '.join(e['Name'] for e in mobs)})")

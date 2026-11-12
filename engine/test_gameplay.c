@@ -138,6 +138,32 @@ static void path_tests(void) {
 }
 
 /* ---- rAthena pre-renewal rules (values worked out by hand from the cited sources) ---- */
+static void sfx_tests(void) {
+    write_map();
+    RoWorld w;
+    if (!ro_world_new(&w, MAP)) exit(2);
+    w.n_mons = 1;
+    w.mons[0].type = MON_PORING; w.mons[0].state = RO_MON_IDLE;
+    w.mons[0].hp = w.mons[0].max_hp = 1; w.mons[0].agi = 0; w.mons[0].mlevel = 0;
+    w.mons[0].pos.x = w.player.pos.x + 20; w.mons[0].pos.y = w.player.pos.y;
+    w.player.hit = 500;                                     /* never miss */
+    RoInput a; memset(&a, 0, sizeof a); a.attack = 1;
+    w.n_sfx = 0;
+    ro_tick(&w, &a);
+    int swing = 0, hit = 0, die = 0;
+    for (int i = 0; i < w.n_sfx; i++) {
+        swing += w.sfx[i].kind == RO_SFX_SWING;
+        hit += w.sfx[i].kind == RO_SFX_HIT;
+        die += w.sfx[i].kind == RO_SFX_MON_DIE && w.sfx[i].mon_type == MON_PORING;
+    }
+    CHECK(swing == 1 && hit == 1 && die == 1, "sfx: a killing blow raises swing, hit and the Poring's death sound");
+    w.n_sfx = 0;
+    for (int i = 0; i < 100; i++) { RoInput none; memset(&none, 0, sizeof none); ro_tick(&w, &none); }
+    for (int i = 0; i < RO_MAX_SFX + 5; i++) { ro_inv_add(&w.player, ITEM_POTION, 1); ro_use_item(&w, ITEM_POTION); }
+    CHECK(w.n_sfx == RO_MAX_SFX, "sfx: the queue is bounded (extra events dropped)");
+    ro_world_free(&w);
+}
+
 static void status_point_tests(void) {
     CHECK(ro_stat_cost(1) == 2 && ro_stat_cost(10) == 2 && ro_stat_cost(11) == 3 && ro_stat_cost(98) == 11,
           "stat cost: 1 + (value + 9) / 10 -> 2 at 1..10, 3 at 11, 11 at 98");
@@ -240,6 +266,7 @@ static void rules_tests(void) {
 }
 
 int main(void) {
+    sfx_tests();
     status_point_tests();
     write_map();
     RoWorld w;
