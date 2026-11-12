@@ -186,6 +186,23 @@ int main(void)
         if (!same(&a.s, &b.s) || !guarded_ok(&a)) bad++;
     }
     CHECK(bad == 0, "key blit matches the reference on 2000 random clipped blits");
+    bad = 0;
+    for (int n = 0; n < 2000; n++) {
+        int sx = rnd(-20, 20), sy = rnd(-20, 20), w = rnd(-2, 40), h = rnd(-2, 40);
+        int dx = rnd(-30, BW + 4), dy = rnd(-30, BH + 4);
+        guarded_init(&a, 0x0042);
+        guarded_init(&b, 0x0042);
+        sg_blit_key_dither(&a.s, &tex, sx, sy, w, h, dx, dy, key);
+        for (int j = 0; j < h; j++)
+            for (int i = 0; i < w; i++) {
+                int u = sx + i, v = sy + j, x = dx + i, y = dy + j;
+                if (u >= 0 && v >= 0 && u < 16 && v < 16 && x >= 0 && y >= 0 && x < BW && y < BH &&
+                    ((x + y) & 1) == 0 && texpx[v * 16 + u] != key)
+                    b.s.px[y * b.s.stride + x] = texpx[v * 16 + u];
+            }
+        if (!same(&a.s, &b.s) || !guarded_ok(&a)) bad++;
+    }
+    CHECK(bad == 0, "dithered key blit writes exactly the even (x+y) pixels of the key blit, 2000 random clips");
     guarded_init(&a, 0x0042);
     sg_quad_key(&a.s, 0, 0, 16, 16, &tex, id, key);
     bad = 0;
@@ -232,6 +249,7 @@ int main(void)
     sg_quad_tex(&a.s, 0, 0, 4, 4, NULL, id, 255, 255, 255);
     sg_quad_key(&a.s, 0, 0, 4, 4, NULL, id, 0);
     sg_blit_key(&a.s, NULL, 0, 0, 1, 1, 0, 0, 0);
+    sg_blit_key_dither(&a.s, NULL, 0, 0, 1, 1, 0, 0, 0);
     sg_mask(&a.s, NULL, 4, 2, 0, 0, 0, 32);
     SgSurf empty = { NULL, 0, 0, 0 };
     sg_blit(&a.s, &empty, 0, 0, 4, 4, 0, 0);

@@ -28,6 +28,18 @@ void ro_rspr_free(RoSprMeta *m);
 int  ro_rgnd_parse(const uint8_t *b, long len, int max_w, int max_h, RoGndMeta *out);
 void ro_rgnd_free(RoGndMeta *g);
 
+/* .rdec (tools/ro_decor.py): "RDEC", u16 n_types, u16 n_inst;
+ * n_types x (u16 w, h, ax, ay) billboard size + foot anchor in px (decor/<map>/<i>.png);
+ * n_inst x (u16 type, f32 x, f32 y, u16 scale_x100), x/y in GAT cells. */
+#define RO_MAX_DECOR_TYPES 256
+#define RO_MAX_DECOR_INST 4096
+typedef struct { uint16_t w, h, ax, ay; } RoDecType;
+typedef struct { uint16_t type, scale; float x, y; } RoDecInst;
+typedef struct { int n_types, n_inst; RoDecType *t; RoDecInst *i; } RoDecMeta;
+/* max_x/max_y bound the instance positions (the map size in GAT cells). */
+int  ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *out);
+void ro_rdec_free(RoDecMeta *d);
+
 /* Read a whole file (1 .. RO_MAX_ASSET_BYTES bytes). Caller frees. */
 void *ro_slurp(const char *path, long *len);
 
