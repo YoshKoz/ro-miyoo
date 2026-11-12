@@ -30,6 +30,15 @@ typedef struct { int w, h; SgSurf tex; GndCell *c; RoGndMeta meta; } Gnd;
 
 typedef struct { uint8_t *m; int w, h; char s[96]; } TextSlot;   /* m = 8-bit glyph coverage */
 
+/* Ground chunk cache. A gnd cell is 2x2 gat cells = 96 world units = exactly 52 screen px, so the ground can be
+ * rasterised once per chunk in screen space and then only copied: rasterising 140 tinted cells every frame cost
+ * 9.8 ms on the device (prof line, 2026-11-12). 16 chunks of 260x260 cover the at most 4x3 visible ones. */
+#define GND_CELL_PX 52
+#define CHUNK_CELLS 5
+#define CHUNK_PX (CHUNK_CELLS * GND_CELL_PX)
+#define CHUNK_SLOTS 16
+typedef struct { SgSurf s; int cx, cy; long used; int valid; } Chunk;
+
 enum { SPR_PORING, SPR_LUNATIC, SPR_FABRE, SPR_BODY, SPR_HEAD, SPR_COUNT };
 static const char *SPR_FILES[SPR_COUNT] = { "poring", "lunatic", "fabre", "novice_m_body", "novice_m_head" };
 
@@ -42,6 +51,8 @@ struct RoRenderer {
     Spr spr[SPR_COUNT];
     int have_spr;                  /* 1 = real RO sprites loaded, 0 = procedural placeholders */
     Gnd gnd;
+    Chunk chunk[CHUNK_SLOTS];
+    long chunk_clock;
     char debug[96];                /* optional perf line, top right */
     RoRenderProf prof;
     RVec2 last_pos[RO_MAX_MONSTERS + 1];
@@ -169,6 +180,7 @@ void ro_render_free(RoRenderer *r) {
     for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->spr[i]);
     surf_free(&r->gnd.tex);
     ro_rgnd_free(&r->gnd.meta);
+    for (int i = 0; i < CHUNK_SLOTS; i++) surf_free(&r->chunk[i].s);
     for (int i = 0; i < TEXT_SLOTS; i++) free(r->text[i].m);
     if (r->font) TTF_CloseFont(r->font);
     if (TTF_WasInit()) TTF_Quit();
@@ -263,11 +275,51 @@ static void text_line(RoRenderer *r, int slot, const char *s, float x, float y, 
     sg_mask(&r->scr, t->m, t->w, t->h, (int)x, (int)y, col(cr, cg, cb), 32);
 }
 
+/* Rasterise ground chunk (ccx, ccy) into s: gnd cells overlapping it, black where the map has none. */
+static void chunk_draw(RoRenderer *r, SgSurf *s, int ccx, int ccy) {
+    sg_fill(s, 0, 0, CHUNK_PX, CHUNK_PX, 0);
+    const int tw = r->gnd.tex.w, th = r->gnd.tex.h;
+    for (int ly = 0; ly < CHUNK_CELLS; ly++)
+        for (int lx = 0; lx < CHUNK_CELLS; lx++) {
+            int gx = ccx * CHUNK_CELLS + lx, gy = ccy * CHUNK_CELLS + ly;
+            if (gx < 0 || gy < 0 || gx >= r->gnd.w || gy >= r->gnd.h) continue;
+            const GndCell *c = &r->gnd.c[gy * r->gnd.w + gx];
+            if (c->slot == 255) continue;
+            int32_t uv[8];
+            for (int i = 0; i < 8; i += 2) {
+                uv[i] = (int32_t)(((int64_t)c->uv[i] * tw * 65536) / 65535);
+                uv[i + 1] = (int32_t)(((int64_t)c->uv[i + 1] * th * 65536) / 65535);
+            }
+            r->prof.cells++;
+            sg_quad_tex(s, lx * GND_CELL_PX, ly * GND_CELL_PX, (lx + 1) * GND_CELL_PX, (ly + 1) * GND_CELL_PX,
+                        &r->gnd.tex, uv, c->rgb[0], c->rgb[1], c->rgb[2]);
+        }
+}
+
+/* Cached chunk surface for (ccx, ccy); renders it into the least recently used slot on a miss.
+ * NULL only if a slot buffer cannot be allocated. */
+static const SgSurf *chunk_get(RoRenderer *r, int ccx, int ccy) {
+    Chunk *lru = &r->chunk[0];
+    for (int i = 0; i < CHUNK_SLOTS; i++) {
+        Chunk *c = &r->chunk[i];
+        if (c->valid && c->cx == ccx && c->cy == ccy) { c->used = ++r->chunk_clock; return &c->s; }
+        if (!c->valid || c->used < lru->used) lru = c;
+    }
+    if (!lru->s.px) {
+        uint16_t *px = (uint16_t *)malloc((size_t)CHUNK_PX * CHUNK_PX * sizeof *px);
+        if (!px) return NULL;
+        lru->s = (SgSurf){ px, CHUNK_PX, CHUNK_PX, CHUNK_PX };
+    }
+    chunk_draw(r, &lru->s, ccx, ccy);
+    lru->cx = ccx; lru->cy = ccy; lru->valid = 1; lru->used = ++r->chunk_clock;
+    return &lru->s;
+}
+
 void ro_render_frame(RoRenderer *r, const RoWorld *w) {
     double prof_t = prof_now();
     r->prof.frames++;
     SgSurf *scr = &r->scr;
-    sg_fill(scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0);
+    if (!r->gnd.c) sg_fill(scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0);   /* ground chunks cover the whole screen */
     prof_mark(r, RP_CLEAR, &prof_t);
 
     const RoPlayer *p = &w->player;
@@ -281,23 +333,14 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
 #define SY(wy) (((wy) - cy) * ZOOM)
 
     if (r->gnd.c) {
-        float gs = RO_TILE * 2.0f; /* one gnd cell covers 2x2 gat cells */
-        int gx0 = (int)(cx / gs), gy0 = (int)(cy / gs);
-        int gx1 = (int)((cx + view_w) / gs), gy1 = (int)((cy + view_h) / gs);
-        const int tw = r->gnd.tex.w, th = r->gnd.tex.h;
-        for (int gy = gy0 < 0 ? 0 : gy0; gy <= gy1 && gy < r->gnd.h; gy++)
-            for (int gx = gx0 < 0 ? 0 : gx0; gx <= gx1 && gx < r->gnd.w; gx++) {
-                const GndCell *c = &r->gnd.c[gy * r->gnd.w + gx];
-                if (c->slot == 255) continue;
-                int32_t uv[8];
-                for (int i = 0; i < 8; i += 2) {
-                    uv[i] = (int32_t)(((int64_t)c->uv[i] * tw * 65536) / 65535);
-                    uv[i + 1] = (int32_t)(((int64_t)c->uv[i + 1] * th * 65536) / 65535);
-                }
-                r->prof.cells++;
-                sg_quad_tex(scr, (int)floorf(SX(gx * gs)), (int)floorf(SY(gy * gs)),
-                            (int)floorf(SX((gx + 1) * gs)), (int)floorf(SY((gy + 1) * gs)),
-                            &r->gnd.tex, uv, c->rgb[0], c->rgb[1], c->rgb[2]);
+        int camx = (int)floorf(cx * ZOOM), camy = (int)floorf(cy * ZOOM);   /* camera in screen px */
+        int c0x = (int)floorf((float)camx / CHUNK_PX), c0y = (int)floorf((float)camy / CHUNK_PX);
+        int c1x = (camx + RO_SCREEN_W - 1) / CHUNK_PX, c1y = (camy + RO_SCREEN_H - 1) / CHUNK_PX;
+        for (int ccy = c0y; ccy <= c1y; ccy++)
+            for (int ccx = c0x; ccx <= c1x; ccx++) {
+                const SgSurf *cs = chunk_get(r, ccx, ccy);
+                if (cs) sg_blit(scr, cs, 0, 0, CHUNK_PX, CHUNK_PX, ccx * CHUNK_PX - camx, ccy * CHUNK_PX - camy);
+                else sg_fill(scr, ccx * CHUNK_PX - camx, ccy * CHUNK_PX - camy, CHUNK_PX, CHUNK_PX, 0);
             }
     } else {
         int tx0 = (int)floorf(cx / RO_TILE), ty0 = (int)floorf(cy / RO_TILE);
