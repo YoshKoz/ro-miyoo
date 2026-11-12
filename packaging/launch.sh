@@ -1,6 +1,6 @@
 #!/bin/sh
 # Onion OS launcher for RO Miyoo. Runs from the app folder, logs to log.txt.
-# Per steward-fu/sdl2: ship SwiftShader libEGL/libGLESv2 in lib/ and pause MainUI.
+# Pauses MainUI; lib/ holds the bundled libs (libEGL/libGLESv2 only because libSDL2.a links them).
 cd "$(dirname "$0")" || exit 1
 export LD_LIBRARY_PATH="$PWD/lib:/config/lib:/customer/lib:$LD_LIBRARY_PATH"
 {
