@@ -115,6 +115,11 @@ static void park_monsters(RoWorld *w) {
 static void put_monster(RoWorld *w, float dx) {
     RoMonster *m = &w->mons[0];
     park_monsters(w);
+    if (w->n_mons == 0) {                    /* a town has no spawns: add one (the save then respawns fresh) */
+        memset(m, 0, sizeof *m);
+        w->n_mons = 1;
+    }
+    m->type = 0;
     m->pos.x = w->player.pos.x + dx;
     m->pos.y = w->player.pos.y;
     m->hp = m->max_hp = 5000;

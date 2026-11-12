@@ -1,5 +1,5 @@
 /* ro-miyoo engine core: pure-C fixed-timestep simulation. No SDL, no GL.
- * C99. All allocation happens in ro_world_new / ro_world_free only.
+ * C99. Allocation happens only when a map is loaded (ro_world_new, warps, ro_load) and freed by ro_world_free.
  */
 #ifndef RO_CORE_H
 #define RO_CORE_H
@@ -11,11 +11,16 @@
 #define RO_TILE 48
 #define RO_TICK_MS 25
 #define RO_TICKS_PER_SEC 40
-
-#define RO_MAX_MONSTERS 32
-#define RO_MAX_GROUND_ITEMS 32
+#define RO_MAX_MONSTERS 160            /* prt_fild08 spawns 140 (rAthena npc/pre-re/mobs/fields/prontera.txt) */
+#define RO_MAX_GROUND_ITEMS 64
 #define RO_MAX_INV 24
 #define RO_MAX_LEVEL 99
+#define RO_MAX_WARPS 16
+#define RO_MAX_DROPS 8
+#define RO_MAX_MOB_DEFS 64
+#define RO_MAX_ITEM_DEFS 256
+#define RO_NAME_LEN 24
+
 /* Starter weapon: Knife (id 1201), ATK 17, weapon level 1 -- rAthena db/pre-re/item_db_equip.yml */
 #define RO_WEAPON_ATK 17
 #define RO_WEAPON_LEVEL 1
@@ -26,6 +31,7 @@
 #define RO_MAX_STACK 999
 #define RO_MAX_MAP_W 512
 #define RO_MAX_MAP_H 512
+#define RO_MIN_RESPAWN_MS 5000      /* spawn lines with delay 0 respawn after this */
 
 /* Tile ids */
 enum {
@@ -40,12 +46,13 @@ enum {
     TILE_COUNT
 };
 
-/* Monster types */
+/* Monster definition indices of the built-in table (used when no mobs.rdb is loaded: tests and the asset-free
+ * playtest map). With a loaded db, a monster's type indexes that db instead (see ro_mon_def). */
 enum {
     MON_PORING = 0,
     MON_LUNATIC,
     MON_FABRE,
-    MON_COUNT
+    MON_BUILTIN_COUNT
 };
 
 /* Monster states */
@@ -56,17 +63,27 @@ enum {
     RO_MON_DEAD
 };
 
-/* Item types (0 = empty) */
-enum {
-    ITEM_NONE = 0,
-    ITEM_POTION,
-    ITEM_POTION_HIGH,
-    ITEM_COUNT
-};
+/* rAthena e_mode bits (src/common/mmo.hpp) the AI uses */
+#define RO_MD_CANMOVE 0x1
+#define RO_MD_LOOTER 0x2
+#define RO_MD_AGGRESSIVE 0x4
+#define RO_MD_CANATTACK 0x80
+
+/* Items are rAthena item ids (0 = empty slot). */
+#define ITEM_NONE 0
+#define ITEM_POTION 501               /* Red Potion */
+#define ITEM_POTION_ORANGE 502
+#define ITEM_POTION_HIGH 503          /* Yellow Potion */
+#define ITEM_POTION_WHITE 504
+enum { RO_ITEM_ETC = 0, RO_ITEM_HEALING, RO_ITEM_USABLE, RO_ITEM_WEAPON, RO_ITEM_ARMOR, RO_ITEM_CARD, RO_ITEM_OTHER };
 
 typedef struct { float x, y; } RVec2;
 
+typedef struct { int x, y, xs, ys; char dest[RO_NAME_LEN]; int dx, dy; } RoWarp;   /* engine cells, row 0 = north */
+
 typedef struct {
+    char name[RO_NAME_LEN];         /* file name without extension, e.g. "prt_fild08" */
+    char bgm[16];                   /* BGM file name from mp3nametable.txt, "" = none */
     int w, h;
     uint8_t *tiles;                 /* w*h, tile ids */
     int spawn_x, spawn_y;           /* tile coords */
@@ -74,20 +91,24 @@ typedef struct {
     int mon_type[RO_MAX_MONSTERS];
     int mon_tx[RO_MAX_MONSTERS];
     int mon_ty[RO_MAX_MONSTERS];
+    int mon_area[RO_MAX_MONSTERS][4];   /* respawn area x, y, xs, ys; xs = ys = -1: anywhere on the map */
+    int mon_delay[RO_MAX_MONSTERS][2];  /* respawn delay1, delay2 in ms */
     int n_items;
     int item_type[RO_MAX_GROUND_ITEMS];
     int item_tx[RO_MAX_GROUND_ITEMS];
     int item_ty[RO_MAX_GROUND_ITEMS];
+    int n_warps;
+    RoWarp warps[RO_MAX_WARPS];
 } RoMap;
 
 typedef struct {
     int id;
-    int type;                       /* MON_* */
+    int type;                       /* index into the monster definitions (ro_mon_def) */
     RVec2 pos;                     /* px, top-left of 48x48 sprite */
     int facing;                    /* 0..7: 0 down,1 right,2 up,3 left,4 dr,5 ur,6 ul,7 dl */
     int hp, max_hp;
     int atk_min, atk_max, def, agi, vit, dex, luk, mlevel;
-    int exp, sp;
+    int exp;
     int state;                     /* RO_MON_* */
     int attack_cd;                 /* ticks */
     int respawn_cd;                /* ticks until respawn */
@@ -102,7 +123,7 @@ typedef struct {
 
 typedef struct {
     int id;
-    int type;                      /* ITEM_* */
+    int type;                      /* item id */
     RVec2 pos;
     int bob_t;
 } RoGroundItem;
@@ -120,7 +141,7 @@ typedef struct {
     int hit, flee;                 /* level + DEX, level + AGI */
     int cri, flee2;                /* critical / perfect flee, in 1/10 %: 10 + 10*LUK/3, LUK + 10 */
     int gold;
-    int inv[RO_MAX_INV];           /* ITEM_* per slot, 0 = empty */
+    int inv[RO_MAX_INV];           /* item id per slot, 0 = empty */
     int inv_n[RO_MAX_INV];         /* stack count per slot (1..RO_MAX_STACK), 0 when empty */
     int attack_cd;
     int skill_cd;                  /* ticks until Bash is ready again (not saved) */
@@ -139,6 +160,11 @@ typedef struct {
     uint32_t rng;
     int paused;
     int kills;
+    char dir[256];                 /* folder holding the map files; warps load <dir>/<dest>.rmap */
+    int map_gen;                   /* bumped on every map change (renderer/audio reload) */
+    int warp_cd;                   /* ticks a fresh arrival ignores warps */
+    char save_map[RO_NAME_LEN];    /* respawn point after death */
+    int save_x, save_y;            /* engine cells */
 } RoWorld;
 
 /* Input fed to the core once per tick. Held flags are level; action flags
@@ -151,36 +177,57 @@ typedef struct {
     int pause;
 } RoInput;
 
-/* Definitions */
+/* Definitions (tools/ro_db.py writes them from rAthena; a built-in table covers MON_PORING..MON_FABRE) */
+typedef struct { int item, rate; } RoDrop;   /* rate per 10000 */
 typedef struct {
-    const char *name;
-    int level;
-    int hp;
-    int atk_min, atk_max, def;
+    int id;                        /* rAthena mob id */
+    char name[RO_NAME_LEN];
+    char sprite[RO_NAME_LEN];      /* client sprite name (lowercase AegisName) */
+    int level, hp, atk_min, atk_max, def, mdef;
     int str, agi, vit, int_, dex, luk;
-    int exp, sp;
-    int drop_item;                 /* ITEM_* */
-    int drop_chance;               /* 0..100 */
+    int exp, job_exp;
+    int walk_ms, attack_delay_ms;
+    int range, skill_range, chase_range;   /* cells */
+    int mode;                      /* RO_MD_* bits */
+    int n_drops;
+    RoDrop drops[RO_MAX_DROPS];
 } RoMonDef;
 
 typedef struct {
-    const char *name;
-    int heal;
-    int price;
+    int id;
+    char name[RO_NAME_LEN];
+    int type;                      /* RO_ITEM_* */
+    int hp_min, hp_max, sp_min, sp_max;
+    int price, weight;
 } RoItemDef;
 
-const RoMonDef *ro_mon_def(int type);
-const RoItemDef *ro_item_def(int type);
+/* Load <dir>/mobs.rdb and <dir>/items.rdb. Returns 1 when both parse; on failure the built-in tables stay. */
+int  ro_db_load(const char *dir);
+int  ro_db_parse(const uint8_t *mobs, long mobs_len, const uint8_t *items, long items_len);  /* same, from memory */
+void ro_db_reset(void);                                  /* back to the built-in tables */
+int  ro_mon_count(void);
+const RoMonDef *ro_mon_def(int type);                    /* out-of-range types give definition 0 */
+int  ro_mon_index(int mob_id);                           /* -1 when unknown */
+const RoItemDef *ro_item_def(int id);                    /* unknown ids give a "Unknown Item" placeholder */
+int  ro_item_known(int id);
 
 /* Lifecycle. ro_world_new does not need an initialised RoWorld. On failure
- * the world is left zeroed (safe to pass to ro_world_free). */
+ * the world is left zeroed (safe to pass to ro_world_free). map_path is <dir>/<name>.rmap (or a legacy ASCII
+ * map); a <dir>/<name>.rinfo next to it supplies spawns, warps and the BGM name. */
 int  ro_world_new(RoWorld *w, const char *map_path);
 void ro_world_free(RoWorld *w);
+/* Move the player to map <name> in w->dir at engine cell (x, y). Monsters and ground items are replaced by the
+ * new map's. On failure (missing or bad map) nothing changes and 0 is returned. */
+int  ro_world_goto(RoWorld *w, const char *name, int x, int y);
+/* rAthena cell (x up from the south edge) -> engine row */
+int  ro_row_from_ra(const RoWorld *w, int ra_y);
 
 /* Inventory */
 int  ro_inv_count(const RoPlayer *p, int type);           /* total stacked count of an item */
 int  ro_inv_add(RoPlayer *p, int type, int n);            /* 1 if all n fit, else 0 (nothing added) */
 int  ro_inv_take(RoPlayer *p, int type);                  /* remove one; 1 on success */
+/* Use item id from the inventory (healing items heal). 1 if used. */
+int  ro_use_item(RoWorld *w, int id);
 
 /* Simulation */
 void ro_tick(RoWorld *w, const RoInput *in);
@@ -199,7 +246,7 @@ int  ro_path_next(const RoWorld *w, int sx, int sy, int gx, int gy, int *nx, int
 /* Camera, px top-left of screen, clamped to map */
 void ro_camera(const RoWorld *w, int *cam_x, int *cam_y);
 
-/* Progression (placeholder pre-renewal formulas; exact rAthena port in stage E) */
+/* Progression (rAthena pre-renewal, see ro_recalc_stats) */
 int  ro_exp_next(int level);
 void ro_recalc_stats(RoPlayer *p);
 
@@ -217,13 +264,14 @@ void ro_msg(RoWorld *w, const char *fmt, ...);
 /* Save / load (versioned, little-endian binary, independent of host layout).
  * ro_save writes to "<path>.tmp" and renames, so a crash never leaves a
  * half-written save. ro_load does not need an initialised RoWorld: on success
- * it holds the map plus the saved state; on failure it is zeroed and 0 is
- * returned (old or corrupt saves are rejected, never partially applied). */
+ * it holds the saved map plus the saved state; on failure it is zeroed and 0 is
+ * returned (old or corrupt saves are rejected, never partially applied).
+ * map_path gives the map folder (and, for a v2 save, the map itself: v2 had no map name). */
 int  ro_save(const RoWorld *w, const char *path);
 int  ro_load(RoWorld *w, const char *path, const char *map_path);
 
 #define RO_SAVE_PATH "save.dat"
 #define RO_SAVE_MAGIC "ROMS"
-#define RO_SAVE_VERSION 2
+#define RO_SAVE_VERSION 3
 
 #endif /* RO_CORE_H */

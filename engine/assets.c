@@ -28,7 +28,7 @@ int ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *o
     for (int k = 0; k < nt; k++, q += 8) {
         RoDecType *t = &out->t[k];
         t->w = rd16(q); t->h = rd16(q + 2); t->ax = rd16(q + 4); t->ay = rd16(q + 6);
-        if (!t->w || !t->h || t->w > 1024 || t->h > 1024 || t->ax > t->w || t->ay > t->h) { ro_rdec_free(out); return 0; }
+        if (!t->w || !t->h || t->w > 2048 || t->h > 2048 || t->ax > t->w || t->ay > t->h) { ro_rdec_free(out); return 0; }
     }
     for (int k = 0; k < ni; k++, q += 12) {
         RoDecInst *d = &out->i[k];

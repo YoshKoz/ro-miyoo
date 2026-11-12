@@ -14,8 +14,13 @@
 #include "render.h"
 
 #define DEFAULT_ASSETS "assets"
-#define DEFAULT_MAP "assets/maps/prt_fild08.rmap"
+#define DEFAULT_MAP "assets/maps/prontera.rmap"
+#define FIELD_MAP "assets/maps/prt_fild08.rmap"
 #define FALLBACK_MAP "assets/maps/playtest.txt"   /* asset-free field from tools/gen_playtest_map.py */
+/* New characters and the respawn point: rAthena's default save point "prontera,156,191" (conf/char_athena.conf) */
+#define START_MAP "prontera"
+#define START_RA_X 156
+#define START_RA_Y 191
 #define DEFAULT_FONT "assets/fonts/LiberationSans-Regular.ttf"
 #define PERF_LOG_MS 10000
 #ifndef RO_VERSION
@@ -117,9 +122,18 @@ int main(int argc, char **argv) {
     }
 
     if (!map_path) {
-        FILE *probe = fopen(DEFAULT_MAP, "rb");
-        map_path = probe ? DEFAULT_MAP : FALLBACK_MAP;
-        if (probe) fclose(probe);
+        static const char *const maps[] = { DEFAULT_MAP, FIELD_MAP, FALLBACK_MAP };
+        for (size_t i = 0; i < sizeof maps / sizeof maps[0] && !map_path; i++) {
+            FILE *probe = fopen(maps[i], "rb");
+            if (probe) { fclose(probe); map_path = maps[i]; }
+        }
+        if (!map_path) map_path = FALLBACK_MAP;
+    }
+    {
+        char db[300];
+        snprintf(db, sizeof db, "%s/db", asset_dir);
+        if (ro_db_load(db)) printf("db: %d monsters from %s\n", ro_mon_count(), db);
+        else printf("db: none in %s, built-in monsters and items\n", db);
     }
     setvbuf(stdout, NULL, _IOLBF, 0);   /* log.txt stays readable if the device is switched off */
     printf("ro-miyoo %s start: map=%s assets=%s MemAvailable=%ld kB\n", RO_VERSION, map_path, asset_dir,
@@ -133,7 +147,18 @@ int main(int argc, char **argv) {
             fprintf(stderr, "cannot load map %s\n", map_path);
             return 1;
         }
+        if (strcmp(world.map.name, START_MAP) == 0) {
+            int row = ro_row_from_ra(&world, START_RA_Y);
+            if (ro_world_goto(&world, START_MAP, START_RA_X, row)) {
+                world.map_gen = 0;
+                snprintf(world.save_map, sizeof world.save_map, "%s", START_MAP);
+                world.save_x = START_RA_X;
+                world.save_y = row;
+            }
+        }
     }
+    printf("map %s %dx%d, %d monsters, %d warps, bgm %s\n", world.map.name, world.map.w, world.map.h, world.n_mons,
+           world.map.n_warps, world.map.bgm[0] ? world.map.bgm : "-");
 
     if (headless) {
         RoInput in;

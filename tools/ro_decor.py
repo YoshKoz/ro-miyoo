@@ -55,11 +55,14 @@ class Reader:
 
 
 def parse_rsm(data):
-    """GRSM v1.x: textures + nodes (vertices, texcoords, faces, transform). Animation is ignored."""
+    """GRSM v1.x: textures + nodes (vertices, texcoords, faces, transform). Animation is ignored.
+    RSM 2.x (a different layout, newer clients) raises ValueError and the model is skipped."""
     r = Reader(data)
     if r.raw(4) != b"GRSM":
         raise ValueError("not an RSM file")
     ver = r.take("B") * 10 + r.take("B")
+    if ver >= 20:
+        raise ValueError(f"RSM {ver // 10}.{ver % 10} not supported")
     r.take("i"); r.take("i")                       # anim length, shade type
     if ver >= 14:
         r.take("B")                                # alpha
@@ -92,6 +95,8 @@ def parse_rsm(data):
         n["faces"] = faces
         r.raw(16 * r.take("i"))                    # position keyframes
         r.raw(20 * r.take("i"))                    # rotation keyframes
+        if ver >= 15:
+            r.raw(20 * r.take("i"))                # scale keyframes (RSM 1.5)
         nodes.append(n)
     return {"textures": textures, "nodes": nodes}
 
@@ -225,7 +230,11 @@ def main():
             skipped[name] = skipped.get(name, 0) + 1
             continue
         if key not in types:
-            res = render_model(models[key], tex_path, a.ppu)
+            try:
+                res = render_model(models[key], tex_path, a.ppu)
+            except (ValueError, struct.error, IndexError) as e:
+                print(f"skip {name}: {e}", file=sys.stderr)
+                res = None
             if res is None:
                 skipped[name] = skipped.get(name, 0) + 1
                 continue

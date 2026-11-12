@@ -43,8 +43,8 @@ typedef struct { SgSurf s; int cx, cy; long used; int valid; } Chunk;
 #define MAX_VIS_DECOR 160
 typedef struct { RoDecMeta meta; SgSurf *tex; } Decor;
 
-enum { SPR_PORING, SPR_LUNATIC, SPR_FABRE, SPR_BODY, SPR_HEAD, SPR_COUNT };
-static const char *SPR_FILES[SPR_COUNT] = { "poring", "lunatic", "fabre", "novice_m_body", "novice_m_head" };
+enum { SPR_BODY, SPR_HEAD, SPR_COUNT };
+static const char *SPR_FILES[SPR_COUNT] = { "novice_m_body", "novice_m_head" };
 
 struct RoRenderer {
     uint16_t *fb;                  /* RO_SCREEN_W x RO_SCREEN_H RGB565 */
@@ -53,14 +53,18 @@ struct RoRenderer {
     TTF_Font *font;
     TextSlot text[TEXT_SLOTS];
     Spr spr[SPR_COUNT];
-    int have_spr;                  /* 1 = real RO sprites loaded, 0 = procedural placeholders */
+    int have_spr;                  /* 1 = real player sprites loaded, 0 = procedural placeholder */
+    Spr mspr[RO_MAX_MOB_DEFS];     /* per monster definition (ro_mon_def(i)->sprite); tex.px NULL = placeholder */
+    char asset_dir[256];
+    char map_name[RO_NAME_LEN];    /* map whose ground and decor are loaded */
+    int map_gen;
     Gnd gnd;
     Chunk chunk[CHUNK_SLOTS];
     Decor dec;
     long chunk_clock;
     char debug[96];                /* optional perf line, top right */
     RoRenderProf prof;
-    RVec2 last_pos[RO_MAX_MONSTERS + 1];
+    RVec2 last_pos[RO_MAX_MONSTERS + 1];      /* monsters, then the player */
     int moving[RO_MAX_MONSTERS + 1];
 };
 
@@ -171,6 +175,22 @@ static int load_decor(Decor *d, const char *asset_dir, const char *map_path, int
     return 1;
 }
 
+/* Ground, decor and an empty chunk cache for the map at map_path (its folder holds .rgnd / _ground.png;
+ * decor comes from <asset_dir>/maps and <asset_dir>/decor). Missing parts fall back to placeholder tiles. */
+static void load_map_assets(RoRenderer *r, const char *map_path) {
+    surf_free(&r->gnd.tex);
+    ro_rgnd_free(&r->gnd.meta);
+    memset(&r->gnd, 0, sizeof r->gnd);
+    decor_free(&r->dec);
+    for (int i = 0; i < CHUNK_SLOTS; i++) r->chunk[i].valid = 0;
+    const char *b = strrchr(map_path, '/');
+    snprintf(r->map_name, sizeof r->map_name, "%.*s", (int)strcspn(b ? b + 1 : map_path, "."), b ? b + 1 : map_path);
+    if (!load_gnd(&r->gnd, map_path))
+        fprintf(stderr, "no ground mesh for %s, drawing placeholder tiles\n", map_path);
+    else if (load_decor(&r->dec, r->asset_dir, map_path, r->gnd.w * 2, r->gnd.h * 2))
+        printf("decor: %d types, %d placements\n", r->dec.meta.n_types, r->dec.meta.n_inst);
+}
+
 void ro_render_set_debug(RoRenderer *r, const char *line) {
     snprintf(r->debug, sizeof r->debug, "%s", line ? line : "");
 }
@@ -201,18 +221,19 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, 
     free(atlas_px);
     if (!ok) return 0;
 
-    /* Real RO sprites if all are present; otherwise the procedural placeholder atlas. */
+    /* Real RO sprites when present; otherwise the procedural placeholder atlas. */
+    snprintf(r->asset_dir, sizeof r->asset_dir, "%s", asset_dir);
     r->have_spr = 1;
     for (int i = 0; i < SPR_COUNT && r->have_spr; i++)
         if (!load_spr(&r->spr[i], asset_dir, SPR_FILES[i])) r->have_spr = 0;
     if (!r->have_spr) {
         for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->spr[i]);
-        fprintf(stderr, "RO sprites not found in %s, using placeholder sprites\n", asset_dir);
+        fprintf(stderr, "player sprites not found in %s, using the placeholder\n", asset_dir);
     }
-    if (!load_gnd(&r->gnd, map_path))
-        fprintf(stderr, "no ground mesh for %s, drawing placeholder tiles\n", map_path);
-    else if (load_decor(&r->dec, asset_dir, map_path, r->gnd.w * 2, r->gnd.h * 2))
-        printf("decor: %d types, %d placements\n", r->dec.meta.n_types, r->dec.meta.n_inst);
+    int nspr = 0;
+    for (int i = 0; i < ro_mon_count() && i < RO_MAX_MOB_DEFS; i++) nspr += load_spr(&r->mspr[i], asset_dir, ro_mon_def(i)->sprite);
+    if (nspr < ro_mon_count()) fprintf(stderr, "%d of %d monster sprites found, the rest use placeholders\n", nspr, ro_mon_count());
+    load_map_assets(r, map_path);
     return 1;
 }
 
@@ -220,6 +241,7 @@ void ro_render_free(RoRenderer *r) {
     if (!r) return;
     surf_free(&r->atlas);
     for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->spr[i]);
+    for (int i = 0; i < RO_MAX_MOB_DEFS; i++) spr_free(&r->mspr[i]);
     surf_free(&r->gnd.tex);
     ro_rgnd_free(&r->gnd.meta);
     for (int i = 0; i < CHUNK_SLOTS; i++) surf_free(&r->chunk[i].s);
@@ -359,6 +381,13 @@ static const SgSurf *chunk_get(RoRenderer *r, int ccx, int ccy) {
 }
 
 void ro_render_frame(RoRenderer *r, const RoWorld *w) {
+    if (w->map_gen != r->map_gen || strcmp(w->map.name, r->map_name) != 0) {
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s.rmap", w->dir, w->map.name);
+        load_map_assets(r, path);
+        r->map_gen = w->map_gen;
+        memset(r->moving, 0, sizeof r->moving);
+    }
     double prof_t = prof_now();
     r->prof.frames++;
     SgSurf *scr = &r->scr;
@@ -453,8 +482,9 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
         if (ents[i].kind == 0) {
             const RoMonster *m = &w->mons[ents[i].idx];
             float fx = SX(m->pos.x + 24), fy = SY(m->pos.y + 40);
-            if (r->have_spr) {
-                const Spr *s = &r->spr[m->type == MON_PORING ? SPR_PORING : m->type == MON_LUNATIC ? SPR_LUNATIC : SPR_FABRE];
+            const Spr *ms = m->type >= 0 && m->type < RO_MAX_MOB_DEFS ? &r->mspr[m->type] : NULL;
+            if (ms && ms->tex.px) {
+                const Spr *s = ms;
                 int group = m->state == RO_MON_ATTACK ? 2 : r->moving[ents[i].idx] ? 1 : 0;
                 draw_frame(r, s, spr_frame(s, group, m->facing, t_ms + m->id * 97), fx, fy);
             } else {
