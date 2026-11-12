@@ -181,6 +181,16 @@ culls to the screen and Y-sorts them with monsters, items and the player. Decor 
 it is drawn on a checkerboard (`sg_blit_key_dither`) so the player stays visible. Castle walls and Izlude buildings
 are still skipped: a south-facing billboard reads wrong for them.
 
+## UI: menu and shops  [host-verified]
+
+`engine/ui.c` (no SDL, driven by per-frame key edges): START/MENU opens a menu that pauses the world, with an
+Items tab (A uses a healing item) and a Status tab (A spends status points). B next to a shop NPC opens its shop
+(Buy at the item's `Buy` price, Sell at half). Status points follow rAthena pre-renewal (`statpoint.yml`, cost
+`1 + (value + 9) / 10`); level-ups no longer raise stats on their own. Shops come from `npc/merchants/shops.txt`:
+8 in prontera, 6 in prt_in (incl. the Tool Dealer). Icons are the client's own (`extract-grf.mjs --icons`, ids
+resolved through the GRF's `iteminfo.lub`): 103 of the 104 items. `./build.sh ui` drives all of it with Miyoo key
+events: 28 checks.
+
 ## M4 — Combat / stats  [pending]
 ## M5 — Content slice  [pending]
 ## M6 — Polish  [pending]

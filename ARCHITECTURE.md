@@ -26,6 +26,7 @@ Facts below come from reading the source (`engine/`, `tools/`, `build.sh`) and `
 | `engine/render.c`, `render.h` | Software renderer (draws into a 640x480 RGB565 framebuffer, `ro_render_pixels`): RO ground cells from `.rgnd`, sprite atlases from `.rspr` + PNG (decoded via vendored `stb_image`, alpha < 128 becomes a colour key), Y-sorted entities, SDL2_ttf text HUD (5 cached glyph-coverage masks). `main.c` presents the framebuffer through SDL_Renderer. |
 | `engine/assets.c`, `assets.h` | GL-free, bounds-checked parsers for `.rspr` and `.rgnd` plus file reading; unit- and fuzz-tested. |
 | `engine/atlas.c`, `atlas.h` | Deterministic procedural placeholder atlas (tiles, player, 3 monsters, items), used when no RO assets exist. |
+| `engine/ui.c`, `ui.h` | START menu (Items, Status) and NPC shops. SDL-free: key edges in, drawing through the render.h drawing API (`ro_draw_text/rect/panel/icon`). |
 | `engine/main.c` | Entry point. SDL2 init, input mapping, fixed-timestep loop, `--headless`, `--map`, `--font`, `--assets`, `--save-path`, screenshot/demo autoplay flags. |
 | `engine/test_headless.c` | Core-only test (movement, collision, combat, pickup, save/load round-trip). |
 | `engine/test_regress.c` | Regression and robustness tests: save/load (truncation + bit-flip fuzzing), maps, inventory, asset parsers. |

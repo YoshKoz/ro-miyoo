@@ -97,7 +97,7 @@ int __wrap_SDL_UpdateTexture(SDL_Texture *t, const SDL_Rect *rect, const void *p
 
 /* ---- scripted session: one step function per phase, t = ticks since the phase started ---- */
 
-enum { WALK, PAUSE, ATTACK, BASH, POTION, PICKUP, SAVE, DONE };
+enum { WALK, PAUSE, ATTACK, BASH, POTION, PICKUP, MENU_STATUS, MENU_ITEMS, SHOP, SAVE, DONE };
 static int phase, t = -1;
 static RVec2 p0;
 static int mon_hp0, sp0, cnt0, hp0, attacks;
@@ -158,7 +158,7 @@ static void step(RoWorld *w) {
         if (t == 1) check(w->paused == 1, "START pauses", "paused=%d", w->paused);
         if (t == 12) {
             check(p->pos.x == p0.x && p->pos.y == p0.y, "D-pad ignored while paused", "dx=%.0f", p->pos.x - p0.x);
-            shot("02_pause");
+            shot("02_menu");
             hold(SDL_SCANCODE_RIGHT, 0);
             press(SDLK_ESCAPE);
         }
@@ -243,6 +243,71 @@ static void step(RoWorld *w) {
             next_phase();
         }
         break;
+    case MENU_STATUS:                    /* START menu -> Status tab -> A raises the highlighted stat (STR) */
+        if (t == 0) { park_monsters(w); p->status_points = 10; cnt0 = p->str; press(SDLK_RETURN); }
+        if (t == 2) { check(w->paused == 1, "START opens the menu (world paused)", "paused=%d", w->paused); press(SDLK_RIGHT); }
+        if (t == 4) press(SDLK_SPACE);
+        if (t == 6) {
+            check(p->str == cnt0 + 1 && p->status_points == 10 - ro_stat_cost(cnt0), "menu Status: A raises STR",
+                  "STR %d->%d points 10->%d msg=\"%s\"", cnt0, p->str, p->status_points, p->msg);
+            shot("07_menu_status");
+            press(SDLK_LCTRL);
+        }
+        if (t == 8) { check(w->paused == 0, "B closes the menu", "paused=%d", w->paused); next_phase(); }
+        break;
+    case MENU_ITEMS:                     /* START menu (Items tab) -> A uses the first item, a Red Potion */
+        if (t == 0) {
+            for (int i = 0; i < RO_MAX_INV; i++) { p->inv[i] = 0; p->inv_n[i] = 0; }
+            ro_inv_add(p, ITEM_POTION, 3);
+            ro_inv_add(p, 909, 2);           /* Jellopy (rAthena 909): shows an etc item in the list */
+            p->hp = 5; hp0 = p->hp;
+            press(SDLK_RETURN);
+        }
+        if (t == 2) { shot("08_menu_items"); press(SDLK_SPACE); }
+        if (t == 4) {
+            check(p->hp > hp0 && ro_inv_count(p, ITEM_POTION) == 2, "menu Items: A uses the Red Potion",
+                  "hp %d->%d potions 3->%d", hp0, p->hp, ro_inv_count(p, ITEM_POTION));
+            press(SDLK_ESCAPE);
+        }
+        if (t == 6) { check(w->paused == 0, "MENU closes the menu", "paused=%d", w->paused); next_phase(); }
+        break;
+    case SHOP: {                         /* B next to a shop NPC opens the shop; buy one, sell one, close with B */
+        if (w->map.n_npcs == 0) {
+            if (t == 0) check(0, "shop NPC on the start map", "map %s has no NPCs (assets not converted?)", w->map.name);
+            next_phase();
+            break;
+        }
+        const RoNpc *np = &w->map.npcs[0];
+        if (t == 0) {
+            p->pos.x = (float)(np->x * RO_TILE); p->pos.y = (float)((np->y + 1) * RO_TILE) - 40.0f;
+            p->gold = 5000; cnt0 = ro_inv_count(p, np->shop[0]); hp0 = ro_inv_count(p, ITEM_POTION);
+            press(SDLK_LCTRL);
+        }
+        if (t == 3) {
+            check(w->paused == 1, "B next to a shop NPC opens its shop", "npc \"%s\" paused=%d", np->name, w->paused);
+            press(SDLK_SPACE);
+        }
+        if (t == 5) {
+            check(ro_inv_count(p, np->shop[0]) == cnt0 + 1 && p->gold == 5000 - ro_item_def(np->shop[0])->price,
+                  "shop Buy: A buys one", "%s x%d->x%d zeny 5000->%d", ro_item_def(np->shop[0])->name, cnt0,
+                  ro_inv_count(p, np->shop[0]), p->gold);
+            shot("09_shop_buy");
+            press(SDLK_RIGHT);
+        }
+        if (t == 7) { mon_hp0 = p->gold; press(SDLK_SPACE); }
+        if (t == 9) {
+            check(p->gold > mon_hp0, "shop Sell: A sells one", "zeny %d->%d", mon_hp0, p->gold);
+            shot("10_shop_sell");
+            hp0 = ro_inv_count(p, ITEM_POTION);
+            press(SDLK_LCTRL);
+        }
+        if (t == 12) {
+            check(w->paused == 0 && ro_inv_count(p, ITEM_POTION) == hp0, "B closes the shop without drinking a potion",
+                  "paused=%d potions %d->%d", w->paused, hp0, ro_inv_count(p, ITEM_POTION));
+            next_phase();
+        }
+        break;
+    }
     case SAVE:
         if (t == 0) { p->gold = 1234; press(SDLK_RCTRL); }
         break;
