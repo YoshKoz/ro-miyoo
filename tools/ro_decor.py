@@ -9,7 +9,7 @@ no trees and its ground lightmap shows their shadows as dark blocks. This tool f
 Reads the models and textures that `extract-grf.mjs --maps` already unpacked (see the manifest),
 renders each distinct model once, orthographically, from the south at a fixed pitch, and writes:
 
-  <out>/decor/<n>.png        one RGBA billboard per model type
+  <out>/decor/<map>/<n>.png  one RGBA billboard per model type
   <out>/maps/<map>.rdec      placements (format below)
 
 .rdec, little-endian:
@@ -197,7 +197,7 @@ def gnd_size(path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("manifest", help="rawmaps/<map>/manifest.json written by extract-grf.mjs --maps")
-    ap.add_argument("--out", default="assets", help="assets dir (writes decor/ and maps/<map>.rdec)")
+    ap.add_argument("--out", default="assets", help="assets dir (writes decor/<map>/ and maps/<map>.rdec)")
     ap.add_argument("--ppu", type=float, default=5.2, help="pixels per RO world unit (5.2 = 52 px GND cell)")
     ap.add_argument("--prefix", action="append", default=None,
                     help="only models whose path starts with this (default: 나무잡초꽃/ 외부소품/)")
@@ -234,11 +234,12 @@ def main():
         placed.append((types[key], gw + pos[0] / 5.0, gh - pos[2] / 5.0, max(1, round(sc[0] * 100))))
 
     out = Path(a.out)
-    (out / "decor").mkdir(parents=True, exist_ok=True)
+    ddir = out / "decor" / man["map"]
+    ddir.mkdir(parents=True, exist_ok=True)
     (out / "maps").mkdir(parents=True, exist_ok=True)
     for i, (name, (im, anc)) in enumerate(sprites):
-        im.save(out / "decor" / f"{i}.png")
-        print(f"decor/{i}.png {im.size[0]}x{im.size[1]} anchor {anc}  {name}")
+        im.save(ddir / f"{i}.png")
+        print(f"decor/{man['map']}/{i}.png {im.size[0]}x{im.size[1]} anchor {anc}  {name}")
     blob = bytearray(b"RDEC" + struct.pack("<HH", len(sprites), len(placed)))
     for _, (im, anc) in sprites:
         blob += struct.pack("<4H", im.size[0], im.size[1], anc[0], anc[1])

@@ -54,6 +54,11 @@ void sg_quad_key(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
 void sg_blit_key(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
                  int dx, int dy, uint16_t key);
 
+/* sg_blit_key on a checkerboard: only destination pixels with (x + y) even are written, so the source shows
+ * at half density (cheap see-through, e.g. a tree in front of the player). */
+void sg_blit_key_dither(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
+                        int dx, int dy, uint16_t key);
+
 /* Tint a w x h 8-bit coverage mask (e.g. a rendered glyph run) with colour c
  * at the given alpha (0..32) at (x,y). */
 void sg_mask(SgSurf *d, const uint8_t *m, int mw, int mh, int x, int y, uint16_t c, int alpha);
