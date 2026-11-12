@@ -122,6 +122,11 @@ static void path_tests(void) {
     w.player.pos.y = 3 * RO_TILE - 12;
     w.player.hp = w.player.max_hp = 1000000;
     RoInput none; memset(&none, 0, sizeof none);
+    for (int t = 0; t < 200; t++) ro_tick(&w, &none);
+    CHECK(w.mons[0].state == RO_MON_IDLE, "ai: a passive Poring (Ai 02, no Aggressive bit) does not start a fight");
+    w.mons[0].pos.x = 7 * RO_TILE;
+    w.mons[0].pos.y = 3 * RO_TILE - 12;
+    w.mons[0].state = RO_MON_CHASE;                 /* as after being hit (ro_player_hit) */
     int reached = -1;
     for (int t = 0; t < 600; t++) {
         ro_tick(&w, &none);

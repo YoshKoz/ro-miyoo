@@ -154,14 +154,15 @@ present, frames over 16.7 ms) so the device run can show which part crosses
 it. Host (Xvfb, ASan, placeholder map): draw 2.0 ms of which ground 1.3 ms;
 not a device number.
 
-## M2 — PC asset pipeline  [BLOCKED on assets]
+## M2 — PC asset pipeline  [content slice done: prontera + prt_fild08]
 
-The GRF reader and converters can be built and tested on synthetic data, but the
-M2 gate (convert prontera + prt_fild08 + 20 mobs + novice/1st-job sprites, with a
-size report) requires the user's `data.grf`, which is not present on this machine
-(searched `C:\Development` and `C:\Users\yoshi` — no `*.grf`). No rAthena source
-checkout is present either (needed for the db→binary converter). Proceeding with
-M3 (engine core) in parallel; M2 resumes when `data.grf` is supplied.
+`tools/ro_assets.sh <data.grf> <extract-grf.mjs> <rathena dir> [maps]` builds everything into `data/conv/` in one
+run: per map the walk grid, ground mesh, decor billboards and `.rinfo` (spawns, warps, BGM name); the monster and
+item databases (`tools/ro_db.py`, from rAthena at the pinned commit); and the sprites of every monster the spawns
+name, plus the novice. Run against the 2026-11-12 data.grf (0x300, 3.85 GB): prontera 312x392 (51 decor types incl.
+buildings, 1264 placements, BGM 08), prt_fild08 400x400 (14 types, 511 placements, BGM 12, 140 monsters), 4 monsters
+(Poring, Pupa, Lunatic, Drops), 30 items, 17 MB in total. The 20-mob / first-job part of the original gate is not
+done: the slice converts only what these two maps use.
 
 ## M3 — Engine core  [STARTED]
 
