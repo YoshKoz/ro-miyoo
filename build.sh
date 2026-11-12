@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SRC=(engine/core.c engine/assets.c engine/atlas.c engine/render.c engine/main.c)
+SRC=(engine/core.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/main.c)
 CFLAGS=(-std=c99 -O2 -Wall -Wextra -Iengine)
 ARMFLAGS=(-march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard)
 CROSS="${MIYOO_CROSS:-/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-}"
@@ -71,7 +71,7 @@ test_() {
 host() {
     mkdir -p build
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
-    gcc "${CFLAGS[@]}" -o build/ro_host "${SRC[@]}" $(pkg-config --cflags --libs sdl2 SDL2_ttf glesv2) -lm
+    gcc "${CFLAGS[@]}" -o build/ro_host "${SRC[@]}" $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
     echo "host: build/ro_host"
 }
 
@@ -83,7 +83,7 @@ arm() {
         "$SDLC/install/lib/libSDL2_ttf.a" "$SDLC/install/lib/libSDL2.a" \
         -L"$SDLC/install/lib" -ljson-c \
         -L"$SDLC/steward/mini/lib" -lmi_gfx -lmi_sys -lmi_common -lmi_ao -lshmvar \
-        -L"$SDLC/steward/prebuilt/640x480" -lEGL -lGLESv2 \
+        -L"$SDLC/steward/prebuilt/640x480" -lEGL -Wl,--as-needed -lGLESv2 -Wl,--no-as-needed \
         --sysroot="$SYSROOT" -L"$SYSROOT/usr/lib" -lfreetype -lm -lpthread -ldl -lrt
     "${CROSS}strip" build/ro_miyoo
     file build/ro_miyoo
@@ -140,7 +140,7 @@ package() {
     cp -r assets "$out/"
     rm -f "$out/assets/icon.png"
     copy_needed build/ro_miyoo "$out/lib"
-    # steward-fu SDL2 renders through SwiftShader (CPU) EGL/GLES2; ship those builds.
+    # libSDL2.a still links EGL/GLES2 (unused at run time, the engine draws in software); ship the prebuilt libs so the loader finds them.
     cp "$SDLC/steward/prebuilt/640x480/libEGL.so" "$SDLC/steward/prebuilt/640x480/libGLESv2.so" "$out/lib/"
     sed 's/\r$//' packaging/launch.sh > "$out/launch.sh"
     cp packaging/config.json "$out/"

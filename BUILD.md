@@ -17,7 +17,7 @@ and as ARM code under `qemu-arm -cpu cortex-a7`.
 
 ## 2. Host (PC preview) build
 
-Needs `sdl2`, `SDL2_ttf`, `glesv2` dev packages (found via `pkg-config`).
+Needs `sdl2`, `SDL2_ttf` dev packages (found via `pkg-config`).
 
 ```sh
 ./build.sh host     # -> build/ro_host
