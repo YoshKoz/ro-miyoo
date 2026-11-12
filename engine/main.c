@@ -1,7 +1,8 @@
 /* SDL2 host/device entry point: software renderer, frame presented through SDL_Renderer. Fixed 25 ms tick.
  *
  * Miyoo Mini Plus (steward-fu SDL2 key events): D-pad = arrows, A = Space (attack), X = LShift (Bash),
- * B = LCtrl (pick up / use potion), START = Return (pause), SELECT = RCtrl (save + quit).
+ * B = LCtrl (use potion; drops are picked up by walking over them), START = Return or MENU = Esc (pause),
+ * SELECT = RCtrl (save + quit).
  * PC preview: WASD/arrows, J or Space = attack, K = interact, L = Bash, Esc = pause, Q = save + quit.
  */
 #include <SDL2/SDL.h>
