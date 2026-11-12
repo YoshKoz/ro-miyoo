@@ -68,7 +68,7 @@ Install and test steps: `packaging/PLAYTEST.md`.
 
 ### Known build-script limits
 - `toolchain/Dockerfile` was never built; the identical steps run natively via `toolchain/build-wsl.sh`.
-- `bench/build-bench.sh` is the author's original WSL script; `./build.sh bench` is the portable replacement.
+- `bench/build-bench.sh` now just calls `./build.sh bench`, which builds `robench` (software 2D) and `robench_gl` (GLES2 baseline).
 - `.gitignore` excludes `*.png` and `assets/`; `./build.sh assets` regenerates the playtest map and icon.
 
 ## 4. Asset conversion (needs your own `data.grf`)

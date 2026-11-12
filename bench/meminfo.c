@@ -36,6 +36,11 @@ long bench_rss_kb(void)
     return read_proc_long("/proc/self/status", "VmRSS:");
 }
 
+long bench_mem_available_kb(void)
+{
+    return read_proc_long("/proc/meminfo", "MemAvailable:");
+}
+
 int bench_meminfo(FILE *out)
 {
     long total = read_proc_long("/proc/meminfo", "MemTotal:");

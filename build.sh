@@ -18,7 +18,9 @@ ARMFLAGS=(-march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard)
 CROSS="${MIYOO_CROSS:-/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-}"
 SYSROOT="${MIYOO_SYSROOT:-/opt/miyoomini-toolchain/usr/arm-linux-gnueabihf/sysroot}"
 SDLC="${SDLC:-/tmp/sdlc}"
-VERSION="$(git describe --always --dirty 2>/dev/null || echo unknown)"
+# safe.directory: on WSL the checkout under /mnt/c is owned by another uid and
+# plain `git describe` fails there (the 2026-11-12 device log said "unknown").
+VERSION="${RO_VERSION:-$(git -c safe.directory='*' describe --always --dirty 2>/dev/null || echo unknown)}"
 
 find_font() {
     if [ -n "${FONT:-}" ]; then echo "$FONT"; return; fi
@@ -61,7 +63,8 @@ test_() {
     rm -f build/.santest
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_test engine/core.c engine/test_headless.c -lm
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_regress engine/core.c engine/assets.c engine/test_regress.c -lm
-    (cd build && ./ro_test && ./ro_regress)
+    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_soft engine/soft_gfx.c engine/test_soft.c -lm
+    (cd build && ./ro_test && ./ro_regress && ./ro_soft)
 }
 
 host() {
@@ -87,14 +90,22 @@ arm() {
 
 bench() {
     mkdir -p build
-    "${CROSS}gcc" -std=c99 -O2 "${ARMFLAGS[@]}" -DSDL_USE_BUILTIN_OPENGL_DEFINITIONS \
-        bench/meminfo.c bench/gles.c bench/main.c -I"$SDLC/install/include" \
-        "$SDLC/install/lib/libSDL2.a" -L"$SDLC/install/lib" -ljson-c \
-        -L"$SDLC/steward/mini/lib" -lmi_gfx -lmi_sys -lmi_common -lmi_ao -lshmvar \
-        -L"$SDLC/steward/prebuilt/640x480" -lEGL -lGLESv2 \
-        --sysroot="$SYSROOT" -L"$SYSROOT/usr/lib" -lm -lpthread -ldl -lrt -o build/robench
-    "${CROSS}strip" build/robench
-    file build/robench
+    local common=(-std=c99 -O2 -Wall -Wextra "${ARMFLAGS[@]}" -Iengine -Ibench -DRO_VERSION="\"$VERSION\""
+                  -I"$SDLC/install/include" --sysroot="$SYSROOT")
+    local sdl=("$SDLC/install/lib/libSDL2.a" -L"$SDLC/install/lib" -ljson-c
+               -L"$SDLC/steward/mini/lib" -lmi_gfx -lmi_sys -lmi_common -lmi_ao -lshmvar
+               -L"$SDLC/steward/prebuilt/640x480")
+    # robench: software 2D path. libSDL2.a still references EGL (its GL
+    # backend), so libEGL stays NEEDED; libGLESv2 is dropped when unused.
+    "${CROSS}gcc" "${common[@]}" bench/meminfo.c bench/soft.c bench/main.c engine/soft_gfx.c \
+        "${sdl[@]}" -lEGL -Wl,--as-needed -lGLESv2 -Wl,--no-as-needed \
+        -L"$SYSROOT/usr/lib" -lm -lpthread -ldl -lrt -o build/robench
+    # robench_gl: the GLES2 / SwiftShader baseline.
+    "${CROSS}gcc" "${common[@]}" -DBENCH_GL -DSDL_USE_BUILTIN_OPENGL_DEFINITIONS \
+        bench/meminfo.c bench/gles.c bench/main.c "${sdl[@]}" -lEGL -lGLESv2 \
+        -L"$SYSROOT/usr/lib" -lm -lpthread -ldl -lrt -o build/robench_gl
+    "${CROSS}strip" build/robench build/robench_gl
+    file build/robench build/robench_gl
 }
 
 # Libraries the device firmware already provides; everything else that a
@@ -137,13 +148,14 @@ package() {
     if [ -f build/robench ]; then
         app="$root/App/ROBench"
         mkdir -p "$app/lib"
-        cp build/robench "$app/"
+        cp build/robench build/robench_gl "$app/"
         cp "$SDLC/steward/prebuilt/640x480/libEGL.so" "$SDLC/steward/prebuilt/640x480/libGLESv2.so" "$app/lib/"
         copy_needed build/robench "$app/lib"
+        copy_needed build/robench_gl "$app/lib"
         sed 's/\r$//' packaging/bench/launch.sh > "$app/launch.sh"
         cp packaging/bench/config.json "$app/"
         uv run --quiet tools/gen_icon.py "$app/icon.png" BENCH
-        chmod +x "$app/launch.sh" "$app/robench"
+        chmod +x "$app/launch.sh" "$app/robench" "$app/robench_gl"
     fi
     sed "s/@VERSION@/$VERSION/" packaging/PLAYTEST.md > "$root/PLAYTEST.md"
     (cd "$root" && zip -qr ../ROMiyoo-playtest.zip .)
