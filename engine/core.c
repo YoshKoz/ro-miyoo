@@ -386,6 +386,13 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     while (p->exp >= p->exp_next) {
         p->exp -= p->exp_next;
         p->level++;
+        /* no stat-point UI yet: each level adds one point, cycling STR / VIT / AGI / DEX */
+        switch (p->level % 4) {
+        case 0: p->str++; break;
+        case 1: p->vit++; break;
+        case 2: p->agi++; break;
+        default: p->dex++; break;
+        }
         ro_recalc_stats(p);
         p->hp = p->max_hp;
         p->sp = p->max_sp;
@@ -394,26 +401,29 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     }
 }
 
-static void ro_player_attack(RoWorld *w, int target) {
+/* mult_pct: damage multiplier (100 = normal attack); hit_bonus is added to the hit chance. */
+static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, const char *skill) {
     RoPlayer *p = &w->player;
     RoMonster *m = &w->mons[target];
-    int hit = 50 + (p->dex - m->agi) * 2 + (p->level - m->mlevel) * 5;
+    int hit = 50 + (p->dex - m->agi) * 2 + (p->level - m->mlevel) * 5 + hit_bonus;
     if (hit < 5) hit = 5;
     if (hit > 95) hit = 95;
     if (ro_rand_range(w, 0, 99) >= hit) {
         ro_msg(w, "You missed %s.", ro_mon_def(m->type)->name);
         return;
     }
-    float dmg = (float)(p->atk - m->def) * (0.8f + (float)ro_rand_range(w, 0, 99) / 100.0f);
+    float dmg = (float)(p->atk * mult_pct / 100 - m->def) * (0.8f + (float)ro_rand_range(w, 0, 99) / 100.0f);
     int crit = ro_rand_range(w, 0, 99) < p->luk * 5;
     if (crit) dmg *= 1.5f;
     int d = (int)floorf(dmg);
     if (d < 1) d = 1;
     m->hp -= d;
     m->state = RO_MON_CHASE;
-    ro_msg(w, "Hit %s for %d%s", ro_mon_def(m->type)->name, d, crit ? " (crit!)" : "");
+    ro_msg(w, "%s %s for %d%s", skill, ro_mon_def(m->type)->name, d, crit ? " (crit!)" : "");
     if (m->hp <= 0) ro_kill_monster(w, m);
 }
+
+static void ro_player_attack(RoWorld *w, int target) { ro_player_hit(w, target, 100, 0, "Hit"); }
 
 static void ro_monster_attack(RoWorld *w, RoMonster *m) {
     RoPlayer *p = &w->player;
@@ -586,6 +596,34 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         int target = ro_find_attack_target(w);
         if (target >= 0) ro_player_attack(w, target);
         else ro_msg(w, "Nothing to attack nearby.");
+    }
+
+    /* Bash: 8 SP, +60% damage, +25 hit, 1.5 s cooldown; only fires with a target in reach */
+    if (p->skill_cd > 0) p->skill_cd--;
+    if (in->skill && p->skill_cd == 0) {
+        if (p->sp < RO_BASH_SP) {
+            ro_msg(w, "Not enough SP for Bash (%d/%d).", p->sp, RO_BASH_SP);
+        } else {
+            int target = ro_find_attack_target(w);
+            if (target < 0) {
+                ro_msg(w, "Nothing to Bash nearby.");
+            } else {
+                p->sp -= RO_BASH_SP;
+                p->skill_cd = RO_BASH_CD;
+                p->attack_cd = 40;
+                ro_player_hit(w, target, 160, 25, "Bash hit");
+            }
+        }
+    }
+
+    /* natural regeneration, RO style: slow trickle that scales with the pool */
+    if (p->hp > 0 && w->tick % RO_HP_REGEN_TICKS == 0 && p->hp < p->max_hp) {
+        p->hp += 1 + p->max_hp / 100;
+        if (p->hp > p->max_hp) p->hp = p->max_hp;
+    }
+    if (w->tick % RO_SP_REGEN_TICKS == 0 && p->sp < p->max_sp) {
+        p->sp += 1 + p->max_sp / 50;
+        if (p->sp > p->max_sp) p->sp = p->max_sp;
     }
 
     /* monsters */
