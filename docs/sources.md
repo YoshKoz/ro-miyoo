@@ -43,8 +43,17 @@ and pinned by `engine/test_gameplay.c` (`rules_tests`, expected values computed 
 | Knife: ATK 17, weapon level 1, dagger (no size penalty) | `db/pre-re/item_db_equip.yml` id 1201; `db/pre-re/size_fix.yml` has no Dagger row (all 100) |
 | Poring / Fabre / Lunatic stats | `db/pre-re/mob_db.yml` ids 1002 (Poring), 1007 (Fabre), 1063 (Lunatic) (Level, Hp, Attack, Attack2, Defense, Agi/Vit/Dex/Luk, BaseExp) |
 
+| Monster stats, speeds, ranges, drop tables (all mobs of the converted maps) | `db/pre-re/mob_db.yml` via `tools/ro_db.py` -> `mobs.rdb` (Level, Hp, Attack/Attack2, Defense, MagicDefense, stats, BaseExp/JobExp, WalkSpeed, AttackDelay, AttackRange, SkillRange, ChaseRange, Drops) |
+| Monster AI: `Ai` code -> mode bits; only `Aggressive` (0x4) mobs start a fight, others chase after a hit; no `CanMove` (0x1) = stationary (Pupa), no `CanAttack` (0x80) = never attacks | `src/map/mob.hpp` `MONSTER_TYPE_xx`, `src/common/mmo.hpp` `e_mode` |
+| Drops: each table entry rolls `Rate`/10000 on death; no zeny drops | `mob_db.yml` `Drops`; rAthena `mob_dead` (official rates, no battle_config modifiers) |
+| Items: names, `Type`, `Buy`, `Weight`, heal ranges from `itemheal rand(a,b),c` | `db/pre-re/item_db_usable.yml`, `item_db_etc.yml`, `item_db_equip.yml` |
+| Spawns (prt_fild08: Poring 70, Lunatic 40, Pupa 20, Drops 10) and respawn delays (minimum 5 s here) | `npc/pre-re/mobs/fields/prontera.txt` |
+| Warps prontera (156,22) <-> prt_fild08 (170,378), `x +- xs, y +- ys` areas | `npc/warps/cities/prontera.txt`, `npc/pre-re/warps/fields/prontera_fild.txt` |
+| Start and respawn point `prontera,156,191` | `conf/char_athena.conf` `start_point` default |
+| Map BGM | client `data/mp3nametable.txt` (`<map>.rsw#bgm\\NN.mp3#`) |
+
 Not ported: job-level bonus stats, elements and size modifiers, ASPD, skills (Bash is this game's own, 160% / +25 hit),
-equipment beyond the knife, drop tables and zeny (the game's drops are not RO's), exp/job exp split. Starting stats
+equipment beyond the knife, job exp, looting (`Looter` monsters do not pick items up yet), assist mobs. Starting stats
 (10 each) and the A* chase are this game's, not RO's. The mob "Luk"-based crit in the old code is gone: RO mobs do not crit.
 
 ## Asset formats (M2 — to be filled)

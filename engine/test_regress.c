@@ -53,6 +53,40 @@ static void write_map(void) {
     write_file(MAP, m, strlen(m));
 }
 
+
+/* ---- byte builders for the db / map-info / save formats ---- */
+typedef struct { unsigned char b[8192]; long n; } Buf;
+static void b8(Buf *o, unsigned v) { o->b[o->n++] = (unsigned char)v; }
+static void b16(Buf *o, unsigned v) { b8(o, v & 255); b8(o, v >> 8); }
+static void b32(Buf *o, unsigned v) { b16(o, v & 0xFFFF); b16(o, v >> 16); }
+static void bf(Buf *o, float f) { unsigned u; memcpy(&u, &f, 4); b32(o, u); }
+static void bstr(Buf *o, const char *s, int n) { int l = (int)strlen(s); for (int i = 0; i < n; i++) b8(o, i < l ? (unsigned char)s[i] : 0); }
+
+/* one-monster db (mob 1002 "Poring", given mode) + items 501 and 909 */
+static void build_db(Buf *mb, Buf *ib, unsigned mode, const char *sprite) {
+    mb->n = ib->n = 0;
+    memcpy(mb->b, "RMOB", 4); mb->n = 4; b16(mb, 1);
+    b16(mb, 1002); bstr(mb, "Poring", 24); bstr(mb, sprite, 24);
+    b16(mb, 1); b32(mb, 50); b16(mb, 7); b16(mb, 10); b16(mb, 0); b16(mb, 5);
+    b8(mb, 1); b8(mb, 1); b8(mb, 1); b8(mb, 0); b8(mb, 6); b8(mb, 30);
+    b32(mb, 2); b32(mb, 1); b16(mb, 400); b16(mb, 1872); b16(mb, 672); b16(mb, 480);
+    b8(mb, 1); b8(mb, 10); b8(mb, 12); b8(mb, 1); b8(mb, 3); b8(mb, 2); b8(mb, 1); b32(mb, mode);
+    b8(mb, 2);
+    b16(mb, 909); b16(mb, 7000); b16(mb, 501); b16(mb, 10000);
+    for (int k = 2; k < 8; k++) { b16(mb, 0); b16(mb, 0); }
+    memcpy(ib->b, "RITM", 4); ib->n = 4; b16(ib, 2);
+    b16(ib, 501); bstr(ib, "Red Potion", 24); b8(ib, 1); b16(ib, 45); b16(ib, 65); b16(ib, 0); b16(ib, 0); b32(ib, 50); b16(ib, 70);
+    b16(ib, 909); bstr(ib, "Jellopy", 24); b8(ib, 0); b16(ib, 0); b16(ib, 0); b16(ib, 0); b16(ib, 0); b32(ib, 6); b16(ib, 10);
+}
+
+/* w x h all-walkable .rmap */
+static void write_rmap(const char *path, int w, int h) {
+    Buf o; o.n = 0;
+    memcpy(o.b, "RMAP", 4); o.n = 4; b16(&o, (unsigned)w); b16(&o, (unsigned)h);
+    for (int i = 0; i < w * h; i++) b8(&o, 0);
+    write_file(path, o.b, (size_t)o.n);
+}
+
 /* xorshift for deterministic fuzzing */
 static unsigned rs = 12345u;
 static unsigned rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
@@ -181,9 +215,9 @@ int main(void) {
             if (p->hp < 1 || p->hp > p->max_hp || p->level < 1 || p->facing < 0 || p->facing > 7 ||
                 !ro_can_move_box(&w2, p->pos)) fuzz_ok = 0;
             for (int i = 0; i < RO_MAX_INV; i++)
-                if (p->inv[i] < 0 || p->inv[i] >= ITEM_COUNT || p->inv_n[i] < 0 || p->inv_n[i] > RO_MAX_STACK) fuzz_ok = 0;
+                if ((p->inv[i] != 0 && !ro_item_known(p->inv[i])) || p->inv_n[i] < 0 || p->inv_n[i] > RO_MAX_STACK) fuzz_ok = 0;
             for (int i = 0; i < w2.n_mons; i++)
-                if (w2.mons[i].state < 0 || w2.mons[i].state > RO_MON_DEAD || w2.mons[i].type >= MON_COUNT) fuzz_ok = 0;
+                if (w2.mons[i].state < 0 || w2.mons[i].state > RO_MON_DEAD || w2.mons[i].type >= ro_mon_count()) fuzz_ok = 0;
             for (int t = 0; t < 400; t++) ro_tick(&w2, &in);   /* simulate on the loaded state */
         }
         ro_world_free(&w2);
@@ -289,8 +323,133 @@ int main(void) {
         CHECK(f_ok, "4000 bit-flipped .rdec: rejected or parsed within bounds");
     }
 
+    /* Game db (mobs.rdb / items.rdb): valid parses; truncation, unsafe sprite names, unknown drops and random
+     * corruption are rejected or parse within bounds; a failed parse keeps the previous tables. */
+    {
+        Buf mb, ib;
+        build_db(&mb, &ib, 0x83, "poring");
+        CHECK(ro_db_parse(mb.b, mb.n, ib.b, ib.n) && ro_mon_count() == 1 && ro_mon_index(1002) == 0 &&
+                  ro_mon_def(0)->drops[0].item == 909 && ro_item_known(909) && !ro_item_known(502),
+              "valid game db parses (1 monster, drops resolve to items)");
+        int t_ok = 1;
+        for (long cut = 0; cut < mb.n; cut++) if (ro_db_parse(mb.b, cut, ib.b, ib.n)) t_ok = 0;
+        for (long cut = 0; cut < ib.n; cut++) if (ro_db_parse(mb.b, mb.n, ib.b, cut)) t_ok = 0;
+        CHECK(t_ok, "all truncated mobs.rdb / items.rdb rejected");
+        build_db(&mb, &ib, 0x83, "../x");
+        CHECK(!ro_db_parse(mb.b, mb.n, ib.b, ib.n), "sprite name with a path rejected (it becomes a file name)");
+        build_db(&mb, &ib, 0x83, "poring");
+        mb.b[6 + 98] = 0x39; mb.b[6 + 99] = 0x30;            /* drop 0 -> item 12345, not in items.rdb */
+        CHECK(!ro_db_parse(mb.b, mb.n, ib.b, ib.n), "drop of an unknown item rejected");
+        CHECK(ro_mon_count() == 1 && ro_mon_def(0)->drops[0].item == 909, "a failed parse keeps the previous db");
+        build_db(&mb, &ib, 0x83, "poring");
+        int f_ok = 1;
+        unsigned char m2[sizeof mb.b], i2[sizeof ib.b];
+        for (int it = 0; it < 4000; it++) {
+            memcpy(m2, mb.b, (size_t)mb.n); memcpy(i2, ib.b, (size_t)ib.n);
+            for (int k = 0; k < 3; k++) {
+                unsigned r = rnd();
+                if (r & 1) m2[(r >> 1) % mb.n] ^= (unsigned char)(1u << ((r >> 9) & 7));
+                else i2[(r >> 1) % ib.n] ^= (unsigned char)(1u << ((r >> 9) & 7));
+            }
+            if (ro_db_parse(m2, mb.n, i2, ib.n)) {
+                const RoMonDef *d = ro_mon_def(0);
+                if (d->hp < 1 || d->walk_ms < 20 || d->n_drops > RO_MAX_DROPS || d->atk_min > d->atk_max ||
+                    strchr(d->sprite, '/') || strchr(d->sprite, '.')) f_ok = 0;
+                for (int k = 0; k < d->n_drops; k++) if (!ro_item_known(d->drops[k].item)) f_ok = 0;
+            }
+        }
+        CHECK(f_ok, "4000 bit-flipped game dbs: rejected or parsed within bounds");
+        ro_db_reset();
+        CHECK(ro_mon_count() == MON_BUILTIN_COUNT && ro_item_known(ITEM_POTION), "ro_db_reset restores the built-in tables");
+    }
+
+    /* Map info (.rinfo): spawns from the db, a warp moves the player to the other map, save v3 keeps the map. */
+    {
+        Buf mb, ib;
+        build_db(&mb, &ib, 0x83, "poring");
+        ro_db_parse(mb.b, mb.n, ib.b, ib.n);
+        write_rmap("rt_wa.rmap", 30, 30);
+        write_rmap("rt_wb.rmap", 20, 20);
+        Buf ri; ri.n = 0;
+        memcpy(ri.b, "RINF", 4); ri.n = 4; bstr(&ri, "12.mp3", 16);
+        b16(&ri, 2);
+        b16(&ri, 1002); b16(&ri, 5); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b32(&ri, 0); b32(&ri, 0);
+        b16(&ri, 9999); b16(&ri, 3); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b32(&ri, 0); b32(&ri, 0);
+        b16(&ri, 1);
+        b16(&ri, 15); b16(&ri, 25); b16(&ri, 1); b16(&ri, 1); bstr(&ri, "rt_wb", 16); b16(&ri, 10); b16(&ri, 10);
+        write_file("rt_wa.rinfo", ri.b, (size_t)ri.n);
+        Buf rb; rb.n = 0;
+        memcpy(rb.b, "RINF", 4); rb.n = 4; bstr(&rb, "", 16); b16(&rb, 0); b16(&rb, 0);   /* town: no spawns, no warps */
+        write_file("rt_wb.rinfo", rb.b, (size_t)rb.n);
+        RoWorld w;
+        CHECK(ro_world_new(&w, "./rt_wa.rmap") && w.n_mons == 5 && w.map.n_warps == 1 && strcmp(w.map.bgm, "12.mp3") == 0 &&
+                  strcmp(w.map.name, "rt_wa") == 0,
+              ".rinfo: 5 Porings spawned, unknown mob line skipped, 1 warp, bgm name");
+        int in_map = 1;
+        for (int i = 0; i < w.n_mons; i++) if (!ro_can_move_box(&w, w.mons[i].pos)) in_map = 0;
+        CHECK(in_map, ".rinfo: spawned monsters stand on walkable cells");
+        w.player.pos.x = 15 * RO_TILE; w.player.pos.y = 25 * RO_TILE - 16;  /* feet in the warp cell */
+        RoInput none; memset(&none, 0, sizeof none);
+        ro_tick(&w, &none);
+        CHECK(strcmp(w.map.name, "rt_wb") == 0 && w.map_gen == 1 && w.map.w == 20 && w.n_mons == 0,
+              "warp: standing in the warp area loads the destination map");
+        CHECK((int)(w.player.pos.x / RO_TILE) == 10 && (int)(w.player.pos.y / RO_TILE) == 10, "warp: player at the destination cell");
+        w.player.gold = 4321;
+        CHECK(ro_save(&w, "rt_v3.dat"), "save v3 on the second map");
+        RoWorld w2;
+        CHECK(ro_load(&w2, "rt_v3.dat", "./rt_wa.rmap") && strcmp(w2.map.name, "rt_wb") == 0 && w2.player.gold == 4321,
+              "load v3 returns to the saved map (not the default one)");
+        ro_world_free(&w2);
+        ro_world_free(&w);
+        ri.b[4 + 16 + 2 + 4] = 0xFF; ri.b[4 + 16 + 2 + 5] = 0xFF;   /* spawn area x 65535: outside the map */
+        write_file("rt_wa.rinfo", ri.b, (size_t)ri.n);
+        CHECK(!ro_world_new(&w, "./rt_wa.rmap") && w.map.tiles == NULL, "corrupt .rinfo rejects the map (nothing leaked)");
+        ro_db_reset();
+    }
+
+    /* A v2 save (before map names and item ids) still loads: level, zeny and potions carry over. */
+    {
+        RoWorld w;
+        CHECK(ro_world_new(&w, MAP), "world for the v2 save");
+        Buf o; o.n = 0;
+        memcpy(o.b, "ROMS", 4); o.n = 4; b32(&o, 2); b32(&o, 100); b32(&o, 3);
+        bf(&o, w.player.pos.x); bf(&o, w.player.pos.y); b8(&o, 0); b16(&o, 7); b16(&o, 1); b32(&o, 42);
+        for (int i = 0; i < 6; i++) b16(&o, 12);
+        b32(&o, 30); b32(&o, 5); b32(&o, 777);
+        for (int i = 0; i < RO_MAX_INV; i++) { b8(&o, i == 0 ? 1 : i == 1 ? 2 : 0); b16(&o, i == 0 ? 3 : i == 1 ? 1 : 0); }
+        b8(&o, 0);                                            /* 0 monsters: does not match the map, respawn fresh */
+        b8(&o, 0);
+        write_file("rt_v2.dat", o.b, (size_t)o.n);
+        RoWorld w2;
+        CHECK(ro_load(&w2, "rt_v2.dat", MAP) && w2.player.level == 7 && w2.player.gold == 777 &&
+                  ro_inv_count(&w2.player, ITEM_POTION) == 3 && ro_inv_count(&w2.player, ITEM_POTION_HIGH) == 1 &&
+                  w2.n_mons == w.n_mons,
+              "v2 save loads: level 7, 777 zeny, 3 red + 1 yellow potion, monsters respawned");
+        ro_world_free(&w2);
+        ro_world_free(&w);
+    }
+
+    /* An Aggressive monster (rAthena 0x85) starts the fight inside its view range; a passive one does not. */
+    {
+        Buf mb, ib;
+        build_db(&mb, &ib, 0x85, "poring");
+        ro_db_parse(mb.b, mb.n, ib.b, ib.n);
+        write_rmap("rt_ag.rmap", 30, 30);
+        RoWorld w;
+        CHECK(ro_world_new(&w, "./rt_ag.rmap"), "world for the aggro test");
+        w.n_mons = 1;
+        w.mons[0].type = 0; w.mons[0].state = RO_MON_IDLE; w.mons[0].hp = w.mons[0].max_hp = 50;
+        w.mons[0].pos.x = w.player.pos.x + 4 * RO_TILE; w.mons[0].pos.y = w.player.pos.y;
+        RoInput none; memset(&none, 0, sizeof none);
+        ro_tick(&w, &none);
+        CHECK(w.mons[0].state == RO_MON_CHASE, "ai: an Aggressive monster 4 cells away starts chasing");
+        ro_world_free(&w);
+        ro_db_reset();
+    }
+
     const char *junk[] = { MAP, SAVE, "rt_bad.txt", "rt_blocked.rmap", "rt_short.rmap", "rt_ok.rmap", "rt_wide.txt",
-                           "rt_cut.dat", "rt_ext.dat", "rt_v1.dat", "rt_fz.dat" };
+                           "rt_cut.dat", "rt_ext.dat", "rt_v1.dat", "rt_fz.dat", "rt_wa.rmap", "rt_wb.rmap",
+                           "rt_wa.rinfo", "rt_wb.rinfo", "rt_v3.dat", "rt_v2.dat", "rt_ag.rmap" };
     for (size_t i = 0; i < sizeof junk / sizeof junk[0]; i++) remove(junk[i]);
     if (fails) { printf("%d FAILURES\n", fails); return 1; }
     printf("ALL REGRESSION TESTS PASSED\n");

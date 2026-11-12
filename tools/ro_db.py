@@ -1,0 +1,212 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6"]
+# ///
+"""Build the engine's game databases from rAthena (pre-renewal) plus the RO client's BGM table.
+
+  uv run tools/ro_db.py --rathena <dir> --mp3table <mp3nametable.txt> --conv data/conv MAP [MAP ...]
+
+<dir> holds rAthena files at the pinned commit (docs/sources.md): db/pre-re/mob_db.yml, db/pre-re/item_db_usable.yml,
+db/pre-re/item_db_etc.yml, npc/pre-re/mobs/fields/*.txt, npc/warps/cities/*.txt, npc/pre-re/warps/fields/*.txt
+(any layout: files are found by name under <dir>). Each MAP must already be converted (data/conv/maps/MAP.rmap).
+
+Writes, all little-endian:
+  data/conv/db/mobs.rdb   "RMOB" u16 n, n x MOB
+      MOB = u16 id, char name[24], char sprite[24], u16 level, u32 hp, u16 atk1, atk2, def, mdef,
+            u8 str agi vit int dex luk, u32 base_exp, job_exp, u16 walk_ms, attack_delay, attack_motion,
+            damage_motion, u8 range, skill_range, chase_range, size, race, element, element_level, u32 mode, u8 n_drops,
+            8 x (u16 item_id, u16 rate per 10000)
+  data/conv/db/items.rdb  "RITM" u16 n, n x ITEM
+      ITEM = u16 id, char name[24], u8 type, u16 hp_min, hp_max, sp_min, sp_max, u32 buy, u16 weight
+      type: 0 etc, 1 healing, 2 usable, 3 weapon, 4 armor, 5 card, 6 other
+  data/conv/maps/MAP.rinfo "RINF" char bgm[16], u16 n_spawn, n_spawn x SPAWN, u16 n_warp, n_warp x WARP
+      SPAWN = u16 mob_id, count, x, y, xs, ys, u32 delay1_ms, delay2_ms   (x = y = 0: anywhere on the map)
+      WARP  = u16 x, y, xs, ys, char dest[16], u16 dest_x, dest_y
+  Cell coordinates are engine cells: column = rAthena x, row = map height - 1 - rAthena y (row 0 = north).
+  data/conv/db/sprites.txt  monster sprite names (lowercase AegisName) the maps need, one per line.
+
+Mode bits are rAthena's e_mode (src/common/mmo.hpp); Ai codes map through MONSTER_TYPE_xx (src/map/mob.hpp).
+Only warps whose destination is one of the given maps are kept.
+"""
+import argparse
+import re
+import struct
+import sys
+from pathlib import Path
+
+import yaml
+
+# src/map/mob.hpp @ 1ca3e77009
+AI_MODE = {
+    "01": 0x81, "02": 0x83, "03": 0x1089, "04": 0x3885, "05": 0x2085, "06": 0, "07": 0x108B, "08": 0x7085,
+    "09": 0x3095, "10": 0x84, "11": 0x84, "12": 0x2085, "13": 0x308D, "17": 0x91, "19": 0x3095, "20": 0x3295,
+    "21": 0x3695, "24": 0xA1, "25": 0x1, "26": 0xB695, "27": 0x8084,
+}
+SIZE = {"Small": 0, "Medium": 1, "Large": 2}
+RACE = {r: i for i, r in enumerate(["Formless", "Undead", "Brute", "Plant", "Insect", "Fish", "Demon", "Demihuman",
+                                     "Angel", "Dragon"])}
+ELEM = {e: i for i, e in enumerate(["Neutral", "Water", "Earth", "Fire", "Wind", "Poison", "Holy", "Dark", "Ghost",
+                                     "Undead"])}
+ITYPE = {"Etc": 0, "Healing": 1, "Usable": 2, "DelayConsume": 2, "Weapon": 3, "Armor": 4, "Card": 5}
+# Mode bits in Modes: (rAthena mob_db.yml spells them out by name)
+MODE_BITS = {"CanMove": 0x1, "Looter": 0x2, "Aggressive": 0x4, "Assist": 0x8, "CastSensorIdle": 0x10,
+             "NoRandomWalk": 0x20, "NoCast": 0x40, "CanAttack": 0x80, "CastSensorChase": 0x200, "ChangeChase": 0x400,
+             "Angry": 0x800, "ChangeTargetMelee": 0x1000, "ChangeTargetChase": 0x2000, "TargetWeak": 0x4000,
+             "RandomTarget": 0x8000, "Mvp": 0x80000, "KnockBackImmune": 0x200000}
+STARTER_ITEMS = ["Red_Potion", "Orange_Potion", "Yellow_Potion", "White_Potion", "Blue_Potion", "Wing_Of_Fly", "Wing_Of_Butterfly"]
+
+
+def find(root: Path, name: str) -> list[Path]:
+    return sorted(p for p in root.rglob(name) if p.is_file())
+
+
+def cstr(s: str, n: int) -> bytes:
+    b = s.encode("ascii", "replace")[: n - 1]
+    return b + b"\0" * (n - len(b))
+
+
+def load_yaml_body(path: Path) -> list[dict]:
+    return yaml.safe_load(path.read_text(encoding="utf-8")).get("Body") or []
+
+
+def rmap_height(conv: Path, m: str) -> tuple[int, int]:
+    b = (conv / "maps" / f"{m}.rmap").read_bytes()
+    if b[:4] != b"RMAP":
+        raise SystemExit(f"{m}.rmap: not an RMAP file")
+    return struct.unpack_from("<HH", b, 4)
+
+
+def parse_heal(script: str) -> tuple[int, int, int, int]:
+    """itemheal <hp>,<sp>; where each is N or rand(a,b)."""
+    m = re.search(r"itemheal\s+(rand\((\d+),(\d+)\)|(\d+))\s*,\s*(rand\((\d+),(\d+)\)|(\d+))", script or "")
+    if not m:
+        return 0, 0, 0, 0
+    hp = (int(m.group(2)), int(m.group(3))) if m.group(2) else (int(m.group(4)),) * 2
+    sp = (int(m.group(6)), int(m.group(7))) if m.group(6) else (int(m.group(8)),) * 2
+    return hp[0], hp[1], sp[0], sp[1]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--rathena", required=True, type=Path)
+    ap.add_argument("--mp3table", required=True, type=Path)
+    ap.add_argument("--conv", required=True, type=Path)
+    ap.add_argument("maps", nargs="+")
+    a = ap.parse_args()
+    maps = [m.lower() for m in a.maps]
+    sizes = {m: rmap_height(a.conv, m) for m in maps}
+
+    # spawns + warps from the npc scripts
+    spawns = {m: [] for m in maps}
+    warps = {m: [] for m in maps}
+    skipped_warps = 0
+    npc_files = find(a.rathena, "*.txt")
+    for f in npc_files:
+        for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("//") or "\t" not in line:
+                continue
+            parts = line.split("\t")
+            if len(parts) < 4:
+                continue
+            loc = parts[0].split(",")
+            m = loc[0].strip().lower()
+            if m not in maps:
+                continue
+            kind = parts[1].strip()
+            w, h = sizes[m]
+            if kind in ("monster", "boss_monster"):
+                x, y = int(loc[1]), int(loc[2])
+                xs = int(loc[3]) if len(loc) > 3 else 0
+                ys = int(loc[4]) if len(loc) > 4 else 0
+                v = [s.strip() for s in parts[3].split(",")]
+                mob_id, count = int(v[0]), int(v[1])
+                d1 = int(v[2]) if len(v) > 2 and v[2] else 0
+                d2 = int(v[3]) if len(v) > 3 and v[3] else 0
+                row = 0 if (x == 0 and y == 0) else h - 1 - y
+                spawns[m].append((mob_id, count, x, row, xs, ys, d1, d2))
+            elif kind == "warp":
+                v = [s.strip() for s in parts[3].split(",")]
+                xs, ys, dest, dx, dy = int(v[0]), int(v[1]), v[2].lower(), int(v[3]), int(v[4])
+                if dest not in maps:
+                    skipped_warps += 1
+                    continue
+                x, y = int(loc[1]), int(loc[2])
+                dw, dh = sizes[dest]
+                warps[m].append((x, h - 1 - y, xs, ys, dest, dx, dh - 1 - dy))
+
+    # monsters used by the spawns
+    mob_db = {e["Id"]: e for f in find(a.rathena, "mob_db.yml") for e in load_yaml_body(f)}
+    used_ids = sorted({s[0] for m in maps for s in spawns[m]})
+    mobs = []
+    for i in used_ids:
+        e = mob_db.get(i)
+        if not e:
+            raise SystemExit(f"mob {i} not in mob_db.yml")
+        mobs.append(e)
+
+    # items: everything those monsters drop + the starter consumables
+    item_db = {}
+    for name in ("item_db_usable.yml", "item_db_etc.yml", "item_db_equip.yml"):
+        for f in find(a.rathena, name):
+            for e in load_yaml_body(f):
+                item_db[e["AegisName"]] = e
+    want = list(dict.fromkeys(STARTER_ITEMS + [d["Item"] for e in mobs for d in (e.get("Drops") or [])]))
+    items = [item_db[n] for n in want if n in item_db]
+    missing_items = [n for n in want if n not in item_db]
+
+    out_db = a.conv / "db"
+    out_db.mkdir(parents=True, exist_ok=True)
+    blob = bytearray(b"RMOB" + struct.pack("<H", len(mobs)))
+    for e in mobs:
+        mode = AI_MODE.get(str(e.get("Ai", "06")).zfill(2), 0)
+        for k, on in (e.get("Modes") or {}).items():
+            if k in MODE_BITS:
+                mode = (mode | MODE_BITS[k]) if on else (mode & ~MODE_BITS[k])
+        drops = [(item_db[d["Item"]]["Id"], d["Rate"]) for d in (e.get("Drops") or []) if d["Item"] in item_db][:8]
+        blob += struct.pack("<H", e["Id"]) + cstr(e["Name"], 24) + cstr(e["AegisName"].lower(), 24)
+        blob += struct.pack("<HIHHHH", e.get("Level", 1), e.get("Hp", 1), e.get("Attack", 0), e.get("Attack2", 0),
+                            e.get("Defense", 0), e.get("MagicDefense", 0))
+        blob += struct.pack("<6B", *(min(255, e.get(k, 1 if k != "Int" else 0)) for k in ("Str", "Agi", "Vit", "Int", "Dex", "Luk")))
+        blob += struct.pack("<IIHHHH", e.get("BaseExp", 0), e.get("JobExp", 0), e.get("WalkSpeed", 150),
+                            e.get("AttackDelay", 0), e.get("AttackMotion", 0), e.get("DamageMotion", 0))
+        blob += struct.pack("<7BI", e.get("AttackRange", 1), e.get("SkillRange", 10), e.get("ChaseRange", 12),
+                            SIZE.get(e.get("Size", "Small"), 0),
+                            RACE.get(e.get("Race", "Formless"), 0), ELEM.get(e.get("Element", "Neutral"), 0),
+                            e.get("ElementLevel", 1), mode)
+        blob += struct.pack("<B", len(drops))
+        for k in range(8):
+            blob += struct.pack("<HH", *(drops[k] if k < len(drops) else (0, 0)))
+    (out_db / "mobs.rdb").write_bytes(bytes(blob))
+
+    blob = bytearray(b"RITM" + struct.pack("<H", len(items)))
+    for e in items:
+        hp0, hp1, sp0, sp1 = parse_heal(e.get("Script", ""))
+        blob += struct.pack("<H", e["Id"]) + cstr(e["Name"], 24)
+        blob += struct.pack("<BHHHHIH", ITYPE.get(e.get("Type", "Etc"), 6), hp0, hp1, sp0, sp1, e.get("Buy", 0),
+                            e.get("Weight", 0))
+    (out_db / "items.rdb").write_bytes(bytes(blob))
+    (out_db / "sprites.txt").write_text("".join(e["AegisName"].lower() + "\n" for e in mobs), encoding="ascii")
+
+    bgm = {}
+    for line in a.mp3table.read_bytes().decode("euc-kr", "replace").splitlines():
+        p = line.split("#")
+        if len(p) >= 2 and p[0].lower().endswith(".rsw"):
+            bgm[p[0].lower()[:-4]] = p[1].replace("\\", "/").split("/")[-1]
+    for m in maps:
+        blob = bytearray(b"RINF" + cstr(bgm.get(m, ""), 16) + struct.pack("<H", len(spawns[m])))
+        for s in spawns[m]:
+            blob += struct.pack("<6H2I", *s)
+        blob += struct.pack("<H", len(warps[m]))
+        for x, y, xs, ys, dest, dx, dy in warps[m]:
+            blob += struct.pack("<4H", x, y, xs, ys) + cstr(dest, 16) + struct.pack("<HH", dx, dy)
+        (a.conv / "maps" / f"{m}.rinfo").write_bytes(bytes(blob))
+        print(f"{m}: bgm {bgm.get(m, '-')}, {len(spawns[m])} spawn lines "
+              f"({sum(s[1] for s in spawns[m])} monsters), {len(warps[m])} warps")
+    print(f"mobs.rdb: {len(mobs)} monsters ({', '.join(e['Name'] for e in mobs)})")
+    print(f"items.rdb: {len(items)} items; not in item_db: {missing_items or 'none'}; "
+          f"warps to maps outside the slice skipped: {skipped_warps}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

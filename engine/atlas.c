@@ -156,17 +156,18 @@ static void draw_fabre(uint8_t *px, int W, int H, int ox, int oy, int dir, int f
     }
 }
 
-static void draw_item(uint8_t *px, int W, int H, int ox, int oy, int type) {
-    if (type == ITEM_POTION || type == ITEM_POTION_HIGH) {
-        int br = type == ITEM_POTION ? 200 : 60;
-        int bg = type == ITEM_POTION ? 50 : 80;
-        int bb = type == ITEM_POTION ? 50 : 200;
+/* slot 0 red potion, 1 yellow potion, 2 loot bag (every other item) */
+static void draw_item(uint8_t *px, int W, int H, int ox, int oy, int slot) {
+    if (slot < 2) {
+        int br = slot == 0 ? 200 : 230, bg = slot == 0 ? 50 : 190, bb = slot == 0 ? 50 : 40;
         fill_rect(px, W, H, ox + 10, oy + 1, 4, 2, 120, 80, 40);
         fill_rect(px, W, H, ox + 10, oy + 3, 4, 5, 210, 210, 220);
         fill_circle(px, W, H, ox + 12, oy + 15, 7, br, bg, bb);
         put_px(px, W, H, ox + 9, oy + 12, 255, 255, 255, 255);
     } else {
-        fill_rect(px, W, H, ox, oy, 24, 24, 200, 0, 200);
+        fill_circle(px, W, H, ox + 12, oy + 15, 8, 150, 105, 60);
+        fill_rect(px, W, H, ox + 9, oy + 4, 6, 4, 120, 80, 45);
+        put_px(px, W, H, ox + 9, oy + 12, 230, 200, 150, 255);
     }
 }
 
@@ -183,8 +184,8 @@ void ro_atlas_build(uint8_t *px, int w, int h) {
             draw_lunatic(px, w, h, d * 48, 240 + f * 48, d, f);
             draw_fabre(px, w, h, d * 48, 336 + f * 48, d, f);
         }
-    for (int t = 1; t < ITEM_COUNT; t++)
-        draw_item(px, w, h, (t & 1) * 24, 432, t);
+    for (int k = 0; k < 3; k++)
+        draw_item(px, w, h, k * 24, 432, k);
 }
 
 #define AU(x) ((float)(x) / RO_ATLAS_SIZE)
@@ -201,13 +202,13 @@ void ro_atlas_player_uv(int facing, int frame, float *u0, float *v0, float *u1, 
 }
 
 void ro_atlas_monster_uv(int type, int dir, int frame, float *u0, float *v0, float *u1, float *v1) {
-    int y = 144 + type * 96 + (frame & 1) * 48;
+    int y = 144 + (type % MON_BUILTIN_COUNT) * 96 + (frame & 1) * 48;
     *u0 = AU((dir & 3) * 48); *v0 = AU(y);
     *u1 = AU(((dir & 3) + 1) * 48); *v1 = AU(y + 48);
 }
 
 void ro_atlas_item_uv(int type, float *u0, float *v0, float *u1, float *v1) {
-    int x = (type & 1) * 24;
+    int x = (type == ITEM_POTION || type == ITEM_POTION_ORANGE ? 0 : type == ITEM_POTION_HIGH || type == ITEM_POTION_WHITE ? 1 : 2) * 24;
     *u0 = AU(x); *v0 = AU(432);
     *u1 = AU(x + 24); *v1 = AU(456);
 }

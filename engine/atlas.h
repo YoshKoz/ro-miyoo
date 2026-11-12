@@ -5,7 +5,7 @@
  *   y=144  : poring  (4 dirs x 2 frames)
  *   y=240  : lunatic (4 dirs x 2 frames)
  *   y=336  : fabre   (4 dirs x 2 frames)
- *   y=432  : items (24x24, 2 per row)
+ *   y=432  : items (24x24): red potion, yellow potion, loot bag
  */
 #ifndef RO_ATLAS_H
 #define RO_ATLAS_H
