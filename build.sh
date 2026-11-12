@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ro-miyoo. Usage: ./build.sh [assets|test|host|ui|arm|bench|package|all]
+# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|arm|bench|package|all]
 #
 # Paths are configurable through the environment (defaults in brackets):
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
@@ -97,6 +97,16 @@ test_() {
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_soft engine/soft_gfx.c engine/test_soft.c -lm
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_gameplay engine/core.c engine/test_gameplay.c -lm
     (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay)
+}
+
+# Packaged-content tests: the real maps and db staged in assets/ (run `assets` first). Exit 77 = NOT RUN.
+content() {
+    mkdir -p build
+    local san; sanitizers
+    # shellcheck disable=SC2046  # pkg-config output must word-split into flags
+    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_content engine/core.c engine/assets.c engine/audio.c engine/test_content.c \
+        $(pkg-config --cflags --libs sdl2 SDL2_mixer) -lm
+    ./build/ro_content
 }
 
 host() {
@@ -212,11 +222,12 @@ ui() {
 case "${1:-all}" in
     assets) assets ;;
     test) test_ ;;
+    content) content ;;
     host) host ;;
     ui) ui ;;
     arm) arm ;;
     bench) bench ;;
     package) package ;;
-    all) assets; test_; arm; bench; package ;;
+    all) assets; test_; content || [ $? -eq 77 ]; arm; bench; package ;;
     *) echo "unknown target $1" >&2; exit 2 ;;
 esac

@@ -99,7 +99,7 @@ int __wrap_SDL_UpdateTexture(SDL_Texture *t, const SDL_Rect *rect, const void *p
 
 /* ---- scripted session: one step function per phase, t = ticks since the phase started ---- */
 
-enum { WALK, PAUSE, ATTACK, BASH, POTION, PICKUP, MENU_STATUS, MENU_ITEMS, SHOP, SAVE, DONE };
+enum { WALK, PAUSE, ATTACK, BASH, POTION, PICKUP, MENU_STATUS, MENU_ITEMS, SHOP, TRAVEL, SAVE, DONE };
 static int phase, t = -1;
 static RVec2 p0;
 static int mon_hp0, sp0, cnt0, hp0, attacks;
@@ -306,6 +306,26 @@ static void step(RoWorld *w) {
         if (t == 12) {
             check(w->paused == 0 && ro_inv_count(p, ITEM_POTION) == hp0, "B closes the shop without drinking a potion",
                   "paused=%d potions %d->%d", w->paused, hp0, ro_inv_count(p, ITEM_POTION));
+            next_phase();
+        }
+        break;
+    }
+    case TRAVEL: {                       /* 20 x town -> field -> town -> interior -> town, a rendered frame between */
+        static const struct { const char *map; int x, y; } route[4] = {   /* the warps' arrival cells */
+            { "prt_fild08", 170, 24 }, { "prontera", 156, 365 }, { "prt_in", 131, 128 }, { "prontera", 136, 172 } };
+        if (t == 0) { mon_hp0 = w->map_gen; cnt0 = 0; snprintf(msg0, sizeof msg0, "%s", w->map.name); }
+        if (strcmp(msg0, "prontera") != 0) {   /* asset-free playtest map: nothing to travel between */
+            check(0, "20 travel cycles (real maps)", "start map %s is not prontera (assets not converted?)", msg0);
+            next_phase();
+            break;
+        }
+        if (t % 4 == 1 && cnt0 < 80) {
+            if (ro_world_goto(w, route[cnt0 % 4].map, route[cnt0 % 4].x, route[cnt0 % 4].y)) cnt0++;
+            else { check(0, "20 travel cycles (real maps)", "goto %s failed at step %d", route[cnt0 % 4].map, cnt0); next_phase(); }
+        }
+        if (cnt0 == 80 && t % 4 == 3) {
+            check(w->map_gen - mon_hp0 == 80 && strcmp(w->map.name, "prontera") == 0, "20 travel cycles (real maps)",
+                  "80 map changes rendered, map_gen +%d, now %s", w->map_gen - mon_hp0, w->map.name);
             next_phase();
         }
         break;
