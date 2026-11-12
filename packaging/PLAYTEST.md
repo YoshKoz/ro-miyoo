@@ -1,15 +1,28 @@
 # RO Miyoo playtest (build @VERSION@)
 
-Eerste test van het spel zelf met de nieuwe 2D-tekenroute (zonder SwiftShader).
-Er zit geen Ragnarok Online-speldata in: veld, speler en monsters zijn
-ingebouwde placeholder-graphics.
+Meetronde voor de tekentijd. Het spel is hetzelfde als PR #8 (2D-tekenroute,
+zonder SwiftShader). Nieuw is één extra regel in `log.txt`: elke 10 seconden een
+`prof`-regel met de tijd per beeld voor spellogica, grond, schaduwen, sprites,
+HUD, tekst, kopiëren en wachten op het scherm. Doel: zien waarom de fps tijdens
+gevechten van 59 naar ongeveer 34 zakt.
+
+## Bouwen (met echte speldata)
+Deze meting is alleen zinvol met de echte sprites en grond uit `data/conv`
+(de omzetting van je eigen data.grf). Zonder `data/conv` draait het spel met
+placeholder-graphics en zeggen de cijfers weinig.
+
+    MIYOO_CROSS=... MIYOO_SYSROOT=... SDLC=... ./build.sh all
+
+Controleer na het bouwen in de uitvoer van `assets` de regels
+"RO sprites from data/conv" en "prt_fild08 from data/conv".
 
 ## Installeren
 1. Zet de Miyoo uit en stop de SD-kaart in je pc.
-2. Kopieer de map `App` uit deze zip naar de root van de SD-kaart
-   (samenvoegen, bestaande bestanden overschrijven).
+2. Kopieer de map `App` uit `build/ROMiyoo-playtest.zip` naar de root van de
+   SD-kaart (samenvoegen, bestaande bestanden overschrijven).
 3. Werp de kaart uit, plaats hem terug en start de Miyoo.
-4. Open **Apps** > **RO Miyoo**.
+4. Open **Apps** > **RO Miyoo** (dus via Onion, niet via ssh, zodat de
+   omstandigheden gelijk zijn aan normaal spelen).
 
 ## Besturing
 | Knop | Actie |
@@ -21,13 +34,26 @@ ingebouwde placeholder-graphics.
 | START (of MENU) | pauze |
 | SELECT | opslaan en afsluiten |
 
-## Wat te testen (ca. 10 minuten)
-1. Rondlopen en vechten, ook met meerdere monsters tegelijk in beeld.
-   Rechtsboven staan fps en geheugen. Doel: 30 fps of meer.
-2. Klopt het beeld: niet gespiegeld, niet op z'n kop, kleuren normaal, tekst leesbaar?
-3. Reageren alle knoppen zoals in de tabel?
-4. Savetest: druk SELECT, start opnieuw; level, zeny en potions moeten gelijk zijn.
+## Wat te testen (ca. 4 minuten)
+Elke fase duurt minstens 60 seconden, zodat er per fase zes `prof`-regels zijn.
+1. **Rustig (1 min):** alleen rondlopen, niet vechten.
+2. **Gevecht (2 min):** vechten met zo veel mogelijk monsters tegelijk in beeld;
+   gebruik ook Bash (X) een paar keer.
+3. **Stilstaan (1 min):** midden tussen de monsters blijven staan zonder input.
+4. Druk SELECT (opslaan en afsluiten).
+
+Noteer per fase ongeveer de begintijd (bijvoorbeeld "gevecht vanaf 70 s"),
+zodat de regels in het log aan een fase te koppelen zijn.
 
 ## Terugsturen
-- `App/ROMiyoo/log.txt` (fps en geheugen elke 10 seconden)
-- Notities over beeld, knoppen, haperingen of crashes.
+- `App/ROMiyoo/log.txt` in `playtest-results/<datum>-profile/`.
+- Een `README.txt` met: build-hash, met of zonder `data/conv`, de begintijden
+  per fase, en wat opviel (beeld, knoppen, haperingen).
+
+## Hoe de `prof`-regel te lezen
+- `busy` = spellogica + tekenen + kopiëren, zonder het wachten op het scherm.
+- `busy>16.7ms=N/M`: N van de M beelden haalden één schermverversing (60 Hz)
+  niet en wachtten op de volgende. Is N groot tijdens het gevecht, dan zit
+  de oorzaak in het onderdeel dat dan het meest stijgt.
+- `text_renders`: hoe vaak HUD-tekst opnieuw is opgebouwd (duur bij veel
+  wisselende meldingen).
