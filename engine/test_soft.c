@@ -168,11 +168,71 @@ int main(void)
     sg_quad_tex(&a.s, -(1 << 30), -(1 << 30), 1 << 30, 1 << 30, &tex, id, 255, 255, 255);
     CHECK(bad == 0 && guarded_ok(&a), "quad fuzz: 3000 random quads and uvs stay in bounds");
 
+    /* colour-keyed blit and quad */
+    const uint16_t key = texpx[37];
+    bad = 0;
+    for (int n = 0; n < 2000; n++) {
+        int sx = rnd(-20, 20), sy = rnd(-20, 20), w = rnd(-2, 40), h = rnd(-2, 40);
+        int dx = rnd(-30, BW + 4), dy = rnd(-30, BH + 4);
+        guarded_init(&a, 0x0042);
+        guarded_init(&b, 0x0042);
+        sg_blit_key(&a.s, &tex, sx, sy, w, h, dx, dy, key);
+        for (int j = 0; j < h; j++)
+            for (int i = 0; i < w; i++) {
+                int u = sx + i, v = sy + j, x = dx + i, y = dy + j;
+                if (u >= 0 && v >= 0 && u < 16 && v < 16 && x >= 0 && y >= 0 && x < BW && y < BH && texpx[v * 16 + u] != key)
+                    b.s.px[y * b.s.stride + x] = texpx[v * 16 + u];
+            }
+        if (!same(&a.s, &b.s) || !guarded_ok(&a)) bad++;
+    }
+    CHECK(bad == 0, "key blit matches the reference on 2000 random clipped blits");
+    guarded_init(&a, 0x0042);
+    sg_quad_key(&a.s, 0, 0, 16, 16, &tex, id, key);
+    bad = 0;
+    for (int y = 0; y < 16; y++)
+        for (int x = 0; x < 16; x++) {
+            uint16_t want = texpx[y * 16 + x] == key ? 0x0042 : texpx[y * 16 + x];
+            bad += a.s.px[y * a.s.stride + x] != want;
+        }
+    CHECK(bad == 0, "key quad skips exactly the key texels");
+    bad = 0;
+    for (int n = 0; n < 1000; n++) {
+        int32_t uv[8];
+        for (int i = 0; i < 8; i++) uv[i] = rnd(-40, 40) * 65536 + rnd(0, 0xFFFF);
+        int x0 = rnd(-100, BW + 20), y0 = rnd(-100, BH + 20);
+        guarded_init(&a, 0);
+        sg_quad_key(&a.s, x0, y0, x0 + rnd(-5, 200), y0 + rnd(-5, 200), &tex, uv, key);
+        bad += !guarded_ok(&a);
+    }
+    CHECK(bad == 0, "key quad fuzz stays in bounds");
+
+    /* coverage mask: 0 keeps the destination, 255 at alpha 32 is the colour, clipped like a blit */
+    uint8_t mk[4 * 2] = { 0, 255, 128, 255, 255, 0, 255, 0 };
+    guarded_init(&a, 0);
+    sg_mask(&a.s, mk, 4, 2, 2, 3, 0xFFFF, 32);
+    CHECK(a.s.px[3 * a.s.stride + 2] == 0 && a.s.px[3 * a.s.stride + 3] == 0xFFFF && a.s.px[4 * a.s.stride + 2] == 0xFFFF,
+          "mask 0 keeps the destination, 255 at alpha 32 is the colour");
+    uint16_t half = a.s.px[3 * a.s.stride + 4];
+    CHECK(((half >> 11) & 31) >= 14 && ((half >> 11) & 31) <= 17, "mask 128 is about half coverage");
+    guarded_init(&a, 0);
+    sg_mask(&a.s, mk, 4, 2, 0, 0, 0xFFFF, 0);
+    CHECK(a.s.px[1] == 0, "mask alpha 0 draws nothing");
+    bad = 0;
+    for (int n = 0; n < 2000; n++) {
+        guarded_init(&a, 0);
+        sg_mask(&a.s, mk, 4, 2, (n % 3 == 0 ? ((n & 1) ? 1 << 30 : -(1 << 30)) : rnd(-10, BW + 5)), rnd(-10, BH + 5), 0xFFFF, rnd(-3, 40));
+        bad += !guarded_ok(&a);
+    }
+    CHECK(bad == 0, "mask fuzz stays in bounds");
+
     /* null and empty inputs */
     sg_fill(NULL, 0, 0, 1, 1, 0);
     sg_blit(&a.s, NULL, 0, 0, 1, 1, 0, 0);
     sg_blit_idx8(&a.s, NULL, 0, 0, 1, 1, 0, 0, 0);
     sg_quad_tex(&a.s, 0, 0, 4, 4, NULL, id, 255, 255, 255);
+    sg_quad_key(&a.s, 0, 0, 4, 4, NULL, id, 0);
+    sg_blit_key(&a.s, NULL, 0, 0, 1, 1, 0, 0, 0);
+    sg_mask(&a.s, NULL, 4, 2, 0, 0, 0, 32);
     SgSurf empty = { NULL, 0, 0, 0 };
     sg_blit(&a.s, &empty, 0, 0, 4, 4, 0, 0);
     CHECK(guarded_ok(&a), "null and empty inputs are ignored");

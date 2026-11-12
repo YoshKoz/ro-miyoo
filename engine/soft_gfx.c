@@ -126,8 +126,9 @@ static inline int32_t clampi(int32_t v, int32_t lo, int32_t hi)
     return v < lo ? lo : v > hi ? hi : v;
 }
 
-void sg_quad_tex(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
-                 const int32_t uv_in[8], uint8_t tr, uint8_t tg, uint8_t tb)
+/* key < 0: no colour key. */
+static void quad_impl(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
+                      const int32_t uv_in[8], uint8_t tr, uint8_t tg, uint8_t tb, int key)
 {
     if (!tex || !tex->px || tex->w <= 0 || tex->h <= 0 || !uv_in) return;
     long long W = (long long)x1 - x0, H = (long long)y1 - y0;
@@ -159,7 +160,12 @@ void sg_quad_tex(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
         uint16_t *p = d->px + (long)(cy + j) * d->stride + cx;
         const uint16_t *t = tex->px;
         int ts = tex->stride;
-        if (plain) {
+        if (key >= 0) {
+            for (int i = 0; i < cw; i++, u += du, v += dv) {
+                uint16_t c = t[(v >> 16) * ts + (u >> 16)];
+                if (c != key) p[i] = c;
+            }
+        } else if (plain) {
             for (int i = 0; i < cw; i++, u += du, v += dv)
                 p[i] = t[(v >> 16) * ts + (u >> 16)];
         } else {
@@ -172,5 +178,46 @@ void sg_quad_tex(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
             }
         }
         lu += dlu; lv += dlv; ru += dru; rv += drv;
+    }
+}
+
+void sg_quad_tex(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
+                 const int32_t uv[8], uint8_t tr, uint8_t tg, uint8_t tb)
+{
+    quad_impl(d, x0, y0, x1, y1, tex, uv, tr, tg, tb, -1);
+}
+
+void sg_quad_key(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
+                 const int32_t uv[8], uint16_t key)
+{
+    quad_impl(d, x0, y0, x1, y1, tex, uv, 255, 255, 255, key);
+}
+
+void sg_blit_key(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
+                 int dx, int dy, uint16_t key)
+{
+    if (!s || !s->px || !clip_src(d, s->w, s->h, &sx, &sy, &w, &h, &dx, &dy, 0)) return;
+    for (int j = 0; j < h; j++) {
+        uint16_t *p = d->px + (long)(dy + j) * d->stride + dx;
+        const uint16_t *q = s->px + (long)(sy + j) * s->stride + sx;
+        for (int i = 0; i < w; i++)
+            if (q[i] != key) p[i] = q[i];
+    }
+}
+
+void sg_mask(SgSurf *d, const uint8_t *m, int mw, int mh, int x, int y, uint16_t c, int alpha)
+{
+    if (!m || alpha <= 0) return;
+    if (alpha > 32) alpha = 32;
+    int sx = 0, sy = 0, w = mw, h = mh, dx = x, dy = y;
+    if (!clip_src(d, mw, mh, &sx, &sy, &w, &h, &dx, &dy, 0)) return;
+    uint32_t s = spread565(c);
+    for (int j = 0; j < h; j++) {
+        uint16_t *p = d->px + (long)(dy + j) * d->stride + dx;
+        const uint8_t *q = m + (long)(sy + j) * mw + sx;
+        for (int i = 0; i < w; i++) {
+            uint32_t a = ((uint32_t)q[i] * (uint32_t)alpha + 127u) / 255u;
+            if (a) p[i] = blend565(p[i], s, a);
+        }
     }
 }

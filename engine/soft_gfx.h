@@ -45,4 +45,17 @@ void sg_blit_idx8(SgSurf *d, const SgIdx8 *s, int sx, int sy, int w, int h,
 void sg_quad_tex(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
                  const int32_t uv[8], uint8_t tr, uint8_t tg, uint8_t tb);
 
+/* Same as sg_quad_tex, but texels equal to key are skipped (colour-keyed
+ * sprites scaled to the screen). tint is not applied. */
+void sg_quad_key(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
+                 const int32_t uv[8], uint16_t key);
+
+/* Colour-keyed copy of an RGB565 rect (texels equal to key are skipped). */
+void sg_blit_key(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
+                 int dx, int dy, uint16_t key);
+
+/* Tint a w x h 8-bit coverage mask (e.g. a rendered glyph run) with colour c
+ * at the given alpha (0..32) at (x,y). */
+void sg_mask(SgSurf *d, const uint8_t *m, int mw, int mh, int x, int y, uint16_t c, int alpha);
+
 #endif

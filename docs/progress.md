@@ -116,6 +116,21 @@ GL tests kept as a baseline in `robench_gl`. Host only so far: scene draw
 0.87 ms/frame at -O2 on a 2.9 GHz Xeon; ARM unit tests pass under qemu. Device
 numbers pending. Gate for switching the engine: `soft_scene` >= 30 fps.
 
+Device result, PR #3 build (`playtest-results/2026-11-12-soft2d/`): `soft_sprites` 59.7 fps,
+`soft_scene` **46.5 fps** (draw 13.1 ms + present 8.4 ms, worst 33.7 ms), RSS 4 MB; GL baseline 3.1 fps.
+Gate **PASS** (MemAvailable after the run 64.6 MB, just under the 64 MB line).
+
+## M1c — engine on the software renderer  [host-verified, device run pending]
+
+Branch `feat/soft-render`: `render.c` rewritten on `soft_gfx` (ground cells = `sg_quad_tex` with the
+per-cell tint, sprites = `sg_blit_key`, placeholder art = `sg_quad_key`, shadows = `sg_ellipse_blend`,
+HUD bars = `sg_blend`, text = `sg_mask` of an SDL_ttf coverage map); `main.c` presents via
+SDL_UpdateTexture + SDL_RenderCopy on the "Miyoo Mini" driver. GL, shaders and `glReadPixels` are gone.
+Evidence (host, 2026-11-12): `./build.sh test` passes (125 checks incl. the new key/mask primitives),
+ASan+UBSan run of the game with `--shot` and a 3 s windowless-driver run is clean, placeholder frame
+inspected by eye. **Not done:** ARM build + device fps with the real engine (no ARM SDL toolchain on
+the laptop), and the real-sprite / real-ground path has never run (no `data.grf`).
+
 
 The M1 benchmark was fully built and packaged as the Onion app `E:\App\ROBench`
 (`bench/robench`, 5,267,308 B ARM ELF; `file` + `readelf -A` confirm ARMv7
@@ -128,6 +143,16 @@ the user runs it.
 - SSH to the device is blocked: dropbear (192.168.178.203) rejected both offered
   keys; it reads `/root/.ssh/authorized_keys` (internal), not the SD-card
   `E:\.ssh\authorized_keys`. The Onion app path is used instead.
+
+## M1d — draw-cost profile  [built, device run pending]
+
+PR #8 on the device: 59 fps with little action, 34 fps per 10 s while
+fighting, worst frame 34-35 ms (two 60 Hz refreshes). That pattern suggests
+frames that are just over 16.7 ms busy and then wait for the next refresh.
+The perf log now prints a `prof` line every 10 s (tick, draw sections, copy,
+present, frames over 16.7 ms) so the device run can show which part crosses
+it. Host (Xvfb, ASan, placeholder map): draw 2.0 ms of which ground 1.3 ms;
+not a device number.
 
 ## M2 — PC asset pipeline  [BLOCKED on assets]
 

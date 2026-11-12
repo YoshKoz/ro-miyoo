@@ -14,7 +14,7 @@ Miyoo Mini Plus: Sigmastar SSD202D (dual Cortex-A7, ARMv7 hard-float), ~128 MB R
 | Look here | For |
 |---|---|
 | `engine/core.c` / `core.h` | all game logic, map parsing, save/load (684 + 192 lines) |
-| `engine/render.c` | GLES2 renderer, binary asset loaders (`.rspr`, `.rgnd`), PNG load via stb |
+| `engine/render.c` | software renderer (soft_gfx), binary asset loaders (`.rspr`, `.rgnd`), PNG load via stb |
 | `engine/main.c` | loop, input, CLI flags |
 | `engine/test_headless.c` | the only automated test |
 | `engine/third_party/stb_image.h` | vendored, do not review for style |

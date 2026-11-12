@@ -1,7 +1,8 @@
-/* SDL2 + GLES2 host/device entry point. Fixed 25 ms tick.
+/* SDL2 host/device entry point: software renderer, frame presented through SDL_Renderer. Fixed 25 ms tick.
  *
  * Miyoo Mini Plus (steward-fu SDL2 key events): D-pad = arrows, A = Space (attack), X = LShift (Bash),
- * B = LCtrl (pick up / use potion), START = Return (pause), SELECT = RCtrl (save + quit).
+ * B = LCtrl (use potion; drops are picked up by walking over them), START = Return or MENU = Esc (pause),
+ * SELECT = RCtrl (save + quit).
  * PC preview: WASD/arrows, J or Space = attack, K = interact, L = Bash, Esc = pause, Q = save + quit.
  */
 #include <SDL2/SDL.h>
@@ -46,16 +47,29 @@ static long meminfo_kb(const char *key) {
     return v;
 }
 
-static int write_shot(const char *path) {
-    static uint8_t px[RO_SCREEN_W * RO_SCREEN_H * 4];
-    glReadPixels(0, 0, RO_SCREEN_W, RO_SCREEN_H, GL_RGBA, GL_UNSIGNED_BYTE, px);
+static int write_shot(const char *path, const uint16_t *fb) {
     FILE *f = fopen(path, "wb");
     if (!f) return 0;
     fprintf(f, "P6\n%d %d\n255\n", RO_SCREEN_W, RO_SCREEN_H);
-    for (int y = RO_SCREEN_H - 1; y >= 0; y--)
-        for (int x = 0; x < RO_SCREEN_W; x++) fwrite(px + (y * RO_SCREEN_W + x) * 4, 1, 3, f);
+    for (int i = 0; i < RO_SCREEN_W * RO_SCREEN_H; i++) {
+        unsigned c = fb[i];
+        unsigned char rgb[3] = { (unsigned char)(((c >> 11) & 31) * 255 / 31), (unsigned char)(((c >> 5) & 63) * 255 / 63),
+                                 (unsigned char)((c & 31) * 255 / 31) };
+        fwrite(rgb, 1, 3, f);
+    }
     fclose(f);
     return 1;
+}
+
+/* The steward-fu SDL port's own "software" driver draws to a window the video driver never shows,
+ * so on the device pick its "Miyoo Mini" driver (MI_GFX blitter) by name; elsewhere let SDL choose. */
+static int pick_render_driver(void) {
+    int n = SDL_GetNumRenderDrivers();
+    for (int i = 0; i < n; i++) {
+        SDL_RendererInfo info;
+        if (SDL_GetRenderDriverInfo(i, &info) == 0 && info.name && strcmp(info.name, "Miyoo Mini") == 0) return i;
+    }
+    return -1;
 }
 
 /* autoplay for screenshots: walk to the nearest live monster and attack it */
@@ -138,38 +152,38 @@ int main(int argc, char **argv) {
         return 0;
     }
 
+    /* --shot renders one frame to a file and needs no window. */
+    SDL_Window *win = NULL;
+    SDL_Renderer *ren = NULL;
+    SDL_Texture *tex = NULL;
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
-        return 1;
-    }
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
-    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-    SDL_Window *win = SDL_CreateWindow("RO Miyoo", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                                       RO_SCREEN_W, RO_SCREEN_H, SDL_WINDOW_SHOWN | SDL_WINDOW_OPENGL);
-    if (!win) {
-        fprintf(stderr, "window: %s\n", SDL_GetError());
-        SDL_Quit();
-        return 1;
-    }
-    SDL_GLContext gl = SDL_GL_CreateContext(win);
-    if (!gl) {
-        fprintf(stderr, "gl: %s\n", SDL_GetError());
-        SDL_DestroyWindow(win);
-        SDL_Quit();
         ro_world_free(&world);
         return 1;
     }
-    SDL_GL_SetSwapInterval(1);
-    printf("GL_RENDERER=%s GL_VERSION=%s\n", (const char *)glGetString(GL_RENDERER), (const char *)glGetString(GL_VERSION));
+    if (!shot_path) {
+        win = SDL_CreateWindow("RO Miyoo", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, RO_SCREEN_W, RO_SCREEN_H, 0);
+        if (win) ren = SDL_CreateRenderer(win, pick_render_driver(), 0);
+        if (ren) tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STREAMING, RO_SCREEN_W, RO_SCREEN_H);
+        if (!tex) {
+            fprintf(stderr, "video: %s\n", SDL_GetError());
+            if (ren) SDL_DestroyRenderer(ren);
+            if (win) SDL_DestroyWindow(win);
+            SDL_Quit();
+            ro_world_free(&world);
+            return 1;
+        }
+        SDL_RendererInfo info;
+        if (SDL_GetRendererInfo(ren, &info) == 0) printf("render driver: %s\n", info.name);
+    }
 
     RoRenderer *r = ro_render_alloc();
     if (!r || !ro_render_init(r, font_path, asset_dir, map_path)) {
         fprintf(stderr, "render init failed (assets: %s, font: %s)\n", asset_dir, font_path);
         ro_render_free(r);
-        SDL_GL_DeleteContext(gl);
-        SDL_DestroyWindow(win);
+        if (tex) SDL_DestroyTexture(tex);
+        if (ren) SDL_DestroyRenderer(ren);
+        if (win) SDL_DestroyWindow(win);
         SDL_Quit();
         ro_world_free(&world);
         return 1;
@@ -184,6 +198,12 @@ int main(int argc, char **argv) {
     int acc = 0;
     long frames = 0, ui_frames = 0, frames_total = 0;
     int worst_ms = 0;
+    /* per-frame cost split (perf log): logic, draw (render.c sections), copy to the
+     * MI_GFX blitter, present. "busy" = logic + draw + copy; at 60 Hz a frame whose
+     * busy time exceeds one refresh (16.7 ms) waits for the next one. */
+    double tick_ms = 0, draw_ms = 0, copy_ms = 0, present_ms = 0, busy_max = 0;
+    long busy_over = 0, ticks_run = 0;
+    const double freq_ms = (double)SDL_GetPerformanceFrequency() / 1000.0;
     while (running) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
@@ -214,7 +234,7 @@ int main(int argc, char **argv) {
             }
             ro_render_frame(r, &world);
             ro_render_frame(r, &world);
-            int ok = write_shot(shot_path);
+            int ok = write_shot(shot_path, ro_render_pixels(r));
             printf("shot %s: %s\n", shot_path, ok ? "ok" : "failed");
             break;
         }
@@ -224,7 +244,9 @@ int main(int argc, char **argv) {
         last = now;
         if (dt > 250) dt = 250;
         acc += dt;
+        Uint64 c0 = SDL_GetPerformanceCounter();
         while (acc >= RO_TICK_MS) {
+            ticks_run++;
             acc -= RO_TICK_MS;
             ro_tick(&world, &in);
             in.attack = 0;
@@ -232,8 +254,21 @@ int main(int argc, char **argv) {
             in.skill = 0;
             in.pause = 0;
         }
+        Uint64 c1 = SDL_GetPerformanceCounter();
         ro_render_frame(r, &world);
-        SDL_GL_SwapWindow(win);
+        Uint64 c2 = SDL_GetPerformanceCounter();
+        SDL_UpdateTexture(tex, NULL, ro_render_pixels(r), RO_SCREEN_W * 2);
+        SDL_RenderCopy(ren, tex, NULL, NULL);
+        Uint64 c3 = SDL_GetPerformanceCounter();
+        SDL_RenderPresent(ren);
+        Uint64 c4 = SDL_GetPerformanceCounter();
+        tick_ms += (double)(c1 - c0) / freq_ms;
+        draw_ms += (double)(c2 - c1) / freq_ms;
+        copy_ms += (double)(c3 - c2) / freq_ms;
+        present_ms += (double)(c4 - c3) / freq_ms;
+        double busy = (double)(c3 - c0) / freq_ms;
+        if (busy > busy_max) busy_max = busy;
+        if (busy > 1000.0 / 60.0) busy_over++;
 
         /* perf: on-screen fps once per second, full line in the log every 10 s */
         frames++; ui_frames++; frames_total++;
@@ -251,6 +286,19 @@ int main(int argc, char **argv) {
             printf("perf t=%lus fps=%.1f worst_frame=%dms VmRSS=%ld kB VmHWM=%ld kB MemAvailable=%ld kB mons=%d\n",
                    (unsigned long)((t_end - t_start) / 1000), frames * 1000.0 / (double)(t_end - perf_t0), worst_ms,
                    proc_kb("VmRSS:"), proc_kb("VmHWM:"), meminfo_kb("MemAvailable:"), world.n_mons);
+            RoRenderProf rp;
+            ro_render_prof_take(r, &rp);
+            double nf = frames > 0 ? (double)frames : 1.0, rf = rp.frames > 0 ? (double)rp.frames : 1.0;
+            printf("prof t=%lus ms/frame: tick=%.2f draw=%.2f (clear=%.2f ground=%.2f shadow=%.2f sprite=%.2f "
+                   "hud=%.2f text=%.2f) copy=%.2f present=%.2f | busy_max=%.1fms busy>16.7ms=%ld/%ld "
+                   "ticks/frame=%.2f text_renders=%ld cells/frame=%.0f sprites/frame=%.1f\n",
+                   (unsigned long)((t_end - t_start) / 1000), tick_ms / nf, draw_ms / nf,
+                   rp.ms[RP_CLEAR] / rf, rp.ms[RP_GROUND] / rf, rp.ms[RP_SHADOW] / rf, rp.ms[RP_SPRITE] / rf,
+                   rp.ms[RP_HUD] / rf, rp.ms[RP_TEXT] / rf, copy_ms / nf, present_ms / nf, busy_max, busy_over, frames,
+                   (double)ticks_run / nf, rp.text_renders, (double)rp.cells / rf, (double)rp.sprites / rf);
+            fflush(stdout);
+            tick_ms = draw_ms = copy_ms = present_ms = busy_max = 0;
+            busy_over = ticks_run = 0;
             frames = 0;
             worst_ms = 0;
             perf_t0 = t_end;
@@ -269,8 +317,9 @@ int main(int argc, char **argv) {
         else fprintf(stderr, "save to %s FAILED\n", save_path);
     }
     ro_render_free(r);
-    SDL_GL_DeleteContext(gl);
-    SDL_DestroyWindow(win);
+    if (tex) SDL_DestroyTexture(tex);
+    if (ren) SDL_DestroyRenderer(ren);
+    if (win) SDL_DestroyWindow(win);
     SDL_Quit();
     ro_world_free(&world);
     return 0;

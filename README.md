@@ -6,13 +6,14 @@ network, no database, no rAthena runtime on the device. All rendering is
 software (2D tile blitting); maps and sprites are pre-rendered to 2D tiles and
 loaded per-map from the SD card.
 
-> **Current state vs. design intent:** the paragraph above and the "Hard
-> constraints" list describe the *design intent*. The code renders through
-> **GLES2** (the only presentation path of the device's SDL2 port, rasterised
-> on the CPU by SwiftShader), not 2D blitting, and the combat/EXP formulas in
-> `engine/core.c` are still **placeholders**, not yet ported from rAthena.
-> Without converted RO assets the engine runs on built-in placeholder graphics
-> and an asset-free playtest map. See `docs/progress.md` for the verified state.
+> **Current state:** the engine draws with `engine/soft_gfx.c` into an RGB565
+> framebuffer and presents it through the "Miyoo Mini" SDL renderer (MI_GFX
+> blitter). The GLES2/SwiftShader renderer it replaced ran at 3-9 fps on the
+> device; the software path benchmarked at 46 fps (`playtest-results/2026-11-12-soft2d`).
+> The switch is host-tested only, **not yet run on the device**. Core combat and
+> EXP formulas are ported from rAthena (see `docs/sources.md` for what is and is
+> not). Without converted RO assets the engine runs on built-in placeholder
+> graphics and an asset-free playtest map. See `docs/progress.md`.
 
 Game rules and combat formulas are ported from **rAthena** (pre-renewal), which
 is GPL-3 — therefore this repository is **GPL-3** and credits rAthena.
@@ -47,7 +48,7 @@ docs/       progress.md, sources.md, measurements.md
 | M  | Milestone | Status |
 |----|-----------|--------|
 | M0 | Toolchain (GCC 8.3 armv7 hard-float + sysroot, SDL2 family) | DONE |
-| M1 | Device measurements (meminfo, sprites, map scroll) | GL path measured 2026-11-12 (too slow); software 2D bench awaiting device run |
+| M1 | Device measurements (meminfo, sprites, map scroll) | GL path too slow (3-9 fps); software 2D bench PASS 46 fps (2026-11-12) |
 | M2 | PC asset pipeline (GRF → PNG atlas + tile/gat + packed db) | sprites, gat, gnd done |
 | M3 | Engine core (tick, streaming, camera, A*, animation, input) | playable slice |
 | M4 | Combat / stats (pre-renewal formulas, mob AI) | pending |
