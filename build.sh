@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ro-miyoo. Usage: ./build.sh [assets|test|host|arm|bench|package|all]
+# Build ro-miyoo. Usage: ./build.sh [assets|test|host|ui|arm|bench|package|all]
 #
 # Paths are configurable through the environment (defaults in brackets):
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
@@ -54,13 +54,18 @@ assets() {
     du -sh assets
 }
 
+# ASan/UBSan flags into san[] when the host compiler supports them, else empty.
+sanitizers() {
+    # shellcheck disable=SC2054  # the comma is part of the -fsanitize value
+    san=(-fsanitize=address,undefined -fno-sanitize-recover=all)
+    if ! echo 'int main(void){return 0;}' | gcc -x c - "${san[@]}" -o build/.santest 2>/dev/null; then san=(); fi
+    rm -f build/.santest
+}
+
 # Unit + regression tests, with ASan/UBSan when the host compiler supports it.
 test_() {
     mkdir -p build
-    # shellcheck disable=SC2054  # the comma is part of the -fsanitize value
-    local san=(-fsanitize=address,undefined -fno-sanitize-recover=all)
-    if ! echo 'int main(void){return 0;}' | gcc -x c - "${san[@]}" -o build/.santest 2>/dev/null; then san=(); fi
-    rm -f build/.santest
+    local san; sanitizers
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_test engine/core.c engine/test_headless.c -lm
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_regress engine/core.c engine/assets.c engine/test_regress.c -lm
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_soft engine/soft_gfx.c engine/test_soft.c -lm
@@ -163,10 +168,26 @@ package() {
     du -sh "$root" build/ROMiyoo-playtest.zip
 }
 
+# Offline button + HUD test: the real game on SDL's dummy video driver, driven by scripted Miyoo
+# key events (engine/test_ui.c). Needs host sdl2 + SDL2_ttf and staged assets; frames go to build/ui/.
+ui() {
+    mkdir -p build/ui
+    local san; sanitizers
+    # shellcheck disable=SC2046  # pkg-config output must word-split into flags
+    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -Dmain=ro_game_main -c engine/main.c -o build/ui/main.o $(pkg-config --cflags sdl2)
+    # shellcheck disable=SC2046
+    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_ui build/ui/main.o engine/core.c engine/assets.c engine/atlas.c \
+        engine/soft_gfx.c engine/render.c engine/test_ui.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm \
+        -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=SDL_UpdateTexture,--wrap=ro_tick
+    rm -f build/ui/save.dat build/ui/*.ppm
+    ./build/ro_ui build/ui/save.dat build/ui
+}
+
 case "${1:-all}" in
     assets) assets ;;
     test) test_ ;;
     host) host ;;
+    ui) ui ;;
     arm) arm ;;
     bench) bench ;;
     package) package ;;
