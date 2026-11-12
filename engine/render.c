@@ -43,6 +43,7 @@ struct RoRenderer {
     int have_spr;                  /* 1 = real RO sprites loaded, 0 = procedural placeholders */
     Gnd gnd;
     char debug[96];                /* optional perf line, top right */
+    RoRenderProf prof;
     RVec2 last_pos[RO_MAX_MONSTERS + 1];
     int moving[RO_MAX_MONSTERS + 1];
 };
@@ -216,10 +217,28 @@ static void draw_frame(RoRenderer *r, const Spr *s, const SprFrame *f, float fx,
                 (int)floorf(fx - f->ox), (int)floorf(fy - f->oy), (uint16_t)KEY);
 }
 
+static double prof_now(void) {
+    return (double)SDL_GetPerformanceCounter() * 1000.0 / (double)SDL_GetPerformanceFrequency();
+}
+
+/* Close the running section: add the time since *t to section s. */
+static void prof_mark(RoRenderer *r, int s, double *t) {
+    double n = prof_now();
+    r->prof.ms[s] += n - *t;
+    *t = n;
+}
+
+void ro_render_prof_take(RoRenderer *r, RoRenderProf *out) {
+    *out = r->prof;
+    memset(&r->prof, 0, sizeof r->prof);
+}
+
 static void text_line(RoRenderer *r, int slot, const char *s, float x, float y, float cr, float cg, float cb) {
     TextSlot *t = &r->text[slot];
     if (!r->font || !s || !*s) return;
     if (strcmp(s, t->s) != 0 || !t->m) {
+        double t0 = prof_now();
+        r->prof.text_renders++;
         SDL_Surface *src = TTF_RenderUTF8_Blended(r->font, s, (SDL_Color){ 255, 255, 255, 255 });
         if (!src) return;
         SDL_Surface *surf = SDL_ConvertSurfaceFormat(src, SDL_PIXELFORMAT_ARGB8888, 0);
@@ -236,14 +255,20 @@ static void text_line(RoRenderer *r, int slot, const char *s, float x, float y, 
         t->h = surf->h;
         snprintf(t->s, sizeof t->s, "%s", s);
         SDL_FreeSurface(surf);
+        double d = prof_now() - t0; /* SDL_ttf time: book it on RP_TEXT, not RP_HUD */
+        r->prof.ms[RP_TEXT] += d;
+        r->prof.ms[RP_HUD] -= d;
     }
     sg_mask(&r->scr, t->m, t->w, t->h, (int)x + 1, (int)y + 1, sg_rgb(0, 0, 0), 26);
     sg_mask(&r->scr, t->m, t->w, t->h, (int)x, (int)y, col(cr, cg, cb), 32);
 }
 
 void ro_render_frame(RoRenderer *r, const RoWorld *w) {
+    double prof_t = prof_now();
+    r->prof.frames++;
     SgSurf *scr = &r->scr;
     sg_fill(scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0);
+    prof_mark(r, RP_CLEAR, &prof_t);
 
     const RoPlayer *p = &w->player;
     /* camera in world units, centred on the player's feet */
@@ -269,6 +294,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
                     uv[i] = (int32_t)(((int64_t)c->uv[i] * tw * 65536) / 65535);
                     uv[i + 1] = (int32_t)(((int64_t)c->uv[i + 1] * th * 65536) / 65535);
                 }
+                r->prof.cells++;
                 sg_quad_tex(scr, (int)floorf(SX(gx * gs)), (int)floorf(SY(gy * gs)),
                             (int)floorf(SX((gx + 1) * gs)), (int)floorf(SY((gy + 1) * gs)),
                             &r->gnd.tex, uv, c->rgb[0], c->rgb[1], c->rgb[2]);
@@ -281,11 +307,14 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
                 if (t < 0) continue;
                 float u0, v0, u1, v1;
                 ro_atlas_tile_uv(t, &u0, &v0, &u1, &v1);
+                r->prof.cells++;
                 atlas_quad(r, (int)floorf(SX(tx * RO_TILE)), (int)floorf(SY(ty * RO_TILE)),
                            (int)floorf(SX((tx + 1) * RO_TILE)), (int)floorf(SY((ty + 1) * RO_TILE)),
                            u0, v0, u1, v1);
             }
     }
+
+    prof_mark(r, RP_GROUND, &prof_t);
 
     /* animation state from movement since last frame */
     for (int i = 0; i <= w->n_mons; i++) {
@@ -309,12 +338,17 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
         ents[j + 1] = k;
     }
 
+    r->prof.sprites += n;
+    prof_mark(r, RP_SPRITE, &prof_t); /* sorting counts as sprite work */
+
     /* shadows first so no sprite is covered by another's shadow */
     for (int i = 0; i < n; i++) {
         if (ents[i].kind == 1) continue;
         RVec2 pos = ents[i].kind == 0 ? w->mons[ents[i].idx].pos : p->pos;
         sg_ellipse_blend(scr, (int)floorf(SX(pos.x + 24)), (int)floorf(SY(pos.y + 40)), 9, 3, sg_rgb(0, 0, 0), 8);
     }
+
+    prof_mark(r, RP_SHADOW, &prof_t);
 
     for (int i = 0; i < n; i++) {
         if (ents[i].kind == 0) {
@@ -367,6 +401,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
         }
     }
 
+    prof_mark(r, RP_SPRITE, &prof_t); /* sprites + HP bars */
+
     /* HUD */
     char line[96];
     int potions = ro_inv_count(p, ITEM_POTION), high = ro_inv_count(p, ITEM_POTION_HIGH);
@@ -386,6 +422,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
         rect(r, 0, 0, 640, 480, 0, 0, 0, 0.5f);
         text_line(r, 3, "PAUSED   START resume   SELECT save + quit", 150, 228, 1, 1, 1);
     }
+    prof_mark(r, RP_HUD, &prof_t); /* minus the SDL_ttf time moved to RP_TEXT in text_line */
 #undef SX
 #undef SY
 }

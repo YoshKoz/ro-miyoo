@@ -144,6 +144,16 @@ the user runs it.
   keys; it reads `/root/.ssh/authorized_keys` (internal), not the SD-card
   `E:\.ssh\authorized_keys`. The Onion app path is used instead.
 
+## M1d — draw-cost profile  [built, device run pending]
+
+PR #8 on the device: 59 fps with little action, 34 fps per 10 s while
+fighting, worst frame 34-35 ms (two 60 Hz refreshes). That pattern suggests
+frames that are just over 16.7 ms busy and then wait for the next refresh.
+The perf log now prints a `prof` line every 10 s (tick, draw sections, copy,
+present, frames over 16.7 ms) so the device run can show which part crosses
+it. Host (Xvfb, ASan, placeholder map): draw 2.0 ms of which ground 1.3 ms;
+not a device number.
+
 ## M2 — PC asset pipeline  [BLOCKED on assets]
 
 The GRF reader and converters can be built and tested on synthetic data, but the
