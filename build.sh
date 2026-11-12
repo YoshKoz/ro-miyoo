@@ -47,6 +47,12 @@ assets() {
         cp data/conv/maps/prt_fild08.rmap data/conv/maps/prt_fild08.rgnd data/conv/maps/prt_fild08_ground.png assets/maps/
         echo "assets: prt_fild08 from data/conv"
     fi
+    if [ -f data/conv/maps/prt_fild08.rdec ] && [ -d data/conv/decor/prt_fild08 ]; then
+        mkdir -p assets/decor/prt_fild08
+        cp data/conv/maps/prt_fild08.rdec assets/maps/
+        cp data/conv/decor/prt_fild08/*.png assets/decor/prt_fild08/
+        echo "assets: prt_fild08 decor from data/conv"
+    fi
     python3 tools/gen_playtest_map.py assets/maps/playtest.txt
     cp "$(find_font)" assets/fonts/LiberationSans-Regular.ttf
     if [ -f data/conv/icon.png ]; then cp data/conv/icon.png assets/icon.png

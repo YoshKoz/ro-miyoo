@@ -30,6 +30,19 @@ typedef struct { int w, h; SgSurf tex; GndCell *c; RoGndMeta meta; } Gnd;
 
 typedef struct { uint8_t *m; int w, h; char s[96]; } TextSlot;   /* m = 8-bit glyph coverage */
 
+/* Ground chunk cache. A gnd cell is 2x2 gat cells = 96 world units = exactly 52 screen px, so the ground can be
+ * rasterised once per chunk in screen space and then only copied: rasterising 140 tinted cells every frame cost
+ * 9.8 ms on the device (prof line, 2026-11-12). 16 chunks of 260x260 cover the at most 4x3 visible ones. */
+#define GND_CELL_PX 52
+#define CHUNK_CELLS 5
+#define CHUNK_PX (CHUNK_CELLS * GND_CELL_PX)
+#define CHUNK_SLOTS 16
+typedef struct { SgSurf s; int cx, cy; long used; int valid; } Chunk;
+
+/* Map decor (trees, bushes, props) from tools/ro_decor.py: billboards at screen scale, Y-sorted with entities. */
+#define MAX_VIS_DECOR 160
+typedef struct { RoDecMeta meta; SgSurf *tex; } Decor;
+
 enum { SPR_PORING, SPR_LUNATIC, SPR_FABRE, SPR_BODY, SPR_HEAD, SPR_COUNT };
 static const char *SPR_FILES[SPR_COUNT] = { "poring", "lunatic", "fabre", "novice_m_body", "novice_m_head" };
 
@@ -42,6 +55,9 @@ struct RoRenderer {
     Spr spr[SPR_COUNT];
     int have_spr;                  /* 1 = real RO sprites loaded, 0 = procedural placeholders */
     Gnd gnd;
+    Chunk chunk[CHUNK_SLOTS];
+    Decor dec;
+    long chunk_clock;
     char debug[96];                /* optional perf line, top right */
     RoRenderProf prof;
     RVec2 last_pos[RO_MAX_MONSTERS + 1];
@@ -120,6 +136,41 @@ static int load_gnd(Gnd *g, const char *map_path) {
     return 1;
 }
 
+static void decor_free(Decor *d) {
+    if (d->tex)
+        for (int i = 0; i < d->meta.n_types; i++) surf_free(&d->tex[i]);
+    free(d->tex);
+    ro_rdec_free(&d->meta);
+    memset(d, 0, sizeof *d);
+}
+
+/* <asset_dir>/maps/<map>.rdec + <asset_dir>/decor/<map>/<i>.png; optional (0 = no decor). */
+static int load_decor(Decor *d, const char *asset_dir, const char *map_path, int map_w, int map_h) {
+    char name[128], path[512];
+    memset(d, 0, sizeof *d);
+    const char *b = strrchr(map_path, '/');
+    snprintf(name, sizeof name, "%s", b ? b + 1 : map_path);
+    char *dot = strrchr(name, '.');
+    if (dot) *dot = 0;
+    long len;
+    snprintf(path, sizeof path, "%s/maps/%s.rdec", asset_dir, name);
+    uint8_t *buf = (uint8_t *)ro_slurp(path, &len);
+    int ok = ro_rdec_parse(buf, len, map_w, map_h, &d->meta);
+    free(buf);
+    if (!ok) return 0;
+    d->tex = (SgSurf *)calloc((size_t)d->meta.n_types, sizeof *d->tex);
+    if (!d->tex) { decor_free(d); return 0; }
+    for (int i = 0; i < d->meta.n_types; i++) {
+        snprintf(path, sizeof path, "%s/decor/%s/%d.png", asset_dir, name, i);
+        if (!load_png(&d->tex[i], path) || d->tex[i].w != d->meta.t[i].w || d->tex[i].h != d->meta.t[i].h) {
+            fprintf(stderr, "decor %s missing or size mismatch, map drawn without decor\n", path);
+            decor_free(d);
+            return 0;
+        }
+    }
+    return 1;
+}
+
 void ro_render_set_debug(RoRenderer *r, const char *line) {
     snprintf(r->debug, sizeof r->debug, "%s", line ? line : "");
 }
@@ -160,6 +211,8 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, 
     }
     if (!load_gnd(&r->gnd, map_path))
         fprintf(stderr, "no ground mesh for %s, drawing placeholder tiles\n", map_path);
+    else if (load_decor(&r->dec, asset_dir, map_path, r->gnd.w * 2, r->gnd.h * 2))
+        printf("decor: %d types, %d placements\n", r->dec.meta.n_types, r->dec.meta.n_inst);
     return 1;
 }
 
@@ -169,6 +222,8 @@ void ro_render_free(RoRenderer *r) {
     for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->spr[i]);
     surf_free(&r->gnd.tex);
     ro_rgnd_free(&r->gnd.meta);
+    for (int i = 0; i < CHUNK_SLOTS; i++) surf_free(&r->chunk[i].s);
+    decor_free(&r->dec);
     for (int i = 0; i < TEXT_SLOTS; i++) free(r->text[i].m);
     if (r->font) TTF_CloseFont(r->font);
     if (TTF_WasInit()) TTF_Quit();
@@ -263,11 +318,51 @@ static void text_line(RoRenderer *r, int slot, const char *s, float x, float y, 
     sg_mask(&r->scr, t->m, t->w, t->h, (int)x, (int)y, col(cr, cg, cb), 32);
 }
 
+/* Rasterise ground chunk (ccx, ccy) into s: gnd cells overlapping it, black where the map has none. */
+static void chunk_draw(RoRenderer *r, SgSurf *s, int ccx, int ccy) {
+    sg_fill(s, 0, 0, CHUNK_PX, CHUNK_PX, 0);
+    const int tw = r->gnd.tex.w, th = r->gnd.tex.h;
+    for (int ly = 0; ly < CHUNK_CELLS; ly++)
+        for (int lx = 0; lx < CHUNK_CELLS; lx++) {
+            int gx = ccx * CHUNK_CELLS + lx, gy = ccy * CHUNK_CELLS + ly;
+            if (gx < 0 || gy < 0 || gx >= r->gnd.w || gy >= r->gnd.h) continue;
+            const GndCell *c = &r->gnd.c[gy * r->gnd.w + gx];
+            if (c->slot == 255) continue;
+            int32_t uv[8];
+            for (int i = 0; i < 8; i += 2) {
+                uv[i] = (int32_t)(((int64_t)c->uv[i] * tw * 65536) / 65535);
+                uv[i + 1] = (int32_t)(((int64_t)c->uv[i + 1] * th * 65536) / 65535);
+            }
+            r->prof.cells++;
+            sg_quad_tex(s, lx * GND_CELL_PX, ly * GND_CELL_PX, (lx + 1) * GND_CELL_PX, (ly + 1) * GND_CELL_PX,
+                        &r->gnd.tex, uv, c->rgb[0], c->rgb[1], c->rgb[2]);
+        }
+}
+
+/* Cached chunk surface for (ccx, ccy); renders it into the least recently used slot on a miss.
+ * NULL only if a slot buffer cannot be allocated. */
+static const SgSurf *chunk_get(RoRenderer *r, int ccx, int ccy) {
+    Chunk *lru = &r->chunk[0];
+    for (int i = 0; i < CHUNK_SLOTS; i++) {
+        Chunk *c = &r->chunk[i];
+        if (c->valid && c->cx == ccx && c->cy == ccy) { c->used = ++r->chunk_clock; return &c->s; }
+        if (!c->valid || c->used < lru->used) lru = c;
+    }
+    if (!lru->s.px) {
+        uint16_t *px = (uint16_t *)malloc((size_t)CHUNK_PX * CHUNK_PX * sizeof *px);
+        if (!px) return NULL;
+        lru->s = (SgSurf){ px, CHUNK_PX, CHUNK_PX, CHUNK_PX };
+    }
+    chunk_draw(r, &lru->s, ccx, ccy);
+    lru->cx = ccx; lru->cy = ccy; lru->valid = 1; lru->used = ++r->chunk_clock;
+    return &lru->s;
+}
+
 void ro_render_frame(RoRenderer *r, const RoWorld *w) {
     double prof_t = prof_now();
     r->prof.frames++;
     SgSurf *scr = &r->scr;
-    sg_fill(scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0);
+    if (!r->gnd.c) sg_fill(scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0);   /* ground chunks cover the whole screen */
     prof_mark(r, RP_CLEAR, &prof_t);
 
     const RoPlayer *p = &w->player;
@@ -281,23 +376,14 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
 #define SY(wy) (((wy) - cy) * ZOOM)
 
     if (r->gnd.c) {
-        float gs = RO_TILE * 2.0f; /* one gnd cell covers 2x2 gat cells */
-        int gx0 = (int)(cx / gs), gy0 = (int)(cy / gs);
-        int gx1 = (int)((cx + view_w) / gs), gy1 = (int)((cy + view_h) / gs);
-        const int tw = r->gnd.tex.w, th = r->gnd.tex.h;
-        for (int gy = gy0 < 0 ? 0 : gy0; gy <= gy1 && gy < r->gnd.h; gy++)
-            for (int gx = gx0 < 0 ? 0 : gx0; gx <= gx1 && gx < r->gnd.w; gx++) {
-                const GndCell *c = &r->gnd.c[gy * r->gnd.w + gx];
-                if (c->slot == 255) continue;
-                int32_t uv[8];
-                for (int i = 0; i < 8; i += 2) {
-                    uv[i] = (int32_t)(((int64_t)c->uv[i] * tw * 65536) / 65535);
-                    uv[i + 1] = (int32_t)(((int64_t)c->uv[i + 1] * th * 65536) / 65535);
-                }
-                r->prof.cells++;
-                sg_quad_tex(scr, (int)floorf(SX(gx * gs)), (int)floorf(SY(gy * gs)),
-                            (int)floorf(SX((gx + 1) * gs)), (int)floorf(SY((gy + 1) * gs)),
-                            &r->gnd.tex, uv, c->rgb[0], c->rgb[1], c->rgb[2]);
+        int camx = (int)floorf(cx * ZOOM), camy = (int)floorf(cy * ZOOM);   /* camera in screen px */
+        int c0x = (int)floorf((float)camx / CHUNK_PX), c0y = (int)floorf((float)camy / CHUNK_PX);
+        int c1x = (camx + RO_SCREEN_W - 1) / CHUNK_PX, c1y = (camy + RO_SCREEN_H - 1) / CHUNK_PX;
+        for (int ccy = c0y; ccy <= c1y; ccy++)
+            for (int ccx = c0x; ccx <= c1x; ccx++) {
+                const SgSurf *cs = chunk_get(r, ccx, ccy);
+                if (cs) sg_blit(scr, cs, 0, 0, CHUNK_PX, CHUNK_PX, ccx * CHUNK_PX - camx, ccy * CHUNK_PX - camy);
+                else sg_fill(scr, ccx * CHUNK_PX - camx, ccy * CHUNK_PX - camy, CHUNK_PX, CHUNK_PX, 0);
             }
     } else {
         int tx0 = (int)floorf(cx / RO_TILE), ty0 = (int)floorf(cy / RO_TILE);
@@ -324,9 +410,20 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
     }
     int t_ms = w->tick * RO_TICK_MS;
 
-    typedef struct { float y; int kind; int idx; } Ent;
-    Ent ents[RO_MAX_MONSTERS + RO_MAX_GROUND_ITEMS + 1];
+    typedef struct { float y; int kind; int idx; } Ent;   /* kind 0 monster, 1 item, 2 player, 3 decor */
+    Ent ents[RO_MAX_MONSTERS + RO_MAX_GROUND_ITEMS + 1 + MAX_VIS_DECOR];
     int n = 0;
+    /* visible decor; sort key = foot y - 40 so it compares with the entities' pos.y (feet at pos.y + 40) */
+    for (int i = 0, nd = 0; i < r->dec.meta.n_inst && nd < MAX_VIS_DECOR; i++) {
+        const RoDecInst *d = &r->dec.meta.i[i];
+        const RoDecType *t = &r->dec.meta.t[d->type];
+        float s = (float)d->scale / 100.0f;
+        float fx = SX(d->x * RO_TILE), fy = SY(d->y * RO_TILE);
+        if (fx + (float)(t->w - t->ax) * s < 0 || fx - (float)t->ax * s > RO_SCREEN_W ||
+            fy + (float)(t->h - t->ay) * s < 0 || fy - (float)t->ay * s > RO_SCREEN_H) continue;
+        ents[n++] = (Ent){ d->y * RO_TILE - 40.0f, 3, i };
+        nd++;
+    }
     for (int i = 0; i < w->n_mons; i++)
         if (w->mons[i].state != RO_MON_DEAD) ents[n++] = (Ent){ w->mons[i].pos.y, 0, i };
     for (int i = 0; i < w->n_items; i++) ents[n++] = (Ent){ w->items[i].pos.y, 1, i };
@@ -343,14 +440,16 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
 
     /* shadows first so no sprite is covered by another's shadow */
     for (int i = 0; i < n; i++) {
-        if (ents[i].kind == 1) continue;
+        if (ents[i].kind == 1 || ents[i].kind == 3) continue;
         RVec2 pos = ents[i].kind == 0 ? w->mons[ents[i].idx].pos : p->pos;
         sg_ellipse_blend(scr, (int)floorf(SX(pos.x + 24)), (int)floorf(SY(pos.y + 40)), 9, 3, sg_rgb(0, 0, 0), 8);
     }
 
     prof_mark(r, RP_SHADOW, &prof_t);
 
+    int player_drawn = 0;
     for (int i = 0; i < n; i++) {
+        if (ents[i].kind == 2) player_drawn = 1;
         if (ents[i].kind == 0) {
             const RoMonster *m = &w->mons[ents[i].idx];
             float fx = SX(m->pos.x + 24), fy = SY(m->pos.y + 40);
@@ -379,6 +478,24 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
             float fx = SX(it->pos.x + 24), fy = SY(it->pos.y + 40) + bob;
             sg_blit_key(scr, &r->atlas, (int)(u0 * RO_ATLAS_SIZE + 0.5f), (int)(v0 * RO_ATLAS_SIZE + 0.5f), 24, 24,
                         (int)floorf(fx - 12), (int)floorf(fy - 20), (uint16_t)KEY);
+        } else if (ents[i].kind == 3) {
+            const RoDecInst *d = &r->dec.meta.i[ents[i].idx];
+            const RoDecType *t = &r->dec.meta.t[d->type];
+            const SgSurf *tex = &r->dec.tex[d->type];
+            int fx = (int)floorf(SX(d->x * RO_TILE)), fy = (int)floorf(SY(d->y * RO_TILE));
+            /* in front of the player (drawn after it) and covering it: see-through so the player stays visible */
+            int px0 = (int)SX(p->pos.x + 8), px1 = (int)SX(p->pos.x + 40), py1 = (int)SY(p->pos.y + 40), py0 = py1 - 60;
+            int cover = player_drawn && fx - t->ax < px1 && fx - t->ax + t->w > px0 && fy - t->ay < py1 && fy > py0;
+            if (d->scale == 100 && cover) {
+                sg_blit_key_dither(scr, tex, 0, 0, t->w, t->h, fx - t->ax, fy - t->ay, (uint16_t)KEY);
+            } else if (d->scale == 100) {
+                sg_blit_key(scr, tex, 0, 0, t->w, t->h, fx - t->ax, fy - t->ay, (uint16_t)KEY);
+            } else {
+                float s = (float)d->scale / 100.0f;
+                const int32_t uv[8] = { 0, 0, t->w << 16, 0, 0, t->h << 16, t->w << 16, t->h << 16 };
+                sg_quad_key(scr, fx - (int)((float)t->ax * s), fy - (int)((float)t->ay * s),
+                            fx + (int)((float)(t->w - t->ax) * s), fy + (int)((float)(t->h - t->ay) * s), tex, uv, (uint16_t)KEY);
+            }
         } else {
             int attacking = p->attack_cd > 28;
             int group = attacking ? 10 : r->moving[w->n_mons] ? 1 : 0;

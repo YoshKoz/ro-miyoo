@@ -246,6 +246,49 @@ int main(void) {
         CHECK(!ro_rgnd_parse(gd, sizeof gd, 512, 512, &g), ".rgnd with oversized width rejected");
     }
 
+    /* .rdec decor placements: valid parses; truncation, bad type, NaN / out-of-map position rejected */
+    {
+        unsigned char dc[8 + 8 + 2 * 12];
+        long p = 0;
+        memcpy(dc, "RDEC", 4); p = 4;
+        dc[p++] = 1; dc[p++] = 0; dc[p++] = 2; dc[p++] = 0;           /* 1 type, 2 instances */
+        unsigned char ty[8] = { 40,0, 60,0, 20,0, 58,0 };              /* 40x60, anchor (20,58) */
+        memcpy(dc + p, ty, 8); p += 8;
+        for (int k = 0; k < 2; k++) {
+            float x = 10.5f + k, y = 20.25f;
+            uint16_t t = 0, sc = 100;
+            memcpy(dc + p, &t, 2); memcpy(dc + p + 2, &x, 4); memcpy(dc + p + 6, &y, 4); memcpy(dc + p + 10, &sc, 2);
+            p += 12;
+        }
+        RoDecMeta d;
+        CHECK(ro_rdec_parse(dc, p, 64, 64, &d) && d.n_types == 1 && d.n_inst == 2 && d.t[0].ay == 58 &&
+                  d.i[1].x == 11.5f && d.i[0].scale == 100, "valid .rdec parses");
+        ro_rdec_free(&d);
+        int t_ok = 1;
+        for (long cut = 0; cut < p; cut++) { if (ro_rdec_parse(dc, cut, 64, 64, &d)) t_ok = 0; ro_rdec_free(&d); }
+        CHECK(t_ok, "all truncated .rdec rejected");
+        unsigned char bad[sizeof dc];
+        memcpy(bad, dc, sizeof dc); bad[16] = 5;                       /* instance 0 type 5 >= n_types */
+        CHECK(!ro_rdec_parse(bad, p, 64, 64, &d), ".rdec instance with unknown type rejected");
+        memcpy(bad, dc, sizeof dc); { float nan = 0.0f / 0.0f; memcpy(bad + 18, &nan, 4); }
+        CHECK(!ro_rdec_parse(bad, p, 64, 64, &d), ".rdec NaN position rejected");
+        CHECK(!ro_rdec_parse(dc, p, 8, 8, &d), ".rdec position outside the map rejected");
+        memcpy(bad, dc, sizeof dc); bad[12] = 99;                      /* anchor x 99 > w 40 */
+        CHECK(!ro_rdec_parse(bad, p, 64, 64, &d), ".rdec anchor outside billboard rejected");
+        uint32_t seed = 0xDEC0u;
+        int f_ok = 1;
+        for (int it = 0; it < 4000; it++) {
+            memcpy(bad, dc, sizeof dc);
+            for (int k = 0; k < 3; k++) { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; bad[seed % p] ^= (unsigned char)(1u << ((seed >> 8) & 7)); }
+            if (ro_rdec_parse(bad, p, 64, 64, &d)) {
+                for (int k = 0; k < d.n_inst; k++)
+                    if (d.i[k].type >= d.n_types || d.i[k].x < 0 || d.i[k].x > 64 || d.i[k].y < 0 || d.i[k].y > 64) f_ok = 0;
+            }
+            ro_rdec_free(&d);
+        }
+        CHECK(f_ok, "4000 bit-flipped .rdec: rejected or parsed within bounds");
+    }
+
     const char *junk[] = { MAP, SAVE, "rt_bad.txt", "rt_blocked.rmap", "rt_short.rmap", "rt_ok.rmap", "rt_wide.txt",
                            "rt_cut.dat", "rt_ext.dat", "rt_v1.dat", "rt_fz.dat" };
     for (size_t i = 0; i < sizeof junk / sizeof junk[0]; i++) remove(junk[i]);

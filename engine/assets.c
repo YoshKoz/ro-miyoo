@@ -8,6 +8,45 @@
 static uint16_t rd16(const uint8_t *b) { return (uint16_t)(b[0] | (b[1] << 8)); }
 static int16_t rds16(const uint8_t *b) { return (int16_t)rd16(b); }
 
+static float rdf32(const uint8_t *p) {
+    uint32_t u = (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+    float f;
+    memcpy(&f, &u, 4);
+    return f;
+}
+
+int ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *out) {
+    memset(out, 0, sizeof *out);
+    if (!b || len < 8 || memcmp(b, "RDEC", 4) != 0) return 0;
+    int nt = rd16(b + 4), ni = rd16(b + 6);
+    if (nt <= 0 || nt > RO_MAX_DECOR_TYPES || ni > RO_MAX_DECOR_INST) return 0;
+    if (len != 8 + (long)nt * 8 + (long)ni * 12) return 0;
+    out->t = (RoDecType *)malloc((size_t)nt * sizeof *out->t);
+    out->i = (RoDecInst *)malloc((size_t)(ni ? ni : 1) * sizeof *out->i);
+    if (!out->t || !out->i) { ro_rdec_free(out); return 0; }
+    const uint8_t *q = b + 8;
+    for (int k = 0; k < nt; k++, q += 8) {
+        RoDecType *t = &out->t[k];
+        t->w = rd16(q); t->h = rd16(q + 2); t->ax = rd16(q + 4); t->ay = rd16(q + 6);
+        if (!t->w || !t->h || t->w > 1024 || t->h > 1024 || t->ax > t->w || t->ay > t->h) { ro_rdec_free(out); return 0; }
+    }
+    for (int k = 0; k < ni; k++, q += 12) {
+        RoDecInst *d = &out->i[k];
+        d->type = rd16(q); d->x = rdf32(q + 2); d->y = rdf32(q + 6); d->scale = rd16(q + 10);
+        if (d->type >= nt || !(d->x >= 0 && d->x <= (float)max_x) || !(d->y >= 0 && d->y <= (float)max_y) ||
+            d->scale == 0 || d->scale > 1000) { ro_rdec_free(out); return 0; }
+    }
+    out->n_types = nt;
+    out->n_inst = ni;
+    return 1;
+}
+
+void ro_rdec_free(RoDecMeta *d) {
+    free(d->t);
+    free(d->i);
+    memset(d, 0, sizeof *d);
+}
+
 void *ro_slurp(const char *path, long *len) {
     *len = 0;
     FILE *f = fopen(path, "rb");
