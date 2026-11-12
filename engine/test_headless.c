@@ -93,13 +93,11 @@ int main(void) {
 
     /* item pickup: walk onto the potion */
     const RoGroundItem *it0 = &w.items[0];
-    int potions0 = 0;
-    for (int i = 0; i < RO_MAX_INV; i++) if (w.player.inv[i] == ITEM_POTION) potions0++;
+    int potions0 = ro_inv_count(&w.player, ITEM_POTION);
     w.player.pos.x = it0->pos.x;
     w.player.pos.y = it0->pos.y;
     for (int i = 0; i < 5; i++) ro_tick(&w, &in);
-    int potions1 = 0;
-    for (int i = 0; i < RO_MAX_INV; i++) if (w.player.inv[i] == ITEM_POTION) potions1++;
+    int potions1 = ro_inv_count(&w.player, ITEM_POTION);
     CHECK(potions1 == potions0 + 1, "picked up potion");
 
     /* use potion via interact */

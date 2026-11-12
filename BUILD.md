@@ -2,17 +2,18 @@
 
 **Honest status:** the repo alone does **not** reproduce a full device build. The host unit test builds from this repo alone. The ARM build needs external inputs listed under "Not in this repo".
 
-## 1. Host unit test (reproducible from the repo; verified 2026-11-11)
+## 1. Host tests (reproducible from the repo; verified 2026-11-12)
 
 Needs only gcc and libm.
 
 ```sh
-gcc -std=c99 -O1 -g -Wall -Wextra -fsanitize=address,undefined -Iengine \
-    -o build/ro_test engine/core.c engine/test_headless.c -lm
-./build/ro_test        # expect: ALL TESTS PASSED
+./build.sh test        # expect: ALL TESTS PASSED + ALL REGRESSION TESTS PASSED
 ```
 
-Result on the review-prep machine (Linux x86_64, gcc, ASan+UBSan): 14/14 checks pass, no sanitizer reports.
+Builds `engine/test_headless.c` (gameplay) and `engine/test_regress.c`
+(save/load, maps, inventory, asset parsers, incl. truncation and random
+corruption fuzzing) with ASan + UBSan when available. Verified on Linux x86_64
+and as ARM code under `qemu-arm -cpu cortex-a7`.
 
 ## 2. Host (PC preview) build
 
@@ -24,17 +25,35 @@ Needs `sdl2`, `SDL2_ttf`, `glesv2` dev packages (found via `pkg-config`).
 
 Verified only as a syntax/warning check (`gcc -fsyntax-only`, no warnings) on the review-prep machine. Not run: it needs converted assets and a GL context.
 
-## 3. ARM cross build for Miyoo Mini Plus
+## 3. ARM cross build for Miyoo Mini Plus (verified 2026-11-12, Linux x86_64, no Docker)
 
-Intended flow, taken from `build.sh` and `toolchain/build-wsl.sh`. **Not re-run during review prep** (no ARM toolchain on that machine).
+All toolchain paths come from the environment (`MIYOO_CROSS`, `MIYOO_SYSROOT`,
+`SDLC`); defaults match the union/Onion toolchain layout. Reproduced with the
+public steward-fu toolchain:
 
 ```sh
-toolchain/build-wsl.sh <WORKDIR>   # builds static SDL2 family into /tmp/sdlc/install
-./build.sh arm                     # build/ro_miyoo (armv7 hard-float)
-./build.sh package                 # build/ROMiyoo.zip
+# toolchain (GCC 8.2 armhf + buildroot sysroot, glibc 2.28) and SDL2 port
+curl -LO https://github.com/steward-fu/website/releases/download/miyoo-mini/mini_toolchain-v1.0.tar.gz
+tar xzf mini_toolchain-v1.0.tar.gz                    # -> mini/ prebuilt/
+sudo ln -s "$PWD/mini" /opt/mini; sudo ln -s "$PWD/prebuilt" /opt/prebuilt
+ln -sf /opt/prebuilt/arm-linux-gnueabihf/bin/ld.bfd /opt/prebuilt/arm-linux-gnueabihf/bin/ld
+ln -sf /opt/prebuilt/arm-linux-gnueabihf/bin/ld.bfd /opt/prebuilt/bin/arm-linux-gnueabihf-ld
+git clone https://github.com/steward-fu/sdl2 steward-sdl2 && git -C steward-sdl2 checkout 0631abc8
+mkdir -p sdlc/steward && for d in sdl2 mini prebuilt; do ln -s "$PWD/steward-sdl2/$d" sdlc/steward/$d; done
+ln -s "$PWD/steward-sdl2/sdl2/dependency" sdlc/steward/dependency
+# host packages: build-essential autoconf automake libtool cmake zip python3 uv, Liberation Sans font
+
+export MIYOO_CROSS=/opt/mini/bin/arm-linux-gnueabihf-
+export MIYOO_SYSROOT=/opt/mini/arm-buildroot-linux-gnueabihf/sysroot
+export SDLC=$PWD/sdlc
+toolchain/build-wsl.sh "$SDLC"      # static SDL2 family into $SDLC/install
+./build.sh all                       # assets, tests, ARM game + bench, package
 ```
 
-Install: unzip `build/ROMiyoo.zip` into `/mnt/SDCARD/App/` on the SD card; launch "RO Miyoo" from Apps (Onion OS). Controls: D-pad move, A attack, B potion, START pause, SELECT save+quit. Saves to `save.dat`, errors to `log.txt` in the app folder.
+Output: `build/ROMiyoo-playtest.zip` with `App/ROMiyoo` (game) and `App/ROBench`
+(M1 benchmark), plus `PLAYTEST.md`. `package` copies every non-firmware shared
+library the binaries need (found via `readelf`, transitively) from the sysroot.
+Install and test steps: `packaging/PLAYTEST.md`.
 
 ### Not in this repo (needed to reproduce)
 
@@ -47,11 +66,10 @@ Install: unzip `build/ROMiyoo.zip` into `/mnt/SDCARD/App/` on the SD card; launc
 | `extract-grf.mjs` GRF extractor | `C:\Tools\ragassets\` (348 KB) | **Not committed.** The asset pipeline cannot run without it. Authorship/license unknown; it also decrypts Gravity's custom 0x300 encryption, so check legality before adding. |
 | `assets/fonts/LiberationSans-Regular.ttf`, `assets/icon.png` | system font / converter output | Staged by `./build.sh assets`. |
 
-### Known build-script problems
-- `toolchain/Dockerfile` was never built (no Docker on the dev host); `docs/progress.md` says the same steps ran under WSL instead.
-- `build.sh`, `bench/build-bench.sh` hardcode `/tmp/sdlc`, `/opt/miyoomini-toolchain`, and `/mnt/c/Development/ro-miyoo`.
-- `shellcheck` warnings: SC2043, SC2046 (`build.sh`), SC2034 (`build-wsl.sh`), SC2164/SC2086 (`launch.sh`). Not fixed.
-- `.gitignore` excludes `*.png` and `assets/`, so `assets/icon.png` and all converted art must be regenerated.
+### Known build-script limits
+- `toolchain/Dockerfile` was never built; the identical steps run natively via `toolchain/build-wsl.sh`.
+- `bench/build-bench.sh` is the author's original WSL script; `./build.sh bench` is the portable replacement.
+- `.gitignore` excludes `*.png` and `assets/`; `./build.sh assets` regenerates the playtest map and icon.
 
 ## 4. Asset conversion (needs your own `data.grf`)
 

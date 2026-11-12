@@ -45,6 +45,12 @@ Miyoo Mini Plus: Sigmastar SSD202D (dual Cortex-A7, ARMv7 hard-float), ~128 MB R
 - Asset extraction depends on `extract-grf.mjs`, which is not in the repo.
 - Save format is raw host-endian structs with fixed-width truncation (gold/hp/sp as u16, levels as u8).
 
+## Status update 2026-11-12
+Candidates 1-7 below were confirmed and fixed on branch `fix/core-stability`
+(fork `jaaperror/ro-miyoo`); each is pinned by `engine/test_regress.c`. See
+`docs/progress.md` (2026-11-12) for details. Still open: rAthena formulas, A*,
+skills/jobs/NPCs, and every on-device measurement.
+
 ## Candidate defects (found by reading only; NOT confirmed by tests - confirm or refute each)
 1. `core.c` `parse_rmap`: `m->tiles` is malloc'd, then returned-0 paths (short `fread`) do not free it. `ro_load` returns 0 after a failed `fopen(save)` without freeing the already-parsed map. Check whether callers free on failure.
 2. `core.c` `ro_load`: in the monster loop, after a failed `read_*`, `hp`/`rc`/`st` are used uninitialized (`m->hp = (int)hp`). Saved `nm` is range-checked but never compared with the map's monster count.

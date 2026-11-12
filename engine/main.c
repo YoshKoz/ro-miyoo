@@ -14,7 +14,37 @@
 
 #define DEFAULT_ASSETS "assets"
 #define DEFAULT_MAP "assets/maps/prt_fild08.rmap"
+#define FALLBACK_MAP "assets/maps/playtest.txt"   /* asset-free field from tools/gen_playtest_map.py */
 #define DEFAULT_FONT "assets/fonts/LiberationSans-Regular.ttf"
+#define PERF_LOG_MS 10000
+#ifndef RO_VERSION
+#define RO_VERSION "dev"
+#endif
+
+/* VmRSS / VmHWM (peak) of this process in kB, -1 if unavailable (non-Linux). */
+static long proc_kb(const char *key) {
+    FILE *f = fopen("/proc/self/status", "r");
+    if (!f) return -1;
+    char line[256];
+    long v = -1;
+    size_t kl = strlen(key);
+    while (fgets(line, sizeof line, f))
+        if (strncmp(line, key, kl) == 0) { v = strtol(line + kl, NULL, 10); break; }
+    fclose(f);
+    return v;
+}
+
+static long meminfo_kb(const char *key) {
+    FILE *f = fopen("/proc/meminfo", "r");
+    if (!f) return -1;
+    char line[256];
+    long v = -1;
+    size_t kl = strlen(key);
+    while (fgets(line, sizeof line, f))
+        if (strncmp(line, key, kl) == 0) { v = strtol(line + kl, NULL, 10); break; }
+    fclose(f);
+    return v;
+}
 
 static int write_shot(const char *path) {
     static uint8_t px[RO_SCREEN_W * RO_SCREEN_H * 4];
@@ -45,12 +75,12 @@ static void demo_input(const RoWorld *w, RoInput *in) {
 }
 
 int main(int argc, char **argv) {
-    const char *map_path = DEFAULT_MAP;
+    const char *map_path = NULL;
     const char *font_path = DEFAULT_FONT;
     const char *asset_dir = DEFAULT_ASSETS;
     const char *save_path = RO_SAVE_PATH;
     const char *shot_path = NULL;
-    int headless = 0, fresh = 0, shot_ticks = 120, demo = 0;
+    int headless = 0, fresh = 0, shot_ticks = 120, demo = 0, show_perf = 1, run_ms = 0;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--headless") == 0) headless = 1;
@@ -62,19 +92,33 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--demo") == 0) demo = 1;
         else if (strcmp(argv[i], "--shot") == 0 && i + 1 < argc) shot_path = argv[++i];
         else if (strcmp(argv[i], "--shot-ticks") == 0 && i + 1 < argc) shot_ticks = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--no-perf") == 0) show_perf = 0;
+        else if (strcmp(argv[i], "--run-ms") == 0 && i + 1 < argc) run_ms = atoi(argv[++i]);
         else if (strcmp(argv[i], "--help") == 0) {
-            printf("usage: %s [--map f] [--assets dir] [--font f] [--save-path f] [--new] [--headless] [--shot out.ppm]\n",
+            printf("usage: %s [--map f] [--assets dir] [--font f] [--save-path f] [--new] [--headless]\n"
+                   "          [--shot out.ppm] [--shot-ticks n] [--demo] [--no-perf] [--run-ms n]\n",
                    argv[0]);
             return 0;
         }
     }
 
+    if (!map_path) {
+        FILE *probe = fopen(DEFAULT_MAP, "rb");
+        map_path = probe ? DEFAULT_MAP : FALLBACK_MAP;
+        if (probe) fclose(probe);
+    }
+    setvbuf(stdout, NULL, _IOLBF, 0);   /* log.txt stays readable if the device is switched off */
+    printf("ro-miyoo %s start: map=%s assets=%s MemAvailable=%ld kB\n", RO_VERSION, map_path, asset_dir,
+           meminfo_kb("MemAvailable:"));
     RoWorld world;
     if (!fresh && ro_load(&world, save_path, map_path)) {
         printf("loaded save %s\n", save_path);
-    } else if (!ro_world_new(&world, map_path)) {
-        fprintf(stderr, "cannot load map %s\n", map_path);
-        return 1;
+    } else {
+        if (!fresh) printf("no valid save at %s, starting a new game\n", save_path);
+        if (!ro_world_new(&world, map_path)) {
+            fprintf(stderr, "cannot load map %s\n", map_path);
+            return 1;
+        }
     }
 
     if (headless) {
@@ -112,22 +156,34 @@ int main(int argc, char **argv) {
     SDL_GLContext gl = SDL_GL_CreateContext(win);
     if (!gl) {
         fprintf(stderr, "gl: %s\n", SDL_GetError());
+        SDL_DestroyWindow(win);
         SDL_Quit();
+        ro_world_free(&world);
         return 1;
     }
     SDL_GL_SetSwapInterval(1);
+    printf("GL_RENDERER=%s GL_VERSION=%s\n", (const char *)glGetString(GL_RENDERER), (const char *)glGetString(GL_VERSION));
 
     RoRenderer *r = ro_render_alloc();
     if (!r || !ro_render_init(r, font_path, asset_dir, map_path)) {
         fprintf(stderr, "render init failed (assets: %s, font: %s)\n", asset_dir, font_path);
+        ro_render_free(r);
+        SDL_GL_DeleteContext(gl);
+        SDL_DestroyWindow(win);
+        SDL_Quit();
+        ro_world_free(&world);
         return 1;
     }
+    printf("init done: VmRSS=%ld kB\n", proc_kb("VmRSS:"));
 
     RoInput in;
     memset(&in, 0, sizeof in);
     int running = 1, quit_save = 0;
     Uint64 last = SDL_GetTicks64();
+    Uint64 t_start = last, perf_t0 = last, ui_t0 = last;
     int acc = 0;
+    long frames = 0, ui_frames = 0, frames_total = 0;
+    int worst_ms = 0;
     while (running) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
@@ -176,9 +232,40 @@ int main(int argc, char **argv) {
         }
         ro_render_frame(r, &world);
         SDL_GL_SwapWindow(win);
+
+        /* perf: on-screen fps once per second, full line in the log every 10 s */
+        frames++; ui_frames++; frames_total++;
+        Uint64 t_end = SDL_GetTicks64();
+        if (dt > worst_ms) worst_ms = dt;   /* time between consecutive frames */
+        if (t_end - ui_t0 >= 1000) {
+            char dbg[96];
+            snprintf(dbg, sizeof dbg, "%.0f fps  %ld MB", ui_frames * 1000.0 / (double)(t_end - ui_t0),
+                     proc_kb("VmRSS:") / 1024);
+            ro_render_set_debug(r, show_perf ? dbg : "");
+            ui_frames = 0;
+            ui_t0 = t_end;
+        }
+        if (t_end - perf_t0 >= PERF_LOG_MS) {
+            printf("perf t=%lus fps=%.1f worst_frame=%dms VmRSS=%ld kB VmHWM=%ld kB MemAvailable=%ld kB mons=%d\n",
+                   (unsigned long)((t_end - t_start) / 1000), frames * 1000.0 / (double)(t_end - perf_t0), worst_ms,
+                   proc_kb("VmRSS:"), proc_kb("VmHWM:"), meminfo_kb("MemAvailable:"), world.n_mons);
+            frames = 0;
+            worst_ms = 0;
+            perf_t0 = t_end;
+        }
+        if (run_ms > 0 && (int)(t_end - t_start) >= run_ms) running = 0;
+    }
+    {
+        Uint64 t_end = SDL_GetTicks64();
+        double secs = (double)(t_end - t_start) / 1000.0;
+        printf("exit: %.0f s, avg fps=%.1f, peak VmHWM=%ld kB\n", secs, secs > 0 ? frames_total / secs : 0.0,
+               proc_kb("VmHWM:"));
     }
 
-    if (quit_save || !shot_path) ro_save(&world, save_path);
+    if (quit_save || !shot_path) {
+        if (ro_save(&world, save_path)) printf("saved %s\n", save_path);
+        else fprintf(stderr, "save to %s FAILED\n", save_path);
+    }
     ro_render_free(r);
     SDL_GL_DeleteContext(gl);
     SDL_DestroyWindow(win);
