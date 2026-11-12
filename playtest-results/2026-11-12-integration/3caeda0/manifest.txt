@@ -1,0 +1,13 @@
+candidate: 3caeda085793a0f358043d92884d8e43d336644c (clean git archive, RO_VERSION=3caeda0)
+built: 2026-11-12T21:22:04+01:00 on desktop WSL Arch
+cross gcc: arm-linux-gnueabihf-gcc (GNU Toolchain for the A-profile Architecture 8.3-2019.03 (arm-rel-8.36)) 8.3.0
+host gcc: gcc (GCC) 16.2.1 20260810
+SDL2: 2.0.20
+SDL2_ttf/mixer src: SDL2_mixer-2.6.3 SDL2_ttf-2.20.2
+steward-fu sdl2: 0631abc8
+sha256 ro_miyoo: 83fbcf6c44eed0805873af5ecffb154dccbf72baa18a90a98a68110c5ae9e039
+sha256 zip: 60b5713e8dc85de9464de2962f38a71bd2facdcb2dfd0c1ea2c97aea638121fd
+sha256 zip (local copy): 60b5713e8dc85de9464de2962f38a71bd2facdcb2dfd0c1ea2c97aea638121fd
+source data.grf: C:/Development/ro-miyoo/data.grf 3845198853 bytes, 2026-11-12T15:47:31, sha256 04e7ed042187e35f28d3d8d1d583899e0f59ec738020590130736f6617edcfbc
+data/conv tree: 329 files, sha256 of sorted file hashes c2df9945f6287819b5bff15e67c819ba9b10241af296cd18e43d9d9ea05cb072, newest 2026-11-12 20:00
+package inventory: 338 files with sha256, kept locally (not committed: client assets)
