@@ -9,13 +9,13 @@
 
 /* ---------------- definitions ---------------- */
 
+/* Stats from rAthena db/pre-re/mob_db.yml @ 1ca3e77009 (Level, Hp, Attack/Attack2, Defense, Agi/Vit/Dex/Luk,
+ * BaseExp; unlisted Str/Agi/Vit/Int default to 1). The last two columns (zeny, drop) are this game's, not RO's. */
 static const RoMonDef MON_DEFS[MON_COUNT] = {
-    /* Poring: lv1, 50hp, atk 8-11, def 1, luk 4, 10 exp, drops potion 30% */
-    { "Poring",  1, 50, 8, 11, 1, 4, 4, 3, 1, 4, 4, 10, 1, ITEM_POTION, 30 },
-    /* Lunatic: lv4, 100hp, atk 12-16, def 2, luk 4, 25 exp, drops potion 20% */
-    { "Lunatic", 4, 100, 12, 16, 2, 5, 4, 4, 2, 4, 4, 25, 1, ITEM_POTION, 20 },
-    /* Fabre: lv6, 200hp, atk 18-24, def 5, luk 5, 60 exp, drops high potion 15% */
-    { "Fabre",   6, 200, 18, 24, 5, 6, 5, 5, 3, 5, 5, 60, 2, ITEM_POTION_HIGH, 15 },
+    /* name       lv hp  atk   def str agi vit int dex luk exp zeny drop */
+    { "Poring",   1, 50, 7, 10, 0, 1, 1, 1, 0, 6, 30, 2, 1, ITEM_POTION, 30 },
+    { "Lunatic",  3, 60, 9, 12, 0, 1, 1, 1, 1, 8, 60, 6, 1, ITEM_POTION, 20 },
+    { "Fabre",    2, 63, 8, 11, 0, 1, 2, 4, 1, 7, 5, 3, 2, ITEM_POTION_HIGH, 15 },
 };
 
 static const RoItemDef ITEM_DEFS[ITEM_COUNT] = {
@@ -222,18 +222,49 @@ static int parse_map_file(RoMap *m, const char *path) {
     return ok;
 }
 
-/* ---------------- progression (placeholder formulas) ---------------- */
+/* ---------------- progression (rAthena pre-renewal, see ro_recalc_stats) ---------------- */
+
+/* Base exp to the next level for a Novice: rAthena db/pre-re/job_exp.yml @ 1ca3e77009 (BaseExp). */
+static const int BASE_EXP[RO_MAX_LEVEL] = {
+    9, 16, 25, 36, 77, 112, 153, 200,
+    253, 320, 385, 490, 585, 700, 830, 970,
+    1120, 1260, 1420, 1620, 1860, 1990, 2240, 2504,
+    2950, 3426, 3934, 4474, 6889, 7995, 9174, 10425,
+    11748, 13967, 15775, 17678, 19677, 21773, 30543, 34212,
+    38065, 42102, 46323, 53026, 58419, 64041, 69892, 75973,
+    102468, 115254, 128692, 142784, 157528, 178184, 196300, 215198,
+    234879, 255341, 330188, 365914, 403224, 442116, 482590, 536948,
+    585191, 635278, 687211, 740988, 925400, 1473746, 1594058, 1718928,
+    1848355, 1982340, 2230113, 2386162, 2547417, 2713878, 3206160, 3681024,
+    4022472, 4377024, 4744680, 5125440, 5767272, 6204000, 6655464, 7121664,
+    7602600, 9738720, 11649960, 13643520, 18339300, 23836800, 35658000, 48687000,
+    58135000, 99999998, 99999999,
+};
 
 int ro_exp_next(int level) {
     if (level < 1) level = 1;
-    return (int)(powf((float)level, 2.2f) * 100.0f * ((float)level / 100.0f + 1.0f));
+    if (level > RO_MAX_LEVEL) level = RO_MAX_LEVEL;
+    return BASE_EXP[level - 1];
 }
 
+/* Pre-renewal player stats. Sources @ 1ca3e77009:
+ *   max HP/SP: src/map/pc.cpp JobDatabase::calc_basehp / calc_basesp with the Novice defaults
+ *     (HpIncrease 500, SpIncrease 100, no factors): base_hp = 35 + 5*lv, base_sp = 10 + lv;
+ *     src/map/status.cpp status_calc_maxhp_pc / status_calc_maxsp_pc: * (1 + VIT/INT * 0.01)
+ *   batk: status.cpp status_base_atk  = STR + (STR/10)^2 + DEX/5 + LUK/5
+ *   hit/flee/soft DEF/crit/perfect flee: status.cpp status_calc_misc (#else branch, not RENEWAL)
+ * Not ported: job-level bonus stats, equipment other than the starter knife. */
 void ro_recalc_stats(RoPlayer *p) {
-    p->max_hp = 30 + (p->level - 1) * 5 + p->vit * 10;
-    p->max_sp = 8 + (p->level - 1) + p->int_;
-    p->atk = 5 + p->str + (p->level - 1);
-    p->def = 3 + p->vit;
+    int base_hp = 35 + p->level * 5, base_sp = 10 + p->level;
+    p->max_hp = (int)(base_hp * (1.0 + p->vit * 0.01));
+    p->max_sp = (int)(base_sp * (1.0 + p->int_ * 0.01));
+    int dstr = p->str / 10;
+    p->atk = p->str + dstr * dstr + p->dex / 5 + p->luk / 5;
+    p->def = p->vit;
+    p->hit = p->level + p->dex;
+    p->flee = p->level + p->agi;
+    p->cri = 10 + p->luk * 10 / 3;
+    p->flee2 = p->luk + 10;
     if (p->hp > p->max_hp) p->hp = p->max_hp;
     if (p->sp > p->max_sp) p->sp = p->max_sp;
 }
@@ -259,7 +290,7 @@ static void spawn_monster_at(RoWorld *w, int i, int tx, int ty) {
     m->facing = 0;
     m->hp = m->max_hp = d->hp;
     m->atk_min = d->atk_min; m->atk_max = d->atk_max;
-    m->def = d->def; m->agi = d->agi; m->dex = d->dex; m->luk = d->luk;
+    m->def = d->def; m->agi = d->agi; m->vit = d->vit; m->dex = d->dex; m->luk = d->luk;
     m->mlevel = d->level;
     m->exp = d->exp; m->sp = d->sp;
     m->state = RO_MON_IDLE;
@@ -383,7 +414,7 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
         w->items[idx].pos.y = m->pos.y;
         w->items[idx].bob_t = 0;
     }
-    while (p->exp >= p->exp_next) {
+    while (p->level < RO_MAX_LEVEL && p->exp >= p->exp_next) {
         p->exp -= p->exp_next;
         p->level++;
         /* no stat-point UI yet: each level adds one point, cycling STR / VIT / AGI / DEX */
@@ -401,21 +432,47 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     }
 }
 
-/* mult_pct: damage multiplier (100 = normal attack); hit_bonus is added to the hit chance. */
+/* ---- combat, rAthena pre-renewal (src/map/battle.cpp @ 1ca3e77009) ----
+ * hit rate: battle_calc_weapon_attack's is_attack_hitting: 80 + hit - flee, clamped to [5, 100]
+ * crit: is_attack_critical: player cri (1/10 %) - target LUK*2, a crit always hits, uses max weapon ATK
+ * weapon damage: battle_calc_base_damage: min = DEX * (80 + 20*weapon level) / 100 capped at max
+ * defence: battle_calc_defense: dmg * (100 - DEF) / 100 - vit_def;
+ *   player vit_def = 0.3*VIT + rnd(0, VIT^2/150 - 0.3*VIT - 1) + 0.5*VIT, monster vit_def = VIT + rnd % (VIT/20)^2
+ * Mobs neither crit nor perfect-dodge here (battle.conf enable_critical 17, enable_baseatk 0x9: players only). */
+static int ro_hit_roll(RoWorld *w, int hit, int flee) {
+    int rate = 80 + hit - flee;
+    if (rate < 5) rate = 5;
+    if (rate > 100) rate = 100;
+    return ro_rand_range(w, 0, 99) < rate;
+}
+
+static int ro_mob_vit_def(RoWorld *w, int vit) {
+    int sq = (vit / 20) * (vit / 20);
+    return vit + (sq > 0 ? (int)(ro_rng(w) % (uint32_t)sq) : 0);
+}
+
+static int ro_pc_vit_def(RoWorld *w, int vit) {
+    int v = 3 * vit / 10;
+    int hi = vit * vit / 150 - 3 * vit / 10 - 1;
+    return v + ro_rand_range(w, 0, hi > 0 ? hi : 0) + vit / 2;
+}
+
+/* mult_pct: damage multiplier (100 = normal attack); hit_bonus is added to the hit value. */
 static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, const char *skill) {
     RoPlayer *p = &w->player;
     RoMonster *m = &w->mons[target];
-    int hit = 50 + (p->dex - m->agi) * 2 + (p->level - m->mlevel) * 5 + hit_bonus;
-    if (hit < 5) hit = 5;
-    if (hit > 95) hit = 95;
-    if (ro_rand_range(w, 0, 99) >= hit) {
+    int cri = p->cri - m->luk * 2;
+    int crit = cri > 0 && ro_rand_range(w, 0, 999) < cri;
+    if (!crit && !ro_hit_roll(w, p->hit + hit_bonus, m->mlevel + m->agi)) {
         ro_msg(w, "You missed %s.", ro_mon_def(m->type)->name);
         return;
     }
-    float dmg = (float)(p->atk * mult_pct / 100 - m->def) * (0.8f + (float)ro_rand_range(w, 0, 99) / 100.0f);
-    int crit = ro_rand_range(w, 0, 99) < p->luk * 5;
-    if (crit) dmg *= 1.5f;
-    int d = (int)floorf(dmg);
+    int wmax = RO_WEAPON_ATK;
+    int wmin = p->dex * (80 + RO_WEAPON_LEVEL * 20) / 100;
+    if (wmin > wmax) wmin = wmax;
+    int weapon = crit ? wmax : wmin + (wmax > wmin ? (int)(ro_rng(w) % (uint32_t)(wmax - wmin)) : 0);
+    int d = (weapon + p->atk) * mult_pct / 100;
+    d = d * (100 - m->def) / 100 - ro_mob_vit_def(w, m->vit);
     if (d < 1) d = 1;
     m->hp -= d;
     m->state = RO_MON_CHASE;
@@ -427,21 +484,15 @@ static void ro_player_attack(RoWorld *w, int target) { ro_player_hit(w, target, 
 
 static void ro_monster_attack(RoWorld *w, RoMonster *m) {
     RoPlayer *p = &w->player;
-    int hit = 50 + (m->dex - p->agi) * 2 + (m->mlevel - p->level) * 5;
-    if (hit < 5) hit = 5;
-    if (hit > 95) hit = 95;
-    if (ro_rand_range(w, 0, 99) >= hit) {
+    if (ro_rand_range(w, 0, 999) < p->flee2 || !ro_hit_roll(w, m->mlevel + m->dex, p->flee)) {
         ro_msg(w, "%s missed you.", ro_mon_def(m->type)->name);
         return;
     }
-    int atk = ro_rand_range(w, m->atk_min, m->atk_max);
-    float dmg = (float)(atk - p->def) * (0.8f + (float)ro_rand_range(w, 0, 99) / 100.0f);
-    int crit = ro_rand_range(w, 0, 99) < m->luk * 5;
-    if (crit) dmg *= 1.5f;
-    int d = (int)floorf(dmg);
+    int atk = m->atk_min + (m->atk_max > m->atk_min ? (int)(ro_rng(w) % (uint32_t)(m->atk_max - m->atk_min)) : 0);
+    int d = atk - ro_pc_vit_def(w, p->def);
     if (d < 1) d = 1;
     p->hp -= d;
-    ro_msg(w, "%s hit you for %d%s", ro_mon_def(m->type)->name, d, crit ? " (crit!)" : "");
+    ro_msg(w, "%s hit you for %d", ro_mon_def(m->type)->name, d);
     if (p->hp <= 0) ro_player_die(w);
 }
 

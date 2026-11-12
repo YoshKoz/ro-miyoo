@@ -132,6 +132,90 @@ static void path_tests(void) {
     remove(PM);
 }
 
+/* ---- rAthena pre-renewal rules (values worked out by hand from the cited sources) ---- */
+
+static void rules_tests(void) {
+    CHECK(ro_exp_next(1) == 9 && ro_exp_next(2) == 16 && ro_exp_next(4) == 36 && ro_exp_next(5) == 77,
+          "exp: first levels match job_exp.yml (9, 16, 36, 77)");
+    CHECK(ro_exp_next(99) == 99999999 && ro_exp_next(500) == 99999999 && ro_exp_next(0) == 9,
+          "exp: clamped to levels 1..99");
+
+    RoPlayer p;
+    memset(&p, 0, sizeof p);
+    p.level = 1; p.str = p.agi = p.vit = p.int_ = p.dex = p.luk = 1;
+    p.hp = p.sp = 1;
+    ro_recalc_stats(&p);
+    CHECK(p.max_hp == 40 && p.max_sp == 11, "stats: level 1, all 1s -> HP 40, SP 11 (35+5, 10+1, +1%)");
+    CHECK(p.atk == 1 && p.def == 1 && p.hit == 2 && p.flee == 2, "stats: batk 1, soft DEF 1, hit 2, flee 2");
+    CHECK(p.cri == 13 && p.flee2 == 11, "stats: crit 1.3%, perfect flee 1.1%");
+
+    p.level = 1; p.str = p.agi = p.vit = p.int_ = p.dex = p.luk = 10;
+    ro_recalc_stats(&p);
+    CHECK(p.max_hp == 44 && p.max_sp == 12, "stats: all 10s -> HP 44, SP 12");
+    CHECK(p.atk == 15, "stats: batk = 10 + (10/10)^2 + 10/5 + 10/5 = 15");
+    CHECK(p.hit == 11 && p.flee == 11 && p.cri == 43 && p.flee2 == 20, "stats: hit/flee 11, crit 4.3%, perfect flee 2%");
+
+    p.level = 50; p.vit = 30;
+    ro_recalc_stats(&p);
+    CHECK(p.max_hp == 370, "stats: level 50, VIT 30 -> (35+250)*1.3 = 370");
+
+    /* a Novice with all-10 stats and the starter knife against a Poring (Def 0, VIT 1, Luk 30, Agi 1):
+     * weapon 10..16 + batk 15 - vit_def 1 = 24..30; Luk 30*2 = 60 > crit 43, so no crit ever;
+     * hit rate 80 + 11 - (1+1) = 89% */
+    write_map();
+    RoWorld w;
+    if (!ro_world_new(&w, MAP)) exit(2);
+    w.n_mons = 1;
+    memset(&w.mons[0], 0, sizeof w.mons[0]);
+    w.map.mon_type[0] = MON_PORING;
+    w.mons[0].type = MON_PORING;
+    {
+        const RoMonDef *d = ro_mon_def(MON_PORING);
+        w.mons[0].hp = w.mons[0].max_hp = 1000000;
+        w.mons[0].atk_min = d->atk_min; w.mons[0].atk_max = d->atk_max;
+        w.mons[0].def = d->def; w.mons[0].agi = d->agi; w.mons[0].vit = d->vit;
+        w.mons[0].dex = d->dex; w.mons[0].luk = d->luk; w.mons[0].mlevel = d->level;
+    }
+    w.player.hp = w.player.max_hp = 100000000;
+    RoInput atk, none;
+    memset(&atk, 0, sizeof atk); memset(&none, 0, sizeof none);
+    atk.attack = 1;
+    int misses = 0, dmin = 1 << 30, dmax = 0, n = 800;
+    for (int i = 0; i < n; i++) {
+        w.mons[0].pos.x = w.player.pos.x + 20;
+        w.mons[0].pos.y = w.player.pos.y;
+        w.mons[0].state = RO_MON_IDLE;
+        w.mons[0].attack_cd = 1000;                    /* keep the Poring from fighting back here */
+        w.player.attack_cd = 0;
+        int before = w.mons[0].hp;
+        ticks(&w, 1, &atk);
+        int d = before - w.mons[0].hp;
+        if (d > 0) { if (d < dmin) dmin = d; if (d > dmax) dmax = d; } else misses++;
+        ticks(&w, 3, &none);
+    }
+    CHECK(dmin >= 24 && dmax <= 30, "combat: damage vs a Poring stays within 24..30 (no crits at LUK 10)");
+    CHECK(dmin <= 25 && dmax >= 29, "combat: the damage range is actually used (not a constant)");
+    CHECK(misses >= n * 5 / 100 && misses <= n * 17 / 100, "combat: ~11% misses (89% hit rate)");
+
+    /* a Poring (ATK 7..10) against VIT 10: vit_def = 3 + 0 + 5 = 8, so every hit does 1 */
+    int mdmg_max = 0, mhits = 0, mn = 800;
+    w.player.hp = w.player.max_hp = 100000000;
+    for (int i = 0; i < mn; i++) {
+        w.mons[0].pos.x = w.player.pos.x + 20;
+        w.mons[0].pos.y = w.player.pos.y;
+        w.mons[0].state = RO_MON_ATTACK;
+        w.mons[0].attack_cd = 0;
+        int before = w.player.hp;
+        ticks(&w, 1, &none);
+        int d = before - w.player.hp;
+        if (d > 0) { mhits++; if (d > mdmg_max) mdmg_max = d; }
+    }
+    CHECK(mhits > 0 && mdmg_max == 1, "combat: a Poring only ever scratches a VIT 10 Novice for 1");
+    CHECK(mhits >= mn * 60 / 100 && mhits <= mn * 90 / 100, "combat: Poring hits ~76% (80 + 7 - 11, less 2% perfect flee)");
+    ro_world_free(&w);
+    remove(MAP);
+}
+
 int main(void) {
     write_map();
     RoWorld w;
@@ -221,6 +305,7 @@ int main(void) {
     ro_world_free(&w);
 
     path_tests();
+    rules_tests();
 
     remove(MAP);
     printf(fails ? "GAMEPLAY TESTS FAILED: %d\n" : "ALL GAMEPLAY TESTS PASSED\n", fails);
