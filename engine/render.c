@@ -375,7 +375,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
     rect(r, 8, 30, 8 + 160.0f * (float)p->hp / (float)(p->max_hp ? p->max_hp : 1), 36, 0.2f, 0.8f, 0.3f, 1);
     rect(r, 8, 38, 168, 42, 0.15f, 0.15f, 0.15f, 1);
     rect(r, 8, 38, 8 + 160.0f * (float)p->exp / (float)(p->exp_next ? p->exp_next : 1), 42, 0.9f, 0.7f, 0.2f, 1);
-    snprintf(line, sizeof line, "Novice  Lv %d   HP %d/%d   Zeny %d", p->level, p->hp, p->max_hp, p->gold);
+    snprintf(line, sizeof line, "Novice  Lv %d   HP %d/%d   SP %d/%d   Zeny %d", p->level, p->hp, p->max_hp, p->sp,
+             p->max_sp, p->gold);
     text_line(r, 0, line, 8, 6, 1, 1, 1);
     snprintf(line, sizeof line, "Red Potion %d  Yellow Potion %d", potions, high);
     text_line(r, 1, line, 380, 24, 1, 0.85f, 0.85f);
