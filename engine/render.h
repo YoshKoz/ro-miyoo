@@ -12,5 +12,7 @@ RoRenderer *ro_render_alloc(void);
 int  ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, const char *map_path);
 void ro_render_free(RoRenderer *r);
 void ro_render_frame(RoRenderer *r, const RoWorld *w);
+/* Short status line drawn top-right (e.g. fps); empty string hides it. */
+void ro_render_set_debug(RoRenderer *r, const char *line);
 
 #endif

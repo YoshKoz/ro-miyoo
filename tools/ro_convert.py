@@ -147,7 +147,7 @@ def compose(frame, sprites, n_pal):
             im = im.rotate(-L["angle"], expand=True, resample=Image.Resampling.NEAREST)
         if L["color"] != (255, 255, 255, 255):
             cr, cg, cb, ca = L["color"]
-            bands = [b.point([i * m // 255 for i in range(256)]) for b, m in zip(im.split(), (cr, cg, cb, ca))]
+            bands = [b.point([i * m // 255 for i in range(256)]) for b, m in zip(im.split(), (cr, cg, cb, ca), strict=True)]
             im = Image.merge("RGBA", bands)
         # layer pos is the sprite centre relative to the anchor
         parts.append((im, L["x"] - im.width // 2, L["y"] - im.height // 2))
@@ -207,7 +207,7 @@ def cmd_sprite(spr_path, act_path, out_prefix, pal_path=None):
     else:
         raise ValueError(f"{out_prefix}: frames do not fit a {MAX_TEX}px atlas")
     atlas = Image.new("RGBA", (width, height))
-    for (im, _, _), p in zip(cells, pos):
+    for (im, _, _), p in zip(cells, pos, strict=True):
         atlas.alpha_composite(im, p)
 
     # .rspr: "RSPR", u16 atlas w, h, n_actions; per action u16 delay_ms, n_frames;
@@ -340,7 +340,7 @@ def cmd_gnd(gnd_path, manifest_path, out_prefix):
                 quad += [uvs[i][0] * aw, uvs[i][1] * ah]
             tile_im = atlas.transform((8, 8), Image.Transform.QUAD, quad, Image.Resampling.BILINEAR)
             if col != (255, 255, 255):
-                tile_im = Image.merge("RGB", [b.point([i * m // 255 for i in range(256)]) for b, m in zip(tile_im.split(), col)])
+                tile_im = Image.merge("RGB", [b.point([i * m // 255 for i in range(256)]) for b, m in zip(tile_im.split(), col, strict=True)])
             prev.paste(tile_im, (x * 8, y * 8))
     Path(out_prefix).parent.mkdir(parents=True, exist_ok=True)
     atlas.save(out_prefix + "_ground.png", optimize=True)

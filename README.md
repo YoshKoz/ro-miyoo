@@ -6,12 +6,13 @@ network, no database, no rAthena runtime on the device. All rendering is
 software (2D tile blitting); maps and sprites are pre-rendered to 2D tiles and
 loaded per-map from the SD card.
 
-> **Doc/code mismatch (found during review prep):** the paragraph above and the
-> "Hard constraints" list describe the *design intent*. The current code
-> (`engine/render.c`) renders through **GLES2** (the only presentation path on
-> the device's SDL2 port), not software blitting, and the formulas in
+> **Current state vs. design intent:** the paragraph above and the "Hard
+> constraints" list describe the *design intent*. The code renders through
+> **GLES2** (the only presentation path of the device's SDL2 port, rasterised
+> on the CPU by SwiftShader), not 2D blitting, and the combat/EXP formulas in
 > `engine/core.c` are still **placeholders**, not yet ported from rAthena.
-> See `AI_REVIEW.md` and `docs/progress.md` for the verified state.
+> Without converted RO assets the engine runs on built-in placeholder graphics
+> and an asset-free playtest map. See `docs/progress.md` for the verified state.
 
 Game rules and combat formulas are ported from **rAthena** (pre-renewal), which
 is GPL-3 — therefore this repository is **GPL-3** and credits rAthena.
@@ -46,7 +47,7 @@ docs/       progress.md, sources.md, measurements.md
 | M  | Milestone | Status |
 |----|-----------|--------|
 | M0 | Toolchain (GCC 8.3 armv7 hard-float + sysroot, SDL2 family) | DONE |
-| M1 | Device measurements (meminfo, sprites, map scroll) | pending |
+| M1 | Device measurements (meminfo, sprites, map scroll) | playtest package built, awaiting device run |
 | M2 | PC asset pipeline (GRF → PNG atlas + tile/gat + packed db) | sprites, gat, gnd done |
 | M3 | Engine core (tick, streaming, camera, A*, animation, input) | playable slice |
 | M4 | Combat / stats (pre-renewal formulas, mob AI) | pending |
@@ -61,6 +62,14 @@ The toolchain is defined in `toolchain/Dockerfile`. On the dev host (Windows,
 no Docker) the identical build runs under WSL via `toolchain/build-wsl.sh`.
 See `docs/progress.md` (M0) for the exact commands and gate evidence.
 
+Playtest build without any game data (see `BUILD.md` for toolchain setup):
+
+```sh
+MIYOO_CROSS=/opt/mini/bin/arm-linux-gnueabihf- \
+MIYOO_SYSROOT=/opt/mini/arm-buildroot-linux-gnueabihf/sysroot \
+SDLC=$HOME/miyoo/sdlc ./build.sh all     # -> build/ROMiyoo-playtest.zip
+```
+
 Game build, from your own `data.grf` (iRO 0x300 supported):
 
 ```sh
@@ -68,15 +77,16 @@ Game build, from your own `data.grf` (iRO 0x300 supported):
 node C:\Tools\ragassets\extract-grf.mjs --extract data/raw --grf data.grf --match "<sprite/map regex>"
 node C:\Tools\ragassets\extract-grf.mjs --maps data/rawmaps --grf data.grf --map prt_fild08
 uv run tools/ro_convert.py sprite|gat|gnd ...      # outputs to data/conv/
-# WSL: stage assets, test, host + ARM build, Onion package
-./build.sh all            # -> build/ROMiyoo.zip
+# then stage, test, build and package
+./build.sh all            # -> build/ROMiyoo-playtest.zip
 ```
 
-Install: unzip `build/ROMiyoo.zip` into `/mnt/SDCARD/App/` on the SD card and
-launch "RO Miyoo" from Apps. Controls: D-pad move, A attack (hold to keep
-attacking), B drink a potion, START pause, SELECT save + quit. Items are picked
-up by walking over them. Progress autosaves on quit (`save.dat` in the app
-folder); errors go to `log.txt` there.
+Install: copy the zip's `App/` folder onto the SD card root and launch
+"RO Miyoo" (and "RO Bench") from Apps; see `packaging/PLAYTEST.md`. Controls:
+D-pad move, A attack (hold to keep attacking), B drink a potion (red first),
+START/MENU pause, SELECT save + quit. Items are picked up by walking over them.
+Progress is saved on quit (`save.dat`, written atomically); start-up info,
+fps and memory every 10 s, and errors go to `log.txt` in the app folder.
 
 ## Review / further docs
 - `ARCHITECTURE.md` — subsystems and data flow

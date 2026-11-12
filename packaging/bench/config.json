@@ -1,0 +1,6 @@
+{
+"label":"RO Bench",
+"icon":"icon.png",
+"launch":"launch.sh",
+"description":"RO Miyoo device benchmark (about 95 s, writes results.txt)"
+}

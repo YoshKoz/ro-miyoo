@@ -94,15 +94,24 @@ void ro_camera(const RoWorld *w, int *cam_x, int *cam_y) {
     *cam_y = (int)cy;
 }
 
-/* .rmap from tools/ro_convert.py: "RMAP", u16 w, u16 h, w*h cells
+/* Release a map and reset it to the empty state. */
+static void map_reset(RoMap *m) {
+    uint8_t *t = m->tiles;
+    m->tiles = NULL;
+    free(t);
+    memset(m, 0, sizeof *m);
+}
+
+/* .rmap from tools/ro_convert.py: "RMAP", u16le w, u16le h, w*h cells
  * (0 walk, 1 blocked, 2 water, 3 blocked-but-shootable), row 0 = north. */
 static int parse_rmap(RoMap *m, FILE *f) {
-    uint16_t wh[2];
-    if (fread(wh, 2, 2, f) != 2) return 0;
-    int w = wh[0], h = wh[1];
+    uint8_t wh[4];
+    if (fread(wh, 1, 4, f) != 4) return 0;
+    int w = wh[0] | (wh[1] << 8), h = wh[2] | (wh[3] << 8);
     if (w <= 0 || h <= 0 || w > RO_MAX_MAP_W || h > RO_MAX_MAP_H) return 0;
-    m->tiles = (uint8_t *)malloc((size_t)w * h);
-    if (!m->tiles || fread(m->tiles, 1, (size_t)w * h, f) != (size_t)w * h) return 0;
+    m->tiles = (uint8_t *)malloc((size_t)w * (size_t)h);
+    if (!m->tiles) return 0;
+    if (fread(m->tiles, 1, (size_t)w * h, f) != (size_t)w * h) { map_reset(m); return 0; }
     static const uint8_t remap[4] = { TILE_GRASS, TILE_WALL, TILE_DIRT, TILE_TREE };
     for (int i = 0; i < w * h; i++) m->tiles[i] = remap[m->tiles[i] & 3];
     m->w = w; m->h = h;
@@ -111,11 +120,11 @@ static int parse_rmap(RoMap *m, FILE *f) {
     int best = -1, bd = 1 << 30;
     for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++) {
-            if (m->tiles[y * w + x] == TILE_WALL || m->tiles[y * w + x] == TILE_TREE) continue;
+            if (!tile_walkable(m->tiles[y * w + x])) continue;
             int d = (x - w / 2) * (x - w / 2) + (y - h / 2) * (y - h / 2);
             if (d < bd) { bd = d; best = y * w + x; }
         }
-    if (best < 0) return 0;
+    if (best < 0) { map_reset(m); return 0; }
     m->spawn_x = best % w; m->spawn_y = best / w;
 
     /* monsters scattered on walkable cells within 24 cells of the spawn */
@@ -127,8 +136,7 @@ static int parse_rmap(RoMap *m, FILE *f) {
         int y = m->spawn_y - 24 + (int)((s >> 8) % 49);
         if (x < 0 || y < 0 || x >= w || y >= h) continue;
         if (abs(x - m->spawn_x) + abs(y - m->spawn_y) < 6) continue;
-        uint8_t t = m->tiles[y * w + x];
-        if (t == TILE_WALL || t == TILE_TREE) continue;
+        if (!tile_walkable(m->tiles[y * w + x])) continue;
         m->mon_type[m->n_mons] = mix[(s >> 16) % 10];
         m->mon_tx[m->n_mons] = x;
         m->mon_ty[m->n_mons] = y;
@@ -137,68 +145,80 @@ static int parse_rmap(RoMap *m, FILE *f) {
     return 1;
 }
 
+/* Legacy/test ASCII map: first line "W H", then H rows of W chars. Rows may be
+ * up to RO_MAX_MAP_W chars; longer rows are truncated, shorter rows padded. */
+static int parse_ascii(RoMap *m, FILE *f) {
+    char line[RO_MAX_MAP_W + 8];
+    int w = 0, h = 0;
+    if (!fgets(line, sizeof line, f)) return 0;
+    if (sscanf(line, " %d %d", &w, &h) != 2 || w <= 0 || h <= 0 || w > RO_MAX_MAP_W || h > RO_MAX_MAP_H)
+        return 0;
+    m->tiles = (uint8_t *)calloc((size_t)w * (size_t)h, 1);
+    if (!m->tiles) return 0;
+    m->w = w; m->h = h;
+    m->spawn_x = w / 2; m->spawn_y = h / 2;
+    int ty = 0;
+    while (ty < h && !feof(f) && !ferror(f) && fgets(line, sizeof line, f)) {
+        size_t len = strlen(line);
+        int complete = len > 0 && line[len - 1] == '\n';
+        if (!complete && !feof(f)) {           /* over-long row: drop the tail */
+            int c;
+            while ((c = fgetc(f)) != EOF && c != '\n') {}
+        }
+        if (line[0] == '\n' || line[0] == '\r') continue;
+        int n = 0;
+        for (const char *c = line; *c && *c != '\n' && *c != '\r' && n < w; c++, n++) {
+            int t = TILE_GRASS, mon_t = -1, item_t = 0;
+            switch (*c) {
+            case ',': t = TILE_GRASS2; break;
+            case 'd': t = TILE_DIRT; break;
+            case 'w': t = TILE_WATER; break;
+            case 't': t = TILE_TREE; break;
+            case '#': t = TILE_WALL; break;
+            case 'f': t = TILE_FLOOR; break;
+            case 'r': t = TILE_ROAD; break;
+            case 'P': m->spawn_x = n; m->spawn_y = ty; break;
+            case '1': mon_t = MON_PORING; break;
+            case '2': mon_t = MON_LUNATIC; break;
+            case '3': mon_t = MON_FABRE; break;
+            case 'a': item_t = ITEM_POTION; break;
+            case 'b': item_t = ITEM_POTION_HIGH; break;
+            default: break;
+            }
+            m->tiles[ty * w + n] = (uint8_t)t;
+            if (mon_t >= 0 && m->n_mons < RO_MAX_MONSTERS) {
+                m->mon_type[m->n_mons] = mon_t;
+                m->mon_tx[m->n_mons] = n;
+                m->mon_ty[m->n_mons] = ty;
+                m->n_mons++;
+            }
+            if (item_t && m->n_items < RO_MAX_GROUND_ITEMS) {
+                m->item_type[m->n_items] = item_t;
+                m->item_tx[m->n_items] = n;
+                m->item_ty[m->n_items] = ty;
+                m->n_items++;
+            }
+        }
+        ty++;
+    }
+    if (!tile_walkable(m->tiles[m->spawn_y * w + m->spawn_x])) { map_reset(m); return 0; }
+    return 1;
+}
+
 static int parse_map_file(RoMap *m, const char *path) {
+    memset(m, 0, sizeof *m);
     FILE *f = fopen(path, "rb");
     if (!f) return 0;
-    int ok = 0;
-    char line[256];
-    if (fread(line, 1, 4, f) == 4 && memcmp(line, "RMAP", 4) == 0) {
+    char magic[4];
+    int ok;
+    if (fread(magic, 1, 4, f) == 4 && memcmp(magic, "RMAP", 4) == 0) {
         ok = parse_rmap(m, f);
-        fclose(f);
-        return ok;
-    }
-    rewind(f);
-    if (fgets(line, sizeof line, f)) {
-        int w = 0, h = 0;
-        if (sscanf(line, " %d %d", &w, &h) == 2 && w > 0 && h > 0 &&
-            w <= RO_MAX_MAP_W && h <= RO_MAX_MAP_H) {
-            m->w = w; m->h = h;
-            m->tiles = (uint8_t *)calloc((size_t)w * h, 1);
-            m->spawn_x = w / 2; m->spawn_y = h / 2;
-            for (int ty = 0; ty < h && fgets(line, sizeof line, f); ty++) {
-                if (line[0] == '\n' || line[0] == '\r') continue;
-                int n = 0;
-                for (const char *c = line; *c && *c != '\n' && *c != '\r'; c++) {
-                    if (n >= w) break;
-                    int t;
-                    int is_mon = 0, is_item = 0, mon_t = 0, item_t = 0;
-                    switch (*c) {
-                    case '.': t = TILE_GRASS; break;
-                    case ',': t = TILE_GRASS2; break;
-                    case 'd': t = TILE_DIRT; break;
-                    case 'w': t = TILE_WATER; break;
-                    case 't': t = TILE_TREE; break;
-                    case '#': t = TILE_WALL; break;
-                    case 'f': t = TILE_FLOOR; break;
-                    case 'r': t = TILE_ROAD; break;
-                    case 'P': t = TILE_GRASS; m->spawn_x = n; m->spawn_y = ty; break;
-                    case '1': t = TILE_GRASS; is_mon = 1; mon_t = MON_PORING; break;
-                    case '2': t = TILE_GRASS; is_mon = 1; mon_t = MON_LUNATIC; break;
-                    case '3': t = TILE_GRASS; is_mon = 1; mon_t = MON_FABRE; break;
-                    case 'a': t = TILE_GRASS; is_item = 1; item_t = ITEM_POTION; break;
-                    case 'b': t = TILE_GRASS; is_item = 1; item_t = ITEM_POTION_HIGH; break;
-                    default:  t = TILE_GRASS; break;
-                    }
-                    m->tiles[ty * w + n] = (uint8_t)t;
-                    if (is_mon && m->n_mons < RO_MAX_MONSTERS) {
-                        m->mon_type[m->n_mons] = mon_t;
-                        m->mon_tx[m->n_mons] = n;
-                        m->mon_ty[m->n_mons] = ty;
-                        m->n_mons++;
-                    }
-                    if (is_item && m->n_items < RO_MAX_GROUND_ITEMS) {
-                        m->item_type[m->n_items] = item_t;
-                        m->item_tx[m->n_items] = n;
-                        m->item_ty[m->n_items] = ty;
-                        m->n_items++;
-                    }
-                    n++;
-                }
-            }
-            ok = (m->tiles != NULL);
-        }
+    } else {
+        rewind(f);
+        ok = parse_ascii(m, f);
     }
     fclose(f);
+    if (!ok && m->tiles) map_reset(m);
     return ok;
 }
 
@@ -250,7 +270,7 @@ static void spawn_monster_at(RoWorld *w, int i, int tx, int ty) {
 
 int ro_world_new(RoWorld *w, const char *map_path) {
     memset(w, 0, sizeof *w);
-    if (!parse_map_file(&w->map, map_path)) return 0;
+    if (!parse_map_file(&w->map, map_path)) { memset(w, 0, sizeof *w); return 0; }
     w->rng = 0xC0FFEEu;
     w->n_mons = w->map.n_mons;
     for (int i = 0; i < w->n_mons; i++) spawn_monster_at(w, i, w->map.mon_tx[i], w->map.mon_ty[i]);
@@ -276,10 +296,28 @@ int ro_world_new(RoWorld *w, const char *map_path) {
 }
 
 void ro_world_free(RoWorld *w) {
-    if (w->map.tiles) { free(w->map.tiles); w->map.tiles = NULL; }
+    free(w->map.tiles);
+    w->map.tiles = NULL;
 }
 
 /* ---------------- combat helpers ---------------- */
+
+/* 8-way facing from a direction vector. A component counts only if it is at
+ * least ~40% of the other (about 22 degrees), so chasing monsters walk straight
+ * instead of zig-zagging diagonally when the target is almost in line. */
+static int ro_facing_f(float fx, float fy) {
+    float ax = fabsf(fx), ay = fabsf(fy);
+    int dx = ax >= 0.4f * ay && ax > 0.0f ? (fx > 0 ? 1 : -1) : 0;
+    int dy = ay >= 0.4f * ax && ay > 0.0f ? (fy > 0 ? 1 : -1) : 0;
+    if (dx > 0 && dy < 0) return 5;
+    if (dx > 0 && dy > 0) return 4;
+    if (dx < 0 && dy < 0) return 6;
+    if (dx < 0 && dy > 0) return 7;
+    if (dx > 0) return 1;
+    if (dx < 0) return 3;
+    if (dy < 0) return 2;
+    return 0;
+}
 
 static int ro_facing(int dx, int dy) {
     if (dx > 0 && dy < 0) return 5;
@@ -399,12 +437,33 @@ static void ro_monster_attack(RoWorld *w, RoMonster *m) {
 
 /* ---------------- items ---------------- */
 
-static int ro_add_item(RoWorld *w, int type) {
-    RoPlayer *p = &w->player;
+int ro_inv_count(const RoPlayer *p, int type) {
+    int n = 0;
     for (int i = 0; i < RO_MAX_INV; i++)
-        if (p->inv[i] == type) { p->inv[i]++; return 1; }
+        if (p->inv[i] == type) n += p->inv_n[i];
+    return n;
+}
+
+int ro_inv_add(RoPlayer *p, int type, int n) {
+    if (type <= ITEM_NONE || type >= ITEM_COUNT || n <= 0) return 0;
     for (int i = 0; i < RO_MAX_INV; i++)
-        if (p->inv[i] == ITEM_NONE) { p->inv[i] = type; return 1; }
+        if (p->inv[i] == type) {
+            if (p->inv_n[i] + n > RO_MAX_STACK) return 0;
+            p->inv_n[i] += n;
+            return 1;
+        }
+    if (n > RO_MAX_STACK) return 0;
+    for (int i = 0; i < RO_MAX_INV; i++)
+        if (p->inv[i] == ITEM_NONE) { p->inv[i] = type; p->inv_n[i] = n; return 1; }
+    return 0;
+}
+
+int ro_inv_take(RoPlayer *p, int type) {
+    for (int i = 0; i < RO_MAX_INV; i++)
+        if (p->inv[i] == type && p->inv_n[i] > 0) {
+            if (--p->inv_n[i] == 0) p->inv[i] = ITEM_NONE;
+            return 1;
+        }
     return 0;
 }
 
@@ -464,15 +523,15 @@ static void ro_monster_tick(RoWorld *w, int i) {
         } else if (dist > aggro_range * 2) {
             m->state = RO_MON_IDLE;
         } else {
-            ro_monster_step(w, m, ro_facing(dx, dy), 2.0f);
+            ro_monster_step(w, m, ro_facing_f(dx, dy), 2.0f);
             moved = 1;
         }
         break;
     case RO_MON_ATTACK:
-        if (dist > atk_range * 1.5f) {
+        if (dist > (float)atk_range * 1.5f) {
             m->state = RO_MON_CHASE;
         } else {
-            m->facing = ro_facing(dx, dy);
+            m->facing = ro_facing_f(dx, dy);
             if (m->attack_cd == 0) {
                 m->attack_cd = 40; /* 1 s */
                 ro_monster_attack(w, m);
@@ -536,7 +595,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     for (int i = 0; i < w->n_items; i++) {
         w->items[i].bob_t++;
         if (ro_box_overlap(p->pos, w->items[i].pos)) {
-            if (ro_add_item(w, w->items[i].type)) {
+            if (ro_inv_add(p, w->items[i].type, 1)) {
                 ro_msg(w, "Picked up %s.", ro_item_def(w->items[i].type)->name);
             } else {
                 continue; /* inventory full, leave on ground */
@@ -548,137 +607,204 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         }
     }
 
-    /* interact: use first potion */
+    /* interact: drink a potion (red first, then yellow) */
     if (in->interact) {
-        for (int i = 0; i < RO_MAX_INV; i++) {
-            if (p->inv[i] == ITEM_POTION || p->inv[i] == ITEM_POTION_HIGH) {
-                int type = p->inv[i];
-                p->inv[i]--;
-                if (p->inv[i] < 0) p->inv[i] = 0;
-                int heal = ro_item_def(type)->heal;
-                p->hp += heal;
-                if (p->hp > p->max_hp) p->hp = p->max_hp;
-                ro_msg(w, "Used %s. +%d HP", ro_item_def(type)->name, heal);
-                break;
-            }
+        static const int order[2] = { ITEM_POTION, ITEM_POTION_HIGH };
+        int used = 0;
+        for (int k = 0; k < 2 && !used; k++) {
+            if (!ro_inv_take(p, order[k])) continue;
+            int heal = ro_item_def(order[k])->heal;
+            p->hp += heal;
+            if (p->hp > p->max_hp) p->hp = p->max_hp;
+            ro_msg(w, "Used %s. +%d HP", ro_item_def(order[k])->name, heal);
+            used = 1;
         }
+        if (!used) ro_msg(w, "No potions left.");
     }
 
     if (p->msg_t > 0) p->msg_t--;
 }
 
-/* ---------------- save / load ---------------- */
+/* ---------------- save / load ----------------
+ * v2 layout, all little-endian:
+ *   "ROMS" u32 version
+ *   u32 tick, u32 kills
+ *   player: f32 x, f32 y, u8 facing, u16 level, u16 job_level, u32 exp,
+ *           6 x u16 stats (str agi vit int dex luk), u32 hp, u32 sp, u32 gold,
+ *           RO_MAX_INV x (u8 type, u16 count)
+ *   u8 n_mons, n x (u8 type, f32 x, f32 y, u32 hp, u8 state, u16 respawn_cd)
+ *   u8 n_items, n x (u8 type, f32 x, f32 y)
+ */
 
-static int write_u32(FILE *f, uint32_t v) { return fwrite(&v, 4, 1, f) == 1; }
-static int write_u16(FILE *f, uint16_t v) { return fwrite(&v, 2, 1, f) == 1; }
-static int write_u8(FILE *f, uint8_t v) { return fwrite(&v, 1, 1, f) == 1; }
-static int write_f32(FILE *f, float v) { return fwrite(&v, 4, 1, f) == 1; }
-static int read_u32(FILE *f, uint32_t *v) { return fread(v, 4, 1, f) == 1; }
-static int read_u16(FILE *f, uint16_t *v) { return fread(v, 2, 1, f) == 1; }
-static int read_u8(FILE *f, uint8_t *v) { return fread(v, 1, 1, f) == 1; }
-static int read_f32(FILE *f, float *v) { return fread(v, 4, 1, f) == 1; }
+typedef struct { FILE *f; int ok; } Io;
+
+static void put_bytes(Io *io, const uint8_t *b, size_t n) {
+    if (io->ok && fwrite(b, 1, n, io->f) != n) io->ok = 0;
+}
+static void put_u8(Io *io, uint32_t v) { uint8_t b = (uint8_t)v; put_bytes(io, &b, 1); }
+static void put_u16(Io *io, uint32_t v) { uint8_t b[2] = { (uint8_t)v, (uint8_t)(v >> 8) }; put_bytes(io, b, 2); }
+static void put_u32(Io *io, uint32_t v) {
+    uint8_t b[4] = { (uint8_t)v, (uint8_t)(v >> 8), (uint8_t)(v >> 16), (uint8_t)(v >> 24) };
+    put_bytes(io, b, 4);
+}
+static void put_f32(Io *io, float v) { uint32_t u; memcpy(&u, &v, 4); put_u32(io, u); }
+
+static void get_bytes(Io *io, uint8_t *b, size_t n) {
+    if (io->ok && fread(b, 1, n, io->f) != n) io->ok = 0;
+    if (!io->ok) memset(b, 0, n);
+}
+static uint32_t get_u8(Io *io) { uint8_t b; get_bytes(io, &b, 1); return b; }
+static uint32_t get_u16(Io *io) { uint8_t b[2]; get_bytes(io, b, 2); return (uint32_t)b[0] | ((uint32_t)b[1] << 8); }
+static uint32_t get_u32(Io *io) {
+    uint8_t b[4]; get_bytes(io, b, 4);
+    return (uint32_t)b[0] | ((uint32_t)b[1] << 8) | ((uint32_t)b[2] << 16) | ((uint32_t)b[3] << 24);
+}
+static float get_f32(Io *io) { uint32_t u = get_u32(io); float v; memcpy(&v, &u, 4); return v; }
+
+static uint32_t clamp_u32(int v) { return v < 0 ? 0u : (uint32_t)v; }
 
 int ro_save(const RoWorld *w, const char *path) {
-    FILE *f = fopen(path, "wb");
+    char tmp[512];
+    if (snprintf(tmp, sizeof tmp, "%s.tmp", path) >= (int)sizeof tmp) return 0;
+    FILE *f = fopen(tmp, "wb");
     if (!f) return 0;
-    int ok = 1;
-    uint32_t ver = RO_SAVE_VERSION;
-    ok = ok && fwrite(RO_SAVE_MAGIC, 4, 1, f) == 1 && write_u32(f, ver);
-    uint32_t tick = (uint32_t)w->tick, kills = (uint32_t)w->kills;
-    ok = ok && write_u32(f, tick) && write_u32(f, kills);
+    Io io = { f, 1 };
+    put_bytes(&io, (const uint8_t *)RO_SAVE_MAGIC, 4);
+    put_u32(&io, RO_SAVE_VERSION);
+    put_u32(&io, clamp_u32(w->tick));
+    put_u32(&io, clamp_u32(w->kills));
     const RoPlayer *p = &w->player;
-    ok = ok && write_f32(f, p->pos.x) && write_f32(f, p->pos.y);
-    ok = ok && write_u8(f, (uint8_t)p->facing) && write_u8(f, (uint8_t)p->level) &&
-           write_u8(f, (uint8_t)p->job_level);
-    uint32_t exp = (uint32_t)p->exp;
-    ok = ok && write_u32(f, exp) && write_u8(f, (uint8_t)p->str) && write_u8(f, (uint8_t)p->agi) &&
-           write_u8(f, (uint8_t)p->vit) && write_u8(f, (uint8_t)p->int_) && write_u8(f, (uint8_t)p->dex) &&
-           write_u8(f, (uint8_t)p->luk);
-    ok = ok && write_u16(f, (uint16_t)p->hp) && write_u16(f, (uint16_t)p->sp) &&
-           write_u16(f, (uint16_t)p->gold);
-    for (int i = 0; i < RO_MAX_INV; i++) ok = ok && write_u8(f, (uint8_t)p->inv[i]);
-    uint8_t nm = (uint8_t)w->n_mons;
-    ok = ok && write_u8(f, nm);
+    put_f32(&io, p->pos.x); put_f32(&io, p->pos.y);
+    put_u8(&io, (uint32_t)(p->facing & 7));
+    put_u16(&io, clamp_u32(p->level)); put_u16(&io, clamp_u32(p->job_level));
+    put_u32(&io, clamp_u32(p->exp));
+    put_u16(&io, clamp_u32(p->str)); put_u16(&io, clamp_u32(p->agi)); put_u16(&io, clamp_u32(p->vit));
+    put_u16(&io, clamp_u32(p->int_)); put_u16(&io, clamp_u32(p->dex)); put_u16(&io, clamp_u32(p->luk));
+    put_u32(&io, clamp_u32(p->hp)); put_u32(&io, clamp_u32(p->sp)); put_u32(&io, clamp_u32(p->gold));
+    for (int i = 0; i < RO_MAX_INV; i++) {
+        put_u8(&io, clamp_u32(p->inv[i]));
+        put_u16(&io, clamp_u32(p->inv_n[i]));
+    }
+    put_u8(&io, clamp_u32(w->n_mons));
     for (int i = 0; i < w->n_mons; i++) {
         const RoMonster *m = &w->mons[i];
-        ok = ok && write_u8(f, (uint8_t)m->type) && write_f32(f, m->pos.x) && write_f32(f, m->pos.y);
-        ok = ok && write_u16(f, (uint16_t)m->hp) && write_u8(f, (uint8_t)m->state) &&
-               write_u16(f, (uint16_t)m->respawn_cd);
+        put_u8(&io, clamp_u32(m->type));
+        put_f32(&io, m->pos.x); put_f32(&io, m->pos.y);
+        put_u32(&io, clamp_u32(m->hp));
+        put_u8(&io, clamp_u32(m->state));
+        put_u16(&io, clamp_u32(m->respawn_cd));
     }
-    uint8_t ni = (uint8_t)w->n_items;
-    ok = ok && write_u8(f, ni);
+    put_u8(&io, clamp_u32(w->n_items));
     for (int i = 0; i < w->n_items; i++) {
         const RoGroundItem *it = &w->items[i];
-        ok = ok && write_u8(f, (uint8_t)it->type) && write_f32(f, it->pos.x) && write_f32(f, it->pos.y);
+        put_u8(&io, clamp_u32(it->type));
+        put_f32(&io, it->pos.x); put_f32(&io, it->pos.y);
     }
-    fclose(f);
-    return ok;
+    if (fflush(f) != 0) io.ok = 0;
+    if (fclose(f) != 0) io.ok = 0;
+    if (!io.ok || rename(tmp, path) != 0) { remove(tmp); return 0; }
+    return 1;
 }
 
+/* A saved position must be a finite pixel position whose hitbox is walkable. */
+static int pos_valid(const RoWorld *w, RVec2 pos) {
+    if (!isfinite(pos.x) || !isfinite(pos.y)) return 0;
+    if (pos.x < 0 || pos.y < 0) return 0;
+    if (pos.x > (float)(w->map.w * RO_TILE) || pos.y > (float)(w->map.h * RO_TILE)) return 0;
+    return ro_can_move_box(w, pos);
+}
+
+static int in_range(uint32_t v, uint32_t lo, uint32_t hi) { return v >= lo && v <= hi; }
+
 int ro_load(RoWorld *w, const char *path, const char *map_path) {
-    /* Fresh world from map, then overlay saved state. */
-    ro_world_free(w);
+    /* Build into a scratch world and only commit on full success, so the
+     * caller's world is never half-overwritten and never freed uninitialised. */
+    RoWorld t;
     memset(w, 0, sizeof *w);
-    if (!parse_map_file(&w->map, map_path)) return 0;
+    if (!ro_world_new(&t, map_path)) return 0;
     FILE *f = fopen(path, "rb");
-    if (!f) return 0;
-    char magic[4];
-    uint32_t ver;
-    int ok = fread(magic, 4, 1, f) == 1 && memcmp(magic, RO_SAVE_MAGIC, 4) == 0 && read_u32(f, &ver);
-    ok = ok && ver == RO_SAVE_VERSION;
-    uint32_t tick, kills;
-    ok = ok && read_u32(f, &tick) && read_u32(f, &kills);
-    RoPlayer *p = &w->player;
-    ok = ok && read_f32(f, &p->pos.x) && read_f32(f, &p->pos.y);
-    uint8_t u8;
-    ok = ok && read_u8(f, &u8) && (p->facing = u8) >= 0 && read_u8(f, &u8) && (p->level = u8) >= 1 &&
-           read_u8(f, &u8) && (p->job_level = u8) >= 1;
-    uint32_t exp;
-    ok = ok && read_u32(f, &exp) && (p->exp = (int)exp) >= 0 &&
-           read_u8(f, &u8) && (p->str = u8) >= 0 && read_u8(f, &u8) && (p->agi = u8) >= 0 &&
-           read_u8(f, &u8) && (p->vit = u8) >= 0 && read_u8(f, &u8) && (p->int_ = u8) >= 0 &&
-           read_u8(f, &u8) && (p->dex = u8) >= 0 && read_u8(f, &u8) && (p->luk = u8) >= 0;
-    uint16_t u16;
-    ok = ok && read_u16(f, &u16) && (p->hp = u16) >= 0 && read_u16(f, &u16) && (p->sp = u16) >= 0 &&
-           read_u16(f, &u16) && (p->gold = u16) >= 0;
-    for (int i = 0; i < RO_MAX_INV; i++) ok = ok && read_u8(f, &u8) && (p->inv[i] = u8) >= 0;
-    uint8_t nm;
-    ok = ok && read_u8(f, &nm) && nm <= RO_MAX_MONSTERS;
-    w->n_mons = w->map.n_mons;
-    w->rng = 0xC0FFEEu;
-    for (int i = 0; i < w->n_mons; i++) spawn_monster_at(w, i, w->map.mon_tx[i], w->map.mon_ty[i]);
-    for (int i = 0; i < w->n_mons && ok; i++) {
-        RoMonster *m = &w->mons[i];
-        uint8_t mt, st;
-        uint16_t hp, rc;
-        ok = ok && read_u8(f, &mt) && read_f32(f, &m->pos.x) && read_f32(f, &m->pos.y) &&
-               read_u16(f, &hp) && read_u8(f, &st) && read_u16(f, &rc);
-        if (ok && mt < MON_COUNT) m->type = mt;
-        m->hp = (int)hp;
-        if (m->hp > m->max_hp) m->hp = m->max_hp;
-        m->state = (int)st;
-        m->respawn_cd = (int)rc;
+    if (!f) { ro_world_free(&t); return 0; }
+    Io io = { f, 1 };
+
+    uint8_t magic[4];
+    get_bytes(&io, magic, 4);
+    int ok = io.ok && memcmp(magic, RO_SAVE_MAGIC, 4) == 0 && get_u32(&io) == RO_SAVE_VERSION;
+    uint32_t tick = get_u32(&io), kills = get_u32(&io);
+
+    RoPlayer *p = &t.player;
+    RVec2 ppos = { get_f32(&io), get_f32(&io) };
+    uint32_t facing = get_u8(&io), level = get_u16(&io), job = get_u16(&io), exp = get_u32(&io);
+    uint32_t st[6];
+    for (int i = 0; i < 6; i++) st[i] = get_u16(&io);
+    uint32_t hp = get_u32(&io), sp = get_u32(&io), gold = get_u32(&io);
+    ok = ok && io.ok && facing < 8 && in_range(level, 1, 99) && in_range(job, 1, 99) &&
+         exp <= 0x7FFFFFFFu && gold <= 0x7FFFFFFFu && hp <= 0x7FFFFFFFu && sp <= 0x7FFFFFFFu;
+    for (int i = 0; i < 6; i++) ok = ok && in_range(st[i], 1, 255);
+    for (int i = 0; i < RO_MAX_INV; i++) {
+        uint32_t ty = get_u8(&io), n = get_u16(&io);
+        int empty = ty == ITEM_NONE && n == 0;
+        int filled = ty > ITEM_NONE && ty < ITEM_COUNT && in_range(n, 1, RO_MAX_STACK);
+        ok = ok && io.ok && (empty || filled);
+        p->inv[i] = (int)ty;
+        p->inv_n[i] = (int)n;
     }
-    uint8_t ni;
-    ok = ok && read_u8(f, &ni) && ni <= RO_MAX_GROUND_ITEMS;
-    w->n_items = 0;
-    for (int i = 0; i < (int)ni && ok; i++) {
-        RoGroundItem *it = &w->items[w->n_items];
-        uint8_t ity;
-        ok = ok && read_u8(f, &ity) && read_f32(f, &it->pos.x) && read_f32(f, &it->pos.y);
-        if (ok) {
-            it->id = w->n_items;
-            it->type = (int)ity;
-            it->bob_t = 0;
-            w->n_items++;
+    if (ok) {
+        p->facing = (int)facing; p->level = (int)level; p->job_level = (int)job; p->exp = (int)exp;
+        p->str = (int)st[0]; p->agi = (int)st[1]; p->vit = (int)st[2];
+        p->int_ = (int)st[3]; p->dex = (int)st[4]; p->luk = (int)st[5];
+        p->gold = (int)gold;
+        ro_recalc_stats(p);
+        p->hp = hp > (uint32_t)p->max_hp ? p->max_hp : (int)hp;
+        p->sp = sp > (uint32_t)p->max_sp ? p->max_sp : (int)sp;
+        if (p->hp <= 0) p->hp = 1;
+        p->exp_next = ro_exp_next(p->level);
+        if (pos_valid(&t, ppos)) p->pos = ppos;   /* else keep the map spawn */
+    }
+
+    /* Monsters: the save must describe the same spawn table as the map. */
+    uint32_t nm = get_u8(&io);
+    ok = ok && io.ok && nm == (uint32_t)t.n_mons;
+    for (int i = 0; ok && i < t.n_mons; i++) {
+        RoMonster *m = &t.mons[i];
+        uint32_t mt = get_u8(&io);
+        RVec2 mpos = { get_f32(&io), get_f32(&io) };
+        uint32_t mhp = get_u32(&io), mst = get_u8(&io), rc = get_u16(&io);
+        ok = io.ok && mt == (uint32_t)m->type && mst <= RO_MON_DEAD && rc <= 1200;
+        if (!ok) break;
+        if (mst == RO_MON_DEAD) {
+            m->state = RO_MON_DEAD;
+            m->respawn_cd = (int)rc;
+        } else {
+            if (pos_valid(&t, mpos)) m->pos = mpos;
+            m->hp = (mhp == 0 || mhp > (uint32_t)m->max_hp) ? m->max_hp : (int)mhp;
+            m->state = RO_MON_IDLE;   /* re-evaluate aggro on the first tick */
         }
     }
-    ro_recalc_stats(p);
-    if (p->hp > p->max_hp) p->hp = p->max_hp;
-    if (p->sp > p->max_sp) p->sp = p->max_sp;
-    w->tick = (int)tick;
-    w->kills = (int)kills;
-    p->exp_next = ro_exp_next(p->level);
+
+    uint32_t ni = get_u8(&io);
+    ok = ok && io.ok && ni <= RO_MAX_GROUND_ITEMS;
+    t.n_items = 0;
+    for (uint32_t i = 0; ok && i < ni; i++) {
+        uint32_t ity = get_u8(&io);
+        RVec2 ipos = { get_f32(&io), get_f32(&io) };
+        ok = io.ok && ity > ITEM_NONE && ity < ITEM_COUNT;
+        if (ok && pos_valid(&t, ipos)) {
+            RoGroundItem *it = &t.items[t.n_items];
+            it->id = t.n_items;
+            it->type = (int)ity;
+            it->pos = ipos;
+            it->bob_t = 0;
+            t.n_items++;
+        }
+    }
+    /* trailing garbage means this is not a file we wrote */
+    uint8_t extra;
+    if (ok && fread(&extra, 1, 1, f) == 1) ok = 0;
     fclose(f);
-    return ok;
+
+    if (!ok || tick > 0x7FFFFFFFu || kills > 0x7FFFFFFFu) { ro_world_free(&t); return 0; }
+    t.tick = (int)tick;
+    t.kills = (int)kills;
+    *w = t;
+    return 1;
 }
