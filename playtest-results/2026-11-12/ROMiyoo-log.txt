@@ -1,0 +1,17 @@
+=== Thu Nov 12 09:55:00 UTC 2026 demo run via ssh ===
+MemTotal:         103360 kB
+MemAvailable:      60884 kB
+ro-miyoo unknown start: map=assets/maps/prt_fild08.rmap assets=assets MemAvailable=59712 kB
+That operation is not supported
+That operation is not supported
+That operation is not supported
+That operation is not supported
+GL_RENDERER=Google SwiftShader GL_VERSION=OpenGL ES 3.0 SwiftShader 4.1.0.7
+init done: VmRSS=37636 kB
+perf t=10s fps=7.8 worst_frame=250ms VmRSS=58060 kB VmHWM=58104 kB MemAvailable=22840 kB mons=32
+perf t=20s fps=10.0 worst_frame=117ms VmRSS=58060 kB VmHWM=58104 kB MemAvailable=22872 kB mons=32
+perf t=30s fps=10.1 worst_frame=117ms VmRSS=58060 kB VmHWM=58104 kB MemAvailable=22828 kB mons=32
+perf t=40s fps=9.9 worst_frame=117ms VmRSS=58060 kB VmHWM=58104 kB MemAvailable=22880 kB mons=32
+exit: 45 s, avg fps=9.5, peak VmHWM=58104 kB
+saved /tmp/rosave.dat
+exit code: 0
