@@ -205,7 +205,7 @@ ui() {
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_ui build/ui/main.o engine/core.c engine/assets.c engine/atlas.c \
         engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/test_ui.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
         -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=SDL_UpdateTexture,--wrap=ro_tick
-    rm -f build/ui/save.dat build/ui/*.ppm
+    rm -f build/ui/save.dat build/ui/save.dat.bad-* build/ui/*.ppm
     ./build/ro_ui build/ui/save.dat build/ui
 }
 
