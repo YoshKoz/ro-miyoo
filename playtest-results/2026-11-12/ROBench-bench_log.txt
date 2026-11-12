@@ -1,0 +1,18 @@
+[meminfo] total=103360 free=3004 avail=59592 kB
+That operation is not supported
+That operation is not supported
+That operation is not supported
+That operation is not supported
+[sprites] starting (60 s)...
+[sprites] 9 s, 3 fps so far
+[sprites] 18 s, 3 fps so far
+[sprites] 28 s, 3 fps so far
+[sprites] 38 s, 3 fps so far
+[sprites] 47 s, 3 fps so far
+[sprites] 57 s, 3 fps so far
+[sprites] DONE: 3.16 fps, peak RSS 41104 kB
+That operation is not supported
+That operation is not supported
+That operation is not supported
+That operation is not supported
+results written to /mnt/SDCARD/App/ROBench/results.txt

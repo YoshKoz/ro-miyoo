@@ -1,0 +1,20 @@
+M1 ROBench results
+==================
+
+[meminfo]
+MemTotal:      103360 kB
+MemFree:       3004 kB
+MemAvailable:  59592 kB
+Buffers:       9508 kB
+Cached:        54484 kB
+VmRSS(start):  9316 kB
+
+[sprites] 50 textured 64x64 quads, 8 procedural textures, 60 s
+frames:       190
+elapsed_ms:   60196
+fps:          3.16
+VmRSS(peak):  41104 kB
+VmRSS(end):   41104 kB
+
+SDL_GL_CreateContext failed: That operation is not supported
+[map] FAILED (gl_setup)
