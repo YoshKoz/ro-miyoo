@@ -1,0 +1,284 @@
+/* Offline button + HUD test: runs the real game (main.c, render, soft_gfx, core) on SDL's dummy video
+ * driver and plays a scripted session through the exact keys the Miyoo SDL port sends.
+ *
+ * Link with -Dmain=ro_game_main for main.c and
+ *   -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=SDL_UpdateTexture,--wrap=ro_tick
+ * The wraps inject key events and held keys, run a virtual clock (one 25 ms tick per frame), read the
+ * world after every tick and dump chosen frames as PPM. Nothing in main.c is changed or stubbed.
+ *
+ * Miyoo Mini Plus buttons (gpio_keys evdev, mapped 1:1 to SDLK by steward-fu SDL2 SDL_event_mini.c):
+ *   D-pad = arrows, A = KEY_SPACE, B = KEY_LEFTCTRL, X = KEY_LEFTSHIFT,
+ *   START = KEY_ENTER, SELECT = KEY_RIGHTCTRL, MENU = KEY_ESC.
+ *
+ * Usage: ro_ui <save path> [shot dir]   (run from the folder holding assets/). Exit code = failed checks.
+ */
+#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "core.h"
+
+int ro_game_main(int argc, char **argv);
+int __real_SDL_PollEvent(SDL_Event *e);
+int __real_SDL_UpdateTexture(SDL_Texture *t, const SDL_Rect *rect, const void *pixels, int pitch);
+void __real_ro_tick(RoWorld *w, const RoInput *in);
+
+static Uint8 keys[SDL_NUM_SCANCODES];   /* held state the game reads through SDL_GetKeyboardState */
+static SDL_Keycode pending[8];          /* presses delivered by the next SDL_PollEvent calls */
+static int n_pending;
+static Uint64 vclock;
+static const char *shot_dir;
+static char shot_name[64];
+static int fails, checks;
+static RoPlayer last_p;                 /* player after the last tick, compared with the reloaded save */
+static int ticks_seen;
+
+static void check(int ok, const char *what, const char *fmt, ...) {
+    char buf[200];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(buf, sizeof buf, fmt, ap);
+    va_end(ap);
+    checks++;
+    if (!ok) fails++;
+    printf("%s %-34s %s\n", ok ? "PASS" : "FAIL", what, buf);
+}
+
+static void press(SDL_Keycode k) { if (n_pending < 8) pending[n_pending++] = k; }
+static void hold(SDL_Scancode s, int on) { keys[s] = (Uint8)on; }
+static void release_all(void) { memset(keys, 0, sizeof keys); }
+static void shot(const char *name) { snprintf(shot_name, sizeof shot_name, "%s", name); }
+
+int __wrap_SDL_PollEvent(SDL_Event *e) {
+    if (n_pending > 0) {
+        memset(e, 0, sizeof *e);
+        e->type = SDL_KEYDOWN;
+        e->key.state = SDL_PRESSED;
+        e->key.keysym.sym = pending[0];
+        e->key.keysym.scancode = SDL_GetScancodeFromKey(pending[0]);
+        memmove(pending, pending + 1, (size_t)--n_pending * sizeof pending[0]);
+        return 1;
+    }
+    return __real_SDL_PollEvent(e);
+}
+
+/* main.c reads the keyboard once per frame, after the event loop and before the ticks */
+const Uint8 *__wrap_SDL_GetKeyboardState(int *numkeys) {
+    if (numkeys) *numkeys = SDL_NUM_SCANCODES;
+    vclock += RO_TICK_MS;
+    return keys;
+}
+
+Uint64 __wrap_SDL_GetTicks64(void) { return vclock; }
+
+int __wrap_SDL_UpdateTexture(SDL_Texture *t, const SDL_Rect *rect, const void *pixels, int pitch) {
+    if (shot_name[0] && shot_dir) {
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s.ppm", shot_dir, shot_name);
+        FILE *f = fopen(path, "wb");
+        if (f) {
+            fprintf(f, "P6\n%d %d\n255\n", RO_SCREEN_W, RO_SCREEN_H);
+            for (int y = 0; y < RO_SCREEN_H; y++) {
+                const uint16_t *row = (const uint16_t *)((const char *)pixels + (size_t)y * (size_t)pitch);
+                for (int x = 0; x < RO_SCREEN_W; x++) {
+                    unsigned c = row[x];
+                    unsigned char rgb[3] = { (unsigned char)(((c >> 11) & 31) * 255 / 31),
+                                             (unsigned char)(((c >> 5) & 63) * 255 / 63),
+                                             (unsigned char)((c & 31) * 255 / 31) };
+                    fwrite(rgb, 1, 3, f);
+                }
+            }
+            fclose(f);
+        }
+        shot_name[0] = 0;
+    }
+    return __real_SDL_UpdateTexture(t, rect, pixels, pitch);
+}
+
+/* ---- scripted session: one step function per phase, t = ticks since the phase started ---- */
+
+enum { WALK, PAUSE, ATTACK, BASH, POTION, PICKUP, SAVE, DONE };
+static int phase, t = -1;
+static RVec2 p0;
+static int mon_hp0, sp0, cnt0, hp0, attacks;
+static char msg0[80];
+
+static void next_phase(void) { phase++; t = -1; release_all(); }
+
+/* Park every monster as dead (the save must keep the map's spawn table, so n_mons never changes);
+ * 1200 ticks is the longest respawn a save may hold, far longer than the session. */
+static void park_monsters(RoWorld *w) {
+    for (int i = 0; i < w->n_mons; i++) { w->mons[i].state = RO_MON_DEAD; w->mons[i].respawn_cd = 1200; }
+}
+
+/* one live, tough monster dx px right of the player; everything else parked */
+static void put_monster(RoWorld *w, float dx) {
+    RoMonster *m = &w->mons[0];
+    park_monsters(w);
+    m->pos.x = w->player.pos.x + dx;
+    m->pos.y = w->player.pos.y;
+    m->hp = m->max_hp = 5000;
+    m->state = RO_MON_IDLE;
+    m->respawn_cd = 0;
+}
+
+static const struct { SDL_Scancode sc; int dx, dy, facing; const char *name; } dirs[4] = {
+    { SDL_SCANCODE_RIGHT, 1, 0, 1, "D-pad RIGHT moves + faces right" },
+    { SDL_SCANCODE_DOWN, 0, 1, 0, "D-pad DOWN moves + faces down" },
+    { SDL_SCANCODE_LEFT, -1, 0, 3, "D-pad LEFT moves + faces left" },
+    { SDL_SCANCODE_UP, 0, -1, 2, "D-pad UP moves + faces up" },
+};
+
+static void step(RoWorld *w) {
+    RoPlayer *p = &w->player;
+    t++;
+    switch (phase) {
+    case WALK: {
+        int d = t / 25, k = t % 25;      /* 20 ticks held, 5 idle, per direction */
+        if (d >= 4) { next_phase(); break; }
+        if (k == 0) { p0 = p->pos; hold(dirs[d].sc, 1); }
+        if (k == 20) {
+            hold(dirs[d].sc, 0);
+            float moved = (p->pos.x - p0.x) * (float)dirs[d].dx + (p->pos.y - p0.y) * (float)dirs[d].dy;
+            RVec2 nx = { p0.x + 6.0f * (float)dirs[d].dx, p0.y + 6.0f * (float)dirs[d].dy };
+            int blocked = !ro_can_move_box(w, nx);
+            check((moved > 0 || blocked) && p->facing == dirs[d].facing, dirs[d].name,
+                  "moved %.0f px%s, facing %d", moved, blocked && moved <= 0 ? " (wall)" : "", p->facing);
+            if (d == 0) shot("01_walk");
+        }
+        break;
+    }
+    case PAUSE:
+        if (t == 0) { put_monster(w, 400); p0 = p->pos; press(SDLK_RETURN); hold(SDL_SCANCODE_RIGHT, 1); }
+        if (t == 1) check(w->paused == 1, "START pauses", "paused=%d", w->paused);
+        if (t == 12) {
+            check(p->pos.x == p0.x && p->pos.y == p0.y, "D-pad ignored while paused", "dx=%.0f", p->pos.x - p0.x);
+            shot("02_pause");
+            hold(SDL_SCANCODE_RIGHT, 0);
+            press(SDLK_ESCAPE);
+        }
+        if (t == 13) { check(w->paused == 0, "MENU resumes", "paused=%d", w->paused); next_phase(); }
+        break;
+    case ATTACK:
+        if (t == 0) { put_monster(w, 40); p->attack_cd = 0; }
+        p->hp = p->max_hp;               /* the test monster must not kill the player */
+        if (t == 2) { mon_hp0 = w->mons[0].hp; snprintf(msg0, sizeof msg0, "%s", p->msg); press(SDLK_SPACE); }
+        if (t == 3) {
+            check(p->attack_cd == 40 && (w->mons[0].hp < mon_hp0 || strcmp(p->msg, msg0) != 0),
+                  "A attacks nearest monster", "cd=%d mon hp %d->%d msg=\"%s\"", p->attack_cd, mon_hp0, w->mons[0].hp, p->msg);
+            shot("03_attack");
+        }
+        if (t == 50) { hold(SDL_SCANCODE_SPACE, 1); attacks = 0; }
+        if (t > 50 && t <= 180 && p->attack_cd == 40) attacks++;
+        if (t == 180) {
+            hold(SDL_SCANCODE_SPACE, 0);
+            check(attacks >= 3, "holding A keeps attacking", "%d attacks in 130 ticks (1 s cooldown)", attacks);
+            w->mons[0].pos.x = p->pos.x + 400;
+            w->mons[0].state = RO_MON_IDLE;
+        }
+        if (t == 230) press(SDLK_SPACE);
+        if (t == 231) {
+            check(strcmp(p->msg, "Nothing to attack nearby.") == 0, "A with no target", "msg=\"%s\"", p->msg);
+            next_phase();
+        }
+        break;
+    case BASH:
+        p->hp = p->max_hp;
+        if (t == 0) { put_monster(w, 40); p->sp = p->max_sp; p->skill_cd = 0; }
+        if (t == 2) { sp0 = p->sp; mon_hp0 = w->mons[0].hp; press(SDLK_LSHIFT); }
+        if (t == 3) {
+            check(p->sp == sp0 - RO_BASH_SP && p->skill_cd == RO_BASH_CD && strncmp(p->msg, "Bash", 4) == 0,
+                  "X casts Bash (-8 SP)", "sp %d->%d cd=%d mon hp %d->%d msg=\"%s\"", sp0, p->sp, p->skill_cd,
+                  mon_hp0, w->mons[0].hp, p->msg);
+            shot("04_bash");
+            sp0 = p->sp;
+            press(SDLK_LSHIFT);
+        }
+        if (t == 4) check(p->sp == sp0, "X ignored during cooldown", "sp %d->%d cd=%d", sp0, p->sp, p->skill_cd);
+        if (t == 80) { p->sp = RO_BASH_SP - 1; press(SDLK_LSHIFT); }
+        if (t == 81) {
+            check(strncmp(p->msg, "Not enough SP", 13) == 0, "X without SP", "msg=\"%s\"", p->msg);
+            next_phase();
+        }
+        break;
+    case POTION:
+        if (t == 0) {
+            park_monsters(w);
+            while (ro_inv_take(p, ITEM_POTION) || ro_inv_take(p, ITEM_POTION_HIGH)) {}
+            ro_inv_add(p, ITEM_POTION, 2);
+            p->hp = p->max_hp / 4;
+            hp0 = p->hp;
+            press(SDLK_LCTRL);
+        }
+        if (t == 1) {
+            check(p->hp > hp0 && ro_inv_count(p, ITEM_POTION) == 1 && strncmp(p->msg, "Used", 4) == 0,
+                  "B drinks a potion", "hp %d->%d potions 2->%d msg=\"%s\"", hp0, p->hp, ro_inv_count(p, ITEM_POTION), p->msg);
+            shot("05_potion");
+            ro_inv_take(p, ITEM_POTION);
+            press(SDLK_LCTRL);
+        }
+        if (t == 2) {
+            check(strcmp(p->msg, "No potions left.") == 0, "B with no potions", "msg=\"%s\"", p->msg);
+            next_phase();
+        }
+        break;
+    case PICKUP:
+        if (t == 0) {
+            cnt0 = ro_inv_count(p, ITEM_POTION_HIGH);
+            w->n_items = 1;
+            w->items[0].id = 999;
+            w->items[0].type = ITEM_POTION_HIGH;
+            w->items[0].pos = p->pos;
+            w->items[0].bob_t = 0;
+        }
+        if (t == 1) {
+            check(w->n_items == 0 && ro_inv_count(p, ITEM_POTION_HIGH) == cnt0 + 1, "walking onto a drop picks it up",
+                  "items left=%d yellow %d->%d msg=\"%s\" (no button)", w->n_items, cnt0, ro_inv_count(p, ITEM_POTION_HIGH), p->msg);
+            shot("06_pickup");
+            next_phase();
+        }
+        break;
+    case SAVE:
+        if (t == 0) { p->gold = 1234; press(SDLK_RCTRL); }
+        break;
+    default:
+        break;
+    }
+}
+
+void __wrap_ro_tick(RoWorld *w, const RoInput *in) {
+    __real_ro_tick(w, in);
+    ticks_seen++;
+    if (ticks_seen > 5000 && phase != DONE) {   /* never hang: force save + quit */
+        check(0, "script finished", "stuck in phase %d", phase);
+        phase = DONE;
+        press(SDLK_RCTRL);
+    }
+    step(w);
+    last_p = w->player;
+}
+
+int main(int argc, char **argv) {
+    if (argc < 2) { fprintf(stderr, "usage: %s <save path> [shot dir]\n", argv[0]); return 2; }
+    shot_dir = argc > 2 ? argv[2] : NULL;
+    setenv("SDL_VIDEODRIVER", "dummy", 1);
+    char *gargv[] = { argv[0], "--new", "--no-perf", "--save-path", argv[1], NULL };
+    int rc = ro_game_main(5, gargv);
+    check(rc == 0, "game exits cleanly", "rc=%d", rc);
+    check(phase == SAVE, "SELECT saves and quits", "quit in phase %d after %d ticks", phase, ticks_seen);
+
+    RoWorld w;
+    if (ro_load(&w, argv[1], "assets/maps/prt_fild08.rmap") || ro_load(&w, argv[1], "assets/maps/playtest.txt")) {
+        const RoPlayer *q = &w.player;
+        int inv_same = memcmp(q->inv, last_p.inv, sizeof q->inv) == 0 && memcmp(q->inv_n, last_p.inv_n, sizeof q->inv_n) == 0;
+        check(q->level == last_p.level && q->exp == last_p.exp && q->gold == last_p.gold && q->hp == last_p.hp &&
+                  q->sp == last_p.sp && inv_same && q->pos.x == last_p.pos.x && q->pos.y == last_p.pos.y,
+              "restart restores the save", "level %d exp %d zeny %d hp %d sp %d inv %s pos (%.0f,%.0f)", q->level, q->exp,
+              q->gold, q->hp, q->sp, inv_same ? "same" : "DIFFERS", q->pos.x, q->pos.y);
+        ro_world_free(&w);
+    } else {
+        check(0, "restart restores the save", "ro_load failed");
+    }
+    printf("%s: %d/%d checks passed\n", fails ? "UI TEST FAILED" : "ALL UI CHECKS PASSED", checks - fails, checks);
+    return fails;
+}

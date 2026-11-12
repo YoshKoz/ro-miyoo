@@ -2,6 +2,16 @@
 
 Reconstructed from `git log` and `docs/progress.md`. All 12 commits are dated 2026-11-11 (the project is new; no releases or version numbers exist). No claim here goes beyond what those two sources say.
 
+## 2026-11-12 (fork jaaperror/ro-miyoo, branch perf/render-profile, on feat/soft-render)
+- Device result (PR #8 build, `playtest-results/2026-11-12-pr8/`): 48.1 fps avg when played, down to 34 fps per 10 s while fighting, worst frame 34-35 ms, VmHWM 16.9 MB.
+- Add: a `prof` line in the perf log every 10 s. It shows the per-frame cost of logic (`tick`), drawing per section (clear, ground, shadow, sprite, hud, text = SDL_ttf re-renders), `copy` (to the MI_GFX blitter) and `present`. It also shows `busy_max` and how many frames exceeded 16.7 ms of busy time, plus counters for text re-renders, ground cells and sprites. Why: a frame that needs just over one 60 Hz refresh waits for the next one, so 59 fps can drop to about 30 without any spikes; the split shows which part crosses the line.
+- `ro_render_prof_take()` in `render.h`; no change to what is drawn.
+
+## 2026-11-12 (feat/soft-render)
+- Change: the engine now renders with `soft_gfx` instead of GLES2. `render.c` draws into an RGB565 framebuffer; `main.c` presents it through the "Miyoo Mini" SDL renderer (no window needed for `--shot`). Sprite/ground PNGs load as RGB565 with alpha < 128 as a colour key; HUD text is cached as 8-bit coverage masks.
+- Add: `sg_blit_key`, `sg_quad_key`, `sg_mask` in `soft_gfx` with reference + fuzz checks in `test_soft.c`.
+- Not done on the device yet: only host-built (ASan/UBSan clean) and run headless with placeholder assets. The ARM build, real-asset look and fps need the toolchain on the desktop.
+
 ## 2026-11-12 (fork jaaperror/ro-miyoo, branch perf/soft-render-bench)
 - Device result (PR #1 build): 9.5 fps in game, 3.16 fps in the GL sprite test, peak RSS 58 MB. SwiftShader (CPU GLES2) is too slow.
 - Add: `engine/soft_gfx.c/h`, a GL-free RGB565 2D rasteriser (fill, blend, ellipse, opaque blit, palettised colour-keyed blit with mirroring, textured + tinted ground quad). `engine/test_soft.c`: 17 checks vs naive references plus fuzzing, in `build.sh test`.

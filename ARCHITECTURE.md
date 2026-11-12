@@ -7,13 +7,13 @@ Facts below come from reading the source (`engine/`, `tools/`, `build.sh`) and `
 ```
  PC (one-time, needs the user's own data.grf)            Device / host runtime
  ┌────────────────────────────────────────────┐          ┌───────────────────────────────┐
- │ extract-grf.mjs  (NOT in repo, see BUILD)   │          │ main.c   SDL2 window + GLES2  │
+ │ extract-grf.mjs  (NOT in repo, see BUILD)   │          │ main.c   SDL2 window + present │
  │   data.grf ──► raw .spr .act .gat .gnd      │          │   │  fixed 25 ms tick loop    │
  │ tools/ro_convert.py                         │  assets  │   ▼                           │
  │   .spr/.act ─► PNG atlas + .rspr            ├─────────►│ core.c   pure C simulation    │
  │   .gat      ─► .rmap (walk grid)            │ (SD card)│   │  RoWorld, RoInput         │
  │   .gnd      ─► .rgnd + ground PNG           │          │   ▼                           │
- └────────────────────────────────────────────┘          │ render.c GLES2 draw + HUD     │
+ └────────────────────────────────────────────┘          │ render.c soft_gfx draw + HUD  │
                                                           │ atlas.c  procedural fallback  │
                                                           └───────────────────────────────┘
 ```
@@ -23,7 +23,7 @@ Facts below come from reading the source (`engine/`, `tools/`, `build.sh`) and `
 | Path | Role |
 |---|---|
 | `engine/core.h`, `core.c` | Pure-C99 simulation. No SDL, no GL. `RoWorld` holds map, player, up to 32 monsters, 32 ground items. `ro_tick()` advances one 25 ms step (40 Hz). Map parsing (`.rmap` binary, plus a legacy ASCII format), monster AI (idle/chase/attack/dead + respawn), player movement/attack, potions, EXP/level, xorshift32 RNG, versioned binary save/load (`save.dat`, magic `ROMS`, v1). Only allocation: map tile buffer (`ro_world_new` / `ro_world_free`). |
-| `engine/render.c`, `render.h` | GLES2 renderer: RO ground mesh from `.rgnd`, sprite atlases from `.rspr` + PNG (decoded via vendored `stb_image`), Y-sorted entities, SDL2_ttf text HUD (4 cached text slots). Up to 4096 quads/frame. |
+| `engine/render.c`, `render.h` | Software renderer (draws into a 640x480 RGB565 framebuffer, `ro_render_pixels`): RO ground cells from `.rgnd`, sprite atlases from `.rspr` + PNG (decoded via vendored `stb_image`, alpha < 128 becomes a colour key), Y-sorted entities, SDL2_ttf text HUD (5 cached glyph-coverage masks). `main.c` presents the framebuffer through SDL_Renderer. |
 | `engine/assets.c`, `assets.h` | GL-free, bounds-checked parsers for `.rspr` and `.rgnd` plus file reading; unit- and fuzz-tested. |
 | `engine/atlas.c`, `atlas.h` | Deterministic procedural placeholder atlas (tiles, player, 3 monsters, items), used when no RO assets exist. |
 | `engine/main.c` | Entry point. SDL2 init, input mapping, fixed-timestep loop, `--headless`, `--map`, `--font`, `--assets`, `--save-path`, screenshot/demo autoplay flags. |
@@ -32,7 +32,7 @@ Facts below come from reading the source (`engine/`, `tools/`, `build.sh`) and `
 | `tools/ro_convert.py` | PC-side converter, run with `uv` (Pillow). Subcommands: `sprite`, `gat`, `gnd`. |
 | `toolchain/` | Cross toolchain files, `build-wsl.sh` (static SDL2 family), `Dockerfile` (never executed, see BUILD). |
 | `packaging/` | Onion OS app manifest (`config.json`) and `launch.sh` (pauses MainUI, sets `LD_LIBRARY_PATH`, runs binary). |
-| `engine/soft_gfx.c` | GL-free RGB565 2D rasteriser (candidate replacement for the GLES2 renderer); tested by `engine/test_soft.c`. |
+| `engine/soft_gfx.c` | GL-free RGB565 2D rasteriser used by `render.c` (fill, blend, ellipse, blit, colour-keyed blit/quad, textured+tinted quad, coverage mask); tested by `engine/test_soft.c`. |
 | `bench/` | On-device benchmark: `robench` (meminfo + software 2D path, `soft.c`) and `robench_gl` (GLES2/SwiftShader baseline, `gles.c`). Source only; ELFs are gitignored. |
 | `build.sh` | Orchestrates assets staging, host test, host build, ARM build, Onion package. |
 
