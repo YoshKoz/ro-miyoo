@@ -1,0 +1,182 @@
+/* Tests for the software rasteriser (soft_gfx.c). Run under ASan/UBSan
+ * (build.sh test). Each primitive is checked against a naive per-pixel
+ * reference and fuzzed with random, partly off-screen rectangles; the target
+ * surface sits inside a larger buffer whose border must stay untouched. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "soft_gfx.h"
+
+static int fails = 0;
+#define CHECK(cond, msg) do { \
+    if (cond) printf("ok   %s\n", msg); \
+    else { printf("FAIL %s  (%s:%d)\n", msg, __FILE__, __LINE__); fails++; } \
+} while (0)
+
+#define BW 64
+#define BH 48
+#define PAD 8
+#define CANARY 0xBEEF
+
+/* Surface of BW x BH inside a padded buffer; the padding is the canary. */
+typedef struct { uint16_t buf[(BH + 2 * PAD) * (BW + 2 * PAD)]; SgSurf s; } Guarded;
+
+static void guarded_init(Guarded *g, uint16_t fill)
+{
+    for (size_t i = 0; i < sizeof g->buf / sizeof g->buf[0]; i++) g->buf[i] = CANARY;
+    g->s.w = BW; g->s.h = BH; g->s.stride = BW + 2 * PAD;
+    g->s.px = g->buf + PAD * g->s.stride + PAD;
+    for (int y = 0; y < BH; y++)
+        for (int x = 0; x < BW; x++) g->s.px[y * g->s.stride + x] = fill;
+}
+
+static int guarded_ok(const Guarded *g)
+{
+    int st = BW + 2 * PAD;
+    for (int y = 0; y < BH + 2 * PAD; y++)
+        for (int x = 0; x < st; x++) {
+            int inside = y >= PAD && y < PAD + BH && x >= PAD && x < PAD + BW;
+            if (!inside && g->buf[y * st + x] != CANARY) return 0;
+        }
+    return 1;
+}
+
+static int same(const SgSurf *a, const SgSurf *b)
+{
+    for (int y = 0; y < a->h; y++)
+        if (memcmp(a->px + y * a->stride, b->px + y * b->stride, (size_t)a->w * 2)) return 0;
+    return 1;
+}
+
+static unsigned rng = 12345u;
+static int rnd(int lo, int hi) { rng = rng * 1103515245u + 12345u; return lo + (int)((rng >> 8) % (unsigned)(hi - lo + 1)); }
+
+static void ref_idx8(SgSurf *d, const SgIdx8 *s, int sx, int sy, int w, int h, int dx, int dy, int flip)
+{
+    for (int j = 0; j < h; j++)
+        for (int i = 0; i < w; i++) {
+            int u = flip ? sx + w - 1 - i : sx + i, v = sy + j, x = dx + i, y = dy + j;
+            if (u < 0 || v < 0 || u >= s->w || v >= s->h || x < 0 || y < 0 || x >= d->w || y >= d->h) continue;
+            uint8_t c = s->px[v * s->stride + u];
+            if (c) d->px[y * d->stride + x] = s->pal[c];
+        }
+}
+
+int main(void)
+{
+    static Guarded a, b;
+    uint16_t pal[256];
+    for (int i = 0; i < 256; i++) pal[i] = (uint16_t)((unsigned)i * 257u);
+
+    /* fill / blend */
+    guarded_init(&a, 0);
+    sg_fill(&a.s, -10, -10, 20, 20, 0xFFFF);
+    CHECK(a.s.px[0] == 0xFFFF && a.s.px[9 * a.s.stride + 9] == 0xFFFF && a.s.px[10] == 0, "fill clips at the top-left");
+    sg_fill(&a.s, BW - 2, BH - 2, 1 << 30, 1 << 30, 0x1234);
+    CHECK(a.s.px[(BH - 1) * a.s.stride + BW - 1] == 0x1234 && guarded_ok(&a), "fill with huge size clips, no overflow");
+    sg_fill(&a.s, 1 << 30, 5, 10, 10, 0x1);
+    sg_fill(&a.s, -(1 << 30), 5, 10, 10, 0x1);
+    CHECK(guarded_ok(&a), "fill far off-screen writes nothing");
+
+    guarded_init(&a, 0);
+    sg_blend(&a.s, 0, 0, 4, 4, 0xFFFF, 32);
+    sg_blend(&a.s, 4, 0, 4, 4, 0xFFFF, 0);
+    sg_blend(&a.s, 8, 0, 4, 4, 0xFFFF, 16);
+    uint16_t m = a.s.px[8];
+    CHECK(a.s.px[0] == 0xFFFF && a.s.px[4] == 0, "blend alpha 32 = source, 0 = destination");
+    CHECK(((m >> 11) & 31) == 15 && ((m >> 5) & 63) == 31 && (m & 31) == 15, "blend alpha 16 of white on black = mid grey");
+    sg_ellipse_blend(&a.s, 2, 2, 100, 100, 0xF800, 20);
+    CHECK(guarded_ok(&a), "ellipse larger than the surface stays inside");
+
+    /* idx8: transparency, flip and clipping against the reference */
+    uint8_t spr[5 * 3] = { 0, 1, 2, 3, 0,
+                           4, 0, 5, 0, 6,
+                           7, 8, 9, 10, 11 };
+    SgIdx8 s8 = { spr, 5, 3, 5, pal };
+    guarded_init(&a, 0x0042);
+    sg_blit_idx8(&a.s, &s8, 0, 0, 5, 3, 0, 0, 0);
+    CHECK(a.s.px[0] == 0x0042 && a.s.px[1] == pal[1] && a.s.px[4] == 0x0042, "idx8 index 0 is transparent");
+    sg_blit_idx8(&a.s, &s8, 0, 0, 5, 3, 10, 0, 1);
+    CHECK(a.s.px[10] == 0x0042 && a.s.px[11] == pal[3] && a.s.px[13] == pal[1] && a.s.px[14] == 0x0042, "idx8 flip mirrors the row");
+
+    int bad = 0;
+    for (int n = 0; n < 4000; n++) {
+        int sx = rnd(-8, 8), sy = rnd(-4, 4), w = rnd(-2, 12), h = rnd(-2, 8);
+        int dx = rnd(-12, BW + 4), dy = rnd(-8, BH + 4), fl = rnd(0, 1);
+        guarded_init(&a, 0x0042);
+        guarded_init(&b, 0x0042);
+        sg_blit_idx8(&a.s, &s8, sx, sy, w, h, dx, dy, fl);
+        ref_idx8(&b.s, &s8, sx, sy, w, h, dx, dy, fl);
+        if (!same(&a.s, &b.s) || !guarded_ok(&a)) { bad++; if (bad < 4) printf("  idx8 mismatch sx=%d sy=%d w=%d h=%d dx=%d dy=%d flip=%d\n", sx, sy, w, h, dx, dy, fl); }
+    }
+    CHECK(bad == 0, "idx8 matches the reference on 4000 random clipped blits");
+
+    /* opaque blit */
+    static uint16_t texpx[16 * 16];
+    for (int i = 0; i < 256; i++) texpx[i] = (uint16_t)((unsigned)i * 97u + 1u);
+    SgSurf tex = { texpx, 16, 16, 16 };
+    bad = 0;
+    for (int n = 0; n < 2000; n++) {
+        int sx = rnd(-20, 20), sy = rnd(-20, 20), w = rnd(-2, 40), h = rnd(-2, 40);
+        int dx = rnd(-30, BW + 4), dy = rnd(-30, BH + 4);
+        guarded_init(&a, 0);
+        guarded_init(&b, 0);
+        sg_blit(&a.s, &tex, sx, sy, w, h, dx, dy);
+        for (int j = 0; j < h; j++)
+            for (int i = 0; i < w; i++) {
+                int u = sx + i, v = sy + j, x = dx + i, y = dy + j;
+                if (u >= 0 && v >= 0 && u < 16 && v < 16 && x >= 0 && y >= 0 && x < BW && y < BH)
+                    b.s.px[y * b.s.stride + x] = texpx[v * 16 + u];
+            }
+        if (!same(&a.s, &b.s) || !guarded_ok(&a)) bad++;
+    }
+    CHECK(bad == 0, "blit matches the reference on 2000 random clipped blits");
+
+    /* textured quad */
+    guarded_init(&a, 0);
+    const int32_t id[8] = { 0, 0, 16 << 16, 0, 0, 16 << 16, 16 << 16, 16 << 16 };
+    sg_quad_tex(&a.s, 4, 4, 20, 20, &tex, id, 255, 255, 255);
+    bad = 0;
+    for (int y = 0; y < 16; y++)
+        for (int x = 0; x < 16; x++) bad += a.s.px[(y + 4) * a.s.stride + x + 4] != texpx[y * 16 + x];
+    CHECK(bad == 0, "quad with 1:1 corners reproduces the texture");
+    sg_quad_tex(&a.s, -8, -8, 8, 8, &tex, id, 255, 255, 255);
+    bad = 0;
+    for (int y = 0; y < 8; y++)
+        for (int x = 0; x < 8; x++) bad += a.s.px[y * a.s.stride + x] != texpx[(y + 8) * 16 + x + 8];
+    CHECK(bad == 0, "clipped quad keeps the texture mapping");
+    const int32_t flipuv[8] = { 16 << 16, 0, 0, 0, 16 << 16, 16 << 16, 0, 16 << 16 };
+    sg_quad_tex(&a.s, 30, 4, 46, 20, &tex, flipuv, 255, 255, 255);
+    CHECK(a.s.px[4 * a.s.stride + 30] == texpx[15] && a.s.px[4 * a.s.stride + 45] == texpx[0], "quad with mirrored corners mirrors");
+    sg_quad_tex(&a.s, 0, 30, 8, 38, &tex, id, 0, 0, 0);
+    CHECK(a.s.px[30 * a.s.stride] == 0, "tint 0 gives black");
+    sg_quad_tex(&a.s, 10, 30, 26, 46, &tex, id, 255, 255, 254);
+    CHECK((a.s.px[30 * a.s.stride + 10] & 0xFFE0) == (texpx[0] & 0xFFE0), "near-white tint keeps red and green");
+
+    bad = 0;
+    for (int n = 0; n < 3000; n++) {
+        int32_t uv[8];
+        for (int i = 0; i < 8; i++) uv[i] = rnd(-40, 40) * 65536 + rnd(0, 0xFFFF);
+        if (n % 50 == 0) { uv[0] = 0x7FFFFFFF; uv[5] = (int32_t)0x80000000; }
+        int x0 = rnd(-100, BW + 20), y0 = rnd(-100, BH + 20);
+        int x1 = x0 + rnd(-5, 200), y1 = y0 + rnd(-5, 200);
+        guarded_init(&a, 0);
+        sg_quad_tex(&a.s, x0, y0, x1, y1, &tex, uv, (uint8_t)rnd(0, 255), (uint8_t)rnd(0, 255), 255);
+        bad += !guarded_ok(&a);
+    }
+    sg_quad_tex(&a.s, -(1 << 30), -(1 << 30), 1 << 30, 1 << 30, &tex, id, 255, 255, 255);
+    CHECK(bad == 0 && guarded_ok(&a), "quad fuzz: 3000 random quads and uvs stay in bounds");
+
+    /* null and empty inputs */
+    sg_fill(NULL, 0, 0, 1, 1, 0);
+    sg_blit(&a.s, NULL, 0, 0, 1, 1, 0, 0);
+    sg_blit_idx8(&a.s, NULL, 0, 0, 1, 1, 0, 0, 0);
+    sg_quad_tex(&a.s, 0, 0, 4, 4, NULL, id, 255, 255, 255);
+    SgSurf empty = { NULL, 0, 0, 0 };
+    sg_blit(&a.s, &empty, 0, 0, 4, 4, 0, 0);
+    CHECK(guarded_ok(&a), "null and empty inputs are ignored");
+
+    printf(fails ? "\n%d soft_gfx check(s) FAILED\n" : "\nall soft_gfx checks passed\n", fails);
+    return fails != 0;
+}

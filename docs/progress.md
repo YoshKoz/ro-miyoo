@@ -103,7 +103,19 @@ Evidence on the build host (not the device): ARM ELF `build/ro_miyoo` armv7-a
 hard-float VFPv4/NEON, max GLIBC_2.28; runs headless under qemu with the vendor
 `libmi_*` and SwiftShader libs. Host build: 40 s run with stable VmRSS.
 
-## M1 — Device measurements  [PACKAGED, awaiting device run]
+## M1 — Device measurements  [RUN 2026-11-12: GL path fails the gate]
+
+Device run 2026-11-12 (PR #1 build, via ssh; `playtest-results/2026-11-12/`):
+game 9.5 fps avg (worst frame 117-250 ms), peak VmHWM 58 MB, MemAvailable
+about 23 MB while running; ROBench GL sprites 3.16 fps, GL map test failed to
+create a second GL context. Conclusion: SwiftShader GLES2 is not viable.
+
+M1b (branch `perf/soft-render-bench`): `robench` measures the software 2D path
+(`engine/soft_gfx.c` -> SDL renderer "Miyoo Mini" -> MI_GFX blitter), with the
+GL tests kept as a baseline in `robench_gl`. Host only so far: scene draw
+0.87 ms/frame at -O2 on a 2.9 GHz Xeon; ARM unit tests pass under qemu. Device
+numbers pending. Gate for switching the engine: `soft_scene` >= 30 fps.
+
 
 The M1 benchmark was fully built and packaged as the Onion app `E:\App\ROBench`
 (`bench/robench`, 5,267,308 B ARM ELF; `file` + `readelf -A` confirm ARMv7

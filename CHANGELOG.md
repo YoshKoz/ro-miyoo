@@ -2,6 +2,13 @@
 
 Reconstructed from `git log` and `docs/progress.md`. All 12 commits are dated 2026-11-11 (the project is new; no releases or version numbers exist). No claim here goes beyond what those two sources say.
 
+## 2026-11-12 (fork jaaperror/ro-miyoo, branch perf/soft-render-bench)
+- Device result (PR #1 build): 9.5 fps in game, 3.16 fps in the GL sprite test, peak RSS 58 MB. SwiftShader (CPU GLES2) is too slow.
+- Add: `engine/soft_gfx.c/h`, a GL-free RGB565 2D rasteriser (fill, blend, ellipse, opaque blit, palettised colour-keyed blit with mirroring, textured + tinted ground quad). `engine/test_soft.c`: 17 checks vs naive references plus fuzzing, in `build.sh test`.
+- Add: `bench/soft.c` (`robench`): the same 50-sprite test and an RO-like scene drawn on the CPU and presented through the "Miyoo Mini" SDL renderer (MI_GFX 2D blitter), with draw/present time per frame and a 30 fps gate.
+- Fix: the GL map test failed on device ("SDL_GL_CreateContext failed: That operation is not supported") because each test created a new context after `SDL_Quit`. The GL tests (`robench_gl`) now share one context; they request the ES profile like the engine.
+- Fix: build version showed "unknown" on WSL (`git describe` refused the /mnt/c checkout); now uses `safe.directory` and honours `RO_VERSION`.
+
 ## 2026-11-12 (fork jaaperror/ro-miyoo, branch fix/core-stability)
 - Fix: `ro_load` freeing an uninitialised pointer; map/save failure-path leaks.
 - Fix: potion stacking (item id was incremented); inventory now type + count.

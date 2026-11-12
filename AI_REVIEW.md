@@ -51,6 +51,17 @@ Candidates 1-7 below were confirmed and fixed on branch `fix/core-stability`
 `docs/progress.md` (2026-11-12) for details. Still open: rAthena formulas, A*,
 skills/jobs/NPCs, and every on-device measurement.
 
+## Status update 2026-11-12 (2)
+Device run of the PR #1 build: 9.5 fps, 58 MB peak RSS (see
+`playtest-results/2026-11-12/`). Branch `perf/soft-render-bench` adds a
+GL-free software 2D path (`engine/soft_gfx.c`, tests in `engine/test_soft.c`)
+and benchmarks it on device (`bench/soft.c`, binary `robench`); the old GL
+tests move to `robench_gl` and share one context (fixes the failed map test).
+The engine itself still renders with GLES2 until the device numbers are in.
+Review points: clipping in `clip_src` (mirrored blits), the fixed-point
+stepping in `sg_quad_tex` (claimed to stay inside the texture without
+per-pixel clamps), and the present path in `bench/soft.c` (`pick_driver`).
+
 ## Candidate defects (found by reading only; NOT confirmed by tests - confirm or refute each)
 1. `core.c` `parse_rmap`: `m->tiles` is malloc'd, then returned-0 paths (short `fread`) do not free it. `ro_load` returns 0 after a failed `fopen(save)` without freeing the already-parsed map. Check whether callers free on failure.
 2. `core.c` `ro_load`: in the monster loop, after a failed `read_*`, `hp`/`rc`/`st` are used uninitialized (`m->hp = (int)hp`). Saved `nm` is range-checked but never compared with the map's monster count.

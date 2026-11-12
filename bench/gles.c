@@ -1,13 +1,14 @@
-/* M1 device benchmark — GLES2 rendering benches.
+/* M1 device benchmark — GLES2 rendering benches (robench_gl).
  *
- * Both benches render through GLES2 because that is the only on-device
- * presentation path (see bench.h). The on-device GLES2 is a software
- * rasterizer (no HW 3D GPU), so this measures the same path the M3 engine
- * will use.
+ * These render through GLES2, which on this device is SwiftShader, a CPU
+ * rasterizer (no HW 3D GPU). Kept as the baseline for the software 2D path
+ * in soft.c; the 2026-11-12 run measured 3.16 fps here.
  *
- *   bench_sprites: 50 textured 64x64 quads drawn every frame for 60 s.
+ *   bench_sprites: 50 textured 64x64 quads drawn every frame.
  *   bench_map:     a scrolling tiled map (48x48 tiles) with a simulated
- *                  walk (Lissajous camera) for 30 s.
+ *                  walk (Lissajous camera).
+ *
+ * Both share one window and GL context (bench_gl_open/close).
  *
  * Each bench warms up ~2 s, then times a fixed window, counting frames and
  * sampling VmRSS for the peak.
@@ -27,6 +28,12 @@ typedef struct {
     SDL_GLContext ctx;
     GLuint       prog;
 } GLState;
+
+/* One window + context for all GL benches. The steward-fu driver cannot
+ * create a second GL context after SDL_Quit (the 2026-11-12 run failed the
+ * map test with "SDL_GL_CreateContext failed: That operation is not
+ * supported"), so the context is opened once and shared. */
+static GLState g_gl;
 
 static const char *VS_SRC =
     "attribute vec2 aPos;\n"
@@ -96,6 +103,7 @@ static int gl_setup(GLState *gs, FILE *out)
         fprintf(out, "SDL_Init failed: %s\n", SDL_GetError());
         return -1;
     }
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES); /* as the engine */
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 16);
@@ -172,15 +180,15 @@ static void bind_attribs(void)
 #define SPR_TEX 8
 #define SPR_SIZE 64
 
-int bench_sprites(FILE *out)
+int bench_sprites(FILE *out, int secs)
 {
-    GLState gs;
-    if (gl_setup(&gs, out) != 0) {
-        fprintf(out, "[sprites] FAILED (gl_setup)\n");
+    if (!g_gl.win) {
+        fprintf(out, "[gl_sprites] SKIPPED (no GL context)\n\n");
         return -1;
     }
-    fprintf(out, "[sprites] 50 textured 64x64 quads, 8 procedural textures, 60 s\n");
-    fprintf(stdout, "[sprites] starting (60 s)...\n");
+    GLState gs = g_gl;
+    fprintf(out, "[gl_sprites] 50 textured 64x64 quads, 8 procedural textures, %d s\n", secs);
+    fprintf(stdout, "[gl_sprites] starting (%d s)...\n", secs);
 
     GLuint tex[SPR_TEX];
     for (int i = 0; i < SPR_TEX; i++)
@@ -226,9 +234,9 @@ int bench_sprites(FILE *out)
         }
     }
 
-    /* timed run: 60 s */
+    /* timed run */
     Uint32 start = SDL_GetTicks();
-    Uint32 end = start + 60000;
+    Uint32 end = start + (Uint32)secs * 1000u;
     long frames = 0;
     long peak_rss = 0;
     while (SDL_GetTicks() < end) {
@@ -246,7 +254,7 @@ int bench_sprites(FILE *out)
             if (r > peak_rss)
                 peak_rss = r;
             Uint32 elapsed = SDL_GetTicks() - start;
-            fprintf(stdout, "[sprites] %lu s, %ld fps so far\n",
+            fprintf(stdout, "[gl_sprites] %lu s, %ld fps so far\n",
                     (unsigned long)(elapsed / 1000),
                     (long)((double)frames * 1000.0 / (double)elapsed));
         }
@@ -263,13 +271,12 @@ int bench_sprites(FILE *out)
     fprintf(out, "VmRSS(peak):  %ld kB\n", peak_rss);
     fprintf(out, "VmRSS(end):   %ld kB\n", rss);
     fprintf(out, "\n");
-    fprintf(stdout, "[sprites] DONE: %.2f fps, peak RSS %ld kB\n", fps, peak_rss);
+    fprintf(stdout, "[gl_sprites] DONE: %.2f fps, peak RSS %ld kB\n", fps, peak_rss);
 
     for (int i = 0; i < SPR_TEX; i++)
         glDeleteTextures(1, &tex[i]);
     for (int i = 0; i < SPRITES; i++)
         glDeleteBuffers(1, &vbo[i]);
-    gl_teardown(&gs);
     return 0;
 }
 
@@ -282,16 +289,16 @@ int bench_sprites(FILE *out)
 #define WORLD_TILES_Y 16
 #define MAX_QUADS 400           /* max visible tiles per frame */
 
-int bench_map(FILE *out)
+int bench_map(FILE *out, int secs)
 {
-    GLState gs;
-    if (gl_setup(&gs, out) != 0) {
-        fprintf(out, "[map] FAILED (gl_setup)\n");
+    if (!g_gl.win) {
+        fprintf(out, "[gl_map] SKIPPED (no GL context)\n\n");
         return -1;
     }
-    fprintf(out, "[map] scrolling %dx%d tile grid (48x48 tiles), simulated walk, 30 s\n",
-            WORLD_TILES_X, WORLD_TILES_Y);
-    fprintf(stdout, "[map] starting (30 s)...\n");
+    GLState gs = g_gl;
+    fprintf(out, "[gl_map] scrolling %dx%d tile grid (48x48 tiles), simulated walk, %d s\n",
+            WORLD_TILES_X, WORLD_TILES_Y, secs);
+    fprintf(stdout, "[gl_map] starting (%d s)...\n", secs);
 
     /* One 192x48 atlas of 4 procedural tiles. */
     GLuint tex = make_texture(TILE * ATLAS_TILES, TILE, 3);
@@ -370,9 +377,9 @@ int bench_map(FILE *out)
         }
     }
 
-    /* timed run: 30 s, camera follows a Lissajous "walk" */
+    /* timed run, camera follows a Lissajous "walk" */
     Uint32 start = SDL_GetTicks();
-    Uint32 end = start + 30000;
+    Uint32 end = start + (Uint32)secs * 1000u;
     long frames = 0;
     long peak_rss = 0;
     long sum_quads = 0;
@@ -394,7 +401,7 @@ int bench_map(FILE *out)
             if (r > peak_rss)
                 peak_rss = r;
             Uint32 elapsed = now - start;
-            fprintf(stdout, "[map] %lu s, %ld fps so far\n",
+            fprintf(stdout, "[gl_map] %lu s, %ld fps so far\n",
                     (unsigned long)(elapsed / 1000),
                     (long)((double)frames * 1000.0 / (double)elapsed));
         }
@@ -412,10 +419,25 @@ int bench_map(FILE *out)
     fprintf(out, "VmRSS(peak):  %ld kB\n", peak_rss);
     fprintf(out, "VmRSS(end):   %ld kB\n", rss);
     fprintf(out, "\n");
-    fprintf(stdout, "[map] DONE: %.2f fps, peak RSS %ld kB\n", fps, peak_rss);
+    fprintf(stdout, "[gl_map] DONE: %.2f fps, peak RSS %ld kB\n", fps, peak_rss);
 
     glDeleteTextures(1, &tex);
     glDeleteBuffers(1, &vbo);
-    gl_teardown(&gs);
     return 0;
+}
+
+int bench_gl_open(FILE *out)
+{
+    if (gl_setup(&g_gl, out) != 0) {
+        memset(&g_gl, 0, sizeof g_gl); /* gl_setup frees on failure */
+        return -1;
+    }
+    return 0;
+}
+
+void bench_gl_close(void)
+{
+    if (g_gl.win)
+        gl_teardown(&g_gl);
+    memset(&g_gl, 0, sizeof g_gl);
 }
