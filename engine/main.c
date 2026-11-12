@@ -17,6 +17,9 @@
 #define FALLBACK_MAP "assets/maps/playtest.txt"   /* asset-free field from tools/gen_playtest_map.py */
 #define DEFAULT_FONT "assets/fonts/LiberationSans-Regular.ttf"
 #define PERF_LOG_MS 10000
+#ifndef RO_VERSION
+#define RO_VERSION "dev"
+#endif
 
 /* VmRSS / VmHWM (peak) of this process in kB, -1 if unavailable (non-Linux). */
 static long proc_kb(const char *key) {
@@ -105,7 +108,8 @@ int main(int argc, char **argv) {
         if (probe) fclose(probe);
     }
     setvbuf(stdout, NULL, _IOLBF, 0);   /* log.txt stays readable if the device is switched off */
-    printf("ro-miyoo start: map=%s assets=%s MemAvailable=%ld kB\n", map_path, asset_dir, meminfo_kb("MemAvailable:"));
+    printf("ro-miyoo %s start: map=%s assets=%s MemAvailable=%ld kB\n", RO_VERSION, map_path, asset_dir,
+           meminfo_kb("MemAvailable:"));
     RoWorld world;
     if (!fresh && ro_load(&world, save_path, map_path)) {
         printf("loaded save %s\n", save_path);
