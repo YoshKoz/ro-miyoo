@@ -25,8 +25,27 @@ Every format, flag, and formula used in this project cites its source here
 - EGL/GLES link-time stubs (PC only): `steward/prebuilt/640x480/`
   (libEGL.so, libGLESv2.so — swiftshader, 21.7 MB).
 
-## Game rules / formulas (M4 — to be filled)
-- rAthena (GPL-3) pre-renewal source — each formula cites file + function.
+## Game rules / formulas (pre-renewal, ported 2026-11-12)
+rAthena (GPL-3) @ `1ca3e77009` (master, 2026-11-10), pre-renewal paths. Each row is implemented in `engine/core.c`
+and pinned by `engine/test_gameplay.c` (`rules_tests`, expected values computed by hand from these sources).
+
+| What | Source |
+|---|---|
+| Base exp per level (Novice, 1..99) | `db/pre-re/job_exp.yml`, `BaseExp` of the first block (Novice shares it with the other first classes) |
+| Max HP: `(35 + floor(5*lv)) * (1 + VIT/100)` | `src/map/pc.cpp` `JobDatabase::calc_basehp` (Novice defaults HpIncrease 500, HpFactor 0 from the header of `db/pre-re/job_stats.yml`); `src/map/status.cpp` `status_calc_maxhp_pc` |
+| Max SP: `(10 + lv) * (1 + INT/100)` | `calc_basesp`, `status_calc_maxsp_pc` (SpIncrease 100) |
+| batk: `STR + (STR/10)^2 + DEX/5 + LUK/5` | `src/map/status.cpp` `status_base_atk` (non-RENEWAL branch, BL_PC) |
+| hit = lv + DEX, flee = lv + AGI, soft DEF = VIT, crit = 10 + LUK*10/3, perfect flee = LUK + 10 | `status_calc_misc`, `#else` (pre-renewal) branch |
+| Hit rate `80 + hit - flee`, clamp 5..100; a crit always hits; crit chance = cri - target LUK*2 (per 1000) | `src/map/battle.cpp` `is_attack_hitting`, `is_attack_critical`, `min_hitrate`/`max_hitrate` in the config table |
+| Weapon damage: min = `DEX*(80+20*weapon_lv)/100` capped at max, crit = max | `battle.cpp` `battle_calc_base_damage` (PC branch) |
+| Defence: `dmg*(100-DEF)/100 - vit_def`; player vit_def `0.3V + rnd(0, V^2/150 - 0.3V - 1) + 0.5V`, mob vit_def `V + rnd % (V/20)^2` | `battle.cpp` `battle_calc_defense` (non-RENEWAL) |
+| Only players crit / have batk / perfect flee | `conf/battle/battle.conf`: `enable_critical: 17`, `enable_baseatk: 0x9`, `enable_perfect_flee: 1` |
+| Knife: ATK 17, weapon level 1, dagger (no size penalty) | `db/pre-re/item_db_equip.yml` id 1201; `db/pre-re/size_fix.yml` has no Dagger row (all 100) |
+| Poring / Fabre / Lunatic stats | `db/pre-re/mob_db.yml` ids 1002 (Poring), 1007 (Fabre), 1063 (Lunatic) (Level, Hp, Attack, Attack2, Defense, Agi/Vit/Dex/Luk, BaseExp) |
+
+Not ported: job-level bonus stats, elements and size modifiers, ASPD, skills (Bash is this game's own, 160% / +25 hit),
+equipment beyond the knife, drop tables and zeny (the game's drops are not RO's), exp/job exp split. Starting stats
+(10 each) and the A* chase are this game's, not RO's. The mob "Luk"-based crit in the old code is gone: RO mobs do not crit.
 
 ## Asset formats (M2 — to be filled)
 - GRF (.grf) v0x200/0x300, .spr/.act, .rsw/.gnd/.gat — to be cited.

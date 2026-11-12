@@ -15,6 +15,10 @@
 #define RO_MAX_MONSTERS 32
 #define RO_MAX_GROUND_ITEMS 32
 #define RO_MAX_INV 24
+#define RO_MAX_LEVEL 99
+/* Starter weapon: Knife (id 1201), ATK 17, weapon level 1 -- rAthena db/pre-re/item_db_equip.yml */
+#define RO_WEAPON_ATK 17
+#define RO_WEAPON_LEVEL 1
 #define RO_BASH_SP 8
 #define RO_BASH_CD 60                /* ticks (1.5 s) */
 #define RO_HP_REGEN_TICKS 240       /* 6 s */
@@ -82,7 +86,7 @@ typedef struct {
     RVec2 pos;                     /* px, top-left of 48x48 sprite */
     int facing;                    /* 0..7: 0 down,1 right,2 up,3 left,4 dr,5 ur,6 ul,7 dl */
     int hp, max_hp;
-    int atk_min, atk_max, def, agi, dex, luk, mlevel;
+    int atk_min, atk_max, def, agi, vit, dex, luk, mlevel;
     int exp, sp;
     int state;                     /* RO_MON_* */
     int attack_cd;                 /* ticks */
@@ -92,6 +96,8 @@ typedef struct {
     int anim_frame;
     int wander_t;
     int wander_dir;
+    int path_t;                    /* ticks until the chase path is recomputed (not saved) */
+    int wp_ok, wp_x, wp_y;         /* next waypoint tile from the last A* (not saved) */
 } RoMonster;
 
 typedef struct {
@@ -109,7 +115,10 @@ typedef struct {
     int level, job_level;
     int exp, exp_next;
     int str, agi, vit, int_, dex, luk;
-    int atk, def;
+    int atk;                       /* status ATK (rAthena batk) */
+    int def;                       /* soft DEF (= VIT) */
+    int hit, flee;                 /* level + DEX, level + AGI */
+    int cri, flee2;                /* critical / perfect flee, in 1/10 %: 10 + 10*LUK/3, LUK + 10 */
     int gold;
     int inv[RO_MAX_INV];           /* ITEM_* per slot, 0 = empty */
     int inv_n[RO_MAX_INV];         /* stack count per slot (1..RO_MAX_STACK), 0 when empty */
@@ -180,6 +189,12 @@ void ro_tick(RoWorld *w, const RoInput *in);
 int  ro_map_tile(const RoWorld *w, int tx, int ty);      /* -1 out of range */
 int  ro_map_walkable(const RoWorld *w, int tx, int ty);
 int  ro_can_move_box(const RoWorld *w, RVec2 pos);       /* 24x24 hitbox, bottom half of sprite */
+
+/* Bounded A* on the tile grid: 8-way, no corner cutting, searched inside a window of
+ * +-RO_PATH_R tiles around (sx, sy). Writes the first tile of the path to (*nx, *ny).
+ * Returns 1 if a path exists, 0 if none, the goal is outside the window or start == goal. */
+#define RO_PATH_R 12
+int  ro_path_next(const RoWorld *w, int sx, int sy, int gx, int gy, int *nx, int *ny);
 
 /* Camera, px top-left of screen, clamped to map */
 void ro_camera(const RoWorld *w, int *cam_x, int *cam_y);
