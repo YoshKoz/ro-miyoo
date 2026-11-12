@@ -82,6 +82,12 @@ enum { RO_ITEM_ETC = 0, RO_ITEM_HEALING, RO_ITEM_USABLE, RO_ITEM_WEAPON, RO_ITEM
 
 typedef struct { float x, y; } RVec2;
 
+/* Sound events the simulation raises; the platform layer (engine/audio.c) maps them to the client's wav files. */
+enum { RO_SFX_SWING = 0, RO_SFX_HIT, RO_SFX_BASH, RO_SFX_MON_ATTACK, RO_SFX_MON_DAMAGE, RO_SFX_MON_DIE, RO_SFX_HEAL,
+       RO_SFX_LEVELUP, RO_SFX_WARP, RO_SFX_COUNT };
+#define RO_MAX_SFX 16
+typedef struct { int kind; int mon_type; } RoSfx;     /* mon_type: monster definition for the RO_SFX_MON_* kinds */
+
 typedef struct { int x, y, xs, ys; char dest[RO_NAME_LEN]; int dx, dy; } RoWarp;   /* engine cells, row 0 = north */
 
 /* Shop NPC (rAthena npc/merchants/shops.txt). dir is rAthena's 0 N, 1 NW .. 7 NE. */
@@ -181,6 +187,8 @@ typedef struct {
     char save_map[RO_NAME_LEN];    /* respawn point after death */
     int save_x, save_y;            /* engine cells */
     int talk_npc;                  /* set by B next to an NPC: index into map.npcs for the UI, -1 none */
+    int n_sfx;                     /* sound events since the caller last cleared n_sfx (extra ones are dropped) */
+    RoSfx sfx[RO_MAX_SFX];
 } RoWorld;
 
 /* Input fed to the core once per tick. Held flags are level; action flags

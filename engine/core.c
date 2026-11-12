@@ -546,6 +546,10 @@ void ro_msg(RoWorld *w, const char *fmt, ...) {
     w->player.msg_t = 160; /* 4 s */
 }
 
+static void sfx(RoWorld *w, int kind, int mon_type) {
+    if (w->n_sfx < RO_MAX_SFX) w->sfx[w->n_sfx++] = (RoSfx){ kind, mon_type };
+}
+
 /* ---------------- world lifecycle ---------------- */
 
 static void spawn_monster_at(RoWorld *w, int i, int tx, int ty) {
@@ -749,6 +753,7 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     m->state = RO_MON_DEAD;
     m->respawn_cd = respawn_ticks(w, m->id);
     w->kills++;
+    sfx(w, RO_SFX_MON_DIE, m->type);
     p->exp += m->exp;
     ro_msg(w, "%s defeated! +%d EXP", d->name, m->exp);
     for (int k = 0; k < d->n_drops; k++)
@@ -756,6 +761,7 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     while (p->level < RO_MAX_LEVEL && p->exp >= p->exp_next) {
         p->exp -= p->exp_next;
         p->level++;
+        sfx(w, RO_SFX_LEVELUP, 0);
         p->status_points += ro_status_points_gain(p->level);
         ro_recalc_stats(p);
         p->hp = p->max_hp;
@@ -810,6 +816,8 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, c
     d = d * (100 - m->def) / 100 - ro_mob_vit_def(w, m->vit);
     if (d < 1) d = 1;
     m->hp -= d;
+    sfx(w, mult_pct > 100 ? RO_SFX_BASH : RO_SFX_HIT, m->type);
+    if (m->hp > 0) sfx(w, RO_SFX_MON_DAMAGE, m->type);
     ro_msg(w, "%s %s for %d%s", skill, ro_mon_def(m->type)->name, d, crit ? " (crit!)" : "");
     if (m->hp <= 0) ro_kill_monster(w, m);
 }
@@ -818,6 +826,7 @@ static void ro_player_attack(RoWorld *w, int target) { ro_player_hit(w, target, 
 
 static void ro_monster_attack(RoWorld *w, RoMonster *m) {
     RoPlayer *p = &w->player;
+    sfx(w, RO_SFX_MON_ATTACK, m->type);
     if (ro_rand_range(w, 0, 999) < p->flee2 || !ro_hit_roll(w, m->mlevel + m->dex, p->flee)) {
         ro_msg(w, "%s missed you.", ro_mon_def(m->type)->name);
         return;
@@ -870,6 +879,7 @@ int ro_use_item(RoWorld *w, int id) {
     int sp = d->sp_max ? ro_rand_range(w, d->sp_min, d->sp_max) : 0;
     p->hp = p->hp + hp > p->max_hp ? p->max_hp : p->hp + hp;
     p->sp = p->sp + sp > p->max_sp ? p->max_sp : p->sp + sp;
+    sfx(w, RO_SFX_HEAL, 0);
     if (sp && !hp) ro_msg(w, "Used %s. +%d SP", d->name, sp);
     else ro_msg(w, "Used %s. +%d HP", d->name, hp);
     return 1;
@@ -1134,7 +1144,7 @@ static void check_warps(RoWorld *w) {
         const RoWarp *wp = &w->map.warps[i];
         if (abs(fx - wp->x) > wp->xs || abs(fy - wp->y) > wp->ys) continue;
         RoWarp go = *wp;                              /* the map (and *wp) is replaced by the warp */
-        if (ro_world_goto(w, go.dest, go.dx, go.dy)) ro_msg(w, "Entered %s.", go.dest);
+        if (ro_world_goto(w, go.dest, go.dx, go.dy)) { ro_msg(w, "Entered %s.", go.dest); sfx(w, RO_SFX_WARP, 0); }
         else { ro_msg(w, "Cannot enter %s.", go.dest); w->warp_cd = 40; }
         return;
     }
@@ -1172,6 +1182,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     if (p->attack_cd > 0) p->attack_cd--;
     if (in->attack && p->attack_cd == 0) {
         p->attack_cd = 40;
+        sfx(w, RO_SFX_SWING, 0);
         int target = ro_find_attack_target(w);
         if (target >= 0) ro_player_attack(w, target);
         else ro_msg(w, "Nothing to attack nearby.");
