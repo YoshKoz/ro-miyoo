@@ -1,0 +1,4 @@
+assets rc=0
+test rc=0
+content rc=0
+ui rc=0
