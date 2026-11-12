@@ -1,5 +1,14 @@
 # AI review brief
 
+## Current assignment: integration playtest
+
+Read `docs/integration-playtest.md` for the current hand-off and
+`docs/integration-results-template.md` for the evidence format. Prepare the
+automated coverage, real-asset package and physical Miyoo checklist before
+adding features. Older status sections below are historical and must not
+override current code or measured evidence. This assignment has not yet been
+executed; its presence in a PR does not mean a test passed.
+
 You are reviewing **ro-miyoo**: a single-player offline Ragnarok-Online-style game engine in C99 for the Miyoo Mini Plus. Read this file first. Do not trust the README's claims over the code; where they disagree, the code wins and the disagreement is a finding.
 
 ## Objective and constraints (from README)
