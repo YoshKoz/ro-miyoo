@@ -15,6 +15,10 @@
 #define RO_MAX_MONSTERS 32
 #define RO_MAX_GROUND_ITEMS 32
 #define RO_MAX_INV 24
+#define RO_BASH_SP 8
+#define RO_BASH_CD 60                /* ticks (1.5 s) */
+#define RO_HP_REGEN_TICKS 240       /* 6 s */
+#define RO_SP_REGEN_TICKS 320       /* 8 s */
 #define RO_MAX_STACK 999
 #define RO_MAX_MAP_W 512
 #define RO_MAX_MAP_H 512
@@ -110,6 +114,7 @@ typedef struct {
     int inv[RO_MAX_INV];           /* ITEM_* per slot, 0 = empty */
     int inv_n[RO_MAX_INV];         /* stack count per slot (1..RO_MAX_STACK), 0 when empty */
     int attack_cd;
+    int skill_cd;                  /* ticks until Bash is ready again (not saved) */
     char msg[80];
     int msg_t;                     /* ticks remaining */
 } RoPlayer;
@@ -133,6 +138,7 @@ typedef struct {
     int up, down, left, right;
     int attack;
     int interact;
+    int skill;                     /* Bash */
     int pause;
 } RoInput;
 

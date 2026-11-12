@@ -1,8 +1,8 @@
 /* SDL2 + GLES2 host/device entry point. Fixed 25 ms tick.
  *
- * Miyoo Mini Plus (steward-fu SDL2 key events): D-pad = arrows, A = Space (attack),
+ * Miyoo Mini Plus (steward-fu SDL2 key events): D-pad = arrows, A = Space (attack), X = LShift (Bash),
  * B = LCtrl (pick up / use potion), START = Return (pause), SELECT = RCtrl (save + quit).
- * PC preview: WASD/arrows, J or Space = attack, K = interact, Esc = pause, Q = save + quit.
+ * PC preview: WASD/arrows, J or Space = attack, K = interact, L = Bash, Esc = pause, Q = save + quit.
  */
 #include <SDL2/SDL.h>
 #include <stdio.h>
@@ -193,6 +193,7 @@ int main(int argc, char **argv) {
                 case SDLK_RETURN: case SDLK_ESCAPE: in.pause = 1; break;
                 case SDLK_SPACE: case SDLK_j: in.attack = 1; break;
                 case SDLK_LCTRL: case SDLK_k: in.interact = 1; break;
+                case SDLK_LSHIFT: case SDLK_l: in.skill = 1; break;
                 case SDLK_RCTRL: case SDLK_q: quit_save = 1; running = 0; break;
                 default: break;
                 }
@@ -228,6 +229,7 @@ int main(int argc, char **argv) {
             ro_tick(&world, &in);
             in.attack = 0;
             in.interact = 0;
+            in.skill = 0;
             in.pause = 0;
         }
         ro_render_frame(r, &world);

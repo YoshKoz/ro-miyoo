@@ -64,7 +64,8 @@ test_() {
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_test engine/core.c engine/test_headless.c -lm
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_regress engine/core.c engine/assets.c engine/test_regress.c -lm
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_soft engine/soft_gfx.c engine/test_soft.c -lm
-    (cd build && ./ro_test && ./ro_regress && ./ro_soft)
+    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_gameplay engine/core.c engine/test_gameplay.c -lm
+    (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay)
 }
 
 host() {
