@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Render RO map decor (trees, bushes, props) to billboard sprites and write a placement file.
+
+The map converter ignores the .rsm 3D models that the .rsw places on a map, so a converted map has
+no trees and its ground lightmap shows their shadows as dark blocks. This tool fills that gap:
+
+  ro_decor.py <rawmaps/MAP/manifest.json> --out assets [--ppu 5.2] [--prefix 나무잡초꽃/ ...]
+
+Reads the models and textures that `extract-grf.mjs --maps` already unpacked (see the manifest),
+renders each distinct model once, orthographically, from the south at a fixed pitch, and writes:
+
+  <out>/decor/<n>.png        one RGBA billboard per model type
+  <out>/maps/<map>.rdec      placements (format below)
+
+.rdec, little-endian:
+  "RDEC", u16 n_types, u16 n_inst
+  n_types x { u16 w, h, ax, ay }        PNG size and foot anchor in pixels (decor/<index>.png)
+  n_inst  x { u16 type, f32 x, f32 y, u16 scale_x100 }   x,y in GAT cells (the .rmap grid)
+
+Verified against the ground lightmap: tree centres sit in the darkened cells only with
+  gat_x = gnd_w + x/5,  gat_y = gnd_h - z/5   (RSW x,z; gnd_w/gnd_h = GND cells)
+"""
+import argparse
+import json
+import math
+import struct
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+# RSW v2.1 model record as written by the 0x300 client: the file and node names are 80 bytes,
+# not the 40 of the public spec. Found empirically (see docs/progress.md), so scan for records.
+RSW_REC = 252
+RSW_FILE, RSW_POS, RSW_SCALE = 56, 216, 240
+
+
+class Reader:
+    def __init__(self, d):
+        self.d, self.p = d, 0
+
+    def take(self, fmt):
+        v = struct.unpack_from("<" + fmt, self.d, self.p)
+        self.p += struct.calcsize("<" + fmt)
+        return v if len(v) > 1 else v[0]
+
+    def raw(self, n):
+        v = self.d[self.p:self.p + n]
+        self.p += n
+        return v
+
+    def name(self, n=40):
+        return self.raw(n).split(b"\0")[0].decode("cp949", "replace")
+
+
+def parse_rsm(data):
+    """GRSM v1.x: textures + nodes (vertices, texcoords, faces, transform). Animation is ignored."""
+    r = Reader(data)
+    if r.raw(4) != b"GRSM":
+        raise ValueError("not an RSM file")
+    ver = r.take("B") * 10 + r.take("B")
+    r.take("i"); r.take("i")                       # anim length, shade type
+    if ver >= 14:
+        r.take("B")                                # alpha
+    r.raw(16)
+    textures = [r.name() for _ in range(r.take("i"))]
+    r.name()                                       # main node
+    nodes = []
+    for _ in range(r.take("i")):
+        n = {"name": r.name(), "parent": r.name()}
+        n["tex"] = [r.take("i") for _ in range(r.take("i"))]
+        n["offm"] = [r.take("f") for _ in range(9)]
+        n["offt"] = [r.take("f") for _ in range(3)]
+        r.raw(12)                                  # pos (not used: billboards are centred)
+        n["angle"] = r.take("f")
+        n["axis"] = [r.take("f") for _ in range(3)]
+        n["scale"] = [r.take("f") for _ in range(3)]
+        n["verts"] = [[r.take("f") for _ in range(3)] for _ in range(r.take("i"))]
+        tv = []
+        for _ in range(r.take("i")):
+            if ver >= 12:
+                r.take("I")
+            tv.append((r.take("f"), r.take("f")))
+        n["tv"] = tv
+        faces = []
+        for _ in range(r.take("i")):
+            v = r.take("3H"); t = r.take("3H"); tid = r.take("H"); r.take("H"); r.take("i")
+            if ver >= 12:
+                r.take("i")
+            faces.append((v, t, tid))
+        n["faces"] = faces
+        r.raw(16 * r.take("i"))                    # position keyframes
+        r.raw(20 * r.take("i"))                    # rotation keyframes
+        nodes.append(n)
+    return {"textures": textures, "nodes": nodes}
+
+
+def node_vertices(n):
+    w = np.array(n["verts"], dtype=np.float64) @ np.array(n["offm"]).reshape(3, 3).T + np.array(n["offt"])
+    w = w * np.array(n["scale"])
+    ax = np.array(n["axis"])
+    L = np.linalg.norm(ax)
+    if L > 1e-6 and abs(n["angle"]) > 1e-6:
+        x, y, z = ax / L
+        c, s = math.cos(n["angle"]), math.sin(n["angle"])
+        R = np.array([[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
+                      [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
+                      [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]])
+        w = w @ R.T
+    return w                                       # +y is up
+
+
+def render_model(path, tex_path, ppu, pitch_deg=30.0, pad=2):
+    """Z-buffered orthographic render. Returns (RGBA image, (anchor_x, anchor_y)) or None."""
+    model = parse_rsm(Path(path).read_bytes())
+    cache, tris = {}, []
+    for n in model["nodes"]:
+        w = node_vertices(n)
+        for vi, ti, tid in n["faces"]:
+            name = model["textures"][n["tex"][tid] if tid < len(n["tex"]) else 0].replace("\\", "/")
+            if name not in cache:
+                p = tex_path(name)
+                cache[name] = np.array(Image.open(p).convert("RGBA")) if p else None
+            uv = np.array([n["tv"][t] for t in ti]) if n["tv"] else np.zeros((3, 2))
+            tris.append((w[list(vi)], uv, cache[name]))
+    if not tris:
+        return None
+    allv = np.vstack([t[0] for t in tris])
+    cx = (allv[:, 0].min() + allv[:, 0].max()) / 2
+    cz = (allv[:, 2].min() + allv[:, 2].max()) / 2
+    y0 = allv[:, 1].min()
+    pit = math.radians(pitch_deg)
+
+    def project(p):
+        x, y, z = p[:, 0] - cx, p[:, 1] - y0, p[:, 2] - cz
+        return x * ppu, -(y * math.cos(pit) + z * math.sin(pit)) * ppu, -z * math.cos(pit) + y * math.sin(pit)
+
+    pts = [project(t[0]) for t in tris]
+    minx = min(p[0].min() for p in pts) - pad
+    miny = min(p[1].min() for p in pts) - pad
+    W = math.ceil(max(p[0].max() for p in pts) + pad - minx)
+    H = math.ceil(max(p[1].max() for p in pts) + pad - miny)
+    img = np.zeros((H, W, 4), np.uint8)
+    zbuf = np.full((H, W), -1e9)
+    for (_, uv, tex), (sx, sy, dp) in zip(tris, pts):
+        if tex is None:
+            continue
+        sx, sy = sx - minx, sy - miny
+        xa, xb = max(0, math.floor(sx.min())), min(W - 1, math.ceil(sx.max()))
+        ya, yb = max(0, math.floor(sy.min())), min(H - 1, math.ceil(sy.max()))
+        d = (sy[1] - sy[2]) * (sx[0] - sx[2]) + (sx[2] - sx[1]) * (sy[0] - sy[2])
+        if xb < xa or yb < ya or abs(d) < 1e-9:
+            continue
+        gx, gy = np.meshgrid(np.arange(xa, xb + 1) + 0.5, np.arange(ya, yb + 1) + 0.5)
+        l0 = ((sy[1] - sy[2]) * (gx - sx[2]) + (sx[2] - sx[1]) * (gy - sy[2])) / d
+        l1 = ((sy[2] - sy[0]) * (gx - sx[2]) + (sx[0] - sx[2]) * (gy - sy[2])) / d
+        l2 = 1 - l0 - l1
+        inside = (l0 >= -1e-4) & (l1 >= -1e-4) & (l2 >= -1e-4)
+        if not inside.any():
+            continue
+        z = l0 * dp[0] + l1 * dp[1] + l2 * dp[2]
+        u = (l0 * uv[0, 0] + l1 * uv[1, 0] + l2 * uv[2, 0]) % 1.0
+        v = (l0 * uv[0, 1] + l1 * uv[1, 1] + l2 * uv[2, 1]) % 1.0
+        th, tw = tex.shape[:2]
+        c = tex[np.clip((v * th).astype(int), 0, th - 1), np.clip((u * tw).astype(int), 0, tw - 1)]
+        win = inside & (c[..., 3] > 128) & (z > zbuf[ya:yb + 1, xa:xb + 1])
+        zbuf[ya:yb + 1, xa:xb + 1][win] = z[win]
+        img[ya:yb + 1, xa:xb + 1][win] = c[win]
+    return Image.fromarray(img, "RGBA"), (round(-minx), round(-miny))
+
+
+def rsw_models(d):
+    """Model placements [(file, (x, y, z), scale)] from a 0x300-client RSW v2.1 (records scanned, not walked)."""
+    out, p = [], 200
+    while p < len(d) - RSW_REC:
+        if d[p:p + 4] == b"\x01\x00\x00\x00":
+            fn = d[p + RSW_FILE:p + RSW_FILE + 80].split(b"\0")[0]
+            if fn.lower().endswith(b".rsm"):
+                pos = struct.unpack_from("<3f", d, p + RSW_POS)
+                sc = struct.unpack_from("<3f", d, p + RSW_SCALE)
+                if all(abs(x) < 5000 for x in pos + sc):
+                    out.append((fn.decode("cp949", "replace").replace("\\", "/"), pos, sc))
+                    p += RSW_REC
+                    continue
+        p += 1
+    return out
+
+
+def gnd_size(path):
+    d = Path(path).read_bytes()
+    if d[:4] != b"GRGN":
+        raise ValueError("not a GND file")
+    return struct.unpack_from("<II", d, 6)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("manifest", help="rawmaps/<map>/manifest.json written by extract-grf.mjs --maps")
+    ap.add_argument("--out", default="assets", help="assets dir (writes decor/ and maps/<map>.rdec)")
+    ap.add_argument("--ppu", type=float, default=5.2, help="pixels per RO world unit (5.2 = 52 px GND cell)")
+    ap.add_argument("--prefix", action="append", default=None,
+                    help="only models whose path starts with this (default: 나무잡초꽃/ 외부소품/)")
+    ap.add_argument("--exclude", action="append", default=None,
+                    help="skip models whose path contains this (default: 이즈루드, big buildings that read wrong as a billboard)")
+    a = ap.parse_args()
+    prefixes = a.prefix or ["나무잡초꽃/", "외부소품/"]
+    excludes = a.exclude or ["이즈루드"]
+
+    mpath = Path(a.manifest)
+    man = json.loads(mpath.read_text(encoding="utf-8"))
+    root = mpath.parent
+    models = {k.lower(): root / v for k, v in man["models"].items()}
+    textures = {k.replace("\\", "/").lower(): root / v for k, v in man["textures"].items()}
+    tex_path = lambda n: textures.get(n.lower())
+    gw, gh = gnd_size(root / man["files"]["gnd"])
+    inst = rsw_models((root / man["files"]["rsw"]).read_bytes())
+
+    types, sprites, placed = {}, [], []
+    skipped = {}
+    for name, pos, sc in inst:
+        key = name.lower()
+        if (not any(name.startswith(p) for p in prefixes) or any(e in name for e in excludes)
+                or key not in models):
+            skipped[name] = skipped.get(name, 0) + 1
+            continue
+        if key not in types:
+            res = render_model(models[key], tex_path, a.ppu)
+            if res is None:
+                skipped[name] = skipped.get(name, 0) + 1
+                continue
+            types[key] = len(sprites)
+            sprites.append((name, res))
+        placed.append((types[key], gw + pos[0] / 5.0, gh - pos[2] / 5.0, max(1, round(sc[0] * 100))))
+
+    out = Path(a.out)
+    (out / "decor").mkdir(parents=True, exist_ok=True)
+    (out / "maps").mkdir(parents=True, exist_ok=True)
+    for i, (name, (im, anc)) in enumerate(sprites):
+        im.save(out / "decor" / f"{i}.png")
+        print(f"decor/{i}.png {im.size[0]}x{im.size[1]} anchor {anc}  {name}")
+    blob = bytearray(b"RDEC" + struct.pack("<HH", len(sprites), len(placed)))
+    for _, (im, anc) in sprites:
+        blob += struct.pack("<4H", im.size[0], im.size[1], anc[0], anc[1])
+    for t, x, y, s in placed:
+        blob += struct.pack("<Hff", t, x, y) + struct.pack("<H", min(s, 65535))
+    dest = out / "maps" / f"{man['map']}.rdec"
+    dest.write_bytes(bytes(blob))
+    print(f"{dest}: {len(sprites)} types, {len(placed)} instances; skipped {sum(skipped.values())} "
+          f"({', '.join(f'{k} x{v}' for k, v in sorted(skipped.items())[:6])})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

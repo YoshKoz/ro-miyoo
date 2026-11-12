@@ -30,3 +30,14 @@ Every format, flag, and formula used in this project cites its source here
 
 ## Asset formats (M2 — to be filled)
 - GRF (.grf) v0x200/0x300, .spr/.act, .rsw/.gnd/.gat — to be cited.
+
+## Map decor (tools/ro_decor.py)
+- RSM (GRSM v1.4) layout, as parsed by `tools/ro_decor.py`: header (anim length, shade type, alpha byte, 16 reserved),
+  40-byte texture names, then per node: names, texture ids, 3x3 offset matrix + offset, pos, rotation axis/angle,
+  scale, vertices, texcoords (colour u32 + u, v), faces (3 vertex ids, 3 texcoord ids, texture id, two-sided,
+  smooth group), then keyframes. Checked by parsing the 7 nature models of prt_fild08 to their last byte.
+- RSW v2.1 model records of the 0x300 client are 252 bytes: type i, name[40], anim type i, speed f, block i,
+  file[80], node[80], pos/rot/scale 3f each. The public spec says 40-byte names; this client does not.
+  Found by dumping a record; 570 models parse and match the manifest. Not independently confirmed beyond this map.
+- RSW -> GAT cell: `gat_x = gnd_w + x/5`, `gat_y = gnd_h - z/5`. Verified: of the 8 sign/axis-order variants only this
+  one puts tree centres on dark lightmap cells (mean luminance 165 vs 226 map-wide).
