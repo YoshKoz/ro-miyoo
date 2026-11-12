@@ -1,75 +1,162 @@
 #!/usr/bin/env bash
-# Build ro-miyoo inside WSL. Usage: ./build.sh [assets|host|test|arm|package|all]
-# Needs: data.grf extracted via tools (see docs), /opt/miyoomini-toolchain, /tmp/sdlc (toolchain/build-wsl.sh).
+# Build ro-miyoo. Usage: ./build.sh [assets|test|host|arm|bench|package|all]
+#
+# Paths are configurable through the environment (defaults in brackets):
+#   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
+#   MIYOO_SYSROOT  target sysroot      [/opt/miyoomini-toolchain/usr/arm-linux-gnueabihf/sysroot]
+#   SDLC           SDL2 build dir from toolchain/build-wsl.sh (install/ + steward/) [/tmp/sdlc]
+#   FONT           TTF copied into the package [first Liberation Sans found]
+# steward-fu mini_toolchain example:
+#   MIYOO_CROSS=/opt/mini/bin/arm-linux-gnueabihf- \
+#   MIYOO_SYSROOT=/opt/mini/arm-buildroot-linux-gnueabihf/sysroot ./build.sh all
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SRC="engine/core.c engine/atlas.c engine/render.c engine/main.c"
-CFLAGS="-std=c99 -O2 -Wall -Wextra -Iengine"
-CROSS=/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-
-SDLC=/tmp/sdlc
-SYSROOT=/opt/miyoomini-toolchain/usr/arm-linux-gnueabihf/sysroot
+SRC=(engine/core.c engine/assets.c engine/atlas.c engine/render.c engine/main.c)
+CFLAGS=(-std=c99 -O2 -Wall -Wextra -Iengine)
+ARMFLAGS=(-march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard)
+CROSS="${MIYOO_CROSS:-/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-}"
+SYSROOT="${MIYOO_SYSROOT:-/opt/miyoomini-toolchain/usr/arm-linux-gnueabihf/sysroot}"
+SDLC="${SDLC:-/tmp/sdlc}"
+VERSION="$(git describe --always --dirty 2>/dev/null || echo unknown)"
 
+find_font() {
+    if [ -n "${FONT:-}" ]; then echo "$FONT"; return; fi
+    for f in /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf \
+             /usr/share/fonts/liberation/LiberationSans-Regular.ttf \
+             /usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf; do
+        [ -f "$f" ] && { echo "$f"; return; }
+    done
+    echo "no Liberation Sans font found; set FONT=" >&2
+    return 1
+}
+
+# Stage engine assets. Converted RO assets (data/conv, from your own data.grf)
+# are used when present; the asset-free playtest map is always generated.
 assets() {
     mkdir -p assets/sprites assets/maps assets/fonts
-    cp data/conv/sprites/*.png data/conv/sprites/*.rspr assets/sprites/
-    for m in prt_fild08; do
-        cp "data/conv/maps/$m.rmap" "data/conv/maps/$m.rgnd" "data/conv/maps/${m}_ground.png" assets/maps/
-    done
-    [ -f assets/fonts/LiberationSans-Regular.ttf ] || cp /usr/share/fonts/liberation/LiberationSans-Regular.ttf assets/fonts/
-    cp data/conv/icon.png assets/icon.png
+    if compgen -G "data/conv/sprites/*.rspr" >/dev/null; then
+        cp data/conv/sprites/*.png data/conv/sprites/*.rspr assets/sprites/
+        echo "assets: RO sprites from data/conv"
+    else
+        echo "assets: no data/conv sprites, engine will use placeholder sprites"
+    fi
+    if [ -f data/conv/maps/prt_fild08.rmap ]; then
+        cp data/conv/maps/prt_fild08.rmap data/conv/maps/prt_fild08.rgnd data/conv/maps/prt_fild08_ground.png assets/maps/
+        echo "assets: prt_fild08 from data/conv"
+    fi
+    python3 tools/gen_playtest_map.py assets/maps/playtest.txt
+    cp "$(find_font)" assets/fonts/LiberationSans-Regular.ttf
+    if [ -f data/conv/icon.png ]; then cp data/conv/icon.png assets/icon.png
+    else uv run --quiet tools/gen_icon.py assets/icon.png; fi
     du -sh assets
+}
+
+# Unit + regression tests, with ASan/UBSan when the host compiler supports it.
+test_() {
+    mkdir -p build
+    # shellcheck disable=SC2054  # the comma is part of the -fsanitize value
+    local san=(-fsanitize=address,undefined -fno-sanitize-recover=all)
+    if ! echo 'int main(void){return 0;}' | gcc -x c - "${san[@]}" -o build/.santest 2>/dev/null; then san=(); fi
+    rm -f build/.santest
+    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_test engine/core.c engine/test_headless.c -lm
+    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_regress engine/core.c engine/assets.c engine/test_regress.c -lm
+    (cd build && ./ro_test && ./ro_regress)
 }
 
 host() {
     mkdir -p build
-    # shellcheck disable=SC2086
-    gcc $CFLAGS -o build/ro_host $SRC $(pkg-config --cflags --libs sdl2 SDL2_ttf glesv2) -lm
+    # shellcheck disable=SC2046  # pkg-config output must word-split into flags
+    gcc "${CFLAGS[@]}" -o build/ro_host "${SRC[@]}" $(pkg-config --cflags --libs sdl2 SDL2_ttf glesv2) -lm
     echo "host: build/ro_host"
-}
-
-test_() {
-    mkdir -p build
-    gcc -std=c99 -O1 -Wall -Wextra -Iengine -o build/ro_test engine/core.c engine/test_headless.c -lm
-    ./build/ro_test
 }
 
 arm() {
     mkdir -p build
-    # shellcheck disable=SC2086
-    ${CROSS}gcc $CFLAGS -I$SDLC/install/include -I$SDLC/steward/sdl2/src/video/khronos \
-        -o build/ro_miyoo $SRC \
-        $SDLC/install/lib/libSDL2_ttf.a $SDLC/install/lib/libSDL2.a \
-        -L$SDLC/install/lib -ljson-c \
-        -L$SDLC/steward/mini/lib -lmi_gfx -lmi_sys -lmi_common -lmi_ao -lshmvar \
-        -L$SDLC/steward/prebuilt/640x480 -lEGL -lGLESv2 \
-        -L$SYSROOT/usr/lib -lfreetype -lm -lpthread -ldl -lrt
-    ${CROSS}strip build/ro_miyoo
+    "${CROSS}gcc" "${CFLAGS[@]}" "${ARMFLAGS[@]}" -DRO_VERSION="\"$VERSION\"" \
+        -I"$SDLC/install/include" -I"$SDLC/steward/sdl2/src/video/khronos" \
+        -o build/ro_miyoo "${SRC[@]}" \
+        "$SDLC/install/lib/libSDL2_ttf.a" "$SDLC/install/lib/libSDL2.a" \
+        -L"$SDLC/install/lib" -ljson-c \
+        -L"$SDLC/steward/mini/lib" -lmi_gfx -lmi_sys -lmi_common -lmi_ao -lshmvar \
+        -L"$SDLC/steward/prebuilt/640x480" -lEGL -lGLESv2 \
+        --sysroot="$SYSROOT" -L"$SYSROOT/usr/lib" -lfreetype -lm -lpthread -ldl -lrt
+    "${CROSS}strip" build/ro_miyoo
     file build/ro_miyoo
 }
 
+bench() {
+    mkdir -p build
+    "${CROSS}gcc" -std=c99 -O2 "${ARMFLAGS[@]}" -DSDL_USE_BUILTIN_OPENGL_DEFINITIONS \
+        bench/meminfo.c bench/gles.c bench/main.c -I"$SDLC/install/include" \
+        "$SDLC/install/lib/libSDL2.a" -L"$SDLC/install/lib" -ljson-c \
+        -L"$SDLC/steward/mini/lib" -lmi_gfx -lmi_sys -lmi_common -lmi_ao -lshmvar \
+        -L"$SDLC/steward/prebuilt/640x480" -lEGL -lGLESv2 \
+        --sysroot="$SYSROOT" -L"$SYSROOT/usr/lib" -lm -lpthread -ldl -lrt -o build/robench
+    "${CROSS}strip" build/robench
+    file build/robench
+}
+
+# Libraries the device firmware already provides; everything else that a
+# binary needs (transitively) is copied from the sysroot into the app's lib/.
+DEVICE_LIBS='^(libc|libm|libpthread|libdl|librt|ld-linux-armhf|libmi_[a-z]+|libshmvar|libEGL|libGLESv2|libgcc_s)\.so'
+
+copy_needed() { # <elf> <dest-lib-dir>
+    local queue=("$1") seen=" " f lib
+    while [ ${#queue[@]} -gt 0 ]; do
+        f="${queue[0]}"; queue=("${queue[@]:1}")
+        while read -r lib; do
+            [[ "$lib" =~ $DEVICE_LIBS ]] && continue
+            [[ "$seen" == *" $lib "* ]] && continue
+            seen+="$lib "
+            local src
+            src="$(find "$SYSROOT/usr/lib" "$SYSROOT/lib" -maxdepth 1 -name "$lib" 2>/dev/null | head -1)"
+            [ -n "$src" ] || { echo "package: $lib not found in sysroot" >&2; return 1; }
+            cp -L "$src" "$2/"
+            queue+=("$2/$lib")
+        done < <("${CROSS}readelf" -d "$f" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')
+    done
+    echo "package: bundled libs:${seen}"
+}
+
 package() {
-    local out=build/ROMiyoo
-    rm -rf "$out"
+    local root=build/ROMiyoo-playtest out app
+    rm -rf "$root" build/ROMiyoo-playtest.zip
+    out="$root/App/ROMiyoo"
     mkdir -p "$out/lib"
     cp build/ro_miyoo "$out/"
     cp -r assets "$out/"
-    for l in libfreetype.so.6 libpng16.so.16 libz.so.1; do cp -L "$SYSROOT/usr/lib/$l" "$out/lib/"; done
-    cp $SDLC/steward/prebuilt/640x480/libEGL.so $SDLC/steward/prebuilt/640x480/libGLESv2.so "$out/lib/"
+    rm -f "$out/assets/icon.png"
+    copy_needed build/ro_miyoo "$out/lib"
+    # steward-fu SDL2 renders through SwiftShader (CPU) EGL/GLES2; ship those builds.
+    cp "$SDLC/steward/prebuilt/640x480/libEGL.so" "$SDLC/steward/prebuilt/640x480/libGLESv2.so" "$out/lib/"
     sed 's/\r$//' packaging/launch.sh > "$out/launch.sh"
     cp packaging/config.json "$out/"
     cp assets/icon.png "$out/icon.png"
     chmod +x "$out/launch.sh" "$out/ro_miyoo"
-    (cd build && rm -f ROMiyoo.zip && zip -qr ROMiyoo.zip ROMiyoo)
-    du -sh "$out" build/ROMiyoo.zip
+    if [ -f build/robench ]; then
+        app="$root/App/ROBench"
+        mkdir -p "$app/lib"
+        cp build/robench "$app/"
+        cp "$SDLC/steward/prebuilt/640x480/libEGL.so" "$SDLC/steward/prebuilt/640x480/libGLESv2.so" "$app/lib/"
+        copy_needed build/robench "$app/lib"
+        sed 's/\r$//' packaging/bench/launch.sh > "$app/launch.sh"
+        cp packaging/bench/config.json "$app/"
+        uv run --quiet tools/gen_icon.py "$app/icon.png" BENCH
+        chmod +x "$app/launch.sh" "$app/robench"
+    fi
+    sed "s/@VERSION@/$VERSION/" packaging/PLAYTEST.md > "$root/PLAYTEST.md"
+    (cd "$root" && zip -qr ../ROMiyoo-playtest.zip .)
+    du -sh "$root" build/ROMiyoo-playtest.zip
 }
 
 case "${1:-all}" in
     assets) assets ;;
-    host) host ;;
     test) test_ ;;
+    host) host ;;
     arm) arm ;;
+    bench) bench ;;
     package) package ;;
-    all) assets; test_; host; arm; package ;;
+    all) assets; test_; arm; bench; package ;;
     *) echo "unknown target $1" >&2; exit 2 ;;
 esac

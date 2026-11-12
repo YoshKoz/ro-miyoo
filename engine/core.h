@@ -15,6 +15,7 @@
 #define RO_MAX_MONSTERS 32
 #define RO_MAX_GROUND_ITEMS 32
 #define RO_MAX_INV 24
+#define RO_MAX_STACK 999
 #define RO_MAX_MAP_W 512
 #define RO_MAX_MAP_H 512
 
@@ -106,7 +107,8 @@ typedef struct {
     int str, agi, vit, int_, dex, luk;
     int atk, def;
     int gold;
-    int inv[RO_MAX_INV];           /* ITEM_*, 0 = empty */
+    int inv[RO_MAX_INV];           /* ITEM_* per slot, 0 = empty */
+    int inv_n[RO_MAX_INV];         /* stack count per slot (1..RO_MAX_STACK), 0 when empty */
     int attack_cd;
     char msg[80];
     int msg_t;                     /* ticks remaining */
@@ -155,9 +157,15 @@ typedef struct {
 const RoMonDef *ro_mon_def(int type);
 const RoItemDef *ro_item_def(int type);
 
-/* Lifecycle */
+/* Lifecycle. ro_world_new does not need an initialised RoWorld. On failure
+ * the world is left zeroed (safe to pass to ro_world_free). */
 int  ro_world_new(RoWorld *w, const char *map_path);
 void ro_world_free(RoWorld *w);
+
+/* Inventory */
+int  ro_inv_count(const RoPlayer *p, int type);           /* total stacked count of an item */
+int  ro_inv_add(RoPlayer *p, int type, int n);            /* 1 if all n fit, else 0 (nothing added) */
+int  ro_inv_take(RoPlayer *p, int type);                  /* remove one; 1 on success */
 
 /* Simulation */
 void ro_tick(RoWorld *w, const RoInput *in);
@@ -179,14 +187,22 @@ uint32_t ro_rng(RoWorld *w);
 int  ro_rand_range(RoWorld *w, int lo, int hi);          /* inclusive */
 
 /* Status message */
+#if defined(__GNUC__) || defined(__clang__)
+void ro_msg(RoWorld *w, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+#else
 void ro_msg(RoWorld *w, const char *fmt, ...);
+#endif
 
-/* Save / load (versioned binary) */
+/* Save / load (versioned, little-endian binary, independent of host layout).
+ * ro_save writes to "<path>.tmp" and renames, so a crash never leaves a
+ * half-written save. ro_load does not need an initialised RoWorld: on success
+ * it holds the map plus the saved state; on failure it is zeroed and 0 is
+ * returned (old or corrupt saves are rejected, never partially applied). */
 int  ro_save(const RoWorld *w, const char *path);
 int  ro_load(RoWorld *w, const char *path, const char *map_path);
 
 #define RO_SAVE_PATH "save.dat"
 #define RO_SAVE_MAGIC "ROMS"
-#define RO_SAVE_VERSION 1
+#define RO_SAVE_VERSION 2
 
 #endif /* RO_CORE_H */

@@ -75,7 +75,35 @@ No undefined SDL_/IMG_/Mix_/TTF_ symbols (all statically linked).
 - harfbuzz (better Korean text shaping) was left OFF for SDL2_ttf to minimize
   deps; can be enabled later if M5 text needs it.
 
-## M1 — Device measurements  [DEFERRED]
+## 2026-11-12 — stability fixes + playtest build  [DONE, device run pending]
+
+Fixed (each pinned by `engine/test_regress.c`, 41 checks, ASan/UBSan/LSan clean,
+also passing as ARM code under `qemu-arm -cpu cortex-a7`):
+- `ro_load` freed an uninitialised pointer on the caller's world (crash at start
+  when the world held stack garbage); now builds into a scratch world and only
+  commits on success. Failed loads leak nothing.
+- Map parsers leaked tiles on every failure path; ASCII rows capped near 255 chars.
+- Inventory stored stacks by incrementing the item id (two red potions became a
+  yellow one); now per-slot type + count, stack cap 999.
+- Save stored gold/hp/sp as u16 (70000 zeny -> 4464) in host byte order; save v2
+  is little-endian with u32 values, fully range-checked, rejected on any
+  truncation, corruption or trailing data, and written atomically (tmp + rename).
+- `.rspr`/`.rgnd` loaders read past the buffer on bad lengths; parsing moved to
+  GL-free `engine/assets.c` with full bounds checks (frames must lie inside the
+  atlas), fuzzed in the regression test.
+- Shader compile/link errors, missing font, and render-init failure are handled.
+- Monsters zig-zagged diagonally while chasing; facing now uses a 22-degree threshold.
+
+Playtest: without converted assets the engine uses the procedural placeholder
+atlas and `assets/maps/playtest.txt` (96x72, 30 monsters, from
+`tools/gen_playtest_map.py`). It logs fps, worst frame, VmRSS/VmHWM and
+MemAvailable every 10 s and shows fps + RSS on screen.
+
+Evidence on the build host (not the device): ARM ELF `build/ro_miyoo` armv7-a
+hard-float VFPv4/NEON, max GLIBC_2.28; runs headless under qemu with the vendor
+`libmi_*` and SwiftShader libs. Host build: 40 s run with stable VmRSS.
+
+## M1 — Device measurements  [PACKAGED, awaiting device run]
 
 The M1 benchmark was fully built and packaged as the Onion app `E:\App\ROBench`
 (`bench/robench`, 5,267,308 B ARM ELF; `file` + `readelf -A` confirm ARMv7

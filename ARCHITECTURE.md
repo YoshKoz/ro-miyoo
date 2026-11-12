@@ -24,9 +24,11 @@ Facts below come from reading the source (`engine/`, `tools/`, `build.sh`) and `
 |---|---|
 | `engine/core.h`, `core.c` | Pure-C99 simulation. No SDL, no GL. `RoWorld` holds map, player, up to 32 monsters, 32 ground items. `ro_tick()` advances one 25 ms step (40 Hz). Map parsing (`.rmap` binary, plus a legacy ASCII format), monster AI (idle/chase/attack/dead + respawn), player movement/attack, potions, EXP/level, xorshift32 RNG, versioned binary save/load (`save.dat`, magic `ROMS`, v1). Only allocation: map tile buffer (`ro_world_new` / `ro_world_free`). |
 | `engine/render.c`, `render.h` | GLES2 renderer: RO ground mesh from `.rgnd`, sprite atlases from `.rspr` + PNG (decoded via vendored `stb_image`), Y-sorted entities, SDL2_ttf text HUD (4 cached text slots). Up to 4096 quads/frame. |
-| `engine/atlas.c`, `atlas.h` | Deterministic procedural placeholder tile atlas, used when no assets exist. |
+| `engine/assets.c`, `assets.h` | GL-free, bounds-checked parsers for `.rspr` and `.rgnd` plus file reading; unit- and fuzz-tested. |
+| `engine/atlas.c`, `atlas.h` | Deterministic procedural placeholder atlas (tiles, player, 3 monsters, items), used when no RO assets exist. |
 | `engine/main.c` | Entry point. SDL2 init, input mapping, fixed-timestep loop, `--headless`, `--map`, `--font`, `--assets`, `--save-path`, screenshot/demo autoplay flags. |
-| `engine/test_headless.c` | Core-only test (movement, collision, combat, pickup, save/load round-trip). 14 assertions. |
+| `engine/test_headless.c` | Core-only test (movement, collision, combat, pickup, save/load round-trip). |
+| `engine/test_regress.c` | Regression and robustness tests: save/load (truncation + bit-flip fuzzing), maps, inventory, asset parsers. |
 | `tools/ro_convert.py` | PC-side converter, run with `uv` (Pillow). Subcommands: `sprite`, `gat`, `gnd`. |
 | `toolchain/` | Cross toolchain files, `build-wsl.sh` (static SDL2 family), `Dockerfile` (never executed, see BUILD). |
 | `packaging/` | Onion OS app manifest (`config.json`) and `launch.sh` (pauses MainUI, sets `LD_LIBRARY_PATH`, runs binary). |

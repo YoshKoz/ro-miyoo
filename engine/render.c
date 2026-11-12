@@ -2,6 +2,7 @@
  * Assets come from tools/ro_convert.py (.rgnd/.rspr + PNG atlases). */
 #include "render.h"
 #include "atlas.h"
+#include "assets.h"
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_ttf.h>
@@ -12,20 +13,19 @@
 
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_ONLY_PNG
-#define STBI_NO_STDIO_ERRORS
 #include "third_party/stb_image.h"
 
 #define MAX_QUADS 4096
 #define CELL_PX 26.0f                  /* screen px per RO cell */
 #define ZOOM (CELL_PX / (float)RO_TILE)
-#define TEXT_SLOTS 4
+#define TEXT_SLOTS 5
 
-typedef struct { uint16_t x, y, w, h; int16_t ox, oy, ax, ay; } SprFrame;
-typedef struct { uint16_t delay, n; SprFrame *f; } SprAction;
-typedef struct { GLuint tex; float iw, ih; int n_actions; SprAction *a; } Spr;
+typedef RoSprFrame SprFrame;
+typedef RoSprAction SprAction;
+typedef struct { GLuint tex; float iw, ih; int n_actions; SprAction *a; RoSprMeta meta; } Spr;
 
-typedef struct { uint8_t slot; uint16_t uv[8]; uint8_t rgb[3]; } GndCell;
-typedef struct { int w, h; GLuint tex; GndCell *c; } Gnd;
+typedef RoGndCell GndCell;
+typedef struct { int w, h; GLuint tex; GndCell *c; RoGndMeta meta; } Gnd;
 
 typedef struct { GLuint tex; int w, h; char s[96]; } TextSlot;
 
@@ -44,7 +44,9 @@ struct RoRenderer {
     TTF_Font *font;
     TextSlot text[TEXT_SLOTS];
     Spr spr[SPR_COUNT];
+    int have_spr;                  /* 1 = real RO sprites loaded, 0 = procedural placeholders */
     Gnd gnd;
+    char debug[96];                /* optional perf line, top right */
     RVec2 last_pos[RO_MAX_MONSTERS + 1];
     int moving[RO_MAX_MONSTERS + 1];
 };
@@ -74,8 +76,18 @@ static const char FS_SRC[] =
 
 static GLuint compile(GLenum type, const char *src) {
     GLuint s = glCreateShader(type);
+    if (!s) return 0;
     glShaderSource(s, 1, &src, NULL);
     glCompileShader(s);
+    GLint ok = 0;
+    glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
+    if (!ok) {
+        char log[512];
+        glGetShaderInfoLog(s, (GLsizei)sizeof log, NULL, log);
+        fprintf(stderr, "shader compile failed: %s\n", log);
+        glDeleteShader(s);
+        return 0;
+    }
     return s;
 }
 
@@ -101,72 +113,58 @@ static GLuint load_png(const char *path, int *w, int *h, GLint filter) {
     return t;
 }
 
-static void *slurp(const char *path, long *len) {
-    FILE *f = fopen(path, "rb");
-    if (!f) return NULL;
-    fseek(f, 0, SEEK_END);
-    *len = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    void *b = malloc((size_t)*len);
-    if (b && fread(b, 1, (size_t)*len, f) != (size_t)*len) { free(b); b = NULL; }
-    fclose(f);
-    return b;
+static void spr_free(Spr *s) {
+    if (s->tex) glDeleteTextures(1, &s->tex);
+    ro_rspr_free(&s->meta);
+    memset(s, 0, sizeof *s);
 }
 
 static int load_spr(Spr *s, const char *dir, const char *name) {
     char path[512];
     long len;
+    memset(s, 0, sizeof *s);
     snprintf(path, sizeof path, "%s/sprites/%s.rspr", dir, name);
-    uint8_t *b = (uint8_t *)slurp(path, &len);
-    if (!b || len < 10 || memcmp(b, "RSPR", 4) != 0) { fprintf(stderr, "bad %s\n", path); free(b); return 0; }
-    uint16_t hdr[3];
-    memcpy(hdr, b + 4, 6);
-    s->n_actions = hdr[2];
-    s->a = (SprAction *)calloc((size_t)s->n_actions, sizeof *s->a);
-    long p = 10;
-    for (int i = 0; i < s->n_actions && p + 4 <= len; i++) {
-        memcpy(&s->a[i].delay, b + p, 2);
-        memcpy(&s->a[i].n, b + p + 2, 2);
-        p += 4;
-        s->a[i].f = (SprFrame *)malloc((size_t)s->a[i].n * sizeof(SprFrame));
-        memcpy(s->a[i].f, b + p, (size_t)s->a[i].n * sizeof(SprFrame));
-        p += (long)s->a[i].n * (long)sizeof(SprFrame);
-    }
+    uint8_t *b = (uint8_t *)ro_slurp(path, &len);
+    int ok = ro_rspr_parse(b, len, &s->meta);
     free(b);
-    int w, h;
+    if (!ok) { fprintf(stderr, "missing or corrupt %s\n", path); return 0; }
+    s->n_actions = s->meta.n_actions;
+    s->a = s->meta.a;
+    int w = 0, h = 0;
     snprintf(path, sizeof path, "%s/sprites/%s.png", dir, name);
     s->tex = load_png(path, &w, &h, GL_NEAREST);
+    if (!s->tex || w != s->meta.atlas_w || h != s->meta.atlas_h) {
+        fprintf(stderr, "atlas %s missing or size mismatch\n", path);
+        spr_free(s);
+        return 0;
+    }
     s->iw = 1.0f / (float)w;
     s->ih = 1.0f / (float)h;
-    return s->tex != 0 && p == len;
+    return 1;
 }
 
 static int load_gnd(Gnd *g, const char *map_path) {
     char base[480], path[512];
+    memset(g, 0, sizeof *g);
     snprintf(base, sizeof base, "%s", map_path);
     char *dot = strrchr(base, '.');
     if (dot) *dot = 0;
     long len;
     snprintf(path, sizeof path, "%s.rgnd", base);
-    uint8_t *b = (uint8_t *)slurp(path, &len);
-    if (!b || len < 12 || memcmp(b, "RGND", 4) != 0) { free(b); return 0; }
-    uint16_t hdr[4];
-    memcpy(hdr, b + 4, 8);
-    g->w = hdr[0];
-    g->h = hdr[1];
-    if (len != 12 + (long)g->w * g->h * 20) { free(b); return 0; }
-    g->c = (GndCell *)malloc((size_t)g->w * g->h * sizeof(GndCell));
-    for (int i = 0; i < g->w * g->h; i++) {
-        const uint8_t *q = b + 12 + (size_t)i * 20;
-        g->c[i].slot = q[0];
-        memcpy(g->c[i].uv, q + 1, 16);
-        memcpy(g->c[i].rgb, q + 17, 3);
-    }
+    uint8_t *b = (uint8_t *)ro_slurp(path, &len);
+    int ok = ro_rgnd_parse(b, len, RO_MAX_MAP_W, RO_MAX_MAP_H, &g->meta);
     free(b);
-    int w, h;
+    if (!ok) return 0;
+    g->w = g->meta.w; g->h = g->meta.h; g->c = g->meta.c;
+    int tw, th;
     snprintf(path, sizeof path, "%s_ground.png", base);
-    g->tex = load_png(path, &w, &h, GL_LINEAR);
-    return g->tex != 0;
+    g->tex = load_png(path, &tw, &th, GL_LINEAR);
+    if (!g->tex) { ro_rgnd_free(&g->meta); memset(g, 0, sizeof *g); return 0; }
+    return 1;
+}
+
+void ro_render_set_debug(RoRenderer *r, const char *line) {
+    snprintf(r->debug, sizeof r->debug, "%s", line ? line : "");
 }
 
 RoRenderer *ro_render_alloc(void) {
@@ -174,18 +172,26 @@ RoRenderer *ro_render_alloc(void) {
 }
 
 int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, const char *map_path) {
-    if (TTF_Init() != 0) return 0;
-    r->font = TTF_OpenFont(font_path, 16);
-    if (!r->font) { TTF_Quit(); return 0; }
+    /* Text is optional: without a font the game still runs, only the HUD text is missing. */
+    if (TTF_Init() == 0) {
+        r->font = TTF_OpenFont(font_path, 16);
+        if (!r->font) fprintf(stderr, "font %s: %s (HUD text disabled)\n", font_path, TTF_GetError());
+    } else {
+        fprintf(stderr, "TTF_Init: %s (HUD text disabled)\n", TTF_GetError());
+    }
 
     GLuint vs = compile(GL_VERTEX_SHADER, VS_SRC);
     GLuint fs = compile(GL_FRAGMENT_SHADER, FS_SRC);
+    if (!vs || !fs) return 0;
     r->prog = glCreateProgram();
     glAttachShader(r->prog, vs);
     glAttachShader(r->prog, fs);
     glLinkProgram(r->prog);
     glDeleteShader(vs);
     glDeleteShader(fs);
+    GLint linked = 0;
+    glGetProgramiv(r->prog, GL_LINK_STATUS, &linked);
+    if (!linked) { fprintf(stderr, "shader link failed\n"); return 0; }
     r->aPos = glGetAttribLocation(r->prog, "aPos");
     r->aUV = glGetAttribLocation(r->prog, "aUV");
     r->aColor = glGetAttribLocation(r->prog, "aColor");
@@ -202,10 +208,16 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, 
     static const uint8_t white[4] = { 255, 255, 255, 255 };
     r->white_tex = make_tex(1, 1, GL_RGBA, white, GL_NEAREST);
 
-    for (int i = 0; i < SPR_COUNT; i++)
-        if (!load_spr(&r->spr[i], asset_dir, SPR_FILES[i])) return 0;
+    /* Real RO sprites if all are present; otherwise the procedural placeholder atlas. */
+    r->have_spr = 1;
+    for (int i = 0; i < SPR_COUNT && r->have_spr; i++)
+        if (!load_spr(&r->spr[i], asset_dir, SPR_FILES[i])) r->have_spr = 0;
+    if (!r->have_spr) {
+        for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->spr[i]);
+        fprintf(stderr, "RO sprites not found in %s, using placeholder sprites\n", asset_dir);
+    }
     if (!load_gnd(&r->gnd, map_path))
-        fprintf(stderr, "no ground mesh for %s, drawing walk grid\n", map_path);
+        fprintf(stderr, "no ground mesh for %s, drawing placeholder tiles\n", map_path);
 
     glBindBuffer(GL_ARRAY_BUFFER, r->vbo);
     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(MAX_QUADS * 6 * 8 * sizeof(float)), NULL, GL_DYNAMIC_DRAW);
@@ -226,18 +238,15 @@ void ro_render_free(RoRenderer *r) {
     if (!r) return;
     if (r->prog) glDeleteProgram(r->prog);
     if (r->vbo) glDeleteBuffers(1, &r->vbo);
-    glDeleteTextures(1, &r->atlas_tex);
-    glDeleteTextures(1, &r->white_tex);
-    for (int i = 0; i < SPR_COUNT; i++) {
-        glDeleteTextures(1, &r->spr[i].tex);
-        for (int a = 0; a < r->spr[i].n_actions; a++) free(r->spr[i].a[a].f);
-        free(r->spr[i].a);
-    }
-    glDeleteTextures(1, &r->gnd.tex);
-    free(r->gnd.c);
-    for (int i = 0; i < TEXT_SLOTS; i++) glDeleteTextures(1, &r->text[i].tex);
+    if (r->atlas_tex) glDeleteTextures(1, &r->atlas_tex);
+    if (r->white_tex) glDeleteTextures(1, &r->white_tex);
+    for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->spr[i]);
+    if (r->gnd.tex) glDeleteTextures(1, &r->gnd.tex);
+    ro_rgnd_free(&r->gnd.meta);
+    for (int i = 0; i < TEXT_SLOTS; i++)
+        if (r->text[i].tex) glDeleteTextures(1, &r->text[i].tex);
     if (r->font) TTF_CloseFont(r->font);
-    TTF_Quit();
+    if (TTF_WasInit()) TTF_Quit();
     free(r->verts);
     free(r->atlas_px);
     free(r);
@@ -305,7 +314,7 @@ static void draw_frame(RoRenderer *r, const Spr *s, const SprFrame *f, float fx,
 
 static void text_line(RoRenderer *r, int slot, const char *s, float x, float y, float cr, float cg, float cb) {
     TextSlot *t = &r->text[slot];
-    if (!s || !*s) return;
+    if (!r->font || !s || !*s) return;
     if (strcmp(s, t->s) != 0 || !t->tex) {
         SDL_Surface *src = TTF_RenderUTF8_Blended(r->font, s, (SDL_Color){ 255, 255, 255, 255 });
         if (!src) return;
@@ -369,14 +378,17 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
                 quad4(r, xy, uv, col);
             }
     } else {
-        int tx0 = (int)(cx / RO_TILE), ty0 = (int)(cy / RO_TILE);
+        use_tex(r, r->atlas_tex);
+        int tx0 = (int)floorf(cx / RO_TILE), ty0 = (int)floorf(cy / RO_TILE);
         for (int ty = ty0; ty <= ty0 + (int)(view_h / RO_TILE) + 1; ty++)
             for (int tx = tx0; tx <= tx0 + (int)(view_w / RO_TILE) + 1; tx++) {
                 int t = ro_map_tile(w, tx, ty);
                 if (t < 0) continue;
-                float g = ro_map_walkable(w, tx, ty) ? 0.35f : 0.12f;
-                rect(r, SX(tx * RO_TILE), SY(ty * RO_TILE), SX((tx + 1) * RO_TILE), SY((ty + 1) * RO_TILE),
-                     g * 0.8f, g * 1.3f, g * 0.6f, 1);
+                float u0, v0, u1, v1;
+                ro_atlas_tile_uv(t, &u0, &v0, &u1, &v1);
+                quad(r, floorf(SX(tx * RO_TILE)), floorf(SY(ty * RO_TILE)),
+                     floorf(SX((tx + 1) * RO_TILE)), floorf(SY((ty + 1) * RO_TILE)),
+                     u0, v0, u1, v1, 1, 1, 1, 1);
             }
     }
 
@@ -413,10 +425,19 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
     for (int i = 0; i < n; i++) {
         if (ents[i].kind == 0) {
             const RoMonster *m = &w->mons[ents[i].idx];
-            const Spr *s = &r->spr[m->type == MON_PORING ? SPR_PORING : m->type == MON_LUNATIC ? SPR_LUNATIC : SPR_FABRE];
-            int group = m->state == RO_MON_ATTACK ? 2 : r->moving[ents[i].idx] ? 1 : 0;
             float fx = SX(m->pos.x + 24), fy = SY(m->pos.y + 40);
-            draw_frame(r, s, spr_frame(s, group, m->facing, t_ms + m->id * 97), fx, fy, 1);
+            if (r->have_spr) {
+                const Spr *s = &r->spr[m->type == MON_PORING ? SPR_PORING : m->type == MON_LUNATIC ? SPR_LUNATIC : SPR_FABRE];
+                int group = m->state == RO_MON_ATTACK ? 2 : r->moving[ents[i].idx] ? 1 : 0;
+                draw_frame(r, s, spr_frame(s, group, m->facing, t_ms + m->id * 97), fx, fy, 1);
+            } else {
+                static const int dir4[8] = { 0, 1, 2, 3, 1, 1, 3, 3 };
+                float u0, v0, u1, v1;
+                ro_atlas_monster_uv(m->type, dir4[m->facing & 7], m->anim_frame, &u0, &v0, &u1, &v1);
+                use_tex(r, r->atlas_tex);
+                float hs = 24.0f * ZOOM * 1.4f;
+                quad(r, floorf(fx - hs), floorf(fy - 2 * hs + 4), floorf(fx + hs), floorf(fy + 4), u0, v0, u1, v1, 1, 1, 1, 1);
+            }
             if (m->hp < m->max_hp) {
                 float bw = 30.0f * (float)m->hp / (float)m->max_hp;
                 rect(r, fx - 15, fy + 4, fx + 15, fy + 8, 0.1f, 0.1f, 0.1f, 0.9f);
@@ -435,21 +456,27 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
             int group = attacking ? 10 : r->moving[w->n_mons] ? 1 : 0;
             int pt = attacking ? (40 - p->attack_cd) * RO_TICK_MS : t_ms;
             float fx = SX(p->pos.x + 24), fy = SY(p->pos.y + 40);
-            const SprFrame *bf = spr_frame(&r->spr[SPR_BODY], group, p->facing, pt);
-            const SprFrame *hf = spr_frame(&r->spr[SPR_HEAD], group, p->facing, pt);
-            draw_frame(r, &r->spr[SPR_BODY], bf, fx, fy, 1);
-            if (bf && hf)
-                draw_frame(r, &r->spr[SPR_HEAD], hf, fx + bf->ax - hf->ax, fy + bf->ay - hf->ay, 1);
+            if (r->have_spr) {
+                const SprFrame *bf = spr_frame(&r->spr[SPR_BODY], group, p->facing, pt);
+                const SprFrame *hf = spr_frame(&r->spr[SPR_HEAD], group, p->facing, pt);
+                draw_frame(r, &r->spr[SPR_BODY], bf, fx, fy, 1);
+                if (bf && hf)
+                    draw_frame(r, &r->spr[SPR_HEAD], hf, fx + bf->ax - hf->ax, fy + bf->ay - hf->ay, 1);
+            } else {
+                float u0, v0, u1, v1;
+                ro_atlas_player_uv(p->facing, p->anim_frame, &u0, &v0, &u1, &v1);
+                use_tex(r, r->atlas_tex);
+                float hs = 24.0f * ZOOM * 1.6f;
+                float lunge = attacking ? 2.0f : 0.0f;
+                quad(r, floorf(fx - hs), floorf(fy - 2 * hs + 4 - lunge), floorf(fx + hs), floorf(fy + 4 - lunge),
+                     u0, v0, u1, v1, 1, 1, 1, 1);
+            }
         }
     }
 
     /* HUD */
     char line[96];
-    int potions = 0, high = 0;
-    for (int i = 0; i < RO_MAX_INV; i++) {
-        if (p->inv[i] == ITEM_POTION) potions++;
-        else if (p->inv[i] == ITEM_POTION_HIGH) high++;
-    }
+    int potions = ro_inv_count(p, ITEM_POTION), high = ro_inv_count(p, ITEM_POTION_HIGH);
     rect(r, 0, 0, 640, 46, 0, 0, 0, 0.45f);
     rect(r, 8, 30, 168, 36, 0.15f, 0.15f, 0.15f, 1);
     rect(r, 8, 30, 8 + 160.0f * (float)p->hp / (float)(p->max_hp ? p->max_hp : 1), 36, 0.2f, 0.8f, 0.3f, 1);
@@ -460,6 +487,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
     snprintf(line, sizeof line, "Red Potion %d  Yellow Potion %d", potions, high);
     text_line(r, 1, line, 380, 24, 1, 0.85f, 0.85f);
     if (p->msg_t > 0) text_line(r, 2, p->msg, 8, RO_SCREEN_H - 28, 1, 0.95f, 0.7f);
+    if (r->debug[0]) text_line(r, 4, r->debug, 470, 6, 0.7f, 1, 0.7f);
     if (w->paused) {
         rect(r, 0, 0, 640, 480, 0, 0, 0, 0.5f);
         text_line(r, 3, "PAUSED   START resume   SELECT save + quit", 150, 228, 1, 1, 1);

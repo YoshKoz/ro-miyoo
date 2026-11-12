@@ -24,9 +24,13 @@ set -euo pipefail
 
 WORKDIR="${1:?usage: build-wsl.sh <WORKDIR> [INSTALL_PREFIX]}"
 PREFIX="${2:-$WORKDIR/install}"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Toolchain location. Defaults match the union/Onion toolchain layout; override
+# for other layouts, e.g. steward-fu's mini_toolchain:
+#   MIYOO_CROSS=/opt/mini/bin/arm-linux-gnueabihf-
+#   MIYOO_SYSROOT=/opt/mini/arm-buildroot-linux-gnueabihf/sysroot
 TC="${MIYOO_TC:-/opt/miyoomini-toolchain}"
-SYSROOT="$TC/usr/arm-linux-gnueabihf/sysroot"
+CROSS="${MIYOO_CROSS:-$TC/usr/bin/arm-linux-gnueabihf-}"
+SYSROOT="${MIYOO_SYSROOT:-$TC/usr/arm-linux-gnueabihf/sysroot}"
 
 STEWARD="$WORKDIR/steward"
 SDL2_SRC="$STEWARD/sdl2"
@@ -35,13 +39,14 @@ PREBUILT="$STEWARD/prebuilt/640x480"
 DEPS="$STEWARD/dependency"
 OUT="$WORKDIR/out"
 
-export PATH="$TC/usr/bin:$PATH"
-export CC=arm-linux-gnueabihf-gcc
-export CXX=arm-linux-gnueabihf-g++
-export AR=arm-linux-gnueabihf-ar
-export AS=arm-linux-gnueabihf-as
-export LD=arm-linux-gnueabihf-ld
-export RANLIB=arm-linux-gnueabihf-ranlib
+CROSS_BIN="$(dirname "$CROSS")"
+export PATH="$CROSS_BIN:$PATH"
+export CC="${CROSS}gcc"
+export CXX="${CROSS}g++"
+export AR="${CROSS}ar"
+export AS="${CROSS}as"
+export LD="${CROSS}ld"
+export RANLIB="${CROSS}ranlib"
 
 mkdir -p "$PREFIX" "$OUT"
 
@@ -49,8 +54,8 @@ mkdir -p "$PREFIX" "$OUT"
 cat > "$WORKDIR/.tc-arm.cmake" <<EOF
 set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_SYSTEM_PROCESSOR arm)
-set(CMAKE_C_COMPILER   $TC/usr/bin/arm-linux-gnueabihf-gcc)
-set(CMAKE_CXX_COMPILER $TC/usr/bin/arm-linux-gnueabihf-g++)
+set(CMAKE_C_COMPILER   ${CROSS}gcc)
+set(CMAKE_CXX_COMPILER ${CROSS}g++)
 set(CMAKE_SYSROOT      $SYSROOT)
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
@@ -81,9 +86,13 @@ fi
 if [ ! -f "$PREFIX/lib/libSDL2.a" ]; then
   # Drop the unused SDL_image.h include that creates a circular dependency.
   sed -i '/#include "SDL_image.h"/d' "$SDL2_SRC/src/video/mini/SDL_video_mini.c"
+  # The steward-fu tree ships configure.ac only; generate configure once.
+  [ -x "$SDL2_SRC/configure" ] || ( cd "$SDL2_SRC" && ./autogen.sh )
+  # Configure in-tree: the port's configure.ac links the MI libs via the
+  # relative path ../mini/lib, which only resolves from the sdl2/ directory.
   ( cd "$SDL2_SRC" && \
-    mkdir -p build && cd build && \
-    CFLAGS="-I$PREFIX/include" ./configure --host=arm-linux-gnueabihf --prefix="$PREFIX" \
+    CFLAGS="-I$PREFIX/include -I$STEWARD/mini/inc" LDFLAGS="-L$MINI_LIB" \
+      ./configure --host=arm-linux-gnueabihf --prefix="$PREFIX" \
       --disable-shared --enable-static \
       --enable-video-mini --enable-audio-mini \
       --disable-oss --disable-alsa \
@@ -179,7 +188,7 @@ int main(void) {
 }
 EOF
 
-arm-linux-gnueabihf-gcc "$OUT/hello.c" \
+"${CROSS}gcc" "$OUT/hello.c" \
   -I"$PREFIX/include" \
   "$PREFIX/lib/libSDL2.a" \
   -L"$PREFIX/lib" -ljson-c \
@@ -188,7 +197,7 @@ arm-linux-gnueabihf-gcc "$OUT/hello.c" \
   -L"$SYSROOT/usr/lib" -lm -lpthread -ldl -lrt \
   -o "$OUT/hello"
 
-arm-linux-gnueabihf-gcc "$OUT/fulltest.c" \
+"${CROSS}gcc" "$OUT/fulltest.c" \
   -I"$PREFIX/include" \
   "$PREFIX/lib/libSDL2.a" "$PREFIX/lib/libSDL2_image.a" \
   "$PREFIX/lib/libSDL2_mixer.a" "$PREFIX/lib/libSDL2_ttf.a" \
@@ -200,5 +209,5 @@ arm-linux-gnueabihf-gcc "$OUT/fulltest.c" \
 
 # --- Verify the gate ---
 file "$OUT/hello" "$OUT/fulltest"
-readelf -h "$OUT/fulltest" | grep -E 'Class|Machine|Flags'
+"${CROSS}readelf" -h "$OUT/fulltest" | grep -E 'Class|Machine|Flags'
 echo "M0 gate build complete: $OUT/hello, $OUT/fulltest"

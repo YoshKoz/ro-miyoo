@@ -2,6 +2,15 @@
 
 Reconstructed from `git log` and `docs/progress.md`. All 12 commits are dated 2026-11-11 (the project is new; no releases or version numbers exist). No claim here goes beyond what those two sources say.
 
+## 2026-11-12 (fork jaaperror/ro-miyoo, branch fix/core-stability)
+- Fix: `ro_load` freeing an uninitialised pointer; map/save failure-path leaks.
+- Fix: potion stacking (item id was incremented); inventory now type + count.
+- Fix: save truncated gold/hp/sp to 16 bit; save format v2 (little-endian, validated, atomic). v1 saves start a new game.
+- Fix: out-of-bounds reads in `.rspr`/`.rgnd` loaders; parsers moved to `engine/assets.c`.
+- Fix: ASCII map row width cap; shader/font/init error handling; diagonal chase zig-zag.
+- Add: `engine/test_regress.c` (41 checks incl. fuzzing), placeholder-sprite fallback, asset-free playtest map, on-screen fps/RSS and 10 s perf log.
+- Build: configurable toolchain paths, in-tree SDL2 configure fix, `bench` target, packaging of all needed libs, `ROMiyoo-playtest.zip` with ROBench app and `PLAYTEST.md`.
+
 ## Unreleased
 - Add review hand-off docs: `ARCHITECTURE.md`, `BUILD.md`, `AI_REVIEW.md`, `CHANGELOG.md`, `THIRD_PARTY.md`.
 - Add `bench/` sources (M1 on-device benchmark: meminfo, GLES sprite throughput); ignore the built `bench/robench` ELF.
