@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "core.h"
 #include "render.h"
@@ -144,7 +145,19 @@ int main(int argc, char **argv) {
     if (!fresh && ro_load(&world, save_path, map_path)) {
         printf("loaded save %s\n", save_path);
     } else {
-        if (!fresh) printf("no valid save at %s, starting a new game\n", save_path);
+        if (!fresh) {
+            /* A save that exists but does not load (old version, corrupt, or its map is missing) is moved
+             * aside, never overwritten by the new game's save on exit: it may be the player's only copy. */
+            FILE *probe = fopen(save_path, "rb");
+            if (probe) {
+                fclose(probe);
+                char kept[300];
+                snprintf(kept, sizeof kept, "%s.bad-%ld", save_path, (long)time(NULL));
+                if (rename(save_path, kept) == 0) printf("save %s not loadable, kept as %s\n", save_path, kept);
+                else { fprintf(stderr, "save %s not loadable and cannot be moved aside, not starting\n", save_path); return 1; }
+            }
+            printf("no valid save at %s, starting a new game\n", save_path);
+        }
         if (!ro_world_new(&world, map_path)) {
             fprintf(stderr, "cannot load map %s\n", map_path);
             return 1;
