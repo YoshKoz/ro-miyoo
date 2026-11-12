@@ -93,10 +93,9 @@ def parse_rsm(data):
                 r.take("i")
             faces.append((v, t, tid))
         n["faces"] = faces
-        r.raw(16 * r.take("i"))                    # position keyframes
-        r.raw(20 * r.take("i"))                    # rotation keyframes
         if ver >= 15:
-            r.raw(20 * r.take("i"))                # scale keyframes (RSM 1.5)
+            r.raw(16 * r.take("i"))                # position keyframes (RSM 1.5+ only, roBrowser Model.js)
+        r.raw(20 * r.take("i"))                    # rotation keyframes
         nodes.append(n)
     return {"textures": textures, "nodes": nodes}
 
@@ -205,11 +204,13 @@ def main():
     ap.add_argument("--out", default="assets", help="assets dir (writes decor/<map>/ and maps/<map>.rdec)")
     ap.add_argument("--ppu", type=float, default=5.2, help="pixels per RO world unit (5.2 = 52 px GND cell)")
     ap.add_argument("--prefix", action="append", default=None,
-                    help="only models whose path starts with this (default: 나무잡초꽃/ 외부소품/)")
+                    help="only models whose path starts with this (default: 나무잡초꽃/ 외부소품/ 프론테라/ 내부소품/)")
     ap.add_argument("--exclude", action="append", default=None,
                     help="skip models whose path contains this (default: 이즈루드, big buildings that read wrong as a billboard)")
     a = ap.parse_args()
-    prefixes = a.prefix or ["나무잡초꽃/", "외부소품/"]
+    # trees, outdoor props, Prontera's buildings and walls, indoor props; a fixed south camera makes a billboard of a
+    # building read the way the RO client shows it
+    prefixes = a.prefix or ["나무잡초꽃/", "외부소품/", "프론테라/", "내부소품/"]
     excludes = a.exclude or ["이즈루드"]
 
     mpath = Path(a.manifest)
