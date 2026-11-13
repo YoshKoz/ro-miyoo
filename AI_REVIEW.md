@@ -1,5 +1,19 @@
 # Review guide
 
+## Evidence gates
+
+- **Automated gate, per change:** `./build.sh test`, `./build.sh content` and
+  `./build.sh ui`. A failing check blocks the change. Exit code 77 from
+  `content` means the check was not run, not that it passed.
+- **Physical gate, per release candidate:** record the M01–M06 observations in
+  [the playtest checklist](packaging/PLAYTEST.md) and the P01–P06 dossier
+  described in [physical-closeout.md](docs/physical-closeout.md), then check it
+  with `tools/check_physical_evidence.py`. This gates a release or hand-off,
+  not ordinary content merges.
+
+The validator checks structure only: exit 0 means the dossier is complete, not
+that the game passed. A documented FAIL stays a defect.
+
 Review the current code and the evidence for the build being discussed. This is an offline, single-player C99 game for the Miyoo Mini Plus, not a complete Ragnarok Online client.
 
 Start with [README.md](README.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [BUILD.md](BUILD.md). The detailed source references are in [docs/sources.md](docs/sources.md).
