@@ -54,6 +54,17 @@ void sg_quad_key(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
 void sg_blit_key(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
                  int dx, int dy, uint16_t key);
 
+/* Arbitrary parallelogram: the point (i,j) in [0,1]^2 maps to
+ * (px + i*exx + j*eyx, py + i*exy + j*eyy), textured with the affine map
+ * u = u0 + i*ux + j*uy, v = v0 + i*vx + j*vy (texels, nearest sampling),
+ * multiplied by tint. key >= 0 skips texels of that colour. Used by the
+ * rotated camera, where ground cells are diamonds instead of screen rects. */
+void sg_affine_quad(SgSurf *d, float px, float py,
+                    float exx, float exy, float eyx, float eyy,
+                    const SgSurf *tex,
+                    float u0, float v0, float ux, float vx, float uy, float vy,
+                    uint8_t tr, uint8_t tg, uint8_t tb, int key);
+
 /* sg_blit_key on a checkerboard: only destination pixels with (x + y) even are written, so the source shows
  * at half density (cheap see-through, e.g. a tree in front of the player). */
 void sg_blit_key_dither(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
