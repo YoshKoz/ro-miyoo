@@ -128,19 +128,36 @@ static void start_and_assets(void) {
         snprintf(path, sizeof path, DIR "/%s.rdec", MAPS[k]);
         uint8_t *b = (uint8_t *)ro_slurp(path, &len);
         RoDecMeta d;
+        int decor_ok = 1;
         if (b && ro_rdec_parse(b, len, RO_MAX_MAP_W * 2, RO_MAX_MAP_H * 2, &d)) {
             for (int i = 0; i < d.n_types; i++) {
                 snprintf(path, sizeof path, "assets/decor/%s/%d.png", MAPS[k], i);
-                want("decor", path);
+                if (!exists(path)) { printf("  %s decor type %d: %s missing\n", MAPS[k], i, path); decor_ok = 0; }
             }
             ro_rdec_free(&d);
         } else {
-            want("decor", path);
+            printf("  %s: .rdec does not parse\n", MAPS[k]);
+            decor_ok = 0;
         }
         free(b);
+        /* Not a fallback: a dropped billboard leaves a hole in the map, and this is how the missing-yaw and
+         * dropped-node bugs survived. */
+        CHECK(decor_ok, "A01 assets: %s every decor billboard the .rdec names is on disk", MAPS[k]);
         for (int i = 0; i < m.map.n_npcs; i++) {
+            /* likewise an NPC whose sprite converted to an empty .rspr is invisible, not a placeholder */
             snprintf(path, sizeof path, "assets/sprites/npc_%s.rspr", m.map.npcs[i].sprite);
-            want("npc", path);
+            long slen = 0;
+            uint8_t *sb = (uint8_t *)ro_slurp(path, &slen);
+            RoSprMeta meta;
+            int good = sb && ro_rspr_parse(sb, slen, &meta);
+            free(sb);
+            int frames = 0;
+            if (good) {
+                for (int a = 0; a < meta.n_actions; a++) frames += meta.a[a].n;
+                ro_rspr_free(&meta);
+            }
+            CHECK(good && frames > 0, "A01 assets: %s npc '%s' (npc_%s) parses with %d frames", MAPS[k],
+                  m.map.npcs[i].name, m.map.npcs[i].sprite, frames);
             for (int j = 0; j < m.map.npcs[i].n_shop; j++) {
                 snprintf(path, sizeof path, "assets/icons/%d.png", m.map.npcs[i].shop[j]);
                 want("icon", path);
@@ -182,6 +199,19 @@ static void start_and_assets(void) {
             if (kind < RO_SFX_MON_ATTACK || kind > RO_SFX_MON_DIE) { if (mt == 0) want("wav", path); }
             else want("wav", path);
         }
+    /* window chrome and the warp portal sprite: optional (the menu falls back to rectangles, a warp to its
+     * glow), but a build that ships them should name every missing piece. */
+    static const char *const chrome[] = { "tab_l", "tab_m", "tab_r", "tab_a_l", "tab_a_m", "tab_a_r",
+                                          "btn_out_left", "btn_out_mid", "btn_out_right",
+                                          "menu_icon/bt_item", "menu_icon/bt_status", "menu_icon/bt_shop" };
+    int n_ui = 0;
+    for (size_t i = 0; i < sizeof chrome / sizeof chrome[0]; i++) {
+        snprintf(path, sizeof path, "assets/ui/%s.png", chrome[i]);
+        if (exists(path)) n_ui++;
+        else want("ui", path);
+    }
+    want("portal", "assets/sprites/npc_portal.rspr");
+    printf("A01 assets: %d/%d UI chrome pieces staged\n", n_ui, (int)(sizeof chrome / sizeof chrome[0]));
     printf("A01 assets: %d optional file(s) missing (game uses a placeholder or silence for each, named above)\n", n_missing);
 }
 

@@ -159,6 +159,15 @@ static void draw_item_rows(const RoUi *ui, const RoWorld *w, RoRenderer *r, cons
         else snprintf(line, sizeof line, "x %d", ro_inv_count(&w->player, id));
         ro_draw_text(r, line, PX + PW - 20 - ro_text_width(r, line), y + 4, 60, 64, 90);
     }
+    /* scroll affordance: a track with a handle sized to the visible share, in the client's window colours */
+    if (n > RO_UI_ROWS) {
+        int track = RO_UI_ROWS * ROW_H - 4, ty = PY + 56 + 2;
+        int hh = track * RO_UI_ROWS / n;
+        if (hh < 12) hh = 12;
+        int max = n - RO_UI_ROWS, hp = ty + (track - hh) * (max > 0 ? ui->scroll : 0) / (max > 0 ? max : 1);
+        ro_draw_rect(r, PX + PW - 9, ty, 7, track, 0xC2, 0xC2, 0xC2, 32);
+        ro_draw_rect(r, PX + PW - 8, hp, 5, hh, 0x9E, 0xB6, 0xE4, 32);
+    }
     if (n == 0) ro_draw_text(r, "(nothing)", PX + 20, PY + 62, 120, 120, 140);
     if (n > RO_UI_ROWS) {
         snprintf(line, sizeof line, "%d-%d of %d", ui->scroll + 1, ui->scroll + RO_UI_ROWS < n ? ui->scroll + RO_UI_ROWS : n, n);
