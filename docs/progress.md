@@ -6,7 +6,7 @@ The game has a working Prontera and field slice with combat, drops, shops, stats
 
 The latest recorded device candidate is `3caeda0`. Its [integration report](../playtest-results/2026-11-12-integration/3caeda0/RESULTS.md) includes automated gameplay checks and a 10-minute device run near 59 fps after startup, using about 19.5 MiB of resident memory.
 
-A later interactive session on the same build reached the Tool Dealer and returned to Onion. M01, M02 and M05 have partial observations; M03, M04 and M06 remain open. YoshKoz must record the remaining physical observations separately. Audio has not been verified by listening.
+A later interactive session on the same build reached the Tool Dealer and returned to Onion. M01, M02 and M05 have partial observations; M03, M04 and M06 remain open. YoshKoz must record the remaining physical observations separately. YoshKoz subsequently confirmed physical sound testing in PR #22 (issuecomment-6849107692). This is an owner's statement, not an AI measurement; do not request the same listening test again.
 
 Content work continues behind the automated checks. The physical checklist gates a
 release candidate; it does not gate ordinary merges or new maps and NPCs. See
