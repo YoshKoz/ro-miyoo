@@ -23,6 +23,12 @@ all device starts log `ro-miyoo 3caeda0`).
 | 3 | `Mix_LoadWAV_RW with NULL src` x2 in the log | logs/log.15.txt | the known missing optional wavs (earlier report), silence for those sounds |
 | 4 | Injected keys: a lost release left a direction held (up+down cancelled), cleared by tapping every direction | driver notes | test harness artefact, never seen with real buttons |
 
+## Owner statement on sound
+
+YoshKoz (owner) states, 2026-11-13, that he physically tested the game's sound on the device himself. He gave no
+details (which sounds, which volume) and no recording; it is recorded here on his word and was not measured by the AI.
+The vol=0 / bMute=1 readings above belong to the automated run only.
+
 ## What a human tester must still do (P01-P06)
 
 Press every physical button and judge colours/orientation/HUD; walk the town -> field -> town -> Tool Dealer -> town
