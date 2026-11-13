@@ -1,0 +1,10 @@
+Host-rendered frames made with locally converted (proprietary-derived) assets. Not committed: .gitignore excludes *.png and the frames show client art.
+sha256 of the frames kept locally by the executor:
+a7b0333e58fdfa1ccb0fd221842c15bd60e162fbc20af1f56473b90c798771c4  prontera-warp0-yaw0.png
+ec078a38082fbb2952e5c56b122ede19a06f4d08a08bc64ec154df30aa9392c1  prontera-warp1-yaw0.png
+434bf613bbaf4796faa2356ad1b9c0bea9d5d2207336b66f83405e2f9f703a59  prontera-warp2-yaw0.png
+d0026011ac859feb07ae954f5c0e87bcdaa6b00240260bfa9d686ec02668a584  prt_fild08-center-yaw0.png
+ef452f5dc5051267c1a20ccf2b93202960ec36f9da92575846bc595db3cabcdb  prt_in-tool-dealer-yaw0.png
+9abdd68b7580e3224556a78354f3d52a5002301db72aeaa3da98019bd03025a7  fild08-bench-yaw0.png
+31f0285828e96f1ac5111a2c955f113e0c2c443a36b6b5ca25b16827ea7fe180  prontera-bench-yaw0.png
+97b7ec04cadbf6a4bffa897804877611536afb7f096bcd713dad82777cc24fd5  prtin-chair-yaw0.png

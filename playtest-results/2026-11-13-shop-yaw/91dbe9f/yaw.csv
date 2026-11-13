@@ -1,9 +1,11 @@
-yaw,log,perf_windows_s,fps_min_after_warmup,fps_max_after_warmup,worst_frame_ms_max,VmRSS_kB,VmHWM_kB,ground_ms,draw_ms,copy_ms,present_ms,exit_code_line,exit_line
-0,yaw0.log,70,59.2,59.7,34,20416,30664,3.02,5.70,3.16,7.88,exit code: 0,exit: 75 s, avg fps=59.1, peak VmHWM=30664 kB
-1,yaw1.log,70,58.8,59.5,34,20540,30752,6.78,10.63,3.10,3.12,exit code: 0,exit: 75 s, avg fps=58.8, peak VmHWM=30752 kB
-2,yaw2.log,70,58.9,59.5,35,20492,30704,6.23,9.68,3.23,3.91,exit code: 0,exit: 75 s, avg fps=59.0, peak VmHWM=30704 kB
-3,yaw3.log,70,58.7,59.3,50,20456,30668,1.45,6.60,3.19,7.13,exit code: 0,exit: 75 s, avg fps=58.7, peak VmHWM=30668 kB
-4,yaw4.log,70,56.6,59.2,35,20484,30660,1.55,10.28,3.13,3.47,exit code: 0,exit: 75 s, avg fps=58.6, peak VmHWM=30660 kB
-5,yaw5-run3.log,70,57.3,59.4,46,20396,30660,7.01,11.32,3.13,2.89,exit code: 0,"exit: 75 s, avg fps=57.7, peak VmHWM=30660 kB"
-6,yaw6-run2.log,70,58.0,59.7,35,20424,30700,6.25,10.13,3.01,3.67,exit code: 0,exit: 75 s, avg fps=58.8, peak VmHWM=30700 kB
-7,yaw7-run2.log,70,54.8,58.7,50,20380,30596,7.39,11.24,3.11,3.77,exit code: 0,exit: 75 s, avg fps=57.4, peak VmHWM=30596 kB
+yaw,attempt,log,duration_s,perf_windows,fps_min_after_warmup,fps_max_after_warmup,worst_frame_ms_max,VmRSS_kB,VmHWM_kB,ground_ms,draw_ms,copy_ms,present_ms,exit_code,verdict,note
+0,1,yaw0.log,75,7,59.2,59.7,34,20416,30664,3.02,5.70,3.16,7.88,0,PASS,
+1,1,yaw1.log,75,7,58.8,59.5,34,20540,30752,6.78,10.63,3.10,3.12,0,PASS,
+2,1,yaw2.log,75,7,58.9,59.5,35,20492,30704,6.23,9.68,3.23,3.91,0,PASS,
+3,1,yaw3.log,75,7,58.7,59.3,50,20456,30668,1.45,6.60,3.19,7.13,0,PASS,
+4,1,yaw4.log,75,7,56.6,59.2,35,20484,30660,1.55,10.28,3.13,3.47,0,PASS,
+5,1,yaw5-run1-incomplete.log,ONBEKEND,0,,,,,,,,,,"143 (SIGTERM, summary.txt)",INVALID,"log eindigt direct na de startregel; Onion _shutdown (ps-before/after) beëindigde het proces, het apparaat viel uit"
+5,2,yaw5-run2.log,24,2,58.8,58.8,50,20424,30616,4.13,7.94,3.17,5.79,0,INVALID,schone exit na 24 s zonder verklaring; < 60 s actief
+5,3,yaw5-run3.log,75,7,57.3,59.4,46,20396,30660,7.01,11.32,3.13,2.89,0,PASS,run 3 na het stoppen van de tweede sessie
+6,1,yaw6-run2.log,75,7,58.0,59.7,35,20424,30700,6.25,10.13,3.01,3.67,0,PASS,
+7,1,yaw7-run2.log,75,7,54.8,58.7,50,20380,30596,7.39,11.24,3.11,3.77,0,PASS,

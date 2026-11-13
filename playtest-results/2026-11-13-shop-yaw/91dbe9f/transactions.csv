@@ -1,18 +1,19 @@
-id,environment,action,item,price,zeny_before,zeny_after,count_before,count_after,hp_before,hp_after,status,evidence
-S02,host,buy 3 Red Potion,Red Potion,50,1000,850,0,3,,,PASS,logs/host/content.log A04
-S03,host,use last Red Potion while injured,Red Potion,,,,1,0,1,44,PASS,logs/host/content.log A04
-S04,host,sell 2 Red Potion,Red Potion,25,,+50,3,1,,,PASS,logs/host/content.log A04
-S04b,host,sell more than owned,Red Potion,,,,,,,,PASS (refused; nothing changes),logs/host/content.log A04
-S06,host,buy with full inventory (stacking),Red Potion,,,,,,,,PASS,logs/host/content.log A04
-UI-buy,host,shop Buy A buys one,Milk,25,5000,4975,0,1,,,PASS,logs/host/ui.log
-UI-sell,host,shop Sell A sells one,Milk,25,4975,5000,,,,,PASS,logs/host/ui.log
-S01,host,open and close without action,,,,,,,,,PASS,logs/host/ui.log (B closes shop; potions 1->1)
-S07,host,save/restart restores,,,,,,,,,PASS,logs/host/ui.log (zeny 1234 hp 44 pos 6528 8256)
-S01,device,open + close without action (B,B),,,1000,1000,3,3,44,44,PASS,logs/device-shop/s01.* save-dumps.txt
-S02,device,buy two Red Potion (B,DOWN,DOWN,A,A),Red Potion (id 501),50,1000,900,3,5,44,44,PASS (-100 = 2x50; no extra purchase),logs/device-shop/s02.*
-S03,device,drink potion while injured (B away from NPC),Red Potion (id 501),,100,100,2,1,14,44,PASS (HP 14->44 capped at max; exact heal not observable),logs/device-shop/s03.* fixture field
-S04,device,sell one Red Potion (B,RIGHT,A),Red Potion (id 501),25,1000,1025,3,2,44,44,PASS (+25),logs/device-shop/s04.*
-S05,device,buy with too little zeny (10 z; Red Potion costs 50),Red Potion (id 501),50,10,10,0,0,44,44,PASS (refused; nothing changed),logs/device-shop/s05.*
-S06,device,full inventory: new Red Potion then stacking Magnifier,Red Potion / Magnifier (611),50 / 40,5000,4960,"0 / 1","0 / 2",44,44,PASS (Red Potion refused; Magnifier stack bought -40),logs/device-shop/s06.*
-S07,device,relaunch from the S02 save then save again,,,900,900,5,5,44,44,PASS (state identical after relaunch),logs/device-shop/s07.*
-route,device,city -> Tool Dealer -> city,,,,,,,,,NOT RUN / BLOCKED,earlier open-loop route attempts failed (3caeda0 dossier); fixture used instead
+id,environment,coverage,action,item,price,zeny_before,zeny_after,count_before,count_after,hp_before,hp_after,status,evidence
+S01,host,partially comparable,open and close shop without action,Red Potion,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,PASS,"logs/host/ui.log: B closes the shop, potions 1->1 (zeny/HP not logged)"
+S02,host,"partially comparable (buys 3, S02 asks 2)",buy 3 Red Potion,Red Potion,50,1000,850,0,3,ONBEKEND,ONBEKEND,PASS,logs/host/content.log A04
+S03,host,partially comparable,use last Red Potion while injured,Red Potion,ONBEKEND,ONBEKEND,ONBEKEND,1,0,1,44,PASS,logs/host/content.log A04
+S04,host,partially comparable (sells 2),sell 2 Red Potion,Red Potion,25,ONBEKEND,ONBEKEND,3,1,ONBEKEND,ONBEKEND,PASS,logs/host/content.log A04: +50 zeny exactly (before/after zeny not logged)
+S05,host,partially comparable,buy 2 Yellow Potion with too little zeny,Yellow Potion,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,PASS,"logs/host/content.log A04: refused, no charge (values not logged)"
+S06,host,partially comparable,"full inventory, stacking buy",Red Potion,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,PASS,logs/host/content.log A04 (values not logged)
+UI-buy,host,n/a,shop Buy: A buys one,Milk,25,5000,4975,0,1,ONBEKEND,ONBEKEND,PASS,logs/host/ui.log
+UI-sell,host,n/a,shop Sell: A sells one,Milk,25,4975,5000,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,PASS,logs/host/ui.log
+S07,host,partially comparable,restart restores the save,,ONBEKEND,1234,1234,ONBEKEND,ONBEKEND,44,44,PASS,"logs/host/ui.log (zeny 1234, hp 44, pos 6528,8256)"
+S01,device,exact,"open + close (B,B)",Red Potion (501),ONBEKEND,1000,1000,3,3,44,44,PASS,"logs/device-shop/s01.*, save-dumps.txt"
+S02,device,exact,"buy two (B,DOWN,DOWN,A,A)",Red Potion (501),50,1000,900,3,5,44,44,PASS,logs/device-shop/s02.*
+S03,device,exact,drink while injured (B away from NPC),Red Potion (501),ONBEKEND,100,100,2,1,14,44,PASS,HP capped at max; exact heal not observable; logs/device-shop/s03.*
+S04,device,exact,"sell one (B,RIGHT,A)",Red Potion (501),25,1000,1025,3,2,44,44,PASS,logs/device-shop/s04.*
+S05,device,exact,buy Red Potion with 10 z,Red Potion (501),50,10,10,0,0,44,44,PASS,"refused, nothing changed; logs/device-shop/s05.*"
+S06a,device,exact,full inventory (24 slots): buy new Red Potion,Red Potion (501),50,5000,5000,0,0,44,44,PASS,refused; zeny after the Magnifier purchase 4960; logs/device-shop/s06.*
+S06b,device,exact,full inventory: buy stacking Magnifier,Magnifier (611),40,5000,4960,1,2,44,44,PASS,logs/device-shop/s06.*
+S07,device,exact,"relaunch from the S02 save, save again",Red Potion (501),ONBEKEND,900,900,5,5,44,44,PASS,logs/device-shop/s07.*
+route,device,n/a,city -> Tool Dealer -> city,,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,ONBEKEND,NOT RUN / BLOCKED,fixture used instead; see RESULTS.md
