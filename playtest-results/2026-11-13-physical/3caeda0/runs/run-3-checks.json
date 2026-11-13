@@ -1,0 +1,86 @@
+[
+ {
+  "id": "M00",
+  "check": "game attached",
+  "pass": true,
+  "detail": "pid 3852 map prontera feet [150, 363]"
+ },
+ {
+  "id": "M01",
+  "check": "d-pad moves the player in all four directions",
+  "pass": true,
+  "detail": "px delta per 400 ms hold {'right': (90, 0), 'down': (0, 48), 'left': (-102, 0), 'up': (0, -108)}"
+ },
+ {
+  "id": "M01",
+  "check": "START opens the menu (world paused), MENU closes it",
+  "pass": true,
+  "detail": "after START paused=True, after MENU paused=0"
+ },
+ {
+  "id": "M01",
+  "check": "MENU opens the menu, B closes it",
+  "pass": true,
+  "detail": "open=True closed=True"
+ },
+ {
+  "id": "M01",
+  "check": "A attacks (no target in town)",
+  "pass": true,
+  "detail": "msg 'Nothing to attack nearby.'"
+ },
+ {
+  "id": "M01",
+  "check": "X uses Bash (no target in town)",
+  "pass": true,
+  "detail": "msg 'Nothing to Bash nearby.'"
+ },
+ {
+  "id": "M01",
+  "check": "B with no NPC near drinks a potion (none carried)",
+  "pass": true,
+  "detail": "msg 'No potions left.'"
+ },
+ {
+  "id": "M02",
+  "check": "town -> field through the south gate",
+  "pass": true,
+  "detail": "warp [156, 369, 3, 2] -> prt_fild08 feet [170, 24], bgm 08.mp3 -> 12.mp3, monsters 140"
+ },
+ {
+  "id": "M02",
+  "check": "music changes with the map",
+  "pass": true,
+  "detail": "bgm 08.mp3 -> 12.mp3 (driver state below; audibility see audio checks)"
+ },
+ {
+  "id": "M03",
+  "check": "fight several monsters in the field",
+  "pass": true,
+  "detail": "{'kills': 11, 'bashes': 8, 'swings': 22, 'potions': 0, 'deaths': 0, 'loot': 4, 'secs': 925, 'min_hp': 43}, level 3 exp 9/25, kills total 11"
+ },
+ {
+  "id": "M03",
+  "check": "Bash (X) fires repeatedly in combat",
+  "pass": true,
+  "detail": "8 Bash hits"
+ },
+ {
+  "id": "M03",
+  "check": "drops are picked up",
+  "pass": true,
+  "detail": "4 pickups, inventory {'1202': 1, '512': 1, '909': 6, '705': 1, '507': 1, '915': 1}, sell value 68 z"
+ },
+ {
+  "id": "M03",
+  "check": "level up grants status points",
+  "pass": true,
+  "detail": "level 3 status points 6"
+ },
+ {
+  "id": "M02",
+  "check": "field -> town",
+  "pass": false,
+  "detail": "-> prt_fild08 feet [29, 196] bgm 12.mp3"
+ }
+]
