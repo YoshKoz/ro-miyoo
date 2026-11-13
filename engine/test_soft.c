@@ -297,6 +297,19 @@ int main(void)
     }
     CHECK(bad == 0, "affine quad fuzz stays in bounds");
 
+    /* No float -> int conversion may be out of range: undefined in C, and x86 and ARM give different answers. The
+     * ./build.sh sanitizers include float-cast-overflow, so these fail there if a conversion is unguarded. */
+    guarded_init(&a, 0);
+    sg_affine_quad(&a.s, 78.9344406f, 24.5026894f, -10.3862076f, 10.9973087f, -6.16687679f, -2.95989561f, &atex,
+                   0, 0, 8, 0, 0, 8, 255, 255, 255, -1);                       /* a scanline no edge crosses */
+    sg_affine_quad(&a.s, 5e9f, 5e9f, 1e10f, 0, 0, 1e10f, &atex, 0, 0, 8, 0, 0, 8, 255, 255, 255, -1);   /* astronomic */
+    sg_affine_quad(&a.s, -5e9f, 20, 1e10f, 0, 0, 10, &atex, 0, 0, 8, 0, 0, 8, 255, 255, 255, -1);
+    sg_affine_quad(&a.s, 10, 10, 1e-3f, 0, 0, 1e-3f, &atex, 0, 0, 1e9f, 0, 0, 1e9f, 255, 255, 255, -1);   /* huge texel step */
+    sg_affine_quad(&a.s, 10, 10, 20, 0, 0, 20, &atex, 1e12f, -1e12f, 8, 0, 0, 8, 255, 255, 255, -1);      /* huge texel start */
+    sg_affine_quad(&a.s, 10, 10, 20, 0, 0, 20, &atex, 0.0f / 0.0f, 0, 8, 0, 0, 8, 255, 255, 255, -1);    /* NaN texel start */
+    sg_affine_quad(&a.s, 0.0f / 0.0f, 10, 20, 0, 0, 20, &atex, 0, 0, 8, 0, 0, 8, 255, 255, 255, -1);     /* NaN position */
+    CHECK(guarded_ok(&a), "affine quad with out-of-range geometry converts nothing out of range and stays in bounds");
+
     /* 2x upscale used for the turned ground */
     static uint16_t sc[4] = { 1, 2, 3, 4 };
     SgSurf ss = { sc, 2, 2, 2 };
