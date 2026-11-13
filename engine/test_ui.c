@@ -12,6 +12,10 @@
  *
  * Usage: ro_ui <save path> [shot dir]   (run from the folder holding assets/). Exit code = failed checks.
  */
+/* setenv() is POSIX, not ISO C99; expose its declaration on strict hosts. */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include <SDL2/SDL.h>
 #include <glob.h>
 #include <stdio.h>
