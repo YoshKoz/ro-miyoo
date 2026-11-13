@@ -28,6 +28,7 @@ of een via ssh ingespoten knop is geen vervanging.
 | A | dichtstbijzijnde monster aanvallen (vasthouden = blijven aanvallen) |
 | X | Bash (kost 8 SP) |
 | B | naast een NPC: winkel openen; anders potion drinken |
+| L / R | camera draaien in stappen van 45° |
 | START of MENU | menu (spel staat stil): Items en Status, links/rechts = tab, A = kiezen, B = sluiten |
 | SELECT | opslaan en afsluiten |
 

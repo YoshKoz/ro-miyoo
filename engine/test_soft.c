@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "soft_gfx.h"
+#include "view.h"
 
 static int fails = 0;
 #define CHECK(cond, msg) do { \
@@ -241,6 +242,60 @@ int main(void)
         bad += !guarded_ok(&a);
     }
     CHECK(bad == 0, "mask fuzz stays in bounds");
+
+    /* camera steps: rotation, inverse and facing mapping */
+    float rx, ry;
+    ro_view_rot(0, 3, 4, &rx, &ry);
+    CHECK(rx == 3 && ry == 4, "view step 0 leaves world offsets unchanged");
+    ro_view_rot(2, 1, 0, &rx, &ry);
+    CHECK(rx < 1e-6f && ry > 1 - 1e-6f, "view step 2 turns east into south");
+    bad = 0;
+    for (int s = 0; s < RO_VIEW_STEPS; s++) {
+        float ax, ay, bx, by;
+        ro_view_rot(s, 7, -3, &ax, &ay);
+        ro_view_unrot(s, ax, ay, &bx, &by);
+        bad += !(bx > 7 - 1e-4f && bx < 7 + 1e-4f && by > -3 - 1e-4f && by < -3 + 1e-4f);
+    }
+    CHECK(bad == 0, "every view step is undone by its inverse");
+    bad = 0;
+    for (int s = 0; s < RO_VIEW_STEPS; s++)
+        for (int f = 0; f < 8; f++)
+            bad += ro_view_facing(s, f) != ro_view_facing(s + RO_VIEW_STEPS, f);
+    CHECK(bad == 0, "eight view steps are a full turn for every facing");
+    CHECK(ro_view_facing(1, 1) == 4 && ro_view_facing(0, 3) == 3, "a turn moves the sprite facing by one direction");
+    CHECK(ro_view_ro_dir(1, 7) == 0 && ro_view_ro_dir(0, 2) == 2, "RO action directions turn with the camera");
+
+    /* affine quad: axis-aligned mapping reproduces the texture 1:1 */
+    static uint16_t atex_px[8 * 8];
+    for (int i = 0; i < 64; i++) atex_px[i] = (uint16_t)(i * 791u + 3u);
+    SgSurf atex = { atex_px, 8, 8, 8 };
+    guarded_init(&a, 0);
+    sg_affine_quad(&a.s, 0, 0, 8, 0, 0, 8, &atex, 0, 0, 8, 0, 0, 8, 255, 255, 255, -1);
+    bad = 0;
+    for (int y = 0; y < 8; y++)
+        for (int x = 0; x < 8; x++)
+            bad += a.s.px[y * a.s.stride + x] != atex_px[y * 8 + x];
+    CHECK(bad == 0, "affine quad at the identity maps the texture 1:1");
+
+    /* a 45-degree diamond covers its centre and leaves the bounding-box corners alone */
+    guarded_init(&a, 0);
+    sg_affine_quad(&a.s, 20, 10, 10, 10, -10, 10, &atex, 0, 0, 8, 0, 0, 8, 255, 255, 255, -1);
+    CHECK(a.s.px[20 * a.s.stride + 20] != 0 && a.s.px[10 * a.s.stride + 10] == 0 && guarded_ok(&a),
+          "a turned quad fills its centre, not its corner, and stays in bounds");
+    guarded_init(&a, 0);
+    sg_affine_quad(&a.s, 20, 10, 0, 0, 0, 0, &atex, 0, 0, 8, 0, 0, 8, 255, 255, 255, -1);
+    CHECK(a.s.px[20 * a.s.stride + 20] == 0, "a degenerate quad draws nothing");
+    bad = 0;
+    for (int n = 0; n < 2000; n++) {
+        guarded_init(&a, 0);
+        sg_affine_quad(&a.s, (float)rnd(-30, BW + 10), (float)rnd(-30, BH + 10), (float)rnd(-20, 20),
+                       (float)rnd(-20, 20), (float)rnd(-20, 20), (float)rnd(-20, 20), &atex,
+                       (float)rnd(-8, 8), (float)rnd(-8, 8), (float)rnd(-8, 8), (float)rnd(-8, 8),
+                       (float)rnd(-8, 8), (float)rnd(-8, 8), (uint8_t)rnd(0, 255), (uint8_t)rnd(0, 255),
+                       (uint8_t)rnd(0, 255), rnd(-1, 1));
+        bad += !guarded_ok(&a);
+    }
+    CHECK(bad == 0, "affine quad fuzz stays in bounds");
 
     /* null and empty inputs */
     sg_fill(NULL, 0, 0, 1, 1, 0);
