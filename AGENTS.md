@@ -2,6 +2,17 @@
 
 Offline single-player C99 game for the Miyoo Mini Plus. Read `README.md`, `BUILD.md` and `AI_REVIEW.md` first.
 
+## Task board
+`BOARD.md` lists the open work; `board/cards/` holds one file per task and is the source of truth. Claim a card before starting, so two agents do not take the same job:
+
+```sh
+python3 tools/board.py next
+python3 tools/board.py claim QA-001 --owner codex
+python3 tools/board.py finish QA-001 --evidence playtest-results/<dir>/RESULTS.md
+```
+
+`finish` refuses an unticked acceptance box or a missing evidence path. Never edit `BOARD.md` by hand; run `board.py render`. The board does not grant device access, authorize merges or override the rules below.
+
 ## Work split
 - **Primary repository:** YoshKoz/ro-miyoo is the review and integration home. Develop through fork branches and upstream PRs; preserve our work and upstream snapshots in jaaperror/ro-miyoo. Do not push to upstream main or merge without the owner's authorization.
 - **Host work** (code, tests, review, docs): any agent. Run `bash build.sh test` and `bash tools/hostcheck.sh`. The latter exercises the real SDL/main/UI/core/render path with original generated fixtures and runs in cloud CI without client assets. Real converted-content acceptance still needs privately staged assets; synthetic passes do not close that gate.

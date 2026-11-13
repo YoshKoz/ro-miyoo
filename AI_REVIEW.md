@@ -1,6 +1,11 @@
 # Review guide
 
-## Current automated assignment
+## Current assignment
+
+The open work lives on [the task board](BOARD.md); `board/cards/` is the source
+of truth. Claim the appropriate cards before execution. QA-001 to QA-003 cover
+shops, camera and object audit; DEV-004 to DEV-006 remain owner-only physical
+checks. The board never grants device authorization or establishes a PASS.
 
 The current executable follow-up is
 [the repaired harness and expanded round](docs/device-harness-hardening.md).
@@ -24,12 +29,19 @@ map-object audit (three viewpoints for missing benches, trees and buildings).
 PR #24 supplied the plan; merging it is not evidence that its tests ran. This
 is execution work, not a documentation review.
 
-Separate automated evidence from physical confirmation; do not block shop
+These constraints outlive any single card:
+
+- Separate automated evidence from physical confirmation; do not block shop
 transactions on a physical-button checklist.
-YoshKoz's physical sound confirmation is recorded at PR #22,
-issuecomment-6849107692; do not request the same listening test again.
-No broad feature expansion before these results, and no silent asset
-omissions.
+- Execute `docs/execute-shop-yaw-results.md`, which folds in round A of
+  `docs/automated-shop-map-next.md`, and return one results/fix PR using
+  `docs/automated-shops-results.md`. That PR is execution work, not a
+  documentation review.
+- PR #24 supplied the plan; merging it is not evidence that its tests ran.
+- YoshKoz's physical sound confirmation is recorded at PR #22,
+  issuecomment-6849107692; do not request the same listening test again.
+- No broad feature expansion before these results, and no silent asset
+  omissions.
 
 ## Evidence gates
 
