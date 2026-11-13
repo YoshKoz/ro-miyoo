@@ -20,7 +20,8 @@ from fontTools import subset
 
 def main() -> int:
     if len(sys.argv) < 3:
-        return int(print(__doc__) is None)
+        print(__doc__)
+        return 2
     src, dest = Path(sys.argv[1]), Path(sys.argv[2])
     unicodes = sys.argv[3] if len(sys.argv) > 3 else "U+0020-007E,U+00A0-00FF"
     dest.parent.mkdir(parents=True, exist_ok=True)
