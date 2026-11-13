@@ -22,6 +22,21 @@ release candidate; it does not gate ordinary merges or new maps and NPCs. See
 | M5: Game content | Shops and saves work in the current slice. The Novice-to-Knight progression is unfinished. |
 | M6: Presentation and packaging | Menus, music, effects and Onion packaging are implemented. Listening checks and repeated launch/quit tests remain open. |
 
+## 2026-11-13 — placement, warp portals, menu chrome, font
+
+See [TODO.md](../TODO.md) for the audit of what `data.grf` still holds that this slice does not convert, and
+for what is still owed on the device.
+
+- **Decor rotation**: `tools/ro_decor.py` now reads the RSW instance yaw (offset 228) and the node transforms it
+  used to drop, so rotated props are no longer drawn unrotated. Prontera goes from 61 to 165 billboard types;
+  `engine/render.c` loads decor textures lazily under a 6 MiB budget (`DECOR_BUDGET`) to stay in memory.
+- **Warp portals**: the client's `data\sprite\npc\portal.spr` is converted (`--scale 0.5 --actions 0`, a
+  0.5 MiB atlas) and drawn on every warp cell, with the old glow kept as the fallback.
+- **Menu chrome**: `tools/ro_ui.py` converts `data\texture\유저인터페이스` BMPs to RGBA PNGs; the menu and shop
+  tabs use the client's `tab_*` slices with `menu_icon` icons, and the footer button uses `btn_out_*`.
+- **Font**: `tools/ro_font.py` subsets Malgun Gothic (the face that replaced the Gulim the client draws text
+  with) to 15 KiB; `data.grf` carries no font file at all.
+
 ## Earlier development notes
 
 The entries below preserve the measurements and decisions made during development. Their status labels describe that stage of the work. Use the table above for current status. Older references to a Dockerfile or a particular workstation setup are historical; use [BUILD.md](../BUILD.md) for the current build instructions.
