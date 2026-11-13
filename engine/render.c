@@ -36,7 +36,9 @@ typedef struct { int w, h; SgSurf tex; GndCell *c; RoGndMeta meta; } Gnd;
 
 typedef struct { uint8_t *m; int w, h; char s[96]; long used; } TextSlot;   /* m = 8-bit glyph coverage */
 typedef struct { int id; SgSurf s; } IconSlot;                            /* id 0 = free, s.px NULL = no icon file */
-typedef struct { char name[24]; SgSurf s; } UiSlot;                        /* name[0] = free, s.px NULL = missing */
+/* 40 chars: the longest name in use is menu_icon/bt_achievement_new_press (35), and a truncated name would
+ * silently collide with another piece. */
+typedef struct { char name[40]; SgSurf s; } UiSlot;                        /* name[0] = free, s.px NULL = missing */
 typedef struct { char name[RO_NAME_LEN]; Spr spr; int ok; } NpcSpr;
 
 /* Ground chunk cache. A gnd cell is 2x2 gat cells = 96 world units = exactly 52 screen px, so the ground can be
