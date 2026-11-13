@@ -1,0 +1,26 @@
+FAIL  yaw0  peak VmHWM 99999 kB >= 48 MiB
+FAIL  yaw1  peak VmHWM 99999 kB >= 48 MiB
+FAIL  yaw2  peak VmHWM 99999 kB >= 48 MiB
+FAIL  yaw3  peak VmHWM 99999 kB >= 48 MiB
+FAIL  yaw4  peak VmHWM 99999 kB >= 48 MiB
+FAIL  yaw5  peak VmHWM 99999 kB >= 48 MiB
+FAIL  yaw6  peak VmHWM 99999 kB >= 48 MiB
+FAIL  yaw7  peak VmHWM 99999 kB >= 48 MiB
+CONFIRMED FIX: eight excessive-VmHWM samples rejected.
+PASS  yaw0  min fps 60 over 6 windows after warm-up, peak VmHWM 20480 kB
+PASS  yaw1  min fps 60 over 6 windows after warm-up, peak VmHWM 20480 kB
+PASS  yaw2  min fps 60 over 6 windows after warm-up, peak VmHWM 20480 kB
+PASS  yaw3  min fps 60 over 6 windows after warm-up, peak VmHWM 20480 kB
+PASS  yaw4  min fps 60 over 6 windows after warm-up, peak VmHWM 20480 kB
+PASS  yaw5  min fps 60 over 6 windows after warm-up, peak VmHWM 20480 kB
+PASS  yaw6  min fps 60 over 6 windows after warm-up, peak VmHWM 20480 kB
+PASS  yaw7  min fps 60 over 6 windows after warm-up, peak VmHWM 20480 kB
+KNOWN LIMIT: eight zero-ground fixtures still pass the timing parser; not render acceptance.
+FAIL  route  a driver step failed, see route.rod.txt
+CONFIRMED FIX: explicit driver ok=0 rejected despite final prt_in.
+PASS  route  warp smoke: reached prt_in through (134,170); see route.rod.txt
+KNOWN DEFECT: driver exit 1 with plausible final prt_in still passes.
+BLOCKED  example  mocked missing prerequisite
+CONFIRMED FIX: BLOCKED increments INCOMPLETE; main checks this before success.
+CONFIRMED FIX: S05 delimiter matches empty inventory, rejects nonempty.
+REVIEW COMPLETE: no device transport executed. Known defects are observations, not passing acceptance.

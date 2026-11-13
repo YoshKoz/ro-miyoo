@@ -17,7 +17,9 @@ tests. It is not a device acceptance report and does not authorize a merge.
   That older evidence does not establish that this combined candidate passed.
 - **Current rerun:** exact source commit, compiler versions, commands, logs and
   machine-readable checks are recorded with the new results under
-  `playtest-results/2026-11-13-shared-host/`. Identify that recorded commit, not
+  [the new result dossier](../playtest-results/2026-11-13-shared-host/21f76dc/RESULTS.md).
+  It records 181 core checks and both compiler integration runs.
+  Identify that recorded commit, not
   a later documentation-only tip, when citing the run.
 - **Excluded WIP:** partial equipment changes are preserved on
   [wip/equipment-20261113](https://github.com/jaaperror/ro-miyoo/tree/wip/equipment-20261113)
