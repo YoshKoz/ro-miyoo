@@ -1,5 +1,13 @@
 # Review guide
 
+## Next assignment: physical evidence close-out
+
+Execute `docs/physical-closeout.md` with a physical tester. Reuse existing
+automated evidence for the same binary. Deliver six specific observations,
+state deltas and raw session logs; run `tools/check_physical_evidence.py`
+before requesting acceptance. Structural completeness is not a functional
+PASS. Do not add gameplay features during this round.
+
 Review the current code and the evidence for the build being discussed. This is an offline, single-player C99 game for the Miyoo Mini Plus, not a complete Ragnarok Online client.
 
 Start with [README.md](README.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [BUILD.md](BUILD.md). The detailed source references are in [docs/sources.md](docs/sources.md).
