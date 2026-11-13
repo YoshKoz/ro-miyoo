@@ -93,6 +93,57 @@ class EvidenceGate(unittest.TestCase):
         self.check_gate()
 
 
+class ColdEvidenceGate(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.result = json.loads((SOURCE / "reload-result.json").read_text())
+        self.events = [json.loads(line) for line in
+                       (SOURCE / "reload-trace.jsonl").read_text().splitlines()]
+
+    def gate(self, *, reject=True, rc=0):
+        (self.root / "reload-result.json").write_text(json.dumps(self.result))
+        (self.root / "reload-trace.jsonl").write_text(
+            "\n".join(json.dumps(event) for event in self.events))
+        with contextlib.redirect_stdout(io.StringIO()):
+            if reject:
+                with self.assertRaises((AssertionError, ValueError, KeyError, OSError, TypeError)):
+                    validate(self.root, rc, "verify-reload")
+            else:
+                validate(self.root, rc, "verify-reload")
+
+    def test_real_reload_is_accepted(self):
+        self.gate(reject=False)
+
+    def test_reload_wrong_gold_is_rejected(self):
+        self.events[-1]["gold"] = 1000
+        self.gate()
+
+    def test_reload_wrong_potion_count_is_rejected(self):
+        self.events[-1]["potions"] = 99
+        self.gate()
+
+    def test_reload_empty_trace_is_rejected(self):
+        self.events = []
+        self.gate()
+
+    def test_reload_wrong_map_is_rejected(self):
+        self.events[-1]["map"] = "store"
+        self.gate()
+
+    def test_reload_missing_checkpoint_is_rejected(self):
+        self.result["checks"].pop()
+        self.gate()
+
+    def test_reload_duplicate_checkpoint_is_rejected(self):
+        self.result["checks"].append(copy.deepcopy(self.result["checks"][0]))
+        self.gate()
+
+    def test_reload_driver_error_is_rejected(self):
+        self.gate(rc=1)
+
+
 if __name__ == "__main__":
     if SOURCE is None:
         sys.exit("usage: test_host_evidence.py <successful-case-directory>")

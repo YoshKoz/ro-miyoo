@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 mkdir -p build
 out=$(mktemp -d "$PWD/build/hostcheck-XXXXXXXX")
 printf 'Host integration evidence: %s\n' "$out"
+cc=${CC:-gcc}
 # shellcheck disable=SC2054  # Commas belong to the single GCC sanitizer option.
 san=(-fsanitize=address,undefined,float-cast-overflow -fno-sanitize-recover=all)
 flags=(-std=c99 -O1 -g -Wall -Wextra -Iengine "${san[@]}")
@@ -15,13 +16,19 @@ fi
 [ -f "$font" ] || { echo "BLOCKED: install fonts-liberation or set FONT" >&2; exit 2; }
 git rev-parse HEAD > "$out/commit.txt"
 git status --porcelain > "$out/worktree-status.txt"
+"$cc" --version > "$out/compiler-version.txt"
 sha256sum engine/*.c engine/*.h tools/hostcheck.sh tools/*host*.py > "$out/source-sha256.txt"
 # shellcheck disable=SC2046
-gcc "${flags[@]}" -Dmain=ro_game_main -c engine/main.c -o "$out/main.o" $(pkg-config --cflags sdl2)
+"$cc" "${flags[@]}" -Dmain=ro_game_main -c engine/main.c -o "$out/main.o" $(pkg-config --cflags sdl2)
 # shellcheck disable=SC2046
-gcc "${flags[@]}" -o "$out/ro_host_loop" "$out/main.o" \
+"$cc" "${flags[@]}" -o "$out/ro_host_loop" "$out/main.o" \
     engine/core.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c \
     engine/test_host_loop.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
+    -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=ro_tick
+# shellcheck disable=SC2046
+"$cc" "${flags[@]}" -o "$out/ro_host_edges" "$out/main.o" \
+    engine/core.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c \
+    engine/test_host_edges.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
     -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=ro_tick
 for fault in none missing-warp missing-npc skip-buy missing-save; do
     case_dir=$out/$fault
@@ -43,4 +50,20 @@ for fault in none missing-warp missing-npc skip-buy missing-save; do
         python3 -O tools/test_host_evidence.py "$case_dir"
     fi
 done
+for scenario in poor exact full stack stack-cap hold-buy cycles cancel; do
+    case_dir=$out/edges/$scenario
+    mkdir -p "$case_dir/assets/fonts"
+    cp "$font" "$case_dir/assets/fonts/LiberationSans-Regular.ttf"
+    python3 tools/gen_host_fixtures.py "$case_dir/assets"
+    rc=0
+    (cd "$case_dir" && timeout 60 "$out/ro_host_edges" "$scenario") > "$case_dir/normal.log" 2>&1 || rc=$?
+    python3 tools/check_host_edges.py "$case_dir" "$rc" "$scenario" normal
+    for cycle in 1 2 3 4 5; do
+        rc=0
+        (cd "$case_dir" && timeout 60 "$out/ro_host_edges" "$scenario" "reload-$cycle") > "$case_dir/reload-$cycle.log" 2>&1 || rc=$?
+        python3 tools/check_host_edges.py "$case_dir" "$rc" "$scenario" "reload-$cycle"
+    done
+done
+python3 tools/test_host_edges_evidence.py "$out/edges/stack"
+python3 -O tools/test_host_edges_evidence.py "$out/edges/stack"
 printf 'Host integration and all negative cases passed. Evidence: %s\n' "$out"
