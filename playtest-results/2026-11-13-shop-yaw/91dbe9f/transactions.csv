@@ -1,0 +1,11 @@
+id,environment,action,item,price,zeny_before,zeny_after,count_before,count_after,hp_before,hp_after,status,evidence
+S02,host,buy 3 Red Potion,Red Potion,50,1000,850,0,3,,,PASS,logs/host/content.log A04
+S03,host,use last Red Potion while injured,Red Potion,,,,1,0,1,44,PASS,logs/host/content.log A04
+S04,host,sell 2 Red Potion,Red Potion,25,,+50,3,1,,,PASS,logs/host/content.log A04
+S04b,host,sell more than owned,Red Potion,,,,,,,,PASS (refused; nothing changes),logs/host/content.log A04
+S06,host,buy with full inventory (stacking),Red Potion,,,,,,,,PASS,logs/host/content.log A04
+UI-buy,host,shop Buy A buys one,Milk,25,5000,4975,0,1,,,PASS,logs/host/ui.log
+UI-sell,host,shop Sell A sells one,Milk,25,4975,5000,,,,,PASS,logs/host/ui.log
+S01,host,open and close without action,,,,,,,,,PASS,logs/host/ui.log (B closes shop; potions 1->1)
+S07,host,save/restart restores,,,,,,,,,PASS,logs/host/ui.log (zeny 1234 hp 44 pos 6528 8256)
+S01-S07,device,all,,,,,,,,,NOT RUN,geen exclusieve device-toegang

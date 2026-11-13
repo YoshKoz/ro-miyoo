@@ -1,0 +1,5 @@
+map,object,location,source_present,conversion,package,runtime,frame,verdict,reason
+prontera,building (timber house),warp1 area,unknown,not checked,not checked,not checked,shots/prontera-warp1-yaw0.png (host),PARTIAL,only visible frame on host checked
+prontera,bench,-,unknown,not checked,not checked,not checked,not seen in 3 views,NOT CHECKED,not proven absent
+prt_fild08,tree group,map centre,unknown,not checked,not checked,not checked,shots/prt_fild08-center-yaw0.png (host),PARTIAL,trees visible; see-through trees dithered
+prt_in,NPC/floor/decor,first NPC (Wedding Shop Dealer),unknown,not checked,not checked,not checked,shots/prt_in-tool-dealer-yaw0.png (host),PARTIAL,not the Tool Dealer

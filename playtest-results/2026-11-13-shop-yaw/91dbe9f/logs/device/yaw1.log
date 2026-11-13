@@ -1,0 +1,36 @@
+=== Fri Nov 13 15:27:56 UTC 2026 ===
+cpu governor: ondemand
+cpu freq kHz: 600000
+launch: ./ro_miyoo --save-path testsave/yaw1.sav --yaw 1 --run-ms 75000
+MemTotal:         103360 kB
+MemAvailable:      65784 kB
+SwapTotal:        130880 kB
+SwapFree:         130824 kB
+db: 4 monsters from assets/db
+ro-miyoo 91dbe9f start: map=assets/maps/prontera.rmap assets=assets MemAvailable=65488 kB
+loaded save testsave/yaw1.sav
+map prt_fild08 400x400, 140 monsters, 1 warps, bgm 12.mp3
+render driver: Miyoo Mini
+[1;31m[MI ERR ]: MI_AO_SetPubAttr[3364]: Dev0 failed to set pub attr!!! error number:0xa0052009!!!
+[0m[1;31m[MI ERR ]: MI_AO_DisableChn[3667]: Dev0 has not been enabled.
+audio: Mix_OpenAudio:  (sound off)
+[0mdecor: 61 types, 1302 placements
+init done: VmRSS=26300 kB
+decor: 19 types, 565 placements
+perf t=10s fps=57.2 worst_frame=250ms VmRSS=20540 kB VmHWM=30752 kB MemAvailable=49276 kB mons=140
+prof t=10s ms/frame: tick=0.07 draw=11.24 (clear=0.01 ground=6.82 shadow=0.21 sprite=2.67 hud=1.00 text=0.02) copy=3.08 present=3.06 | busy_max=317.8ms busy>16.7ms=5/572 ticks/frame=0.69 text_renders=5 cells/frame=256 sprites/frame=158.0
+perf t=20s fps=58.8 worst_frame=34ms VmRSS=20540 kB VmHWM=30752 kB MemAvailable=49236 kB mons=140
+prof t=20s ms/frame: tick=0.07 draw=10.65 (clear=0.00 ground=6.77 shadow=0.21 sprite=2.66 hud=1.00 text=0.00) copy=3.11 present=3.14 | busy_max=30.5ms busy>16.7ms=8/588 ticks/frame=0.68 text_renders=2 cells/frame=256 sprites/frame=158.0
+perf t=30s fps=59.4 worst_frame=34ms VmRSS=20540 kB VmHWM=30752 kB MemAvailable=49292 kB mons=140
+prof t=30s ms/frame: tick=0.07 draw=10.65 (clear=0.00 ground=6.79 shadow=0.21 sprite=2.63 hud=1.00 text=0.00) copy=3.07 present=3.01 | busy_max=18.3ms busy>16.7ms=3/594 ticks/frame=0.67 text_renders=0 cells/frame=256 sprites/frame=158.0
+perf t=40s fps=59.2 worst_frame=34ms VmRSS=20540 kB VmHWM=30752 kB MemAvailable=49268 kB mons=140
+prof t=40s ms/frame: tick=0.07 draw=10.62 (clear=0.00 ground=6.78 shadow=0.20 sprite=2.62 hud=0.99 text=0.00) copy=3.08 present=3.09 | busy_max=24.1ms busy>16.7ms=4/592 ticks/frame=0.68 text_renders=1 cells/frame=256 sprites/frame=158.0
+perf t=50s fps=59.1 worst_frame=34ms VmRSS=20540 kB VmHWM=30752 kB MemAvailable=49268 kB mons=140
+prof t=50s ms/frame: tick=0.07 draw=10.63 (clear=0.01 ground=6.79 shadow=0.20 sprite=2.62 hud=1.00 text=0.00) copy=3.09 present=3.10 | busy_max=18.2ms busy>16.7ms=6/591 ticks/frame=0.68 text_renders=0 cells/frame=256 sprites/frame=158.0
+perf t=60s fps=59.5 worst_frame=34ms VmRSS=20540 kB VmHWM=30752 kB MemAvailable=49316 kB mons=140
+prof t=60s ms/frame: tick=0.07 draw=10.62 (clear=0.00 ground=6.78 shadow=0.20 sprite=2.63 hud=1.00 text=0.00) copy=3.07 present=3.02 | busy_max=17.2ms busy>16.7ms=2/595 ticks/frame=0.67 text_renders=0 cells/frame=256 sprites/frame=158.0
+perf t=70s fps=59.0 worst_frame=34ms VmRSS=20540 kB VmHWM=30752 kB MemAvailable=49320 kB mons=140
+prof t=70s ms/frame: tick=0.07 draw=10.63 (clear=0.01 ground=6.78 shadow=0.20 sprite=2.63 hud=1.01 text=0.00) copy=3.10 present=3.12 | busy_max=23.7ms busy>16.7ms=7/590 ticks/frame=0.68 text_renders=0 cells/frame=256 sprites/frame=158.0
+exit: 75 s, avg fps=58.8, peak VmHWM=30752 kB
+saved testsave/yaw1.sav
+exit code: 0
