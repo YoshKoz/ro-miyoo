@@ -74,6 +74,7 @@ struct RoRenderer {
     RoRenderProf prof;
     int yaw;                       /* camera turning step, 0..7 x 45 degrees */
     RVec2 last_pos[RO_MAX_MONSTERS + 1];      /* monsters, then the player */
+    int last_pos_ok;                          /* 0 until last_pos holds this map's positions (first frame, map change) */
     int moving[RO_MAX_MONSTERS + 1];
 };
 
@@ -606,6 +607,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         load_map_assets(r, path);
         r->map_gen = w->map_gen;
         memset(r->moving, 0, sizeof r->moving);
+        r->last_pos_ok = 0;
     }
     double prof_t = prof_now();
     r->prof.frames++;
@@ -666,9 +668,11 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     /* animation state from movement since last frame */
     for (int i = 0; i <= w->n_mons; i++) {
         RVec2 cur = i < w->n_mons ? w->mons[i].pos : p->pos;
-        r->moving[i] = (cur.x != r->last_pos[i].x || cur.y != r->last_pos[i].y) ? 6 : (r->moving[i] > 0 ? r->moving[i] - 1 : 0);
+        int jumped = r->last_pos_ok && (cur.x != r->last_pos[i].x || cur.y != r->last_pos[i].y);
+        r->moving[i] = jumped ? 6 : (r->moving[i] > 0 ? r->moving[i] - 1 : 0);
         r->last_pos[i] = cur;
     }
+    r->last_pos_ok = 1;
     int t_ms = w->tick * RO_TICK_MS;
 
     typedef struct { float y; int kind; int idx; } Ent;   /* kind 0 monster, 1 item, 2 player, 3 decor, 4 NPC */
@@ -730,7 +734,9 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             const Spr *ms = m->type >= 0 && m->type < RO_MAX_MOB_DEFS ? &r->mspr[m->type] : NULL;
             if (ms && ms->tex.px) {
                 const Spr *s = ms;
-                int group = m->state == RO_MON_ATTACK ? 2 : r->moving[ents[i].idx] ? 1 : 0;
+                /* only monsters that can walk have a walk action: a Pupa's "walk" slot is its split cocoon */
+                int walks = (ro_mon_def(m->type)->mode & RO_MD_CANMOVE) != 0;
+                int group = m->state == RO_MON_ATTACK ? 2 : (walks && r->moving[ents[i].idx]) ? 1 : 0;
                 draw_frame(r, s, spr_frame(s, group, vface, t_ms + m->id * 97), fx, fy);
             } else {
                 static const int dir4[8] = { 0, 1, 2, 3, 1, 1, 3, 3 };
