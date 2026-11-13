@@ -9,11 +9,24 @@ cc=${CC:-gcc}
 # shellcheck disable=SC2054  # Commas belong to the single GCC sanitizer option.
 san=(-fsanitize=address,undefined,float-cast-overflow -fno-sanitize-recover=all)
 flags=(-std=c99 -O1 -g -Wall -Wextra -Iengine "${san[@]}")
-font=${FONT:-/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf}
-if [ ! -f "$font" ]; then
-    font=/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf
+# Font install paths differ per distribution (Debian, Fedora, Arch); accept any
+# of them, then fall back to fontconfig before giving up.
+font=${FONT:-}
+if [ -z "$font" ] || [ ! -f "$font" ]; then
+    font=
+    for candidate in \
+        /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf \
+        /usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf \
+        /usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf \
+        /usr/share/fonts/liberation/LiberationSans-Regular.ttf \
+        /usr/share/fonts/liberation2/LiberationSans-Regular.ttf; do
+        if [ -f "$candidate" ]; then font=$candidate; break; fi
+    done
 fi
-[ -f "$font" ] || { echo "BLOCKED: install fonts-liberation or set FONT" >&2; exit 2; }
+if [ -z "$font" ] && command -v fc-match >/dev/null 2>&1; then
+    font=$(fc-match -f '%{file}' 'Liberation Sans' 2>/dev/null || true)
+fi
+[ -n "$font" ] && [ -f "$font" ] || { echo "BLOCKED: install fonts-liberation or set FONT" >&2; exit 2; }
 git rev-parse HEAD > "$out/commit.txt"
 git status --porcelain > "$out/worktree-status.txt"
 "$cc" --version > "$out/compiler-version.txt"
