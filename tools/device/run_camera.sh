@@ -14,6 +14,11 @@ export LD_LIBRARY_PATH="$PWD/lib:/config/lib:/customer/lib:$LD_LIBRARY_PATH"
     grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo
 } > "$logf" 2>&1
 MAINUI=$(pidof MainUI)
+# never leave MainUI stopped (a frozen menu) when this wrapper is interrupted or its ssh session drops
+trap '[ -n "$MAINUI" ] && kill -CONT "$MAINUI" 2>/dev/null' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 [ -n "$MAINUI" ] && kill -STOP "$MAINUI"
 AUDIOSERVER=$(pidof audioserver)
 if [ -n "$AUDIOSERVER" ]; then kill "$AUDIOSERVER"; sleep 0.3; fi
@@ -24,6 +29,5 @@ if [ -n "$AUDIOSERVER" ] && [ -z "$(pidof audioserver)" ]; then
     defvol=$(/customer/app/jsonval vol | awk '{ printf "%.0f\n", 48 * (log(1 + $1) / log(10)) - 60 }')
     /mnt/SDCARD/miyoo/app/audioserver "$defvol" > /dev/null 2>&1 &
 fi
-[ -n "$MAINUI" ] && kill -CONT "$MAINUI"
 sync
 exit $rc
