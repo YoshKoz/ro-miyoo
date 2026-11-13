@@ -73,13 +73,17 @@ request changes. Issue #31 is not a pull request and is listed below the table.
   the `standalone-host` workflow, the S05 parser fix and the both-compiler
   measurement; that work is carried inside #44, and #41 is kept for its review
   trail.
-- **#44 is the open combined candidate** (`integration/expanded-candidate-20261113`,
-  tested source `2537e74`). It carries the #41 host delivery, the #42 engine,
-  decor, portal and menu commits and the #43 task board with their original
-  authors, plus the device-runner repairs. Its measurement is recorded under
-  [`playtest-results/2026-11-13-expanded-harness/2537e74/`](../playtest-results/2026-11-13-expanded-harness/2537e74/RESULTS.md).
-  Its results are host evidence only: real converted content, the device, ARM,
-  audio and visuals remain NOT RUN there.
+- **#44 is the open combined candidate**. Its branch was reviewed on
+  `integration/expanded-candidate-final` at `9f50a1c`: `main` (`2f055f7`), PR42
+  head `5eb6d6b` and two host fixes are merged in, so merging it no longer
+  reverts the `actions/checkout` bump and no longer drops the later PR42 decor
+  fix. Its host re-run and the first device attempt are recorded under
+  [`playtest-results/2026-11-13-expanded-harness/9f50a1c/`](../playtest-results/2026-11-13-expanded-harness/9f50a1c/RESULTS.md);
+  the earlier measurement on `2537e74` stays as history. Those results are host
+  evidence plus one labelled device attempt: the appointed LAN executor reached
+  `preflight` PASS, then all S01-S07 stopped at `SDL_Init: No available video
+  device` because no ARM build with the Miyoo SDL video backend exists on that
+  host. Real converted content, shops, camera, audio and visuals remain NOT RUN.
 - **#42 and #43 are still open**, but their commits are already inside #44. Merging
   both paths would land the same commits twice; close them, or merge #44 only.
 - **Pull requests from a fork report no checks in this repository.** It is private,

@@ -8,7 +8,7 @@ You need your own Ragnarok Online assets for the town, field, sprites and audio.
 
 ## What has been tested?
 
-The integration candidate is **`3caeda0`**. Its [test report](playtest-results/2026-11-12-integration/3caeda0/RESULTS.md) records automated checks for map travel, combat and respawning, shops, stats, saving, and repeated map loading.
+The integration candidate is **`9f50a1c`** on `integration/expanded-candidate-final` (PR #44 plus `main` and the rest of PR #42). Its [review report](playtest-results/2026-11-13-expanded-harness/9f50a1c/RESULTS.md) records the host re-run (181 core checks, 50 harness tests, both-compiler host integration), the two host fixes it needed, the ARM build blocker and the first device attempt. The last fully recorded on-device session is still **`3caeda0`**, whose [test report](playtest-results/2026-11-12-integration/3caeda0/RESULTS.md) covers map travel, combat and respawning, shops, stats, saving and repeated map loading.
 
 An automated 10-minute run on the Miyoo stayed near **59 fps after startup**, with about **19.5 MiB of resident memory**. That run used scripted input; it does not establish how the game feels during hand play. Sound was not verified by listening.
 
