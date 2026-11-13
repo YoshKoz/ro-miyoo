@@ -1,102 +1,83 @@
-# RO Miyoo — Ragnarok Online pre-renewal engine for the Miyoo Mini Plus
+# RO Miyoo
 
-A single-player, offline reimplementation of the pre-renewal Ragnarok Online
-client, targeting the **Miyoo Mini Plus** handheld (Onion OS). One process, no
-network, no database, no rAthena runtime on the device. All rendering is
-software (2D tile blitting); maps and sprites are pre-rendered to 2D tiles and
-loaded per-map from the SD card.
+A small, offline Ragnarok Online game for the **Miyoo Mini Plus running Onion OS**. It uses pre-renewal game rules and runs as a single program. It does not connect to an RO server.
 
-> **Current state:** the engine draws with `engine/soft_gfx.c` into an RGB565
-> framebuffer and presents it through the "Miyoo Mini" SDL renderer (MI_GFX
-> blitter). The GLES2/SwiftShader renderer it replaced ran at 3-9 fps on the
-> device; the software path benchmarked at 46 fps (`playtest-results/2026-11-12-soft2d`).
-> The switch is host-tested only, **not yet run on the device**. Core combat and
-> EXP formulas are ported from rAthena (see `docs/sources.md` for what is and is
-> not). Without converted RO assets the engine runs on built-in placeholder
-> graphics and an asset-free playtest map. See `docs/progress.md`.
+This is a work in progress. You can explore Prontera and a nearby field, fight monsters, collect drops, use potions and Bash, buy and sell items, spend stat points, and save your character. The full Novice-to-Knight game is still being built.
 
-Game rules and combat formulas are ported from **rAthena** (pre-renewal), which
-is GPL-3 — therefore this repository is **GPL-3** and credits rAthena.
+You need your own Ragnarok Online assets for the town, field, sprites and audio. They are not included in this repository. Without them, the engine has a simple test map and placeholder graphics.
 
-## Scope (v1)
-- Pre-renewal content only.
-- Jobs: Novice + the 6 first jobs + their 2nd jobs (Swordman/Knight first).
-- Max base level 99.
-- No party / trade / guild / chat / PvP / WoE.
+## What has been tested?
 
-## Hard constraints
-- One process. No DB / network / MySQL / rAthena runtime on device.
-- C99 (or C++17, no exceptions / no RTTI).
-- Runtime deps: SDL2 + SDL2_image / SDL2_mixer / SDL2_ttf + zlib + one
-  ogg/mp3 decoder. No other runtime deps.
-- All software rendering; maps pre-rendered to 2D tiles; fixed camera.
-- Engine RSS < 48 MB.
-- Maps / sprites loaded per-map from SD.
-- Gravity assets are never committed; the user supplies their own `data.grf`.
-  This repo contains only code + converters.
+The integration candidate is **`3caeda0`**. Its [test report](playtest-results/2026-11-12-integration/3caeda0/RESULTS.md) records automated checks for map travel, combat and respawning, shops, stats, saving, and repeated map loading.
 
-## Layout
-```
-engine/     C engine source (single process)
-tools/      PC-side asset converters (GRF reader, sprite/map/db)
-toolchain/  Dockerfile, CMake toolchain files, build scripts
-bench/      device benchmark programs (meminfo, sprites, map scroll)
-docs/       progress.md, sources.md, measurements.md
-```
+An automated 10-minute run on the Miyoo stayed near **59 fps after startup**, with about **19.5 MiB of resident memory**. That run used scripted input; it does not establish how the game feels during hand play. Sound was not verified by listening.
 
-## Milestones
-| M  | Milestone | Status |
-|----|-----------|--------|
-| M0 | Toolchain (GCC 8.3 armv7 hard-float + sysroot, SDL2 family) | DONE |
-| M1 | Device measurements (meminfo, sprites, map scroll) | GL path too slow (3-9 fps); software 2D bench PASS 46 fps (2026-11-12) |
-| M2 | PC asset pipeline (GRF → PNG atlas + tile/gat + packed db) | sprites, gat, gnd done |
-| M3 | Engine core (tick, streaming, camera, A*, animation, input) | playable slice |
-| M4 | Combat / stats (pre-renewal formulas, mob AI) | pending |
-| M5 | Content slice (Novice→Knight, skills, NPC scripts, save/load) | pending |
-| M6 | Polish (BGM/SFX, UI, Onion app package, cold start) | pending |
+A later interactive session reached the Tool Dealer and observed a return to Onion after quitting. The installed binary, launcher and device logs confirm that session used `3caeda0`. The physical checks **M01–M06 remain incomplete**; missing observations are listed separately in the report.
 
-See `docs/progress.md` for status + evidence, and `docs/sources.md` for the
-source of every format/flag/formula used.
+| Part | Current state |
+|---|---|
+| Drawing and movement | Software rendering, map loading, collision and pathfinding are implemented and have run on the device. |
+| Combat | Attacking, Bash, monster AI, drops, EXP, levels and respawning are implemented. More game content and balancing remain. |
+| Menus and shops | Inventory, stat allocation, NPC shops, buying and selling are implemented. Full physical checks remain open. |
+| Saving | Character saves and protection for unreadable saves are implemented and tested. The physical quit/reload comparison remains open. |
+| Audio and packaging | Map music, sound effects and an Onion app package are implemented. Audible playback and the full Onion handoff still need confirmation. |
+| Jobs and content | A small playable area exists. The planned job progression and wider world are unfinished. |
 
-## Build
-The toolchain is defined in `toolchain/Dockerfile`. On the dev host (Windows,
-no Docker) the identical build runs under WSL via `toolchain/build-wsl.sh`.
-See `docs/progress.md` (M0) for the exact commands and gate evidence.
+See [the progress page](docs/progress.md) for current status and older measurements.
 
-Playtest build without any game data (see `BUILD.md` for toolchain setup):
+## Controls
+
+| Button | Action |
+|---|---|
+| D-pad | Move |
+| A | Attack; hold to keep attacking |
+| B | Talk to a nearby shopkeeper, or use a potion |
+| X | Use Bash; costs 8 SP |
+| START / MENU | Open the inventory and stats menu; pauses the game |
+| SELECT | Save and quit to Onion |
+
+Walk over drops to collect them. In a menu, use left/right to change tabs, A to select and B to go back. Follow [the device checklist](packaging/PLAYTEST.md) when testing a build.
+
+## Build and install
+
+Run the tests that need no game data or SDL libraries:
 
 ```sh
-MIYOO_CROSS=/opt/mini/bin/arm-linux-gnueabihf- \
-MIYOO_SYSROOT=/opt/mini/arm-buildroot-linux-gnueabihf/sysroot \
-SDLC=$HOME/miyoo/sdlc ./build.sh all     # -> build/ROMiyoo-playtest.zip
+./build.sh test
 ```
 
-Game build, from your own `data.grf` (iRO 0x300 supported):
+To build a PC preview, install the development packages for SDL2, SDL2_ttf and SDL2_mixer, then run:
 
 ```sh
-# Windows: extract + convert (node, uv)
-node C:\Tools\ragassets\extract-grf.mjs --extract data/raw --grf data.grf --match "<sprite/map regex>"
-node C:\Tools\ragassets\extract-grf.mjs --maps data/rawmaps --grf data.grf --map prt_fild08
-uv run tools/ro_convert.py sprite|gat|gnd ...      # outputs to data/conv/
-# then stage, test, build and package
-./build.sh all            # -> build/ROMiyoo-playtest.zip
+./build.sh assets
+./build.sh host
+./build/ro_host
 ```
 
-Install: copy the zip's `App/` folder onto the SD card root and launch
-"RO Miyoo" (and "RO Bench") from Apps; see `packaging/PLAYTEST.md`. Controls:
-D-pad move, A attack (hold to keep attacking), B drink a potion (red first),
-START/MENU pause, SELECT save + quit. Items are picked up by walking over them.
-Progress is saved on quit (`save.dat`, written atomically); start-up info,
-fps and memory every 10 s, and errors go to `log.txt` in the app folder.
+For the Miyoo, you also need an ARM cross compiler and the Miyoo SDL libraries. [BUILD.md](BUILD.md) lists the setup, asset conversion and build commands. There is no complete device build from a fresh checkout without those external inputs.
 
-## Review / further docs
-- `ARCHITECTURE.md` — subsystems and data flow
-- `BUILD.md` — build + deploy, with what is and is not reproducible from this repo
-- `AI_REVIEW.md` — hand-off brief for an independent reviewer, known issues, verified vs unverified
-- `CHANGELOG.md` — history reconstructed from git
-- `THIRD_PARTY.md` — dependencies, licenses, asset/IP notes
+After setup, `./build.sh all` produces `build/ROMiyoo-playtest.zip`. Copy the zip's `App/` folder to the SD card root, then launch **RO Miyoo** from Onion's Apps menu. The package also includes **RO Bench**.
 
-## Legal
-- This project is licensed under the GNU GPL v3.0 (see `LICENSE`).
-- Combat / game formulas are ported from rAthena (GPL-3); rAthena is credited.
-- No Gravity assets are included or committed.
+The app writes `save.dat` and `log.txt` in its folder. Previous logs are rotated so a new launch keeps recent evidence. Back up an existing save before testing a new build.
+
+## Project layout
+
+| Folder | Contents |
+|---|---|
+| `engine/` | Game rules, rendering, audio, input, menus and tests |
+| `tools/` | Asset and database converters |
+| `toolchain/` | SDL dependency build script |
+| `packaging/` | Onion launcher and device test instructions |
+| `bench/` | Device rendering benchmarks |
+| `playtest-results/` | Recorded results for specific builds |
+| `docs/` | Progress, source references and integration test instructions |
+
+For development, start with [BUILD.md](BUILD.md) and [ARCHITECTURE.md](ARCHITECTURE.md). [AI_REVIEW.md](AI_REVIEW.md) describes useful review areas and the limits of the existing evidence. [CHANGELOG.md](CHANGELOG.md) records earlier changes.
+
+## Scope and license
+
+The target is a single-player, pre-renewal game, eventually covering Novice, the six first jobs and their second jobs, with base levels up to 99. Multiplayer, trading, guilds and PvP are outside the current plan.
+
+The engine is C99. It loads maps and sprites from the SD card and draws them in software. The device memory target is below 48 MB. It has no database service or rAthena server running on the device.
+
+Game rules, formulas and data come in part from [rAthena](docs/sources.md), so this project uses the **GNU GPL v3.0**; see [LICENSE](LICENSE). Gravity's assets are excluded. Dependency and asset notes are in [THIRD_PARTY.md](THIRD_PARTY.md).

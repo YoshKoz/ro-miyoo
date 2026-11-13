@@ -1,53 +1,65 @@
-# Architecture
+# How the engine works
 
-Facts below come from reading the source (`engine/`, `tools/`, `build.sh`) and `docs/progress.md`. Nothing here was measured on a Miyoo device.
+RO Miyoo is one C99 program. Game rules, drawing, sound and input run in the same process. No server or database is needed while playing.
 
-## Big picture
+The PC tools do the expensive asset conversion first. The device then reads the converted maps, sprites and game data from its SD card.
 
+```text
+User-supplied RO files + rAthena data
+                 |
+           tools/ converters
+                 |
+             data/conv/
+                 |
+        build.sh assets/package
+                 |
+        Onion app + assets on SD
+                 |
+       input -> game state -> picture and sound
 ```
- PC (one-time, needs the user's own data.grf)            Device / host runtime
- ┌────────────────────────────────────────────┐          ┌───────────────────────────────┐
- │ extract-grf.mjs  (NOT in repo, see BUILD)   │          │ main.c   SDL2 window + present │
- │   data.grf ──► raw .spr .act .gat .gnd      │          │   │  fixed 25 ms tick loop    │
- │ tools/ro_convert.py                         │  assets  │   ▼                           │
- │   .spr/.act ─► PNG atlas + .rspr            ├─────────►│ core.c   pure C simulation    │
- │   .gat      ─► .rmap (walk grid)            │ (SD card)│   │  RoWorld, RoInput         │
- │   .gnd      ─► .rgnd + ground PNG           │          │   ▼                           │
- └────────────────────────────────────────────┘          │ render.c soft_gfx draw + HUD  │
-                                                          │ atlas.c  procedural fallback  │
-                                                          └───────────────────────────────┘
-```
 
-## Components
+## Where to look
 
-| Path | Role |
+| File | Responsibility |
 |---|---|
-| `engine/core.h`, `core.c` | Pure-C99 simulation. No SDL, no GL. `RoWorld` holds map, player, up to 32 monsters, 32 ground items. `ro_tick()` advances one 25 ms step (40 Hz). Map parsing (`.rmap` binary, plus a legacy ASCII format), monster AI (idle/chase/attack/dead + respawn), player movement/attack, potions, EXP/level, xorshift32 RNG, versioned binary save/load (`save.dat`, magic `ROMS`, v1). Only allocation: map tile buffer (`ro_world_new` / `ro_world_free`). |
-| `engine/render.c`, `render.h` | Software renderer (draws into a 640x480 RGB565 framebuffer, `ro_render_pixels`): RO ground cells from `.rgnd`, sprite atlases from `.rspr` + PNG (decoded via vendored `stb_image`, alpha < 128 becomes a colour key), Y-sorted entities, SDL2_ttf text HUD (5 cached glyph-coverage masks). `main.c` presents the framebuffer through SDL_Renderer. |
-| `engine/assets.c`, `assets.h` | GL-free, bounds-checked parsers for `.rspr` and `.rgnd` plus file reading; unit- and fuzz-tested. |
-| `engine/atlas.c`, `atlas.h` | Deterministic procedural placeholder atlas (tiles, player, 3 monsters, items), used when no RO assets exist. |
-| `engine/ui.c`, `ui.h` | START menu (Items, Status) and NPC shops. SDL-free: key edges in, drawing through the render.h drawing API (`ro_draw_text/rect/panel/icon`). |
-| `engine/main.c` | Entry point. SDL2 init, input mapping, fixed-timestep loop, `--headless`, `--map`, `--font`, `--assets`, `--save-path`, screenshot/demo autoplay flags. |
-| `engine/test_headless.c` | Core-only test (movement, collision, combat, pickup, save/load round-trip). |
-| `engine/test_regress.c` | Regression and robustness tests: save/load (truncation + bit-flip fuzzing), maps, inventory, asset parsers. |
-| `tools/ro_convert.py` | PC-side converter, run with `uv` (Pillow). Subcommands: `sprite`, `gat`, `gnd`. |
-| `toolchain/` | Cross toolchain files, `build-wsl.sh` (static SDL2 family), `Dockerfile` (never executed, see BUILD). |
-| `packaging/` | Onion OS app manifest (`config.json`) and `launch.sh` (pauses MainUI, sets `LD_LIBRARY_PATH`, runs binary). |
-| `engine/soft_gfx.c` | GL-free RGB565 2D rasteriser used by `render.c` (fill, blend, ellipse, blit, colour-keyed blit/quad, textured+tinted quad, coverage mask); tested by `engine/test_soft.c`. |
-| `bench/` | On-device benchmark: `robench` (meminfo + software 2D path, `soft.c`) and `robench_gl` (GLES2/SwiftShader baseline, `gles.c`). Source only; ELFs are gitignored. |
-| `build.sh` | Orchestrates assets staging, host test, host build, ARM build, Onion package. |
+| `engine/core.c`, `core.h` | Movement, collision, pathfinding, combat, monsters, drops, levels, items, shops, stats and saves |
+| `engine/assets.c`, `assets.h` | Read converted maps, game databases, NPCs and map exits |
+| `engine/atlas.c`, `atlas.h` | Read sprite sheets and animation descriptions |
+| `engine/soft_gfx.c`, `soft_gfx.h` | Draw pixels and images into a software framebuffer |
+| `engine/render.c`, `render.h` | Draw the map, scenery, characters, effects and text |
+| `engine/ui.c`, `ui.h` | Inventory, stat and shop menus |
+| `engine/audio.c`, `audio.h` | Map music and sound effects through SDL_mixer |
+| `engine/main.c` | Startup, SDL input, the game loop, map changes, logging and shutdown |
 
-## Key interfaces
+## A frame of gameplay
 
-- Input is a per-tick `RoInput` (held direction flags + edge-triggered attack/interact/pause). Core never touches SDL.
-- Render reads `RoWorld` read-only each frame.
-- Constants of note (`core.h`): 640x480 screen, 48 px tile, 25 ms tick, 512x512 max map, 24 inventory slots.
-- Asset formats are private to this project: `.rmap` ("RMAP", u16 w, u16 h, w*h cells), `.rgnd` ("RGND", 20 bytes/cell), `.rspr` ("RSPR", actions/frames). Defined by `ro_convert.py` (writer) and `core.c`/`render.c` (readers); there is no separate spec.
+`main.c` reads input and advances the game in fixed 25 ms steps. `core.c` updates the character, monsters and other game state. The renderer draws the latest state and SDL presents the picture. The game can draw more often than it updates its rules.
 
-## Runtime model
+The game uses a 640 × 480 screen. Drawing happens in an RGB565 buffer: each pixel uses two bytes. The Miyoo SDL renderer presents that buffer using the device's graphics blitter. The game no longer draws its scene with OpenGL ES. The older GL benchmark remains for comparison, and the Miyoo SDL build still needs EGL/GLES libraries in the package.
 
-Single process, single thread (the `-lpthread` link is for SDL2/driver needs; the engine code itself starts no threads, from reading — not verified at runtime). On device the SDL2 build is the steward-fu Miyoo port, which forces EGL/GLES2 via `libmi_gfx`; `launch.sh` `SIGSTOP`s `MainUI` for the duration.
+Map backgrounds and scenery are prepared by the converters. Characters and scenery are drawn in an order that lets them pass in front of or behind each other. Only the current map's rendering resources are kept loaded; the travel tests check repeated changes for leaks and incorrect exits.
 
-## Design intent vs. current state
+## Rules and data
 
-Documented in `README.md` (A* pathing, streaming per-map, rAthena formulas, 2nd jobs, skills) but **not present in code yet**: monsters chase greedily (`ro_monster_step`), there is no A*, no skills, no NPCs, one hardcoded map, 3 monster types, 2 item types, combat/EXP formulas are placeholders (`core.h`: "exact rAthena port in stage E").
+`core.c` can run without SDL, which lets tests exercise game rules without opening a window. Fixed limits bound memory use: up to 160 active monsters, 64 drops and 24 inventory entries. Converted data supplies monster and item definitions, spawns, map exits and shops.
+
+Movement uses the map's walkable grid and bounded A* pathfinding. A route must also account for exits: crossing an exit changes maps. Grid routes alone do not prove that a held direction will clear every corner during device play.
+
+Combat and progression use pre-renewal rAthena references where implemented. This is a limited game, not a complete rAthena client: jobs, equipment rules and much of the content remain unfinished. [Source references](docs/sources.md) identify the upstream data and formulas.
+
+## Saves and launching
+
+Saves contain the character's map, position, stats, progress and inventory. Writes use a temporary file before replacing the save. An unreadable save is preserved as `save.dat.bad`; if preserving it fails, the game refuses to overwrite it. The format is local to this engine and uses native binary values, so portability and future migrations need care.
+
+`packaging/launch.sh` starts the app in Onion and restores Onion's UI and audio service on exit. `main.c` rotates recent logs and records startup information, errors, frame timing and memory samples.
+
+## Tests and their limits
+
+| Command | What it checks |
+|---|---|
+| `./build.sh test` | Game rules, save and asset parsing regressions, software drawing and longer gameplay sequences; no SDL or game assets required |
+| `./build.sh content` | Converted content, map travel, shops, saves and repeated loading; requires staged game data and SDL2/SDL2_mixer |
+| `./build.sh ui` | Menu and main-loop behavior with simulated SDL input; requires SDL2/SDL2_ttf/SDL2_mixer |
+| Device checklist | Physical controls, appearance, audible sound, playability and returning to Onion |
+
+The first three do not replace the last. See [the candidate report](playtest-results/2026-11-12-integration/3caeda0/RESULTS.md) for measured results and the remaining physical checks.
