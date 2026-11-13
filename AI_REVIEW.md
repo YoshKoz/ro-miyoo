@@ -2,20 +2,20 @@
 
 ## Current automated assignment
 
-Immediate follow-up: execute `docs/execute-shop-yaw-results.md` and return
-measured shop transactions, all eight camera-angle device timings, and the
-small map-object audit. PR #24 supplied the plan; merging it is not evidence
-that its tests ran. Do not substitute a documentation review for execution.
+Execute `docs/execute-shop-yaw-results.md`, which folds in round A of
+`docs/automated-shop-map-next.md`, and return one results/fix PR using
+`docs/automated-shops-results.md`. The deliverable is measured shop
+transactions S01–S07, all eight camera-angle device timings, and the small
+map-object audit (three viewpoints for missing benches, trees and buildings).
+PR #24 supplied the plan; merging it is not evidence that its tests ran. This
+is execution work, not a documentation review.
 
-Execute `docs/automated-shop-map-next.md`, round A first, and return a
-results/fix PR using `docs/automated-shops-results.md`. This is execution work,
-not just documentation review. Separate automated evidence from physical
-confirmation; do not block shop transactions on a physical-button checklist.
+Separate automated evidence from physical confirmation; do not block shop
+transactions on a physical-button checklist.
 YoshKoz's physical sound confirmation is recorded at PR #22,
 issuecomment-6849107692; do not request the same listening test again.
-Then audit three map viewpoints for missing benches, trees and buildings
-before gradually extending map/NPC coverage. No broad feature expansion
-before these results, and no silent asset omissions.
+No broad feature expansion before these results, and no silent asset
+omissions.
 
 ## Evidence gates
 
