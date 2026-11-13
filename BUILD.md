@@ -1,84 +1,90 @@
-# Build and deploy
+# Build and install
 
-**Honest status:** the repo alone does **not** reproduce a full device build. The host unit test builds from this repo alone. The ARM build needs external inputs listed under "Not in this repo".
+You can run the core tests with GCC alone. A PC preview needs SDL development packages. A Miyoo build also needs an ARM toolchain and the Miyoo SDL port; those are not included here.
 
-## 1. Host tests (reproducible from the repo; verified 2026-11-12)
+Game graphics and sound come from your own Ragnarok client files. Without converted data, the build uses a small test map and placeholder graphics.
 
-Needs only gcc and libm.
+## Run the tests
 
 ```sh
-./build.sh test        # expect: ALL TESTS PASSED + ALL REGRESSION TESTS PASSED
+./build.sh test
 ```
 
-Builds `engine/test_headless.c` (gameplay) and `engine/test_regress.c`
-(save/load, maps, inventory, asset parsers, incl. truncation and random
-corruption fuzzing) with ASan + UBSan when available. Verified on Linux x86_64
-and as ARM code under `qemu-arm -cpu cortex-a7`.
+This runs the core, save and asset-loading, software drawing, and gameplay tests. It uses AddressSanitizer and UndefinedBehaviorSanitizer when the compiler supports them. Read the build output to see whether they were enabled.
 
-## 2. Host (PC preview) build
-
-Needs `sdl2`, `SDL2_ttf` dev packages (found via `pkg-config`).
+The following checks need SDL development packages:
 
 ```sh
-./build.sh host     # -> build/ro_host
+./build.sh ui        # menu and input checks; needs SDL2, SDL2_ttf and SDL2_mixer
+./build.sh content   # checks the converted content staged in assets/
 ```
 
-Verified only as a syntax/warning check (`gcc -fsyntax-only`, no warnings) on the review-prep machine. Not run: it needs converted assets and a GL context.
+`content` returns exit code 77 when the required content is missing. That means the check was skipped, not passed. The latest recorded results are in the [integration playtest report](playtest-results/2026-11-12-integration/3caeda0/RESULTS.md). These checks do not replace playing on the handheld.
 
-## 3. ARM cross build for Miyoo Mini Plus (verified 2026-11-12, Linux x86_64, no Docker)
+## Run on a PC
 
-All toolchain paths come from the environment (`MIYOO_CROSS`, `MIYOO_SYSROOT`,
-`SDLC`); defaults match the union/Onion toolchain layout. Reproduced with the
-public steward-fu toolchain:
+Install GCC, pkg-config, and development packages for SDL2, SDL2_ttf and SDL2_mixer. Then run:
 
 ```sh
-# toolchain (GCC 8.2 armhf + buildroot sysroot, glibc 2.28) and SDL2 port
-curl -LO https://github.com/steward-fu/website/releases/download/miyoo-mini/mini_toolchain-v1.0.tar.gz
-tar xzf mini_toolchain-v1.0.tar.gz                    # -> mini/ prebuilt/
-sudo ln -s "$PWD/mini" /opt/mini; sudo ln -s "$PWD/prebuilt" /opt/prebuilt
-ln -sf /opt/prebuilt/arm-linux-gnueabihf/bin/ld.bfd /opt/prebuilt/arm-linux-gnueabihf/bin/ld
-ln -sf /opt/prebuilt/arm-linux-gnueabihf/bin/ld.bfd /opt/prebuilt/bin/arm-linux-gnueabihf-ld
-git clone https://github.com/steward-fu/sdl2 steward-sdl2 && git -C steward-sdl2 checkout 0631abc8
-mkdir -p sdlc/steward && for d in sdl2 mini prebuilt; do ln -s "$PWD/steward-sdl2/$d" sdlc/steward/$d; done
-ln -s "$PWD/steward-sdl2/sdl2/dependency" sdlc/steward/dependency
-# host packages: build-essential autoconf automake libtool cmake zip python3 uv, Liberation Sans font
+./build.sh assets
+./build.sh host
+./build/ro_host
+```
 
+The preview uses software drawing and does not need an OpenGL context. Arrow keys or WASD move; Space/J attacks, left Ctrl/K talks or drinks a potion, left Shift/L uses Bash, Enter/Escape opens the menu, and right Ctrl/Q saves and quits.
+
+## Prepare game data
+
+The conversion tools need Node 18+, uv, your `data.grf`, an external `extract-grf.mjs`, and the rAthena data files pinned in [sources.md](docs/sources.md). The extractor is not included in this repository.
+
+```sh
+BGM_DIR=/path/to/client/BGM tools/ro_assets.sh \
+    /path/to/data.grf /path/to/extract-grf.mjs /path/to/rathena \
+    prontera prt_fild08 prt_in
+./build.sh assets
+```
+
+Music is stored separately from the GRF. Omit `BGM_DIR` to build without music. The rAthena directory must contain:
+
+- `db/pre-re/mob_db.yml` and `item_db_usable.yml`, `item_db_etc.yml`, `item_db_equip.yml` in that same directory.
+- `npc/pre-re/mobs/fields/prontera.txt`.
+- `npc/warps/cities/prontera.txt` and `npc/pre-re/warps/fields/prontera_fild.txt`.
+
+Conversion writes to `data/conv/`; `build.sh assets` copies that output into `assets/`. These folders are excluded from Git. Staging does not clear old files, so use a clean staging directory when you need a package containing only the newly converted data. Keep any saves you want before removing a build directory.
+
+## Build for Miyoo Mini Plus
+
+The recorded Linux build used the steward-fu ARM toolchain (GCC 8.2, hard-float) and SDL port at `0631abc8`. An earlier setup used GCC 8.3. See [sources.md](docs/sources.md) for the recorded versions and remaining gaps in the toolchain's origin.
+
+Prepare the toolchain and this dependency layout before running the SDL build script:
+
+```text
+sdlc/steward/sdl2/        Miyoo SDL2 source
+sdlc/steward/mini/        SDK headers and libraries
+sdlc/steward/prebuilt/   prebuilt libraries, including 640x480/
+sdlc/steward/dependency/ SDL2_image, SDL2_mixer, SDL2_ttf and json-c archives
+```
+
+`toolchain/build-wsl.sh` builds the SDL libraries from that layout. It runs on Linux or WSL and needs the usual C build tools, Autoconf, Automake, Libtool and CMake. Packaging also needs zip, Python 3, uv and a Liberation Sans font, or a font supplied through `FONT`.
+
+For the recorded `/opt/mini` toolchain layout:
+
+```sh
 export MIYOO_CROSS=/opt/mini/bin/arm-linux-gnueabihf-
 export MIYOO_SYSROOT=/opt/mini/arm-buildroot-linux-gnueabihf/sysroot
-export SDLC=$PWD/sdlc
-toolchain/build-wsl.sh "$SDLC"      # static SDL2 family into $SDLC/install
-./build.sh all                       # assets, tests, ARM game + bench, package
+export SDLC="$PWD/sdlc"
+toolchain/build-wsl.sh "$SDLC"
+./build.sh all
 ```
 
-Output: `build/ROMiyoo-playtest.zip` with `App/ROMiyoo` (game) and `App/ROBench`
-(M1 benchmark), plus `PLAYTEST.md`. `package` copies every non-firmware shared
-library the binaries need (found via `readelf`, transitively) from the sysroot.
-Install and test steps: `packaging/PLAYTEST.md`.
+Set those variables to your actual paths. `MIYOO_CROSS` is a compiler prefix, not a directory. The script defaults are `/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-`, `/opt/miyoomini-toolchain/usr/arm-linux-gnueabihf/sysroot`, and `/tmp/sdlc`.
 
-### Not in this repo (needed to reproduce)
+`all` stages assets, runs the core and content checks, builds the ARM game and benchmarks, and creates `build/ROMiyoo-playtest.zip`. It allows the content check to be skipped when data is absent. Run `./build.sh ui` separately; it is not part of `all`.
 
-| Input | Where the author has it | Note |
-|---|---|---|
-| Miyoo cross toolchain `miyoomini-toolchain.tar.xz` (GCC 8.3, 279 MB) | `C:\Development\Miyoo\toolchain\` | Expected at `/opt/miyoomini-toolchain/`. Origin/license not recorded in the repo. |
-| `steward-fu/sdl2` @ `0631abc8` + `mini/` SDK libs + SwiftShader stubs | cloned to `/tmp/sdlc` | See `docs/sources.md`. Paths `/tmp/sdlc` are hardcoded in `build.sh` and `bench/build-bench.sh`. |
-| SDL2_image / mixer / ttf, json-c tarballs | `steward/dependency/` | `build.sh` links only SDL2 + SDL2_ttf. |
-| `data.grf` (Gravity's Ragnarok Online client data) | user-supplied | Never commit. 4.8 GB, iRO 0x300 format. |
-| `extract-grf.mjs` GRF extractor | `C:\Tools\ragassets\` (348 KB) | **Not committed.** The asset pipeline cannot run without it. Authorship/license unknown; it also decrypts Gravity's custom 0x300 encryption, so check legality before adding. |
-| `assets/fonts/LiberationSans-Regular.ttf`, `assets/icon.png` | system font / converter output | Staged by `./build.sh assets`. |
+The package includes the game, benchmarks, font, staged assets and required shared libraries that the firmware does not supply. The old OpenGL benchmark remains for comparison; the game uses software drawing. SDL still links EGL/GLES libraries, which are included when packaging requires them.
 
-### Known build-script limits
-- `toolchain/Dockerfile` was never built; the identical steps run natively via `toolchain/build-wsl.sh`.
-- `bench/build-bench.sh` now just calls `./build.sh bench`, which builds `robench` (software 2D) and `robench_gl` (GLES2 baseline).
-- `.gitignore` excludes `*.png` and `assets/`; `./build.sh assets` regenerates the playtest map and icon.
+## Install and test
 
-## 4. Asset conversion (needs your own `data.grf`)
+Copy the ZIP's `App/` folder to the SD card root, then launch **RO Miyoo** from Onion's Apps menu. The benchmarks appear as **RO Bench**. Follow [the device instructions](packaging/PLAYTEST.md) and [integration checklist](docs/integration-playtest.md).
 
-```sh
-# rAthena files at the commit pinned in docs/sources.md, any layout under one folder:
-#   db/pre-re/{mob_db,item_db_usable,item_db_etc,item_db_equip}.yml
-#   npc/pre-re/mobs/fields/prontera.txt  npc/warps/cities/prontera.txt  npc/pre-re/warps/fields/prontera_fild.txt
-tools/ro_assets.sh /path/to/data.grf /path/to/extract-grf.mjs /path/to/rathena prontera prt_fild08
-./build.sh assets        # stages data/conv into assets/
-```
-
-Needs node 18+ and uv. Output: `data/conv/{maps,decor,sprites,db}` (never committed).
+Keep a copy of `save.dat` before replacing an existing installation. The game writes logs in its app folder and the launcher keeps three earlier logs. See the [README](README.md) for controls and the current test status.

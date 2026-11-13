@@ -13,6 +13,7 @@
  * Usage: ro_ui <save path> [shot dir]   (run from the folder holding assets/). Exit code = failed checks.
  */
 #include <SDL2/SDL.h>
+#include <glob.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -31,6 +32,7 @@ static const char *shot_dir;
 static char shot_name[64];
 static int fails, checks;
 static RoPlayer last_p;                 /* player after the last tick, compared with the reloaded save */
+static char last_map[RO_NAME_LEN];      /* map after the last tick */
 static int ticks_seen;
 
 static void check(int ok, const char *what, const char *fmt, ...) {
@@ -97,7 +99,7 @@ int __wrap_SDL_UpdateTexture(SDL_Texture *t, const SDL_Rect *rect, const void *p
 
 /* ---- scripted session: one step function per phase, t = ticks since the phase started ---- */
 
-enum { WALK, PAUSE, ATTACK, BASH, POTION, PICKUP, MENU_STATUS, MENU_ITEMS, SHOP, SAVE, DONE };
+enum { WALK, PAUSE, ATTACK, BASH, POTION, PICKUP, MENU_STATUS, MENU_ITEMS, SHOP, TRAVEL, SAVE, DONE };
 static int phase, t = -1;
 static RVec2 p0;
 static int mon_hp0, sp0, cnt0, hp0, attacks;
@@ -308,6 +310,26 @@ static void step(RoWorld *w) {
         }
         break;
     }
+    case TRAVEL: {                       /* 20 x town -> field -> town -> interior -> town, a rendered frame between */
+        static const struct { const char *map; int x, y; } route[4] = {   /* the warps' arrival cells */
+            { "prt_fild08", 170, 24 }, { "prontera", 156, 365 }, { "prt_in", 131, 128 }, { "prontera", 136, 172 } };
+        if (t == 0) { mon_hp0 = w->map_gen; cnt0 = 0; snprintf(msg0, sizeof msg0, "%s", w->map.name); }
+        if (strcmp(msg0, "prontera") != 0) {   /* asset-free playtest map: nothing to travel between */
+            check(0, "20 travel cycles (real maps)", "start map %s is not prontera (assets not converted?)", msg0);
+            next_phase();
+            break;
+        }
+        if (t % 4 == 1 && cnt0 < 80) {
+            if (ro_world_goto(w, route[cnt0 % 4].map, route[cnt0 % 4].x, route[cnt0 % 4].y)) cnt0++;
+            else { check(0, "20 travel cycles (real maps)", "goto %s failed at step %d", route[cnt0 % 4].map, cnt0); next_phase(); }
+        }
+        if (cnt0 == 80 && t % 4 == 3) {
+            check(w->map_gen - mon_hp0 == 80 && strcmp(w->map.name, "prontera") == 0, "20 travel cycles (real maps)",
+                  "80 map changes rendered, map_gen +%d, now %s", w->map_gen - mon_hp0, w->map.name);
+            next_phase();
+        }
+        break;
+    }
     case SAVE:
         if (t == 0) { p->gold = 1234; press(SDLK_RCTRL); }
         break;
@@ -326,6 +348,19 @@ void __wrap_ro_tick(RoWorld *w, const RoInput *in) {
     }
     step(w);
     last_p = w->player;
+    memcpy(last_map, w->map.name, sizeof last_map);
+}
+
+/* bytes of a save the game cannot load (wrong magic): the game must move it aside, not overwrite it */
+static const char CORRUPT[] = "XXXX not a ro-miyoo save";
+
+static int file_has(const char *path, const char *want, size_t n) {
+    char buf[64] = { 0 };
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    size_t got = fread(buf, 1, sizeof buf, f);
+    fclose(f);
+    return got == n && memcmp(buf, want, n) == 0;
 }
 
 int main(int argc, char **argv) {
@@ -333,19 +368,37 @@ int main(int argc, char **argv) {
     shot_dir = argc > 2 ? argv[2] : NULL;
     setenv("SDL_VIDEODRIVER", "dummy", 1);
     setenv("SDL_AUDIODRIVER", "dummy", 1);
-    char *gargv[] = { argv[0], "--new", "--no-perf", "--save-path", argv[1], NULL };
-    int rc = ro_game_main(5, gargv);
+    /* Start like the launcher does (no --new) on a corrupt save: the game must start fresh and keep the file. */
+    FILE *cf = fopen(argv[1], "wb");
+    if (!cf || fwrite(CORRUPT, 1, sizeof CORRUPT - 1, cf) != sizeof CORRUPT - 1) { perror(argv[1]); return 2; }
+    fclose(cf);
+    char *gargv[] = { argv[0], "--no-perf", "--save-path", argv[1], NULL };
+    int rc = ro_game_main(4, gargv);
     check(rc == 0, "game exits cleanly", "rc=%d", rc);
     check(phase == SAVE, "SELECT saves and quits", "quit in phase %d after %d ticks", phase, ticks_seen);
+    {
+        char pat[300];
+        glob_t g;
+        snprintf(pat, sizeof pat, "%s.bad-*", argv[1]);
+        int found = glob(pat, 0, NULL, &g) == 0 && g.gl_pathc == 1;
+        check(found && file_has(g.gl_pathv[0], CORRUPT, sizeof CORRUPT - 1), "unloadable save kept, not overwritten",
+              "%s", found ? g.gl_pathv[0] : "no single .bad-* copy");
+        if (found) remove(g.gl_pathv[0]);
+        globfree(&g);
+    }
 
     RoWorld w;
     if (ro_load(&w, argv[1], "assets/maps/prt_fild08.rmap") || ro_load(&w, argv[1], "assets/maps/playtest.txt")) {
         const RoPlayer *q = &w.player;
         int inv_same = memcmp(q->inv, last_p.inv, sizeof q->inv) == 0 && memcmp(q->inv_n, last_p.inv_n, sizeof q->inv_n) == 0;
-        check(q->level == last_p.level && q->exp == last_p.exp && q->gold == last_p.gold && q->hp == last_p.hp &&
-                  q->sp == last_p.sp && inv_same && q->pos.x == last_p.pos.x && q->pos.y == last_p.pos.y,
-              "restart restores the save", "level %d exp %d zeny %d hp %d sp %d inv %s pos (%.0f,%.0f)", q->level, q->exp,
-              q->gold, q->hp, q->sp, inv_same ? "same" : "DIFFERS", q->pos.x, q->pos.y);
+        int stats_same = q->str == last_p.str && q->agi == last_p.agi && q->vit == last_p.vit && q->int_ == last_p.int_ &&
+                         q->dex == last_p.dex && q->luk == last_p.luk && q->status_points == last_p.status_points;
+        check(strcmp(w.map.name, last_map) == 0 && q->level == last_p.level && q->exp == last_p.exp &&
+                  q->gold == last_p.gold && q->hp == last_p.hp && q->sp == last_p.sp && inv_same && stats_same &&
+                  q->pos.x == last_p.pos.x && q->pos.y == last_p.pos.y,
+              "restart restores the save", "map %s level %d exp %d zeny %d hp %d sp %d inv %s stats %s pos (%.0f,%.0f)",
+              w.map.name, q->level, q->exp, q->gold, q->hp, q->sp, inv_same ? "same" : "DIFFERS",
+              stats_same ? "same" : "DIFFER", q->pos.x, q->pos.y);
         ro_world_free(&w);
     } else {
         check(0, "restart restores the save", "ro_load failed");

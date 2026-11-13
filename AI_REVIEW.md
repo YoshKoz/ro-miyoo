@@ -1,87 +1,45 @@
-# AI review brief
+# Review guide
 
-You are reviewing **ro-miyoo**: a single-player offline Ragnarok-Online-style game engine in C99 for the Miyoo Mini Plus. Read this file first. Do not trust the README's claims over the code; where they disagree, the code wins and the disagreement is a finding.
+Review the current code and the evidence for the build being discussed. This is an offline, single-player C99 game for the Miyoo Mini Plus, not a complete Ragnarok Online client.
 
-## Objective and constraints (from README)
-- One process, no network/DB. C99 (or C++17 no-exceptions). Runtime deps: SDL2 family + zlib only.
-- Engine RSS < 48 MB; target 30 fps. Both are **design targets, never measured on device**.
-- No Gravity assets in the repo; user supplies `data.grf`.
+Start with [README.md](README.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [BUILD.md](BUILD.md). The detailed source references are in [docs/sources.md](docs/sources.md).
 
-## Target hardware
-Miyoo Mini Plus: Sigmastar SSD202D (dual Cortex-A7, ARMv7 hard-float), ~128 MB RAM total, 640x480 screen, Onion OS, SDL2 via the steward-fu port over the vendor `libmi_*` GFX stack (EGL/GLES2 only; no direct framebuffer path used). No device was available during review prep.
+## Current evidence
 
-## Directory map
-| Look here | For |
-|---|---|
-| `engine/core.c` / `core.h` | all game logic, map parsing, save/load (684 + 192 lines) |
-| `engine/render.c` | software renderer (soft_gfx), binary asset loaders (`.rspr`, `.rgnd`), PNG load via stb |
-| `engine/main.c` | loop, input, CLI flags |
-| `engine/test_headless.c` | the only automated test |
-| `engine/third_party/stb_image.h` | vendored, do not review for style |
-| `tools/ro_convert.py` | asset converter; writes the binary formats the engine reads |
-| `build.sh`, `toolchain/`, `packaging/`, `bench/` | build, deploy, device benchmark |
-| `docs/progress.md` | author's milestone log with evidence |
-| `docs/sources.md` | where formats/flags came from |
+The latest integration candidate recorded here is **`3caeda0`**. Its [results](playtest-results/2026-11-12-integration/3caeda0/RESULTS.md) cover automated checks of real converted content, map travel, combat and respawning, shops, stat allocation, saves and repeated loading. The report also records a 10-minute device run near 59 fps after startup, with about 19.5 MiB resident memory.
 
-## Verified vs unverified
+Those measurements come from an automated run. They do not confirm physical control feel, audible sound, visual quality or the entire quit/reload sequence.
 
-**Verified on 2026-11-11 (Linux x86_64 review-prep machine):**
-- `engine/core.c` + `test_headless.c` build with `-Wall -Wextra` and **pass 14/14 checks under ASan + UBSan**.
-- `render.c`, `atlas.c`, `main.c` pass `gcc -fsyntax-only -Wall -Wextra` against host SDL2/SDL2_ttf/GLES2 headers with no warnings.
-- Git history (12 commits) and tree scanned for keys/tokens/passwords: nothing found.
-- Per the author's log (`docs/progress.md`, not re-verified): M0 ARM toolchain gate passed; benchmark ELF built as ARMv7 hard-float.
+A later interactive session on `3caeda0` reached the Tool Dealer and observed a return to Onion. The installed binary, launcher and device logs confirm the build; see `device-build-check.txt` alongside the results. **M01–M06 are still incomplete.** Do not turn partial observations into passes. YoshKoz needs to fill in each observed result; untested parts stay open.
 
-**Unverified / never done:**
-- Any run on a Miyoo device (M1 benchmark is built but never run; no fps, RAM, or cold-start numbers exist).
-- The ARM cross build in this environment, the Dockerfile, `package` target, Onion launch.
-- Rendering correctness (`render.c`) and the asset converter output (needs a real `data.grf`).
-- Memory use against the 48 MB budget.
+Earlier notes about a GLES renderer, placeholder-only combat, absent menus or no device run describe older revisions. The current engine uses software rendering and includes combat, shops, stats, audio and saving. Job progression and broader content remain unfinished.
 
-## Known gaps and technical debt
-- README says software 2D blitting; code is GLES2. README says rAthena formulas are ported; `core.h` says formulas are **placeholders** ("exact rAthena port in stage E"). Check `ro_exp_next`, `ro_recalc_stats`, combat in `core.c`.
-- No A* (README lists it), no skills, NPCs, jobs beyond one novice sprite, one hardcoded map (`prt_fild08`), 3 monsters, 2 items. M4-M6 not started.
-- Unit tests cover `core.c` only. Nothing tests `render.c`, `ro_convert.py`, or asset loading.
-- Build scripts hardcode `/tmp/sdlc`, `/opt/miyoomini-toolchain`, `/mnt/c/Development/...`; `shellcheck` reports 5 warnings (see BUILD.md); `ruff` reports EXE002 on `tools/ro_convert.py`.
-- Asset extraction depends on `extract-grf.mjs`, which is not in the repo.
-- Save format is raw host-endian structs with fixed-width truncation (gold/hp/sp as u16, levels as u8).
+## Useful review areas
 
-## Status update 2026-11-12
-Candidates 1-7 below were confirmed and fixed on branch `fix/core-stability`
-(fork `jaaperror/ro-miyoo`); each is pinned by `engine/test_regress.c`. See
-`docs/progress.md` (2026-11-12) for details. Still open: rAthena formulas, A*,
-skills/jobs/NPCs, and every on-device measurement.
+- **Game rules:** compare implemented formulas with the pinned rAthena references. Check limits, overflow, item and money handling, death, leveling and transitions between menus and combat.
+- **Map changes:** check exit rectangles, arrival positions, collision and resource cleanup. Repeated automated travel does not establish that every hand-played route is comfortable.
+- **Save safety:** check short reads, invalid values, interrupted writes and preservation of unreadable saves. A corrupt-save overwrite found during testing was fixed in `97adf68`; report regressions against the current code.
+- **Input and menus:** check held buttons, releases, repeat behavior, pause state and actions while moving or changing maps. The later session reported sticky input during external injection; it does not yet identify an engine defect.
+- **Drawing and sound:** look for allocations that grow across map changes, clipping errors, missing resources and audio ownership problems. Device sound still needs a listening test.
+- **Build and packaging:** check external dependencies, bundled libraries, asset paths, launcher cleanup and what a fresh checkout can actually reproduce.
 
-## Status update 2026-11-12 (2)
-Device run of the PR #1 build: 9.5 fps, 58 MB peak RSS (see
-`playtest-results/2026-11-12/`). Branch `perf/soft-render-bench` adds a
-GL-free software 2D path (`engine/soft_gfx.c`, tests in `engine/test_soft.c`)
-and benchmarks it on device (`bench/soft.c`, binary `robench`); the old GL
-tests move to `robench_gl` and share one context (fixes the failed map test).
-The engine itself still renders with GLES2 until the device numbers are in.
-Review points: clipping in `clip_src` (mirrored blits), the fixed-point
-stepping in `sg_quad_tex` (claimed to stay inside the texture without
-per-pixel clamps), and the present path in `bench/soft.c` (`pick_driver`).
+The device targets are smooth play around 30 fps or better and engine resident memory below 48 MB. Existing runs are evidence for their particular scenes and inputs, not a guarantee for all content.
 
-## Candidate defects (found by reading only; NOT confirmed by tests - confirm or refute each)
-1. `core.c` `parse_rmap`: `m->tiles` is malloc'd, then returned-0 paths (short `fread`) do not free it. `ro_load` returns 0 after a failed `fopen(save)` without freeing the already-parsed map. Check whether callers free on failure.
-2. `core.c` `ro_load`: in the monster loop, after a failed `read_*`, `hp`/`rc`/`st` are used uninitialized (`m->hp = (int)hp`). Saved `nm` is range-checked but never compared with the map's monster count.
-3. `ro_load` does not range-check `mon state`, item `type`, inventory values, `facing`, or `pos` (a corrupt `save.dat` can place entities out of map). `ro_item_def`/`ro_mon_def` clamp, other users may not.
-4. `ro_load` reads the monster loop count from `w->map.n_mons` but `ro_save` writes `w->n_mons`; verify they cannot diverge.
-5. `parse_rmap` maps with no walkable cell return 0 after allocating (same leak class as 1).
-6. Legacy ASCII map parser: `fgets` into a 256-byte line caps map width at ~255 chars though `RO_MAX_MAP_W` is 512.
-7. `main.c` and `render.c` file loaders: check every `fread`/length field against buffer bounds (`.rspr`, `.rgnd`: `render.c` ~lines 105-165).
+## Checks to run
 
-## Instructions for the reviewing AI
-Work in this order and cite `file:line` for every claim.
-1. **Correctness vs. claims:** compare README/ARCHITECTURE to code. List every mismatch.
-2. **Memory safety:** every `malloc/calloc/fopen` path in `core.c`, `render.c`, `main.c`: leaks, double free, OOB, integer overflow in size math, uninitialized reads, untrusted file input (`.rmap`, `.rspr`, `.rgnd`, `save.dat`). Confirm or refute the candidate list above; build with `-fsanitize=address,undefined` and write fuzz or crafted-input tests if you can.
-3. **Performance on Cortex-A7 / 128 MB:** per-frame allocation, quad budget (4096), texture upload sizes (2048 atlas), `float` use, per-tick O(n^2) loops, text rendering cost. Mark each as measured or speculative.
-4. **Stability:** error handling when assets are missing, GL context loss, save corruption, tick-rate drift in `main.c`.
-5. **Architecture:** is the core/render split clean; is the planned feature set (A*, skills, rAthena formulas, per-map streaming) feasible inside the budget.
-6. **Build reliability:** can a fresh machine reproduce the ARM build from the docs; what is missing; portability of scripts.
-7. **IP/licensing:** read `THIRD_PARTY.md`; flag anything that looks derived from rAthena or Gravity material.
+```sh
+./build.sh test
+./build.sh host
+./build.sh ui
+./build.sh content
+```
 
-Output a table: `severity | file:line | issue | evidence | fix`, then a separate list of "could not verify". Do not report issues you did not trace to code. Do not claim performance numbers you did not measure.
+The first command needs GCC and the C math library. The others need SDL development packages; the content checks also need converted and staged game data. A content test that exits with status 77 was **not run**, not passed. Sanitizers are used by the test builds when supported; check the output to see whether they were enabled.
 
-## Constraints on the reviewer
-This repo is private. Do not copy the code into public tools or training sets. Do not add a license or change repository settings.
+For device work, follow [the integration procedure](docs/integration-playtest.md) and [the physical checklist](packaging/PLAYTEST.md). Identify the commit and package before collecting results. Keep raw logs, build-specific results and manual observations distinguishable.
+
+## Reporting findings
+
+Give each finding a concrete trigger, expected and actual behavior, severity, and a file and line reference. Include a reproducer or test when practical. Separate confirmed defects from things that need inspection, and state which checks you could not run.
+
+Preserve the project's scope: one process, no server or database on the device, C99, software rendering and assets loaded from the SD card. Do not add Gravity assets or change the license. [THIRD_PARTY.md](THIRD_PARTY.md) records the dependency and asset boundaries.

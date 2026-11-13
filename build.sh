@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ro-miyoo. Usage: ./build.sh [assets|test|host|ui|arm|bench|package|all]
+# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|arm|bench|package|all]
 #
 # Paths are configurable through the environment (defaults in brackets):
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
@@ -97,6 +97,16 @@ test_() {
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_soft engine/soft_gfx.c engine/test_soft.c -lm
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_gameplay engine/core.c engine/test_gameplay.c -lm
     (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay)
+}
+
+# Packaged-content tests: the real maps and db staged in assets/ (run `assets` first). Exit 77 = NOT RUN.
+content() {
+    mkdir -p build
+    local san; sanitizers
+    # shellcheck disable=SC2046  # pkg-config output must word-split into flags
+    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_content engine/core.c engine/assets.c engine/audio.c engine/test_content.c \
+        $(pkg-config --cflags --libs sdl2 SDL2_mixer) -lm
+    ./build/ro_content
 }
 
 host() {
@@ -205,18 +215,19 @@ ui() {
     gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_ui build/ui/main.o engine/core.c engine/assets.c engine/atlas.c \
         engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/test_ui.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
         -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=SDL_UpdateTexture,--wrap=ro_tick
-    rm -f build/ui/save.dat build/ui/*.ppm
+    rm -f build/ui/save.dat build/ui/save.dat.bad-* build/ui/*.ppm
     ./build/ro_ui build/ui/save.dat build/ui
 }
 
 case "${1:-all}" in
     assets) assets ;;
     test) test_ ;;
+    content) content ;;
     host) host ;;
     ui) ui ;;
     arm) arm ;;
     bench) bench ;;
     package) package ;;
-    all) assets; test_; arm; bench; package ;;
+    all) assets; test_; content || [ $? -eq 77 ]; arm; bench; package ;;
     *) echo "unknown target $1" >&2; exit 2 ;;
 esac

@@ -1,0 +1,389 @@
+/* Packaged-content tests: the real converted maps and game db staged in assets/ (./build.sh assets from your
+ * own data.grf via data/conv). The fixture tests (test_regress, test_gameplay) use tiny generated maps; this
+ * file checks what the Miyoo package actually ships: the start, the prontera / prt_fild08 / prt_in warp graph,
+ * death and respawn across maps, the Tool Dealer's prices, a full save round-trip and 20 travel cycles.
+ * Every asset the game would fall back on is named. Run from the folder holding assets/ (build.sh content),
+ * under ASan/UBSan. The RNG seed is the engine's fixed 0xC0FFEE (ro_world_new). Exit code = failed checks;
+ * 77 = no converted content staged (NOT RUN, not a pass). */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "assets.h"
+#include "audio.h"
+#include "core.h"
+
+static int fails = 0, checks = 0;
+#define CHECK(cond, ...) do { \
+    checks++; \
+    if (cond) { printf("ok   "); printf(__VA_ARGS__); printf("\n"); } \
+    else { fails++; printf("FAIL "); printf(__VA_ARGS__); printf("  (%s:%d)\n", __FILE__, __LINE__); } \
+} while (0)
+
+#define DIR "assets/maps"
+static const char *const MAPS[] = { "prontera", "prt_fild08", "prt_in" };
+#define N_MAPS 3
+/* main.c's new-game start: prontera, rAthena cell 156,191 */
+#define START_RA_X 156
+#define START_RA_Y 191
+
+static int exists(const char *path) {
+    FILE *f = fopen(path, "rb");
+    if (f) fclose(f);
+    return f != NULL;
+}
+
+static int n_missing;
+/* A file the game can run without (it falls back to a placeholder or silence): named, not failed. */
+static void want(const char *kind, const char *path) {
+    if (exists(path)) return;
+    printf("fallback %-6s %s missing\n", kind, path);
+    n_missing++;
+}
+
+static int feet_x(const RoWorld *w) { return (int)((w->player.pos.x + 24) / RO_TILE); }
+static int feet_y(const RoWorld *w) { return (int)((w->player.pos.y + 40) / RO_TILE); }
+
+/* index of the warp whose area holds cell (x, y), -1 none */
+static int warp_at(const RoWorld *w, int x, int y) {
+    for (int i = 0; i < w->map.n_warps; i++) {
+        const RoWarp *wp = &w->map.warps[i];
+        if (abs(x - wp->x) <= wp->xs && abs(y - wp->y) <= wp->ys) return i;
+    }
+    return -1;
+}
+
+static int warp_to(const RoWorld *w, const char *dest) {
+    for (int i = 0; i < w->map.n_warps; i++)
+        if (strcmp(w->map.warps[i].dest, dest) == 0) return i;
+    return -1;
+}
+
+static void idle(RoWorld *w, int n) {
+    RoInput in;
+    memset(&in, 0, sizeof in);
+    for (int i = 0; i < n; i++) ro_tick(w, &in);
+}
+
+/* Stand on warp i of the current map and let ro_tick take it (the real check_warps path). 1 if the map changed. */
+static int take_warp(RoWorld *w, int i) {
+    if (i < 0 || i >= w->map.n_warps) return 0;
+    const RoWarp wp = w->map.warps[i];
+    int gen = w->map_gen;
+    if (!ro_world_goto(w, w->map.name, wp.x, wp.y)) return 0;   /* same map: puts the player on the warp cell */
+    gen = w->map_gen;
+    for (int t = 0; t < 80 && w->map_gen == gen; t++) idle(w, 1);
+    return w->map_gen != gen && strcmp(w->map.name, wp.dest) == 0;
+}
+
+/* only the progression fields a warp, death or save must keep */
+static int same_progress(const RoPlayer *a, const RoPlayer *b) {
+    return a->level == b->level && a->job_level == b->job_level && a->exp == b->exp && a->gold == b->gold &&
+           a->str == b->str && a->agi == b->agi && a->vit == b->vit && a->int_ == b->int_ && a->dex == b->dex &&
+           a->luk == b->luk && a->status_points == b->status_points &&
+           memcmp(a->inv, b->inv, sizeof a->inv) == 0 && memcmp(a->inv_n, b->inv_n, sizeof a->inv_n) == 0;
+}
+
+static void park_monsters(RoWorld *w) {
+    for (int i = 0; i < w->n_mons; i++) { w->mons[i].state = RO_MON_DEAD; w->mons[i].respawn_cd = 100000; }
+}
+
+/* ---- A01: start, map and db selection, asset inventory ---- */
+static void start_and_assets(void) {
+    CHECK(ro_db_load("assets/db"), "A01 db: assets/db/mobs.rdb + items.rdb load (%d monsters)", ro_mon_count());
+    CHECK(ro_mon_count() > 0 && ro_item_known(ITEM_POTION) && strcmp(ro_item_def(ITEM_POTION)->name, "Red Potion") == 0,
+          "A01 db: Red Potion (501) is known with its client name");
+
+    RoWorld w;
+    char path[300];
+    snprintf(path, sizeof path, DIR "/%s.rmap", MAPS[0]);
+    int ok = ro_world_new(&w, path);
+    CHECK(ok && strcmp(w.map.name, "prontera") == 0, "A01 start: the default map is prontera (real content, not playtest.txt)");
+    if (ok) {
+        int row = ro_row_from_ra(&w, START_RA_Y);
+        CHECK(ro_world_goto(&w, "prontera", START_RA_X, row) && abs(feet_x(&w) - START_RA_X) <= 1 && abs(feet_y(&w) - row) <= 1,
+              "A01 start: new-game cell %d,%d (ra y %d) is walkable, player at %d,%d", START_RA_X, row, START_RA_Y,
+              feet_x(&w), feet_y(&w));
+        CHECK(warp_at(&w, feet_x(&w), feet_y(&w)) < 0, "A01 start: the start cell is not inside a warp");
+        ro_world_free(&w);
+    }
+
+    /* Required files: without them the map does not load or is drawn with placeholder tiles. */
+    for (int k = 0; k < N_MAPS; k++) {
+        static const char *const ext[] = { ".rmap", ".rinfo", ".rgnd", "_ground.png" };
+        int have = 1;
+        for (int e = 0; e < 4; e++) {
+            snprintf(path, sizeof path, DIR "/%s%s", MAPS[k], ext[e]);
+            if (!exists(path)) { printf("missing %s\n", path); have = 0; }
+        }
+        CHECK(have, "A01 assets: %s has walk grid, info, ground mesh and ground texture", MAPS[k]);
+        snprintf(path, sizeof path, DIR "/%s.rmap", MAPS[k]);
+        RoWorld m;
+        if (!ro_world_new(&m, path)) { CHECK(0, "A01 assets: %s loads", MAPS[k]); continue; }
+        if (m.map.bgm[0]) {
+            snprintf(path, sizeof path, "assets/bgm/%s", m.map.bgm);
+            CHECK(exists(path), "A01 assets: %s BGM %s present", MAPS[k], path);
+        }
+        long len;
+        snprintf(path, sizeof path, DIR "/%s.rdec", MAPS[k]);
+        uint8_t *b = (uint8_t *)ro_slurp(path, &len);
+        RoDecMeta d;
+        if (b && ro_rdec_parse(b, len, RO_MAX_MAP_W * 2, RO_MAX_MAP_H * 2, &d)) {
+            for (int i = 0; i < d.n_types; i++) {
+                snprintf(path, sizeof path, "assets/decor/%s/%d.png", MAPS[k], i);
+                want("decor", path);
+            }
+            ro_rdec_free(&d);
+        } else {
+            want("decor", path);
+        }
+        free(b);
+        for (int i = 0; i < m.map.n_npcs; i++) {
+            snprintf(path, sizeof path, "assets/sprites/npc_%s.rspr", m.map.npcs[i].sprite);
+            want("npc", path);
+            for (int j = 0; j < m.map.npcs[i].n_shop; j++) {
+                snprintf(path, sizeof path, "assets/icons/%d.png", m.map.npcs[i].shop[j]);
+                want("icon", path);
+            }
+        }
+        ro_world_free(&m);
+    }
+
+    /* Sprites the game always draws (player, drops) and every monster in the db, parsed like render.c does. */
+    const char *base[] = { "novice_m_body", "novice_m_head", "drops" };
+    int spr_ok = 1;
+    for (int i = 0; i < 3 + ro_mon_count(); i++) {
+        const char *name = i < 3 ? base[i] : ro_mon_def(i - 3)->sprite;
+        long len;
+        snprintf(path, sizeof path, "assets/sprites/%s.rspr", name);
+        uint8_t *b = (uint8_t *)ro_slurp(path, &len);
+        RoSprMeta meta;
+        int good = b && ro_rspr_parse(b, len, &meta);
+        free(b);
+        if (good) ro_rspr_free(&meta);
+        snprintf(path, sizeof path, "assets/sprites/%s.png", name);
+        if (!good || !exists(path)) { printf("missing or corrupt sprite %s\n", name); spr_ok = 0; }
+    }
+    CHECK(spr_ok, "A01 assets: player, drop and all %d monster sprites parse (no placeholder sprites)", ro_mon_count());
+
+    for (int i = 0; i < ro_mon_count(); i++)
+        for (int j = 0; j < ro_mon_def(i)->n_drops; j++) {
+            snprintf(path, sizeof path, "assets/icons/%d.png", ro_mon_def(i)->drops[j].item);
+            want("icon", path);
+        }
+    /* every sound event the core can raise, for every monster */
+    for (int kind = 0; kind < RO_SFX_COUNT; kind++)
+        for (int mt = 0; mt < ro_mon_count(); mt++) {
+            RoSfx e = { kind, mt };
+            char name[48];
+            ro_audio_sfx_name(&e, name, sizeof name);
+            if (!name[0]) continue;
+            snprintf(path, sizeof path, "assets/wav/%s.wav", name);
+            if (kind < RO_SFX_MON_ATTACK || kind > RO_SFX_MON_DIE) { if (mt == 0) want("wav", path); }
+            else want("wav", path);
+        }
+    printf("A01 assets: %d optional file(s) missing (game uses a placeholder or silence for each, named above)\n", n_missing);
+}
+
+/* ---- A02: every warp of the three maps ---- */
+static void warp_graph(void) {
+    char path[300];
+    for (int k = 0; k < N_MAPS; k++) {
+        RoWorld w;
+        snprintf(path, sizeof path, DIR "/%s.rmap", MAPS[k]);
+        if (!ro_world_new(&w, path)) { CHECK(0, "A02 %s loads", MAPS[k]); continue; }
+        int n = w.map.n_warps, bad = 0;
+        for (int i = 0; i < n; i++) {
+            RoWarp wp = w.map.warps[i];
+            if (!ro_world_goto(&w, MAPS[k], wp.x, wp.y)) { printf("  %s warp %d: cannot stand on it\n", MAPS[k], i); bad++; continue; }
+            if (!take_warp(&w, i)) { printf("  %s warp %d -> %s: not taken\n", MAPS[k], i, wp.dest); bad++; }
+            else {
+                int fx = feet_x(&w), fy = feet_y(&w), loop = warp_at(&w, fx, fy);
+                if (loop >= 0) { printf("  %s warp %d -> %s %d,%d lands inside warp %d (loop)\n", MAPS[k], i, wp.dest, fx, fy, loop); bad++; }
+                if (abs(fx - wp.dx) > 2 || abs(fy - wp.dy) > 2) {
+                    printf("  %s warp %d -> %s: arrived %d,%d, wanted %d,%d\n", MAPS[k], i, wp.dest, fx, fy, wp.dx, wp.dy);
+                    bad++;
+                }
+                int gen = w.map_gen;
+                idle(&w, 120);                         /* 3 s standing still: no re-warp */
+                if (w.map_gen != gen) { printf("  %s warp %d -> %s: re-warped while standing\n", MAPS[k], i, wp.dest); bad++; }
+            }
+            ro_world_free(&w);
+            if (!ro_world_new(&w, path)) { bad++; break; }
+        }
+        CHECK(bad == 0, "A02 %s: all %d warps lead to a walkable cell near their target, no loop while standing 3 s", MAPS[k], n);
+        ro_world_free(&w);
+    }
+}
+
+/* ---- A02 / A03 / A06: walk town -> field -> town -> interior, die in the field, save and reload ---- */
+static void travel_death_save(void) {
+    RoWorld w, w2;
+    if (!ro_world_new(&w, DIR "/prontera.rmap")) { CHECK(0, "A02 prontera loads"); return; }
+    RoPlayer *p = &w.player;
+    p->gold = 4321; p->exp = 5; p->status_points = 7; p->str = 12;
+    ro_inv_add(p, ITEM_POTION, 3);
+    ro_inv_add(p, 909, 2);
+    RoPlayer before = *p;
+
+    /* walk south out of the gate: real input, not a teleport */
+    int gate = warp_to(&w, "prt_fild08");
+    RoWarp g = w.map.warps[gate];
+    CHECK(gate >= 0 && ro_world_goto(&w, "prontera", g.x, g.y - g.ys - 4), "A02 stand 4 cells north of the south gate");
+    RoInput in;
+    memset(&in, 0, sizeof in);
+    in.down = 1;
+    for (int t = 0; t < 200 && strcmp(w.map.name, "prontera") == 0; t++) ro_tick(&w, &in);
+    CHECK(strcmp(w.map.name, "prt_fild08") == 0 && w.n_mons > 0, "A02 walking south enters prt_fild08 (%d monsters)", w.n_mons);
+    in.down = 0;
+    ro_tick(&w, &in);
+    CHECK(same_progress(p, &before), "A02 level, zeny, stats and inventory unchanged by the warp");
+
+    /* A06 on the field: save, reload with a different map path, compare everything the save contract lists */
+    park_monsters(&w);
+    CHECK(ro_save(&w, "ct_save.dat"), "A06 save on prt_fild08");
+    CHECK(ro_load(&w2, "ct_save.dat", DIR "/prontera.rmap"), "A06 reload (map path prontera: the save names its map)");
+    CHECK(strcmp(w2.map.name, "prt_fild08") == 0 && w2.player.pos.x == p->pos.x && w2.player.pos.y == p->pos.y &&
+              w2.player.facing == p->facing,
+          "A06 map, position and facing survive (%s %.0f,%.0f)", w2.map.name, w2.player.pos.x, w2.player.pos.y);
+    CHECK(same_progress(&w2.player, p) && w2.player.hp == p->hp && w2.player.sp == p->sp && w2.kills == w.kills,
+          "A06 level/EXP, zeny, stats, status points, item ids/counts, HP/SP and kills survive");
+    CHECK(strcmp(w2.save_map, w.save_map) == 0 && w2.save_x == w.save_x && w2.save_y == w.save_y,
+          "A06 respawn point survives (%s %d,%d)", w2.save_map, w2.save_x, w2.save_y);
+    CHECK(w2.n_mons == w.n_mons, "A06 monster table matches the map (%d)", w2.n_mons);
+    ro_world_free(&w2);
+
+    /* A03: die in the field, respawn in town; nothing lost, no stale target */
+    {
+        RoWorld pr;                                  /* the new-game respawn point, as main.c sets it */
+        CHECK(ro_world_new(&pr, DIR "/prontera.rmap"), "A03 prontera loads for the respawn point");
+        snprintf(w.save_map, sizeof w.save_map, "prontera");
+        w.save_x = START_RA_X; w.save_y = ro_row_from_ra(&pr, START_RA_Y);
+        ro_world_free(&pr);
+    }
+    RoMonster *m = &w.mons[0];
+    m->state = RO_MON_CHASE; m->pos = w.player.pos; m->pos.x += 30; m->hp = m->max_hp;
+    m->atk_min = m->atk_max = 999; m->attack_cd = 0;
+    p->hp = 1;
+    RoPlayer pre = *p;
+    int gen = w.map_gen;
+    for (int t = 0; t < 400 && w.map_gen == gen; t++) idle(&w, 1);
+    CHECK(strcmp(w.map.name, "prontera") == 0 && strncmp(p->msg, "You died", 8) == 0,
+          "A03 death in prt_fild08 respawns in prontera (\"%s\")", p->msg);
+    CHECK(abs(feet_x(&w) - w.save_x) <= 1 && abs(feet_y(&w) - w.save_y) <= 1, "A03 at the respawn point %d,%d", w.save_x, w.save_y);
+    CHECK(p->hp == p->max_hp && same_progress(p, &pre), "A03 HP refilled; level, EXP, zeny and inventory kept (no death penalty)");
+    in.attack = 1;
+    ro_tick(&w, &in);
+    in.attack = 0;
+    CHECK(w.n_mons == 0 && strcmp(p->msg, "Nothing to attack nearby.") == 0, "A03 after respawn no target from the old map");
+
+    /* into the Tool Dealer's building and back */
+    int door = -1;
+    for (int i = 0; i < w.map.n_warps; i++)
+        if (strcmp(w.map.warps[i].dest, "prt_in") == 0 && w.map.warps[i].dx == 131) door = i;
+    CHECK(take_warp(&w, door), "A02 prontera -> prt_in (Tool Dealer building)");
+    int dealer = -1;
+    for (int i = 0; i < w.map.n_npcs; i++)
+        if (strcmp(w.map.npcs[i].name, "Tool Dealer") == 0) dealer = i;
+    CHECK(dealer >= 0, "A04 Tool Dealer is in prt_in");
+    int back = warp_at(&w, feet_x(&w) + 4, feet_y(&w));
+    if (back < 0) back = warp_to(&w, "prontera");
+    CHECK(take_warp(&w, back) && strcmp(w.map.name, "prontera") == 0, "A02 prt_in -> prontera");
+    ro_world_free(&w);
+}
+
+/* ---- A04: Tool Dealer transactions with the real prices ---- */
+static void shop(void) {
+    RoWorld w;
+    if (!ro_world_new(&w, DIR "/prt_in.rmap")) { CHECK(0, "A04 prt_in loads"); return; }
+    RoPlayer *p = &w.player;
+    int d = -1;
+    for (int i = 0; i < w.map.n_npcs; i++) if (strcmp(w.map.npcs[i].name, "Tool Dealer") == 0) d = i;
+    if (d < 0) { CHECK(0, "A04 Tool Dealer present"); ro_world_free(&w); return; }
+    const RoNpc *np = &w.map.npcs[d];
+    CHECK(ro_world_goto(&w, "prt_in", np->x, np->y + 1) && ro_npc_near(&w) == d, "A04 next to the Tool Dealer");
+    int sells_red = 0;
+    for (int j = 0; j < np->n_shop; j++) sells_red |= np->shop[j] == ITEM_POTION;
+    int price = ro_item_def(ITEM_POTION)->price;
+    CHECK(sells_red && price == 50 && ro_sell_price(ITEM_POTION) == 25, "A04 Red Potion sold here, buy 50 z, sell 25 z");
+
+    p->gold = 1000;
+    int red0 = ro_inv_count(p, ITEM_POTION);
+    CHECK(ro_shop_buy(&w, ITEM_POTION, 3) && p->gold == 850 && ro_inv_count(p, ITEM_POTION) == red0 + 3,
+          "A04 buy 3 Red Potion: 1000 -> %d zeny, count %d -> %d", p->gold, red0, ro_inv_count(p, ITEM_POTION));
+    int yel = ro_item_def(ITEM_POTION_HIGH)->price;
+    CHECK(!ro_shop_buy(&w, ITEM_POTION_HIGH, 850 / yel + 1) && p->gold == 850 && ro_inv_count(p, ITEM_POTION_HIGH) == 0,
+          "A04 too little zeny for %d Yellow Potion: refused, no charge", 850 / yel + 1);
+
+    /* full inventory: 24 distinct items, then a new kind is refused without charge; a stacking buy still works */
+    for (int i = 0; i < RO_MAX_INV; i++) { p->inv[i] = 0; p->inv_n[i] = 0; }
+    ro_inv_add(p, ITEM_POTION, 1);
+    int filled = 1;
+    for (int k = 0; k < w.map.n_npcs && filled < RO_MAX_INV; k++)
+        for (int j = 0; j < w.map.npcs[k].n_shop && filled < RO_MAX_INV; j++) {
+            int id = w.map.npcs[k].shop[j];
+            if (id != ITEM_POTION_WHITE && ro_inv_count(p, id) == 0 && ro_inv_add(p, id, 1)) filled++;
+        }
+    CHECK(filled == RO_MAX_INV, "A04 inventory filled with %d distinct items", filled);
+    p->gold = 100000;
+    CHECK(!ro_shop_buy(&w, ITEM_POTION_WHITE, 1) && p->gold == 100000 && ro_inv_count(p, ITEM_POTION_WHITE) == 0 &&
+              strcmp(p->msg, "Inventory full.") == 0,
+          "A04 full inventory: new item refused, no charge (\"%s\")", p->msg);
+    CHECK(ro_shop_buy(&w, ITEM_POTION, 2) && p->gold == 100000 - 2 * price, "A04 full inventory: stacking buy still works");
+    p->inv_n[0] = RO_MAX_STACK;
+    CHECK(!ro_shop_buy(&w, ITEM_POTION, 1) && p->gold == 100000 - 2 * price && ro_inv_count(p, ITEM_POTION) == RO_MAX_STACK,
+          "A04 stack at %d: refused, no charge, no extra item", RO_MAX_STACK);
+
+    p->inv_n[0] = 3;
+    int g0 = p->gold;
+    CHECK(ro_shop_sell(&w, ITEM_POTION, 2) && p->gold == g0 + 2 * ro_sell_price(ITEM_POTION) && ro_inv_count(p, ITEM_POTION) == 1,
+          "A04 sell 2 Red Potion: +%d zeny exactly, count 3 -> 1", p->gold - g0);
+    CHECK(!ro_shop_sell(&w, ITEM_POTION, 2) && p->gold == g0 + 2 * ro_sell_price(ITEM_POTION) && ro_inv_count(p, ITEM_POTION) == 1,
+          "A04 selling more than owned: refused, nothing changes");
+
+    const RoItemDef *rd = ro_item_def(ITEM_POTION);
+    p->hp = 1;
+    CHECK(ro_use_item(&w, ITEM_POTION) && ro_inv_count(p, ITEM_POTION) == 0 && p->hp > 1 &&
+              p->hp <= 1 + rd->hp_max + rd->hp_max / 2,
+          "A04 using the last Red Potion while injured: HP 1 -> %d, count 1 -> 0", p->hp);
+    ro_world_free(&w);
+}
+
+/* ---- A08: 20 cycles town -> field -> town -> interior -> town through the real warps ---- */
+static void cycles(void) {
+    RoWorld w;
+    if (!ro_world_new(&w, DIR "/prontera.rmap")) { CHECK(0, "A08 prontera loads"); return; }
+    w.player.gold = 777;
+    ro_inv_add(&w.player, ITEM_POTION, 5);
+    RoPlayer before = w.player;
+    int ok = 1, n = 0, gen0 = w.map_gen;
+    for (int c = 0; c < 20 && ok; c++) {
+        const char *route[4] = { "prt_fild08", "prontera", "prt_in", "prontera" };
+        for (int s = 0; s < 4 && ok; s++) {
+            int i = warp_to(&w, route[s]);
+            if (!take_warp(&w, i)) { printf("  cycle %d step %d: no warp to %s from %s\n", c, s, route[s], w.map.name); ok = 0; }
+            else n++;
+            if (w.n_mons > RO_MAX_MONSTERS || w.n_items > RO_MAX_GROUND_ITEMS) ok = 0;
+        }
+    }
+    CHECK(ok && n == 80, "A08 20 cycles prontera -> prt_fild08 -> prontera -> prt_in -> prontera (%d warps)", n);
+    CHECK(w.map_gen - gen0 == 160, "A08 map_gen +2 per step (placement on the warp + the warp: renderer/audio reload), %d", w.map_gen - gen0);
+    w.player.pos = before.pos;
+    CHECK(same_progress(&w.player, &before), "A08 progression unchanged after 80 warps");
+    ro_world_free(&w);
+}
+
+int main(void) {
+    if (!exists(DIR "/prontera.rmap") || !exists("assets/db/mobs.rdb")) {
+        printf("content: no converted maps/db in assets/ (run ./build.sh assets with data/conv): NOT RUN\n");
+        return 77;
+    }
+    start_and_assets();
+    warp_graph();
+    travel_death_save();
+    shop();
+    cycles();
+    remove("ct_save.dat");
+    printf("%s: %d/%d content checks passed\n", fails ? "CONTENT TEST FAILED" : "ALL CONTENT CHECKS PASSED", checks - fails, checks);
+    return fails;
+}
