@@ -1,0 +1,23 @@
+font assets/fonts/ro_font.ttf: Couldn't open assets/fonts/ro_font.ttf: No such file or directory (HUD text disabled)
+missing or corrupt assets/sprites/novice_m_body.rspr
+player sprites not found in assets, using the placeholder
+missing or corrupt assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for assets/maps/store.rmap, drawing placeholder tiles
+missing or corrupt assets/sprites/npc_portal.rspr
+missing or corrupt assets/sprites/npc_fixture_merchant.rspr
+db: 1 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/store.rmap assets=assets MemAvailable=7628920 kB
+loaded save session.dat
+map store 20x14, 0 monsters, 1 warps, bgm -
+render driver: software
+audio: dummy, 44100 Hz
+init done: VmRSS=27724 kB
+PASS cold reload restores pre-tick state
+exit: 0 s, avg fps=40.0, peak VmHWM=29264 kB
+saved session.dat
+PASS game returns success
+PASS edge scenario completes
+PASS edge save loads
+PASS edge save matches final observed state
+EDGE full/reload-4 PASS: 5/5

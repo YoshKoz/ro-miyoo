@@ -1,0 +1,7 @@
+{"event":"checkpoint","phase":0,"tick":1,"map":"town","x":480,"y":336,"hp":14,"gold":1000,"potions":0,"loot":0,"exp":0,"kills":0}
+{"event":"checkpoint","phase":1,"tick":46,"map":"field","x":192,"y":336,"hp":14,"gold":1000,"potions":0,"loot":0,"exp":0,"kills":0}
+{"event":"checkpoint","phase":2,"tick":128,"map":"field","x":348,"y":336,"hp":13,"gold":1000,"potions":0,"loot":0,"exp":2,"kills":1}
+{"event":"checkpoint","phase":3,"tick":130,"map":"field","x":354,"y":336,"hp":13,"gold":1000,"potions":0,"loot":1,"exp":2,"kills":1}
+{"event":"checkpoint","phase":4,"tick":171,"map":"town","x":672,"y":336,"hp":13,"gold":1000,"potions":0,"loot":1,"exp":2,"kills":1}
+{"event":"checkpoint","phase":5,"tick":249,"map":"store","x":192,"y":336,"hp":14,"gold":1000,"potions":0,"loot":1,"exp":2,"kills":1}
+{"event":"checkpoint","phase":6,"tick":275,"map":"store","x":336,"y":336,"hp":14,"gold":1000,"potions":0,"loot":1,"exp":2,"kills":1}

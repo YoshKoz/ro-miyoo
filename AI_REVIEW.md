@@ -1,6 +1,25 @@
 # Review guide
 
-## Current automated assignment
+## Current assignment
+
+The open work lives on [the task board](BOARD.md); `board/cards/` is the source
+of truth. Claim the appropriate cards before execution. QA-001 to QA-003 cover
+shops, camera and object audit; DEV-004 to DEV-006 remain owner-only physical
+checks. The board never grants device authorization or establishes a PASS.
+
+The current executable follow-up is
+[the repaired harness and expanded round](docs/device-harness-hardening.md).
+It supersedes the runner-fix assignment below: review/run the new host
+fault-injection tests, then the owner-appointed LAN executor can attempt the
+guarded device shops phase before the 24-angle/full-route/soak round.
+No new planning-only response, no cloud device work and no implicit merge.
+
+Read [the combined host/device reconciliation](docs/shared-host-reconciliation.md)
+first. YoshKoz's repository is primary again. Review the integrated synthetic host
+suite and the remaining device-runner defects on the host before scheduling more
+device work. No cloud-to-Miyoo access; the current LAN executor must be explicitly
+appointed by YoshKoz. Do not treat PR #33 being closed or PR #37 being merged as
+proof that the larger phase-B acceptance ran. Equipment WIP remains excluded.
 
 Execute `docs/execute-shop-yaw-results.md`, which folds in round A of
 `docs/automated-shop-map-next.md`, and return one results/fix PR using
@@ -10,18 +29,29 @@ map-object audit (three viewpoints for missing benches, trees and buildings).
 PR #24 supplied the plan; merging it is not evidence that its tests ran. This
 is execution work, not a documentation review.
 
-Separate automated evidence from physical confirmation; do not block shop
+These constraints outlive any single card:
+
+- Separate automated evidence from physical confirmation; do not block shop
 transactions on a physical-button checklist.
-YoshKoz's physical sound confirmation is recorded at PR #22,
-issuecomment-6849107692; do not request the same listening test again.
-No broad feature expansion before these results, and no silent asset
-omissions.
+- Execute `docs/execute-shop-yaw-results.md`, which folds in round A of
+  `docs/automated-shop-map-next.md`, and return one results/fix PR using
+  `docs/automated-shops-results.md`. That PR is execution work, not a
+  documentation review.
+- PR #24 supplied the plan; merging it is not evidence that its tests ran.
+- YoshKoz's physical sound confirmation is recorded at PR #22,
+  issuecomment-6849107692; do not request the same listening test again.
+- No broad feature expansion before these results, and no silent asset
+  omissions.
 
 ## Evidence gates
 
 - **Automated gate, per change:** `./build.sh test`, `./build.sh content` and
   `./build.sh ui`. A failing check blocks the change. Exit code 77 from
   `content` means the check was not run, not that it passed.
+- **Asset-independent host integration:** run `bash tools/hostcheck.sh` in
+  addition to the core suite. Generated fixtures exercise real UI and gameplay
+  without proprietary assets; they supplement rather than replace the real-content
+  gate. Report missing private assets explicitly, not as a synthetic-content pass.
 - **Physical gate, per release candidate:** record the M01–M06 observations in
   [the playtest checklist](packaging/PLAYTEST.md) and the P01–P06 dossier
   described in [physical-closeout.md](docs/physical-closeout.md), then check it
@@ -51,7 +81,7 @@ Earlier notes about a GLES renderer, placeholder-only combat, absent menus or no
 - **Map changes:** check exit rectangles, arrival positions, collision and resource cleanup. Repeated automated travel does not establish that every hand-played route is comfortable.
 - **Save safety:** check short reads, invalid values, interrupted writes and preservation of unreadable saves. A corrupt-save overwrite found during testing was fixed in `97adf68`; report regressions against the current code.
 - **Input and menus:** check held buttons, releases, repeat behavior, pause state and actions while moving or changing maps. The later session reported sticky input during external injection; it does not yet identify an engine defect.
-- **Drawing and sound:** look for allocations that grow across map changes, clipping errors, missing resources and audio ownership problems. Device sound still needs a listening test.
+- **Drawing and sound:** look for allocations that grow across map changes, clipping errors, missing resources and audio ownership problems. Preserve YoshKoz's earlier physical sound confirmation; a new release candidate still needs its own applicable audio gate, not a claim that no listening test has ever happened.
 - **Build and packaging:** check external dependencies, bundled libraries, asset paths, launcher cleanup and what a fresh checkout can actually reproduce.
 
 The device targets are smooth play around 30 fps or better and engine resident memory below 48 MB. Existing runs are evidence for their particular scenes and inputs, not a guarantee for all content.

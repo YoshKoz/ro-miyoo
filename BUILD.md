@@ -12,6 +12,21 @@ Game graphics and sound come from your own Ragnarok client files. Without conver
 
 This runs the core, save and asset-loading, software drawing, and gameplay tests. It uses AddressSanitizer and UndefinedBehaviorSanitizer when the compiler supports them. Read the build output to see whether they were enabled.
 
+For an asset-independent integration check through the real SDL/main/UI/render/core
+path, install the SDL development packages and Liberation Sans, then run:
+
+```sh
+CC=gcc bash tools/hostcheck.sh
+CC=clang bash tools/hostcheck.sh
+```
+
+This generates original town/field/store fixtures, tests travel, combat, shops,
+save/reload and eight inventory/input edge scenarios, and checks that injected
+faults are rejected. It never connects to the Miyoo or reads personal saves.
+Evidence is written to a unique `build/hostcheck-*` directory. This is synthetic
+host evidence, not proof of the appearance, performance or audio of real maps.
+See [the combined handoff](docs/shared-host-reconciliation.md).
+
 The following checks need SDL development packages:
 
 ```sh
@@ -84,6 +99,12 @@ Set those variables to your actual paths. `MIYOO_CROSS` is a compiler prefix, no
 The package includes the game, benchmarks, font, staged assets and required shared libraries that the firmware does not supply. The old OpenGL benchmark remains for comparison; the game uses software drawing. SDL still links EGL/GLES libraries, which are included when packaging requires them.
 
 ## Install and test
+
+For the guarded automated integration round, first read
+[the repaired harness guide](docs/device-harness-hardening.md).
+It requires a clean source commit, a matching local/installed package and
+rebuilt `rod`/`keytap` helpers. `bash tools/devtest.sh --dry-run expanded`
+shows the larger plan without SSH and intentionally returns 3 (NOT RUN).
 
 Copy the ZIP's `App/` folder to the SD card root, then launch **RO Miyoo** from Onion's Apps menu. The benchmarks appear as **RO Bench**. Follow [the device instructions](packaging/PLAYTEST.md) and [integration checklist](docs/integration-playtest.md).
 

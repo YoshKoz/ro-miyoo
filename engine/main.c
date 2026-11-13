@@ -25,7 +25,7 @@
 #define START_MAP "prontera"
 #define START_RA_X 156
 #define START_RA_Y 191
-#define DEFAULT_FONT "assets/fonts/LiberationSans-Regular.ttf"
+#define DEFAULT_FONT "assets/fonts/ro_font.ttf"   /* see tools/ro_font.py: the client's Gulim stand-in */
 #define PERF_LOG_MS 10000
 #ifndef RO_VERSION
 #define RO_VERSION "dev"
@@ -346,19 +346,20 @@ int main(int argc, char **argv) {
             ui_t0 = t_end;
         }
         if (t_end - perf_t0 >= PERF_LOG_MS) {
-            printf("perf t=%lus fps=%.1f worst_frame=%dms VmRSS=%ld kB VmHWM=%ld kB MemAvailable=%ld kB mons=%d\n",
+            printf("perf t=%lus fps=%.1f worst_frame=%dms VmRSS=%ld kB VmHWM=%ld kB MemAvailable=%ld kB mons=%d map=%s yaw=%d\n",
                    (unsigned long)((t_end - t_start) / 1000), frames * 1000.0 / (double)(t_end - perf_t0), worst_ms,
-                   proc_kb("VmRSS:"), proc_kb("VmHWM:"), meminfo_kb("MemAvailable:"), world.n_mons);
+                   proc_kb("VmRSS:"), proc_kb("VmHWM:"), meminfo_kb("MemAvailable:"), world.n_mons, world.map.name, ro_render_yaw(r));
             RoRenderProf rp;
             ro_render_prof_take(r, &rp);
             double nf = frames > 0 ? (double)frames : 1.0, rf = rp.frames > 0 ? (double)rp.frames : 1.0;
             printf("prof t=%lus ms/frame: tick=%.2f draw=%.2f (clear=%.2f ground=%.2f shadow=%.2f sprite=%.2f "
                    "hud=%.2f text=%.2f) copy=%.2f present=%.2f | busy_max=%.1fms busy>16.7ms=%ld/%ld "
-                   "ticks/frame=%.2f text_renders=%ld cells/frame=%.0f sprites/frame=%.1f\n",
+                   "ticks/frame=%.2f text_renders=%ld cells/frame=%.0f sprites/frame=%.1f ground_submits/frame=%.1f\n",
                    (unsigned long)((t_end - t_start) / 1000), tick_ms / nf, draw_ms / nf,
                    rp.ms[RP_CLEAR] / rf, rp.ms[RP_GROUND] / rf, rp.ms[RP_SHADOW] / rf, rp.ms[RP_SPRITE] / rf,
                    rp.ms[RP_HUD] / rf, rp.ms[RP_TEXT] / rf, copy_ms / nf, present_ms / nf, busy_max, busy_over, frames,
-                   (double)ticks_run / nf, rp.text_renders, (double)rp.cells / rf, (double)rp.sprites / rf);
+                   (double)ticks_run / nf, rp.text_renders, (double)rp.cells / rf, (double)rp.sprites / rf,
+                   (double)rp.ground_submits / rf);
             fflush(stdout);
             tick_ms = draw_ms = copy_ms = present_ms = busy_max = 0;
             busy_over = ticks_run = 0;

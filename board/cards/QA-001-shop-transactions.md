@@ -1,0 +1,41 @@
+---
+id: QA-001
+title: Measure shop transactions S01-S07 and record the result
+milestone: M5
+lane: evidence
+priority: high
+status: ready
+owner: unclaimed
+gate: automated
+depends-on: []
+evidence: []
+updated: 2026-11-14
+---
+
+## Goal
+
+Produce measured shop transactions S01-S07 for a named build, following the
+pending assignment in `docs/execute-shop-yaw-results.md`.
+
+## Acceptance criteria
+
+- [ ] `docs/execute-shop-yaw-results.md` executed against a recorded commit
+- [ ] S01-S07 recorded with expected and actual zeny, item and stack state
+- [ ] Results written with `docs/automated-shops-results.md` and stored under `playtest-results/`
+- [ ] `./build.sh test` and `./build.sh content` run for the same commit
+
+## Touch points
+
+- `docs/execute-shop-yaw-results.md` - the plan to execute
+- `docs/automated-shops-results.md` - result template
+- `engine/` shop code - the behaviour under test
+
+## Notes
+
+- The repaired executable procedure is `docs/device-harness-hardening.md`;
+  review QA-016 and use the named combined candidate, not old installed helpers.
+
+- Automated evidence does not need the physical M01-M06 checklist; keep the two separate.
+- PR #24 supplied the plan. Merging it is not evidence that these tests ran.
+- The assignment asks for one results/fix PR covering QA-001, QA-002 and
+  QA-003. Claim them together under one owner if you run them as one pass.

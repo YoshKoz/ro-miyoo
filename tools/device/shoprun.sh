@@ -1,20 +1,24 @@
 #!/bin/sh
-# usage: shoprun.sh <name> <fixture-or-save> <keytap args...>   exclusive device run, own save, SELECT saves and quits
-cd /mnt/SDCARD/App/ROMiyoo || exit 1
-name=$1; fx=$2; shift 2
-if [ "${RO_LOCK_HELD:-0}" != 1 ]; then
-  mkdir /tmp/ro-device.lock 2>/dev/null || { echo "lock held"; exit 1; }
-  trap "rmdir /tmp/ro-device.lock" EXIT INT TERM
+# Usage: shoprun.sh <fixture> <duration-ms> [keytap args...]
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=tools/device/session.sh
+. "$HERE/session.sh"
+session_begin
+fixture=$1; duration=$2; map=$3; shift 3
+cp "$fixture" "$RO_CASE/save.dat"
+cp "$fixture" "$RO_CASE/input.dat"
+session_spawn "$HERE/run_camera.sh" "$map" "$duration" 0
+camera=$CHILD
+sleep "${RO_START_DELAY:-14}"
+if [ "$#" -gt 0 ]; then
+    session_spawn ./keytap 600 "$@"
+    keys=$CHILD
+    session_wait "$keys" || exit $?
 fi
-mkdir -p shop
-cp "$fx" shop/"$name".dat
-ps > shop/"$name".ps-before.txt
-./run_camera.sh shop/"$name".log --save-path shop/"$name".dat --run-ms 60000 &
-sleep 14
-./keytap 600 "$@"
-sleep 2
-./keytap 600 97
-for _ in 1 2 3 4 5 6 7 8 9 10; do pidof ro_miyoo >/dev/null || break; sleep 1; done
-wait
-ps > shop/"$name".ps-after.txt
-tail -3 shop/"$name".log | tr '\n' ' '; echo
+session_spawn ./keytap 600 97
+keys=$CHILD
+session_wait "$keys" || exit $?
+rc=0
+session_wait "$camera" || rc=$?
+exit "$rc"

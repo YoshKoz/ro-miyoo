@@ -12,6 +12,22 @@ Content work continues behind the automated checks. The physical checklist gates
 release candidate; it does not gate ordinary merges or new maps and NPCs. See
 [the integration playtest gates](integration-playtest.md#gates).
 
+Host verification now includes an asset-independent integration suite that drives
+the real `main`/SDL/UI/core/render/save path with generated fixtures:
+`bash tools/hostcheck.sh`. It is described in [the host basis](standalone-host.md)
+and its measurement is recorded under
+[the expanded-harness dossier](../playtest-results/2026-11-13-expanded-harness/2537e74/RESULTS.md),
+with the handoff and the remaining device defects in
+[the reconciliation document](shared-host-reconciliation.md). Both are carried by
+the open candidate, not by `main`. This is synthetic host evidence: real converted
+content, the device, ARM performance, audio and visuals are still NOT RUN.
+
+CI reports only on branches in this repository. A pull request opened from
+`jaaperror/ro-miyoo` shows no checks at all, because this private repository
+queues no workflow run for a fork pull request and offers no approval prompt
+either. Contributors have write access here, so work in a branch here. Every pull
+request is indexed in [the pull-request list](pull-requests.md).
+
 | Milestone | Current state |
 |---|---|
 | M0: Build tools | ARM builds work with an external compiler and Miyoo SDL libraries. See [BUILD.md](../BUILD.md). |
@@ -21,6 +37,21 @@ release candidate; it does not gate ordinary merges or new maps and NPCs. See
 | M4: Combat and stats | Basic combat, Bash, monster AI, EXP, levels and stat allocation are implemented. More rules and balancing remain. |
 | M5: Game content | Shops and saves work in the current slice. The Novice-to-Knight progression is unfinished. |
 | M6: Presentation and packaging | Menus, music, effects and Onion packaging are implemented. Listening checks and repeated launch/quit tests remain open. |
+
+## 2026-11-13 — placement, warp portals, menu chrome, font
+
+See [TODO.md](../TODO.md) for the audit of what `data.grf` still holds that this slice does not convert, and
+for what is still owed on the device.
+
+- **Decor rotation**: `tools/ro_decor.py` now reads the RSW instance yaw (offset 228) and the node transforms it
+  used to drop, so rotated props are no longer drawn unrotated. Prontera goes from 61 to 165 billboard types;
+  `engine/render.c` loads decor textures lazily under a 6 MiB budget (`DECOR_BUDGET`) to stay in memory.
+- **Warp portals**: the client's `data\sprite\npc\portal.spr` is converted (`--scale 0.5 --actions 0`, a
+  0.5 MiB atlas) and drawn on every warp cell, with the old glow kept as the fallback.
+- **Menu chrome**: `tools/ro_ui.py` converts `data\texture\유저인터페이스` BMPs to RGBA PNGs; the menu and shop
+  tabs use the client's `tab_*` slices with `menu_icon` icons, and the footer button uses `btn_out_*`.
+- **Font**: `tools/ro_font.py` subsets Malgun Gothic (the face that replaced the Gulim the client draws text
+  with) to 15 KiB; `data.grf` carries no font file at all.
 
 ## Earlier development notes
 
