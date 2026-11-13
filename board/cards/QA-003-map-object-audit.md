@@ -32,6 +32,10 @@ wrong place, and record what is missing instead of leaving it silent.
 
 ## Notes
 
+- The expanded runner deliberately leaves the visual-object gate BLOCKED.
+  Positive counters do not complete this card. Keep real frames private and
+  commit only reviewed findings, pipeline status and hashes.
+
 - Silent asset omissions block a release; a documented gap is acceptable evidence.
 - The assignment asks for one results/fix PR covering QA-001, QA-002 and
   QA-003. Claim them together under one owner if you run them as one pass.

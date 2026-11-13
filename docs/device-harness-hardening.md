@@ -4,6 +4,12 @@ Deze opdracht vervangt het open runner-herstelwerk uit PR #41. De code bevat
 nu de oplossingen plus host-foutinjectietests; dit document claimt geen
 Miyoo-uitvoering of bewezen correcte echte mapbeelden.
 
+De gezamenlijke kandidaat bevat ook YoshKoz' PR42 (decor-/portal-/UI-code)
+en PR43 (taakbord), met opgeloste bronconflicten. Hun oorspronkelijke commits
+blijven behouden. Dit is een integratiebranch ter review, geen merge naar
+upstream main. QA-016 volgt het herstelwerk; QA-001 t/m QA-003 blijven de
+werkelijke shops-/camera-/objectopdrachten.
+
 ## Wat is gerepareerd
 
 - **Exitcodes:** SSH-, driver-, keytap- en gamefouten worden doorgegeven.

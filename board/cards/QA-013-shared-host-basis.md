@@ -5,18 +5,18 @@ milestone: M5
 lane: evidence
 priority: normal
 status: review
-owner: PR-41
+owner: Perplexity
 gate: automated
 depends-on: []
-pr: 41
 evidence: []
 updated: 2026-11-14
 ---
 
 ## Goal
 
-Land PR #41: one shared host test basis, recorded evidence, and the S05
-parser fix so shop results cannot silently disagree.
+Review the shared host basis originally supplied in PR #41, now included in
+the combined guarded candidate with QA-016. Preserve the original evidence
+and the demonstrated S05 false-green regression.
 
 ## Acceptance criteria
 
@@ -32,3 +32,5 @@ parser fix so shop results cannot silently disagree.
 ## Notes
 
 - Merging this card's PR still does not by itself prove S01-S07 ran.
+- The combined candidate supersedes the standalone PR41 delivery; do not
+  merge an older runner to start a new device round.
