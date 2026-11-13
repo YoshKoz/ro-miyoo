@@ -110,8 +110,13 @@ wsl() {  # wsl <workdir> [prefix]
 new; expect_pass "build-wsl.sh VERIFY_ONLY passes on pinned inputs" wsl "$W"
 grep -q '^input steward-fu/sdl2 ' "$W/out/inputs-manifest.txt" && grep -q '^tool cc ' "$W/out/inputs-manifest.txt" \
     && ok "inputs-manifest.txt written" || bad "inputs-manifest.txt"
+new; LDFLAGS=-fuse-ld=mold CFLAGS=-O0 expect_pass "build-wsl.sh with inherited host flags passes the input check" wsl "$W"
+grep -q '^env cleared: CFLAGS=-O0 LDFLAGS=-fuse-ld=mold$' "$W/out/inputs-manifest.txt" \
+    && ok "inherited CFLAGS/LDFLAGS cleared and recorded" || { bad "inherited flags not cleared"; grep '^env' "$W/out/inputs-manifest.txt" || true; }
+new; ( unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS LIBS CMAKE_TOOLCHAIN_FILE PKG_CONFIG_PATH PKG_CONFIG_LIBDIR; wsl "$W" ) \
+    && grep -q '^env cleared: none$' "$W/out/inputs-manifest.txt" && ok "clean environment records nothing cleared" || bad "clean environment manifest"
 new; mkdir -p "$W/install/lib"; echo a > "$W/install/lib/libjson-c.a"
-expect_refuse "build-wsl.sh refuses a reused libjson-c.a" "already holds libraries" wsl "$W"
+expect_refuse "build-wsl.sh refuses a reused libjson-c.a (e.g. copied from the sysroot)" "already holds libraries" wsl "$W"
 grep -q "nothing built" "$W/verify.log" && [ ! -e "$W/out/inputs-manifest.txt" ] && ok "refusal leaves no manifest" || bad "refusal leaves no manifest"
 new; echo tamper >> "$W/steward/dependency/SDL2_image-2.8.1.tar.gz"; expect_refuse "build-wsl.sh refuses a wrong tarball" "sha256" wsl "$W"
 
@@ -122,6 +127,8 @@ grep -q 'pin_clone_jsonc' "$S" && ok "json-c comes from pin_clone_jsonc" || bad 
 grep -q 'pin_sdl_backend "$PREFIX/include/SDL2/SDL_config.h"' "$S" && ok "backend checked after the SDL2 install" || bad "backend check missing"
 v=$(grep -n 'pin_verify_inputs' "$S" | head -n1 | cut -d: -f1); b=$(grep -n '^# --- 1\.' "$S" | head -n1 | cut -d: -f1)
 [ -n "$v" ] && [ -n "$b" ] && [ "$v" -lt "$b" ] && ok "inputs verified before step 1" || bad "pin_verify_inputs not before the first build step"
+c=$(grep -n 'unset "\$v"' "$S" | head -n1 | cut -d: -f1)
+[ -n "$c" ] && [ -n "$b" ] && [ "$c" -lt "$b" ] && ok "inherited flags cleared before step 1" || bad "inherited flags not cleared before the first build step"
 # the guard catches what the original script let through: its json-c clone line, fed to the static check above
 orig='  [ -d "$DEPS/json-c" ] || git clone --depth 1 https://github.com/json-c/json-c "$DEPS/json-c"'
 printf '%s\n' "$orig" | grep -Eq 'git clone[^|]*json-c' && ok "static check rejects the original unpinned clone line" || bad "static check misses the original line"
