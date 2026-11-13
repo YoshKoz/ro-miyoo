@@ -1,0 +1,35 @@
+name: standalone-host
+
+on:
+  push:
+    branches: ['standalone/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host-only dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev libsdl2-ttf-dev libsdl2-mixer-dev fonts-liberation shellcheck
+      - name: Unit and regression tests
+        run: bash build.sh test
+      - name: Lint standalone runner
+        run: |
+          shellcheck tools/hostcheck.sh
+          python3 -m py_compile tools/gen_host_fixtures.py tools/check_host_loop.py tools/test_host_evidence.py
+      - name: Continuous synthetic route and negative tests
+        run: bash tools/hostcheck.sh
+      - name: Preserve host evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-host-evidence
+          path: build/hostcheck-*/
+          retention-days: 14
