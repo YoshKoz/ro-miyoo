@@ -2,6 +2,14 @@
 
 ## Current assignment
 
+Current override: only the bounded SDK/startup recovery is active.
+Execute [toolchain-startup-recovery.md](docs/toolchain-startup-recovery.md):
+PKG-007 host-only first, then QA-017 only with its explicit LAN appointment.
+Shops, camera, route, soak, object audit and new features are paused.
+The older gameplay assignments below are retained as future acceptance
+criteria, not permission to execute now. Stop after one target-start attempt
+and deliver raw evidence; even a successful startup does not release gameplay.
+
 The open work lives on [the task board](BOARD.md); `board/cards/` is the source
 of truth. Claim the appropriate cards before execution. QA-001 to QA-003 cover
 shops, camera and object audit; DEV-004 to DEV-006 remain owner-only physical

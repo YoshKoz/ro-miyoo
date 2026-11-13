@@ -1,0 +1,28 @@
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 0.023s
+
+OK
+ERROR: ENG-001 is blocked, not ready; use --force to override
+Claimed ENG-001 for codex. Regenerated BOARD.md.
+Claimed ENG-001 for codex. Regenerated BOARD.md.
+[
+  {
+    "id": "ENG-001",
+    "title": "A card",
+    "status": "claimed",
+    "owner": "codex",
+    "lane": "engine",
+    "milestone": "M3",
+    "priority": "normal",
+    "gate": "automated",
+    "depends-on": [],
+    "pr": null,
+    "file": "ENG-001-card.md"
+  }
+]
+Released ENG-001 back to Ready.
+ENG-001 is done. Regenerated BOARD.md; open a PR with the evidence.
+ERROR: ENG-001 still has 1 unchecked acceptance box(es); tick them or leave the card in review
+Wrote BOARD.md from 3 cards.
+3 cards valid; BOARD.md is current.
