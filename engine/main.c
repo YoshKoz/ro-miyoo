@@ -346,9 +346,9 @@ int main(int argc, char **argv) {
             ui_t0 = t_end;
         }
         if (t_end - perf_t0 >= PERF_LOG_MS) {
-            printf("perf t=%lus fps=%.1f worst_frame=%dms VmRSS=%ld kB VmHWM=%ld kB MemAvailable=%ld kB mons=%d\n",
+            printf("perf t=%lus fps=%.1f worst_frame=%dms VmRSS=%ld kB VmHWM=%ld kB MemAvailable=%ld kB mons=%d map=%s yaw=%d\n",
                    (unsigned long)((t_end - t_start) / 1000), frames * 1000.0 / (double)(t_end - perf_t0), worst_ms,
-                   proc_kb("VmRSS:"), proc_kb("VmHWM:"), meminfo_kb("MemAvailable:"), world.n_mons);
+                   proc_kb("VmRSS:"), proc_kb("VmHWM:"), meminfo_kb("MemAvailable:"), world.n_mons, world.map.name, yaw);
             RoRenderProf rp;
             ro_render_prof_take(r, &rp);
             double nf = frames > 0 ? (double)frames : 1.0, rf = rp.frames > 0 ? (double)rp.frames : 1.0;

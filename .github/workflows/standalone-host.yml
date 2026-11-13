@@ -26,10 +26,17 @@ jobs:
           python3 -m py_compile tools/*host*.py
       - name: Continuous synthetic route and negative tests
         run: bash tools/hostcheck.sh
+      - name: Device harness fault injection (host only, no SSH)
+        run: |
+          python3 tools/test_device_harness.py 2>&1 | tee build/device-harness-normal.log
+          python3 -O tools/test_device_harness.py 2>&1 | tee build/device-harness-optimized.log
+          python3 tools/test_devtest_expectations.py
       - name: Preserve host evidence even on failure
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: synthetic-host-evidence
-          path: build/hostcheck-*/
+          path: |
+            build/hostcheck-*/
+            build/device-harness-*.log
           retention-days: 14

@@ -1,0 +1,26 @@
+#!/bin/sh
+# Commands are a finite, owner-reviewed file. A state snapshot is not route acceptance.
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=tools/device/session.sh
+. "$HERE/session.sh"
+session_begin
+fixture=$1; duration=$2; commands=$3; map=$4
+cp "$fixture" "$RO_CASE/save.dat"
+cp "$fixture" "$RO_CASE/input.dat"
+session_spawn "$HERE/run_camera.sh" "$map" "$duration" 0
+camera=$CHILD
+sleep "${RO_START_DELAY:-14}"
+read -r ROD_PID ROD_START < "$RO_CASE/game.pid"
+proc_live "$ROD_PID" "$ROD_START" || exit 1
+export ROD_PID ROD_START
+session_spawn ./rod < "$commands" > "$RO_CASE/driver.jsonl" 2> "$RO_CASE/driver.stderr"
+driver=$CHILD
+rc=0
+session_wait "$driver" || rc=$?
+printf 'driver exit: %s\n' "$rc" >> "$RO_CASE/status"
+[ "$rc" = 0 ] || exit "$rc"
+session_spawn ./keytap 600 97
+keys=$CHILD
+session_wait "$keys" || exit $?
+session_wait "$camera" || exit $?

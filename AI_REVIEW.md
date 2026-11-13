@@ -2,6 +2,13 @@
 
 ## Current automated assignment
 
+The current executable follow-up is
+[the repaired harness and expanded round](docs/device-harness-hardening.md).
+It supersedes the runner-fix assignment below: review/run the new host
+fault-injection tests, then the owner-appointed LAN executor can attempt the
+guarded device shops phase before the 24-angle/full-route/soak round.
+No new planning-only response, no cloud device work and no implicit merge.
+
 Read [the combined host/device reconciliation](docs/shared-host-reconciliation.md)
 first. YoshKoz's repository is primary again. Review the integrated synthetic host
 suite and the remaining device-runner defects on the host before scheduling more

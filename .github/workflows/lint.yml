@@ -21,3 +21,5 @@ jobs:
         run: |
           python3 tools/test_physical_evidence.py
           python3 tools/test_devtest_expectations.py
+          python3 tools/test_device_harness.py
+          python3 -O tools/test_device_harness.py
