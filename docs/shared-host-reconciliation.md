@@ -73,8 +73,10 @@ contain no extracted client content.
   Each of the eight scenarios gets five separate cold-process reloads.
 - **Evidence validation:** negative tests also run under Python `-O`, so
   assertions cannot silently disable the validators.
-- **CI:** the synthetic suite runs on PRs and main pushes. It does not need
-  private assets and must not silently replace a missing real-content check.
+- **CI:** the synthetic suite runs on pushes to `main` and the working branches
+  (`integration/**`, `standalone/**`) and on pull requests from branches in this
+  repository. It does not need private assets and must not silently replace a
+  missing real-content check.
 
 ## Remaining defects and missing acceptance
 
@@ -118,5 +120,9 @@ contain no extracted client content.
 4. Attach the full route/matrix/soak evidence or explicit incomplete reasons,
    then review issue #31 against its acceptance criteria. No automatic closure.
 5. Keep YoshKoz's repository primary and preserve reviewed commits, PR metadata
-   and result files in our fork. Recurring monitoring remains paused unless
-   the user separately asks to restart it.
+   and result files in our fork. Open pull requests from branches **in
+   YoshKoz/ro-miyoo**, not from the fork: this repository is private and GitHub
+   queues no workflow run for a fork pull request, so such a PR shows no checks
+   and no approval prompt. Contributors already have write access, so pushing
+   the same commits to a branch there runs CI on every push. Recurring
+   monitoring remains paused unless the user separately asks to restart it.
