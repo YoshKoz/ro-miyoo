@@ -214,7 +214,7 @@ void sg_affine_quad(SgSurf *d, float px, float py,
                     uint8_t tr, uint8_t tg, uint8_t tb, int key)
 {
     if (!d || !d->px || !d->w || !d->h || !tex || !tex->px || tex->w <= 0 || tex->h <= 0) return;
-    if (tex->w > 16000 || tex->h > 16000 || d->w > 4096) return;   /* fixed-point range of the inner loop */
+    if (tex->w > 16000 || tex->h > 16000 || d->w > 1024) return;   /* 16.16 range of the inner loop, see dui below */
     float det = exx * eyy - exy * eyx;
     if (!(det > 1e-6f || det < -1e-6f)) return;   /* also rejects NaN */
 
@@ -239,7 +239,8 @@ void sg_affine_quad(SgSurf *d, float px, float py,
     const int plain = tr == 255 && tg == 255 && tb == 255;
     const uint32_t mr = (uint32_t)tr + 1, mg = (uint32_t)tg + 1, mb = (uint32_t)tb + 1;
     const int32_t umaxf = (tw - 1) << 16, vmaxf = (th - 1) << 16;
-    /* Start +-16000 texels and step +-16 texels per pixel: uf stays far inside int32 over a 640 px row. */
+    /* Start +-16000 texels, step +-16 texels per pixel, row <= 1024 px: |uf| <= 16000 + 16 * 1024 = 32384 texels < 2^15,
+     * so uf += dui never overflows int32 (signed overflow is undefined). */
     const int32_t dui = fx16(duf, 16.0f), dvi = fx16(dvf, 16.0f);
 
     for (int y = ys; y <= ye; y++) {

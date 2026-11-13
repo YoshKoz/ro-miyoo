@@ -309,6 +309,12 @@ int main(void)
     sg_affine_quad(&a.s, 10, 10, 20, 0, 0, 20, &atex, 0.0f / 0.0f, 0, 8, 0, 0, 8, 255, 255, 255, -1);    /* NaN texel start */
     sg_affine_quad(&a.s, 0.0f / 0.0f, 10, 20, 0, 0, 20, &atex, 0, 0, 8, 0, 0, 8, 255, 255, 255, -1);     /* NaN position */
     CHECK(guarded_ok(&a), "affine quad with out-of-range geometry converts nothing out of range and stays in bounds");
+    {   /* a wide row with max start and step would run the 16.16 accumulator past int32 (signed overflow) */
+        static uint16_t wide[2048];
+        SgSurf ws = { wide, 2048, 1, 2048 };
+        sg_affine_quad(&ws, 0, 0, 2048, 0, 0, 1, &atex, 1e12f, 0, 1e12f, 0, 0, 8, 255, 255, 255, -1);
+        CHECK(1, "affine quad on a row too wide for 16.16 does not overflow the accumulator");
+    }
 
     /* 2x upscale used for the turned ground */
     static uint16_t sc[4] = { 1, 2, 3, 4 };
