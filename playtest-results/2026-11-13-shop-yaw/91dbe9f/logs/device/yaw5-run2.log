@@ -1,0 +1,26 @@
+=== Fri Nov 13 15:36:42 UTC 2026 ===
+cpu governor: ondemand
+cpu freq kHz: 1000000
+launch: ./ro_miyoo --save-path testsave/yaw5.sav --yaw 5 --run-ms 75000
+MemTotal:         103360 kB
+MemAvailable:      64500 kB
+SwapTotal:        130880 kB
+SwapFree:         130880 kB
+db: 4 monsters from assets/db
+ro-miyoo 91dbe9f start: map=assets/maps/prontera.rmap assets=assets MemAvailable=64620 kB
+loaded save testsave/yaw5.sav
+map prt_fild08 400x400, 140 monsters, 1 warps, bgm 12.mp3
+render driver: Miyoo Mini
+[1;31m[MI ERR ]: MI_AO_SetPubAttr[3364]: Dev0 failed to set pub attr!!! error number:0xa0052009!!!
+[0m[1;31m[MI ERR ]: MI_AO_DisableChn[3667]: Dev0 has not been enabled.
+audio: Mix_OpenAudio:  (sound off)
+[0mdecor: 61 types, 1302 placements
+init done: VmRSS=26120 kB
+decor: 19 types, 565 placements
+perf t=10s fps=55.7 worst_frame=250ms VmRSS=20424 kB VmHWM=30616 kB MemAvailable=48320 kB mons=140
+prof t=10s ms/frame: tick=0.07 draw=11.98 (clear=0.07 ground=6.83 shadow=0.21 sprite=3.00 hud=1.00 text=0.04) copy=3.17 present=2.70 | busy_max=530.5ms busy>16.7ms=10/557 ticks/frame=0.70 text_renders=6 cells/frame=256 sprites/frame=157.0
+perf t=20s fps=58.8 worst_frame=50ms VmRSS=20424 kB VmHWM=30616 kB MemAvailable=47032 kB mons=140
+prof t=20s ms/frame: tick=0.08 draw=7.94 (clear=0.01 ground=4.13 shadow=0.25 sprite=2.31 hud=1.23 text=0.01) copy=3.17 present=5.79 | busy_max=38.0ms busy>16.7ms=6/588 ticks/frame=0.68 text_renders=6 cells/frame=121 sprites/frame=152.2
+exit: 24 s, avg fps=57.6, peak VmHWM=30616 kB
+saved testsave/yaw5.sav
+exit code: 0
