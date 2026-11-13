@@ -280,12 +280,12 @@ def main():
     ddir = out / "decor" / man["map"]
     ddir.mkdir(parents=True, exist_ok=True)
     (out / "maps").mkdir(parents=True, exist_ok=True)
-    for i, (name, (im, anc)) in enumerate(sprites):
+    for i, (name, (im, anchor)) in enumerate(sprites):
         im.save(ddir / f"{i}.png")
-        print(f"decor/{man['map']}/{i}.png {im.size[0]}x{im.size[1]} anchor {anc}  {name}")
+        print(f"decor/{man['map']}/{i}.png {im.size[0]}x{im.size[1]} anchor {anchor}  {name}")
     blob = bytearray(b"RDEC" + struct.pack("<HH", len(sprites), len(placed)))
-    for _, (im, anc) in sprites:
-        blob += struct.pack("<4H", im.size[0], im.size[1], anc[0], anc[1])
+    for _, (im, anchor) in sprites:
+        blob += struct.pack("<4H", im.size[0], im.size[1], anchor[0], anchor[1])
     for t, x, y, s in placed:
         blob += struct.pack("<Hff", t, x, y) + struct.pack("<H", min(s, 65535))
     dest = out / "maps" / f"{man['map']}.rdec"
