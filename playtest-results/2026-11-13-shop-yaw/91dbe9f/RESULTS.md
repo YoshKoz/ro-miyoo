@@ -1,6 +1,6 @@
 # Resultaten winkels, camerahoeken en kaartbeelden — kandidaat 91dbe9f
 
-**Status: DEELRESULTAAT. Niet volledig, geen PASS voor het geheel.** Camera: alle acht hoeken gemeten. Winkels S01–S07 op het apparaat: PASS (met fixture, softwareinvoer). Open: toegangsroute en mapaudit. Opgesteld door Claude Code (laptop) in opdracht van YoshKoz. Issue: #31.
+**Status: DEELRESULTAAT. Niet volledig, geen PASS voor het geheel.** Camera: alle acht hoeken gemeten. Winkels S01–S07 op het apparaat: PASS (met fixture, softwareinvoer). Mapaudit op host: bankjes bron→frame PASS (frames niet bijgeleverd). Open: toegangsroute (NOT RUN), segfault yaw 1–4 (NOT REPRODUCED; UB-fix in PR #35), audio. Opgesteld door Claude Code (laptop) in opdracht van YoshKoz. Issue: #31.
 
 ## Identiteit
 
