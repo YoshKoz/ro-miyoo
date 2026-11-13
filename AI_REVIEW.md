@@ -2,6 +2,11 @@
 
 ## Current automated assignment
 
+Immediate follow-up: execute `docs/execute-shop-yaw-results.md` and return
+measured shop transactions, all eight camera-angle device timings, and the
+small map-object audit. PR #24 supplied the plan; merging it is not evidence
+that its tests ran. Do not substitute a documentation review for execution.
+
 Execute `docs/automated-shop-map-next.md`, round A first, and return a
 results/fix PR using `docs/automated-shops-results.md`. This is execution work,
 not just documentation review. Separate automated evidence from physical
