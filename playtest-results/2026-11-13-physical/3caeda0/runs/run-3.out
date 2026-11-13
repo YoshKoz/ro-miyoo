@@ -1,0 +1,26 @@
+[PASS] M00 game attached: pid 3852 map prontera feet [150, 363]
+[PASS] M01 d-pad moves the player in all four directions: px delta per 400 ms hold {'right': (90, 0), 'down': (0, 48), 'left': (-102, 0), 'up': (0, -108)}
+[PASS] M01 START opens the menu (world paused), MENU closes it: after START paused=True, after MENU paused=0
+[PASS] M01 MENU opens the menu, B closes it: open=True closed=True
+[PASS] M01 A attacks (no target in town): msg 'Nothing to attack nearby.'
+[PASS] M01 X uses Bash (no target in town): msg 'Nothing to Bash nearby.'
+[PASS] M01 B with no NPC near drinks a potion (none carried): msg 'No potions left.'
+[PASS] M02 town -> field through the south gate: warp [156, 369, 3, 2] -> prt_fild08 feet [170, 24], bgm 08.mp3 -> 12.mp3, monsters 140
+[PASS] M02 music changes with the map: bgm 08.mp3 -> 12.mp3 (driver state below; audibility see audio checks)
+[PASS] M03 fight several monsters in the field: {'kills': 11, 'bashes': 8, 'swings': 22, 'potions': 0, 'deaths': 0, 'loot': 4, 'secs': 925, 'min_hp': 43}, level 3 exp 9/25, kills total 11
+[PASS] M03 Bash (X) fires repeatedly in combat: 8 Bash hits
+[PASS] M03 drops are picked up: 4 pickups, inventory {'1202': 1, '512': 1, '909': 6, '705': 1, '507': 1, '915': 1}, sell value 68 z
+[PASS] M03 level up grants status points: level 3 status points 6
+[FAIL] M02 field -> town: -> prt_fild08 feet [29, 196] bgm 12.mp3
+Traceback (most recent call last):
+  File "/home/yoshkoz/tmp/ro-it/auto/run.py", line 360, in <module>
+    main()
+    ~~~~^^
+  File "/home/yoshkoz/tmp/ro-it/auto/run.py", line 215, in main
+    s, w = warp_to(rod, s, "prt_in", prefer=(131, 128))
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yoshkoz/tmp/ro-it/auto/run.py", line 108, in warp_to
+    w = ws[0]
+        ~~^^^
+IndexError: list index out of range
+exit 1
