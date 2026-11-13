@@ -43,13 +43,14 @@ session_cleanup() {
         [ "$SESSION_ROOT" = 1 ] || [ "$parent" = "$$" ] || continue
         if proc_live "$pid" "$born"; then kill -KILL "$pid" 2>/dev/null || :; fi
     done
-    wait 2>/dev/null || :
     for entry in "$RO_CASE"/pids/*; do
         [ -f "$entry" ] || continue
         read -r pid born parent < "$entry"
         [ "$SESSION_ROOT" = 1 ] || [ "$parent" = "$$" ] || continue
         if proc_live "$pid" "$born"; then bad=1; fi
     done
+    [ ! -e "$RO_CASE/unidentified" ] || bad=1
+    if [ "$bad" = 0 ]; then wait 2>/dev/null || :; fi
     if [ "$SESSION_ROOT" = 1 ]; then
         if [ -n "$UI_PID" ] && proc_live "$UI_PID" "$UI_START"; then
             kill -CONT "$UI_PID" 2>/dev/null || bad=1

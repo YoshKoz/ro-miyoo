@@ -354,11 +354,12 @@ int main(int argc, char **argv) {
             double nf = frames > 0 ? (double)frames : 1.0, rf = rp.frames > 0 ? (double)rp.frames : 1.0;
             printf("prof t=%lus ms/frame: tick=%.2f draw=%.2f (clear=%.2f ground=%.2f shadow=%.2f sprite=%.2f "
                    "hud=%.2f text=%.2f) copy=%.2f present=%.2f | busy_max=%.1fms busy>16.7ms=%ld/%ld "
-                   "ticks/frame=%.2f text_renders=%ld cells/frame=%.0f sprites/frame=%.1f\n",
+                   "ticks/frame=%.2f text_renders=%ld cells/frame=%.0f sprites/frame=%.1f ground_submits/frame=%.1f\n",
                    (unsigned long)((t_end - t_start) / 1000), tick_ms / nf, draw_ms / nf,
                    rp.ms[RP_CLEAR] / rf, rp.ms[RP_GROUND] / rf, rp.ms[RP_SHADOW] / rf, rp.ms[RP_SPRITE] / rf,
                    rp.ms[RP_HUD] / rf, rp.ms[RP_TEXT] / rf, copy_ms / nf, present_ms / nf, busy_max, busy_over, frames,
-                   (double)ticks_run / nf, rp.text_renders, (double)rp.cells / rf, (double)rp.sprites / rf);
+                   (double)ticks_run / nf, rp.text_renders, (double)rp.cells / rf, (double)rp.sprites / rf,
+                   (double)rp.ground_submits / rf);
             fflush(stdout);
             tick_ms = draw_ms = copy_ms = present_ms = busy_max = 0;
             busy_over = ticks_run = 0;

@@ -42,7 +42,7 @@ typedef struct { char name[RO_NAME_LEN]; Spr spr; int ok; } NpcSpr;
 #define CHUNK_CELLS 5
 #define CHUNK_PX (CHUNK_CELLS * GND_CELL_PX)
 #define CHUNK_SLOTS 16
-typedef struct { SgSurf s; int cx, cy; long used; int valid; } Chunk;
+typedef struct { SgSurf s; int cx, cy; long used; int valid, cells; } Chunk;
 
 /* Map decor (trees, bushes, props) from tools/ro_decor.py: billboards at screen scale, Y-sorted with entities. */
 #define MAX_VIS_DECOR 160
@@ -433,7 +433,8 @@ static const Spr *npc_sprite(RoRenderer *r, const char *name) {
 }
 
 /* Rasterise ground chunk (ccx, ccy) into s: gnd cells overlapping it, black where the map has none. */
-static void chunk_draw(RoRenderer *r, SgSurf *s, int ccx, int ccy) {
+static int chunk_draw(RoRenderer *r, SgSurf *s, int ccx, int ccy) {
+    long before = r->prof.cells;
     sg_fill(s, 0, 0, CHUNK_PX, CHUNK_PX, 0);
     const int tw = r->gnd.tex.w, th = r->gnd.tex.h;
     for (int ly = 0; ly < CHUNK_CELLS; ly++)
@@ -451,15 +452,17 @@ static void chunk_draw(RoRenderer *r, SgSurf *s, int ccx, int ccy) {
             sg_quad_tex(s, lx * GND_CELL_PX, ly * GND_CELL_PX, (lx + 1) * GND_CELL_PX, (ly + 1) * GND_CELL_PX,
                         &r->gnd.tex, uv, c->rgb[0], c->rgb[1], c->rgb[2]);
         }
+    return (int)(r->prof.cells - before);
 }
 
 /* Cached chunk surface for (ccx, ccy); renders it into the least recently used slot on a miss.
  * NULL only if a slot buffer cannot be allocated. */
-static const SgSurf *chunk_get(RoRenderer *r, int ccx, int ccy) {
+static const SgSurf *chunk_get(RoRenderer *r, int ccx, int ccy, int *cells) {
+    *cells = 0;
     Chunk *lru = &r->chunk[0];
     for (int i = 0; i < CHUNK_SLOTS; i++) {
         Chunk *c = &r->chunk[i];
-        if (c->valid && c->cx == ccx && c->cy == ccy) { c->used = ++r->chunk_clock; return &c->s; }
+        if (c->valid && c->cx == ccx && c->cy == ccy) { c->used = ++r->chunk_clock; *cells = c->cells; return &c->s; }
         if (!c->valid || c->used < lru->used) lru = c;
     }
     if (!lru->s.px) {
@@ -467,8 +470,9 @@ static const SgSurf *chunk_get(RoRenderer *r, int ccx, int ccy) {
         if (!px) return NULL;
         lru->s = (SgSurf){ px, CHUNK_PX, CHUNK_PX, CHUNK_PX };
     }
-    chunk_draw(r, &lru->s, ccx, ccy);
+    lru->cells = chunk_draw(r, &lru->s, ccx, ccy);
     lru->cx = ccx; lru->cy = ccy; lru->valid = 1; lru->used = ++r->chunk_clock;
+    *cells = lru->cells;
     return &lru->s;
 }
 
@@ -630,6 +634,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
 
     const RoPlayer *p = &w->player;
 
+    long raster_before = r->prof.cells;
     if (r->gnd.c && cam.yaw == 0) {
         /* camera in screen px: world origin maps to -camx, matching the chunk blit below */
         int camx = (int)floorf((cam.px + cam.vx - RO_SCREEN_W / (2.0f * ZOOM)) * ZOOM);
@@ -638,8 +643,12 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         int c1x = (camx + RO_SCREEN_W - 1) / CHUNK_PX, c1y = (camy + RO_SCREEN_H - 1) / CHUNK_PX;
         for (int ccy = c0y; ccy <= c1y; ccy++)
             for (int ccx = c0x; ccx <= c1x; ccx++) {
-                const SgSurf *cs = chunk_get(r, ccx, ccy);
-                if (cs) sg_blit(scr, cs, 0, 0, CHUNK_PX, CHUNK_PX, ccx * CHUNK_PX - camx, ccy * CHUNK_PX - camy);
+                int cells;
+                const SgSurf *cs = chunk_get(r, ccx, ccy, &cells);
+                if (cs) {
+                    sg_blit(scr, cs, 0, 0, CHUNK_PX, CHUNK_PX, ccx * CHUNK_PX - camx, ccy * CHUNK_PX - camy);
+                    r->prof.ground_submits += cells;
+                }
                 else sg_fill(scr, ccx * CHUNK_PX - camx, ccy * CHUNK_PX - camy, CHUNK_PX, CHUNK_PX, 0);
             }
     } else if (r->gnd.c) {
@@ -674,6 +683,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             tiles_rotated(r, w, &cam, scr, 1.0f);
         }
     }
+
+    if (!(r->gnd.c && cam.yaw == 0)) r->prof.ground_submits += r->prof.cells - raster_before;
 
     /* warp portals: a pulsing blue glow on the warp cell */
     for (int i = 0; i < w->map.n_warps; i++) {
