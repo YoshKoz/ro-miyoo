@@ -301,10 +301,26 @@ int main(void)
     static uint16_t sc[4] = { 1, 2, 3, 4 };
     SgSurf ss = { sc, 2, 2, 2 };
     guarded_init(&a, 0);
-    SgSurf d4 = { a.s.px, a.s.stride, 4, 4 };
+    /* Preserve the guarded buffer's real row pitch: SgSurf is px,w,h,stride.
+     * A tightly packed fake destination would not test padded screen rows. */
+    SgSurf d4 = { a.s.px, 4, 4, a.s.stride };
     sg_scale2x(&d4, &ss);
-    CHECK(d4.px[0] == 1 && d4.px[1] == 1 && d4.px[d4.stride] == 1 && d4.px[3 * d4.stride + 3] == 4 && guarded_ok(&a),
-          "scale2x replicates each source pixel into a 2x2 block");
+    bad = 0;
+    for (int y = 0; y < BH; y++)
+        for (int x = 0; x < BW; x++) {
+            uint16_t expected = x < 4 && y < 4 ? sc[(y / 2) * 2 + x / 2] : 0;
+            bad += a.s.px[y * a.s.stride + x] != expected;
+        }
+    CHECK(bad == 0 && guarded_ok(&a),
+          "scale2x fills all 16 output pixels using real pitch and leaves the rest untouched");
+
+    guarded_init(&a, 0);
+    SgSurf small = { a.s.px, 3, 4, a.s.stride };
+    sg_scale2x(&small, &ss);
+    bad = 0;
+    for (int y = 0; y < BH; y++)
+        for (int x = 0; x < BW; x++) bad += a.s.px[y * a.s.stride + x] != 0;
+    CHECK(bad == 0 && guarded_ok(&a), "scale2x rejects an undersized destination without writing");
 
     /* null and empty inputs */
     sg_fill(NULL, 0, 0, 1, 1, 0);
