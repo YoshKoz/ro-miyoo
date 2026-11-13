@@ -24,7 +24,7 @@
 /* Window chrome from the client's own bitmaps (<asset_dir>/ui/<name>.png, tools/ro_ui.py). A handful of pieces
  * (tab and button slices, menu icons) live here for the whole run; loading is lazy and never evicted. */
 #define UI_CACHE 12
-#define NPC_SPR_CACHE 16
+#define NPC_SPR_CACHE 24                 /* map NPC sprites, plus the warp portal sprite */
 #define KEY 0xF81Fu                    /* colour key = transparent (RGBA alpha < 128 in the source PNG) */
 
 typedef RoSprFrame SprFrame;
@@ -261,7 +261,7 @@ RoRenderer *ro_render_alloc(void) {
 int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, const char *map_path) {
     /* Text is optional: without a font the game still runs, only the HUD text is missing. */
     if (TTF_Init() == 0) {
-        r->font = TTF_OpenFont(font_path, 16);
+        r->font = TTF_OpenFont(font_path, 12);   /* the client draws its UI text at 12 px */
         if (!r->font) fprintf(stderr, "font %s: %s (HUD text disabled)\n", font_path, TTF_GetError());
     } else {
         fprintf(stderr, "TTF_Init: %s (HUD text disabled)\n", TTF_GetError());
@@ -408,7 +408,12 @@ static const TextSlot *text_get(RoRenderer *r, const char *s) {
 static void text_line(RoRenderer *r, const char *s, float x, float y, float cr, float cg, float cb) {
     const TextSlot *t = text_get(r, s);
     if (!t) return;
-    sg_mask(&r->scr, t->m, t->w, t->h, (int)x + 1, (int)y + 1, sg_rgb(0, 0, 0), 26);
+    /* The client outlines its text: one black pass in each direction, then the glyphs (a 2-pass shadow is too
+     * thin at 12 px and the HUD sits on bright cobblestone). */
+    sg_mask(&r->scr, t->m, t->w, t->h, (int)x - 1, (int)y, sg_rgb(0, 0, 0), 24);
+    sg_mask(&r->scr, t->m, t->w, t->h, (int)x + 1, (int)y, sg_rgb(0, 0, 0), 24);
+    sg_mask(&r->scr, t->m, t->w, t->h, (int)x, (int)y - 1, sg_rgb(0, 0, 0), 24);
+    sg_mask(&r->scr, t->m, t->w, t->h, (int)x, (int)y + 1, sg_rgb(0, 0, 0), 24);
     sg_mask(&r->scr, t->m, t->w, t->h, (int)x, (int)y, col(cr, cg, cb), 32);
 }
 
@@ -467,12 +472,25 @@ int ro_draw_ui_icon(RoRenderer *r, const char *name, int x, int y, int w, int h)
     return 1;
 }
 
+/* Window frame in the client's own colours, sampled from data\texture\유저인터페이스\login_interface\win_select.bmp:
+ * a #C2C2C2 outer border, white body, a 16 px glossy blue title bar (#CAD4E9 -> #9EB6E4 -> #C5DEF3) and the
+ * black 1 px rule under it. That file is a whole character-select screen with its title baked in, so it cannot be
+ * nine-sliced as a frame; the colours are what carries the client's look. */
+#define PANEL_BAR 16
 void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *title) {
-    sg_fill(&r->scr, x - 1, y - 1, w + 2, h + 2, sg_rgb(40, 52, 82));
-    sg_fill(&r->scr, x, y, w, h, sg_rgb(236, 238, 246));
-    sg_fill(&r->scr, x, y, w, 22, sg_rgb(98, 128, 196));
-    sg_fill(&r->scr, x, y + 21, w, 1, sg_rgb(60, 80, 140));
-    if (title) ro_draw_text(r, title, x + 8, y + 2, 255, 255, 255);
+    static const int stop[3][3] = { { 0xCA, 0xD4, 0xE9 }, { 0x9E, 0xB6, 0xE4 }, { 0xC5, 0xDE, 0xF3 } };
+    sg_fill(&r->scr, x - 1, y - 1, w + 2, h + 2, sg_rgb(0xC2, 0xC2, 0xC2));
+    sg_fill(&r->scr, x, y, w, h, sg_rgb(255, 255, 255));
+    for (int i = 0; i < PANEL_BAR; i++) {   /* gloss: light at the top, deep blue in the middle, light at the foot */
+        const int *lo, *hi;
+        float t;
+        if (i < PANEL_BAR / 2) { lo = stop[0]; hi = stop[1]; t = (float)i / (float)(PANEL_BAR / 2 - 1); }
+        else { lo = stop[1]; hi = stop[2]; t = (float)(i - PANEL_BAR / 2) / (float)(PANEL_BAR - 1 - PANEL_BAR / 2); }
+        sg_fill(&r->scr, x, y + i, w, 1, sg_rgb((int)(lo[0] + (hi[0] - lo[0]) * t), (int)(lo[1] + (hi[1] - lo[1]) * t),
+                                                 (int)(lo[2] + (hi[2] - lo[2]) * t)));
+    }
+    sg_fill(&r->scr, x, y + PANEL_BAR, w, 1, sg_rgb(0, 0, 0));
+    if (title) ro_draw_text(r, title, x + 6, y + 2, 255, 255, 255);
 }
 
 /* 24x24 item icon from <assets>/icons/<id>.png (tools/ro_assets.sh), the placeholder atlas when there is none. */
