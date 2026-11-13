@@ -114,7 +114,8 @@ session_spawn() {
     CHILD=$!
     born=$(proc_start "$CHILD")
     if [ -n "$born" ]; then
-        printf '%s %s %s\n' "$CHILD" "$born" "$$" > "$RO_CASE/pids/$CHILD"
+        printf '%s %s %s\n' "$CHILD" "$born" "$$" > "$RO_CASE/pids/.$CHILD.$$"
+        mv "$RO_CASE/pids/.$CHILD.$$" "$RO_CASE/pids/$CHILD"
     elif kill -0 "$CHILD" 2>/dev/null; then
         # Do not release a lock when a live child could not be identified.
         printf 'unidentified child %s\n' "$CHILD" >&2
