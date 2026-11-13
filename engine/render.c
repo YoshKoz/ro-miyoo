@@ -46,7 +46,17 @@ typedef struct { SgSurf s; int cx, cy; long used; int valid; } Chunk;
 
 /* Map decor (trees, bushes, props) from tools/ro_decor.py: billboards at screen scale, Y-sorted with entities. */
 #define MAX_VIS_DECOR 160
-typedef struct { RoDecMeta meta; SgSurf *tex; } Decor;
+/* Decor textures load on first sight and the least recently drawn are dropped above this budget: Prontera's turned
+ * buildings come to ~24 MB as RGB565, half the device's memory target, but a screen shows a few MB of them. */
+#define DECOR_BUDGET (6L << 20)
+typedef struct {
+    RoDecMeta meta;
+    SgSurf *tex;          /* tex[i].px NULL = not loaded */
+    long *used;           /* frame stamp of the last draw, per type */
+    uint8_t *bad;         /* 1 = PNG missing or wrong size: the type is not drawn */
+    long bytes, frame;
+    char dir[320];        /* <asset_dir>/decor/<map> */
+} Decor;
 
 enum { SPR_BODY, SPR_HEAD, SPR_COUNT };
 static const char *SPR_FILES[SPR_COUNT] = { "novice_m_body", "novice_m_head" };
@@ -156,11 +166,41 @@ static void decor_free(Decor *d) {
     if (d->tex)
         for (int i = 0; i < d->meta.n_types; i++) surf_free(&d->tex[i]);
     free(d->tex);
+    free(d->used);
+    free(d->bad);
     ro_rdec_free(&d->meta);
     memset(d, 0, sizeof *d);
 }
 
-/* <asset_dir>/maps/<map>.rdec + <asset_dir>/decor/<map>/<i>.png; optional (0 = no decor). */
+/* Texture of decor type t, loaded now if needed; NULL when it cannot be drawn. Loading may first drop types not
+ * drawn this frame, least recently drawn first, to stay under DECOR_BUDGET. */
+static const SgSurf *decor_tex(Decor *d, int t) {
+    if (d->bad[t]) return NULL;
+    d->used[t] = d->frame;
+    if (d->tex[t].px) return &d->tex[t];
+    const long need = (long)d->meta.t[t].w * d->meta.t[t].h * 2;
+    while (d->bytes + need > DECOR_BUDGET) {
+        int lru = -1;
+        for (int i = 0; i < d->meta.n_types; i++)
+            if (d->tex[i].px && d->used[i] < d->frame && (lru < 0 || d->used[i] < d->used[lru])) lru = i;
+        if (lru < 0) break;   /* everything loaded is on screen: go over budget rather than drop visible decor */
+        d->bytes -= (long)d->tex[lru].w * d->tex[lru].h * 2;
+        surf_free(&d->tex[lru]);
+    }
+    char path[400];
+    snprintf(path, sizeof path, "%s/%d.png", d->dir, t);
+    if (!load_png(&d->tex[t], path) || d->tex[t].w != d->meta.t[t].w || d->tex[t].h != d->meta.t[t].h) {
+        fprintf(stderr, "decor %s missing or size mismatch, type not drawn\n", path);
+        surf_free(&d->tex[t]);
+        d->bad[t] = 1;
+        return NULL;
+    }
+    d->bytes += need;
+    return &d->tex[t];
+}
+
+/* <asset_dir>/maps/<map>.rdec; the textures <asset_dir>/decor/<map>/<i>.png load on first sight (decor_tex).
+ * Optional (0 = no decor). */
 static int load_decor(Decor *d, const char *asset_dir, const char *map_path, int map_w, int map_h) {
     char name[128], path[512];
     memset(d, 0, sizeof *d);
@@ -175,15 +215,11 @@ static int load_decor(Decor *d, const char *asset_dir, const char *map_path, int
     free(buf);
     if (!ok) return 0;
     d->tex = (SgSurf *)calloc((size_t)d->meta.n_types, sizeof *d->tex);
-    if (!d->tex) { decor_free(d); return 0; }
-    for (int i = 0; i < d->meta.n_types; i++) {
-        snprintf(path, sizeof path, "%s/decor/%s/%d.png", asset_dir, name, i);
-        if (!load_png(&d->tex[i], path) || d->tex[i].w != d->meta.t[i].w || d->tex[i].h != d->meta.t[i].h) {
-            fprintf(stderr, "decor %s missing or size mismatch, map drawn without decor\n", path);
-            decor_free(d);
-            return 0;
-        }
-    }
+    d->used = (long *)calloc((size_t)d->meta.n_types, sizeof *d->used);
+    d->bad = (uint8_t *)calloc((size_t)d->meta.n_types, 1);
+    if (!d->tex || !d->used || !d->bad) { decor_free(d); return 0; }
+    snprintf(d->dir, sizeof d->dir, "%s/decor/%s", asset_dir, name);
+    d->frame = 1;
     return 1;
 }
 
@@ -732,6 +768,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         ents[j + 1] = k;
     }
 
+    r->dec.frame++;
     r->prof.sprites += n;
     prof_mark(r, RP_SPRITE, &prof_t); /* sorting counts as sprite work */
 
@@ -801,7 +838,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         } else if (ents[i].kind == 3) {
             const RoDecInst *d = &r->dec.meta.i[ents[i].idx];
             const RoDecType *t = &r->dec.meta.t[d->type];
-            const SgSurf *tex = &r->dec.tex[d->type];
+            const SgSurf *tex = decor_tex(&r->dec, d->type);
+            if (!tex) continue;
             int fx = (int)floorf(cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE));
             int fy = (int)floorf(cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE));
             /* in front of the player (drawn after it) and covering it: see-through so the player stays visible */
