@@ -2,7 +2,7 @@ name: standalone-host
 
 on:
   push:
-    branches: ['standalone/**']
+    branches: [main, 'standalone/**']
   pull_request:
 
 permissions:
