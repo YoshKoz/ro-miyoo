@@ -344,6 +344,17 @@ class WrapperTests(unittest.TestCase):
         self.assertNotEqual(self.run_camera().returncode, 0)
         self.assertEqual(Path(f"/proc/{ui.pid}/stat").read_text().split(") ", 1)[1][0], "T")
 
+    def test_invalid_mainui_pid_never_signals_process_group(self):
+        fake = self.app / "bin/pidof"
+        fake.write_text('#!/bin/sh\n[ "$1" = MainUI ] || exit 1\necho 0\n')
+        command = self.command()
+        # Even a regression must never issue a real PID-0 signal in this test.
+        code = 'kill() { printf "signal\\n" >> "$RO_APP/signals"; return 0; }; . "$0" "$@"'
+        result = subprocess.run(["sh", "-c", code, command[1]] + command[2:],
+                                env=self.env, capture_output=True, timeout=12)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.app / "signals").exists())
+
 
 class InputHelperTests(unittest.TestCase):
     @classmethod
