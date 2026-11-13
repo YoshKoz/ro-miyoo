@@ -1,0 +1,84 @@
+
+-----------------------------------------Common info for mi_ao-----------------------------------------
+  ChnNum  EnChnNum  PassNum  InPortNum  OutPortNum  CollectSize
+       0         0        1          0           0            0
+
+----------------------CMDQ kickoff counter-----------------------
+
+------------------------------Common info formi_ao only dump enabled chn------------------------------
+  ChnId PassNum  EnInPNum  EnOutPNum  MMAHeapName
+
+-------------------------Input port common info for mi_ao  only dump enabled port---------------------
+  ChnId  PassId  PortId  user_buf_quota  UsrInjectQ_cnt  BindInQ_cnt     TotalPendingBuf_size  usrLockedInjectCnt
+  ChnId  PassId  PortId  newPulseQ_cnt  nextTodoPulseQ_cnt     curWorkingQ_cnt     workingTask_cnt      lazzyRewindTask_cnt
+
+  ChnId  PassId  PortId  Enable  bind_module_id  bind_module_name  bind_ChnId  bind_PortId bind_Type   bind_Param  enable
+
+  ChnId  PassId  PortId   LowLatencyDelayMs     LastStaticDelayAveMS
+
+  ChnId  PassId  PortId  SrcFrmrate  DstFrmrate RealSrcFrmrate    FPS   FinishCnt   RewindCnt
+
+----------------------Output port common info for mi_ao  only for enabled port---------------------
+  ChnId  PassId  PortId usrDepth  BufCntQuota  usrLockedCnt  totalOutPortInUsed   DrvBkRefFifoQ_cnt  DrvBkRefFifoQ_size
+  ChnId  PassId  PortId RealDstFrmrate    FPS  UsrGetFifoQ_cnt UsrGetFifoQ_size  UsrGetFifoQ_seqnum  UsrGetFifoQ_discardnum
+  ChnId  PassId  PortId  workingTask_cnt finishedTask_cnt
+  ChnId  PassId  PortId RealDstFrmrate    FPS   FinishCnt   RewindCnt    GetTotalCnt    GetOkCnt
+
+----------------------------------------BindPeerInputPortList---------------------------------------
+  ChnId  PassId  PortId  Enable  bind_module_id  bind_module_name  bind_ChnId  bind_PortId bind_Type   bind_Param  enable
+
+======================================Private AO0 Info ======================================
+-----Start AO Dev0 Attr------------------------------------------------------------------------
+AoDev         SampR  BitWidth  SondMod  PtNumPerFrm  bMute  VolumeDb     bStartPcmOut  ChnCnt
+LineOut       44100  16bit     stereo   1024         0      (-46 ,-46 )  1                  2
+I2sMode  I2sMclk    I2sFmt  bI2sSync
+i2s-mas  disable  I2S-MSB   0       
+-----End AO Dev0 Attr--------------------------------------------------------------------------
+
+-----Start AO CHN0 STATUS----------------------------------------------------------------------
+AoDev         AoChn  bReSmp  InSampR  OutSampR 
+LineOut       0      0       0        44100    
+AoDev         AoChn  TotalFrmCnt    TotalSize      RunTime
+LineOut       0      754            3088384        18           
+-----Start AO CHN0 Usr Queue STATUS------------------------------------------------------------
+AoDev         AoChn  MaxSize  RemainSize  TotalSize      RunTime
+LineOut       0      51200    0           3088384        18           
+-----AO CHN0 Vqe STATUS------------------------------------------------------------------------
+AoDev         AoChn  bVqe  WorkRate  PoiNum 
+LineOut       0      0     0         0      
+-----AO CHN0 Anr STATUS------------------------------------------------------------------------
+AoDev         AoChn  bAnr  AlgorithmMode  Speed       Intensity  SmoothLevel
+LineOut       0      0     0              speed-low   0          0          
+-----AO CHN0 Eq TATUS--------------------------------------------------------------------------
+AoDev         AoChn  bEq  AlgorithmMode  
+LineOut       0      0    0              
+EqGainDb:
+0      0      0      0      0      0      0      0      0      0      
+0      0      0      0      0      0      0      0      0      0      
+0      0      0      0      0      0      0      0      0      0      
+0      0      0      0      0      0      0      0      0      0      
+0      0      0      0      0      0      0      0      0      0      
+0      0      0      0      0      0      0      0      0      0      
+0      0      0      0      0      0      0      0      0      0      
+0      0      0      0      0      0      0      0      0      0      
+0      0      0      0      0      0      0      0      0      0      
+0      0      0      0      0      0      0      0      0      0      
+0      0      0      0      0      0      0      0      0      0      
+0      0      0      0      0      0      0      0      0      0      
+0      0      0      0      0      0      0      0      0      
+-----AO CHN0 Hpf STATUS------------------------------------------------------------------------
+AoDev         AoChn  bHpf  AlgorithmMode  HpfFreq  
+LineOut       0      0     0              0        
+-----AO CHN0 Agc STATUS------------------------------------------------------------------------
+AoDev         AoChn  bAgc  AlgorithmMode  AttackTime  ReleaseTime  DropGainMax  
+LineOut       0      0     0              0           0            0             
+Input Compression ratio:
+0      0      0      0      0      
+Output Compression ratio:
+0      0      0      0      0      
+GainInit  GainMin  GainMax  NoiseGateAttenuationDb  NoiseGateDb  TargetLevelDb  
+0         0        0        0                       0            0              
+-----AO CHN0 Adec STATUS-----------------------------------------------------------------------
+AoDev         AoChn  bAdec     Type    SondMod    SampR
+LineOut       0      0        g711a    mono       0    
+-----End AO Chn0 STATUS------------------------------------------------------------------------

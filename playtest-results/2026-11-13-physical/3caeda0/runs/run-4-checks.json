@@ -1,0 +1,98 @@
+[
+ {
+  "id": "M00b",
+  "check": "game attached at resume",
+  "pass": true,
+  "detail": "pid 3852 map prontera feet [154, 365] level 3 points 6"
+ },
+ {
+  "id": "M02",
+  "check": "field -> town",
+  "pass": true,
+  "detail": "-> prontera feet [154, 365] bgm 08.mp3"
+ },
+ {
+  "id": "M02",
+  "check": "town -> Tool Dealer interior",
+  "pass": true,
+  "detail": "warp [134, 170, 1, 1] -> prt_in arrival feet [165, 65] (db arrival 131,128), shop NPC Tool Dealer, bgm 08.mp3"
+ },
+ {
+  "id": "M04",
+  "check": "B next to the Tool Dealer opens the shop",
+  "pass": false,
+  "detail": "paused 0 msg 'No potions left.'"
+ },
+ {
+  "id": "M04",
+  "check": "selling loot pays the db sell price, one item per A",
+  "pass": false,
+  "detail": "41 sales, zeny 0 -> 0; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1"
+ },
+ {
+  "id": "M04",
+  "check": "buy Red Potions at 50 z each (afford 0 of the 2 asked)",
+  "pass": false,
+  "detail": "zeny 0 -> 0, potions 0 -> 0; the field trip only paid 0 z, so only one potion(s) bought"
+ },
+ {
+  "id": "M04",
+  "check": "closing the shop with B changes nothing",
+  "pass": true,
+  "detail": "paused 0 zeny 0 potions 0"
+ },
+ {
+  "id": "M04",
+  "check": "allocate one STR point at the db cost",
+  "pass": true,
+  "detail": "STR 10 -> 11, status points 6 -> 4 (cost formula 2)"
+ },
+ {
+  "id": "M04",
+  "check": "closing the menu changes nothing",
+  "pass": true,
+  "detail": "paused 0"
+ },
+ {
+  "id": "M02",
+  "check": "Tool Dealer -> town",
+  "pass": true,
+  "detail": "feet [174, 173]"
+ },
+ {
+  "id": "M05",
+  "check": "SELECT saves, quits and Onion processes return",
+  "pass": true,
+  "detail": "MainUI=4082 audioserver=4066 ro_miyoo="
+ },
+ {
+  "id": "M05",
+  "check": "save file equals the live state at SELECT",
+  "pass": true,
+  "detail": "diff {}; inventory same True; pos live (8352.0,8406.0) saved (8352.0,8406.0); hp live 55 saved 55, sp live 14 saved 14"
+ },
+ {
+  "id": "M05",
+  "check": "relaunch restores map, position, progression and inventory before any movement",
+  "pass": true,
+  "detail": "diff {}; feet [174, 175] -> [174, 175]; hp 55 -> 55, sp 14 -> 14"
+ },
+ {
+  "id": "M06",
+  "check": "walk after relaunch",
+  "pass": true,
+  "detail": "y 8406.0 -> 8514.0"
+ },
+ {
+  "id": "M06",
+  "check": "menu after relaunch",
+  "pass": true,
+  "detail": "open 1, closed True"
+ },
+ {
+  "id": "M06",
+  "check": "second SELECT saves and Onion processes return",
+  "pass": true,
+  "detail": "MainUI=625 audioserver=608 ro_miyoo=; save diff {}"
+ }
+]

@@ -1,0 +1,108 @@
+{
+ "build": {
+  "commit": "3caeda085793a0f358043d92884d8e43d336644c",
+  "binary_sha256": "83fbcf6c44eed0805873af5ecffb154dccbf72baa18a90a98a68110c5ae9e039"
+ },
+ "tester": "none physical: automated AI driver (input via /dev/input/event0, state read from process memory); no human tester took part in this round",
+ "device": "Miyoo Mini Plus, Onion v4.4.0-beta-20260120-07505ea5, kernel 4.9.84, MemTotal 103360 kB",
+ "cpu_policy": "ondemand governor, 1000000 kHz at start (from the launcher header of each log)",
+ "volume": "system vol=0 in /appconfigs/system.json, mi_ao bMute=1 at -60 dB: nothing could be heard; sound unverifiable this round",
+ "note": "All six checks are OPEN or BLOCKED: nobody pressed a physical button or listened. check_physical_evidence.py is expected to exit 1. start_s/end_s are approximate (game ticks/40 for S1, wall-clock estimates for the rest); they are driver timings, not tester timings.",
+ "checks": [
+  {
+   "id": "P01",
+   "status": "OPEN",
+   "physical_confirmed": false,
+   "session": "S1 pid 3852 (logs/log.15.txt)",
+   "start_s": 392,
+   "end_s": 410,
+   "observation": "Automated, via injected key events: all four directions move the player (+90/-102 px right/left, +48/-108 px down/up per 400 ms), START opens and MENU closes the menu, MENU opens and B closes it, A reports 'Nothing to attack nearby.', X 'Nothing to Bash nearby.', B with no NPC 'No potions left.'. A held during combat attacked (22 swings). SELECT saved and quit (P05). Physical buttons, orientation, colours, HUD readability: NOT confirmed.",
+   "automated_result": "PASS 7/7",
+   "evidence": [
+    "runs/run-3-checks.json",
+    "runs/run-3-steps.jsonl",
+    "runs/run-3.out"
+   ]
+  },
+  {
+   "id": "P02",
+   "status": "OPEN",
+   "physical_confirmed": false,
+   "session": "S1 pid 3852",
+   "start_s": 410,
+   "end_s": 3301,
+   "observation": "Automated: prontera -> prt_fild08 through warp (156,369) with BGM 08.mp3 -> 12.mp3; the way back to prontera was walked with the same driver and arrived at (154,365). Tool Dealer interior reached once but through the wrong door (arrival (165,65) and (59,128) instead of (131,128)), so the trip prontera -> Tool Dealer -> prontera was NOT completed. Doors/corners/visibility/audible music: NOT confirmed.",
+   "automated_result": "town->field PASS, field->town reached, Tool Dealer trip FAILED (harness route)",
+   "evidence": [
+    "runs/run-3-checks.json",
+    "runs/run-4-checks.json",
+    "runs/run-4-steps.jsonl",
+    "logs/log.15.txt"
+   ]
+  },
+  {
+   "id": "P03",
+   "status": "OPEN",
+   "physical_confirmed": false,
+   "session": "S1 pid 3852 (logs/log.15.txt)",
+   "start_s": 406,
+   "end_s": 1329,
+   "observation": "Automated: 923 s of walking and fighting in prt_fild08 (140 monsters spawned): 11 kills, 8 Bash, 22 swings, 4 pickups, level 1 -> 3, 0 deaths. Perf in the 94 ten-second intervals of that window: fps 57.5-59.7, worst frame 37 ms, VmRSS max 24624 kB, VmHWM 30800 kB, MemAvailable min 41284 kB. Hold-A, hit/Bash/death audio, stutter by eye and 'multiple monsters at once in dense trees' were not observed. Window mapped from game ticks/40 to log seconds (approximate, +-10 s).",
+   "automated_result": "PASS (numbers)",
+   "evidence": [
+    "logs/log.15.txt",
+    "runs/run-3-steps.jsonl",
+    "summary.md"
+   ]
+  },
+  {
+   "id": "P04",
+   "status": "BLOCKED",
+   "physical_confirmed": false,
+   "session": "S1 pid 3852 (run-4, run-5, run-7, run-8)",
+   "start_s": 3300,
+   "end_s": 3400,
+   "observation": "The shop never opened on the device: the walker could not reach the Tool Dealer door (131,128 arrival never seen). Buy two potions, drink one injured, sell one: NOT RUN. STR allocation through the START menu WAS done: STR 10 -> 11, status points 6 -> 4 (cost 2), menu close changed nothing. See state-deltas.md.",
+   "automated_result": "STR PASS; shop checks not run (driver failure, not a game failure)",
+   "evidence": [
+    "state-deltas.md",
+    "runs/run-4-checks.json",
+    "runs/run-4-steps.jsonl"
+   ]
+  },
+  {
+   "id": "P05",
+   "status": "OPEN",
+   "physical_confirmed": false,
+   "session": "S2 pid 3655 / S3 pid 3981 (run-9)",
+   "start_s": 0,
+   "end_s": 120,
+   "observation": "Automated: SELECT saved and quit; Onion processes MainUI and audioserver returned; save.dat equals the live state exactly (map, position (5587.0,8399.0), level 3, EXP 9, zeny 0, inventory, STR 11, 4 points, HP 55, SP 14); relaunch restored the same state before any movement. Audible Onion sound and seeing Onion: NOT confirmed (volume is 0).",
+   "automated_result": "PASS (exact compare, twice: run-4 and run-9)",
+   "evidence": [
+    "state-deltas.md",
+    "runs/run-9-checks.json",
+    "runs/run-9-steps.jsonl",
+    "runs/run-9-ao-ingame-before-select.txt",
+    "runs/run-9-ao-mainui-after-select.txt"
+   ]
+  },
+  {
+   "id": "P06",
+   "status": "OPEN",
+   "physical_confirmed": false,
+   "session": "S3 pid 3981 (run-9) and S4 pid 603",
+   "start_s": 0,
+   "end_s": 90,
+   "observation": "Automated: after relaunch the menu opens and closes, a walk to the right moves the player +114 px and left -18 px (retry; the first attempt walked down into a wall), second SELECT saves and Onion processes return, save diff empty. No fight after the relaunch (not run). Audible sound and normal physical behaviour: NOT confirmed.",
+   "automated_result": "menu PASS, walk PASS (retry), SELECT PASS, fight not run",
+   "evidence": [
+    "runs/run-9-checks.json",
+    "runs/run-9-m06-walk-retry.jsonl",
+    "runs/run-9-steps.jsonl",
+    "runs/run-9-ao-mainui-end.txt"
+   ]
+  }
+ ],
+ "owner_statement": "2026-11-13, YoshKoz (owner, said in chat to the AI): he physically tested the game's sound on the device himself. No details (which sounds, which volume) and no log or recording were supplied; recorded on his word, not measured by the AI. The automated audio data in this dossier (vol=0, bMute=1 during the automated run) refers to the AI's own run only."
+}
