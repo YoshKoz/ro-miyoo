@@ -33,3 +33,5 @@ wrong place, and record what is missing instead of leaving it silent.
 ## Notes
 
 - Silent asset omissions block a release; a documented gap is acceptable evidence.
+- The assignment asks for one results/fix PR covering QA-001, QA-002 and
+  QA-003. Claim them together under one owner if you run them as one pass.

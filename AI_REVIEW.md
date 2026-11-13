@@ -1,21 +1,27 @@
 # Review guide
 
-## Current automated assignment
+## Current assignment
 
-Execute `docs/execute-shop-yaw-results.md`, which folds in round A of
-`docs/automated-shop-map-next.md`, and return one results/fix PR using
-`docs/automated-shops-results.md`. The deliverable is measured shop
-transactions S01–S07, all eight camera-angle device timings, and the small
-map-object audit (three viewpoints for missing benches, trees and buildings).
-PR #24 supplied the plan; merging it is not evidence that its tests ran. This
-is execution work, not a documentation review.
+The open work lives on [the task board](BOARD.md); `board/cards/` is the source
+of truth. `python3 tools/board.py next` names a startable card and
+`python3 tools/board.py claim <ID> --owner <name>` takes it. The shop, camera
+and map-object assignment is QA-001 to QA-003. The physical checks only the
+owner can record are DEV-004 to DEV-006. [board/README.md](board/README.md)
+describes the protocol.
 
-Separate automated evidence from physical confirmation; do not block shop
+These constraints outlive any single card:
+
+- Separate automated evidence from physical confirmation; do not block shop
 transactions on a physical-button checklist.
-YoshKoz's physical sound confirmation is recorded at PR #22,
-issuecomment-6849107692; do not request the same listening test again.
-No broad feature expansion before these results, and no silent asset
-omissions.
+- Execute `docs/execute-shop-yaw-results.md`, which folds in round A of
+  `docs/automated-shop-map-next.md`, and return one results/fix PR using
+  `docs/automated-shops-results.md`. That PR is execution work, not a
+  documentation review.
+- PR #24 supplied the plan; merging it is not evidence that its tests ran.
+- YoshKoz's physical sound confirmation is recorded at PR #22,
+  issuecomment-6849107692; do not request the same listening test again.
+- No broad feature expansion before these results, and no silent asset
+  omissions.
 
 ## Evidence gates
 
