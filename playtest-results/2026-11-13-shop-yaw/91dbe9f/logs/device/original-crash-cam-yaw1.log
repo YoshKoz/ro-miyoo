@@ -1,0 +1,21 @@
+=== Fri Nov 13 13:43:12 UTC 2026 ===
+cpu governor: ondemand
+cpu freq kHz: 1000000
+launch: ./ro_miyoo --yaw 1 --run-ms 120000
+MemTotal:         103360 kB
+MemAvailable:      52320 kB
+SwapTotal:        130880 kB
+SwapFree:         130464 kB
+db: 4 monsters from assets/db
+ro-miyoo 91dbe9f start: map=assets/maps/prontera.rmap assets=assets MemAvailable=51996 kB
+loaded save save.dat
+map prt_fild08 400x400, 140 monsters, 1 warps, bgm 12.mp3
+render driver: Miyoo Mini
+[1;31m[MI ERR ]: MI_AO_SetPubAttr[3364]: Dev0 failed to set pub attr!!! error number:0xa0052009!!!
+[0m[1;31m[MI ERR ]: MI_AO_DisableChn[3667]: Dev0 has not been enabled.
+audio: Mix_OpenAudio:  (sound off)
+[0mdecor: 61 types, 1302 placements
+init done: VmRSS=26252 kB
+decor: 19 types, 565 placements
+Segmentation fault (core dumped)
+exit code: 139
