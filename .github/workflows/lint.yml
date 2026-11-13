@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: shellcheck
         run: git ls-files "*.sh" ":!playtest-results/" | xargs shellcheck   # playtest-results holds archived evidence copies
+      - name: toolchain input pins
+        run: bash toolchain/test-pins.sh
       - name: python tests
         run: |
           python3 tools/test_physical_evidence.py
