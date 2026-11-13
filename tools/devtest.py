@@ -102,20 +102,30 @@ class Runner:
         pkg = self.args.package
         require((pkg / "ro_miyoo").is_file(), "package binary missing")
         self.bin_sha = digest(pkg / "ro_miyoo")
+        self.tool_shas = {}
         require(b"map=%s yaw=%d" in (pkg / "ro_miyoo").read_bytes()
                 and b"ground_submits/frame" in (pkg / "ro_miyoo").read_bytes(),
                 "rebuild the ARM game: map/yaw telemetry protocol missing")
         for name, marker in (("rod", b"ROD_OWNED_V1"), ("keytap", b"KEYTAP_OWNED_V1")):
             require((pkg / name).is_file() and marker in (pkg / name).read_bytes(),
                     f"rebuild/package {name}: owned-process input protocol missing")
+            self.tool_shas[name] = digest(pkg / name)
         files = sorted((pkg / "assets").rglob("*"))
         require(any(p.is_file() for p in files), "package assets missing")
         manifest = "".join(f"{digest(p)}  {p.relative_to(pkg).as_posix()}\n" for p in files if p.is_file())
+        self.asset_manifest_sha = hashlib.sha256(manifest.encode()).hexdigest()
         (self.out / "assets.sha256").write_text(manifest)
         self.ssh(f"umask 077; mkdir -p {shlex.quote(self.args.app + '/devtest')} && mkdir {shlex.quote(self.work)}")
         self.put(f"{self.work}/assets.sha256", manifest.encode())
+        self.script_shas = {}
         for name in ("session.sh", "run_camera.sh", "shoprun.sh", "route_run.sh"):
-            self.put(f"{self.work}/{name}", (ROOT / "tools/device" / name).read_bytes())
+            source = ROOT / "tools/device" / name
+            self.script_shas[name] = digest(source)
+            self.put(f"{self.work}/{name}", source.read_bytes())
+        (self.out / "candidate.json").write_text(json.dumps({
+            "binary_sha256": self.bin_sha, "tool_sha256": self.tool_shas,
+            "asset_manifest_sha256": self.asset_manifest_sha, "helper_sha256": self.script_shas},
+            indent=2) + "\n")
         self.ssh(f"chmod 700 {shlex.quote(self.work)}/*.sh")
         self.savetool = self.out / "savetool"
         subprocess.run(["gcc", "-std=gnu99", "-O1", "-I", str(ROOT / "engine"),
@@ -154,9 +164,12 @@ class Runner:
 
     def identity(self):
         app, work = shlex.quote(self.args.app), shlex.quote(self.work)
-        tools = "".join(f" && test \"$(sha256sum {name} | cut -d' ' -f1)\" = {digest(self.args.package / name)}"
-                        for name in ("rod", "keytap"))
+        tools = "".join(f" && test \"$(sha256sum {name} | cut -d' ' -f1)\" = {sha}"
+                        for name, sha in self.tool_shas.items())
+        tools += "".join(f" && test \"$(sha256sum {shlex.quote(self.work + '/' + name)} | cut -d' ' -f1)\" = {sha}"
+                         for name, sha in self.script_shas.items())
         result = self.ssh(f"cd {app} && test \"$(sha256sum ro_miyoo | cut -d' ' -f1)\" = {self.bin_sha}{tools}"
+                          f" && test \"$(sha256sum {work}/assets.sha256 | cut -d' ' -f1)\" = {self.asset_manifest_sha}"
                           f" && sha256sum -c {work}/assets.sha256 >/dev/null"
                           f" && find assets -type f -exec sha256sum '{{}}' \\; | LC_ALL=C sort -k2 > {work}/actual-assets.sha256"
                           f" && cmp {work}/assets.sha256 {work}/actual-assets.sha256 && ps")

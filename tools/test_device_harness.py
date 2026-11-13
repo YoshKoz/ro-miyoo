@@ -483,5 +483,55 @@ class CaseProtocolTests(unittest.TestCase):
                 self.exercise(fault)
 
 
+class IdentityTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.app = Path(temp.name)
+        (self.app / "assets").mkdir()
+        asset = self.app / "assets/fixture"; asset.write_bytes(b"original data")
+        for name in ("ro_miyoo", "rod", "keytap"):
+            (self.app / name).write_bytes(name.encode())
+        self.runner = Runner(SimpleNamespace(app=str(self.app), host="unused", package=self.app), self.app)
+        work = Path(self.runner.work); work.mkdir(parents=True)
+        manifest = hashlib.sha256(asset.read_bytes()).hexdigest() + "  assets/fixture\n"
+        (work / "assets.sha256").write_text(manifest)
+        self.runner.bin_sha = hashlib.sha256(b"ro_miyoo").hexdigest()
+        self.runner.tool_shas = {name: hashlib.sha256(name.encode()).hexdigest() for name in ("rod", "keytap")}
+        self.runner.script_shas = {}
+        self.runner.asset_manifest_sha = hashlib.sha256(manifest.encode()).hexdigest()
+        def local_only(host, command, data=None, seconds=30):
+            return subprocess.run(["sh", "-c", command], input=data, capture_output=True, timeout=seconds)
+        self.runner.remote = local_only
+
+    def test_exact_package_identity(self):
+        self.runner.identity()
+
+    def test_binary_swap_rejected(self):
+        (self.app / "ro_miyoo").write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            self.runner.identity()
+
+    def test_matching_local_and_remote_tool_swap_still_rejected(self):
+        (self.app / "rod").write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            self.runner.identity()
+
+    def test_extra_stale_assets_rejected(self):
+        (self.app / "assets/stale").write_bytes(b"stale")
+        with self.assertRaises(ValueError):
+            self.runner.identity()
+
+    def test_modified_asset_rejected(self):
+        (self.app / "assets/fixture").write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            self.runner.identity()
+
+    def test_modified_remote_manifest_rejected(self):
+        (Path(self.runner.work) / "assets.sha256").write_text("")
+        with self.assertRaises(ValueError):
+            self.runner.identity()
+
+
 if __name__ == "__main__":
     unittest.main()
