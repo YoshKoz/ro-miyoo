@@ -1,0 +1,19 @@
+name: host-tests
+
+# Host unit and regression tests (ASan/UBSan). Needs no converted assets and no Miyoo:
+# `./build.sh content`, `ui` and every device run stay outside CI.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./build.sh test
