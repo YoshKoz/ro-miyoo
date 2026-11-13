@@ -65,8 +65,8 @@ void sg_affine_quad(SgSurf *d, float px, float py,
                     float u0, float v0, float ux, float vx, float uy, float vy,
                     uint8_t tr, uint8_t tg, uint8_t tb, int key);
 
-/* sg_blit_key on a checkerboard: only destination pixels with (x + y) even are written, so the source shows
- * at half density (cheap see-through, e.g. a tree in front of the player). */
+/* sg_blit_key on a 2x2 grid: only destination pixels with x and y both even are written, so the source shows
+ * at quarter density (cheap see-through, e.g. a tree in front of the player: three of four pixels stay visible). */
 void sg_blit_key_dither(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
                         int dx, int dy, uint16_t key);
 

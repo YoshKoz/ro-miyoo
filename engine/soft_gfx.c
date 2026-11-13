@@ -283,9 +283,10 @@ void sg_blit_key_dither(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h
 {
     if (!s || !s->px || !clip_src(d, s->w, s->h, &sx, &sy, &w, &h, &dx, &dy, 0)) return;
     for (int j = 0; j < h; j++) {
+        if ((dy + j) & 1) continue;
         uint16_t *p = d->px + (long)(dy + j) * d->stride + dx;
         const uint16_t *q = s->px + (long)(sy + j) * s->stride + sx;
-        for (int i = (dx + dy + j) & 1; i < w; i += 2)
+        for (int i = dx & 1; i < w; i += 2)
             if (q[i] != key) p[i] = q[i];
     }
 }
