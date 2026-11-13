@@ -16,6 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shellcheck
-        run: git ls-files "*.sh" | xargs shellcheck
+        run: git ls-files "*.sh" ":!playtest-results/" | xargs shellcheck   # playtest-results holds archived evidence copies
       - name: python tests
         run: python3 tools/test_physical_evidence.py
