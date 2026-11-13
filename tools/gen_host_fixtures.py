@@ -58,11 +58,12 @@ def generate(output, fault=""):
     mob[97] = 1
     struct.pack_into("<HH", mob, 98, 909, 10000)  # guaranteed original test loot
     (db / "mobs.rdb").write_bytes(b"RMOB" + u16(1) + mob)
-    items = b"RITM" + u16(2)
-    for id_, label, type_, lo, hi, price in (
+    definitions = [
         (501, "Fixture Potion", 1, 45, 45, 50),
         (909, "Fixture Loot", 0, 0, 0, 6),
-    ):
+    ] + [(1000 + i, f"Fixture Item {i}", 0, 0, 0, 2) for i in range(23)]
+    items = b"RITM" + u16(len(definitions))
+    for id_, label, type_, lo, hi, price in definitions:
         items += u16(id_) + name(label, 24) + bytes((type_,))
         items += u16(lo, hi, 0, 0) + struct.pack("<I", price) + u16(1)
     (db / "items.rdb").write_bytes(items)

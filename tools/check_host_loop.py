@@ -55,7 +55,12 @@ def validate(root, rc, fault):
             "cold process reload completes",
         })
         trace = [json.loads(line) for line in (root / "reload-trace.jsonl").read_text().splitlines()]
+        must(bool(trace), "missing cold-reload observations")
         must(trace[-1]["event"] == "reloaded" and trace[-1]["map"] == "town")
+        final = trace[-1]
+        must((final["gold"], final["potions"], final["loot"], final["exp"],
+              final["hp"], final["kills"]) == (925, 0, 1, 2, 44, 1),
+             "cold-reload observation contradicts expected final state")
         print("PASS cold process reload: separate executable invocation restores saved state")
         return
     if fault != "none":
@@ -76,6 +81,7 @@ def validate(root, rc, fault):
     must(rc == 0 and good, f"scenario failed, rc={rc}; see {root / 'run.log'}")
     must(set(names) == REQUIRED, f"missing/unexpected checkpoints: {REQUIRED ^ set(names)}")
     trace = [json.loads(line) for line in (root / "trace.jsonl").read_text().splitlines()]
+    must(bool(trace), "missing route observations")
     maps = []
     for event in trace:
         if not maps or maps[-1] != event["map"]:
@@ -84,6 +90,7 @@ def validate(root, rc, fault):
     must(trace[-1]["event"] == "checkpoint")
     must(trace[-1]["gold"] == 925 and trace[-1]["potions"] == 0)
     must(trace[-1]["loot"] == 1 and trace[-1]["exp"] == 2)
+    must(trace[-1]["hp"] == 44 and trace[-1]["kills"] == 1)
     print(f"PASS continuous host loop: {len(rows)} checks; six warps, combat, loot, UI economy, save")
 
 

@@ -23,7 +23,7 @@ jobs:
       - name: Lint standalone runner
         run: |
           shellcheck tools/hostcheck.sh
-          python3 -m py_compile tools/gen_host_fixtures.py tools/check_host_loop.py tools/test_host_evidence.py
+          python3 -m py_compile tools/*host*.py
       - name: Continuous synthetic route and negative tests
         run: bash tools/hostcheck.sh
       - name: Preserve host evidence even on failure

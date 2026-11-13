@@ -17,6 +17,9 @@ bash build.sh test
 bash tools/hostcheck.sh
 ```
 
+De runner accepteert ook `CC=clang bash tools/hostcheck.sh` voor een
+onafhankelijke hostcompilercontrole; de compilerversie wordt vastgelegd.
+
 Er is geen clientasset, rAthena-checkout, netwerk, SSH of Miyoo nodig.
 De test genereert eigen RMAP/RINF- en databasefixtures in een uniek
 `build/hostcheck-*/`-pad. Geen persoonlijk savebestand wordt geopend.
@@ -64,13 +67,42 @@ assertion falen, niet alleen met een willekeurige compiler-/runtimefout:
 - Onderdruk de twee kooptoetsen in de inputdriver.
 - Verwijder de geschreven resultaat-save vóór de verificatie.
 
-Daarnaast wijzigen 15 validator-unittests het echte succesvolle bewijs:
+Daarnaast wijzigen validator-unittests het echte succesvolle bewijs:
 ontbrekende/dubbele checks, verkeerde exitcodes, timeout, lege checks,
 BLOCKED, een tekstwaarde in plaats van bool, fout schema/omgevingslabel,
 ontbrekend resultaat, afgebroken trace, ontbrekende veldpassage en
 verkeerde eindboekhouding. Ook de ongewijzigde positieve controle moet slagen.
-Deze 15 tests draaien zowel normaal als onder `python -O`; optimalisatie
+De 23 route-/herstart-validatorchecks en 15 aanvullende UI-bewijschecks
+draaien zowel normaal als onder `python -O`; optimalisatie
 mag de bewijscontroles niet uitschakelen.
+
+## Uitgebreide UI-randgevallen
+
+Een tweede driver draait dezelfde echte main/SDL/UI/core/render-keten met
+acht verschillende beginfixtures, steeds vlak bij de eigen testmerchant:
+
+| Case | Bewijs via echte UI-input |
+|---|---|
+| Te weinig geld | 49 zeny: aankoop van 50 geweigerd zonder geld-/itemwijziging. |
+| Precies genoeg | 50 → 0 bij kopen; tweede koop geweigerd; laatste item verkopen → 25; lege verkooplijst maakt geen geld. |
+| Volle inventaris | 24 gevulde slots, potion afwezig: koop geweigerd, volledige inventaris en geld identiek. |
+| Bestaande stack | Bij 24 slots mag potion stapelen; menugebruik verlaagt de stack; laatste potion verkopen maakt precies één slot vrij. |
+| Maximale stack | 999 potions en 24 slots: extra aankoop geweigerd zonder gedeeltelijke transactie. |
+| Vastgehouden toets | A vasthouden en OS-repeat-events veroorzaken maar één UI-aankoop. |
+| Herhaalde economie | 20 koop/verkoopcycli, begin- en eindinventaris identiek, verlies exact 20 × 25 zeny. |
+| Annuleren/pauze | B sluiten drinkt niets; menu pauzeert; vastgehouden beweging verplaatst de speler niet; sluiten verandert de staat niet. |
+
+Elke case bewaart, sluit af en wordt vervolgens vijfmaal in een nieuw
+executable-proces herladen: 40 koude herstarts bovenop de bestaande
+doorlopende-routeherstart. Beginfixtures worden alleen vóór uitvoering
+gemaakt; daarna geen statepatches.
+
+De bewijsvalidator vergelijkt niet alleen PASS-vlaggen, maar ook verwachte
+checknamen, case-/runidentiteit, geobserveerde kaart, positie, HP,
+geld, potion-count en aantal inventarisslots. De extra unittest-suite
+verwerpt ook oude resultaten van een andere case/run. Koude routeherstart-
+traces moeten expliciet overeenkomen met de verwachte eindboekhouding;
+alleen een `reloaded`-label is onvoldoende.
 
 Ontbrekende data leveren geen PASS op. Elke poging heeft een unieke map;
 oude resultaten worden niet hergebruikt. Eén fase is begrensd op 500 virtuele
