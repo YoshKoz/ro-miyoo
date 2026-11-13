@@ -197,12 +197,12 @@ int main(void)
             for (int i = 0; i < w; i++) {
                 int u = sx + i, v = sy + j, x = dx + i, y = dy + j;
                 if (u >= 0 && v >= 0 && u < 16 && v < 16 && x >= 0 && y >= 0 && x < BW && y < BH &&
-                    ((x + y) & 1) == 0 && texpx[v * 16 + u] != key)
+                    ((x | y) & 1) == 0 && texpx[v * 16 + u] != key)
                     b.s.px[y * b.s.stride + x] = texpx[v * 16 + u];
             }
         if (!same(&a.s, &b.s) || !guarded_ok(&a)) bad++;
     }
-    CHECK(bad == 0, "dithered key blit writes exactly the even (x+y) pixels of the key blit, 2000 random clips");
+    CHECK(bad == 0, "dithered key blit writes exactly the pixels with x and y even, 2000 random clips");
     guarded_init(&a, 0x0042);
     sg_quad_key(&a.s, 0, 0, 16, 16, &tex, id, key);
     bad = 0;
