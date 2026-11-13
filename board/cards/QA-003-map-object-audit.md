@@ -4,10 +4,10 @@ title: Audit map objects for missing benches, trees and buildings
 milestone: M2
 lane: evidence
 priority: normal
-status: ready
+status: backlog
 owner: unclaimed
 gate: automated
-depends-on: []
+depends-on: [PKG-007, QA-017]
 evidence: []
 updated: 2026-11-14
 ---
@@ -31,6 +31,9 @@ wrong place, and record what is missing instead of leaving it silent.
 - `playtest-results/` - where the evidence goes
 
 ## Notes
+
+- Outside the current SDK/startup-only assignment. Resume after recovery
+  review and the explicit next-phase agreement, not as parallel feature work.
 
 - The expanded runner deliberately leaves the visual-object gate BLOCKED.
   Positive counters do not complete this card. Keep real frames private and

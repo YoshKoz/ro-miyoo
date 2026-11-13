@@ -1,5 +1,11 @@
 # Gerepareerde testketen en grotere integratieronde
 
+**PAUSED:** the active instruction is
+[bounded SDK/startup recovery](toolchain-startup-recovery.md).
+Do not execute shops or `expanded` until that recovery is accepted and
+the owner explicitly releases the next phase. The instructions below remain
+the later test plan, not current execution permission.
+
 Deze opdracht vervangt het open runner-herstelwerk uit PR #41. De code bevat
 nu de oplossingen plus host-foutinjectietests; dit document claimt geen
 Miyoo-uitvoering of bewezen correcte echte mapbeelden.
