@@ -52,6 +52,15 @@ export AS="${CROSS}as"
 export LD="${CROSS}ld"
 export RANLIB="${CROSS}ranlib"
 
+# Compiler/linker flags inherited from the calling shell leak into every configure and CMake step (CMake turns
+# LDFLAGS into its initial linker flags). A host-only flag such as LDFLAGS=-fuse-ld=mold is unknown to GCC 8.2.1, so
+# CMake's compiler check fails at the first CMake step (json-c). Clear them here and record what was cleared; every
+# step below sets its own flags.
+CLEARED_ENV=""
+for v in CFLAGS CXXFLAGS CPPFLAGS LDFLAGS LIBS CMAKE_TOOLCHAIN_FILE PKG_CONFIG_PATH PKG_CONFIG_LIBDIR; do
+  if [ -n "${!v+x}" ]; then CLEARED_ENV="$CLEARED_ENV $v=${!v}"; unset "$v"; fi
+done
+
 # shellcheck source=toolchain/pins.sh
 . "$(dirname "$0")/pins.sh"
 mkdir -p "$OUT"
@@ -66,6 +75,7 @@ fi
   echo "tool cc $("$CC" --version 2>/dev/null | head -n1 || echo missing)"
   echo "tool sysroot $SYSROOT"
   echo "tool cmake $(cmake --version 2>/dev/null | head -n1 || echo missing)"
+  echo "env cleared:${CLEARED_ENV:- none}"
 } >> "$MANIFEST.tmp"
 mv "$MANIFEST.tmp" "$MANIFEST"
 cat "$MANIFEST"
