@@ -49,3 +49,6 @@ node_modules/
 id_*
 authorized_keys
 playtest-results/device-private/
+
+# Local private staging: client assets, pulled device libraries, harness attempts.
+.private/
