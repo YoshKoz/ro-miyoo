@@ -12,6 +12,21 @@ Game graphics and sound come from your own Ragnarok client files. Without conver
 
 This runs the core, save and asset-loading, software drawing, and gameplay tests. It uses AddressSanitizer and UndefinedBehaviorSanitizer when the compiler supports them. Read the build output to see whether they were enabled.
 
+For an asset-independent integration check through the real SDL/main/UI/render/core
+path, install the SDL development packages and Liberation Sans, then run:
+
+```sh
+CC=gcc bash tools/hostcheck.sh
+CC=clang bash tools/hostcheck.sh
+```
+
+This generates original town/field/store fixtures, tests travel, combat, shops,
+save/reload and eight inventory/input edge scenarios, and checks that injected
+faults are rejected. It never connects to the Miyoo or reads personal saves.
+Evidence is written to a unique `build/hostcheck-*` directory. This is synthetic
+host evidence, not proof of the appearance, performance or audio of real maps.
+See [the combined handoff](docs/shared-host-reconciliation.md).
+
 The following checks need SDL development packages:
 
 ```sh

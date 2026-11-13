@@ -2,6 +2,13 @@
 
 ## Current automated assignment
 
+Read [the combined host/device reconciliation](docs/shared-host-reconciliation.md)
+first. YoshKoz's repository is primary again. Review the integrated synthetic host
+suite and the remaining device-runner defects on the host before scheduling more
+device work. No cloud-to-Miyoo access; the current LAN executor must be explicitly
+appointed by YoshKoz. Do not treat PR #33 being closed or PR #37 being merged as
+proof that the larger phase-B acceptance ran. Equipment WIP remains excluded.
+
 Execute `docs/execute-shop-yaw-results.md`, which folds in round A of
 `docs/automated-shop-map-next.md`, and return one results/fix PR using
 `docs/automated-shops-results.md`. The deliverable is measured shop
@@ -22,6 +29,10 @@ omissions.
 - **Automated gate, per change:** `./build.sh test`, `./build.sh content` and
   `./build.sh ui`. A failing check blocks the change. Exit code 77 from
   `content` means the check was not run, not that it passed.
+- **Asset-independent host integration:** run `bash tools/hostcheck.sh` in
+  addition to the core suite. Generated fixtures exercise real UI and gameplay
+  without proprietary assets; they supplement rather than replace the real-content
+  gate. Report missing private assets explicitly, not as a synthetic-content pass.
 - **Physical gate, per release candidate:** record the M01–M06 observations in
   [the playtest checklist](packaging/PLAYTEST.md) and the P01–P06 dossier
   described in [physical-closeout.md](docs/physical-closeout.md), then check it
@@ -51,7 +62,7 @@ Earlier notes about a GLES renderer, placeholder-only combat, absent menus or no
 - **Map changes:** check exit rectangles, arrival positions, collision and resource cleanup. Repeated automated travel does not establish that every hand-played route is comfortable.
 - **Save safety:** check short reads, invalid values, interrupted writes and preservation of unreadable saves. A corrupt-save overwrite found during testing was fixed in `97adf68`; report regressions against the current code.
 - **Input and menus:** check held buttons, releases, repeat behavior, pause state and actions while moving or changing maps. The later session reported sticky input during external injection; it does not yet identify an engine defect.
-- **Drawing and sound:** look for allocations that grow across map changes, clipping errors, missing resources and audio ownership problems. Device sound still needs a listening test.
+- **Drawing and sound:** look for allocations that grow across map changes, clipping errors, missing resources and audio ownership problems. Preserve YoshKoz's earlier physical sound confirmation; a new release candidate still needs its own applicable audio gate, not a claim that no listening test has ever happened.
 - **Build and packaging:** check external dependencies, bundled libraries, asset paths, launcher cleanup and what a fresh checkout can actually reproduce.
 
 The device targets are smooth play around 30 fps or better and engine resident memory below 48 MB. Existing runs are evidence for their particular scenes and inputs, not a guarantee for all content.

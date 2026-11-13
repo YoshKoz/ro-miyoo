@@ -114,19 +114,20 @@ shops() {
     mkdir -p "$OUT/shop"
     gcc -std=gnu99 -O1 -I"$ROOT/engine" -o "$OUT/savetool" "$ROOT/engine/core.c" "$ROOT/engine/assets.c" "$ROOT/tools/device/savetool.c" -lm \
         || { record shops BLOCKED "savetool build failed"; return; }
-    # name | fixture | map | keys (B 29, A 57, UP 103, DOWN 108, RIGHT 106) | expected substrings of the save dump
+    # Fields use !, not |: read would strip the final | from S05's inv=| assertion.
+    # name ! fixture ! map ! keys (B 29, A 57, UP 103, DOWN 108, RIGHT 106) ! expected substrings of the save dump
     # followed by "|" (the end of the dump), so "inv=|" means an empty inventory
     local rows=(
-        "S01|shop|prt_in|29 29|zeny=1000 hp=44/44;inv=0:501x3 "
-        "S02|shop|prt_in|29 108 108 57 57 29|zeny=900 hp=44/44;inv=0:501x5 "
-        "S03|field|prontera|29|zeny=100 hp=44/44;inv=0:501x1 "
-        "S04|shop|prt_in|29 106 57 29|zeny=1025 hp=44/44;inv=0:501x2 "
-        "S05|poor|prt_in|29 108 108 57 29|zeny=10 hp=44/44;inv=|"
-        "S06|full|prt_in|29 108 108 57 103 103 57 29|zeny=4960;611x2"
+        "S01!shop!prt_in!29 29!zeny=1000 hp=44/44;inv=0:501x3 "
+        "S02!shop!prt_in!29 108 108 57 57 29!zeny=900 hp=44/44;inv=0:501x5 "
+        "S03!field!prontera!29!zeny=100 hp=44/44;inv=0:501x1 "
+        "S04!shop!prt_in!29 106 57 29!zeny=1025 hp=44/44;inv=0:501x2 "
+        "S05!poor!prt_in!29 108 108 57 29!zeny=10 hp=44/44;inv=|"
+        "S06!full!prt_in!29 108 108 57 103 103 57 29!zeny=4960;611x2"
     )
     local row id fx map keys expect out part ok
     for row in "${rows[@]}"; do
-        IFS='|' read -r id fx map keys expect <<< "$row"
+        IFS='!' read -r id fx map keys expect <<< "$row"
         # shellcheck disable=SC2086  # $keys is a deliberate word list
         rsh "cd $APP && RO_LOCK_HELD=1 ./shoprun.sh devtest-$id testsave/fx-$fx.dat $keys" > "$OUT/shop/$id.run.txt" 2>&1 || true
         rsh "cat $APP/shop/devtest-$id.dat" > "$OUT/shop/$id.dat" 2>/dev/null || true

@@ -2,10 +2,12 @@
 
 Offline single-player C99 game for the Miyoo Mini Plus. Read `README.md`, `BUILD.md` and `AI_REVIEW.md` first.
 
-## Work split (keep token use low)
-- **Host work** (code, tests, review, docs): any agent. Run `./build.sh test`; CI runs it on every PR. `content` and `ui` need locally converted assets and are not available in CI or the cloud agent.
-- **Device work** (Miyoo over ssh, LAN only): exactly one executor at a time, never from a cloud agent. Use `tools/devtest.sh`; it refuses to run while another agent harness or a game is running and holds `/tmp/ro-device.lock`.
-- Work in phases: finish a whole phase, log everything to files, open one PR. Review once, fix real bugs in one batch. No comment-by-comment correction rounds.
+## Work split
+- **Primary repository:** YoshKoz/ro-miyoo is the review and integration home. Develop through fork branches and upstream PRs; preserve our work and upstream snapshots in jaaperror/ro-miyoo. Do not push to upstream main or merge without the owner's authorization.
+- **Host work** (code, tests, review, docs): any agent. Run `bash build.sh test` and `bash tools/hostcheck.sh`. The latter exercises the real SDL/main/UI/core/render path with original generated fixtures and runs in cloud CI without client assets. Real converted-content acceptance still needs privately staged assets; synthetic passes do not close that gate.
+- **Device work** (Miyoo over ssh, LAN only): exactly one executor explicitly appointed by YoshKoz for the current session, never from a cloud agent. Acknowledging host availability is not a device appointment. Review the remaining runner safety limits in `docs/shared-host-reconciliation.md` before using `tools/devtest.sh`; its lock alone is not proof that owned child processes stopped.
+- Work in phases: finish a whole phase, log everything to files, open one PR. Batch findings and fixes to reduce repeated analysis, not test coverage. Every required case must have evidence or an explicit NOT RUN/BLOCKED reason.
+- Recurring monitoring was stopped at the user's request. Do not restart it implicitly when collaboration resumes.
 
 ## Evidence rules
 - Label every result `host`, `device`, `NOT RUN` or `BLOCKED` with the reason. A merge or review is not a test.
@@ -13,6 +15,7 @@ Offline single-player C99 game for the Miyoo Mini Plus. Read `README.md`, `BUILD
 - Use your own `--save-path`; never loop on `save.dat`. Keep `ps` snapshots before and after device runs.
 - Do not commit proprietary assets, screenshots made from them, or personal saves.
 - Do not use `Closes`/`Fixes` for #31 until its acceptance criteria are reviewed.
+- Keep the agreed scope: offline pre-renewal/pre-trans, Novice, the six original first classes and original 2-1/2-2 classes only. No Renewal or third/fourth jobs. Equipment WIP in the fork is not an accepted feature.
 
 ## Device notes
 - During an ssh run `MainUI` holds `/dev/mi_ao`, so in-game audio fails; from the Onion menu it works. A device restart restores the audio server.
