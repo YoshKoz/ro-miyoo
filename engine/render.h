@@ -37,6 +37,10 @@ int  ro_text_width(RoRenderer *r, const char *s);
 void ro_draw_rect(RoRenderer *r, int x, int y, int w, int h, int cr, int cg, int cb, int alpha32);
 void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *title);
 void ro_draw_icon(RoRenderer *r, int item_id, int x, int y);   /* 24x24 */
+/* The client's own window chrome from <asset_dir>/ui (tools/ro_ui.py): a three-slice row (left cap, stretched
+ * middle, right cap) and a menu icon scaled into w x h. Both return 0 when the bitmaps are not installed. */
+int  ro_draw_ui3(RoRenderer *r, const char *l, const char *m, const char *rt, int x, int y, int w);
+int  ro_draw_ui_icon(RoRenderer *r, const char *name, int x, int y, int w, int h);
 /* Short status line drawn top-right (e.g. fps); empty string hides it. */
 void ro_render_set_debug(RoRenderer *r, const char *line);
 

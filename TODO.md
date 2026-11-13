@@ -77,20 +77,27 @@ fallback when the sprite is missing, plus `ef_portal.wav` on entry.
 
 ## 4. Menu UI from data.grf, and the RO font
 
-- [ ] **Extract the UI set**: `data\texture\유저인터페이스\basic_interface\{win_*,btn_*,tab_*,scroll*}.bmp`
-      plus `menu_icon\`. BMP is palettised with a magenta transparent key; add a converter
-      (`tools/ro_ui.py`) to `tools/ro_assets.sh`.
-- [ ] **Nine-slice window frame** in `engine/ui.c` instead of the current `rect()` panels: `win_bg`,
-      `win_select`/`win_title` for the menu, `btn_ok`/`btn_cancel`/`btn_close` for buttons (each has `_a`/`_b`
-      pressed states; the Korean labels baked into some are blank on `btn_out_*`, so draw our own text).
-- [ ] **Item slots**: `slot.bmp` + the selection frame, plus `menu_icon` for the menu tabs.
-- [ ] **Font.** RO text is drawn by the Windows GDI from Gulim at 12 px with a black outline; there is no
-      TTF in the GRF. Decide one of:
-      (a) bundle a Gulim-metric free face (e.g. Galmuri11 / UnDotum) and render at the client's sizes,
-      (b) copy `gulim.ttc` from a Windows install for personal use only (cannot be redistributed),
-      (c) keep Liberation Sans.
-      Whatever is chosen, add the outline offset, the 9-12 px sizes and the RO palette (white body, grey
-      shadow) to `text_line()` in `engine/render.c`.
+The client's chrome is now in the menu and the shop windows: `tools/ro_ui.py` converts the palettised BMPs
+(magenta key -> alpha) to `data/conv/ui`, `build.sh assets` stages them as `assets/ui`, and `engine/render.c`
+loads them lazily (`ro_draw_ui3` three-slice row, `ro_draw_ui_icon`).
+
+- [x] **Tabs** use `tab_l/m/r` (idle) and `tab_a_l/m/r` (current) with the menu icons `menu_icon/bt_item`,
+      `bt_status`, `bt_shop`.
+- [x] **Buttons**: `btn_out_left/mid/right` (blank in the client) with our own label, used for the footer
+      Close button.
+- [x] **Font**: `tools/ro_font.py` subsets Malgun Gothic (the Windows face that replaced Gulim, which the
+      client draws with through the GDI) from `data/raw/fonts/malgun.ttf` to `assets/fonts/ro_font.ttf`
+      (13,143 KiB -> 15 KiB, ASCII + Latin-1). `build.sh` falls back to Liberation Sans without that source.
+- [ ] **Window frame**: this client has no generic `win_bg`/`win_select`; the only window art is
+      per-dialog (`statwin0_bg`, `chatwin0_bg`, `win_bank`) with the labels baked in. The panel is still
+      drawn in code (dark blue title bar + light body). Either nine-slice one of the per-dialog frames minus
+      its text or build a frame from `tab_*`/`btn_*` pieces.
+- [ ] **Item slots**: the client's slot art is `quickslot.bmp` + the shortcut frames; the inventory rows
+      currently draw the icon straight on the row.
+- [ ] **Scrollbar** (`scrollbar.bmp`, `scrollbar_arrow_*`) is extracted but not drawn; long item lists have
+      no scroll affordance.
+- [ ] The client's text is 11-12 px with a full 1 px outline; ours is 16 px with a 1 px drop shadow
+      (`text_line` in `engine/render.c`). Match the client's sizes and outline.
 
 ## 5. Testing that is still owed
 

@@ -21,6 +21,9 @@
 #define ZOOM (CELL_PX / (float)RO_TILE)
 #define TEXT_CACHE 64               /* rendered strings kept (HUD + menu lines), least recently used is replaced */
 #define ICON_CACHE 96
+/* Window chrome from the client's own bitmaps (<asset_dir>/ui/<name>.png, tools/ro_ui.py). A handful of pieces
+ * (tab and button slices, menu icons) live here for the whole run; loading is lazy and never evicted. */
+#define UI_CACHE 12
 #define NPC_SPR_CACHE 16
 #define KEY 0xF81Fu                    /* colour key = transparent (RGBA alpha < 128 in the source PNG) */
 
@@ -33,6 +36,7 @@ typedef struct { int w, h; SgSurf tex; GndCell *c; RoGndMeta meta; } Gnd;
 
 typedef struct { uint8_t *m; int w, h; char s[96]; long used; } TextSlot;   /* m = 8-bit glyph coverage */
 typedef struct { int id; SgSurf s; } IconSlot;                            /* id 0 = free, s.px NULL = no icon file */
+typedef struct { char name[24]; SgSurf s; } UiSlot;                        /* name[0] = free, s.px NULL = missing */
 typedef struct { char name[RO_NAME_LEN]; Spr spr; int ok; } NpcSpr;
 
 /* Ground chunk cache. A gnd cell is 2x2 gat cells = 96 world units = exactly 52 screen px, so the ground can be
@@ -71,6 +75,7 @@ struct RoRenderer {
     TextSlot text[TEXT_CACHE];
     long text_clock;
     IconSlot icon[ICON_CACHE];
+    UiSlot ui_img[UI_CACHE];
     NpcSpr npc[NPC_SPR_CACHE];
     Spr spr[SPR_COUNT];
     int have_spr;                  /* 1 = real player sprites loaded, 0 = procedural placeholder */
@@ -298,6 +303,7 @@ void ro_render_free(RoRenderer *r) {
     decor_free(&r->dec);
     for (int i = 0; i < TEXT_CACHE; i++) free(r->text[i].m);
     for (int i = 0; i < ICON_CACHE; i++) surf_free(&r->icon[i].s);
+    for (int i = 0; i < UI_CACHE; i++) surf_free(&r->ui_img[i].s);
     for (int i = 0; i < NPC_SPR_CACHE; i++) spr_free(&r->npc[i].spr);
     if (r->font) TTF_CloseFont(r->font);
     if (TTF_WasInit()) TTF_Quit();
@@ -422,6 +428,43 @@ void ro_draw_rect(RoRenderer *r, int x, int y, int w, int h, int cr, int cg, int
 }
 
 /* RO-style window: light body, blue title strip, thin dark frame. */
+/* UI chrome image <asset_dir>/ui/<name>.png, loaded on first use; NULL when missing (caller draws its own
+ * fallback, so an asset-free build still has a usable menu). */
+static const SgSurf *ui_image(RoRenderer *r, const char *name) {
+    for (int i = 0; i < UI_CACHE; i++)
+        if (r->ui_img[i].name[0] && strcmp(r->ui_img[i].name, name) == 0)
+            return r->ui_img[i].s.px ? &r->ui_img[i].s : NULL;
+    UiSlot *e = NULL;
+    for (int i = 0; i < UI_CACHE && !e; i++) if (!r->ui_img[i].name[0]) e = &r->ui_img[i];
+    if (!e) return NULL;   /* the set is small and fixed: never evict */
+    snprintf(e->name, sizeof e->name, "%s", name);
+    char path[512];
+    snprintf(path, sizeof path, "%s/ui/%s.png", r->asset_dir, name);
+    if (!load_png(&e->s, path)) return NULL;
+    return &e->s;
+}
+
+/* The client's window chrome: a left cap, a stretched middle and a right cap (tabs, buttons), h = the middle's
+ * height. Rows are drawn only when all three pieces exist. */
+int ro_draw_ui3(RoRenderer *r, const char *l, const char *m, const char *rt, int x, int y, int w) {
+    const SgSurf *sl = ui_image(r, l), *sm = ui_image(r, m), *sr = ui_image(r, rt);
+    if (!sl || !sm || !sr || w < sl->w + sr->w) return 0;
+    sg_blit_key(&r->scr, sl, 0, 0, sl->w, sl->h, x, y, (uint16_t)KEY);
+    sg_blit_key(&r->scr, sr, 0, 0, sr->w, sr->h, x + w - sr->w, y, (uint16_t)KEY);
+    const int32_t uv[8] = { 0, 0, sm->w << 16, 0, 0, sm->h << 16, sm->w << 16, sm->h << 16 };
+    sg_quad_key(&r->scr, x + sl->w, y, x + w - sr->w, y + sm->h, sm, uv, (uint16_t)KEY);
+    return sm->h;
+}
+
+/* A menu icon (<asset_dir>/ui/menu_icon/<name>.png) scaled into w x h; 0 when the file is missing. */
+int ro_draw_ui_icon(RoRenderer *r, const char *name, int x, int y, int w, int h) {
+    const SgSurf *s = ui_image(r, name);
+    if (!s || w <= 0 || h <= 0) return 0;
+    const int32_t uv[8] = { 0, 0, s->w << 16, 0, 0, s->h << 16, s->w << 16, s->h << 16 };
+    sg_quad_key(&r->scr, x, y, x + w, y + h, s, uv, (uint16_t)KEY);
+    return 1;
+}
+
 void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *title) {
     sg_fill(&r->scr, x - 1, y - 1, w + 2, h + 2, sg_rgb(40, 52, 82));
     sg_fill(&r->scr, x, y, w, h, sg_rgb(236, 238, 246));
