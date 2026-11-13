@@ -320,7 +320,8 @@ void sg_scale2x(SgSurf *d, const SgSurf *s)
     }
 }
 
-void sg_mask(SgSurf *d, const uint8_t *m, int mw, int mh, int x, int y, uint16_t c, int alpha){
+void sg_mask(SgSurf *d, const uint8_t *m, int mw, int mh, int x, int y, uint16_t c, int alpha)
+{
     if (!m || alpha <= 0) return;
     if (alpha > 32) alpha = 32;
     int sx = 0, sy = 0, w = mw, h = mh, dx = x, dy = y;
