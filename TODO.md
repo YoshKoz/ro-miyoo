@@ -22,6 +22,10 @@ Counts below are from that listing; "converted" means present in `data/conv/` / 
 - [x] ~~NPCs are not visible~~ — not a bug: those shots were taken at the map spawn point because the save
       helper wrote the player position as cells instead of world pixels. With a valid save the Tool Dealer
       (prt_in 126,123) and both Weapon Dealers (165,59 / 171,59) draw correctly.
+- [x] ~~NPCs invisible~~ and **[x] the anchor bug that hid all of Prontera's decor**: `ro_decor.py` wrote
+      `round(-min)` as the foot anchor while the image size is `ceil(max - min)`, so one Prontera type had
+      `ay 58` on a 56 px billboard. `ro_rdec_parse` rejects the whole file for that, so Prontera drew 0 of its
+      165 types / 1302 placements. Anchors are clamped now; A01 in `test_content.c` asserts it.
 - [ ] **NPC foot position.** NPCs are placed at `y * RO_TILE + 40` (as are monsters and the player) while
       warps use the cell centre (`+24`). Check against the client: a sprite's `.act` anchor should decide the
       foot, not a constant offset.
@@ -88,20 +92,24 @@ loads them lazily (`ro_draw_ui3` three-slice row, `ro_draw_ui_icon`).
 - [x] **Font**: `tools/ro_font.py` subsets Malgun Gothic (the Windows face that replaced Gulim, which the
       client draws with through the GDI) from `data/raw/fonts/malgun.ttf` to `assets/fonts/ro_font.ttf`
       (13,143 KiB -> 15 KiB, ASCII + Latin-1). `build.sh` falls back to Liberation Sans without that source.
-- [ ] **Window frame**: this client has no generic `win_bg`/`win_select`; the only window art is
-      per-dialog (`statwin0_bg`, `chatwin0_bg`, `win_bank`) with the labels baked in. The panel is still
-      drawn in code (dark blue title bar + light body). Either nine-slice one of the per-dialog frames minus
-      its text or build a frame from `tab_*`/`btn_*` pieces.
-- [ ] **Item slots**: the client's slot art is `quickslot.bmp` + the shortcut frames; the inventory rows
-      currently draw the icon straight on the row.
-- [ ] **Scrollbar** (`scrollbar.bmp`, `scrollbar_arrow_*`) is extracted but not drawn; long item lists have
-      no scroll affordance.
-- [ ] The client's text is 11-12 px with a full 1 px outline; ours is 16 px with a 1 px drop shadow
-      (`text_line` in `engine/render.c`). Match the client's sizes and outline.
+- [x] **Window frame**: drawn in the client's own palette, sampled from `login_interface/win_select.bmp`
+      (`#C2C2C2` border, glossy `#CAD4E9 -> #9EB6E4 -> #C5DEF3` title bar, black rule under it). That file is a
+      whole character-select screen with its title baked in, so it cannot be nine-sliced as a frame; the
+      colours are what carries the look. A true nine-slice needs art this client does not ship.
+- [ ] **Item slots**: this client has no 24x24 slot frame — the only slot art is `quickslot.bmp`, the
+      shortcut bar, and `comparison_empty_card_slot.bmp`, a card diamond. Rows keep the icon on the row.
+- [x] **Scroll affordance**: a track and proportional handle in the client's colours is drawn when a list is
+      longer than `RO_UI_ROWS`. The client's `scrollbar.bmp` is a 47x6 horizontal bar, so it is not usable for a
+      vertical list.
+- [x] **Text**: 12 px (the client's size) with a one-pixel outline in four directions (`text_line`).
 
 ## 5. Testing that is still owed
 
-- [ ] Device run of the current `main` build (the 19:17 build `9ec0225e`, devtest suite already run).
+- [ ] Device run of the current build — **blocked 2026-11-13 19:5x: the Miyoo is not on the network**
+      (`ssh miyoo` -> no route to host, 192.168.178.41 absent from the ARP table; `nmap -sn` sweep finds
+      nothing). Binary ready: sha256 `de33b2039e4ad17dffc217b745fd2556cf2eb7d71ca1f9f202f78d9575ccffe3`.
+      This run matters more than the last one: Prontera now actually draws its 165 decor types, which the
+      parser used to reject.
 - [ ] Re-check yaw fps and VmRSS after the decor change on device: Prontera now has 165 billboard types and a
       6 MiB lazy texture budget (`DECOR_BUDGET`). Watch the "decor: N types" line and the RSS in the perf log.
 - [ ] Re-run `tools/devtest.sh all` after the decor re-render; the S0x scenarios only cover the shop route.

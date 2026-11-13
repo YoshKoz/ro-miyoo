@@ -450,12 +450,26 @@ def cmd_gnd(gnd_path, manifest_path, out_prefix):
     print(f"{out_prefix}: gnd {w}x{h}, {len(slots)} textures, atlas {aw}x{ah}, {len(out) // 1024} KiB")
 
 
+def arg_value(a: list[str], name: str) -> str | None:
+    """Value of `--name <value>` in argv, None when absent. A missing value is a usage error, not a crash."""
+    if name not in a:
+        return None
+    i = a.index(name) + 1
+    if i >= len(a):
+        sys.exit(f"ro_convert: {name} needs a value")
+    return a[i]
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["sprite"] and len(a) >= 4:
-        cmd_sprite(a[1], a[2], a[3], a[a.index("--pal") + 1] if "--pal" in a else None,
-                   float(a[a.index("--scale") + 1]) if "--scale" in a else 1.0,
-                   {int(x) for x in a[a.index("--actions") + 1].split(",")} if "--actions" in a else None)
+        scale, actions = arg_value(a, "--scale"), arg_value(a, "--actions")
+        try:
+            scale_f = float(scale) if scale is not None else 1.0
+            actions_s = {int(x) for x in actions.split(",")} if actions is not None else None
+        except ValueError:
+            sys.exit("ro_convert: --scale takes a number, --actions a comma-separated list of indices")
+        cmd_sprite(a[1], a[2], a[3], arg_value(a, "--pal"), scale_f, actions_s)
     elif a[:1] == ["gat"] and len(a) == 3:
         cmd_gat(a[1], a[2])
     elif a[:1] == ["gnd"] and len(a) == 4:

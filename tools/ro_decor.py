@@ -26,6 +26,7 @@ import math
 import struct
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 from PIL import Image
@@ -46,10 +47,11 @@ class Reader:
     def __init__(self, d):
         self.d, self.p = d, 0
 
-    def take(self, fmt):
+    def take(self, fmt: str) -> Any:
+        """Read one field: a number for a single-value format, a tuple when fmt names several."""
         v = struct.unpack_from("<" + fmt, self.d, self.p)
         self.p += struct.calcsize("<" + fmt)
-        return v if len(v) > 1 else v[0]
+        return cast(Any, next(iter(v)) if len(v) == 1 else v)
 
     def raw(self, n):
         v = self.d[self.p:self.p + n]
@@ -195,7 +197,11 @@ def render_model(path, tex_path, ppu, yaw_deg=0.0, pitch_deg=30.0, pad=2):
         win = inside & (c[..., 3] > 128) & (z > zbuf[ya:yb + 1, xa:xb + 1])
         zbuf[ya:yb + 1, xa:xb + 1][win] = z[win]
         img[ya:yb + 1, xa:xb + 1][win] = c[win]
-    return Image.fromarray(img, "RGBA"), (round(-minx), round(-miny))
+    # the anchor is the model's foot in image px; W/H are ceil'd and minx/miny rounded, so it can land a pixel
+    # or two outside the bitmap. ro_rdec_parse rejects the whole map for that, so clamp it to the image.
+    ax = min(max(round(-minx), 0), W)
+    ay = min(max(round(-miny), 0), H)
+    return Image.fromarray(img, "RGBA"), (ax, ay)
 
 
 def rsw_models(d):
@@ -274,12 +280,12 @@ def main():
     ddir = out / "decor" / man["map"]
     ddir.mkdir(parents=True, exist_ok=True)
     (out / "maps").mkdir(parents=True, exist_ok=True)
-    for i, (name, (im, anc)) in enumerate(sprites):
+    for i, (name, (im, anchor)) in enumerate(sprites):
         im.save(ddir / f"{i}.png")
-        print(f"decor/{man['map']}/{i}.png {im.size[0]}x{im.size[1]} anchor {anc}  {name}")
+        print(f"decor/{man['map']}/{i}.png {im.size[0]}x{im.size[1]} anchor {anchor}  {name}")
     blob = bytearray(b"RDEC" + struct.pack("<HH", len(sprites), len(placed)))
-    for _, (im, anc) in sprites:
-        blob += struct.pack("<4H", im.size[0], im.size[1], anc[0], anc[1])
+    for _, (im, anchor) in sprites:
+        blob += struct.pack("<4H", im.size[0], im.size[1], anchor[0], anchor[1])
     for t, x, y, s in placed:
         blob += struct.pack("<Hff", t, x, y) + struct.pack("<H", min(s, 65535))
     dest = out / "maps" / f"{man['map']}.rdec"

@@ -36,7 +36,8 @@ def convert(src: Path, dest: Path) -> None:
 
 def main() -> int:
     if len(sys.argv) < 3:
-        return int(print(__doc__) is None)
+        print(__doc__)
+        return 2
     src_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
     names = sys.argv[3:]
     if names:
