@@ -62,6 +62,12 @@ node "$ex" --extract data/raw --grf "$grf" \
     --match "^data\\\\wav\\\\((effect\\\\)?(_attack_dagger|_hit_dagger|_heal_effect|levelup|ef_bash|ef_portal)|($mobs)_(attack|damage|die|move))\\.wav\$" > /dev/null
 find data/raw/data/wav -name '*.wav' -exec cp {} data/conv/wav/ \;
 echo "sfx: $(find data/conv/wav -name '*.wav' | wc -l) wav files"
+
+# the warp portal effect sprite, drawn at every warp cell: only the first of its 8 near-identical swirls, at half
+# resolution, because an effect that is 0.54 zoom on screen does not need native pixels under a 48 MiB budget
+node "$ex" --extract data/raw --grf "$grf" --match "^data\\\\sprite\\\\npc\\\\portal\\.(spr|act)$" > /dev/null
+uv run --quiet tools/ro_convert.py sprite data/raw/data/sprite/npc/portal.spr data/raw/data/sprite/npc/portal.act \
+    data/conv/sprites/npc_portal --scale 0.5 --actions 0
 if [ -n "${BGM_DIR:-}" ]; then
     while read -r t; do
         if [ -f "$BGM_DIR/$t" ]; then cp "$BGM_DIR/$t" data/conv/bgm/; else echo "bgm: $t not in $BGM_DIR"; fi

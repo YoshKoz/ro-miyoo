@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from PIL import Image
+from PIL import Image, ImageStat
 
 
 class Reader:
@@ -168,10 +168,14 @@ MAX_FRAME = 256
 MAX_TEX = 2048
 
 
-def cmd_sprite(spr_path, act_path, out_prefix, pal_path=None):
+def cmd_sprite(spr_path, act_path, out_prefix, pal_path=None, scale=1.0, only=None):
+    """scale < 1 stores the atlas smaller (an effect drawn at the world zoom does not need native pixels);
+    only = action indices to keep (the portal sprite ships 8 near-identical variants of the same swirl)."""
     pal = Path(pal_path).read_bytes() if pal_path else None
     sprites, n_pal = load_spr(Path(spr_path).read_bytes(), pal)
-    actions = load_act(Path(act_path).read_bytes())
+    actions = [a for ai, a in enumerate(load_act(Path(act_path).read_bytes())) if only is None or ai in only]
+    if not actions:
+        raise ValueError(f"{out_prefix}: no action left after --actions")
 
     cells = []
     uniq = {}
@@ -179,8 +183,13 @@ def cmd_sprite(spr_path, act_path, out_prefix, pal_path=None):
     anchors = {}
     for ai, a in enumerate(actions):
         for fi, f in enumerate(a["frames"]):
-            anchors[(ai, fi)] = f["anchors"][0] if f["anchors"] else (0, 0)
+            anchor = f["anchors"][0] if f["anchors"] else (0, 0)
+            anchors[(ai, fi)] = (round(anchor[0] * scale), round(anchor[1] * scale))
             im, ox, oy = compose(f, sprites, n_pal)
+            if scale != 1.0:
+                im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))),
+                               Image.Resampling.LANCZOS)
+                ox, oy = round(ox * scale), round(oy * scale)
             if im.width > MAX_FRAME or im.height > MAX_FRAME:
                 # oversized effect frames blow the atlas; reuse the previous frame
                 owner[(ai, fi)] = owner.get((ai, fi - 1), owner.get((0, 0), 0))
@@ -213,7 +222,7 @@ def cmd_sprite(spr_path, act_path, out_prefix, pal_path=None):
 
     # .rspr: "RSPR", u16 atlas w, h, n_actions; per action u16 delay_ms, n_frames;
     # per frame u16 x, y, w, h, i16 ox, oy (feet origin in frame px), ax, ay (attach anchor)
-    out = bytearray(b"RSPR" + struct.pack("<HHH", width, height, len(actions)))
+    out = bytearray(b"RSPR" + struct.pack("<HHH", width, height, len(actions)))  # actions already filtered
     for ai, a in enumerate(actions):
         out += struct.pack("<HH", round(a["delay"]), len(a["frames"]))
         for fi in range(len(a["frames"])):
@@ -269,7 +278,7 @@ def black_slots(atlas: Image.Image) -> set[int]:
     for slot in range(cols * (atlas.height // GND_TEX)):
         x, y = (slot % cols) * GND_TEX, (slot // cols) * GND_TEX
         tile = atlas.crop((x, y, x + GND_TEX, y + GND_TEX)).convert("L").resize((1, 1), Image.Resampling.BOX)
-        if tile.getpixel((0, 0)) < 6:
+        if ImageStat.Stat(tile).mean[0] < 6:
             out.add(slot)
     return out
 
@@ -444,7 +453,9 @@ def cmd_gnd(gnd_path, manifest_path, out_prefix):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["sprite"] and len(a) >= 4:
-        cmd_sprite(a[1], a[2], a[3], a[a.index("--pal") + 1] if "--pal" in a else None)
+        cmd_sprite(a[1], a[2], a[3], a[a.index("--pal") + 1] if "--pal" in a else None,
+                   float(a[a.index("--scale") + 1]) if "--scale" in a else 1.0,
+                   {int(x) for x in a[a.index("--actions") + 1].split(",")} if "--actions" in a else None)
     elif a[:1] == ["gat"] and len(a) == 3:
         cmd_gat(a[1], a[2])
     elif a[:1] == ["gnd"] and len(a) == 4:

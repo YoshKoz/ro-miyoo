@@ -711,12 +711,21 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         }
     }
 
-    /* warp portals: a pulsing blue glow on the warp cell */
+    /* warp portals: the client's own portal sprite (sprites/npc_portal, tools/ro_convert.py --actions 0) on the
+     * warp cell, animated at its own 100 ms delay; the pulsing glow stays as the fallback when the sprite is
+     * missing, so a build without converted assets still shows where the warp is. */
+    const Spr *portal = npc_sprite(r, "portal");
+    const SprAction *pa = portal && portal->n_actions > 0 && portal->a[0].n ? &portal->a[0] : NULL;
     for (int i = 0; i < w->map.n_warps; i++) {
         const RoWarp *wp = &w->map.warps[i];
         int fx = (int)floorf(cam_x(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
         int fy = (int)floorf(cam_y(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
         if (fx < -40 || fx > RO_SCREEN_W + 40 || fy < -40 || fy > RO_SCREEN_H + 40) continue;
+        if (pa) {   /* the sprite carries its glow; the cell centre is its foot */
+            draw_frame(r, portal, &pa->f[((w->tick * RO_TICK_MS) / (pa->delay ? pa->delay : 100)) % pa->n],
+                       (float)fx, (float)fy);
+            continue;
+        }
         int pulse = (w->tick / 4) % 8;
         sg_ellipse_blend(scr, fx, fy, 16 + pulse / 2, 7 + pulse / 4, sg_rgb(90, 160, 255), 12);
         sg_ellipse_blend(scr, fx, fy, 8, 3, sg_rgb(220, 240, 255), 18);
