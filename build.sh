@@ -5,7 +5,8 @@
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
 #   MIYOO_SYSROOT  target sysroot      [/opt/miyoomini-toolchain/usr/arm-linux-gnueabihf/sysroot]
 #   SDLC           SDL2 build dir from toolchain/build-wsl.sh (install/ + steward/) [/tmp/sdlc]
-#   FONT           TTF copied into the package [first Liberation Sans found]
+#   FONT           TTF to use as the game's text font; overrides the Malgun Gothic subset built from
+#                  data/raw/fonts/malgun.ttf, and falls back to the first Liberation Sans found
 # steward-fu mini_toolchain example:
 #   MIYOO_CROSS=/opt/mini/bin/arm-linux-gnueabihf- \
 #   MIYOO_SYSROOT=/opt/mini/arm-buildroot-linux-gnueabihf/sysroot ./build.sh all
@@ -62,10 +63,14 @@ assets() {
         echo "assets: $(find assets/icons -name '*.png' | wc -l) item icons from data/conv"
     fi
     # window chrome (tools/ro_ui.py): basic_interface/ flat, menu_icon/ as its own subdirectory
-    if [ -d data/conv/ui/basic_interface ]; then
+    if compgen -G "data/conv/ui/basic_interface/*.png" >/dev/null; then
         mkdir -p assets/ui
+        rm -f assets/ui/*.png                      # a shrunk conversion must not leave stale pieces behind
         cp data/conv/ui/basic_interface/*.png assets/ui/
-        [ -d data/conv/ui/menu_icon ] && cp -r data/conv/ui/menu_icon assets/ui/
+        if [ -d data/conv/ui/menu_icon ]; then
+            rm -rf assets/ui/menu_icon
+            cp -r data/conv/ui/menu_icon assets/ui/
+        fi
         echo "assets: $(find assets/ui -name '*.png' | wc -l) ui bitmaps from data/conv"
     fi
     for d in wav bgm; do
@@ -91,6 +96,7 @@ assets() {
         cp "$(find_font)" assets/fonts/ro_font.ttf
         echo "assets: no data/raw/fonts/malgun.ttf, using Liberation Sans"
     fi
+    rm -f assets/fonts/LiberationSans-Regular.ttf   # the name the font had before tools/ro_font.py
     if [ -f data/conv/icon.png ]; then cp data/conv/icon.png assets/icon.png
     else uv run --quiet tools/gen_icon.py assets/icon.png; fi
     du -sh assets

@@ -64,9 +64,10 @@ find data/raw/data/wav -name '*.wav' -exec cp {} data/conv/wav/ \;
 echo "sfx: $(find data/conv/wav -name '*.wav' | wc -l) wav files"
 
 # window chrome for the menu: the client's own tab slices, buttons and menu icons (tools/ro_ui.py turns the
-# palettised BMPs with their magenta key into RGBA PNGs)
+# palettised BMPs with their magenta key into RGBA PNGs). Matched by directory + basename so the alternation
+# does not need a path-anchored pattern: nested UI folders (rodexsystem/, roullette/) are not extracted.
 node "$ex" --extract data/raw --grf "$grf" \
-    --match "^data\\\\texture\\\\(유저인터페이스\\\\)?basic_interface\\\\[^\\\\]+\\.bmp\$|menu_icon\\\\[^\\\\]+\\.bmp\$" > /dev/null
+    --match "basic_interface\\\\[^\\\\]+\\.bmp\$|menu_icon\\\\[^\\\\]+\\.bmp\$" > /dev/null
 uv run --quiet --with pillow python tools/ro_ui.py "data/raw/data/texture/유저인터페이스" data/conv/ui
 
 # the warp portal effect sprite, drawn at every warp cell: only the first of its 8 near-identical swirls, at half
