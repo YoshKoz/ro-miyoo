@@ -23,6 +23,7 @@ OUT=${OUT:-$ROOT/playtest-results/$(date -u +%Y-%m-%d)-devtest/$RUN_ID}
 DRY=0
 HAVE_LOCK=0
 FAILS=0
+INCOMPLETE=0
 
 say() { printf '%s\n' "$*"; }
 rsh() { ssh -o BatchMode=yes -o ConnectTimeout=8 "$DEV_HOST" "$@"; }
@@ -32,7 +33,7 @@ record() {
     local step=$1 verdict=$2 detail=$3
     printf '%s,%s,"%s"\n' "$step" "$verdict" "${detail//\"/\'}" >> "$OUT/results.csv"
     say "$verdict  $step  $detail"
-    case $verdict in FAIL) FAILS=$((FAILS + 1)) ;; esac
+    case $verdict in PASS) ;; FAIL) FAILS=$((FAILS + 1)) ;; *) INCOMPLETE=$((INCOMPLETE + 1)) ;; esac
 }
 
 cleanup() {
@@ -79,9 +80,10 @@ push_helpers() {
     done
 }
 
-# yaw: every angle once, same start save, >= 60 s active after the first 10 s window; pass needs rc 0, no crash, fps >= 30
+# yaw: every angle once, same start save, >= 60 s active after the first 10 s window; pass needs rc 0, no crash,
+# fps >= 30 and peak VmHWM < 48 MiB
 yaw() {
-    local y log fps_min windows rc
+    local y log fps_min windows rc hwm
     for y in 0 1 2 3 4 5 6 7; do
         rsh "cd $APP && cp $BASE_SAVE testsave/yaw$y.dat && ./run_camera.sh devtest/yaw$y.log --save-path testsave/yaw$y.dat --yaw $y --run-ms $YAW_MS >/dev/null 2>&1; true"
         log="$OUT/yaw$y.log"
@@ -89,10 +91,13 @@ yaw() {
         windows=$(grep -c '^perf t=' "$log" || true)
         fps_min=$(grep '^perf t=' "$log" | awk -F'[= ]' '{ t = $3 + 0; if (t >= 20) { for (i = 1; i <= NF; i++) if ($i == "fps") { f = $(i + 1) + 0; if (m == "" || f < m) m = f } } } END { print m }')
         rc=$(sed -n 's/^exit code: //p' "$log" | tail -n1)
+        hwm=$(grep '^perf t=' "$log" | sed -n 's/.* VmHWM=\([0-9]*\) kB.*/\1/p' | sort -n | tail -n1)
         if grep -q 'Segmentation' "$log"; then record "yaw$y" FAIL "segfault, see yaw$y.log"
         elif [ "${rc:-x}" != 0 ]; then record "yaw$y" FAIL "exit code ${rc:-none}"
         elif [ "$windows" -lt 7 ]; then record "yaw$y" FAIL "only $windows perf windows (< 60 s active)"
-        elif awk -v f="$fps_min" 'BEGIN { exit !(f >= 30) }'; then record "yaw$y" PASS "min fps ${fps_min} over $((windows - 1)) windows after warm-up"
+        elif [ -z "$hwm" ]; then record "yaw$y" FAIL "no VmHWM in perf lines"
+        elif [ "$hwm" -ge 49152 ]; then record "yaw$y" FAIL "peak VmHWM ${hwm} kB >= 48 MiB"
+        elif awk -v f="$fps_min" 'BEGIN { exit !(f >= 30) }'; then record "yaw$y" PASS "min fps ${fps_min} over $((windows - 1)) windows after warm-up, peak VmHWM ${hwm} kB"
         else record "yaw$y" FAIL "min fps ${fps_min} < 30"; fi
     done
 }
@@ -110,12 +115,13 @@ shops() {
     gcc -std=gnu99 -O1 -I"$ROOT/engine" -o "$OUT/savetool" "$ROOT/engine/core.c" "$ROOT/engine/assets.c" "$ROOT/tools/device/savetool.c" -lm \
         || { record shops BLOCKED "savetool build failed"; return; }
     # name | fixture | map | keys (B 29, A 57, UP 103, DOWN 108, RIGHT 106) | expected substrings of the save dump
+    # followed by "|" (the end of the dump), so "inv=|" means an empty inventory
     local rows=(
         "S01|shop|prt_in|29 29|zeny=1000 hp=44/44;inv=0:501x3 "
         "S02|shop|prt_in|29 108 108 57 57 29|zeny=900 hp=44/44;inv=0:501x5 "
         "S03|field|prontera|29|zeny=100 hp=44/44;inv=0:501x1 "
         "S04|shop|prt_in|29 106 57 29|zeny=1025 hp=44/44;inv=0:501x2 "
-        "S05|poor|prt_in|29 108 108 57 29|zeny=10 hp=44/44;inv= "
+        "S05|poor|prt_in|29 108 108 57 29|zeny=10 hp=44/44;inv=|"
         "S06|full|prt_in|29 108 108 57 103 103 57 29|zeny=4960;611x2"
     )
     local row id fx map keys expect out part ok
@@ -128,7 +134,7 @@ shops() {
         printf '%s\n' "$out" > "$OUT/shop/$id.dump.txt"
         ok=1
         IFS=';' read -ra parts <<< "$expect"
-        for part in "${parts[@]}"; do case $out in *"$part"*) ;; *) ok=0 ;; esac; done
+        for part in "${parts[@]}"; do case "$out|" in *"$part"*) ;; *) ok=0 ;; esac; done
         if ! game_ok "$OUT/shop/$id.run.txt"; then record "$id" FAIL "game did not exit 0, see shop/$id.run.txt"
         elif ! fresh "$ROOT/tools/device/fixtures/fx-$fx.dat" "$OUT/shop/$id.dat"; then record "$id" FAIL "save missing or not rewritten by the game"
         elif [ "$ok" = 1 ]; then record "$id" PASS "$out"; else record "$id" FAIL "expected [$expect] got [$out]"; fi
@@ -147,12 +153,16 @@ shops() {
 # route: needs the rod driver on the device (reads the live world, presses keys). Without it the step is BLOCKED, not skipped silently.
 route() {
     if ! rsh "test -x $APP/rod" 2>/dev/null; then record route BLOCKED "driver $APP/rod missing (build tools/device/rod.c with the Miyoo toolchain)"; return; fi
-    rsh "cd $APP && ./run_camera.sh devtest/route.log --new --save-path testsave/route.dat --run-ms 150000 >/dev/null 2>&1 &
+    # "cd && x &" would background the cd too and leave ./rod in the home directory
+    rsh "cd $APP || exit 1
+         ./run_camera.sh devtest/route.log --new --save-path testsave/route.dat --run-ms 150000 >/dev/null 2>&1 &
          sleep 14
          printf 'attach\nst\ngo 134 170 warp\nst\nnear 126 123 2\nst\n' | ./rod" > "$OUT/route.rod.txt" 2>&1 || true
     rsh "cd $APP; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do pidof ro_miyoo >/dev/null || break; ./keytap 600 97 >/dev/null 2>&1; sleep 4; done; true"
-    if grep -q '"map":"prt_in"' "$OUT/route.rod.txt"; then record route PASS "reached prt_in through warp (134,170); see route.rod.txt"
-    elif grep -q 'no ro_miyoo world' "$OUT/route.rod.txt"; then record route BLOCKED "rod cannot find the live world (layout mismatch), see route.rod.txt"
+    # warp smoke only: every driver step must report ok and the last state must be prt_in
+    if grep -q 'no ro_miyoo world' "$OUT/route.rod.txt"; then record route BLOCKED "rod cannot find the live world (layout mismatch), see route.rod.txt"
+    elif grep -q '"ok":0' "$OUT/route.rod.txt"; then record route FAIL "a driver step failed, see route.rod.txt"
+    elif tail -n1 "$OUT/route.rod.txt" | grep -q '"map":"prt_in"'; then record route PASS "warp smoke: reached prt_in through (134,170); see route.rod.txt"
     else record route FAIL "did not reach prt_in, see route.rod.txt"; fi
 }
 
@@ -190,7 +200,9 @@ main() {
         *) blocked args "unknown phase $phase" ;;
     esac
     report
-    [ "$FAILS" = 0 ]
+    # BLOCKED and NOT RUN are not a pass either
+    [ "$FAILS" = 0 ] || exit 1
+    [ "$INCOMPLETE" = 0 ] || exit 3
 }
 
 main "$@"
