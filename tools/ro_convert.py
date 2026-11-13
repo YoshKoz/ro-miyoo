@@ -6,6 +6,7 @@
 
   uv run tools/ro_convert.py sprite <name.spr> <name.act> <out_prefix> [--pal file.pal]
   uv run tools/ro_convert.py gat <map.gat> <out_prefix>
+  uv run tools/ro_convert.py gndfix <map.rgnd>      (soften + fill an existing .rgnd in place; cmd_gnd already does this)
 
 Format references: roBrowser src/Loaders/{Sprite,Action,Altitude}.js.
 """
@@ -257,6 +258,97 @@ def cmd_gat(gat_path, out_prefix):
 GND_TEX = 128  # per-texture size in the ground atlas
 
 
+GND_CELL = 20  # .rgnd cell: u8 slot (255 = no ground), 8 x u16 uv, 3 x u8 rgb
+GND_HOLE_MAX = 40  # an enclosed run of empty cells up to this size is a gap in the floor, not the map edge
+
+
+def black_slots(atlas: Image.Image) -> set[int]:
+    """Atlas slots whose texture is (nearly) black: the client's filler for floor it draws models over."""
+    cols = atlas.width // GND_TEX
+    out = set()
+    for slot in range(cols * (atlas.height // GND_TEX)):
+        x, y = (slot % cols) * GND_TEX, (slot // cols) * GND_TEX
+        tile = atlas.crop((x, y, x + GND_TEX, y + GND_TEX)).convert("L").resize((1, 1), Image.Resampling.BOX)
+        if tile.getpixel((0, 0)) < 6:
+            out.add(slot)
+    return out
+
+
+def fix_rgnd(data: bytes, atlas: Image.Image) -> bytes:
+    """Make baked ground colour smooth and plug gaps in the floor.
+
+    The client's lightmap darkens whole 48 px cells under tree models, and the engine draws one colour per cell, so
+    shadows read as hard squares (the trees themselves are billboards now). Two passes of a weighted 3x3 blur over
+    the cell colours turn them into soft patches. Empty cells fully enclosed by ground (counters, furniture and
+    pillars that the client draws as models) copy the nearest ground cell instead of showing black, and so do
+    enclosed runs of cells textured with a black filler (see black_slots). Runs that reach the map edge or touch
+    an empty cell are the outside of the map and stay as they are.
+    """
+    if data[:4] != b"RGND":
+        raise ValueError("not an RGND file")
+    w, h = struct.unpack_from("<HH", data, 4)
+    body = bytearray(data[12:])
+    if len(body) != w * h * GND_CELL:
+        raise ValueError("RGND size mismatch")
+    black = black_slots(atlas)
+    empty = [body[i * GND_CELL] == 255 or body[i * GND_CELL] in black for i in range(w * h)]
+
+    seen = [False] * (w * h)
+    nbrs = ((0, 1), (0, -1), (1, 0), (-1, 0))
+    for start in range(w * h):
+        if not empty[start] or seen[start]:
+            continue
+        comp, edge, stack = [], False, [start]
+        seen[start] = True
+        while stack:
+            c = stack.pop()
+            comp.append(c)
+            x, y = c % w, c // w
+            edge |= x in (0, w - 1) or y in (0, h - 1)
+            for dx, dy in nbrs:
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < w and 0 <= ny < h and empty[ny * w + nx] and not seen[ny * w + nx]:
+                    seen[ny * w + nx] = True
+                    stack.append(ny * w + nx)
+        if edge or len(comp) > GND_HOLE_MAX:
+            continue
+        todo = set(comp)
+        while todo:  # grow inward from the ground around the gap
+            for c in sorted(todo):
+                x, y = c % w, c // w
+                src = next((ny * w + nx for dx, dy in nbrs for nx, ny in [(x + dx, y + dy)]
+                            if 0 <= nx < w and 0 <= ny < h and not empty[ny * w + nx]), None)
+                if src is not None:
+                    body[c * GND_CELL:(c + 1) * GND_CELL] = body[src * GND_CELL:(src + 1) * GND_CELL]
+                    empty[c] = False
+                    todo.discard(c)
+
+    for _ in range(2):
+        old = [tuple(body[i * GND_CELL + 17:i * GND_CELL + 20]) for i in range(w * h)]
+        for y in range(h):
+            for x in range(w):
+                if empty[y * w + x]:
+                    continue
+                acc, tot = [0, 0, 0], 0
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < w and 0 <= ny < h and not empty[ny * w + nx]:
+                            k = 4 if dx == dy == 0 else 2 if 0 in (dx, dy) else 1
+                            col = old[ny * w + nx]
+                            acc = [a + k * c for a, c in zip(acc, col, strict=True)]
+                            tot += k
+                o = (y * w + x) * GND_CELL + 17
+                body[o:o + 3] = bytes(round(a / tot) for a in acc)
+    return data[:12] + bytes(body)
+
+
+def cmd_gndfix(path):
+    p = Path(path)
+    p.write_bytes(fix_rgnd(p.read_bytes(), Image.open(path[: -len(".rgnd")] + "_ground.png").convert("RGB")))
+    print(f"{path}: softened and gap-filled")
+
+
 def cmd_gnd(gnd_path, manifest_path, out_prefix):
     """Ground mesh -> top-down quads: atlas PNG + .rgnd (per gnd cell: slot, 4 uv corners, rgb)."""
     man = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
@@ -344,7 +436,7 @@ def cmd_gnd(gnd_path, manifest_path, out_prefix):
             prev.paste(tile_im, (x * 8, y * 8))
     Path(out_prefix).parent.mkdir(parents=True, exist_ok=True)
     atlas.save(out_prefix + "_ground.png", optimize=True)
-    Path(out_prefix + ".rgnd").write_bytes(bytes(out))
+    Path(out_prefix + ".rgnd").write_bytes(fix_rgnd(bytes(out), atlas))
     prev.save(out_prefix + "_ground_preview.png")
     print(f"{out_prefix}: gnd {w}x{h}, {len(slots)} textures, atlas {aw}x{ah}, {len(out) // 1024} KiB")
 
@@ -357,5 +449,7 @@ if __name__ == "__main__":
         cmd_gat(a[1], a[2])
     elif a[:1] == ["gnd"] and len(a) == 4:
         cmd_gnd(a[1], a[2], a[3])
+    elif a[:1] == ["gndfix"] and len(a) == 2:
+        cmd_gndfix(a[1])
     else:
         sys.exit(__doc__)
