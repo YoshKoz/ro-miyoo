@@ -1,0 +1,2 @@
+{"event":"checkpoint","phase":0,"tick":1,"map":"town","x":480,"y":336,"hp":14,"gold":1000,"potions":0,"loot":0,"exp":0,"kills":0}
+{"event":"timeout","phase":1,"tick":503,"map":"town","x":768,"y":336,"hp":16,"gold":1000,"potions":0,"loot":0,"exp":0,"kills":0}

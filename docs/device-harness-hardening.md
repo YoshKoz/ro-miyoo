@@ -62,6 +62,11 @@ CC=gcc bash tools/hostcheck.sh
 CC=clang bash tools/hostcheck.sh
 ```
 
+Voer op de uitgeruste lokale host daarnaast `bash build.sh content` en
+`bash build.sh ui` uit met de echte geconverteerde/staged data voor dezelfde
+kandidaat. Exit 77 is NOT RUN, nooit PASS. De cloud-hostmeting met originele
+fixtures vervangt deze twee echte-contentchecks niet.
+
 De harness-tests gebruiken fake executables, gemockte SSH en lokale disposable
 processen/inputbestanden. Er is geen echte SSH-, Miyoo- of clientassettoegang.
 De tests controleren ook negatieve voorbeelden, niet alleen een happy path.
