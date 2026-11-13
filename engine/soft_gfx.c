@@ -199,6 +199,14 @@ static inline float edge_cross(float ax, float ay, float bx, float by, float sy)
     return ax + (sy - ay) * (bx - ax) / (by - ay);
 }
 
+/* texel value -> 16.16 fixed point, clamped to +-lim texels. The clamp also maps NaN to 0, so no float->int conversion
+ * is ever out of range (undefined in C; x86 and ARM disagree on the result). */
+static inline int32_t fx16(float v, float lim)
+{
+    if (!(v > -lim && v < lim)) v = v >= lim ? lim : v <= -lim ? -lim : 0.0f;
+    return (int32_t)(v * 65536.0f);
+}
+
 void sg_affine_quad(SgSurf *d, float px, float py,
                     float exx, float exy, float eyx, float eyy,
                     const SgSurf *tex,
@@ -206,6 +214,7 @@ void sg_affine_quad(SgSurf *d, float px, float py,
                     uint8_t tr, uint8_t tg, uint8_t tb, int key)
 {
     if (!d || !d->px || !d->w || !d->h || !tex || !tex->px || tex->w <= 0 || tex->h <= 0) return;
+    if (tex->w > 16000 || tex->h > 16000 || d->w > 1024) return;   /* 16.16 range of the inner loop, see dui below */
     float det = exx * eyy - exy * eyx;
     if (!(det > 1e-6f || det < -1e-6f)) return;   /* also rejects NaN */
 
@@ -215,9 +224,12 @@ void sg_affine_quad(SgSurf *d, float px, float py,
     const float cx[4] = { px, c1x, c2x, c3x }, cy[4] = { py, c1y, c2y, c3y };
     float miny = fminf(fminf(cy[0], cy[1]), fminf(cy[2], cy[3]));
     float maxy = fmaxf(fmaxf(cy[0], cy[1]), fmaxf(cy[2], cy[3]));
-    int ys = (int)ceilf(miny - 0.5f), ye = (int)floorf(maxy - 0.5f);
-    if (ys < 0) ys = 0;
-    if (ye > d->h - 1) ye = d->h - 1;
+    /* Clamp in float before converting: a quad far off screen would otherwise overflow the int conversion (undefined;
+     * x86 and ARM disagree on the result). The negated test also rejects NaN. */
+    const float fys = ceilf(miny - 0.5f), fye = floorf(maxy - 0.5f);
+    if (!(fye >= 0.0f && fys <= (float)(d->h - 1))) return;
+    int ys = fys < 0.0f ? 0 : (int)fys;
+    int ye = fye > (float)(d->h - 1) ? d->h - 1 : (int)fye;
 
     /* per-pixel steps of the inverse transform i(x,y), j(x,y) */
     const float di = eyy / det, dj = -exy / det;
@@ -227,7 +239,9 @@ void sg_affine_quad(SgSurf *d, float px, float py,
     const int plain = tr == 255 && tg == 255 && tb == 255;
     const uint32_t mr = (uint32_t)tr + 1, mg = (uint32_t)tg + 1, mb = (uint32_t)tb + 1;
     const int32_t umaxf = (tw - 1) << 16, vmaxf = (th - 1) << 16;
-    const int32_t dui = (int32_t)(duf * 65536.0f), dvi = (int32_t)(dvf * 65536.0f);
+    /* Start +-16000 texels, step +-16 texels per pixel, row <= 1024 px: |uf| <= 16000 + 16 * 1024 = 32384 texels < 2^15,
+     * so uf += dui never overflows int32 (signed overflow is undefined). */
+    const int32_t dui = fx16(duf, 16.0f), dvi = fx16(dvf, 16.0f);
 
     for (int y = ys; y <= ye; y++) {
         const float sy = (float)y + 0.5f;
@@ -240,17 +254,19 @@ void sg_affine_quad(SgSurf *d, float px, float py,
                 if (x > xmax) xmax = x;
             }
         }
-        int xa = (int)ceilf(xmin - 0.5f), xb = (int)floorf(xmax - 0.5f);
-        if (xa < 0) xa = 0;
-        if (xb > d->w - 1) xb = d->w - 1;
+        if (xmin > xmax) continue;   /* no edge crosses this scanline: skip it before converting 1e30 to int (undefined) */
+        const float fxa = ceilf(xmin - 0.5f), fxb = floorf(xmax - 0.5f);
+        if (!(fxb >= 0.0f && fxa <= (float)(d->w - 1))) continue;   /* clamp in float; also rejects NaN */
+        int xa = fxa < 0.0f ? 0 : (int)fxa;
+        int xb = fxb > (float)(d->w - 1) ? d->w - 1 : (int)fxb;
         if (xa > xb) continue;
 
         const float fx = (float)xa + 0.5f - px, fy = sy - py;
         const float i0 = (eyy * fx - eyx * fy) / det;
         const float j0 = (exx * fy - exy * fx) / det;
         /* 16.16 fixed point from here: the inner loop is the device bottleneck (ground cells at a turned view) */
-        int32_t uf = (int32_t)((u0 + i0 * ux + j0 * uy) * 65536.0f);
-        int32_t vf = (int32_t)((v0 + i0 * vx + j0 * vy) * 65536.0f);
+        int32_t uf = fx16(u0 + i0 * ux + j0 * uy, 16000.0f);
+        int32_t vf = fx16(v0 + i0 * vx + j0 * vy, 16000.0f);
         uint16_t *out = d->px + (long)y * d->stride + xa;
         if (key >= 0) {
             for (int x = xa; x <= xb; x++, uf += dui, vf += dvi, out++) {
