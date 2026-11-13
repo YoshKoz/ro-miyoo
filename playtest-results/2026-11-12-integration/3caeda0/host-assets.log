@@ -1,0 +1,10 @@
+assets: RO sprites from data/conv
+assets: map prontera from data/conv
+assets: map prt_fild08 from data/conv
+assets: map prt_in from data/conv
+assets: 103 item icons from data/conv
+assets: 13 wav files from data/conv
+assets: 2 bgm files from data/conv
+assets: game db from data/conv
+assets/maps/playtest.txt: 96x72, 30 monsters
+20M	assets

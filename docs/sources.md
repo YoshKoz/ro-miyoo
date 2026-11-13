@@ -1,7 +1,8 @@
 # Sources
 
-Every format, flag, and formula used in this project cites its source here
-(file path or URL). Nothing is used from memory without a recorded source.
+This page records the sources used for the build, game rules and file formats.
+Some format references are still missing; those gaps are listed below.
+See [BUILD.md](../BUILD.md) for current setup instructions.
 
 ## Toolchain / SDL2 family (M0)
 - Miyoo Mini Plus cross toolchain (GCC 8.3, armv7-a hard-float, EABI5):
@@ -22,8 +23,9 @@ Every format, flag, and formula used in this project cites its source here
 - json-c 0.15: https://github.com/json-c/json-c (static; required by SDL2).
 - MI GFX SDK shared libs: `steward/mini/lib/` (libmi_gfx.so, libmi_sys.so,
   libmi_common.so, libmi_ao.so, libshmvar.so, libssgfx.so).
-- EGL/GLES link-time stubs (PC only): `steward/prebuilt/640x480/`
-  (libEGL.so, libGLESv2.so — swiftshader, 21.7 MB).
+- EGL/GLES libraries used by the Miyoo SDL build and older GL benchmark: `steward/prebuilt/640x480/`
+  (libEGL.so, libGLESv2.so — SwiftShader, 21.7 MB in the original setup).
+  The current engine draws in software; these libraries remain build/package dependencies.
 
 ## Game rules / formulas (pre-renewal, ported 2026-11-12)
 rAthena (GPL-3) @ `1ca3e77009` (master, 2026-11-10), pre-renewal paths. Each row is implemented in `engine/core.c`
@@ -42,7 +44,6 @@ and pinned by `engine/test_gameplay.c` (`rules_tests`, expected values computed 
 | Only players crit / have batk / perfect flee | `conf/battle/battle.conf`: `enable_critical: 17`, `enable_baseatk: 0x9`, `enable_perfect_flee: 1` |
 | Knife: ATK 17, weapon level 1, dagger (no size penalty) | `db/pre-re/item_db_equip.yml` id 1201; `db/pre-re/size_fix.yml` has no Dagger row (all 100) |
 | Poring / Fabre / Lunatic stats | `db/pre-re/mob_db.yml` ids 1002 (Poring), 1007 (Fabre), 1063 (Lunatic) (Level, Hp, Attack, Attack2, Defense, Agi/Vit/Dex/Luk, BaseExp) |
-
 | Monster stats, speeds, ranges, drop tables (all mobs of the converted maps) | `db/pre-re/mob_db.yml` via `tools/ro_db.py` -> `mobs.rdb` (Level, Hp, Attack/Attack2, Defense, MagicDefense, stats, BaseExp/JobExp, WalkSpeed, AttackDelay, AttackRange, SkillRange, ChaseRange, Drops) |
 | Monster AI: `Ai` code -> mode bits; only `Aggressive` (0x4) mobs start a fight, others chase after a hit; no `CanMove` (0x1) = stationary (Pupa), no `CanAttack` (0x80) = never attacks | `src/map/mob.hpp` `MONSTER_TYPE_xx`, `src/common/mmo.hpp` `e_mode` |
 | Drops: each table entry rolls `Rate`/10000 on death; no zeny drops | `mob_db.yml` `Drops`; rAthena `mob_dead` (official rates, no battle_config modifiers) |
@@ -56,8 +57,10 @@ Not ported: job-level bonus stats, elements and size modifiers, ASPD, skills (Ba
 equipment beyond the knife, job exp, looting (`Looter` monsters do not pick items up yet), assist mobs. Starting stats
 (10 each) and the A* chase are this game's, not RO's. The mob "Luk"-based crit in the old code is gone: RO mobs do not crit.
 
-## Asset formats (M2 — to be filled)
-- GRF (.grf) v0x200/0x300, .spr/.act, .rsw/.gnd/.gat — to be cited.
+## Missing format references
+The converters support GRF v0x200/0x300 and SPR/ACT, RSW/GND/GAT files, but this
+page does not yet record a complete reference for each format. Some converter
+comments refer to roBrowser. Exact source links and revisions still need to be added.
 
 ## Map decor (tools/ro_decor.py)
 - RSM (GRSM v1.4) layout, as parsed by `tools/ro_decor.py`: header (anim length, shade type, alpha byte, 16 reserved),
