@@ -22,6 +22,7 @@
 #include <fcntl.h>
 #include <linux/input.h>
 #include <math.h>
+#include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -52,21 +53,23 @@ static void sleep_ms(int ms) { usleep((useconds_t)ms * 1000); }
 /* ---------------- process memory ---------------- */
 
 static int find_pid(void) {
-    DIR *d = opendir("/proc");
-    if (!d) return -1;
-    struct dirent *e;
-    int pid = -1;
-    while ((e = readdir(d))) {
-        char path[64], comm[64] = "";
-        if (e->d_name[0] < '0' || e->d_name[0] > '9') continue;
-        snprintf(path, sizeof path, "/proc/%s/comm", e->d_name);
-        FILE *f = fopen(path, "r");
-        if (!f) continue;
-        if (fgets(comm, sizeof comm, f) && strncmp(comm, "ro_miyoo", 8) == 0) pid = atoi(e->d_name);
-        fclose(f);
-    }
-    closedir(d);
-    return pid;
+    /* Never attach to the last arbitrary process with a matching name. */
+    const char *want = getenv("ROD_PID"), *born = getenv("ROD_START");
+    if (!want || !born || !*want || !*born) return -1;
+    for (const char *p = want; *p; p++) if (*p < '0' || *p > '9') return -1;
+    int pid = atoi(want);
+    if (pid <= 1) return -1;
+    char path[64], line[4096];
+    snprintf(path, sizeof path, "/proc/%d/stat", pid);
+    FILE *f = fopen(path, "r");
+    if (!f) return -1;
+    int got = fgets(line, sizeof line, f) != NULL;
+    fclose(f);
+    char *tail = got ? strrchr(line, ')') : NULL;
+    if (!tail) return -1;
+    char *save = NULL, *token = strtok_r(tail + 2, " ", &save);
+    for (int field = 3; token && field < 22; field++) token = strtok_r(NULL, " ", &save);
+    return token && !strcmp(token, born) ? pid : -1;
 }
 
 static int rd(unsigned long addr, void *buf, size_t n) {
@@ -146,14 +149,30 @@ static int refresh(void) {
 
 /* ---------------- input ---------------- */
 
-static int g_down[KEY_MAX];
+static volatile sig_atomic_t g_down[KEY_MAX];
+static int g_io_error;
+
+static void stop_inputs(int sig) {
+    for (int code = 0; code < KEY_MAX; code++) {
+        if (!g_down[code]) continue;
+        struct input_event ev[2] = {
+            { .type = EV_KEY, .code = (unsigned short)code, .value = 0 },
+            { .type = EV_SYN, .code = SYN_REPORT, .value = 0 }
+        };
+        (void)write(g_evfd, ev, sizeof ev);
+    }
+    _exit(128 + sig);
+}
 
 static void emit(int code, int value) {
+    if (code < 0 || code >= KEY_MAX) { g_io_error = 1; return; }
+    if (value) g_down[code] = 1;
     struct input_event ev[2];
     memset(ev, 0, sizeof ev);
     ev[0].type = EV_KEY; ev[0].code = (unsigned short)code; ev[0].value = value;
     ev[1].type = EV_SYN; ev[1].code = SYN_REPORT;
-    if (write(g_evfd, ev, sizeof ev) != (ssize_t)sizeof ev) perror("event0 write");
+    if (write(g_evfd, ev, sizeof ev) != (ssize_t)sizeof ev) { g_io_error = 1; perror("event0 write"); }
+    else if (!value) g_down[code] = 0;
 }
 
 /* Make exactly the keys in want[] held. gpio-keys-polled drops injected presses, so held keys are re-sent every
@@ -165,7 +184,10 @@ static void set_keys(const int *want, int n) {
         for (int i = 0; i < n; i++) keep |= want[i] == c;
         if (!keep) { emit(c, 0); g_down[c] = 0; }
     }
-    for (int i = 0; i < n; i++) { emit(want[i], 1); g_down[want[i]] = 1; }
+    for (int i = 0; i < n; i++) {
+        if (want[i] < 0 || want[i] >= KEY_MAX) { g_io_error = 1; continue; }
+        g_down[want[i]] = 1; emit(want[i], 1);
+    }
 }
 /* Release every game key (not only the ones we think are held), and again 60 ms later: an injected release is
  * sometimes lost, and the game then keeps that key held until it sees another release. */
@@ -209,9 +231,12 @@ static void resync_keys(void) {
     }
 }
 static void tap(int code, int ms) {
+    if (code < 0 || code >= KEY_MAX || ms < 0 || ms > 60000) { g_io_error = 1; return; }
+    g_down[code] = 1;
     emit(code, 1);
     sleep_ms(ms);
     emit(code, 0);
+    g_down[code] = 0;
     sleep_ms(40);
 }
 
@@ -559,12 +584,17 @@ static int shot(const char *name) {
 /* ---------------- main ---------------- */
 
 int main(int argc, char **argv) {
+    if (argc == 2 && !strcmp(argv[1], "--protocol")) { puts("ROD_OWNED_V1"); return 0; }
     const char *assets = argc > 1 ? argv[1] : "/mnt/SDCARD/App/ROMiyoo/assets";
     char db[512];
     snprintf(db, sizeof db, "%s/db", assets);
     ro_db_load(db);
+    if (find_pid() < 0) { fprintf(stderr, "owned ROD_PID/ROD_START required\n"); return 2; }
     g_evfd = open("/dev/input/event0", O_WRONLY);
     if (g_evfd < 0) { perror("event0"); return 1; }
+    signal(SIGTERM, stop_inputs);
+    signal(SIGINT, stop_inputs);
+    signal(SIGHUP, stop_inputs);
     char line[512];
     while (fgets(line, sizeof line, stdin)) {
         char cmd[32] = "";
@@ -663,5 +693,5 @@ int main(int argc, char **argv) {
         out("{\"ok\":0,\"err\":\"unknown command %s\"}\n", cmd);
     }
     release_all();
-    return 0;
+    return g_io_error ? 1 : 0;
 }

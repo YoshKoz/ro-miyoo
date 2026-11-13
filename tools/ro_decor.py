@@ -26,6 +26,7 @@ import math
 import struct
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 from PIL import Image
@@ -33,17 +34,24 @@ from PIL import Image
 # RSW v2.1 model record as written by the 0x300 client: the file and node names are 80 bytes,
 # not the 40 of the public spec. Found empirically (see docs/progress.md), so scan for records.
 RSW_REC = 252
-RSW_FILE, RSW_POS, RSW_SCALE = 56, 216, 240
+RSW_FILE, RSW_POS, RSW_ROT, RSW_SCALE = 56, 216, 228, 240
+# RSW yaw (degrees about the vertical axis) -> this renderer's turn direction; checked against the GAT walls
+YAW_SIGN = 1
+# instance turns are rounded to this step so a map keeps a few billboards per model, not one per placement
+YAW_STEP = 45
+# near-round models (trees, grass, flowers) look the same from every side: one billboard each
+ROUND_PREFIXES = ("나무잡초꽃/",)
 
 
 class Reader:
     def __init__(self, d):
         self.d, self.p = d, 0
 
-    def take(self, fmt):
+    def take(self, fmt: str) -> Any:
+        """Read one field: a number for a single-value format, a tuple when fmt names several."""
         v = struct.unpack_from("<" + fmt, self.d, self.p)
         self.p += struct.calcsize("<" + fmt)
-        return v if len(v) > 1 else v[0]
+        return cast(Any, next(iter(v)) if len(v) == 1 else v)
 
     def raw(self, n):
         v = self.d[self.p:self.p + n]
@@ -75,7 +83,7 @@ def parse_rsm(data):
         n["tex"] = [r.take("i") for _ in range(r.take("i"))]
         n["offm"] = [r.take("f") for _ in range(9)]
         n["offt"] = [r.take("f") for _ in range(3)]
-        r.raw(12)                                  # pos (not used: billboards are centred)
+        n["pos"] = [r.take("f") for _ in range(3)]  # child nodes: offset from the parent (roBrowser Model.js)
         n["angle"] = r.take("f")
         n["axis"] = [r.take("f") for _ in range(3)]
         n["scale"] = [r.take("f") for _ in range(3)]
@@ -100,9 +108,9 @@ def parse_rsm(data):
     return {"textures": textures, "nodes": nodes}
 
 
-def node_vertices(n):
-    w = np.array(n["verts"], dtype=np.float64) @ np.array(n["offm"]).reshape(3, 3).T + np.array(n["offt"])
-    w = w * np.array(n["scale"])
+def node_transform(n):
+    """(3x3, translation) of node n in its parent's space: T(pos) R(angle, axis) S(scale); the root node has no pos."""
+    m = np.diag(np.array(n["scale"], dtype=np.float64))
     ax = np.array(n["axis"])
     L = np.linalg.norm(ax)
     if L > 1e-6 and abs(n["angle"]) > 1e-6:
@@ -111,16 +119,32 @@ def node_vertices(n):
         R = np.array([[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
                       [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
                       [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]])
-        w = w @ R.T
+        m = R @ m
+    return m, (np.zeros(3) if not n["parent"] else np.array(n["pos"], dtype=np.float64))
+
+
+def node_vertices(n, nodes):
+    """Model-space vertices of node n: its own offset matrix, then its transform and every ancestor's. Child nodes
+    used to be drawn at the root's origin, which pulled multi-part models (signs, lamps, stalls) apart."""
+    w = np.array(n["verts"], dtype=np.float64) @ np.array(n["offm"]).reshape(3, 3).T + np.array(n["offt"])
+    seen = set()
+    while n is not None and n["name"] not in seen:
+        seen.add(n["name"])
+        m, t = node_transform(n)
+        w = w @ m.T + t
+        n = nodes.get(n["parent"]) if n["parent"] and n["parent"] != n["name"] else None
     return w                                       # +y is up
 
 
-def render_model(path, tex_path, ppu, pitch_deg=30.0, pad=2):
-    """Z-buffered orthographic render. Returns (RGBA image, (anchor_x, anchor_y)) or None."""
+def render_model(path, tex_path, ppu, yaw_deg=0.0, pitch_deg=30.0, pad=2):
+    """Z-buffered orthographic render, the model turned yaw_deg about the vertical axis (the RSW instance rotation).
+    Returns (RGBA image, (anchor_x, anchor_y)) or None; the anchor is the model's pivot, the centre of its
+    unturned bounding box, which is the point the RSW position places."""
     model = parse_rsm(Path(path).read_bytes())
+    nodes = {n["name"]: n for n in model["nodes"]}
     cache, tris = {}, []
     for n in model["nodes"]:
-        w = node_vertices(n)
+        w = node_vertices(n, nodes)
         for vi, ti, tid in n["faces"]:
             name = model["textures"][n["tex"][tid] if tid < len(n["tex"]) else 0].replace("\\", "/")
             if name not in cache:
@@ -135,9 +159,11 @@ def render_model(path, tex_path, ppu, pitch_deg=30.0, pad=2):
     cz = (allv[:, 2].min() + allv[:, 2].max()) / 2
     y0 = allv[:, 1].min()
     pit = math.radians(pitch_deg)
+    cy, sy = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
 
     def project(p):
-        x, y, z = p[:, 0] - cx, p[:, 1] - y0, p[:, 2] - cz
+        x0, y, z0 = p[:, 0] - cx, p[:, 1] - y0, p[:, 2] - cz
+        x, z = x0 * cy + z0 * sy * YAW_SIGN, z0 * cy - x0 * sy * YAW_SIGN
         return x * ppu, -(y * math.cos(pit) + z * math.sin(pit)) * ppu, -z * math.cos(pit) + y * math.sin(pit)
 
     pts = [project(t[0]) for t in tris]
@@ -171,20 +197,26 @@ def render_model(path, tex_path, ppu, pitch_deg=30.0, pad=2):
         win = inside & (c[..., 3] > 128) & (z > zbuf[ya:yb + 1, xa:xb + 1])
         zbuf[ya:yb + 1, xa:xb + 1][win] = z[win]
         img[ya:yb + 1, xa:xb + 1][win] = c[win]
-    return Image.fromarray(img, "RGBA"), (round(-minx), round(-miny))
+    # the anchor is the model's foot in image px; W/H are ceil'd and minx/miny rounded, so it can land a pixel
+    # or two outside the bitmap. ro_rdec_parse rejects the whole map for that, so clamp it to the image.
+    ax = min(max(round(-minx), 0), W)
+    ay = min(max(round(-miny), 0), H)
+    return Image.fromarray(img, "RGBA"), (ax, ay)
 
 
 def rsw_models(d):
-    """Model placements [(file, (x, y, z), scale)] from a 0x300-client RSW v2.1 (records scanned, not walked)."""
+    """Model placements [(file, (x, y, z), (rx, ry, rz) degrees, scale)] from a 0x300-client RSW v2.1 (records
+    scanned, not walked)."""
     out, p = [], 200
     while p < len(d) - RSW_REC:
         if d[p:p + 4] == b"\x01\x00\x00\x00":
             fn = d[p + RSW_FILE:p + RSW_FILE + 80].split(b"\0")[0]
             if fn.lower().endswith(b".rsm"):
                 pos = struct.unpack_from("<3f", d, p + RSW_POS)
+                rot = struct.unpack_from("<3f", d, p + RSW_ROT)
                 sc = struct.unpack_from("<3f", d, p + RSW_SCALE)
                 if all(abs(x) < 5000 for x in pos + sc):
-                    out.append((fn.decode("cp949", "replace").replace("\\", "/"), pos, sc))
+                    out.append((fn.decode("cp949", "replace").replace("\\", "/"), pos, rot, sc))
                     p += RSW_REC
                     continue
         p += 1
@@ -224,15 +256,16 @@ def main():
 
     types, sprites, placed = {}, [], []
     skipped = {}
-    for name, pos, sc in inst:
-        key = name.lower()
+    for name, pos, rot, sc in inst:
+        yaw = 0 if name.startswith(ROUND_PREFIXES) else round(rot[1] / YAW_STEP) * YAW_STEP % 360
+        key = (name.lower(), yaw)
         if (not any(name.startswith(p) for p in prefixes) or any(e in name for e in excludes)
-                or key not in models):
+                or key[0] not in models):
             skipped[name] = skipped.get(name, 0) + 1
             continue
         if key not in types:
             try:
-                res = render_model(models[key], tex_path, a.ppu)
+                res = render_model(models[key[0]], tex_path, a.ppu, yaw)
             except (ValueError, struct.error, IndexError) as e:
                 print(f"skip {name}: {e}", file=sys.stderr)
                 res = None
@@ -247,12 +280,12 @@ def main():
     ddir = out / "decor" / man["map"]
     ddir.mkdir(parents=True, exist_ok=True)
     (out / "maps").mkdir(parents=True, exist_ok=True)
-    for i, (name, (im, anc)) in enumerate(sprites):
+    for i, (name, (im, anchor)) in enumerate(sprites):
         im.save(ddir / f"{i}.png")
-        print(f"decor/{man['map']}/{i}.png {im.size[0]}x{im.size[1]} anchor {anc}  {name}")
+        print(f"decor/{man['map']}/{i}.png {im.size[0]}x{im.size[1]} anchor {anchor}  {name}")
     blob = bytearray(b"RDEC" + struct.pack("<HH", len(sprites), len(placed)))
-    for _, (im, anc) in sprites:
-        blob += struct.pack("<4H", im.size[0], im.size[1], anc[0], anc[1])
+    for _, (im, anchor) in sprites:
+        blob += struct.pack("<4H", im.size[0], im.size[1], anchor[0], anchor[1])
     for t, x, y, s in placed:
         blob += struct.pack("<Hff", t, x, y) + struct.pack("<H", min(s, 65535))
     dest = out / "maps" / f"{man['map']}.rdec"

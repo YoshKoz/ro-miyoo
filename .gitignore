@@ -48,3 +48,4 @@ node_modules/
 *.key
 id_*
 authorized_keys
+playtest-results/device-private/

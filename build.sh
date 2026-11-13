@@ -5,7 +5,8 @@
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
 #   MIYOO_SYSROOT  target sysroot      [/opt/miyoomini-toolchain/usr/arm-linux-gnueabihf/sysroot]
 #   SDLC           SDL2 build dir from toolchain/build-wsl.sh (install/ + steward/) [/tmp/sdlc]
-#   FONT           TTF copied into the package [first Liberation Sans found]
+#   FONT           TTF to use as the game's text font; overrides the Malgun Gothic subset built from
+#                  data/raw/fonts/malgun.ttf, and falls back to the first Liberation Sans found
 # steward-fu mini_toolchain example:
 #   MIYOO_CROSS=/opt/mini/bin/arm-linux-gnueabihf- \
 #   MIYOO_SYSROOT=/opt/mini/arm-buildroot-linux-gnueabihf/sysroot ./build.sh all
@@ -61,6 +62,17 @@ assets() {
         cp data/conv/icons/*.png assets/icons/
         echo "assets: $(find assets/icons -name '*.png' | wc -l) item icons from data/conv"
     fi
+    # window chrome (tools/ro_ui.py): basic_interface/ flat, menu_icon/ as its own subdirectory
+    if compgen -G "data/conv/ui/basic_interface/*.png" >/dev/null; then
+        mkdir -p assets/ui
+        rm -f assets/ui/*.png                      # a shrunk conversion must not leave stale pieces behind
+        cp data/conv/ui/basic_interface/*.png assets/ui/
+        if [ -d data/conv/ui/menu_icon ]; then
+            rm -rf assets/ui/menu_icon
+            cp -r data/conv/ui/menu_icon assets/ui/
+        fi
+        echo "assets: $(find assets/ui -name '*.png' | wc -l) ui bitmaps from data/conv"
+    fi
     for d in wav bgm; do
         if [ -d "data/conv/$d" ] && [ -n "$(ls -A "data/conv/$d")" ]; then
             mkdir -p "assets/$d"
@@ -74,7 +86,17 @@ assets() {
         echo "assets: game db from data/conv"
     fi
     python3 tools/gen_playtest_map.py assets/maps/playtest.txt
-    cp "$(find_font)" assets/fonts/LiberationSans-Regular.ttf
+    # text font: Malgun Gothic (the Windows face that replaced Gulim, which the client uses) subset to the glyphs
+    # the game prints; FONT= overrides with any TTF, and without either source Liberation Sans is used.
+    if [ -n "${FONT:-}" ]; then
+        cp "$FONT" assets/fonts/ro_font.ttf
+    elif [ -f data/raw/fonts/malgun.ttf ]; then
+        uv run --quiet --with fonttools python tools/ro_font.py data/raw/fonts/malgun.ttf assets/fonts/ro_font.ttf
+    else
+        cp "$(find_font)" assets/fonts/ro_font.ttf
+        echo "assets: no data/raw/fonts/malgun.ttf, using Liberation Sans"
+    fi
+    rm -f assets/fonts/LiberationSans-Regular.ttf   # the name the font had before tools/ro_font.py
     if [ -f data/conv/icon.png ]; then cp data/conv/icon.png assets/icon.png
     else uv run --quiet tools/gen_icon.py assets/icon.png; fi
     du -sh assets
@@ -207,6 +229,12 @@ package() {
 # Offline button + HUD test: the real game on SDL's dummy video driver, driven by scripted Miyoo
 # key events (engine/test_ui.c). Needs host sdl2 + SDL2_ttf and staged assets; frames go to build/ui/.
 ui() {
+    # assets/ carries the maps, sprites and font the UI loop draws. Without it the
+    # run cannot start, which is NOT RUN (77), not a failed check.
+    if [ ! -f assets/maps/playtest.txt ]; then
+        echo "ui: no staged assets (run ./build.sh assets first): NOT RUN" >&2
+        return 77
+    fi
     mkdir -p build/ui
     local san; sanitizers
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags

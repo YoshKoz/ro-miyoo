@@ -8,7 +8,7 @@ You need your own Ragnarok Online assets for the town, field, sprites and audio.
 
 ## What has been tested?
 
-The integration candidate is **`3caeda0`**. Its [test report](playtest-results/2026-11-12-integration/3caeda0/RESULTS.md) records automated checks for map travel, combat and respawning, shops, stats, saving, and repeated map loading.
+The integration candidate is **`9f50a1c`** on `integration/expanded-candidate-final` (PR #44 plus `main` and the rest of PR #42). Its [review report](playtest-results/2026-11-13-expanded-harness/9f50a1c/RESULTS.md) records the host re-run (181 core checks, 50 harness tests, both-compiler host integration), the two host fixes it needed, the ARM build blocker and the first device attempt. The last fully recorded on-device session is still **`3caeda0`**, whose [test report](playtest-results/2026-11-12-integration/3caeda0/RESULTS.md) covers map travel, combat and respawning, shops, stats, saving and repeated map loading.
 
 An automated 10-minute run on the Miyoo stayed near **59 fps after startup**, with about **19.5 MiB of resident memory**. That run used scripted input; it does not establish how the game feels during hand play. Sound was not verified by listening.
 
@@ -72,8 +72,9 @@ The app writes `save.dat` and `log.txt` in its folder. Previous logs are rotated
 | `bench/` | Device rendering benchmarks |
 | `playtest-results/` | Recorded results for specific builds |
 | `docs/` | Progress, source references and integration test instructions |
+| `board/` | One file per open task; `BOARD.md` is the generated board |
 
-For development, start with [BUILD.md](BUILD.md) and [ARCHITECTURE.md](ARCHITECTURE.md). [AI_REVIEW.md](AI_REVIEW.md) describes useful review areas and the limits of the existing evidence. [CHANGELOG.md](CHANGELOG.md) records earlier changes.
+For development, start with [BUILD.md](BUILD.md) and [ARCHITECTURE.md](ARCHITECTURE.md). [BOARD.md](BOARD.md) shows what is open now and who holds each task. [AI_REVIEW.md](AI_REVIEW.md) describes useful review areas and the limits of the existing evidence. [CHANGELOG.md](CHANGELOG.md) records earlier changes. [docs/standalone-host.md](docs/standalone-host.md) describes the asset-independent host suite, [docs/shared-host-reconciliation.md](docs/shared-host-reconciliation.md) the current handoff, and [docs/pull-requests.md](docs/pull-requests.md) indexes every pull request.
 
 ## Scope and license
 
