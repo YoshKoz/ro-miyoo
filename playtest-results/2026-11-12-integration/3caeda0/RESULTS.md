@@ -1,6 +1,6 @@
 # Integration playtest results
 
-Status: AUTOMATED PARTS RUN, PHYSICAL TEST (M01–M06) NOT RUN YET.
+Status: AUTOMATED PARTS RUN; LATER INTERACTIVE DEVICE SESSION PARTIALLY RECORDED. M01–M06 NOT COMPLETE.
 
 ## Candidate and environment
 
@@ -20,7 +20,8 @@ Status: AUTOMATED PARTS RUN, PHYSICAL TEST (M01–M06) NOT RUN YET.
   `/mnt/SDCARD/ROMiyoo-save-backup-20261112/` and off-device, md5 verified; previous app at `/mnt/SDCARD/ROMiyoo.prev`.
   Tester starts with no save (fresh). Progressed case: current format v3 (made on the host). Supported formats:
   v3 and v2 load (v2 migrates the player and inventory); v1 and anything else is rejected.
-- Tester / date: automated parts by YoshKoz's AI, 2026-11-12. Physical tester: pending.
+- Tester / date: automated parts by YoshKoz's AI, 2026-11-12. Later interactive session: user-supplied
+  AI session transcript, incorporated on 2026-11-13; session date and binary identity not established by that excerpt.
 
 ## Results
 
@@ -34,7 +35,9 @@ Status: AUTOMATED PARTS RUN, PHYSICAL TEST (M01–M06) NOT RUN YET.
 | A06 | PASS | host packaged-content + UI + device demo, `device-savecases.txt` | map, position, facing, level/EXP, zeny, stats, status points, item ids/counts, HP/SP, kills and respawn point survive; on device the v3 progressed case reloads identical. |
 | A07 | FAIL → fixed | host UI + fixture + device demo | **Defect D1** (below). After the fix: unloadable save kept as `<save>.bad-<time>`; truncated, bit-flipped, v1 and trailing-byte saves rejected without crash (`host-test.log`). |
 | A08 | PASS | host UI + content under ASan/UBSan/LSan | 80 warps through `ro_tick` and 80 rendered map changes through the real main loop (ground, decor, BGM reload): no sanitizer report, no leak. Device: 10-minute soak RSS flat. |
-| M01–M06 | NOT RUN | | physical tester, checklist `PLAYTEST.md` in the package |
+| M01, M03, M04, M06 | NOT RUN | later session transcript, below | no completed checklist cases recorded; route toward M03 started, but no field/combat result recorded |
+| M02 | NOT RUN (full case) | later session transcript, below | Tool Dealer interior reached; complete town/field/interior cycle and music checks not recorded |
+| M05 | NOT RUN (full case) | later session transcript, below | SELECT restored MainUI and audioserver; save reload reported working, but full before/after state and audible restoration not verified |
 | Final 10-minute soak | PASS (demo only) | device demo, `device-soak-10min.txt` | see below; a lighter load than hand-played combat |
 
 ## Session timeline and measurements
@@ -50,11 +53,40 @@ Status: AUTOMATED PARTS RUN, PHYSICAL TEST (M01–M06) NOT RUN YET.
   (probe compile succeeds), LSan active (checked with a deliberate leak: exit 1).
 - Before/after transaction values: `host-content.log` (1000 → 850 for 3 Red Potion, +50 for selling 2).
 - Before-save/after-reload comparison: `device-savecases.txt`, `host-content.log` A06.
-- Physical picture/buttons/audio and Onion restoration: NOT RUN. Over ssh audio is off ("Mix_OpenAudio: (sound off)"),
-  so audio is a physical check only.
+- Physical picture/buttons/audio checklist remains incomplete. The later transcript reports Onion process restoration
+  and a screenshot inspection (below). Over ssh audio is off ("Mix_OpenAudio: (sound off)"), so audible output still needs a physical check.
 - Profile cost split: soak only, `prof` lines in `device-soak-10min.txt` (draw ≈4.7 ms, copy ≈3.1 ms, present ≈8.8 ms).
   Combat profile comparison needs the physical M03 log.
 - Memory trend: RSS flat over 10 minutes and repeated host map cycles leak-free; device map cycling waits for M02/M06.
+
+### Later interactive device session (transcript evidence)
+
+Source: the user-pasted session transcript, added here on 2026-11-13. The observations below are reported
+by that session; its raw command outputs, screenshot and updated helper script were not supplied with the
+excerpt or added to this evidence directory. The interactive binary's SHA/version was not independently
+established, so these observations do not certify the candidate hashes above.
+
+- **Onion restoration and reload:** after SELECT, MainUI and audioserver were reported running again
+  (the session called the M05 restoration OK). Reload logged `loaded save save.dat`. The initial position
+  was `prontera 83,134`, unexpectedly far from the anticipated position; no complete before/after save-state
+  comparison was recorded. A low MainUI PID (559) prompted a reboot check: uptime was about 10 hours,
+  supporting PID wrap rather than a reboot. Running audioserver alone does not establish audible output.
+- **Movement calibration:** an initial 1-second downward hold moved only two cells while against a wall.
+  A subsequent unobstructed calibration confirmed approximately 200 ms per cell (800 ms for four cells).
+  Open-loop cell routes snagged on corners, attributed in the session to a 24×24 hitbox; shorter moves
+  with position checks were used. Direction carry-over was also observed (a 300 ms left hold moved ten
+  cells). The session reported adding a pause and extra release after each hold in `drive.sh`; that helper
+  change is not verified or included by this report update.
+- **Warp routing and Tool Dealer:** the initial BFS route ignored warp areas and crossed the door near
+  `prontera 107,176`, arriving in the wrong interior at `prt_in 251,71`. The reported exit was
+  `prt_in 240,58` → `prontera 107,173`. Routing was adjusted around the door's warp area
+  (`105–109,174–178`), moving three cells right before moving down. After overshooting the Tool Dealer
+  entrance to x=136, one cell left entered the shop at `prt_in 130,128`. Decor reloaded; the session's
+  screenshot inspection reported the Tool Dealer visible and `Entered prt_in.` on screen.
+- **Log rotation:** `log.1.txt` through `log.3.txt` were reported present and working.
+- **Stopping point:** routing from the shop toward the south gate/field for M03 began, then the session
+  hit its usage limit. The excerpt contains no confirmed field arrival, combat result, shop transaction,
+  completed travel cycle, or subsequent soak measurement.
 
 ## Defects
 
@@ -69,8 +101,10 @@ crash log. Fixed in `3caeda0`: the previous log moves to `log.<n>.txt`.
 
 ## Decision
 
-- ACCEPT / FIX AND RETEST / BLOCKED: **ready for the physical test**. Not accepted until M01–M06 pass.
-- Remaining unknowns and untested cases: everything visual, audible and physical-button (M01–M06), multi-monster
-  hand-played fps and the combat profile, Onion/MainUI/audio restoration on this build, device RSS over repeated
-  map changes, missing optional wavs/icon (silence/placeholder).
+- ACCEPT / FIX AND RETEST / BLOCKED: **physical checklist incomplete**. The later session supplies partial
+  interactive observations, including reaching the Tool Dealer and restoring Onion processes. Not accepted until M01–M06 pass.
+- Remaining unknowns and untested cases: complete visual, audible and physical-button checks (M01–M06), multi-monster
+  hand-played fps and the combat profile, full save-state comparison and audible Onion restoration on the identified
+  candidate, device RSS over repeated map changes, missing optional wavs/icon (silence/placeholder). Movement injection
+  carry-over and corner handling need retesting with the session's helper adjustments.
 - Candidate identity actually covered by this decision: `3caeda0` only.
