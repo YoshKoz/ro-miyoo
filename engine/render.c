@@ -5,6 +5,7 @@
 #include "atlas.h"
 #include "assets.h"
 #include "soft_gfx.h"
+#include "view.h"
 
 #include <SDL2/SDL_ttf.h>
 #include <math.h>
@@ -71,6 +72,7 @@ struct RoRenderer {
     long chunk_clock;
     char debug[96];                /* optional perf line, top right */
     RoRenderProf prof;
+    int yaw;                       /* camera turning step, 0..7 x 45 degrees */
     RVec2 last_pos[RO_MAX_MONSTERS + 1];      /* monsters, then the player */
     int moving[RO_MAX_MONSTERS + 1];
 };
@@ -464,7 +466,140 @@ static const SgSurf *chunk_get(RoRenderer *r, int ccx, int ccy) {
     return &lru->s;
 }
 
-void ro_render_frame(RoRenderer *r, const RoWorld *w) {
+/* ---- camera: eight 45-degree steps, the way the RO client turns ---- */
+
+void ro_render_rotate(RoRenderer *r, int dir)
+{
+    if (r) r->yaw = (r->yaw + dir) & (RO_VIEW_STEPS - 1);
+}
+
+int ro_render_yaw(const RoRenderer *r)
+{
+    return r ? r->yaw : 0;
+}
+
+typedef struct { int yaw; float px, py, vx, vy; } Cam;   /* pivot, clamped view-centre offset */
+
+static float cam_x(const Cam *c, float wx, float wy)
+{
+    float rx, ry;
+    ro_view_rot(c->yaw, wx - c->px, wy - c->py, &rx, &ry);
+    return (rx - c->vx) * ZOOM + RO_SCREEN_W * 0.5f;
+}
+
+static float cam_y(const Cam *c, float wx, float wy)
+{
+    float rx, ry;
+    ro_view_rot(c->yaw, wx - c->px, wy - c->py, &rx, &ry);
+    return (ry - c->vy) * ZOOM + RO_SCREEN_H * 0.5f;
+}
+
+/* Depth along the view's down axis; smaller is farther, drawn first. */
+static float cam_depth(const Cam *c, float wx, float wy)
+{
+    float rx, ry;
+    ro_view_rot(c->yaw, wx - c->px, wy - c->py, &rx, &ry);
+    return ry - c->vy;
+}
+
+static float clampf(float v, float lo, float hi)
+{
+    return v < lo ? lo : v > hi ? hi : v;
+}
+
+/* Pivot on the player; the view centre is clamped so the visible rectangle stays inside the turned map. */
+static void cam_init(Cam *c, const RoWorld *w, int yaw)
+{
+    const RoPlayer *p = &w->player;
+    c->yaw = yaw & (RO_VIEW_STEPS - 1);
+    c->px = p->pos.x + 24.0f;
+    c->py = p->pos.y + 40.0f;
+    const float mw = (float)(w->map.w * RO_TILE), mh = (float)(w->map.h * RO_TILE);
+    const float hw = RO_SCREEN_W / (2.0f * ZOOM), hh = RO_SCREEN_H / (2.0f * ZOOM);
+    const float xs[4] = { 0, mw, 0, mw }, ys[4] = { 0, 0, mh, mh };
+    float minx = 1e30f, maxx = -1e30f, miny = 1e30f, maxy = -1e30f;
+    for (int i = 0; i < 4; i++) {
+        float rx, ry;
+        ro_view_rot(c->yaw, xs[i] - c->px, ys[i] - c->py, &rx, &ry);
+        minx = fminf(minx, rx); maxx = fmaxf(maxx, rx);
+        miny = fminf(miny, ry); maxy = fmaxf(maxy, ry);
+    }
+    c->vx = maxx - minx <= 2.0f * hw ? (minx + maxx) * 0.5f : clampf(0, minx + hw, maxx - hw);
+    c->vy = maxy - miny <= 2.0f * hh ? (miny + maxy) * 0.5f : clampf(0, miny + hh, maxy - hh);
+}
+
+/* World-space bounding box of the visible screen rectangle. */
+static void cam_world_box(const Cam *c, float box[4])
+{
+    const float sx[4] = { 0, RO_SCREEN_W, 0, RO_SCREEN_W }, sy[4] = { 0, 0, RO_SCREEN_H, RO_SCREEN_H };
+    float minx = 1e30f, maxx = -1e30f, miny = 1e30f, maxy = -1e30f;
+    for (int i = 0; i < 4; i++) {
+        float rx = (sx[i] - RO_SCREEN_W * 0.5f) / ZOOM + c->vx;
+        float ry = (sy[i] - RO_SCREEN_H * 0.5f) / ZOOM + c->vy;
+        float ux, uy;
+        ro_view_unrot(c->yaw, rx, ry, &ux, &uy);
+        minx = fminf(minx, c->px + ux); maxx = fmaxf(maxx, c->px + ux);
+        miny = fminf(miny, c->py + uy); maxy = fmaxf(maxy, c->py + uy);
+    }
+    box[0] = minx; box[1] = miny; box[2] = maxx; box[3] = maxy;
+}
+
+/* Ground cells as turned textured parallelograms. The screen-space chunk cache only holds for an
+ * axis-aligned view, so a turned camera rasterises the cells directly; one cell is 2 GAT cells wide. */
+static void ground_rotated(RoRenderer *r, const Cam *c)
+{
+    const float C = 2.0f * RO_TILE;
+    const int tw = r->gnd.tex.w, th = r->gnd.tex.h;
+    float box[4];
+    cam_world_box(c, box);
+    int gx0 = (int)floorf(box[0] / C), gx1 = (int)floorf(box[2] / C);
+    int gy0 = (int)floorf(box[1] / C), gy1 = (int)floorf(box[3] / C);
+    if (gx0 < 0) gx0 = 0;
+    if (gy0 < 0) gy0 = 0;
+    if (gx1 > r->gnd.w - 1) gx1 = r->gnd.w - 1;
+    if (gy1 > r->gnd.h - 1) gy1 = r->gnd.h - 1;
+    float exx, exy, eyx, eyy;
+    ro_view_rot(c->yaw, C * ZOOM, 0, &exx, &exy);
+    ro_view_rot(c->yaw, 0, C * ZOOM, &eyx, &eyy);
+    const float su = (float)tw / 65535.0f, sv = (float)th / 65535.0f;
+    for (int gy = gy0; gy <= gy1; gy++)
+        for (int gx = gx0; gx <= gx1; gx++) {
+            const GndCell *cell = &r->gnd.c[gy * r->gnd.w + gx];
+            if (cell->slot == 255) continue;
+            float u0 = cell->uv[0] * su, v0 = cell->uv[1] * sv;
+            float ux = (cell->uv[2] - cell->uv[0]) * su, vx = (cell->uv[3] - cell->uv[1]) * sv;
+            float uy = (cell->uv[4] - cell->uv[0]) * su, vy = (cell->uv[5] - cell->uv[1]) * sv;
+            r->prof.cells++;
+            sg_affine_quad(&r->scr, cam_x(c, gx * C, gy * C), cam_y(c, gx * C, gy * C), exx, exy, eyx, eyy,
+                           &r->gnd.tex, u0, v0, ux, vx, uy, vy, cell->rgb[0], cell->rgb[1], cell->rgb[2], -1);
+        }
+}
+
+/* Placeholder tiles for a turned camera, from the procedural atlas. */
+static void tiles_rotated(RoRenderer *r, const RoWorld *w, const Cam *c)
+{
+    float box[4];
+    cam_world_box(c, box);
+    int tx0 = (int)floorf(box[0] / RO_TILE), tx1 = (int)floorf(box[2] / RO_TILE);
+    int ty0 = (int)floorf(box[1] / RO_TILE), ty1 = (int)floorf(box[3] / RO_TILE);
+    float exx, exy, eyx, eyy;
+    ro_view_rot(c->yaw, (float)RO_TILE * ZOOM, 0, &exx, &exy);
+    ro_view_rot(c->yaw, 0, (float)RO_TILE * ZOOM, &eyx, &eyy);
+    for (int ty = ty0; ty <= ty1; ty++)
+        for (int tx = tx0; tx <= tx1; tx++) {
+            int t = ro_map_tile(w, tx, ty);
+            if (t < 0) continue;
+            float u0, v0, u1, v1;
+            ro_atlas_tile_uv(t, &u0, &v0, &u1, &v1);
+            r->prof.cells++;
+            sg_affine_quad(&r->scr, cam_x(c, tx * RO_TILE, ty * RO_TILE), cam_y(c, tx * RO_TILE, ty * RO_TILE),
+                           exx, exy, eyx, eyy, &r->atlas, u0 * RO_ATLAS_SIZE, v0 * RO_ATLAS_SIZE,
+                           (u1 - u0) * RO_ATLAS_SIZE, (v1 - v0) * RO_ATLAS_SIZE, 0, 0, 255, 255, 255, (int)KEY);
+        }
+}
+
+void ro_render_frame(RoRenderer *r, const RoWorld *w)
+{
     if (w->map_gen != r->map_gen || strcmp(w->map.name, r->map_name) != 0) {
         char path[512];
         snprintf(path, sizeof path, "%s/%s.rmap", w->dir, w->map.name);
@@ -475,21 +610,18 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
     double prof_t = prof_now();
     r->prof.frames++;
     SgSurf *scr = &r->scr;
-    if (!r->gnd.c) sg_fill(scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0);   /* ground chunks cover the whole screen */
+    Cam cam;
+    cam_init(&cam, w, r->yaw);
+    /* A turned view rasterises every cell itself, so clear first: no seam may show the last frame. */
+    if (!r->gnd.c || cam.yaw != 0) sg_fill(scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0);
     prof_mark(r, RP_CLEAR, &prof_t);
 
     const RoPlayer *p = &w->player;
-    /* camera in world units, centred on the player's feet */
-    float view_w = RO_SCREEN_W / ZOOM, view_h = RO_SCREEN_H / ZOOM;
-    float cx = p->pos.x + 24.0f - view_w / 2, cy = p->pos.y + 40.0f - view_h / 2;
-    float mw = (float)(w->map.w * RO_TILE), mh = (float)(w->map.h * RO_TILE);
-    cx = mw <= view_w ? (mw - view_w) / 2 : fminf(fmaxf(cx, 0), mw - view_w);
-    cy = mh <= view_h ? (mh - view_h) / 2 : fminf(fmaxf(cy, 0), mh - view_h);
-#define SX(wx) (((wx) - cx) * ZOOM)
-#define SY(wy) (((wy) - cy) * ZOOM)
 
-    if (r->gnd.c) {
-        int camx = (int)floorf(cx * ZOOM), camy = (int)floorf(cy * ZOOM);   /* camera in screen px */
+    if (r->gnd.c && cam.yaw == 0) {
+        /* camera in screen px: world origin maps to -camx, matching the chunk blit below */
+        int camx = (int)floorf((cam.px + cam.vx - RO_SCREEN_W / (2.0f * ZOOM)) * ZOOM);
+        int camy = (int)floorf((cam.py + cam.vy - RO_SCREEN_H / (2.0f * ZOOM)) * ZOOM);
         int c0x = (int)floorf((float)camx / CHUNK_PX), c0y = (int)floorf((float)camy / CHUNK_PX);
         int c1x = (camx + RO_SCREEN_W - 1) / CHUNK_PX, c1y = (camy + RO_SCREEN_H - 1) / CHUNK_PX;
         for (int ccy = c0y; ccy <= c1y; ccy++)
@@ -498,25 +630,32 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
                 if (cs) sg_blit(scr, cs, 0, 0, CHUNK_PX, CHUNK_PX, ccx * CHUNK_PX - camx, ccy * CHUNK_PX - camy);
                 else sg_fill(scr, ccx * CHUNK_PX - camx, ccy * CHUNK_PX - camy, CHUNK_PX, CHUNK_PX, 0);
             }
-    } else {
-        int tx0 = (int)floorf(cx / RO_TILE), ty0 = (int)floorf(cy / RO_TILE);
-        for (int ty = ty0; ty <= ty0 + (int)(view_h / RO_TILE) + 1; ty++)
-            for (int tx = tx0; tx <= tx0 + (int)(view_w / RO_TILE) + 1; tx++) {
+    } else if (r->gnd.c) {
+        ground_rotated(r, &cam);
+    } else if (cam.yaw == 0) {
+        int tx0 = (int)floorf((cam.px + cam.vx - RO_SCREEN_W / (2 * ZOOM)) / RO_TILE);
+        int ty0 = (int)floorf((cam.py + cam.vy - RO_SCREEN_H / (2 * ZOOM)) / RO_TILE);
+        for (int ty = ty0; ty <= ty0 + (int)(RO_SCREEN_H / (ZOOM * RO_TILE)) + 1; ty++)
+            for (int tx = tx0; tx <= tx0 + (int)(RO_SCREEN_W / (ZOOM * RO_TILE)) + 1; tx++) {
                 int t = ro_map_tile(w, tx, ty);
                 if (t < 0) continue;
                 float u0, v0, u1, v1;
                 ro_atlas_tile_uv(t, &u0, &v0, &u1, &v1);
                 r->prof.cells++;
-                atlas_quad(r, (int)floorf(SX(tx * RO_TILE)), (int)floorf(SY(ty * RO_TILE)),
-                           (int)floorf(SX((tx + 1) * RO_TILE)), (int)floorf(SY((ty + 1) * RO_TILE)),
-                           u0, v0, u1, v1);
+                atlas_quad(r, (int)floorf(cam_x(&cam, tx * RO_TILE, ty * RO_TILE)),
+                           (int)floorf(cam_y(&cam, tx * RO_TILE, ty * RO_TILE)),
+                           (int)floorf(cam_x(&cam, (tx + 1) * RO_TILE, (ty + 1) * RO_TILE)),
+                           (int)floorf(cam_y(&cam, (tx + 1) * RO_TILE, (ty + 1) * RO_TILE)), u0, v0, u1, v1);
             }
+    } else {
+        tiles_rotated(r, w, &cam);
     }
 
     /* warp portals: a pulsing blue glow on the warp cell */
     for (int i = 0; i < w->map.n_warps; i++) {
         const RoWarp *wp = &w->map.warps[i];
-        int fx = (int)floorf(SX(wp->x * RO_TILE + 24)), fy = (int)floorf(SY(wp->y * RO_TILE + 24));
+        int fx = (int)floorf(cam_x(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
+        int fy = (int)floorf(cam_y(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
         if (fx < -40 || fx > RO_SCREEN_W + 40 || fy < -40 || fy > RO_SCREEN_H + 40) continue;
         int pulse = (w->tick / 4) % 8;
         sg_ellipse_blend(scr, fx, fy, 16 + pulse / 2, 7 + pulse / 4, sg_rgb(90, 160, 255), 12);
@@ -536,25 +675,30 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
     Ent ents[RO_MAX_MONSTERS + RO_MAX_GROUND_ITEMS + 1 + MAX_VIS_DECOR + RO_MAX_NPCS];
     int n = 0;
     for (int i = 0; i < w->map.n_npcs; i++) {
-        float fx = SX(w->map.npcs[i].x * RO_TILE + 24), fy = SY(w->map.npcs[i].y * RO_TILE + 40);
+        const RoNpc *np = &w->map.npcs[i];
+        float wx = np->x * RO_TILE + 24, wy = np->y * RO_TILE + 40;
+        float fx = cam_x(&cam, wx, wy), fy = cam_y(&cam, wx, wy);
         if (fx > -80 && fx < RO_SCREEN_W + 80 && fy > -20 && fy < RO_SCREEN_H + 120)
-            ents[n++] = (Ent){ (float)(w->map.npcs[i].y * RO_TILE), 4, i };
+            ents[n++] = (Ent){ cam_depth(&cam, wx, wy), 4, i };
     }
-    /* visible decor; sort key = foot y - 40 so it compares with the entities' pos.y (feet at pos.y + 40) */
+    /* visible decor; the sort key is the billboard's foot in view space */
     for (int i = 0, nd = 0; i < r->dec.meta.n_inst && nd < MAX_VIS_DECOR; i++) {
         const RoDecInst *d = &r->dec.meta.i[i];
         const RoDecType *t = &r->dec.meta.t[d->type];
         float s = (float)d->scale / 100.0f;
-        float fx = SX(d->x * RO_TILE), fy = SY(d->y * RO_TILE);
+        float fx = cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE);
+        float fy = cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE);
         if (fx + (float)(t->w - t->ax) * s < 0 || fx - (float)t->ax * s > RO_SCREEN_W ||
             fy + (float)(t->h - t->ay) * s < 0 || fy - (float)t->ay * s > RO_SCREEN_H) continue;
-        ents[n++] = (Ent){ d->y * RO_TILE - 40.0f, 3, i };
+        ents[n++] = (Ent){ cam_depth(&cam, d->x * RO_TILE, d->y * RO_TILE), 3, i };
         nd++;
     }
     for (int i = 0; i < w->n_mons; i++)
-        if (w->mons[i].state != RO_MON_DEAD) ents[n++] = (Ent){ w->mons[i].pos.y, 0, i };
-    for (int i = 0; i < w->n_items; i++) ents[n++] = (Ent){ w->items[i].pos.y, 1, i };
-    ents[n++] = (Ent){ p->pos.y, 2, 0 };
+        if (w->mons[i].state != RO_MON_DEAD)
+            ents[n++] = (Ent){ cam_depth(&cam, w->mons[i].pos.x + 24, w->mons[i].pos.y + 40), 0, i };
+    for (int i = 0; i < w->n_items; i++)
+        ents[n++] = (Ent){ cam_depth(&cam, w->items[i].pos.x + 24, w->items[i].pos.y + 40), 1, i };
+    ents[n++] = (Ent){ cam_depth(&cam, p->pos.x + 24, p->pos.y + 40), 2, 0 };
     for (int i = 1; i < n; i++) {
         Ent k = ents[i];
         int j = i - 1;
@@ -569,7 +713,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
     for (int i = 0; i < n; i++) {
         if (ents[i].kind == 1 || ents[i].kind == 3) continue;
         RVec2 pos = ents[i].kind == 0 ? w->mons[ents[i].idx].pos : p->pos;
-        sg_ellipse_blend(scr, (int)floorf(SX(pos.x + 24)), (int)floorf(SY(pos.y + 40)), 9, 3, sg_rgb(0, 0, 0), 8);
+        sg_ellipse_blend(scr, (int)floorf(cam_x(&cam, pos.x + 24, pos.y + 40)),
+                         (int)floorf(cam_y(&cam, pos.x + 24, pos.y + 40)), 9, 3, sg_rgb(0, 0, 0), 8);
     }
 
     prof_mark(r, RP_SHADOW, &prof_t);
@@ -579,16 +724,18 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
         if (ents[i].kind == 2) player_drawn = 1;
         if (ents[i].kind == 0) {
             const RoMonster *m = &w->mons[ents[i].idx];
-            float fx = SX(m->pos.x + 24), fy = SY(m->pos.y + 40);
+            float fx = cam_x(&cam, m->pos.x + 24, m->pos.y + 40);
+            float fy = cam_y(&cam, m->pos.x + 24, m->pos.y + 40);
+            int vface = ro_view_facing(cam.yaw, m->facing);
             const Spr *ms = m->type >= 0 && m->type < RO_MAX_MOB_DEFS ? &r->mspr[m->type] : NULL;
             if (ms && ms->tex.px) {
                 const Spr *s = ms;
                 int group = m->state == RO_MON_ATTACK ? 2 : r->moving[ents[i].idx] ? 1 : 0;
-                draw_frame(r, s, spr_frame(s, group, m->facing, t_ms + m->id * 97), fx, fy);
+                draw_frame(r, s, spr_frame(s, group, vface, t_ms + m->id * 97), fx, fy);
             } else {
                 static const int dir4[8] = { 0, 1, 2, 3, 1, 1, 3, 3 };
                 float u0, v0, u1, v1;
-                ro_atlas_monster_uv(m->type, dir4[m->facing & 7], m->anim_frame, &u0, &v0, &u1, &v1);
+                ro_atlas_monster_uv(m->type, dir4[vface & 7], m->anim_frame, &u0, &v0, &u1, &v1);
                 float hs = 24.0f * ZOOM * 1.4f;
                 atlas_quad(r, (int)floorf(fx - hs), (int)floorf(fy - 2 * hs + 4), (int)floorf(fx + hs), (int)floorf(fy + 4),
                            u0, v0, u1, v1);
@@ -603,14 +750,17 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
             float u0, v0, u1, v1;
             ro_atlas_item_uv(it->type, &u0, &v0, &u1, &v1);
             float bob = sinf((float)it->bob_t * 0.12f) * 2.0f;
-            float fx = SX(it->pos.x + 24), fy = SY(it->pos.y + 40) + bob;
+            float fx = cam_x(&cam, it->pos.x + 24, it->pos.y + 40);
+            float fy = cam_y(&cam, it->pos.x + 24, it->pos.y + 40) + bob;
             sg_blit_key(scr, &r->atlas, (int)(u0 * RO_ATLAS_SIZE + 0.5f), (int)(v0 * RO_ATLAS_SIZE + 0.5f), 24, 24,
                         (int)floorf(fx - 12), (int)floorf(fy - 20), (uint16_t)KEY);
         } else if (ents[i].kind == 4) {
             const RoNpc *np = &w->map.npcs[ents[i].idx];
-            float fx = SX(np->x * RO_TILE + 24), fy = SY(np->y * RO_TILE + 40);
+            float fx = cam_x(&cam, np->x * RO_TILE + 24, np->y * RO_TILE + 40);
+            float fy = cam_y(&cam, np->x * RO_TILE + 24, np->y * RO_TILE + 40);
             const Spr *ns = npc_sprite(r, np->sprite);
             int ro_dir = (4 - np->dir) & 7;                  /* rAthena 0 N counter-clockwise -> act 0 S clockwise */
+            ro_dir = ro_view_ro_dir(cam.yaw, ro_dir);        /* turn the act direction with the camera */
             if (ns && ns->n_actions > ro_dir && ns->a[ro_dir].n) {
                 const SprAction *a = &ns->a[ro_dir];
                 draw_frame(r, ns, &a->f[(t_ms / (a->delay ? a->delay : 150)) % a->n], fx, fy);
@@ -624,9 +774,12 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
             const RoDecInst *d = &r->dec.meta.i[ents[i].idx];
             const RoDecType *t = &r->dec.meta.t[d->type];
             const SgSurf *tex = &r->dec.tex[d->type];
-            int fx = (int)floorf(SX(d->x * RO_TILE)), fy = (int)floorf(SY(d->y * RO_TILE));
+            int fx = (int)floorf(cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE));
+            int fy = (int)floorf(cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE));
             /* in front of the player (drawn after it) and covering it: see-through so the player stays visible */
-            int px0 = (int)SX(p->pos.x + 8), px1 = (int)SX(p->pos.x + 40), py1 = (int)SY(p->pos.y + 40), py0 = py1 - 60;
+            int pcx = (int)cam_x(&cam, p->pos.x + 24, p->pos.y + 40);
+            int pcy = (int)cam_y(&cam, p->pos.x + 24, p->pos.y + 40);
+            int px0 = pcx - 16, px1 = pcx + 16, py1 = pcy, py0 = py1 - 60;
             int cover = player_drawn && fx - t->ax < px1 && fx - t->ax + t->w > px0 && fy - t->ay < py1 && fy > py0;
             if (d->scale == 100 && cover) {
                 sg_blit_key_dither(scr, tex, 0, 0, t->w, t->h, fx - t->ax, fy - t->ay, (uint16_t)KEY);
@@ -642,16 +795,18 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
             int attacking = p->attack_cd > 28;
             int group = attacking ? 10 : r->moving[w->n_mons] ? 1 : 0;
             int pt = attacking ? (40 - p->attack_cd) * RO_TICK_MS : t_ms;
-            float fx = SX(p->pos.x + 24), fy = SY(p->pos.y + 40);
+            float fx = cam_x(&cam, p->pos.x + 24, p->pos.y + 40);
+            float fy = cam_y(&cam, p->pos.x + 24, p->pos.y + 40);
+            int vface = ro_view_facing(cam.yaw, p->facing);
             if (r->have_spr) {
-                const SprFrame *bf = spr_frame(&r->spr[SPR_BODY], group, p->facing, pt);
-                const SprFrame *hf = spr_frame(&r->spr[SPR_HEAD], group, p->facing, pt);
+                const SprFrame *bf = spr_frame(&r->spr[SPR_BODY], group, vface, pt);
+                const SprFrame *hf = spr_frame(&r->spr[SPR_HEAD], group, vface, pt);
                 draw_frame(r, &r->spr[SPR_BODY], bf, fx, fy);
                 if (bf && hf)
                     draw_frame(r, &r->spr[SPR_HEAD], hf, fx + bf->ax - hf->ax, fy + bf->ay - hf->ay);
             } else {
                 float u0, v0, u1, v1;
-                ro_atlas_player_uv(p->facing, p->anim_frame, &u0, &v0, &u1, &v1);
+                ro_atlas_player_uv(vface, p->anim_frame, &u0, &v0, &u1, &v1);
                 float hs = 24.0f * ZOOM * 1.6f;
                 float lunge = attacking ? 2.0f : 0.0f;
                 atlas_quad(r, (int)floorf(fx - hs), (int)floorf(fy - 2 * hs + 4 - lunge),
@@ -687,6 +842,4 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w) {
         text_line(r, line, 8, RO_SCREEN_H - 52, 0.7f, 0.9f, 1);
     }
     prof_mark(r, RP_HUD, &prof_t); /* minus the SDL_ttf time moved to RP_TEXT in text_line */
-#undef SX
-#undef SY
 }

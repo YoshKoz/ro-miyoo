@@ -1,5 +1,17 @@
 # Review guide
 
+## Current automated assignment
+
+Execute `docs/automated-shop-map-next.md`, round A first, and return a
+results/fix PR using `docs/automated-shops-results.md`. This is execution work,
+not just documentation review. Separate automated evidence from physical
+confirmation; do not block shop transactions on a physical-button checklist.
+YoshKoz's physical sound confirmation is recorded at PR #22,
+issuecomment-6849107692; do not request the same listening test again.
+Then audit three map viewpoints for missing benches, trees and buildings
+before gradually extending map/NPC coverage. No broad feature expansion
+before these results, and no silent asset omissions.
+
 ## Evidence gates
 
 - **Automated gate, per change:** `./build.sh test`, `./build.sh content` and
