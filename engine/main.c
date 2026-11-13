@@ -25,7 +25,7 @@
 #define START_MAP "prontera"
 #define START_RA_X 156
 #define START_RA_Y 191
-#define DEFAULT_FONT "assets/fonts/LiberationSans-Regular.ttf"
+#define DEFAULT_FONT "assets/fonts/ro_font.ttf"   /* see tools/ro_font.py: the client's Gulim stand-in */
 #define PERF_LOG_MS 10000
 #ifndef RO_VERSION
 #define RO_VERSION "dev"

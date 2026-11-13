@@ -108,16 +108,35 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
 #define PH 360
 #define ROW_H 28
 
-static void draw_tabs(RoRenderer *r, const char *const *names, int n, int cur) {
+/* The client's own chrome (data/texture/유저인터페이스/basic_interface): menu_icon\bt_* for the tabs and the
+ * tab/button slices for their frames. Everything falls back to the plain rectangles when the bitmaps are not
+ * installed, so the menu still works without converted assets. */
+static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status" };
+static const char *SHOP_TAB_ICONS[2] = { "menu_icon/bt_shop", "menu_icon/bt_item" };
+
+static void draw_tabs(RoRenderer *r, const char *const *names, const char *const *icons, int n, int cur) {
     int x = PX + 10;
     for (int i = 0; i < n; i++) {
-        int w = ro_text_width(r, names[i]) + 20;
-        if (i == cur) ro_draw_rect(r, x, PY + 28, w, 22, 98, 128, 196, 32);
-        else ro_draw_rect(r, x, PY + 28, w, 22, 200, 206, 222, 32);
-        ro_draw_text(r, names[i], x + 10, PY + 30, i == cur ? 255 : 40, i == cur ? 255 : 48, i == cur ? 255 : 70);
+        int w = ro_text_width(r, names[i]) + 32;
+        int h = ro_draw_ui3(r, i == cur ? "tab_a_l" : "tab_l", i == cur ? "tab_a_m" : "tab_m",
+                            i == cur ? "tab_a_r" : "tab_r", x, PY + 28, w);
+        if (!h) {
+            ro_draw_rect(r, x, PY + 28, w, 22, i == cur ? 98 : 200, i == cur ? 128 : 206, i == cur ? 196 : 222, 32);
+            h = 20;
+        }
+        int tx = x + 8;
+        if (icons && icons[i] && ro_draw_ui_icon(r, icons[i], x + 4, PY + 28 + (h - 21) / 2, 20, 21)) tx += 20;
+        ro_draw_text(r, names[i], tx + 4, PY + 28 + (h - 12) / 2, i == cur ? 255 : 40, i == cur ? 255 : 48, i == cur ? 255 : 70);
         x += w + 4;
     }
     ro_draw_rect(r, PX + 6, PY + 50, PW - 12, 1, 98, 128, 196, 32);
+}
+
+/* A client-styled button (btn_out_left/mid/right, blank in the client so the label is ours). */
+static void draw_button(RoRenderer *r, int x, int y, int w, const char *label) {
+    int h = ro_draw_ui3(r, "btn_out_left", "btn_out_mid", "btn_out_right", x, y, w);
+    if (h) ro_draw_text(r, label, x + (w - ro_text_width(r, label)) / 2, y + (h - 12) / 2, 40, 44, 70);
+    else ro_draw_text(r, label, x, y, 70, 76, 100);
 }
 
 static void draw_row_bg(RoRenderer *r, int row, int selected) {
@@ -188,21 +207,23 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     char line[96];
     if (ui->mode == RO_UI_MENU) {
         ro_draw_panel(r, PX, PY, PW, PH, "Menu");
-        draw_tabs(r, TAB_NAMES, RO_TAB_COUNT, ui->tab);
+        draw_tabs(r, TAB_NAMES, MENU_TAB_ICONS, RO_TAB_COUNT, ui->tab);
         if (ui->tab == RO_TAB_STATUS) draw_status(ui, w, r);
         else draw_item_rows(ui, w, r, ids, n, 0);
         ro_draw_text(r, ui->tab == RO_TAB_STATUS ? "A raise   </> tab   B close   SELECT save + quit"
                                                  : "A use   </> tab   B close   SELECT save + quit",
                      PX + 12, PY + PH - 24, 70, 76, 100);
+        draw_button(r, PX + PW - 84, PY + PH - 32, 72, "Close");
     } else {
         const RoNpc *np = &w->map.npcs[ui->npc];
         ro_draw_panel(r, PX, PY, PW, PH, np->name);
         static const char *const shop_tabs[2] = { "Buy", "Sell" };
-        draw_tabs(r, shop_tabs, 2, ui->tab);
+        draw_tabs(r, shop_tabs, SHOP_TAB_ICONS, 2, ui->tab);
         draw_item_rows(ui, w, r, ids, n, ui->tab == RO_SHOP_BUY ? 1 : 2);
         snprintf(line, sizeof line, "Zeny %d", w->player.gold);
-        ro_draw_text(r, line, PX + PW - 20 - ro_text_width(r, line), PY + PH - 24, 30, 34, 50);
+        ro_draw_text(r, line, PX + PW - 20 - ro_text_width(r, line), PY + PH - 56, 30, 34, 50);
         ro_draw_text(r, ui->tab == RO_SHOP_BUY ? "A buy 1   </> sell   B close" : "A sell 1   </> buy   B close",
                      PX + 12, PY + PH - 24, 70, 76, 100);
+        draw_button(r, PX + PW - 84, PY + PH - 32, 72, "Close");
     }
 }
