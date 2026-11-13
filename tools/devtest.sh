@@ -97,6 +97,12 @@ yaw() {
     done
 }
 
+# game_ok <run.txt>: the game itself exited 0 (run_camera.sh logs "exit code: N"; shoprun.sh prints the log tail)
+game_ok() { grep -q 'exit code: 0' "$1" && ! grep -q 'Segmentation' "$1"; }
+# fresh <before> <after>: the game rewrote the save. A save the game never wrote is a byte copy of its input, and its
+# dump would still match an expectation that equals the input (S01, S05, S07), so that must not count as PASS.
+fresh() { [ -s "$2" ] && ! cmp -s "$1" "$2"; }
+
 # shops: fixtures next to the Tool Dealer, real UI keys through /dev/input/event0, result read from the game's own save
 shops() {
     command -v gcc >/dev/null || { record shops BLOCKED "no host gcc for savetool"; return; }
@@ -123,12 +129,17 @@ shops() {
         ok=1
         IFS=';' read -ra parts <<< "$expect"
         for part in "${parts[@]}"; do case $out in *"$part"*) ;; *) ok=0 ;; esac; done
-        if [ "$ok" = 1 ]; then record "$id" PASS "$out"; else record "$id" FAIL "expected [$expect] got [$out]"; fi
+        if ! game_ok "$OUT/shop/$id.run.txt"; then record "$id" FAIL "game did not exit 0, see shop/$id.run.txt"
+        elif ! fresh "$ROOT/tools/device/fixtures/fx-$fx.dat" "$OUT/shop/$id.dat"; then record "$id" FAIL "save missing or not rewritten by the game"
+        elif [ "$ok" = 1 ]; then record "$id" PASS "$out"; else record "$id" FAIL "expected [$expect] got [$out]"; fi
     done
     # S07: relaunch from the S02 save, save again, the dump must be identical
     rsh "cd $APP && RO_LOCK_HELD=1 ./shoprun.sh devtest-S07 shop/devtest-S02.dat" > "$OUT/shop/S07.run.txt" 2>&1 || true
     rsh "cat $APP/shop/devtest-S07.dat" > "$OUT/shop/S07.dat" 2>/dev/null || true
-    if cmp -s "$OUT/shop/S02.dat" "$OUT/shop/S07.dat" || [ "$("$OUT/savetool" dump "$OUT/shop/S07.dat" "$ROOT/assets/maps/prt_in.rmap")" = "$(cat "$OUT/shop/S02.dump.txt")" ]; then
+    # the relaunch must rewrite the save (tick advances, so the bytes differ) and give the same dump
+    if ! game_ok "$OUT/shop/S07.run.txt"; then record S07 FAIL "game did not exit 0, see shop/S07.run.txt"
+    elif ! fresh "$OUT/shop/S02.dat" "$OUT/shop/S07.dat"; then record S07 FAIL "save missing or not rewritten by the relaunch"
+    elif [ "$("$OUT/savetool" dump "$OUT/shop/S07.dat" "$ROOT/assets/maps/prt_in.rmap")" = "$(cat "$OUT/shop/S02.dump.txt")" ]; then
         record S07 PASS "reload from the S02 save gives the same state"
     else record S07 FAIL "state differs after relaunch"; fi
 }
