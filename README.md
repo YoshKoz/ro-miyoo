@@ -33,6 +33,7 @@ See [the progress page](docs/progress.md) for current status and older measureme
 | A | Attack; hold to keep attacking |
 | B | Talk to a nearby shopkeeper, or use a potion |
 | X | Use Bash; costs 8 SP |
+| L / R | Turn the camera in 45° steps |
 | START / MENU | Open the inventory and stats menu; pauses the game |
 | SELECT | Save and quit to Onion |
 
