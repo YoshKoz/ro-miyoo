@@ -83,7 +83,7 @@ assets() {
 # ASan/UBSan flags into san[] when the host compiler supports them, else empty.
 sanitizers() {
     # shellcheck disable=SC2054  # the comma is part of the -fsanitize value
-    san=(-fsanitize=address,undefined -fno-sanitize-recover=all)
+    san=(-fsanitize=address,undefined,float-cast-overflow -fno-sanitize-recover=all)
     if ! echo 'int main(void){return 0;}' | gcc -x c - "${san[@]}" -o build/.santest 2>/dev/null; then san=(); fi
     rm -f build/.santest
 }
