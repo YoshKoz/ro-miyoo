@@ -1,0 +1,1 @@
+{"schema":1,"environment":"synthetic-host","status":"PASS","checks":[{"name":"cold reload source is the completed route","passed":true},{"name":"actual game relaunch restores state","passed":true},{"name":"cold process reload completes","passed":true}]}
