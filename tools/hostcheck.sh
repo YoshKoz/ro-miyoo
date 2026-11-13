@@ -26,7 +26,10 @@ fi
 if [ -z "$font" ] && command -v fc-match >/dev/null 2>&1; then
     font=$(fc-match -f '%{file}' 'Liberation Sans' 2>/dev/null || true)
 fi
-[ -n "$font" ] && [ -f "$font" ] || { echo "BLOCKED: install fonts-liberation or set FONT" >&2; exit 2; }
+if [ -z "$font" ] || [ ! -f "$font" ]; then
+    echo "BLOCKED: install fonts-liberation or set FONT" >&2
+    exit 2
+fi
 git rev-parse HEAD > "$out/commit.txt"
 git status --porcelain > "$out/worktree-status.txt"
 "$cc" --version > "$out/compiler-version.txt"
