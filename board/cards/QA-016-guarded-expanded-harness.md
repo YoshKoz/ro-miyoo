@@ -8,7 +8,7 @@ status: review
 owner: Perplexity
 gate: automated
 depends-on: []
-evidence: []
+evidence: [playtest-results/2026-11-13-expanded-harness/2537e74/RESULTS.md]
 updated: 2026-11-13
 ---
 
@@ -20,10 +20,10 @@ not device acceptance and not authorization to merge upstream.
 
 ## Acceptance criteria
 
-- [ ] Strict exit/run/save/render gates pass the host fault-injection suite normally and under Python -O
-- [ ] Core and both-compiler real-UI synthetic integration pass on the combined candidate
-- [ ] Cached versus directly rasterised ground has a real-renderer regression
-- [ ] Board checks/tests remain enabled alongside all existing evidence tests
+- [x] Strict exit/run/save/render gates pass the host fault-injection suite normally and under Python -O
+- [x] Core and both-compiler real-UI synthetic integration pass on the combined candidate
+- [x] Cached versus directly rasterised ground has a real-renderer regression
+- [x] Board checks/tests remain enabled alongside all existing evidence tests
 - [ ] Owner reviews the combined candidate and the preflight/shops/expanded handoff
 
 ## Touch points
