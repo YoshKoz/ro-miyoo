@@ -1,0 +1,20 @@
+[PASS] M00b game attached at resume: pid 3852 map prontera feet [154, 365] level 3 points 6
+[PASS] M02 field -> town: -> prontera feet [154, 365] bgm 08.mp3
+[PASS] M02 town -> Tool Dealer interior: warp [134, 170, 1, 1] -> prt_in arrival feet [165, 65] (db arrival 131,128), shop NPC Tool Dealer, bgm 08.mp3
+[FAIL] M04 B next to the Tool Dealer opens the shop: paused 0 msg 'No potions left.'
+[FAIL] M04 selling loot pays the db sell price, one item per A: 41 sales, zeny 0 -> 0; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1; 1202: 0->0 (25 z), count 1->1
+[FAIL] M04 buy Red Potions at 50 z each (afford 0 of the 2 asked): zeny 0 -> 0, potions 0 -> 0; the field trip only paid 0 z, so only one potion(s) bought
+[PASS] M04 closing the shop with B changes nothing: paused 0 zeny 0 potions 0
+[PASS] M04 allocate one STR point at the db cost: STR 10 -> 11, status points 6 -> 4 (cost formula 2)
+[PASS] M04 closing the menu changes nothing: paused 0
+[PASS] M02 Tool Dealer -> town: feet [174, 173]
+[PASS] M05 SELECT saves, quits and Onion processes return: MainUI=4082 audioserver=4066 ro_miyoo=
+[PASS] M05 save file equals the live state at SELECT: diff {}; inventory same True; pos live (8352.0,8406.0) saved (8352.0,8406.0); hp live 55 saved 55, sp live 14 saved 14
+ro_miyoo pid=494 after 800 ms, MainUI= audioserver=
+
+[PASS] M05 relaunch restores map, position, progression and inventory before any movement: diff {}; feet [174, 175] -> [174, 175]; hp 55 -> 55, sp 14 -> 14
+[PASS] M06 walk after relaunch: y 8406.0 -> 8514.0
+[PASS] M06 menu after relaunch: open 1, closed True
+[PASS] M06 second SELECT saves and Onion processes return: MainUI=625 audioserver=608 ro_miyoo=; save diff {}
+{"pass": 13, "total": 16}
+exit 0

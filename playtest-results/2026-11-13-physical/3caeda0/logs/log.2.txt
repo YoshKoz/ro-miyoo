@@ -1,0 +1,22 @@
+=== Thu Nov 12 21:48:48 UTC 2026 ===
+cpu governor: ondemand
+cpu freq kHz: 1100000
+MemTotal:         103360 kB
+MemAvailable:      66552 kB
+SwapTotal:        130880 kB
+SwapFree:         130464 kB
+db: 4 monsters from assets/db
+ro-miyoo 3caeda0 start: map=assets/maps/prontera.rmap assets=assets MemAvailable=66744 kB
+loaded save save.dat
+map prontera 312x392, 0 monsters, 16 warps, bgm 08.mp3
+render driver: Miyoo Mini
+ _MI_AO_OpenVqeLib: success
+ _MI_AO_OpenSrcLib: success
+ _MI_AO_OpenG711Lib: success
+ _MI_AO_OpenG726Lib: success
+audio: Miyoo Mini, 44100 Hz
+decor: 61 types, 1302 placements
+init done: VmRSS=26296 kB
+exit: 5 s, avg fps=58.4, peak VmHWM=30808 kB
+saved save.dat
+exit code: 0

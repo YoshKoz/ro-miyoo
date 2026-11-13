@@ -1,0 +1,189 @@
+=== Thu Nov 12 11:18:45 UTC 2026 ===
+cpu governor: ondemand
+cpu freq kHz: 1200000
+MemTotal:         103360 kB
+MemAvailable:      68920 kB
+SwapTotal:        130880 kB
+SwapFree:         130880 kB
+db: 4 monsters from assets/db
+ro-miyoo 3caeda0 start: map=assets/maps/prontera.rmap assets=assets MemAvailable=69228 kB
+loaded save save.dat
+map prontera 312x392, 0 monsters, 16 warps, bgm 08.mp3
+render driver: Miyoo Mini
+ _MI_AO_OpenVqeLib: success
+ _MI_AO_OpenSrcLib: success
+ _MI_AO_OpenG711Lib: success
+ _MI_AO_OpenG726Lib: success
+audio: Miyoo Mini, 44100 Hz
+decor: 61 types, 1302 placements
+init done: VmRSS=26536 kB
+perf t=10s fps=58.5 worst_frame=174ms VmRSS=28580 kB VmHWM=30988 kB MemAvailable=45644 kB mons=0
+prof t=10s ms/frame: tick=0.00 draw=6.95 (clear=0.00 ground=1.65 shadow=0.01 sprite=3.78 hud=1.27 text=0.02) copy=3.39 present=6.69 | busy_max=172.4ms busy>16.7ms=3/586 ticks/frame=0.68 text_renders=5 cells/frame=1 sprites/frame=12.0
+perf t=20s fps=59.7 worst_frame=21ms VmRSS=28580 kB VmHWM=30988 kB MemAvailable=45668 kB mons=0
+prof t=20s ms/frame: tick=0.00 draw=6.76 (clear=0.00 ground=1.63 shadow=0.01 sprite=3.80 hud=1.31 text=0.00) copy=3.34 present=6.61 | busy_max=16.4ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=12.0
+perf t=30s fps=59.7 worst_frame=21ms VmRSS=28580 kB VmHWM=30988 kB MemAvailable=45644 kB mons=0
+prof t=30s ms/frame: tick=0.00 draw=6.70 (clear=0.00 ground=1.60 shadow=0.01 sprite=3.79 hud=1.29 text=0.00) copy=3.37 present=6.64 | busy_max=15.2ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=12.0
+perf t=40s fps=59.5 worst_frame=31ms VmRSS=28580 kB VmHWM=30988 kB MemAvailable=45632 kB mons=0
+prof t=40s ms/frame: tick=0.00 draw=6.74 (clear=0.00 ground=1.63 shadow=0.01 sprite=3.78 hud=1.31 text=0.00) copy=3.36 present=6.66 | busy_max=16.7ms busy>16.7ms=0/595 ticks/frame=0.67 text_renders=1 cells/frame=0 sprites/frame=12.0
+perf t=50s fps=59.6 worst_frame=33ms VmRSS=28580 kB VmHWM=30988 kB MemAvailable=45664 kB mons=0
+prof t=50s ms/frame: tick=0.00 draw=6.71 (clear=0.00 ground=1.61 shadow=0.01 sprite=3.79 hud=1.29 text=0.00) copy=3.35 present=6.66 | busy_max=17.6ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=12.0
+perf t=60s fps=59.6 worst_frame=29ms VmRSS=28580 kB VmHWM=30988 kB MemAvailable=45676 kB mons=0
+prof t=60s ms/frame: tick=0.00 draw=6.71 (clear=0.00 ground=1.62 shadow=0.01 sprite=3.77 hud=1.30 text=0.00) copy=3.32 present=6.71 | busy_max=14.9ms busy>16.7ms=0/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=12.0
+perf t=70s fps=59.6 worst_frame=34ms VmRSS=28580 kB VmHWM=30988 kB MemAvailable=45644 kB mons=0
+prof t=70s ms/frame: tick=0.00 draw=6.72 (clear=0.00 ground=1.62 shadow=0.01 sprite=3.77 hud=1.30 text=0.00) copy=3.34 present=6.67 | busy_max=16.7ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=12.0
+perf t=80s fps=59.5 worst_frame=33ms VmRSS=28580 kB VmHWM=30988 kB MemAvailable=45676 kB mons=0
+prof t=80s ms/frame: tick=0.00 draw=6.71 (clear=0.00 ground=1.61 shadow=0.01 sprite=3.78 hud=1.31 text=0.00) copy=3.40 present=6.65 | busy_max=18.6ms busy>16.7ms=1/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=12.0
+perf t=90s fps=59.5 worst_frame=34ms VmRSS=28580 kB VmHWM=30988 kB MemAvailable=45684 kB mons=0
+prof t=90s ms/frame: tick=0.00 draw=6.76 (clear=0.00 ground=1.63 shadow=0.01 sprite=3.80 hud=1.31 text=0.00) copy=3.35 present=6.65 | busy_max=17.0ms busy>16.7ms=1/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=12.0
+perf t=100s fps=59.6 worst_frame=28ms VmRSS=28580 kB VmHWM=30988 kB MemAvailable=45656 kB mons=0
+prof t=100s ms/frame: tick=0.00 draw=6.68 (clear=0.00 ground=1.61 shadow=0.01 sprite=3.75 hud=1.30 text=0.00) copy=3.33 present=6.73 | busy_max=14.0ms busy>16.7ms=0/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=12.0
+perf t=110s fps=59.7 worst_frame=21ms VmRSS=28580 kB VmHWM=30988 kB MemAvailable=45680 kB mons=0
+prof t=110s ms/frame: tick=0.00 draw=6.70 (clear=0.00 ground=1.60 shadow=0.01 sprite=3.77 hud=1.30 text=0.00) copy=3.35 present=6.66 | busy_max=14.9ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=12.0
+perf t=120s fps=59.6 worst_frame=33ms VmRSS=28580 kB VmHWM=30988 kB MemAvailable=45660 kB mons=0
+prof t=120s ms/frame: tick=0.00 draw=6.71 (clear=0.00 ground=1.61 shadow=0.01 sprite=3.76 hud=1.31 text=0.00) copy=3.39 present=6.63 | busy_max=20.7ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=12.0
+perf t=130s fps=57.2 worst_frame=48ms VmRSS=28660 kB VmHWM=30988 kB MemAvailable=40872 kB mons=0
+prof t=130s ms/frame: tick=0.00 draw=6.87 (clear=0.00 ground=1.60 shadow=0.01 sprite=3.65 hud=1.30 text=0.01) copy=3.47 present=7.10 | busy_max=34.3ms busy>16.7ms=21/572 ticks/frame=0.70 text_renders=10 cells/frame=0 sprites/frame=11.5
+perf t=140s fps=59.6 worst_frame=34ms VmRSS=28912 kB VmHWM=30988 kB MemAvailable=40432 kB mons=0
+prof t=140s ms/frame: tick=0.01 draw=7.01 (clear=0.00 ground=1.63 shadow=0.01 sprite=4.02 hud=1.33 text=0.00) copy=3.34 present=6.36 | busy_max=19.5ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=2 cells/frame=0 sprites/frame=10.7
+perf t=150s fps=59.5 worst_frame=33ms VmRSS=28912 kB VmHWM=30988 kB MemAvailable=40388 kB mons=0
+prof t=150s ms/frame: tick=0.01 draw=7.16 (clear=0.00 ground=1.67 shadow=0.01 sprite=4.12 hud=1.35 text=0.00) copy=3.37 present=6.22 | busy_max=16.7ms busy>16.7ms=1/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=11.0
+perf t=160s fps=59.6 worst_frame=33ms VmRSS=28912 kB VmHWM=30988 kB MemAvailable=40408 kB mons=0
+prof t=160s ms/frame: tick=0.01 draw=7.12 (clear=0.00 ground=1.66 shadow=0.02 sprite=4.12 hud=1.31 text=0.00) copy=3.35 present=6.25 | busy_max=16.7ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=11.0
+perf t=170s fps=59.7 worst_frame=21ms VmRSS=28912 kB VmHWM=30988 kB MemAvailable=40464 kB mons=0
+prof t=170s ms/frame: tick=0.01 draw=7.14 (clear=0.00 ground=1.67 shadow=0.01 sprite=4.12 hud=1.33 text=0.00) copy=3.35 present=6.20 | busy_max=14.6ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=11.0
+perf t=180s fps=59.5 worst_frame=33ms VmRSS=28912 kB VmHWM=30988 kB MemAvailable=40472 kB mons=0
+prof t=180s ms/frame: tick=0.01 draw=7.19 (clear=0.00 ground=1.69 shadow=0.01 sprite=4.15 hud=1.33 text=0.00) copy=3.35 present=6.21 | busy_max=17.3ms busy>16.7ms=1/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=11.0
+perf t=190s fps=59.4 worst_frame=33ms VmRSS=28912 kB VmHWM=30988 kB MemAvailable=40424 kB mons=0
+prof t=190s ms/frame: tick=0.01 draw=7.11 (clear=0.00 ground=1.68 shadow=0.01 sprite=4.11 hud=1.31 text=0.00) copy=3.34 present=6.32 | busy_max=18.5ms busy>16.7ms=1/594 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=11.0
+perf t=200s fps=59.4 worst_frame=34ms VmRSS=29052 kB VmHWM=30988 kB MemAvailable=40416 kB mons=0
+prof t=200s ms/frame: tick=0.01 draw=7.18 (clear=0.00 ground=1.68 shadow=0.01 sprite=4.16 hud=1.32 text=0.00) copy=3.36 present=6.23 | busy_max=18.4ms busy>16.7ms=2/594 ticks/frame=0.67 text_renders=1 cells/frame=0 sprites/frame=11.0
+perf t=210s fps=59.5 worst_frame=34ms VmRSS=29052 kB VmHWM=30988 kB MemAvailable=40412 kB mons=0
+prof t=210s ms/frame: tick=0.01 draw=7.15 (clear=0.00 ground=1.67 shadow=0.01 sprite=4.14 hud=1.32 text=0.00) copy=3.36 present=6.24 | busy_max=21.6ms busy>16.7ms=2/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=11.0
+perf t=220s fps=59.3 worst_frame=33ms VmRSS=29052 kB VmHWM=30988 kB MemAvailable=39028 kB mons=0
+prof t=220s ms/frame: tick=0.01 draw=7.11 (clear=0.00 ground=1.66 shadow=0.01 sprite=4.11 hud=1.32 text=0.00) copy=3.36 present=6.35 | busy_max=16.8ms busy>16.7ms=1/593 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=11.0
+perf t=230s fps=58.9 worst_frame=34ms VmRSS=29052 kB VmHWM=30988 kB MemAvailable=39212 kB mons=0
+prof t=230s ms/frame: tick=0.01 draw=6.94 (clear=0.00 ground=1.66 shadow=0.01 sprite=4.00 hud=1.26 text=0.00) copy=3.51 present=6.48 | busy_max=20.8ms busy>16.7ms=7/589 ticks/frame=0.68 text_renders=1 cells/frame=0 sprites/frame=11.0
+perf t=240s fps=59.3 worst_frame=34ms VmRSS=29052 kB VmHWM=30988 kB MemAvailable=39160 kB mons=0
+prof t=240s ms/frame: tick=0.01 draw=7.10 (clear=0.00 ground=1.66 shadow=0.01 sprite=4.11 hud=1.31 text=0.00) copy=3.39 present=6.34 | busy_max=22.0ms busy>16.7ms=4/593 ticks/frame=0.68 text_renders=0 cells/frame=0 sprites/frame=11.0
+perf t=250s fps=59.4 worst_frame=33ms VmRSS=29052 kB VmHWM=30988 kB MemAvailable=41536 kB mons=0
+prof t=250s ms/frame: tick=0.01 draw=7.08 (clear=0.00 ground=1.70 shadow=0.01 sprite=4.08 hud=1.28 text=0.00) copy=3.39 present=6.32 | busy_max=18.0ms busy>16.7ms=3/594 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=11.0
+perf t=260s fps=59.2 worst_frame=34ms VmRSS=29052 kB VmHWM=30988 kB MemAvailable=41520 kB mons=0
+prof t=260s ms/frame: tick=0.01 draw=6.94 (clear=0.00 ground=1.62 shadow=0.01 sprite=4.00 hud=1.30 text=0.00) copy=3.42 present=6.49 | busy_max=21.7ms busy>16.7ms=5/592 ticks/frame=0.68 text_renders=1 cells/frame=0 sprites/frame=10.9
+perf t=270s fps=59.5 worst_frame=36ms VmRSS=29052 kB VmHWM=30988 kB MemAvailable=41388 kB mons=0
+prof t=270s ms/frame: tick=0.01 draw=6.64 (clear=0.00 ground=1.35 shadow=0.01 sprite=3.96 hud=1.31 text=0.00) copy=3.35 present=6.75 | busy_max=26.3ms busy>16.7ms=2/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=13.9
+perf t=280s fps=58.9 worst_frame=34ms VmRSS=29188 kB VmHWM=30988 kB MemAvailable=40752 kB mons=0
+prof t=280s ms/frame: tick=0.01 draw=6.53 (clear=0.00 ground=1.32 shadow=0.01 sprite=3.88 hud=1.31 text=0.00) copy=3.46 present=6.94 | busy_max=23.6ms busy>16.7ms=4/589 ticks/frame=0.68 text_renders=1 cells/frame=0 sprites/frame=14.0
+perf t=290s fps=59.6 worst_frame=33ms VmRSS=29188 kB VmHWM=30988 kB MemAvailable=41376 kB mons=0
+prof t=290s ms/frame: tick=0.01 draw=6.85 (clear=0.00 ground=1.52 shadow=0.01 sprite=4.02 hud=1.30 text=0.00) copy=3.36 present=6.52 | busy_max=17.1ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=13.0
+decor: 19 types, 565 placements
+perf t=300s fps=55.2 worst_frame=250ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=46980 kB mons=140
+prof t=300s ms/frame: tick=0.07 draw=7.13 (clear=0.00 ground=1.63 shadow=0.12 sprite=2.81 hud=1.43 text=0.00) copy=3.40 present=7.47 | busy_max=677.3ms busy>16.7ms=5/552 ticks/frame=0.69 text_renders=3 cells/frame=1 sprites/frame=67.3
+perf t=310s fps=59.4 worst_frame=36ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=45652 kB mons=140
+prof t=310s ms/frame: tick=0.09 draw=4.51 (clear=0.00 ground=1.58 shadow=0.28 sprite=1.28 hud=1.34 text=0.00) copy=3.38 present=8.81 | busy_max=20.9ms busy>16.7ms=3/594 ticks/frame=0.68 text_renders=1 cells/frame=1 sprites/frame=145.2
+perf t=320s fps=59.6 worst_frame=34ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=45648 kB mons=140
+prof t=320s ms/frame: tick=0.09 draw=4.49 (clear=0.00 ground=1.53 shadow=0.28 sprite=1.35 hud=1.33 text=0.00) copy=3.36 present=8.79 | busy_max=17.3ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=146.6
+perf t=330s fps=59.7 worst_frame=21ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=45640 kB mons=140
+prof t=330s ms/frame: tick=0.08 draw=4.27 (clear=0.01 ground=1.60 shadow=0.28 sprite=0.99 hud=1.38 text=0.00) copy=3.33 present=9.02 | busy_max=15.1ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=144.5
+perf t=340s fps=59.5 worst_frame=33ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=45652 kB mons=140
+prof t=340s ms/frame: tick=0.09 draw=5.06 (clear=0.00 ground=1.36 shadow=0.28 sprite=2.08 hud=1.33 text=0.00) copy=3.37 present=8.23 | busy_max=21.5ms busy>16.7ms=2/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=150.1
+perf t=350s fps=59.6 worst_frame=33ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=45648 kB mons=140
+prof t=350s ms/frame: tick=0.09 draw=4.25 (clear=0.00 ground=1.51 shadow=0.27 sprite=1.08 hud=1.38 text=0.00) copy=3.29 present=9.08 | busy_max=17.2ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=145.3
+perf t=360s fps=59.5 worst_frame=34ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=45716 kB mons=140
+prof t=360s ms/frame: tick=0.09 draw=4.53 (clear=0.00 ground=1.56 shadow=0.28 sprite=1.34 hud=1.33 text=0.00) copy=3.33 present=8.81 | busy_max=19.8ms busy>16.7ms=2/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=144.3
+perf t=370s fps=59.7 worst_frame=22ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=45668 kB mons=140
+prof t=370s ms/frame: tick=0.09 draw=3.80 (clear=0.00 ground=1.58 shadow=0.29 sprite=0.52 hud=1.40 text=0.00) copy=3.40 present=9.40 | busy_max=14.9ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=141.9
+perf t=380s fps=59.7 worst_frame=21ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=45648 kB mons=140
+prof t=380s ms/frame: tick=0.09 draw=3.87 (clear=0.00 ground=1.65 shadow=0.30 sprite=0.47 hud=1.44 text=0.00) copy=3.37 present=9.38 | busy_max=12.8ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=141.0
+perf t=390s fps=59.7 worst_frame=21ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=45592 kB mons=140
+prof t=390s ms/frame: tick=0.08 draw=3.84 (clear=0.00 ground=1.69 shadow=0.29 sprite=0.44 hud=1.40 text=0.00) copy=3.42 present=9.36 | busy_max=13.4ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=141.0
+perf t=400s fps=59.7 worst_frame=21ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=46960 kB mons=140
+prof t=400s ms/frame: tick=0.10 draw=3.89 (clear=0.00 ground=1.66 shadow=0.31 sprite=0.45 hud=1.45 text=0.00) copy=3.40 present=9.32 | busy_max=11.8ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=141.0
+perf t=410s fps=59.7 worst_frame=21ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=46316 kB mons=140
+prof t=410s ms/frame: tick=0.09 draw=3.88 (clear=0.00 ground=1.66 shadow=0.30 sprite=0.47 hud=1.44 text=0.00) copy=3.44 present=9.30 | busy_max=14.8ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=141.0
+perf t=420s fps=59.7 worst_frame=20ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=46940 kB mons=140
+prof t=420s ms/frame: tick=0.09 draw=3.87 (clear=0.00 ground=1.67 shadow=0.30 sprite=0.47 hud=1.42 text=0.00) copy=3.37 present=9.38 | busy_max=11.9ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=141.0
+perf t=430s fps=59.6 worst_frame=28ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=46996 kB mons=140
+prof t=430s ms/frame: tick=0.09 draw=3.88 (clear=0.00 ground=1.65 shadow=0.30 sprite=0.47 hud=1.45 text=0.00) copy=3.40 present=9.38 | busy_max=16.1ms busy>16.7ms=0/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=141.0
+Couldn't open assets/wav/pupa_damage.wav
+Mix_LoadWAV_RW with NULL src
+perf t=440s fps=59.4 worst_frame=51ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=46316 kB mons=140
+prof t=440s ms/frame: tick=0.09 draw=4.02 (clear=0.00 ground=1.71 shadow=0.28 sprite=0.45 hud=1.48 text=0.00) copy=3.43 present=9.24 | busy_max=43.6ms busy>16.7ms=2/594 ticks/frame=0.67 text_renders=8 cells/frame=0 sprites/frame=141.0
+perf t=450s fps=59.7 worst_frame=21ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=46256 kB mons=140
+prof t=450s ms/frame: tick=0.08 draw=3.91 (clear=0.00 ground=1.68 shadow=0.30 sprite=0.43 hud=1.49 text=0.00) copy=3.36 present=9.35 | busy_max=13.9ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=3 cells/frame=0 sprites/frame=141.0
+perf t=460s fps=59.4 worst_frame=50ms VmRSS=23620 kB VmHWM=30988 kB MemAvailable=45656 kB mons=140
+prof t=460s ms/frame: tick=0.10 draw=4.34 (clear=0.00 ground=1.62 shadow=0.30 sprite=0.84 hud=1.52 text=0.00) copy=3.38 present=8.97 | busy_max=38.8ms busy>16.7ms=2/594 ticks/frame=0.67 text_renders=4 cells/frame=0 sprites/frame=143.1
+perf t=470s fps=59.1 worst_frame=67ms VmRSS=23724 kB VmHWM=30988 kB MemAvailable=46528 kB mons=140
+prof t=470s ms/frame: tick=0.09 draw=4.80 (clear=0.00 ground=1.51 shadow=0.28 sprite=1.35 hud=1.52 text=0.00) copy=3.37 present=8.62 | busy_max=54.1ms busy>16.7ms=4/591 ticks/frame=0.68 text_renders=6 cells/frame=0 sprites/frame=146.4
+perf t=480s fps=59.5 worst_frame=34ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46528 kB mons=140
+prof t=480s ms/frame: tick=0.08 draw=4.58 (clear=0.01 ground=1.62 shadow=0.27 sprite=1.09 hud=1.58 text=0.00) copy=3.40 present=8.70 | busy_max=22.0ms busy>16.7ms=2/595 ticks/frame=0.67 text_renders=1 cells/frame=0 sprites/frame=146.9
+perf t=490s fps=59.5 worst_frame=34ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45264 kB mons=140
+prof t=490s ms/frame: tick=0.09 draw=4.14 (clear=0.00 ground=1.62 shadow=0.29 sprite=0.65 hud=1.57 text=0.00) copy=3.38 present=9.15 | busy_max=29.7ms busy>16.7ms=2/595 ticks/frame=0.67 text_renders=1 cells/frame=1 sprites/frame=144.9
+perf t=500s fps=59.5 worst_frame=34ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45252 kB mons=140
+prof t=500s ms/frame: tick=0.08 draw=4.26 (clear=0.00 ground=1.59 shadow=0.28 sprite=0.81 hud=1.56 text=0.00) copy=3.34 present=9.07 | busy_max=21.5ms busy>16.7ms=2/595 ticks/frame=0.67 text_renders=1 cells/frame=1 sprites/frame=146.0
+perf t=510s fps=59.6 worst_frame=33ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45224 kB mons=140
+prof t=510s ms/frame: tick=0.08 draw=4.05 (clear=0.00 ground=1.58 shadow=0.29 sprite=0.63 hud=1.54 text=0.00) copy=3.38 present=9.22 | busy_max=17.6ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=145.3
+perf t=520s fps=59.7 worst_frame=21ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45236 kB mons=140
+prof t=520s ms/frame: tick=0.08 draw=4.19 (clear=0.00 ground=1.49 shadow=0.29 sprite=0.98 hud=1.42 text=0.00) copy=3.36 present=9.07 | busy_max=14.5ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=5 cells/frame=0 sprites/frame=146.4
+perf t=530s fps=59.5 worst_frame=37ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45252 kB mons=140
+prof t=530s ms/frame: tick=0.09 draw=4.55 (clear=0.00 ground=1.59 shadow=0.29 sprite=1.35 hud=1.31 text=0.00) copy=3.40 present=8.72 | busy_max=22.6ms busy>16.7ms=2/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=147.9
+perf t=540s fps=59.5 worst_frame=34ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45252 kB mons=140
+prof t=540s ms/frame: tick=0.08 draw=5.53 (clear=0.00 ground=1.55 shadow=0.27 sprite=2.35 hud=1.35 text=0.00) copy=3.37 present=7.78 | busy_max=18.5ms busy>16.7ms=1/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=152.9
+perf t=550s fps=59.4 worst_frame=36ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45244 kB mons=140
+prof t=550s ms/frame: tick=0.08 draw=5.29 (clear=0.00 ground=1.44 shadow=0.29 sprite=2.23 hud=1.32 text=0.00) copy=3.40 present=8.02 | busy_max=21.5ms busy>16.7ms=3/594 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=152.2
+perf t=560s fps=59.7 worst_frame=20ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45220 kB mons=140
+prof t=560s ms/frame: tick=0.09 draw=4.28 (clear=0.00 ground=1.49 shadow=0.28 sprite=1.10 hud=1.40 text=0.00) copy=3.34 present=8.99 | busy_max=14.2ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=147.7
+perf t=570s fps=59.5 worst_frame=35ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45224 kB mons=140
+prof t=570s ms/frame: tick=0.08 draw=3.74 (clear=0.00 ground=1.27 shadow=0.30 sprite=0.67 hud=1.49 text=0.00) copy=3.35 present=9.57 | busy_max=17.2ms busy>16.7ms=1/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=145.3
+perf t=580s fps=59.4 worst_frame=33ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45228 kB mons=140
+prof t=580s ms/frame: tick=0.10 draw=4.03 (clear=0.00 ground=1.31 shadow=0.31 sprite=0.96 hud=1.43 text=0.00) copy=3.37 present=9.29 | busy_max=19.4ms busy>16.7ms=2/594 ticks/frame=0.68 text_renders=0 cells/frame=0 sprites/frame=147.8
+perf t=590s fps=59.6 worst_frame=37ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45236 kB mons=140
+prof t=590s ms/frame: tick=0.08 draw=5.07 (clear=0.00 ground=1.63 shadow=0.26 sprite=1.84 hud=1.33 text=0.00) copy=3.35 present=8.22 | busy_max=17.2ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=150.3
+perf t=600s fps=59.6 worst_frame=35ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45204 kB mons=140
+prof t=600s ms/frame: tick=0.09 draw=4.54 (clear=0.00 ground=1.57 shadow=0.28 sprite=1.35 hud=1.33 text=0.00) copy=3.37 present=8.74 | busy_max=17.5ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=149.7
+perf t=610s fps=59.7 worst_frame=21ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46584 kB mons=140
+prof t=610s ms/frame: tick=0.09 draw=3.84 (clear=0.00 ground=1.36 shadow=0.30 sprite=0.69 hud=1.48 text=0.00) copy=3.34 present=9.43 | busy_max=13.6ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=146.0
+perf t=620s fps=59.6 worst_frame=33ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46548 kB mons=140
+prof t=620s ms/frame: tick=0.09 draw=3.90 (clear=0.00 ground=1.40 shadow=0.31 sprite=0.67 hud=1.51 text=0.00) copy=3.43 present=9.32 | busy_max=16.6ms busy>16.7ms=0/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=146.0
+perf t=630s fps=59.2 worst_frame=34ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46540 kB mons=140
+prof t=630s ms/frame: tick=0.09 draw=4.04 (clear=0.00 ground=1.59 shadow=0.30 sprite=0.67 hud=1.47 text=0.00) copy=3.32 present=9.39 | busy_max=21.3ms busy>16.7ms=4/592 ticks/frame=0.68 text_renders=0 cells/frame=1 sprites/frame=146.1
+perf t=640s fps=59.3 worst_frame=34ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46540 kB mons=140
+prof t=640s ms/frame: tick=0.09 draw=4.89 (clear=0.00 ground=1.79 shadow=0.26 sprite=1.44 hud=1.39 text=0.00) copy=3.37 present=8.48 | busy_max=17.9ms busy>16.7ms=4/593 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=150.0
+perf t=650s fps=59.6 worst_frame=33ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46560 kB mons=140
+prof t=650s ms/frame: tick=0.08 draw=4.87 (clear=0.00 ground=1.79 shadow=0.27 sprite=1.43 hud=1.37 text=0.00) copy=3.34 present=8.43 | busy_max=17.5ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=150.0
+perf t=660s fps=59.7 worst_frame=20ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46548 kB mons=140
+prof t=660s ms/frame: tick=0.08 draw=4.86 (clear=0.00 ground=1.81 shadow=0.28 sprite=1.45 hud=1.31 text=0.00) copy=3.36 present=8.41 | busy_max=14.7ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=150.0
+perf t=670s fps=59.5 worst_frame=33ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46560 kB mons=140
+prof t=670s ms/frame: tick=0.09 draw=4.89 (clear=0.00 ground=1.82 shadow=0.28 sprite=1.46 hud=1.32 text=0.00) copy=3.36 present=8.42 | busy_max=17.9ms busy>16.7ms=2/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=150.0
+perf t=680s fps=59.4 worst_frame=34ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46476 kB mons=140
+prof t=680s ms/frame: tick=0.09 draw=4.66 (clear=0.00 ground=1.72 shadow=0.27 sprite=1.37 hud=1.29 text=0.00) copy=3.47 present=8.58 | busy_max=19.7ms busy>16.7ms=3/594 ticks/frame=0.68 text_renders=0 cells/frame=0 sprites/frame=149.7
+perf t=690s fps=59.7 worst_frame=20ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46576 kB mons=140
+prof t=690s ms/frame: tick=0.08 draw=4.11 (clear=0.00 ground=1.45 shadow=0.30 sprite=1.02 hud=1.33 text=0.00) copy=3.36 present=9.15 | busy_max=14.8ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=148.0
+perf t=700s fps=59.7 worst_frame=21ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46588 kB mons=140
+prof t=700s ms/frame: tick=0.09 draw=4.16 (clear=0.00 ground=1.43 shadow=0.28 sprite=1.06 hud=1.36 text=0.00) copy=3.36 present=9.11 | busy_max=14.1ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=148.0
+perf t=710s fps=59.7 worst_frame=21ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46552 kB mons=140
+prof t=710s ms/frame: tick=0.09 draw=4.13 (clear=0.00 ground=1.42 shadow=0.30 sprite=1.06 hud=1.34 text=0.00) copy=3.34 present=9.15 | busy_max=13.5ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=148.0
+perf t=720s fps=59.7 worst_frame=21ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=46564 kB mons=140
+prof t=720s ms/frame: tick=0.09 draw=4.17 (clear=0.00 ground=1.49 shadow=0.27 sprite=1.06 hud=1.35 text=0.00) copy=3.43 present=9.01 | busy_max=16.6ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=148.0
+perf t=730s fps=59.7 worst_frame=21ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45888 kB mons=140
+prof t=730s ms/frame: tick=0.09 draw=4.12 (clear=0.00 ground=1.41 shadow=0.30 sprite=1.05 hud=1.35 text=0.00) copy=3.34 present=9.15 | busy_max=12.5ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=148.2
+perf t=740s fps=59.4 worst_frame=34ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45252 kB mons=140
+prof t=740s ms/frame: tick=0.08 draw=4.51 (clear=0.00 ground=1.41 shadow=0.30 sprite=1.46 hud=1.33 text=0.00) copy=3.35 present=8.85 | busy_max=17.5ms busy>16.7ms=1/594 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=148.9
+perf t=750s fps=59.5 worst_frame=36ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45244 kB mons=140
+prof t=750s ms/frame: tick=0.08 draw=5.17 (clear=0.00 ground=1.55 shadow=0.28 sprite=1.99 hud=1.32 text=0.00) copy=3.41 present=8.10 | busy_max=18.8ms busy>16.7ms=2/595 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=151.1
+perf t=760s fps=59.6 worst_frame=33ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45244 kB mons=140
+prof t=760s ms/frame: tick=0.09 draw=4.77 (clear=0.00 ground=1.52 shadow=0.28 sprite=1.63 hud=1.32 text=0.00) copy=3.39 present=8.48 | busy_max=20.6ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=150.7
+perf t=770s fps=59.7 worst_frame=20ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45268 kB mons=140
+prof t=770s ms/frame: tick=0.09 draw=5.01 (clear=0.00 ground=1.55 shadow=0.28 sprite=1.82 hud=1.35 text=0.00) copy=3.36 present=8.24 | busy_max=16.5ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=151.1
+perf t=780s fps=59.6 worst_frame=33ms VmRSS=23988 kB VmHWM=30988 kB MemAvailable=45188 kB mons=140
+prof t=780s ms/frame: tick=0.08 draw=5.38 (clear=0.00 ground=1.52 shadow=0.27 sprite=2.18 hud=1.41 text=0.00) copy=3.39 present=7.88 | busy_max=19.2ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=1 cells/frame=0 sprites/frame=151.7
+perf t=790s fps=58.9 worst_frame=135ms VmRSS=24892 kB VmHWM=30988 kB MemAvailable=44216 kB mons=140
+prof t=790s ms/frame: tick=0.09 draw=4.88 (clear=0.00 ground=1.51 shadow=0.28 sprite=1.39 hud=1.49 text=0.00) copy=3.34 present=8.63 | busy_max=118.6ms busy>16.7ms=2/589 ticks/frame=0.68 text_renders=7 cells/frame=0 sprites/frame=150.1
+perf t=800s fps=59.6 worst_frame=33ms VmRSS=24892 kB VmHWM=30988 kB MemAvailable=45536 kB mons=140
+prof t=800s ms/frame: tick=0.09 draw=4.34 (clear=0.00 ground=1.43 shadow=0.26 sprite=1.12 hud=1.52 text=0.00) copy=3.34 present=8.96 | busy_max=16.7ms busy>16.7ms=1/596 ticks/frame=0.67 text_renders=1 cells/frame=0 sprites/frame=148.8
+perf t=810s fps=59.7 worst_frame=20ms VmRSS=24892 kB VmHWM=30988 kB MemAvailable=45512 kB mons=140
+prof t=810s ms/frame: tick=0.09 draw=4.38 (clear=0.00 ground=1.44 shadow=0.29 sprite=1.14 hud=1.51 text=0.00) copy=3.34 present=8.90 | busy_max=12.8ms busy>16.7ms=0/597 ticks/frame=0.67 text_renders=0 cells/frame=0 sprites/frame=149.0
+perf t=820s fps=59.5 worst_frame=34ms VmRSS=24892 kB VmHWM=30988 kB MemAvailable=45500 kB mons=140
+prof t=820s ms/frame: tick=0.09 draw=4.37 (clear=0.00 ground=1.46 shadow=0.27 sprite=1.12 hud=1.51 text=0.00) copy=3.44 present=8.85 | busy_max=16.9ms busy>16.7ms=1/595 ticks/frame=0.67 text_renders=1 cells/frame=0 sprites/frame=149.0
+exit: 826 s, avg fps=59.4, peak VmHWM=30988 kB
+saved save.dat
+exit code: 0
