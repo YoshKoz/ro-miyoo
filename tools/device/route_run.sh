@@ -11,6 +11,10 @@ cp "$fixture" "$RO_CASE/input.dat"
 session_spawn "$HERE/run_camera.sh" "$map" "$duration" 0
 camera=$CHILD
 sleep "${RO_START_DELAY:-14}"
+while [ ! -s "$RO_CASE/game.pid" ]; do
+    [ "$(date +%s)" -lt "$RO_DEADLINE" ] || exit 124
+    sleep 1
+done
 read -r ROD_PID ROD_START < "$RO_CASE/game.pid"
 proc_live "$ROD_PID" "$ROD_START" || exit 1
 export ROD_PID ROD_START

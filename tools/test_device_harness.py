@@ -25,7 +25,7 @@ def log():
     rows = ["run: test", "loaded save disposable", "map prt_fild08 10x10"]
     for t in range(10, 80, 10):
         rows += [f"perf t={t}s fps=60.0 worst_frame=17ms VmRSS=20000 kB VmHWM=21000 kB MemAvailable=30000 kB mons=1",
-                 f"prof t={t}s ms/frame: draw=1.0 ground=0.5 copy=0.1 present=0.1 busy_max=3.0 cells/frame=100 sprites/frame=1"]
+                 f"prof t={t}s ms/frame: draw=1.0 ground=0.5 copy=0.1 present=0.1 busy_max=3.0 cells/frame=100 sprites/frame=1 ground_submits/frame=100"]
     return "\n".join(rows + ["exit code: 0"]) + "\n"
 
 
@@ -54,6 +54,7 @@ class EvidenceTests(unittest.TestCase):
             "crash": log() + "Segmentation fault\n",
             "NUL": log() + "\0",
             "fixture fallback": log() + "no valid save at disposable\n",
+            "placeholder ground": log() + "no ground mesh for map, drawing placeholder tiles\n",
             "short": log().replace("t=70s", "t=69s"),
             "gap": log().replace("t=40s", "t=42s"),
             "duplicate time": log().replace("t=40s", "t=30s"),
@@ -76,6 +77,13 @@ class EvidenceTests(unittest.TestCase):
                 yaw_log(text, "test", 60, name, angle)
         with self.assertRaises(ValueError):
             yaw_log(log(), "test", 60, "prt_fild08", 3)
+
+    def test_cached_ground_is_not_a_false_failure(self):
+        text = log().replace("mons=1", "mons=1 map=prt_fild08 yaw=0").replace("cells/frame=100", "cells/frame=0")
+        yaw_log(text, "test", 60, "prt_fild08", 0)
+        with self.assertRaises(ValueError):
+            yaw_log(text.replace("ground_submits/frame=100", "ground_submits/frame=0"),
+                    "test", 60, "prt_fild08", 0)
 
     def test_driver_valid(self):
         self.assertEqual(len(driver_rows(json.dumps(state()) + "\n", ["st"], 0, 123)), 1)
@@ -286,6 +294,31 @@ class WrapperTests(unittest.TestCase):
                                  str(self.fixture), "30000", "map.rmap", "57"],
                                 env=self.env, capture_output=True, timeout=12)
         self.assertEqual(result.returncode, 9, result.stderr.decode())
+        self.assertFalse((self.app / "lock").exists())
+
+    def test_nested_wrapper_success(self):
+        keytap = self.app / "keytap"
+        keytap.write_text("#!/bin/sh\nexit 0\n"); keytap.chmod(0o700)
+        self.command()
+        result = subprocess.run(["sh", str(ROOT / "tools/device/shoprun.sh"),
+                                 str(self.fixture), "1000", "map.rmap"],
+                                env=self.env, capture_output=True, timeout=12)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertTrue((self.app / "case/game.log").exists())
+        self.assertFalse((self.app / "lock").exists())
+
+    def test_driver_process_failure_propagates_and_unlocks(self):
+        self.game.write_text("#!/bin/sh\nexec sleep 30\n")
+        rod = self.app / "rod"
+        rod.write_text("#!/bin/sh\nprintf '{\"ok\":1,\"map\":\"prt_in\"}\\n'\nexit 7\n")
+        rod.chmod(0o700)
+        commands = self.app / "commands"; commands.write_text("attach\nst\n")
+        self.command()
+        result = subprocess.run(["sh", str(ROOT / "tools/device/route_run.sh"),
+                                 str(self.fixture), "30000", str(commands), "map.rmap"],
+                                env=self.env, capture_output=True, timeout=12)
+        self.assertEqual(result.returncode, 7, result.stderr.decode())
+        self.assertIn("driver exit: 7", (self.app / "case/status").read_text())
         self.assertFalse((self.app / "lock").exists())
 
     def test_mainui_resumed_after_failure(self):

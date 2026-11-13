@@ -27,6 +27,7 @@ typedef struct {
     long text_renders;   /* HUD lines re-rendered with SDL_ttf (cache misses) */
     long sprites;        /* monsters + items + player drawn */
     long cells;          /* ground cells / tiles drawn */
+    long ground_submits; /* nonempty cached cells blitted, or direct ground cells submitted */
 } RoRenderProf;
 /* Copy the accumulated counters into *out and reset them. */
 void ro_render_prof_take(RoRenderer *r, RoRenderProf *out);

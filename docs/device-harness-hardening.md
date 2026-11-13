@@ -29,8 +29,12 @@ Miyoo-uitvoering of bewezen correcte echte mapbeelden.
   routeparser weigert onder meer powerkeys, shellcommando's en onbegrensde waits.
 - **Camerabewijs:** exit 0, juiste run/map/yaw, doorlopende perf/prof-vensters,
   minimaal 60 actieve seconden, minstens 30 fps, geldige RSS én piek-HWM
-  onder 48 MiB en positieve grondceltellers zijn vereist. Nul getekende grond
-  kan dus niet meer via een snelle lege scène slagen.
+  onder 48 MiB en positieve `ground_submits/frame` zijn vereist. Die nieuwe
+  teller telt bij yaw 0 de niet-lege cellen van gekopieerde cachechunks:
+  `cells/frame=0` kan daar legitiem zijn omdat niets opnieuw wordt gerasterd.
+  Gedraaide views moeten óók positieve directe grondceltellers hebben.
+  Een aparte rendererregressie controleert cachehits en lege chunks. Deze
+  tellers bewijzen ingediende grond, niet de uiteindelijke visuele kwaliteit.
 - **Kandidaatidentiteit:** binary, rod, keytap en alle assets worden met de
   lokale package vergeleken vóór en na cases. De game logt map/yaw per venster.
   Een oude binary/tool zonder het nieuwe protocol wordt al vooraf geweigerd.
@@ -70,6 +74,7 @@ Werk vanaf een schone, vastgelegde commit. Bouw de nieuwe ARM-game met de
 bestaande toolchain en compileer ook de nieuwe rod/keytap tegen dezelfde bron:
 
 ```sh
+: "${MIYOO_CROSS:?Gebruik de bestaande ARM-compilerprefix}"
 "${MIYOO_CROSS}gcc" -std=gnu99 -O2 -Iengine \
   tools/device/rod.c engine/core.c engine/assets.c -lm -o /pad/naar/package/rod
 "${MIYOO_CROSS}gcc" -std=gnu99 -O2 tools/device/keytap.c \

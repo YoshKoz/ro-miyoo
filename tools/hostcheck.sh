@@ -18,6 +18,12 @@ git rev-parse HEAD > "$out/commit.txt"
 git status --porcelain > "$out/worktree-status.txt"
 "$cc" --version > "$out/compiler-version.txt"
 sha256sum engine/*.c engine/*.h tools/hostcheck.sh tools/*host*.py > "$out/source-sha256.txt"
+# White-box cache regression uses only a one-cell original texture.
+# shellcheck disable=SC2046
+"$cc" "${flags[@]}" -o "$out/ro_ground_prof" engine/test_ground_prof.c \
+    engine/core.c engine/assets.c engine/atlas.c engine/soft_gfx.c \
+    $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
+"$out/ro_ground_prof" > "$out/ground-prof.log" 2>&1
 # shellcheck disable=SC2046
 "$cc" "${flags[@]}" -Dmain=ro_game_main -c engine/main.c -o "$out/main.o" $(pkg-config --cflags sdl2)
 # shellcheck disable=SC2046

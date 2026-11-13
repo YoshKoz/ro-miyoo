@@ -20,6 +20,7 @@ def game_log(text, run_id):
 
 def yaw_log(text, run_id, active_seconds=60, expected_map=None, expected_yaw=None):
     game_log(text, run_id)
+    require("no ground mesh" not in text, "placeholder ground is not real-content camera acceptance")
     perf = []
     samples = {}
     profiles = {}
@@ -41,16 +42,20 @@ def yaw_log(text, run_id, active_seconds=60, expected_map=None, expected_yaw=Non
         if line.startswith("prof "):
             t = re.match(r"prof t=(\d+)s ", line)
             cells = re.search(r" cells/frame=([0-9.]+)(?: |$)", line)
-            require(t is not None and cells is not None, "missing render counters")
+            submits = re.search(r" ground_submits/frame=([0-9.]+)(?: |$)", line)
+            require(t is not None and cells is not None and submits is not None, "missing render counters")
             stamp = int(t.group(1))
             require(stamp not in profiles, "duplicate profile time")
-            require(float(cells.group(1)) > 0, "zero ground cells: no render acceptance")
+            require(float(submits.group(1)) > 0, "zero ground submissions: no render acceptance")
+            require(float(cells.group(1)) > 0 or expected_yaw == 0,
+                    "zero direct ground cells in turned view")
             for key in ("draw", "ground", "copy", "present", "busy_max"):
                 metric = re.search(rf"\b{key}=([0-9.]+)", line)
                 require(metric is not None, f"missing {key}")
                 value = float(metric.group(1))
                 require(math.isfinite(value) and value >= 0, f"invalid {key}")
-            metrics = {"cells_per_frame": float(cells.group(1))}
+            metrics = {"cells_per_frame": float(cells.group(1)),
+                       "ground_submits_per_frame": float(submits.group(1))}
             for key in ("draw", "ground", "copy", "present", "busy_max"):
                 metrics[key + "_ms"] = float(re.search(rf"\b{key}=([0-9.]+)", line).group(1))
             profiles[stamp] = metrics

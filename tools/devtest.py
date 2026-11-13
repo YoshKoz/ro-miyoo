@@ -102,7 +102,8 @@ class Runner:
         pkg = self.args.package
         require((pkg / "ro_miyoo").is_file(), "package binary missing")
         self.bin_sha = digest(pkg / "ro_miyoo")
-        require(b"map=%s yaw=%d" in (pkg / "ro_miyoo").read_bytes(),
+        require(b"map=%s yaw=%d" in (pkg / "ro_miyoo").read_bytes()
+                and b"ground_submits/frame" in (pkg / "ro_miyoo").read_bytes(),
                 "rebuild the ARM game: map/yaw telemetry protocol missing")
         for name, marker in (("rod", b"ROD_OWNED_V1"), ("keytap", b"KEYTAP_OWNED_V1")):
             require((pkg / name).is_file() and marker in (pkg / name).read_bytes(),
@@ -243,9 +244,19 @@ class Runner:
         require(status.splitlines()[0:1] == [f"run: {self.run_id}"] and status.endswith("cleanup: OK\n"),
                 "missing cleanup proof: stop this batch; do not clear lock manually")
         self.cleanup_known = True
-        require(rc == 0, f"remote case exited {rc}")
-        for filename in ("game.log", "save.dat", "input.dat", "game.pid", "ps-before.txt", "ps-after.txt"):
-            (directory / filename).write_bytes(self.ssh(f"cat {shlex.quote(remote_case + '/' + filename)}"))
+        errors = {}
+        filenames = ["game.log", "save.dat", "input.dat", "game.pid", "ps-before.txt", "ps-after.txt"]
+        if kind in ("shop", "route", "reload"):
+            filenames += ["driver.jsonl", "driver.stderr"]
+        for filename in filenames:
+            try:
+                content = self.ssh(f"cat {shlex.quote(remote_case + '/' + filename)}")
+                (directory / filename).write_bytes(content)
+            except (ValueError, OSError, subprocess.SubprocessError) as exc:
+                errors[filename] = str(exc)
+        (directory / "collection-errors.json").write_text(json.dumps(errors, indent=2) + "\n")
+        require(rc == 0, f"remote case exited {rc}; see collected logs")
+        require(not errors, f"missing/failed evidence: {errors}")
         text = (directory / "game.log").read_text()
         game_log(text, self.run_id)
         require(re.search(rf"^map {re.escape(map_name)} ", text, re.M) is not None,
@@ -257,10 +268,7 @@ class Runner:
             require(self.dump(directory / "save.dat", map_name)["map"] == map_name,
                     "camera/soak changed map (for example on death)")
         else:
-            raw = self.ssh(f"cat {shlex.quote(remote_case + '/driver.jsonl')}")
-            (directory / "driver.jsonl").write_bytes(raw)
-            (directory / "driver.stderr").write_bytes(
-                self.ssh(f"cat {shlex.quote(remote_case + '/driver.stderr')}"))
+            raw = (directory / "driver.jsonl").read_bytes()
             require("driver exit: 0\n" in status, "missing driver success status")
             pid = int((directory / "game.pid").read_text().split()[0])
             rows = driver_rows(raw.decode(), commands, 0, pid)
