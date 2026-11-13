@@ -1,10 +1,21 @@
-# Integration playtest: current main
+# Integration playtest plan
 
-## Assignment for YoshKoz's AI
+## Results so far
+
+The first run used build `3caeda0`. Its [results and device logs](../playtest-results/2026-11-12-integration/3caeda0/RESULTS.md)
+cover the automated checks and the later interactive session. That session
+confirmed entry into the Tool Dealer shop, returning to Onion, and loading a
+save. It did not complete the physical checks in M01–M06. YoshKoz should record
+the observations for each check; anything not observed stays open.
+
+The plan below describes the original test round. For another run, record the
+new build's full commit ID and keep its results separate.
+
+## Test work
 
 Prepare and execute the automated parts of this plan, then deliver one
-versioned Miyoo package and a short manual checklist to the tester. This PR
-is the hand-off, not a claim that the new combined build has passed.
+versioned Miyoo package and a short manual checklist to the tester. Preparing
+the package does not mean it has passed the physical checks.
 Do not add gameplay features during this round. Fix blockers on a separate
 branch, add regressions, and rebuild with a new identity before retesting.
 

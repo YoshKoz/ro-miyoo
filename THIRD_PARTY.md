@@ -1,28 +1,36 @@
-# Third-party code, assets and IP notes
+# Dependencies and game data
 
-This is a best-effort inventory from the repo contents and `docs/sources.md`. **It is not legal advice and nothing here is confirmed by a lawyer.** AI-assisted code is not assumed free of third-party restrictions.
+The project uses GPL-3.0; see [LICENSE](LICENSE). Combat formulas and game data are based on rAthena's pre-renewal implementation. [sources.md](docs/sources.md) records the source commit, files and formulas, including what has not been ported.
 
-## In the repository
-| Item | Where | License | Note |
-|---|---|---|---|
-| stb_image v2.31 | `engine/third_party/stb_image.h` | MIT or public domain (dual, per file header) | Copyright Sean Barrett; header intact. |
-| GPLv3 text | `LICENSE` | GPLv3 | Added by the author in commit `fa9a714`. Not added during review prep. Owner should confirm GPLv3 is really intended for a private, unreleased project. |
+## Included source
 
-## Referenced, not in repo (needed to build/run)
-| Item | License (as known) | Note |
+| Component | Location | License |
 |---|---|---|
-| steward-fu/sdl2 (SDL2 Miyoo port) @ `0631abc8` | SDL2 is zlib; the port's own terms not checked | Statically linked into the shipped binary. |
-| SDL2_image 2.8.1, SDL2_mixer 2.6.3, SDL2_ttf 2.20.2 | zlib | Mixer bundles dr_mp3 and stb_vorbis. |
-| json-c 0.15 | MIT | Required by the SDL2 port. |
-| FreeType, libpng, zlib (device sysroot) | FreeType License/GPLv2, libpng, zlib | Copied from the toolchain sysroot into the app package. |
-| SwiftShader `libEGL.so`/`libGLESv2.so` (from steward-fu prebuilt) | Apache-2.0 (upstream SwiftShader; this build not verified) | **Shipped inside `ROMiyoo.zip`** per `build.sh`; redistribution terms must be checked. |
-| MI GFX SDK libs `libmi_*.so` (SigmaStar vendor) | Proprietary, unknown | Link-time only; device provides runtime copies. |
-| Miyoo cross toolchain tarball | Unknown origin | Not recorded in repo. |
-| Liberation Sans font | SIL OFL 1.1 | Copied into the package by `build.sh assets`. |
-| `extract-grf.mjs` | Unknown | Authorship and licence unknown; decrypts Gravity's custom GRF encryption. Not committed. |
+| stb_image v2.31 | `engine/third_party/stb_image.h` | MIT or public domain, as stated in its header |
+| Engine and tools | `engine/`, `tools/` | Project GPL-3.0 license; rAthena attribution and source references are in `docs/sources.md` |
 
-## Restricted content
-- **Gravity / Ragnarok Online** is a trademark and copyrighted work of Gravity Co., Ltd. `data.grf` (4.8 GB), extracted sprites/maps, converted atlases (`data/`, `assets/`, `build/`, `*.png`, `*.spr`, etc.) are **excluded** via `.gitignore` and are not in git history (checked: largest blob in history is `stb_image.h`).
-- Monster names and stats in `core.c` (Poring, Lunatic, Fabre; HP/ATK/EXP values) mirror RO game data. Game mechanics/numbers are generally not copyrightable, but names are Gravity trademarks and the project title/README use the RO name. Owner should decide on naming before any public release.
-- README says formulas are ported from **rAthena (GPL-3)**. Per `core.h`, the current formulas are placeholders, so no rAthena code appears to be present yet. When ported, keep attribution and GPL-3 compliance; `docs/sources.md` is the place to cite file+function.
-- Format knowledge cites roBrowser (`ro_convert.py` header). Its licence was not checked; confirm no code was copied.
+## Build and runtime dependencies
+
+These are supplied outside the repository. Some are linked into the program; others are copied into the app package by `build.sh`.
+
+| Component | Recorded version or source | License information recorded here |
+|---|---|---|
+| SDL2 Miyoo port | steward-fu/sdl2 at `0631abc8` | SDL2 uses zlib; separate changes in the port have not been checked |
+| SDL2_image / SDL2_mixer / SDL2_ttf | 2.8.1 / 2.6.3 / 2.20.2 | zlib; the mixer build also uses dr_mp3 and stb_vorbis |
+| json-c | 0.15 | MIT |
+| FreeType, libpng and zlib | Toolchain sysroot | FreeType License/GPLv2, libpng license and zlib license respectively |
+| SwiftShader EGL/GLES libraries | steward-fu prebuilt files | Upstream SwiftShader uses Apache-2.0; the exact prebuilt binaries have not been traced |
+| SigmaStar MI libraries | Miyoo SDK and device firmware | Vendor terms have not been recorded; runtime copies come from the device |
+| ARM toolchain | See `BUILD.md` and `docs/sources.md` | The original GCC 8.3 archive's origin and full license inventory are not recorded |
+| Liberation Sans | System font copied during asset staging | SIL Open Font License 1.1; `FONT` can select another font |
+| `extract-grf.mjs` | User-supplied external tool | Authorship and license are not recorded here |
+
+The game draws in software. EGL/GLES libraries remain SDL link dependencies and may still be packaged. Their presence does not mean the game uses the old OpenGL renderer.
+
+## Ragnarok assets
+
+Ragnarok Online artwork, maps, music and sounds belong to their respective rights holders. Supply your own client data for conversion. The repository's ignore rules exclude the GRF, extracted files, converted assets and build output; those files are not part of the source package.
+
+Do not add client data or converted assets to source commits. The conversion tools and package scripts are included; the required `extract-grf.mjs` is not. Music is copied from a separate client BGM directory.
+
+The converter references roBrowser's format descriptions. Detailed format citations are still incomplete; those gaps are listed in [sources.md](docs/sources.md). This inventory also leaves the external binaries and tools with unknown origins marked above, rather than assigning them an assumed license.

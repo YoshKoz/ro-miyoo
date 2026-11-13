@@ -11,8 +11,8 @@ of een via ssh ingespoten knop is geen vervanging.
 
 ## Vooraf
 
-- De vorige `save.dat` is al bewaard buiten de app-map. Deze ronde start
-  met een **nieuwe speler** (geen `save.dat`).
+- Bewaar de vorige `save.dat` buiten de app-map voordat je hem uit de app-map
+  verwijdert. Deze ronde start met een **nieuwe speler** (geen `save.dat`).
 - Noteer: volumeknop-stand, batterij %, en de buildnaam in `log.txt`
   (eerste regel na `ro-miyoo`). Die moet `@VERSION@` zijn.
 - Start altijd via **Apps > RO Miyoo**, met geluid aan. Niet overklokken.
@@ -33,16 +33,19 @@ of een via ssh ingespoten knop is geen vervanging.
 
 Winkel: links/rechts = Kopen/Verkopen, op/neer = artikel, A = 1 stuk, B = sluiten.
 
-## Route (gecontroleerd op de echte kaarten)
+## Route vanaf een nieuwe speler
 
 - **Start:** midden in Prontera.
-- **Naar het veld:** vanaf de start **recht naar beneden** lopen (ca. 35 s).
-  Je komt door de zuidpoort in prt_fild08. Muziek moet wisselen.
-- **Terug naar de stad:** in het veld **recht naar boven** lopen.
-- **Naar de Tool Dealer:** vanaf de start ca. 30 vakjes **omhoog** en
-  22 vakjes **naar links** (eerst schuin linksboven, dan omhoog, dan links).
-  De deur is een klein vak. Binnen (prt_in) staat de Tool Dealer
-  4 vakjes linksboven de ingang. Naar buiten: **3 vakjes naar rechts**.
+- **Naar het veld:** volg de straten naar de zuidpoort. Die leidt naar
+  prt_fild08. Muziek moet wisselen.
+- **Terug naar de stad:** ga terug door de noordelijke ingang van het veld.
+- **Naar de Tool Dealer:** de winkel ligt ten noordwesten van de startplek.
+  Zoek binnen (prt_in) de Tool Dealer. Andere deuren in de stad leiden ook
+  naar prt_in; alleen die kaartnaam bevestigt dus niet dat je goed zit.
+
+Na het laden van een save begin je op je opgeslagen plek. Loop in korte
+stukken en kijk waar je staat: muren en hoeken maken vaste looptijden
+onbetrouwbaar.
 
 ## Fasen
 
@@ -58,12 +61,12 @@ Winkel: links/rechts = Kopen/Verkopen, op/neer = artikel, A = 1 stuk, B = sluite
 ## Als het misgaat
 
 - Crash, vastlopen of zwart scherm: noteer de tijd en laat het weten.
-  Bij een nieuwe start bewaart `launch.sh` het vorige log als `log.<n>.txt`,
-  dus er gaat niets verloren.
+  Bij een nieuwe start bewaart `launch.sh` maximaal drie vorige logs als
+  `log.1.txt` tot en met `log.3.txt`. Bewaar die voordat je vaker herstart.
 - Bij elke fout: wat deed je, waar was je, welke tijd, gebeurt het opnieuw?
 
 ## Terugsturen
 
 Na de test worden `App/ROMiyoo/log.txt` en de `log.<n>.txt` van eerdere starts
 via ssh opgehaald.
-Geef per fase PASS/FAIL, de begintijden en wat opviel.
+Geef per fase PASS/FAIL/NIET GEDAAN, de begintijden en wat opviel.

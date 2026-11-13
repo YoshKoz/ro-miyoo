@@ -1,9 +1,26 @@
-# Progress log
+# Progress
 
-One entry per working step: milestone, status, and the evidence (command output
-or measured number) that proves it. Every "DONE" has a real command output
-behind it. If something cannot be measured (e.g. the device is unreachable) it
-is marked BLOCKED with the reason and work continues.
+## Current status — 2026-11-13
+
+The game has a working Prontera and field slice with combat, drops, shops, stats, saving, menus and audio support. Full job progression and broader content are unfinished.
+
+The latest recorded device candidate is `3caeda0`. Its [integration report](../playtest-results/2026-11-12-integration/3caeda0/RESULTS.md) includes automated gameplay checks and a 10-minute device run near 59 fps after startup, using about 19.5 MiB of resident memory.
+
+A later interactive session on the same build reached the Tool Dealer and returned to Onion. M01, M02 and M05 have partial observations; M03, M04 and M06 remain open. YoshKoz must record the remaining physical observations separately. Audio has not been verified by listening.
+
+| Milestone | Current state |
+|---|---|
+| M0: Build tools | ARM builds work with an external compiler and Miyoo SDL libraries. See [BUILD.md](../BUILD.md). |
+| M1: Device performance | Software rendering has been tested on the Miyoo. The earlier GLES renderer was too slow. |
+| M2: Asset conversion | Maps, sprites, database data, scenery and audio are supported for the current three-map slice. Assets and some build inputs remain external. |
+| M3: Engine | Movement, map travel, collision and saves are implemented. Full physical movement and travel checks remain incomplete. |
+| M4: Combat and stats | Basic combat, Bash, monster AI, EXP, levels and stat allocation are implemented. More rules and balancing remain. |
+| M5: Game content | Shops and saves work in the current slice. The Novice-to-Knight progression is unfinished. |
+| M6: Presentation and packaging | Menus, music, effects and Onion packaging are implemented. Listening checks and repeated launch/quit tests remain open. |
+
+## Earlier development notes
+
+The entries below preserve the measurements and decisions made during development. Their status labels describe that stage of the work. Use the table above for current status. Older references to a Dockerfile or a particular workstation setup are historical; use [BUILD.md](../BUILD.md) for the current build instructions.
 
 ## M0 — Toolchain  [DONE]
 
