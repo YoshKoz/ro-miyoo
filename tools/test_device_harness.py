@@ -307,6 +307,15 @@ class WrapperTests(unittest.TestCase):
         self.assertTrue((self.app / "case/game.log").exists())
         self.assertFalse((self.app / "lock").exists())
 
+    def test_driver_stdin_redirection_happens_in_the_child(self):
+        # BusyBox ash does not give a background child the stdin of a function-call
+        # redirection: `session_spawn ./rod < file` starved rod on the device (empty
+        # driver.jsonl, exit 0, every shop/route case failed the reply count). A host
+        # dash/bash happily passes it, so only a source assertion catches a regression.
+        text = (ROOT / "tools/device/route_run.sh").read_text()
+        self.assertIn("exec ./rod <", text)
+        self.assertNotIn('session_spawn ./rod < "$commands"', text)
+
     def test_driver_process_failure_propagates_and_unlocks(self):
         self.game.write_text("#!/bin/sh\nexec sleep 30\n")
         rod = self.app / "rod"
