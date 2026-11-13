@@ -52,9 +52,9 @@ request changes. Issue #31 is not a pull request and is listed below the table.
 | #39 | 2026-11-13 | jaaperror | merged | fix(devtest): geen vals winkel-PASS bij ongeschreven save; MainUI hervatten bij afbreken |
 | #40 | 2026-11-13 | dependabot[bot] | merged | chore(deps): bump actions/checkout from 4 to 7 |
 | #41 | 2026-11-13 | jaaperror | closed | test: gezamenlijke hostbasis, meetbewijs en S05-parserfix |
-| #42 | 2026-11-13 | YoshKoz | open | Engine: RSW yaw for decor, warp portal sprite, client menu chrome and font |
-| #43 | 2026-11-13 | YoshKoz | open | Board: one card per task with a generated kanban view |
-| #44 | 2026-11-13 | jaaperror | open | fix/test: gezamenlijke kandidaat, veilige runner en grotere integratieronde |
+| #42 | 2026-11-13 | YoshKoz | merged | Engine: RSW yaw for decor, warp portal sprite, client menu chrome and font |
+| #43 | 2026-11-13 | YoshKoz | merged | Board: one card per task with a generated kanban view |
+| #44 | 2026-11-13 | jaaperror | merged | fix/test: gezamenlijke kandidaat, veilige runner en grotere integratieronde |
 
 ## Notes on the current state
 
@@ -84,8 +84,9 @@ request changes. Issue #31 is not a pull request and is listed below the table.
   `preflight` PASS, then all S01-S07 stopped at `SDL_Init: No available video
   device` because no ARM build with the Miyoo SDL video backend exists on that
   host. Real converted content, shops, camera, audio and visuals remain NOT RUN.
-- **#42 and #43 are still open**, but their commits are already inside #44. Merging
-  both paths would land the same commits twice; close them, or merge #44 only.
+- **#42, #43 and #44 are merged.** #44 landed on `main` as `5694ee0` after the
+  branch was brought up to date (`main` plus PR42 head `5eb6d6b`); GitHub then
+  marked #42 and #43 merged on their own commits, so nothing landed twice.
 - **Pull requests from a fork report no checks in this repository.** It is private,
   so GitHub queues no workflow run for a fork pull request and offers no approval
   prompt either; #34, #39, #41 and #44 were opened that way. Branches in this

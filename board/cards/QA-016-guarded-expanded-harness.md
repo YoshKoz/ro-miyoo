@@ -4,12 +4,12 @@ title: Review guarded harness and combined expanded-test candidate
 milestone: M5
 lane: evidence
 priority: high
-status: review
+status: done
 owner: Perplexity
-pr: 44
 gate: automated
 depends-on: []
-evidence: [playtest-results/2026-11-13-expanded-harness/2537e74/RESULTS.md]
+pr: 44
+evidence: [playtest-results/2026-11-13-expanded-harness/9f50a1c/RESULTS.md]
 updated: 2026-11-13
 ---
 
@@ -25,7 +25,7 @@ not device acceptance and not authorization to merge upstream.
 - [x] Core and both-compiler real-UI synthetic integration pass on the combined candidate
 - [x] Cached versus directly rasterised ground has a real-renderer regression
 - [x] Board checks/tests remain enabled alongside all existing evidence tests
-- [ ] Owner reviews the combined candidate and the preflight/shops/expanded handoff
+- [x] Owner reviews the combined candidate and the preflight/shops/expanded handoff
 
 ## Touch points
 
