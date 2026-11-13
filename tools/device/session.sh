@@ -101,6 +101,11 @@ session_begin() {
         if [ -n "$UI_PID" ]; then
             case "$UI_PID" in *[!0-9]*) echo 'BLOCKED: ambiguous MainUI' >&2; exit 125;; esac
             UI_START=$(proc_start "$UI_PID")
+            if ! [ "$UI_PID" -gt 1 ] || ! proc_live "$UI_PID" "$UI_START"; then
+                UI_PID=''
+                echo 'BLOCKED: invalid MainUI identity' >&2
+                exit 125
+            fi
             case "$(sed 's/.*) //' "/proc/$UI_PID/stat" | cut -d' ' -f1)" in
                 T|t) UI_PID=''; echo 'BLOCKED: MainUI was already stopped' >&2; exit 125 ;;
             esac
