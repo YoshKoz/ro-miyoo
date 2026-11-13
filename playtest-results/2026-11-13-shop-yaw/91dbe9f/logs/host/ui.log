@@ -1,0 +1,124 @@
+db: 4 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prontera.rmap assets=assets MemAvailable=1652668 kB
+save build/ui/save.dat not loadable, kept as build/ui/save.dat.bad-1794586045
+no valid save at build/ui/save.dat, starting a new game
+map prontera 312x392, 0 monsters, 16 warps, bgm 08.mp3
+render driver: software
+audio: dummy, 44100 Hz
+decor: 61 types, 1302 placements
+init done: VmRSS=161236 kB
+PASS D-pad RIGHT moves + faces right    moved 120 px, facing 1
+PASS D-pad DOWN moves + faces down      moved 120 px, facing 0
+PASS D-pad LEFT moves + faces left      moved 120 px, facing 3
+PASS D-pad UP moves + faces up          moved 120 px, facing 2
+PASS START pauses                       paused=1
+PASS D-pad ignored while paused         dx=0
+PASS MENU resumes                       paused=0
+PASS A attacks nearest monster          cd=40 mon hp 5000->4970 msg="Hit Poring for 30"
+PASS holding A keeps attacking          4 attacks in 130 ticks (1 s cooldown)
+PASS A with no target                   msg="Nothing to attack nearby."
+PASS X casts Bash (-8 SP)               sp 12->4 cd=60 mon hp 5000->4960 msg="Bash hit Poring for 40"
+PASS X ignored during cooldown          sp 4->4 cd=59
+perf t=10s fps=40.0 worst_frame=25ms VmRSS=174420 kB VmHWM=174412 kB MemAvailable=1494184 kB mons=1
+prof t=10s ms/frame: tick=0.00 draw=0.62 (clear=0.00 ground=0.10 shadow=0.00 sprite=0.26 hud=0.13 text=0.01) copy=0.15 present=0.05 | busy_max=26.9ms busy>16.7ms=1/400 ticks/frame=1.00 text_renders=15 cells/frame=1 sprites/frame=9.4
+PASS X without SP                       msg="Not enough SP for Bash (7/8)."
+PASS B drinks a potion                  hp 11->44 potions 2->1 msg="Used Red Potion. +58 HP"
+PASS B with no potions                  msg="No potions left."
+PASS walking onto a drop picks it up    items left=0 yellow 0->1 msg="Picked up Yellow Potion." (no button)
+PASS START opens the menu (world paused) paused=1
+PASS menu Status: A raises STR          STR 10->11 points 10->8 msg="STR raised to 11."
+PASS B closes the menu                  paused=0
+PASS menu Items: A uses the Red Potion  hp 5->44 potions 3->2
+PASS MENU closes the menu               paused=0
+PASS B next to a shop NPC opens its shop npc "Vendor from Milk Ranch" paused=1
+PASS shop Buy: A buys one               Milk x0->x1 zeny 5000->4975
+PASS shop Sell: A sells one             zeny 4975->5000
+PASS B closes the shop without drinking a potion paused=0 potions 1->1
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+decor: 19 types, 565 placements
+decor: 61 types, 1302 placements
+decor: 68 types, 507 placements
+decor: 61 types, 1302 placements
+PASS 20 travel cycles (real maps)       80 map changes rendered, map_gen +80, now prontera
+exit: 20 s, avg fps=40.0, peak VmHWM=365184 kB
+saved build/ui/save.dat
+PASS game exits cleanly                 rc=0
+PASS SELECT saves and quits             quit in phase 10 after 785 ticks
+PASS unloadable save kept, not overwritten build/ui/save.dat.bad-1794586045
+PASS restart restores the save          map prontera level 1 exp 0 zeny 1234 hp 44 sp 8 inv same stats same pos (6528,8256)
+ALL UI CHECKS PASSED: 30/30 checks passed

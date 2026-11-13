@@ -1,0 +1,11 @@
+yaw 0 rc=0
+yaw 1 rc=0
+yaw 2 rc=0
+yaw 3 rc=0
+yaw 4 rc=0
+yaw 5 rc=143
+---
+yaw 5 rc=0
+yaw 6 rc=0
+yaw 7 rc=0
+done
