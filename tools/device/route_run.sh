@@ -18,7 +18,12 @@ done
 read -r ROD_PID ROD_START < "$RO_CASE/game.pid"
 proc_live "$ROD_PID" "$ROD_START" || exit 1
 export ROD_PID ROD_START
-session_spawn ./rod < "$commands" > "$RO_CASE/driver.jsonl" 2> "$RO_CASE/driver.stderr"
+# BusyBox ash does not hand a function-call stdin redirection to the background
+# child, so `session_spawn ./rod < file` gave rod an empty stdin: it answered
+# nothing and exited 0, which the validator rightly rejected. Redirect inside
+# the child instead; exec keeps the registered PID.
+# shellcheck disable=SC2016  # $1 must be expanded by the child shell, not here.
+session_spawn sh -c 'exec ./rod < "$1"' sh "$commands" > "$RO_CASE/driver.jsonl" 2> "$RO_CASE/driver.stderr"
 driver=$CHILD
 rc=0
 session_wait "$driver" || rc=$?
