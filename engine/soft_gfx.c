@@ -221,11 +221,13 @@ void sg_affine_quad(SgSurf *d, float px, float py,
 
     /* per-pixel steps of the inverse transform i(x,y), j(x,y) */
     const float di = eyy / det, dj = -exy / det;
-    const float du = di * ux + dj * uy, dv = di * vx + dj * vy;
+    const float duf = di * ux + dj * uy, dvf = di * vx + dj * vy;
     const int tw = tex->w, th = tex->h, ts = tex->stride;
     const uint16_t *tp = tex->px;
     const int plain = tr == 255 && tg == 255 && tb == 255;
     const uint32_t mr = (uint32_t)tr + 1, mg = (uint32_t)tg + 1, mb = (uint32_t)tb + 1;
+    const int32_t umaxf = (tw - 1) << 16, vmaxf = (th - 1) << 16;
+    const int32_t dui = (int32_t)(duf * 65536.0f), dvi = (int32_t)(dvf * 65536.0f);
 
     for (int y = ys; y <= ye; y++) {
         const float sy = (float)y + 0.5f;
@@ -246,17 +248,28 @@ void sg_affine_quad(SgSurf *d, float px, float py,
         const float fx = (float)xa + 0.5f - px, fy = sy - py;
         const float i0 = (eyy * fx - eyx * fy) / det;
         const float j0 = (exx * fy - exy * fx) / det;
-        float u = u0 + i0 * ux + j0 * uy, v = v0 + i0 * vx + j0 * vy;
+        /* 16.16 fixed point from here: the inner loop is the device bottleneck (ground cells at a turned view) */
+        int32_t uf = (int32_t)((u0 + i0 * ux + j0 * uy) * 65536.0f);
+        int32_t vf = (int32_t)((v0 + i0 * vx + j0 * vy) * 65536.0f);
         uint16_t *out = d->px + (long)y * d->stride + xa;
-        for (int x = xa; x <= xb; x++, u += du, v += dv, out++) {
-            float fu = u < 0.0f ? 0.0f : (u >= (float)tw ? (float)(tw - 1) : u);
-            float fv = v < 0.0f ? 0.0f : (v >= (float)th ? (float)(th - 1) : v);
-            uint16_t c = tp[(int)fv * ts + (int)fu];
-            if (key >= 0) {
+        if (key >= 0) {
+            for (int x = xa; x <= xb; x++, uf += dui, vf += dvi, out++) {
+                int32_t cu = uf < 0 ? 0 : uf > umaxf ? umaxf : uf;
+                int32_t cv = vf < 0 ? 0 : vf > vmaxf ? vmaxf : vf;
+                uint16_t c = tp[(cv >> 16) * ts + (cu >> 16)];
                 if (c != (uint16_t)key) *out = c;
-            } else if (plain) {
-                *out = c;
-            } else {
+            }
+        } else if (plain) {
+            for (int x = xa; x <= xb; x++, uf += dui, vf += dvi, out++) {
+                int32_t cu = uf < 0 ? 0 : uf > umaxf ? umaxf : uf;
+                int32_t cv = vf < 0 ? 0 : vf > vmaxf ? vmaxf : vf;
+                *out = tp[(cv >> 16) * ts + (cu >> 16)];
+            }
+        } else {
+            for (int x = xa; x <= xb; x++, uf += dui, vf += dvi, out++) {
+                int32_t cu = uf < 0 ? 0 : uf > umaxf ? umaxf : uf;
+                int32_t cv = vf < 0 ? 0 : vf > vmaxf ? vmaxf : vf;
+                uint16_t c = tp[(cv >> 16) * ts + (cu >> 16)];
                 uint32_t r = (((c >> 11) & 31) * mr) >> 8;
                 uint32_t g = (((c >> 5) & 63) * mg) >> 8;
                 uint32_t b = ((c & 31) * mb) >> 8;
@@ -291,8 +304,23 @@ void sg_blit_key_dither(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h
     }
 }
 
-void sg_mask(SgSurf *d, const uint8_t *m, int mw, int mh, int x, int y, uint16_t c, int alpha)
+void sg_scale2x(SgSurf *d, const SgSurf *s)
 {
+    if (!d || !d->px || !s || !s->px || s->w <= 0 || s->h <= 0) return;
+    if (d->w < 2 * s->w || d->h < 2 * s->h) return;
+    for (int y = 0; y < s->h; y++) {
+        const uint16_t *src = s->px + (long)y * s->stride;
+        uint16_t *o0 = d->px + (long)(2 * y) * d->stride;
+        uint16_t *o1 = o0 + d->stride;
+        for (int x = 0; x < s->w; x++) {
+            uint16_t c = src[x];
+            o0[2 * x] = c; o0[2 * x + 1] = c;
+            o1[2 * x] = c; o1[2 * x + 1] = c;
+        }
+    }
+}
+
+void sg_mask(SgSurf *d, const uint8_t *m, int mw, int mh, int x, int y, uint16_t c, int alpha){
     if (!m || alpha <= 0) return;
     if (alpha > 32) alpha = 32;
     int sx = 0, sy = 0, w = mw, h = mh, dx = x, dy = y;
