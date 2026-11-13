@@ -1,0 +1,129 @@
+# Zelfstandige hostbasis
+
+Deze werkbranch is onze onafhankelijke testbasis, zonder AI of apparaat van
+een andere ontwikkelaar. Basis: upstream-main `0ee2575` plus de ongewijzigde
+renderfix uit PR #35 (`bcca25c`, hier gecherrypickt als `9c3fc18`).
+De oorspronkelijke auteur blijft behouden. Geen main-branch is gemerged.
+
+## Zelf uitvoeren
+
+Vereist: GCC met AddressSanitizer/UBSan/float-cast-overflow, Python 3,
+SDL2/SDL2_ttf/SDL2_mixer-developmentlibraries, een Liberation Sans-font en
+`timeout` (coreutils). Bijvoorbeeld op Ubuntu:
+
+```sh
+sudo apt-get install build-essential python3 libsdl2-dev libsdl2-ttf-dev libsdl2-mixer-dev fonts-liberation
+bash build.sh test
+bash tools/hostcheck.sh
+```
+
+Er is geen clientasset, rAthena-checkout, netwerk, SSH of Miyoo nodig.
+De test genereert eigen RMAP/RINF- en databasefixtures in een uniek
+`build/hostcheck-*/`-pad. Geen persoonlijk savebestand wordt geopend.
+
+## Wat de test daadwerkelijk doet
+
+De echte `engine/main.c`, renderer, inputverwerking, UI, combat, maploader
+en savelogica draaien via SDL's dummy video-/audiodrivers. De linkerwraps
+vervangen alleen tijd en toetsen en observeren de wereld na iedere tick.
+Er zijn geen renderstubs, directe shop-API-calls of directe `goto`-calls.
+
+Alleen vóór de eerste uitvoering wordt een synthetische start-save gemaakt:
+1000 zeny, 14 HP, lege inventaris. Daarna worden speler, monsters, inventaris,
+positie en map niet gepatcht. De fixture-creature heeft vaste stats en
+gegarandeerde testloot; dit is geen RO-balansreferentie.
+
+De doorlopende route:
+
+1. Stad → veld via lopen en een echte warp.
+2. Aanvallen via de A-toets; creature verslaan en EXP ontvangen.
+3. Naar de drop lopen en precies één loot-item oppakken.
+4. Terug naar de stad en via de winkelwarp naar de merchant lopen.
+5. B opent de shop; A koopt tweemaal; geld 1000 → 900.
+6. Shop sluiten zonder potion te gebruiken; teruglopen naar de stad.
+7. Gewond met B één potion gebruiken; count 2 → 1, HP naar max.
+8. Terug naar de shop, Sell-tab en potion kiezen; count 1 → 0,
+   geld 900 → 925. De loot blijft behouden.
+9. Terug naar de stad: zes echte warps in totaal.
+10. SELECT bewaart en sluit af; de geschreven staat wordt vergeleken.
+11. Een afzonderlijke executable-aanroep herstart de game met dezelfde save
+    en controleert dat de spelerstaat werkelijk wordt hersteld.
+
+De eerste uitvoering heeft 22 verplichte controles, de koude herstart 3.
+De runner controleert ook de geobserveerde kaartvolgorde en eindboekhouding.
+Save-v3 bewaart geen RNG-seed; die wordt daarom niet als opgeslagen contract
+geclaimd. De tests wijzigen dat formaat niet.
+
+## Geen vals groen
+
+Vier opzettelijk gebroken scenario's moeten elk door hun eigen verwachte
+assertion falen, niet alleen met een willekeurige compiler-/runtimefout:
+
+- Verwijder de eerste warp uit de fixture.
+- Verwijder de winkel-NPC uit de fixture.
+- Onderdruk de twee kooptoetsen in de inputdriver.
+- Verwijder de geschreven resultaat-save vóór de verificatie.
+
+Daarnaast wijzigen 15 validator-unittests het echte succesvolle bewijs:
+ontbrekende/dubbele checks, verkeerde exitcodes, timeout, lege checks,
+BLOCKED, een tekstwaarde in plaats van bool, fout schema/omgevingslabel,
+ontbrekend resultaat, afgebroken trace, ontbrekende veldpassage en
+verkeerde eindboekhouding. Ook de ongewijzigde positieve controle moet slagen.
+Deze 15 tests draaien zowel normaal als onder `python -O`; optimalisatie
+mag de bewijscontroles niet uitschakelen.
+
+Ontbrekende data leveren geen PASS op. Elke poging heeft een unieke map;
+oude resultaten worden niet hergebruikt. Eén fase is begrensd op 500 virtuele
+ticks, de hele scenariodriver op 4000 ticks en ieder hostproces op 60 echte
+seconden. Een timeout is geen geslaagde negatieve test.
+
+## Resultaten lezen
+
+De runner print het unieke bewijspad. Daar staan per scenario:
+
+- `run.log`: echte game-output en assertions.
+- `trace.jsonl`: geobserveerde checkpointstaten met map/positie/HP/geld/items.
+- `result.json`: machinecontroleerbare verdicts, expliciet `synthetic-host`.
+- `session.dat`: alleen de synthetische testsave, geen persoonlijk bestand.
+- Bij de positieve case: `reload.log`, `reload-trace.jsonl` en
+  `reload-result.json` van het afzonderlijke herstartproces.
+
+De overkoepelende map legt ook commit, eventuele onopgeslagen wijzigingen
+en SHA-256-hashes van de engine-/testbronnen vast.
+
+De workflow `standalone-host` draait de kernsuite, deze volledige route en
+negatieve tests bij pushes op `standalone/**` en bij PRs. Bewijs wordt ook
+bij een mislukte job als tijdelijk Actions-artifact bewaard. Een workflow
+in Git hebben is niet hetzelfde als een succesvolle run: controleer de
+daadwerkelijke Actions-uitkomst in de fork.
+
+## Zelf de miniwereld spelen
+
+Na een succesvolle test kan de gewone hostgame met de gegenereerde content
+worden geopend. Kies het geprinte bewijspad:
+
+```sh
+bash build.sh host
+CASE=build/hostcheck-REPLACE/none
+cp "$CASE/session.dat" "$CASE/manual-play.dat"
+./build/ro_host --map "$CASE/assets/maps/town.rmap" \
+  --assets "$CASE/assets" \
+  --font "$CASE/assets/fonts/LiberationSans-Regular.ttf" \
+  --save-path "$CASE/manual-play.dat"
+```
+
+Dit start ná de geteste route, met 925 zeny en één loot-item; de testsave
+blijft ongewijzigd. Plaatshoudergraphics zijn bewust. Voor een frisse
+speler kan `--new` worden toegevoegd, maar die begint zonder testkapitaal.
+
+## Bewijsgrenzen en vervolg
+
+Dit is een zelfstandige synthetische integratietest, geen verklaring dat
+Prontera of de echte Tool Dealer-route klopt. Het bewijst geen hoorbare
+audio, fysieke knoppen, Onion-handoff, ARM-prestaties of langdurige
+Miyoo-stabiliteit. Er is geen device-testscript geactiveerd.
+
+Volgende technische stap: deze basis uitbreiden met aanvullende
+inventaris-/economie-/save-randgevallen en geschikte renderfixtures, daarna
+equipment/jobprogressie in kleine geteste wijzigingen. De oude
+apparaatvragen blijven apart open.
