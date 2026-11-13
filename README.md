@@ -74,7 +74,7 @@ The app writes `save.dat` and `log.txt` in its folder. Previous logs are rotated
 | `docs/` | Progress, source references and integration test instructions |
 | `board/` | One file per open task; `BOARD.md` is the generated board |
 
-For development, start with [BUILD.md](BUILD.md) and [ARCHITECTURE.md](ARCHITECTURE.md). [BOARD.md](BOARD.md) shows what is open now and who holds each task. [AI_REVIEW.md](AI_REVIEW.md) describes useful review areas and the limits of the existing evidence. [CHANGELOG.md](CHANGELOG.md) records earlier changes.
+For development, start with [BUILD.md](BUILD.md) and [ARCHITECTURE.md](ARCHITECTURE.md). [BOARD.md](BOARD.md) shows what is open now and who holds each task. [AI_REVIEW.md](AI_REVIEW.md) describes useful review areas and the limits of the existing evidence. [CHANGELOG.md](CHANGELOG.md) records earlier changes. [docs/standalone-host.md](docs/standalone-host.md) describes the asset-independent host suite, [docs/shared-host-reconciliation.md](docs/shared-host-reconciliation.md) the current handoff, and [docs/pull-requests.md](docs/pull-requests.md) indexes every pull request.
 
 ## Scope and license
 

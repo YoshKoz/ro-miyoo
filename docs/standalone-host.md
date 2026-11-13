@@ -1,9 +1,10 @@
 # Zelfstandige hostbasis
 
-Deze werkbranch is onze onafhankelijke testbasis, zonder AI of apparaat van
-een andere ontwikkelaar. Basis: upstream-main `0ee2575` plus de ongewijzigde
-renderfix uit PR #35 (`bcca25c`, hier gecherrypickt als `9c3fc18`).
-De oorspronkelijke auteur blijft behouden. Geen main-branch is gemerged.
+Deze basis is onze onafhankelijke hosttest, zonder AI of apparaat van een
+andere ontwikkelaar. Basis: upstream-main `a9e8591`. De renderfix uit PR #35
+(`bcca25c`) zit daar al in en is dus niet gecherrypickt. Onze eigen hosttests
+`3148eaf` en `d3c3b3c` zijn gecherrypickt als `0b5606c` en `46a3f29`; de
+oorspronkelijke auteurs blijven behouden. Geen main-branch is gemerged.
 
 ## Zelf uitvoeren
 
@@ -124,10 +125,12 @@ De overkoepelende map legt ook commit, eventuele onopgeslagen wijzigingen
 en SHA-256-hashes van de engine-/testbronnen vast.
 
 De workflow `standalone-host` draait de kernsuite, deze volledige route en
-negatieve tests bij pushes op `standalone/**` en bij PRs. Bewijs wordt ook
-bij een mislukte job als tijdelijk Actions-artifact bewaard. Een workflow
-in Git hebben is niet hetzelfde als een succesvolle run: controleer de
-daadwerkelijke Actions-uitkomst in de fork.
+negatieve tests bij pushes op `main`, `integration/**` en `standalone/**`,
+en bij pull requests uit branches in deze repository. Bewijs wordt ook bij een
+mislukte job als tijdelijk Actions-artifact bewaard. Een workflow in Git
+hebben is niet hetzelfde als een succesvolle run: controleer de daadwerkelijke
+Actions-uitkomst. Een pull request vanaf een fork levert hier geen check op,
+want deze privérepository start geen workflow voor een fork-PR.
 
 ## Zelf de miniwereld spelen
 

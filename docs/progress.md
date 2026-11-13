@@ -12,6 +12,22 @@ Content work continues behind the automated checks. The physical checklist gates
 release candidate; it does not gate ordinary merges or new maps and NPCs. See
 [the integration playtest gates](integration-playtest.md#gates).
 
+Host verification now includes an asset-independent integration suite that drives
+the real `main`/SDL/UI/core/render/save path with generated fixtures:
+`bash tools/hostcheck.sh`. It is described in [the host basis](standalone-host.md)
+and its measurement is recorded under
+[the expanded-harness dossier](../playtest-results/2026-11-13-expanded-harness/2537e74/RESULTS.md),
+with the handoff and the remaining device defects in
+[the reconciliation document](shared-host-reconciliation.md). Both are carried by
+the open candidate, not by `main`. This is synthetic host evidence: real converted
+content, the device, ARM performance, audio and visuals are still NOT RUN.
+
+CI reports only on branches in this repository. A pull request opened from
+`jaaperror/ro-miyoo` shows no checks at all, because this private repository
+queues no workflow run for a fork pull request and offers no approval prompt
+either. Contributors have write access here, so work in a branch here. Every pull
+request is indexed in [the pull-request list](pull-requests.md).
+
 | Milestone | Current state |
 |---|---|
 | M0: Build tools | ARM builds work with an external compiler and Miyoo SDL libraries. See [BUILD.md](../BUILD.md). |

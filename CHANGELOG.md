@@ -2,6 +2,19 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-13 — Shared host basis and the expanded candidate (PR #44)
+
+Lands with [PR #44](https://github.com/YoshKoz/ro-miyoo/pull/44); `main` does not contain it before that merge. Its host-test delivery came via PR #41, which was closed in favour of this candidate.
+
+- Added an asset-independent integration suite that drives the real `main`/SDL/UI/core/render/save path with generated fixtures: `bash tools/hostcheck.sh`, `engine/test_host_loop.c` and `engine/test_host_edges.c`. Only input and time are wrapped; after the synthetic start save no player, map, monster or inventory state is patched.
+- Added fail-closed evidence gates with their own negative tests (`tools/check_host_loop.py`, `tools/check_host_edges.py`, `tools/test_host_evidence.py`, `tools/test_host_edges_evidence.py`). They reject a nonzero exit status, `BLOCKED`, a text value where a boolean belongs, a wrong schema or environment label, missing and duplicated checks and a truncated trace, and they keep working under `python -O`.
+- Added the `standalone-host` workflow: core suite, full route, negative cases and UI edges. Evidence is uploaded even when the job fails.
+- Fixed a false-green in the device shop test: Bash `read` strips a trailing field separator, so the `inv=|` expectation lost its marker and a non-empty inventory matched too. The rows now separate fields with `!`, and three host tests exercise the real reader and matcher.
+- Repaired the device runner: SSH, driver, game and helper exit statuses are no longer swallowed, artifacts must be fresh and owned, the lock is only released after the process is proven gone, and a turned camera with no ground submissions can no longer pass. See [the hardening plan](docs/device-harness-hardening.md).
+- Recorded the measurement for source commit `2537e74` under [the expanded-harness dossier](playtest-results/2026-11-13-expanded-harness/2537e74/RESULTS.md): 181 core checks, 50 harness tests plus fault matrix, 23+15 validator regressions, 22 continuous-route and 3 cold-reload checks, and 271 UI-edge checks over 48 processes per compiler (GCC 15.2.0, Clang 21.1.8).
+- Added [the host basis description](docs/standalone-host.md), [the reconciliation handoff](docs/shared-host-reconciliation.md) and [an index of every pull request](docs/pull-requests.md).
+- Result labels stay strict: real converted content is NOT RUN (`build.sh content` exits 77 without assets), the asset-bound `ui` suite is NOT RUN here, and the larger device round has only a dry-run plan. No device, ARM, audio or visual claim follows from this candidate.
+
 ## 2026-11-13 — Interactive test observations
 
 - Added the later device session to the [integration report](playtest-results/2026-11-12-integration/3caeda0/RESULTS.md): movement calibration, entering the Tool Dealer and returning to Onion.
