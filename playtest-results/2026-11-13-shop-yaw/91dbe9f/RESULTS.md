@@ -1,6 +1,6 @@
 # Resultaten winkels, camerahoeken en kaartbeelden — kandidaat 91dbe9f
 
-**Status: DEELRESULTAAT. Niet volledig, geen PASS voor het geheel.** Opgesteld door Claude Code (laptop) in opdracht van YoshKoz. Issue: #31.
+**Status: DEELRESULTAAT. Niet volledig, geen PASS voor het geheel.** Camera: alle acht hoeken gemeten. Open: winkels op het apparaat en mapaudit. Opgesteld door Claude Code (laptop) in opdracht van YoshKoz. Issue: #31.
 
 ## Identiteit
 
@@ -19,12 +19,12 @@
 | 2 | 60 s | 58.9–59.5 | 35 ms | 20,5 / 30,7 MB | PASS |
 | 3 | 60 s | 58.7–59.3 | 50 ms | 20,5 / 30,7 MB | PASS |
 | 4 | 60 s | 56.6–59.2 | 35 ms | 20,5 / 30,7 MB | PASS |
-| 5 | **24 s totaal** | — | — | — | **NOT RUN (geldig)**: de run stopte na 24 s met een schone exit (rc 0) zonder verklaring; < 60 s actief. Herhaling mislukte omdat de binary toen vervangen was. |
+| 5 | 60 s (run 3, 16:2x UTC) | 57.3–59.4 | 46 ms | 20,4 / 30,7 MB | PASS (run 1 stopte na 24 s met rc 0 en telt niet; run 2 niet gestart door vervangen binary) |
 | 6 | 60 s | 58.0–59.7 | 35 ms | 20,4 / 30,7 MB | PASS |
 | 7 | 60 s | 54.8–58.7 | 50 ms | 20,4 / 30,6 MB | PASS |
 
 - De eerste 10 s-regel (laden/warm-up, tot ~250 ms worst frame) is niet meegeteld. Hoek 7 heeft de laagste fps (54,8) maar blijft ver boven het doel van 30 fps.
-- Geen `Segmentation fault` in deze runs. Hoek 5 is bewust niet als PASS gerapporteerd.
+- Geen `Segmentation fault` in deze runs. Hoek 5 is herhaald (run 3) nadat de `dsh`-sessie gestopt en de kandidaat `e0b175dd…` met de oorspronkelijke `lib` teruggezet was; zelfde save-kopie, zelfde launcher, lock, `ps` voor/na (de ene `ro_miyoo`-regel in `ps-before` is het eigen startcommando).
 - Visueel compromis uit #29 blijft: de gedraaide grond wordt op halve resolutie getekend en 2x opgeschaald.
 - Eerdere rondes (13:43 en daarna) zijn **ongeldig** door gelijktijdige uitvoerders en staan hier niet in.
 
@@ -63,5 +63,5 @@ Host = echte converteerde content, echte game-logica en UI-testharnas, geen fysi
 ## Wat er nodig is om af te ronden
 
 1. YoshKoz wijst één exclusieve device-uitvoerder aan en stopt de `dsh`-sessie (inclusief `dsh-tray`).
-2. Eén nieuwe kandidaat of herinstallatie van `e0b175dd…`; daarna alleen hoek 5 (≥ 60 s) plus S01–S07 via de echte UI met aparte test-save.
-3. Mapaudit afmaken (bankje: bronbestand controleren).
+2. S01–S07 via de echte UI op het apparaat met aparte test-save (route apart).
+3. Mapaudit afmaken (bankje: bronbestand controleren). Hoek 5 is inmiddels gedaan (run 3).
