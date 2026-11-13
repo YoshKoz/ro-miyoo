@@ -11,13 +11,26 @@ the observations for each check; anything not observed stays open.
 The plan below describes the original test round. For another run, record the
 new build's full commit ID and keep its results separate.
 
+## Gates
+
+- **Automated gate, per change:** `./build.sh test`, `./build.sh content`
+  (exit 77 means not run, not passed) and `./build.sh ui` where the SDL
+  development libraries are available. A failing check blocks the change.
+- **Physical gate, per release candidate:** the M01–M06 observations in
+  [the playtest checklist](../packaging/PLAYTEST.md) and the P01–P06 dossier in
+  [physical-closeout.md](physical-closeout.md), checked with
+  `tools/check_physical_evidence.py`. This gates a release or a hand-off to
+  testers. It does not block content work, which merges behind the automated
+  gate.
+
 ## Test work
 
 Prepare and execute the automated parts of this plan, then deliver one
 versioned Miyoo package and a short manual checklist to the tester. Preparing
 the package does not mean it has passed the physical checks.
-Do not add gameplay features during this round. Fix blockers on a separate
+Do not change game code on the branch under test. Fix blockers on a separate
 branch, add regressions, and rebuild with a new identity before retesting.
+Content work on other branches is not blocked by this test round.
 
 Baseline inspected when writing this plan: `48211e9` (main after content,
 menu/shop, decor/cache and audio merges). At execution, resolve current main

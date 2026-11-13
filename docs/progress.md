@@ -8,6 +8,10 @@ The latest recorded device candidate is `3caeda0`. Its [integration report](../p
 
 A later interactive session on the same build reached the Tool Dealer and returned to Onion. M01, M02 and M05 have partial observations; M03, M04 and M06 remain open. YoshKoz must record the remaining physical observations separately. Audio has not been verified by listening.
 
+Content work continues behind the automated checks. The physical checklist gates a
+release candidate; it does not gate ordinary merges or new maps and NPCs. See
+[the integration playtest gates](integration-playtest.md#gates).
+
 | Milestone | Current state |
 |---|---|
 | M0: Build tools | ARM builds work with an external compiler and Miyoo SDL libraries. See [BUILD.md](../BUILD.md). |

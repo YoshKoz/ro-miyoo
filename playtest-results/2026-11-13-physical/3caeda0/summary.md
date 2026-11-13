@@ -39,4 +39,4 @@ after SELECT and after the relaunch.
 ## Dossier check
 
 `python3 tools/check_physical_evidence.py playtest-results/2026-11-13-physical/3caeda0/result.json` exits 1
-(physical confirmation missing, P04 not executed). That is the correct outcome and is not hidden.
+(all six checks report not executed and missing physical confirmation). That is the correct outcome and is not hidden.
