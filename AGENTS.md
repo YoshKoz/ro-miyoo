@@ -2,6 +2,17 @@
 
 Offline single-player C99 game for the Miyoo Mini Plus. Read `README.md`, `BUILD.md` and `AI_REVIEW.md` first.
 
+## Task board
+`BOARD.md` lists the open work; `board/cards/` holds one file per task and is the source of truth. Claim a card before starting, so two agents do not take the same job:
+
+```sh
+python3 tools/board.py next                        # startable work
+python3 tools/board.py claim QA-001 --owner codex  # take one card
+python3 tools/board.py finish QA-001 --evidence playtest-results/<dir>/RESULTS.md
+```
+
+`finish` refuses an unticked acceptance box or a missing evidence path. Never edit `BOARD.md` by hand; run `board.py render`, and regenerate instead of merging it. Protocol: `board/README.md`.
+
 ## Work split (keep token use low)
 - **Host work** (code, tests, review, docs): any agent. Run `./build.sh test`; CI runs it on every PR. `content` and `ui` need locally converted assets and are not available in CI or the cloud agent.
 - **Device work** (Miyoo over ssh, LAN only): exactly one executor at a time, never from a cloud agent. Use `tools/devtest.sh`; it refuses to run while another agent harness or a game is running and holds `/tmp/ro-device.lock`.

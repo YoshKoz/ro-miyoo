@@ -1,0 +1,35 @@
+---
+id: QA-002
+title: Record all eight camera-angle device timings
+milestone: M1
+lane: evidence
+priority: normal
+status: ready
+owner: unclaimed
+gate: automated
+depends-on: []
+evidence: []
+updated: 2026-11-14
+---
+
+## Goal
+
+Time all eight camera angles on the device, so yaw-driven drawing cost is a
+measured number instead of an assumption.
+
+## Acceptance criteria
+
+- [ ] All eight angles timed on one identified binary sha256
+- [ ] Frame time and resident memory recorded per angle
+- [ ] Any angle slower than the 30 fps target called out as a defect
+- [ ] Raw `log.txt` kept beside the results
+
+## Touch points
+
+- `bench/` - existing device benchmarks
+- `docs/execute-shop-yaw-results.md` - the assignment that asks for these timings
+- `docs/integration-playtest.md` - how to identify the build
+
+## Notes
+
+- Report the binary hash and package with the numbers; a timing without a build is not evidence.

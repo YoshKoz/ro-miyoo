@@ -19,3 +19,7 @@ jobs:
         run: git ls-files "*.sh" ":!playtest-results/" | xargs shellcheck   # playtest-results holds archived evidence copies
       - name: python tests
         run: python3 tools/test_physical_evidence.py
+      - name: board tests
+        run: python3 -m unittest discover -s tools -p 'test_board.py'
+      - name: board check
+        run: python3 tools/board.py check
