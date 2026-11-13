@@ -1,0 +1,19 @@
+name: copilot-setup-steps
+
+# Environment for the GitHub Copilot coding agent: the host toolchain, so it can run ./build.sh test and ./build.sh host.
+# Converted game assets are not in the repository, so `content` and `ui` cannot run there.
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc make shellcheck libsdl2-dev libsdl2-ttf-dev libsdl2-mixer-dev

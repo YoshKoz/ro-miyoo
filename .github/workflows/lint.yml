@@ -1,0 +1,21 @@
+name: lint
+
+# Cheap static checks on every pull request: shell scripts and the Python evidence tooling.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: git ls-files "*.sh" ":!playtest-results/" | xargs shellcheck   # playtest-results holds archived evidence copies
+      - name: python tests
+        run: python3 tools/test_physical_evidence.py
