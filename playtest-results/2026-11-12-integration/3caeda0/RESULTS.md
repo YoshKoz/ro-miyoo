@@ -35,10 +35,29 @@ Status: AUTOMATED PARTS RUN; LATER INTERACTIVE DEVICE SESSION PARTIALLY RECORDED
 | A06 | PASS | host packaged-content + UI + device demo, `device-savecases.txt` | map, position, facing, level/EXP, zeny, stats, status points, item ids/counts, HP/SP, kills and respawn point survive; on device the v3 progressed case reloads identical. |
 | A07 | FAIL → fixed | host UI + fixture + device demo | **Defect D1** (below). After the fix: unloadable save kept as `<save>.bad-<time>`; truncated, bit-flipped, v1 and trailing-byte saves rejected without crash (`host-test.log`). |
 | A08 | PASS | host UI + content under ASan/UBSan/LSan | 80 warps through `ro_tick` and 80 rendered map changes through the real main loop (ground, decor, BGM reload): no sanitizer report, no leak. Device: 10-minute soak RSS flat. |
-| M01, M03, M04, M06 | NOT RUN | later session transcript, below | no completed checklist cases recorded; route toward M03 started, but no field/combat result recorded |
-| M02 | NOT RUN (full case) | later session transcript, below | Tool Dealer interior reached; complete town/field/interior cycle and music checks not recorded |
-| M05 | NOT RUN (full case) | later session transcript, below | SELECT restored MainUI and audioserver; save reload reported working, but full before/after state and audible restoration not verified |
+| M01 | INCOMPLETE; build unconfirmed | later session transcript, below | directional movement calibrated; full physical-button and visual checks remain open |
+| M02 | INCOMPLETE; build unconfirmed | later session transcript, below | Tool Dealer interior reached and NPC visible; complete travel cycle and music checks remain open |
+| M03 | OPEN | later session transcript, below | route toward the field started; no field arrival or combat observations recorded |
+| M04 | OPEN | later session transcript, below | shop reached, but no purchase, sale, potion use or stat allocation recorded |
+| M05 | INCOMPLETE; build unconfirmed | later session transcript, below | SELECT restored MainUI and audioserver; reload reported working; full state comparison and audible restoration remain open |
+| M06 | OPEN | later session transcript, below | no completed repeat walk/fight/menu/SELECT cycle recorded |
 | Final 10-minute soak | PASS (demo only) | device demo, `device-soak-10min.txt` | see below; a lighter load than hand-played combat |
+
+### Physical checklist ownership and open checks
+
+YoshKoz must confirm whether the later physical session ran build `3caeda0`. If it did, YoshKoz must
+complete the M01–M06 observations for that build, identifying which checks were actually performed.
+The transcript observations above remain provisional until that confirmation; they do not establish a
+full-case PASS. Each unobserved check below stays open independently.
+
+| ID | Checks still open for YoshKoz |
+|---|---|
+| M01 | Confirm physical input in all four directions and every button; real player/monster rendering, colors/orientation, readable HUD and correct button mapping. Injected movement alone does not complete these checks. |
+| M02 | Complete town → field → town → Tool Dealer → town; check each entrance/exit, sticking and warp bounce, music changes, tree/building visibility and player occlusion. Record the observed wrong-door route and corner snags separately from untested checks. |
+| M03 | Confirm field arrival; fight multiple monsters among dense trees, hold A, use Bash (X) repeatedly and collect drops; observe smoothness/stutters and hit/damage/Bash/death audio, recording stutter timestamps. |
+| M04 | Record initial zeny/potions; buy two at 50 each, take damage and drink one through the menu, sell one at 25, allocate one STR point; verify exact zeny/item/HP/STR/point changes, pause menus and absence of accidental transactions. |
+| M05 | Compare map, position, level/EXP, zeny, potions and STR before SELECT and after relaunch; resolve the unexpected position; physically confirm Onion sound restoration. Process restoration and a successful load message are already reported, subject to build confirmation. |
+| M06 | After relaunch, repeat a short walk, fight, menu interaction and SELECT; verify behavior remains correct and Onion returns with audible sound. |
 
 ## Session timeline and measurements
 
