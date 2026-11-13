@@ -61,6 +61,13 @@ assets() {
         cp data/conv/icons/*.png assets/icons/
         echo "assets: $(find assets/icons -name '*.png' | wc -l) item icons from data/conv"
     fi
+    # window chrome (tools/ro_ui.py): basic_interface/ flat, menu_icon/ as its own subdirectory
+    if [ -d data/conv/ui/basic_interface ]; then
+        mkdir -p assets/ui
+        cp data/conv/ui/basic_interface/*.png assets/ui/
+        [ -d data/conv/ui/menu_icon ] && cp -r data/conv/ui/menu_icon assets/ui/
+        echo "assets: $(find assets/ui -name '*.png' | wc -l) ui bitmaps from data/conv"
+    fi
     for d in wav bgm; do
         if [ -d "data/conv/$d" ] && [ -n "$(ls -A "data/conv/$d")" ]; then
             mkdir -p "assets/$d"
@@ -74,7 +81,16 @@ assets() {
         echo "assets: game db from data/conv"
     fi
     python3 tools/gen_playtest_map.py assets/maps/playtest.txt
-    cp "$(find_font)" assets/fonts/LiberationSans-Regular.ttf
+    # text font: Malgun Gothic (the Windows face that replaced Gulim, which the client uses) subset to the glyphs
+    # the game prints; FONT= overrides with any TTF, and without either source Liberation Sans is used.
+    if [ -n "${FONT:-}" ]; then
+        cp "$FONT" assets/fonts/ro_font.ttf
+    elif [ -f data/raw/fonts/malgun.ttf ]; then
+        uv run --quiet --with fonttools python tools/ro_font.py data/raw/fonts/malgun.ttf assets/fonts/ro_font.ttf
+    else
+        cp "$(find_font)" assets/fonts/ro_font.ttf
+        echo "assets: no data/raw/fonts/malgun.ttf, using Liberation Sans"
+    fi
     if [ -f data/conv/icon.png ]; then cp data/conv/icon.png assets/icon.png
     else uv run --quiet tools/gen_icon.py assets/icon.png; fi
     du -sh assets

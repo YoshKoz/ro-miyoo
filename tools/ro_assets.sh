@@ -63,6 +63,12 @@ node "$ex" --extract data/raw --grf "$grf" \
 find data/raw/data/wav -name '*.wav' -exec cp {} data/conv/wav/ \;
 echo "sfx: $(find data/conv/wav -name '*.wav' | wc -l) wav files"
 
+# window chrome for the menu: the client's own tab slices, buttons and menu icons (tools/ro_ui.py turns the
+# palettised BMPs with their magenta key into RGBA PNGs)
+node "$ex" --extract data/raw --grf "$grf" \
+    --match "^data\\\\texture\\\\(유저인터페이스\\\\)?basic_interface\\\\[^\\\\]+\\.bmp\$|menu_icon\\\\[^\\\\]+\\.bmp\$" > /dev/null
+uv run --quiet --with pillow python tools/ro_ui.py "data/raw/data/texture/유저인터페이스" data/conv/ui
+
 # the warp portal effect sprite, drawn at every warp cell: only the first of its 8 near-identical swirls, at half
 # resolution, because an effect that is 0.54 zoom on screen does not need native pixels under a 48 MiB budget
 node "$ex" --extract data/raw --grf "$grf" --match "^data\\\\sprite\\\\npc\\\\portal\\.(spr|act)$" > /dev/null
