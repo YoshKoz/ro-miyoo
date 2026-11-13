@@ -15,6 +15,10 @@ void ro_render_free(RoRenderer *r);
 void ro_render_frame(RoRenderer *r, const RoWorld *w);
 /* The finished frame: RO_SCREEN_W x RO_SCREEN_H RGB565, valid until ro_render_free. */
 const uint16_t *ro_render_pixels(const RoRenderer *r);
+/* Camera yaw in 45-degree steps (0..7). dir = +1 turns the view one step right, -1 left.
+ * The step is presentation state: it is not saved and does not touch the simulation. */
+void ro_render_rotate(RoRenderer *r, int dir);
+int  ro_render_yaw(const RoRenderer *r);
 /* Per-section draw cost, accumulated over frames until taken (perf log). */
 enum { RP_CLEAR, RP_GROUND, RP_SHADOW, RP_SPRITE, RP_HUD, RP_TEXT, RP_N };
 typedef struct {

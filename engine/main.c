@@ -2,8 +2,9 @@
  *
  * Miyoo Mini Plus (steward-fu SDL2 key events): D-pad = arrows, A = Space (attack), X = LShift (Bash),
  * B = LCtrl (use potion; drops are picked up by walking over them), START = Return or MENU = Esc (pause),
- * SELECT = RCtrl (save + quit).
- * PC preview: WASD/arrows, J or Space = attack, K = interact, L = Bash, Esc = pause, Q = save + quit.
+ * SELECT = RCtrl (save + quit), L = Tab and R = Backspace (turn the camera in 45-degree steps).
+ * PC preview: WASD/arrows, J or Space = attack, K = interact, L = Bash, Esc = pause, Q = save + quit,
+ * Tab/Backspace = turn the camera.
  */
 #include <SDL2/SDL.h>
 #include <stdio.h>
@@ -102,7 +103,7 @@ int main(int argc, char **argv) {
     const char *asset_dir = DEFAULT_ASSETS;
     const char *save_path = RO_SAVE_PATH;
     const char *shot_path = NULL;
-    int headless = 0, fresh = 0, shot_ticks = 120, demo = 0, show_perf = 1, run_ms = 0;
+    int headless = 0, fresh = 0, shot_ticks = 120, demo = 0, show_perf = 1, run_ms = 0, yaw = 0;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--headless") == 0) headless = 1;
@@ -116,9 +117,10 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--shot-ticks") == 0 && i + 1 < argc) shot_ticks = atoi(argv[++i]);
         else if (strcmp(argv[i], "--no-perf") == 0) show_perf = 0;
         else if (strcmp(argv[i], "--run-ms") == 0 && i + 1 < argc) run_ms = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--yaw") == 0 && i + 1 < argc) yaw = atoi(argv[++i]);
         else if (strcmp(argv[i], "--help") == 0) {
             printf("usage: %s [--map f] [--assets dir] [--font f] [--save-path f] [--new] [--headless]\n"
-                   "          [--shot out.ppm] [--shot-ticks n] [--demo] [--no-perf] [--run-ms n]\n",
+                   "          [--shot out.ppm] [--shot-ticks n] [--demo] [--no-perf] [--run-ms n] [--yaw step]\n",
                    argv[0]);
             return 0;
         }
@@ -230,6 +232,7 @@ int main(int argc, char **argv) {
         return 1;
     }
     printf("init done: VmRSS=%ld kB\n", proc_kb("VmRSS:"));
+    for (int i = 0; i < yaw; i++) ro_render_rotate(r, +1);   /* screenshot/benchmark camera angle */
 
     RoInput in;
     memset(&in, 0, sizeof in);
@@ -259,6 +262,8 @@ int main(int argc, char **argv) {
                 case SDLK_SPACE: case SDLK_j: in.attack = 1; uk.a = 1; break;
                 case SDLK_LCTRL: case SDLK_k: in.interact = 1; uk.b = 1; break;
                 case SDLK_LSHIFT: case SDLK_l: in.skill = 1; break;
+                case SDLK_TAB: ro_render_rotate(r, +1); break;        /* L: turn the camera right */
+                case SDLK_BACKSPACE: ro_render_rotate(r, -1); break;  /* R: turn the camera left */
                 case SDLK_UP: case SDLK_w: uk.up = 1; break;
                 case SDLK_DOWN: case SDLK_s: uk.down = 1; break;
                 case SDLK_LEFT: case SDLK_a: uk.left = 1; break;

@@ -193,6 +193,79 @@ void sg_quad_key(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
     quad_impl(d, x0, y0, x1, y1, tex, uv, 255, 255, 255, key);
 }
 
+/* x where the segment (ax,ay)-(bx,by) crosses the horizontal line y = sy. */
+static inline float edge_cross(float ax, float ay, float bx, float by, float sy)
+{
+    return ax + (sy - ay) * (bx - ax) / (by - ay);
+}
+
+void sg_affine_quad(SgSurf *d, float px, float py,
+                    float exx, float exy, float eyx, float eyy,
+                    const SgSurf *tex,
+                    float u0, float v0, float ux, float vx, float uy, float vy,
+                    uint8_t tr, uint8_t tg, uint8_t tb, int key)
+{
+    if (!d || !d->px || !d->w || !d->h || !tex || !tex->px || tex->w <= 0 || tex->h <= 0) return;
+    float det = exx * eyy - exy * eyx;
+    if (!(det > 1e-6f || det < -1e-6f)) return;   /* also rejects NaN */
+
+    const float c1x = px + exx, c1y = py + exy;
+    const float c2x = c1x + eyx, c2y = c1y + eyy;
+    const float c3x = px + eyx, c3y = py + eyy;
+    const float cx[4] = { px, c1x, c2x, c3x }, cy[4] = { py, c1y, c2y, c3y };
+    float miny = fminf(fminf(cy[0], cy[1]), fminf(cy[2], cy[3]));
+    float maxy = fmaxf(fmaxf(cy[0], cy[1]), fmaxf(cy[2], cy[3]));
+    int ys = (int)ceilf(miny - 0.5f), ye = (int)floorf(maxy - 0.5f);
+    if (ys < 0) ys = 0;
+    if (ye > d->h - 1) ye = d->h - 1;
+
+    /* per-pixel steps of the inverse transform i(x,y), j(x,y) */
+    const float di = eyy / det, dj = -exy / det;
+    const float du = di * ux + dj * uy, dv = di * vx + dj * vy;
+    const int tw = tex->w, th = tex->h, ts = tex->stride;
+    const uint16_t *tp = tex->px;
+    const int plain = tr == 255 && tg == 255 && tb == 255;
+    const uint32_t mr = (uint32_t)tr + 1, mg = (uint32_t)tg + 1, mb = (uint32_t)tb + 1;
+
+    for (int y = ys; y <= ye; y++) {
+        const float sy = (float)y + 0.5f;
+        float xmin = 1e30f, xmax = -1e30f;
+        for (int k = 0; k < 4; k++) {
+            int n = (k + 1) & 3;
+            if ((cy[k] <= sy && cy[n] > sy) || (cy[n] <= sy && cy[k] > sy)) {
+                float x = edge_cross(cx[k], cy[k], cx[n], cy[n], sy);
+                if (x < xmin) xmin = x;
+                if (x > xmax) xmax = x;
+            }
+        }
+        int xa = (int)ceilf(xmin - 0.5f), xb = (int)floorf(xmax - 0.5f);
+        if (xa < 0) xa = 0;
+        if (xb > d->w - 1) xb = d->w - 1;
+        if (xa > xb) continue;
+
+        const float fx = (float)xa + 0.5f - px, fy = sy - py;
+        const float i0 = (eyy * fx - eyx * fy) / det;
+        const float j0 = (exx * fy - exy * fx) / det;
+        float u = u0 + i0 * ux + j0 * uy, v = v0 + i0 * vx + j0 * vy;
+        uint16_t *out = d->px + (long)y * d->stride + xa;
+        for (int x = xa; x <= xb; x++, u += du, v += dv, out++) {
+            float fu = u < 0.0f ? 0.0f : (u >= (float)tw ? (float)(tw - 1) : u);
+            float fv = v < 0.0f ? 0.0f : (v >= (float)th ? (float)(th - 1) : v);
+            uint16_t c = tp[(int)fv * ts + (int)fu];
+            if (key >= 0) {
+                if (c != (uint16_t)key) *out = c;
+            } else if (plain) {
+                *out = c;
+            } else {
+                uint32_t r = (((c >> 11) & 31) * mr) >> 8;
+                uint32_t g = (((c >> 5) & 63) * mg) >> 8;
+                uint32_t b = ((c & 31) * mb) >> 8;
+                *out = (uint16_t)((r << 11) | (g << 5) | b);
+            }
+        }
+    }
+}
+
 void sg_blit_key(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
                  int dx, int dy, uint16_t key)
 {
