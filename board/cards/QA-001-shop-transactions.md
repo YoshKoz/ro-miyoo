@@ -34,3 +34,5 @@ pending assignment in `docs/execute-shop-yaw-results.md`.
 
 - Automated evidence does not need the physical M01-M06 checklist; keep the two separate.
 - PR #24 supplied the plan. Merging it is not evidence that these tests ran.
+- The assignment asks for one results/fix PR covering QA-001, QA-002 and
+  QA-003. Claim them together under one owner if you run them as one pass.

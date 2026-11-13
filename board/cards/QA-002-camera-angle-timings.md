@@ -33,3 +33,5 @@ measured number instead of an assumption.
 ## Notes
 
 - Report the binary hash and package with the numbers; a timing without a build is not evidence.
+- The assignment asks for one results/fix PR covering QA-001, QA-002 and
+  QA-003. Claim them together under one owner if you run them as one pass.
