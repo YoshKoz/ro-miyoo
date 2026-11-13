@@ -19,12 +19,12 @@
 | 2 | 60 s | 58.9–59.5 | 35 ms | 20,5 / 30,7 MB | PASS |
 | 3 | 60 s | 58.7–59.3 | 50 ms | 20,5 / 30,7 MB | PASS |
 | 4 | 60 s | 56.6–59.2 | 35 ms | 20,5 / 30,7 MB | PASS |
-| 5 | 60 s (run 3, 16:2x UTC) | 57.3–59.4 | 46 ms | 20,4 / 30,7 MB | PASS (run 1 stopte na 24 s met rc 0 en telt niet; run 2 niet gestart door vervangen binary) |
+| 5 | 60 s (poging 3) | 57.3–59.4 | 46 ms | 20,4 / 30,7 MB | PASS. Poging 1 (`yaw5-run1-incomplete.log`): proces gedood door Onion `_shutdown`, rc 143, log eindigt direct na de startregel. Poging 2 (`yaw5-run2.log`): schone exit na 24 s (rc 0) zonder verklaring, < 60 s actief. Poging 3 (`yaw5-run3.log`) na het stoppen van de tweede sessie: 75 s. Zie `yaw.csv` (een rij per poging). |
 | 6 | 60 s | 58.0–59.7 | 35 ms | 20,4 / 30,7 MB | PASS |
 | 7 | 60 s | 54.8–58.7 | 50 ms | 20,4 / 30,6 MB | PASS |
 
 - De eerste 10 s-regel (laden/warm-up, tot ~250 ms worst frame) is niet meegeteld. Hoek 7 heeft de laagste fps (54,8) maar blijft ver boven het doel van 30 fps.
-- Geen `Segmentation fault` in deze runs. Hoek 5 is herhaald (run 3) nadat de `dsh`-sessie gestopt en de kandidaat `e0b175dd…` met de oorspronkelijke `lib` teruggezet was; zelfde save-kopie, zelfde launcher, lock, `ps` voor/na (de ene `ro_miyoo`-regel in `ps-before` is het eigen startcommando).
+- Geen `Segmentation fault` in deze runs. Hoek 5 is herhaald (poging 3) nadat de `dsh`-sessie gestopt en de kandidaat `e0b175dd…` met de oorspronkelijke `lib` teruggezet was; zelfde save-kopie, zelfde launcher, lock, `ps` voor/na (de ene `ro_miyoo`-regel in `ps-before` is het eigen startcommando).
 - Visueel compromis uit #29 blijft: de gedraaide grond wordt op halve resolutie getekend en 2x opgeschaald.
 - Eerdere rondes (13:43 en daarna) zijn **ongeldig** door gelijktijdige uitvoerders en staan hier niet in.
 
@@ -36,12 +36,12 @@
 
 ## Winkels S01–S07
 
-Op het apparaat uitgevoerd via de echte game-UI met **softwarematige toetsinvoer** (`/dev/input/event0`, geen fysieke knoppen), kandidaat `e0b175dd…`, exclusief (`dsh` gestopt en uitgeschakeld, lock, `ps` voor elke run). Elke run start een **disposable fixture-save** naast de Tool Dealer (prt_in cel 126,123) met een benoemd zeny/inventaris, gemaakt met de eigen `ro_save`; tijdens de transactie wordt niets gepatcht. Tool Dealer verkoopt o.a. Red Potion (id 501, 50 z, verkoop 25 z), Magnifier (611, 40 z). Uitslag uit de save die het spel na afloop met SELECT wegschrijft (gelezen met `savetool dump`).
+Op het apparaat uitgevoerd via de echte game-UI met **softwarematige toetsinvoer** (`/dev/input/event0`, geen fysieke knoppen), kandidaat `e0b175dd…`, met lock en `ps` voor elke run (`logs/device/ps/`). Elke run start een **disposable fixture-save** naast de Tool Dealer (prt_in cel 126,123) met een benoemd zeny/inventaris, gemaakt met de eigen `ro_save`; tijdens de transactie wordt niets gepatcht. Tool Dealer verkoopt o.a. Red Potion (id 501, 50 z, verkoop 25 z), Magnifier (611, 40 z). Uitslag uit de save die het spel na afloop met SELECT wegschrijft (gelezen met `savetool dump`).
 
 | ID | Voor → na | Verdict |
 |---|---|---|
 | S01 openen/sluiten zonder actie | zeny 1000 → 1000, Red Potion 3 → 3, HP 44 → 44 | PASS |
-| S02 twee aankopen | zeny 1000 → 900 (2 × 50), Red Potion 3 → 5; geen extra aankoop door key-repeat | PASS |
+| S02 twee aankopen (device) | zeny 1000 → 900 (2 × 50), Red Potion 3 → 5; geen extra aankoop door key-repeat | PASS |
 | S03 potion terwijl gewond | HP 14 → 44 (begrensd op max-HP, exacte heling niet zichtbaar), Red Potion 2 → 1 | PASS |
 | S04 verkoop | zeny 1000 → 1025 (+25), Red Potion 3 → 2 | PASS |
 | S05 te weinig zeny | zeny 10 → 10, geen item | PASS (aankoop geweigerd) |
@@ -49,14 +49,25 @@ Op het apparaat uitgevoerd via de echte game-UI met **softwarematige toetsinvoer
 | S07 save/reload | save van S02 herstart en opnieuw bewaard: identiek (zeny 900, Red Potion 5) | PASS |
 | Toegangsroute stad → Tool Dealer → stad | — | **NOT RUN / BLOCKED**: fixture gebruikt; route apart niet bewezen |
 
-Kanttekeningen: invoer is software-injectie, geen fysieke knoppentest; de speler start via een fixture-save en niet via de looproute; het gemeten gedrag is op één binary/save-familie gedaan; S03 meet alleen dat HP stijgt tot max. Eerdere hostresultaten (`logs/host/`) blijven als aanvullend bewijs. Tools: `shop-tools/`.
+Kanttekeningen: invoer is software-injectie, geen fysieke knoppentest; de speler start via een fixture-save en niet via de looproute; het gemeten gedrag is op één binary/save-familie gedaan; S03 meet alleen dat HP stijgt tot max. Eerdere hostresultaten (`logs/host/`, `transactions.csv`) zijn **deels vergelijkbaar** (de host koopt 3 potions, niet 2; ontbrekende voor/na-waarden staan als ONBEKEND) en geen exacte S02-run. Tools: `shop-tools/`.
 
-## Kaartbeelden (host-screenshots, geen devicecapture)
+## Kaartbeelden (host, geen devicecapture)
 
-`shots/`: Prontera bij drie warps, prt_fild08 midden, prt_in. Gebouwen, bomen en planters renderen; bij `prt_in` is de eerste NPC (Wedding Shop Dealer) gekozen, niet de Tool Dealer. **Een bankje is niet gezien** — niet bewezen afwezig in de bron. `map-coverage.csv`: bron → conversie → pakket → runtime is niet apart gecontroleerd; alleen "zichtbaar frame" op host. **Mapaudit: NOT COMPLETE.**
+**Visueel bewijs is NIET BIJGELEVERD in git**: de frames zijn met lokaal geconverteerde (van Gravity afgeleide) assets gerenderd en `.gitignore` sluit `*.png` uit. `shots-NOT-INCLUDED.txt` bevat de sha256 van de lokaal bewaarde frames.
+
+| Object | Bron (RSW) | Conversie | Pakket (.rdec) | Runtime-frame | Verdict |
+|---|---|---|---|---|---|
+| Prontera bankje (`외부소품/벤치01.rsm`) | 19 instanties | type 31, 88×65 px, 19 geplaatst | `prontera.rdec` 19 plaatsingen op dezelfde cellen (bv. 156,182 / 162,188 / 150,188) | zichtbaar rond de fontein (host-frame) | PASS (host) |
+| prt_fild08 bankje | 2 instanties | type 15 | 565 placements totaal | zichtbaar (host-frame) | PASS (host) |
+| Prontera gebouw | niet apart geteld | — | — | huis zichtbaar bij warp 1 (host-frame) | PARTIAL |
+| prt_fild08 bomen | — | — | — | boomgroep zichtbaar, lichte see-through (host-frame) | PARTIAL |
+| prt_in stoelen/vloer/decor | 3 × `긴의자`, 58 × `모로코_의자`, ... | getypt en geplaatst (507 placements) | — | houten bank/kist-achtig object zichtbaar; de eerste NPC is de Wedding Shop Dealer, niet de Tool Dealer | PARTIAL |
+
+Bron → conversie → pakket is vergeleken met een draai van `ro_decor.py` op de bron-RSW (zonder renderen: instantietellingen 1302 / 565 / 507 komen overeen met de verpakte `.rdec`). Geen bronbestanden zijn gecommit. Mapaudit: voltooid voor de benoemde objecten op host; niet op het apparaat gecapturet.
 
 ## Eigenaarschap van het apparaat en blokkades
 
+- Exclusiviteit van de yaw-rondes 15:26–15:39 en poging 3 staat in `logs/device/ps/` (`ps` voor/na elke hoek; de ene `ro_miyoo`-regel is het eigen startcommando van de uitvoerder). Binary-hash vóór de runs is een uitvoerdersverklaring (`e0b175dd…`, ook in `logs/device-shop/binary-sha256.txt` voor de winkelruns); niet onafhankelijk vastgesteld.
 - Meerdere uitvoerders hebben tegelijk via ssh op de Miyoo getest. Een van hen is een **DeepSeek-harness-sessie (`dsh`) op dezelfde laptop**; het proces is op verzoek gestopt maar werd automatisch opnieuw gestart (`dsh-tray`). Exclusief eigenaarschap is **niet vastgesteld**; er zijn geen apparaatruns meer gedaan sinds 15:39 UTC.
 - De Miyoo viel eenmaal uit via Onion's eigen `_shutdown` tijdens hoek 5 (batterij 56%); oorzaak niet vastgesteld.
 - Audio: `audioserver` start niet (`MI_AO_SetPubAttr a0052009`). Dezelfde fout staat al in het log van 13:43. Geluid is historisch door de eigenaar bevestigd (PR #22) en niet opnieuw getest.
