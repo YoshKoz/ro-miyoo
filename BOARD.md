@@ -25,9 +25,9 @@ _Nothing here._
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
-| QA-016 | Review guarded harness and combined expanded-test candidate | evidence | M5 | high | Perplexity | - |
+| QA-016 | Review guarded harness and combined expanded-test candidate _(#44)_ | evidence | M5 | high | Perplexity | - |
 | ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(#42)_ | rendering | M6 | normal | PR-42 | - |
-| QA-013 | Shared host test basis, evidence and S05 parser fix | evidence | M5 | normal | Perplexity | - |
+| QA-013 | Shared host test basis, evidence and S05 parser fix _(#44)_ | evidence | M5 | normal | Perplexity | - |
 | PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |
 
 ## Blocked (4)

@@ -6,6 +6,7 @@ lane: evidence
 priority: high
 status: review
 owner: Perplexity
+pr: 44
 gate: automated
 depends-on: []
 evidence: [playtest-results/2026-11-13-expanded-harness/2537e74/RESULTS.md]

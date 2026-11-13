@@ -1,4 +1,5 @@
-f4bd38a22a0636e1cacfa14fed31b6b5ac1ea672c9399d3d4cf12bd856842294  ./RESULTS.md
+68fb16eb05eef901df5428fd747c0c4370b4dad9378600778b679f0a977afd92  ./RESULTS.md
+c98c24de2d374c2e4d59141cdcfde75f4636e5b534880fa8a4846d358a17562c  ./board-optimized.log
 c3b8c5baf4ec5eea179a19141945b6e2cc1c75ae5581c950c7d902a1ff325e6e  ./clang/commit.txt
 77467400b91c4cebb6c3e29d8a611af518a2f4078c22baf276b0a1373e996bf5  ./clang/compiler-version.txt
 34e04e5dfdef2ac7824847b207c738f63b160d62808b19a690babf346484577e  ./clang/edges/cancel/normal-result.json

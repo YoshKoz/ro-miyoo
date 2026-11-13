@@ -25,6 +25,7 @@ ons geen SSH naar de Miyoo, ARM-uitvoering of echte clientcontenttest gedaan.
 | Dezelfde harness onder Python `-O` | PASS, 50 tests | `harness-optimized.log` |
 | S05 exacte inventarisregressie | PASS, 3 tests normaal en onder `-O` | `static-board.log` |
 | Taakbord | PASS, 19 unittests en 16 geldige kaarten | `static-board.log` |
+| Taakbord onder Python `-O` | PASS, 19 tests; aanvullende verificatie na de bronrun | `board-optimized.log` |
 | Bestaande fysieke-dossierstructuur | PASS, 5 unittests; geen fysiek spelbewijs | `static-board.log` |
 | Shellcheck | PASS op alle tracked scripts buiten archiefdata | `static-board.log` |
 | GCC 15.2.0: werkelijke main/UI-route | PASS, 22 checks plus 3 koude-herstartchecks | `gcc/none/`, `gcc/runner.log` |
