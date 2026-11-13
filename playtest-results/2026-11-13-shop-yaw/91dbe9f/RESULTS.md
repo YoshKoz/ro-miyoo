@@ -1,6 +1,6 @@
 # Resultaten winkels, camerahoeken en kaartbeelden — kandidaat 91dbe9f
 
-**Status: DEELRESULTAAT. Niet volledig, geen PASS voor het geheel.** Camera: alle acht hoeken gemeten. Open: winkels op het apparaat en mapaudit. Opgesteld door Claude Code (laptop) in opdracht van YoshKoz. Issue: #31.
+**Status: DEELRESULTAAT. Niet volledig, geen PASS voor het geheel.** Camera: alle acht hoeken gemeten. Winkels S01–S07 op het apparaat: PASS (met fixture, softwareinvoer). Open: toegangsroute en mapaudit. Opgesteld door Claude Code (laptop) in opdracht van YoshKoz. Issue: #31.
 
 ## Identiteit
 
@@ -36,18 +36,20 @@
 
 ## Winkels S01–S07
 
-| ID | Host | Apparaat |
-|---|---|---|
-| Toegangsroute + terugweg | — | **NOT RUN** (geen betrouwbare exclusieve toegang; eerdere open-loop routes mislukten) |
-| S01 openen/sluiten zonder actie | PASS (`ui`: B sluit de shop zonder potion te drinken, zeny/count ongewijzigd) | **NOT RUN** |
-| S02 twee aankopen | PASS (`content` A04: kopen 3 Red Potion, 1000 → 850 z, count 0 → 3; UI: Milk 5000 → 4975, x0 → x1) | **NOT RUN** |
-| S03 potion terwijl gewond | PASS (`content` A04: HP 1 → 44, count 1 → 0) | **NOT RUN** |
-| S04 verkoop | PASS (`content` A04: verkoop 2 Red Potion, +50 z exact, count 3 → 1; UI: 4975 → 5000) | **NOT RUN** |
-| S05 te weinig zeny | zie `logs/host/content.log` (niet apart geëxtraheerd) | **NOT RUN** |
-| S06 inventorygrens | PASS (`content` A04: vol inventaris, stapelen werkt) | **NOT RUN** |
-| S07 save/reload | PASS (`ui`: restart herstelt save: zeny 1234, hp 44, positie identiek) | **NOT RUN** |
+Op het apparaat uitgevoerd via de echte game-UI met **softwarematige toetsinvoer** (`/dev/input/event0`, geen fysieke knoppen), kandidaat `e0b175dd…`, exclusief (`dsh` gestopt en uitgeschakeld, lock, `ps` voor elke run). Elke run start een **disposable fixture-save** naast de Tool Dealer (prt_in cel 126,123) met een benoemd zeny/inventaris, gemaakt met de eigen `ro_save`; tijdens de transactie wordt niets gepatcht. Tool Dealer verkoopt o.a. Red Potion (id 501, 50 z, verkoop 25 z), Magnifier (611, 40 z). Uitslag uit de save die het spel na afloop met SELECT wegschrijft (gelezen met `savetool dump`).
 
-Host = echte converteerde content, echte game-logica en UI-testharnas, geen fysieke input en geen apparaat. `transactions.csv` bevat de exacte host-delta's die in de logs staan. Deze hostresultaten vervangen de gevraagde device-UI-transacties **niet**.
+| ID | Voor → na | Verdict |
+|---|---|---|
+| S01 openen/sluiten zonder actie | zeny 1000 → 1000, Red Potion 3 → 3, HP 44 → 44 | PASS |
+| S02 twee aankopen | zeny 1000 → 900 (2 × 50), Red Potion 3 → 5; geen extra aankoop door key-repeat | PASS |
+| S03 potion terwijl gewond | HP 14 → 44 (begrensd op max-HP, exacte heling niet zichtbaar), Red Potion 2 → 1 | PASS |
+| S04 verkoop | zeny 1000 → 1025 (+25), Red Potion 3 → 2 | PASS |
+| S05 te weinig zeny | zeny 10 → 10, geen item | PASS (aankoop geweigerd) |
+| S06 inventorygrens | volle inventaris (24 slots): Red Potion geweigerd, geen wijziging; stapelen Magnifier 5000 → 4960 (-40), 611 ×1 → ×2 | PASS |
+| S07 save/reload | save van S02 herstart en opnieuw bewaard: identiek (zeny 900, Red Potion 5) | PASS |
+| Toegangsroute stad → Tool Dealer → stad | — | **NOT RUN / BLOCKED**: fixture gebruikt; route apart niet bewezen |
+
+Kanttekeningen: invoer is software-injectie, geen fysieke knoppentest; de speler start via een fixture-save en niet via de looproute; het gemeten gedrag is op één binary/save-familie gedaan; S03 meet alleen dat HP stijgt tot max. Eerdere hostresultaten (`logs/host/`) blijven als aanvullend bewijs. Tools: `shop-tools/`.
 
 ## Kaartbeelden (host-screenshots, geen devicecapture)
 
@@ -63,5 +65,5 @@ Host = echte converteerde content, echte game-logica en UI-testharnas, geen fysi
 ## Wat er nodig is om af te ronden
 
 1. YoshKoz wijst één exclusieve device-uitvoerder aan en stopt de `dsh`-sessie (inclusief `dsh-tray`).
-2. S01–S07 via de echte UI op het apparaat met aparte test-save (route apart).
+2. Toegangsroute (stad → Tool Dealer → stad) apart uitvoeren; S01–S07 zijn gedaan.
 3. Mapaudit afmaken (bankje: bronbestand controleren). Hoek 5 is inmiddels gedaan (run 3).

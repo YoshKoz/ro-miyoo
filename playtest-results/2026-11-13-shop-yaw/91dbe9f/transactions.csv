@@ -8,4 +8,11 @@ UI-buy,host,shop Buy A buys one,Milk,25,5000,4975,0,1,,,PASS,logs/host/ui.log
 UI-sell,host,shop Sell A sells one,Milk,25,4975,5000,,,,,PASS,logs/host/ui.log
 S01,host,open and close without action,,,,,,,,,PASS,logs/host/ui.log (B closes shop; potions 1->1)
 S07,host,save/restart restores,,,,,,,,,PASS,logs/host/ui.log (zeny 1234 hp 44 pos 6528 8256)
-S01-S07,device,all,,,,,,,,,NOT RUN,geen exclusieve device-toegang
+S01,device,open + close without action (B,B),,,1000,1000,3,3,44,44,PASS,logs/device-shop/s01.* save-dumps.txt
+S02,device,buy two Red Potion (B,DOWN,DOWN,A,A),Red Potion (id 501),50,1000,900,3,5,44,44,PASS (-100 = 2x50; no extra purchase),logs/device-shop/s02.*
+S03,device,drink potion while injured (B away from NPC),Red Potion (id 501),,100,100,2,1,14,44,PASS (HP 14->44 capped at max; exact heal not observable),logs/device-shop/s03.* fixture field
+S04,device,sell one Red Potion (B,RIGHT,A),Red Potion (id 501),25,1000,1025,3,2,44,44,PASS (+25),logs/device-shop/s04.*
+S05,device,buy with too little zeny (10 z; Red Potion costs 50),Red Potion (id 501),50,10,10,0,0,44,44,PASS (refused; nothing changed),logs/device-shop/s05.*
+S06,device,full inventory: new Red Potion then stacking Magnifier,Red Potion / Magnifier (611),50 / 40,5000,4960,"0 / 1","0 / 2",44,44,PASS (Red Potion refused; Magnifier stack bought -40),logs/device-shop/s06.*
+S07,device,relaunch from the S02 save then save again,,,900,900,5,5,44,44,PASS (state identical after relaunch),logs/device-shop/s07.*
+route,device,city -> Tool Dealer -> city,,,,,,,,,NOT RUN / BLOCKED,earlier open-loop route attempts failed (3caeda0 dossier); fixture used instead
