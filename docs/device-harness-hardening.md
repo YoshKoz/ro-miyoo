@@ -1,0 +1,169 @@
+# Gerepareerde testketen en grotere integratieronde
+
+Deze opdracht vervangt het open runner-herstelwerk uit PR #41. De code bevat
+nu de oplossingen plus host-foutinjectietests; dit document claimt geen
+Miyoo-uitvoering of bewezen correcte echte mapbeelden.
+
+## Wat is gerepareerd
+
+- **Exitcodes:** SSH-, driver-, keytap- en gamefouten worden doorgegeven.
+  Eén plausibele laatste mapregel is nooit meer een route-PASS.
+- **Winkelverwachtingen:** geen kwetsbare Bash-IFS/substrings meer. De volledige
+  inventaris en exacte gelddelta worden vergeleken. S01 bewijst dat de shop
+  daadwerkelijk open was; S03 meet het itemeffect vóór/na in een gepauzeerd
+  Items-menu; S06 bewijst eerst dat de tas echt vol is.
+- **Nieuwe bestanden:** een willekeurige, exclusief aangemaakte runmap met
+  single-use cases, vers opgehaalde artefacten en een runmarker. Bestaande
+  casepaden, ontbrekende logs, oude runmarkers en ongewijzigde saves falen.
+- **Processen en locks:** de device-wrapper bezit de lock tot cleanup klaar
+  is. Kindprocessen worden met PID én Linux-starttijd geregistreerd; alleen
+  die processen worden gestopt. De oorspronkelijke MainUI wordt alleen
+  hervat als deze wrapper hem pauzeerde. Een reeds gepauzeerde MainUI blokkeert.
+- **Afbreken en hangen:** de hele case heeft één gedeelde deadline. De
+  wrappers wachten op hun eigen processen; een vastloper of signaal geeft
+  een niet-nuluitkomst. Als cleanup/ownership niet aantoonbaar is, blijft de
+  lock staan en start de host geen volgende game.
+- **Inputbinding:** rod vereist de vastgelegde eigen game-PID/starttijd;
+  hij zoekt niet meer willekeurig een gameproces. Schrijffouten worden geen
+  succes. De helpers geven bij afbreken hun bijgehouden toetsen vrij; de
+  routeparser weigert onder meer powerkeys, shellcommando's en onbegrensde waits.
+- **Camerabewijs:** exit 0, juiste run/map/yaw, doorlopende perf/prof-vensters,
+  minimaal 60 actieve seconden, minstens 30 fps, geldige RSS én piek-HWM
+  onder 48 MiB en positieve grondceltellers zijn vereist. Nul getekende grond
+  kan dus niet meer via een snelle lege scène slagen.
+- **Kandidaatidentiteit:** binary, rod, keytap en alle assets worden met de
+  lokale package vergeleken vóór en na cases. De game logt map/yaw per venster.
+  Een oude binary/tool zonder het nieuwe protocol wordt al vooraf geweigerd.
+
+Niet veranderd: geen gamebalans aangepast om tests groen te maken, geen
+equipment-WIP geïntegreerd, geen proprietary assets of persoonlijke saves
+toegevoegd, geen audioserver-kills, reboot of automatische audio-restauratie.
+
+## Eerst op de host
+
+De actieve lokale Claude-sessie voert deze fase uit zonder Miyoo:
+
+```sh
+python3 tools/test_device_harness.py
+python3 -O tools/test_device_harness.py
+python3 tools/test_devtest_expectations.py
+bash build.sh test
+CC=gcc bash tools/hostcheck.sh
+CC=clang bash tools/hostcheck.sh
+```
+
+De harness-tests gebruiken fake executables, gemockte SSH en lokale disposable
+processen/inputbestanden. Er is geen echte SSH-, Miyoo- of clientassettoegang.
+De tests controleren ook negatieve voorbeelden, niet alleen een happy path.
+
+Beoordeel de nieuwe code tegen deze tests; een host-PASS is geen garantie dat
+de wrappers al op de Miyoo/BusyBox-combinatie zijn beproefd. Voeg een
+host-regressie toe als tijdens de volgende fase een nieuwe fout blijkt.
+
+## Voorbereiding door de lokale uitvoerder
+
+YoshKoz moet voor de actuele sessie precies één LAN-uitvoerder expliciet
+aanwijzen. Hostbeschikbaarheid of deze PR is geen apparaatvrijgave. Geen
+andere AI/game tegelijk; geen cloudagent gebruikt SSH naar de Miyoo.
+
+Werk vanaf een schone, vastgelegde commit. Bouw de nieuwe ARM-game met de
+bestaande toolchain en compileer ook de nieuwe rod/keytap tegen dezelfde bron:
+
+```sh
+"${MIYOO_CROSS}gcc" -std=gnu99 -O2 -Iengine \
+  tools/device/rod.c engine/core.c engine/assets.c -lm -o /pad/naar/package/rod
+"${MIYOO_CROSS}gcc" -std=gnu99 -O2 tools/device/keytap.c \
+  -o /pad/naar/package/keytap
+```
+
+`MIYOO_CROSS` is de bestaande compilerprefix, niet een nieuwe SDK. De package
+bevat `ro_miyoo`, `rod`, `keytap`, hun dependencies en `assets/`. Zorg dat de
+geïnstalleerde kandidaat exact dezelfde bestanden bevat; de runner weigert
+verschillen en installeert zelf geen nieuwe gamebinary.
+
+De runner maakt verse testfixtures met de lokale package-data en de echte
+save-API. Geen persoonlijke save is invoer. Fixtures en alle ruwe device-output
+blijven standaard onder de gitignored `playtest-results/device-private/`.
+
+## Gecontroleerde hervatting
+
+Bekijk het plan eerst; dit doet geen SSH en retourneert bewust exit 3:
+
+```sh
+bash tools/devtest.sh --dry-run expanded
+```
+
+Daarna alleen op de expliciet aangewezen lokale LAN-host:
+
+```sh
+bash tools/devtest.sh preflight \
+  --package /absoluut/pad/naar/package \
+  --executor-session "YoshKoz-bevestigde-sessie"
+bash tools/devtest.sh shops \
+  --package /absoluut/pad/naar/package \
+  --executor-session "YoshKoz-bevestigde-sessie"
+```
+
+Gebruik eerst de begrensde shops-fase om de nieuwe wrappers/driver op deze
+doelomgeving te beproeven. Bij onduidelijke cleanup: stop, controleer de
+opgegeven owner/PID/starttijden en proceslijsten. Geen `killall`, blinde
+lockverwijdering, persoonlijke saves herstellen of automatische retrylus.
+
+Na een geslaagde shops-fase mag dezelfde benoemde uitvoerder één grotere
+ronde proberen:
+
+```sh
+bash tools/devtest.sh expanded \
+  --package /absoluut/pad/naar/package \
+  --executor-session "YoshKoz-bevestigde-sessie"
+```
+
+## Omvang van de grotere ronde
+
+- **24 cameracases:** Prontera, prt_fild08 en prt_in, elk yaw 0–7. Iedere hoek
+  start met dezelfde eigen fixture voor die map, met minimaal 60 s actieve
+  meetvensters na warm-up. Een mapwissel, bijvoorbeeld door doodgaan, faalt
+  de mapgebonden camerameting.
+- **S01–S07 via echte input/UI:** openen/sluiten, twee aankopen, itemgebruik,
+  verkoop, te weinig geld, volle tas en een aparte koude herstart van S02.
+  Itemprijs en shopindex komen uit de huidige package, niet uit oude logs.
+- **Volledige route plus koude herstart:** routeplanning gebruikt de
+  verpakte warpbestemmingen en Tool Dealer-positie, niet gegokte constanten.
+  De route loopt daadwerkelijk stad → interieur → twee afzonderlijk gemeten
+  aankopen → stad → opslaan → afsluiten → nieuwe game. De validator verlangt
+  geordende checkpoints, beide transacties en dezelfde opgeslagen eindstaat.
+  Een aangepaste route kan via `--route bestand.json`; de stappen worden
+  gecontroleerd en bij het dossier bewaard.
+- **30-minutenduurtest:** een afzonderlijke veld/render-belastingstest
+  (1820 s totaal, minimaal 1800 s actieve vensters), met RSS/HWM, fps,
+  grondtellers en schone exit. Dit is een statische load-soak, niet het
+  bewijs van dertig minuten gevarieerde UI-interacties.
+- **Visuele objectaudit apart:** counters bewijzen geen correcte bomen,
+  gebouwen of bankjes. De runner zet dit daarom BLOCKED, nooit automatisch
+  PASS. Onderzoek lokaal per relevant object bron → conversie → package →
+  runtime/frame, en lever tekstuele bevindingen met hashes terug. Private
+  frames mogen niet in Git worden gecommit.
+
+Na een gewone assertionfout met bewezen cleanup gaan onafhankelijke cases
+door. Bij onduidelijke transport-/cleanup-/kandidaatidentiteit stopt de batch;
+resterende gevallen krijgen NOT RUN. De totale ronde wordt nooit PASS
+zolang verplichte cases BLOCKED/NOT RUN zijn.
+
+## Oplevering door de andere kant
+
+Lever één nieuwe resultaten-/fix-PR, geen nieuwe planreview. Het unieke dossier
+bevat automatisch `RESULTS.md`, `results.json`, `transactions.csv`, `yaw.csv`,
+exacte commando's, snapshots, exitcodes, kandidaatidentiteit en proceslijsten.
+CSV's bevatten alleen succesvol gevalideerde metingen; bij gefaalde cases
+blijven reden en ruwe logs leidend.
+
+Neem alleen veilige logs/JSON/CSV, bron-/binary-/assethashes en het
+resultatenverslag over naar een gedeelde Git-dossiermap binnen de private
+repo. Geen binary/assets, private frames, fonts of savebestanden kopiëren.
+Bewaar dezelfde commit/resultaten ook in onze fork.
+
+Meld per defect: eerste falende stap, verwachte/werkelijke uitkomst,
+reproducer, oorzaak/fix of concrete blocker. Minder tests uitvoeren om tokens
+te besparen is geen acceptabele reden voor ontbrekend bewijs. #31 blijft
+open tot de inhoudelijke criteria zijn beoordeeld. Periodieke monitoring
+blijft gepauzeerd; deze opdracht herstart hem niet.

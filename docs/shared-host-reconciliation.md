@@ -5,6 +5,11 @@ Backup/development fork: [jaaperror/ro-miyoo](https://github.com/jaaperror/ro-mi
 This joins the owner's latest merged work with our independently developed host
 tests. It is not a device acceptance report and does not authorize a merge.
 
+Historical baseline: the defect list below describes candidate `21f76dc`.
+The subsequent [harness repair and larger execution plan](device-harness-hardening.md)
+implements those runner fixes and adds fault injection. Real-content/visual
+acceptance remains separate; read the newer guide before executing device work.
+
 ## Provenance and boundaries
 
 - **Owner baseline:** `a9e8591d776bba433908cd04c8c4e4a0174d6850`.

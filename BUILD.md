@@ -100,6 +100,12 @@ The package includes the game, benchmarks, font, staged assets and required shar
 
 ## Install and test
 
+For the guarded automated integration round, first read
+[the repaired harness guide](docs/device-harness-hardening.md).
+It requires a clean source commit, a matching local/installed package and
+rebuilt `rod`/`keytap` helpers. `bash tools/devtest.sh --dry-run expanded`
+shows the larger plan without SSH and intentionally returns 3 (NOT RUN).
+
 Copy the ZIP's `App/` folder to the SD card root, then launch **RO Miyoo** from Onion's Apps menu. The benchmarks appear as **RO Bench**. Follow [the device instructions](packaging/PLAYTEST.md) and [integration checklist](docs/integration-playtest.md).
 
 Keep a copy of `save.dat` before replacing an existing installation. The game writes logs in its app folder and the launcher keeps three earlier logs. See the [README](README.md) for controls and the current test status.
