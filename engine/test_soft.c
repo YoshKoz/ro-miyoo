@@ -297,6 +297,15 @@ int main(void)
     }
     CHECK(bad == 0, "affine quad fuzz stays in bounds");
 
+    /* 2x upscale used for the turned ground */
+    static uint16_t sc[4] = { 1, 2, 3, 4 };
+    SgSurf ss = { sc, 2, 2, 2 };
+    guarded_init(&a, 0);
+    SgSurf d4 = { a.s.px, a.s.stride, 4, 4 };
+    sg_scale2x(&d4, &ss);
+    CHECK(d4.px[0] == 1 && d4.px[1] == 1 && d4.px[d4.stride] == 1 && d4.px[3 * d4.stride + 3] == 4 && guarded_ok(&a),
+          "scale2x replicates each source pixel into a 2x2 block");
+
     /* null and empty inputs */
     sg_fill(NULL, 0, 0, 1, 1, 0);
     sg_blit(&a.s, NULL, 0, 0, 1, 1, 0, 0);
@@ -306,6 +315,8 @@ int main(void)
     sg_blit_key(&a.s, NULL, 0, 0, 1, 1, 0, 0, 0);
     sg_blit_key_dither(&a.s, NULL, 0, 0, 1, 1, 0, 0, 0);
     sg_mask(&a.s, NULL, 4, 2, 0, 0, 0, 32);
+    sg_scale2x(NULL, &ss);
+    sg_scale2x(&a.s, NULL);
     SgSurf empty = { NULL, 0, 0, 0 };
     sg_blit(&a.s, &empty, 0, 0, 4, 4, 0, 0);
     CHECK(guarded_ok(&a), "null and empty inputs are ignored");

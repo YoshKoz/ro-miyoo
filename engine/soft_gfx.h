@@ -70,6 +70,10 @@ void sg_affine_quad(SgSurf *d, float px, float py,
 void sg_blit_key_dither(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
                         int dx, int dy, uint16_t key);
 
+/* Nearest-neighbour 2x upscale: d is 2x the size of s. Used for the turned ground, which is rasterised at
+ * half resolution on the device because a full-resolution turned view does not fit the frame budget. */
+void sg_scale2x(SgSurf *d, const SgSurf *s);
+
 /* Tint a w x h 8-bit coverage mask (e.g. a rendered glyph run) with colour c
  * at the given alpha (0..32) at (x,y). */
 void sg_mask(SgSurf *d, const uint8_t *m, int mw, int mh, int x, int y, uint16_t c, int alpha);

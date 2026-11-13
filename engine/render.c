@@ -54,6 +54,8 @@ static const char *SPR_FILES[SPR_COUNT] = { "novice_m_body", "novice_m_head" };
 struct RoRenderer {
     uint16_t *fb;                  /* RO_SCREEN_W x RO_SCREEN_H RGB565 */
     SgSurf scr;
+    uint16_t *half_px;             /* turned ground is rasterised here at half resolution */
+    SgSurf half;
     SgSurf atlas;                  /* procedural placeholder atlas, colour-keyed */
     TTF_Font *font;
     TextSlot text[TEXT_CACHE];
@@ -223,9 +225,11 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, 
     }
 
     r->fb = (uint16_t *)calloc((size_t)RO_SCREEN_W * RO_SCREEN_H, sizeof *r->fb);
+    r->half_px = (uint16_t *)calloc((size_t)(RO_SCREEN_W / 2) * (RO_SCREEN_H / 2), sizeof *r->half_px);
     uint8_t *atlas_px = (uint8_t *)malloc((size_t)RO_ATLAS_SIZE * RO_ATLAS_SIZE * 4);
-    if (!r->fb || !atlas_px) { free(atlas_px); return 0; }
+    if (!r->fb || !r->half_px || !atlas_px) { free(atlas_px); return 0; }
     r->scr = (SgSurf){ r->fb, RO_SCREEN_W, RO_SCREEN_H, RO_SCREEN_W };
+    r->half = (SgSurf){ r->half_px, RO_SCREEN_W / 2, RO_SCREEN_H / 2, RO_SCREEN_W / 2 };
     ro_atlas_build(atlas_px, RO_ATLAS_SIZE, RO_ATLAS_SIZE);
     int ok = surf_from_rgba(&r->atlas, atlas_px, RO_ATLAS_SIZE, RO_ATLAS_SIZE);
     free(atlas_px);
@@ -262,6 +266,7 @@ void ro_render_free(RoRenderer *r) {
     if (r->font) TTF_CloseFont(r->font);
     if (TTF_WasInit()) TTF_Quit();
     free(r->fb);
+    free(r->half_px);
     free(r);
 }
 
@@ -547,7 +552,7 @@ static void cam_world_box(const Cam *c, float box[4])
 
 /* Ground cells as turned textured parallelograms. The screen-space chunk cache only holds for an
  * axis-aligned view, so a turned camera rasterises the cells directly; one cell is 2 GAT cells wide. */
-static void ground_rotated(RoRenderer *r, const Cam *c)
+static void ground_rotated(RoRenderer *r, const Cam *c, SgSurf *dst, float scale)
 {
     const float C = 2.0f * RO_TILE;
     const int tw = r->gnd.tex.w, th = r->gnd.tex.h;
@@ -560,8 +565,9 @@ static void ground_rotated(RoRenderer *r, const Cam *c)
     if (gx1 > r->gnd.w - 1) gx1 = r->gnd.w - 1;
     if (gy1 > r->gnd.h - 1) gy1 = r->gnd.h - 1;
     float exx, exy, eyx, eyy;
-    ro_view_rot(c->yaw, C * ZOOM, 0, &exx, &exy);
-    ro_view_rot(c->yaw, 0, C * ZOOM, &eyx, &eyy);
+    ro_view_rot(c->yaw, C * ZOOM * scale, 0, &exx, &exy);
+    ro_view_rot(c->yaw, 0, C * ZOOM * scale, &eyx, &eyy);
+    const float ox = dst->w * 0.5f, oy = dst->h * 0.5f;
     const float su = (float)tw / 65535.0f, sv = (float)th / 65535.0f;
     for (int gy = gy0; gy <= gy1; gy++)
         for (int gx = gx0; gx <= gx1; gx++) {
@@ -571,21 +577,23 @@ static void ground_rotated(RoRenderer *r, const Cam *c)
             float ux = (cell->uv[2] - cell->uv[0]) * su, vx = (cell->uv[3] - cell->uv[1]) * sv;
             float uy = (cell->uv[4] - cell->uv[0]) * su, vy = (cell->uv[5] - cell->uv[1]) * sv;
             r->prof.cells++;
-            sg_affine_quad(&r->scr, cam_x(c, gx * C, gy * C), cam_y(c, gx * C, gy * C), exx, exy, eyx, eyy,
+            sg_affine_quad(dst, (cam_x(c, gx * C, gy * C) - RO_SCREEN_W * 0.5f) * scale + ox,
+                           (cam_y(c, gx * C, gy * C) - RO_SCREEN_H * 0.5f) * scale + oy, exx, exy, eyx, eyy,
                            &r->gnd.tex, u0, v0, ux, vx, uy, vy, cell->rgb[0], cell->rgb[1], cell->rgb[2], -1);
         }
 }
 
 /* Placeholder tiles for a turned camera, from the procedural atlas. */
-static void tiles_rotated(RoRenderer *r, const RoWorld *w, const Cam *c)
+static void tiles_rotated(RoRenderer *r, const RoWorld *w, const Cam *c, SgSurf *dst, float scale)
 {
     float box[4];
     cam_world_box(c, box);
     int tx0 = (int)floorf(box[0] / RO_TILE), tx1 = (int)floorf(box[2] / RO_TILE);
     int ty0 = (int)floorf(box[1] / RO_TILE), ty1 = (int)floorf(box[3] / RO_TILE);
     float exx, exy, eyx, eyy;
-    ro_view_rot(c->yaw, (float)RO_TILE * ZOOM, 0, &exx, &exy);
-    ro_view_rot(c->yaw, 0, (float)RO_TILE * ZOOM, &eyx, &eyy);
+    ro_view_rot(c->yaw, (float)RO_TILE * ZOOM * scale, 0, &exx, &exy);
+    ro_view_rot(c->yaw, 0, (float)RO_TILE * ZOOM * scale, &eyx, &eyy);
+    const float ox = dst->w * 0.5f, oy = dst->h * 0.5f;
     for (int ty = ty0; ty <= ty1; ty++)
         for (int tx = tx0; tx <= tx1; tx++) {
             int t = ro_map_tile(w, tx, ty);
@@ -593,8 +601,9 @@ static void tiles_rotated(RoRenderer *r, const RoWorld *w, const Cam *c)
             float u0, v0, u1, v1;
             ro_atlas_tile_uv(t, &u0, &v0, &u1, &v1);
             r->prof.cells++;
-            sg_affine_quad(&r->scr, cam_x(c, tx * RO_TILE, ty * RO_TILE), cam_y(c, tx * RO_TILE, ty * RO_TILE),
-                           exx, exy, eyx, eyy, &r->atlas, u0 * RO_ATLAS_SIZE, v0 * RO_ATLAS_SIZE,
+            sg_affine_quad(dst, (cam_x(c, tx * RO_TILE, ty * RO_TILE) - RO_SCREEN_W * 0.5f) * scale + ox,
+                           (cam_y(c, tx * RO_TILE, ty * RO_TILE) - RO_SCREEN_H * 0.5f) * scale + oy, exx, exy, eyx, eyy,
+                           &r->atlas, u0 * RO_ATLAS_SIZE, v0 * RO_ATLAS_SIZE,
                            (u1 - u0) * RO_ATLAS_SIZE, (v1 - v0) * RO_ATLAS_SIZE, 0, 0, 255, 255, 255, (int)KEY);
         }
 }
@@ -614,8 +623,9 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     SgSurf *scr = &r->scr;
     Cam cam;
     cam_init(&cam, w, r->yaw);
-    /* A turned view rasterises every cell itself, so clear first: no seam may show the last frame. */
-    if (!r->gnd.c || cam.yaw != 0) sg_fill(scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0);
+    /* The chunk path covers the whole screen. A turned view renders into the half buffer (or the screen when
+     * that buffer is missing), and the half buffer is upscaled over the whole frame. */
+    if (!r->gnd.c || (cam.yaw != 0 && !r->half.px)) sg_fill(scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0);
     prof_mark(r, RP_CLEAR, &prof_t);
 
     const RoPlayer *p = &w->player;
@@ -633,7 +643,13 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
                 else sg_fill(scr, ccx * CHUNK_PX - camx, ccy * CHUNK_PX - camy, CHUNK_PX, CHUNK_PX, 0);
             }
     } else if (r->gnd.c) {
-        ground_rotated(r, &cam);
+        if (r->half.px) {
+            sg_fill(&r->half, 0, 0, r->half.w, r->half.h, 0);
+            ground_rotated(r, &cam, &r->half, 0.5f);
+            sg_scale2x(scr, &r->half);
+        } else {
+            ground_rotated(r, &cam, scr, 1.0f);
+        }
     } else if (cam.yaw == 0) {
         int tx0 = (int)floorf((cam.px + cam.vx - RO_SCREEN_W / (2 * ZOOM)) / RO_TILE);
         int ty0 = (int)floorf((cam.py + cam.vy - RO_SCREEN_H / (2 * ZOOM)) / RO_TILE);
@@ -650,7 +666,13 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
                            (int)floorf(cam_y(&cam, (tx + 1) * RO_TILE, (ty + 1) * RO_TILE)), u0, v0, u1, v1);
             }
     } else {
-        tiles_rotated(r, w, &cam);
+        if (r->half.px) {
+            sg_fill(&r->half, 0, 0, r->half.w, r->half.h, 0);
+            tiles_rotated(r, w, &cam, &r->half, 0.5f);
+            sg_scale2x(scr, &r->half);
+        } else {
+            tiles_rotated(r, w, &cam, scr, 1.0f);
+        }
     }
 
     /* warp portals: a pulsing blue glow on the warp cell */
