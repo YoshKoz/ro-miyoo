@@ -1,5 +1,10 @@
 # AI-opdracht: winkels afronden, daarna mapdekking gericht uitbreiden
 
+> Vervolg: `docs/execute-shop-yaw-results.md` bundelt ronde A van deze opdracht
+> met de meting van de acht camerahoeken en levert één dossier op. Die opdracht
+> is leidend voor de oplevering; de criteria hieronder blijven de inhoudelijke
+> basis.
+
 ## Prioriteit en werkwijze
 
 Deze PR is de nieuwe automatische opdracht namens de gebruiker. Voer eerst
