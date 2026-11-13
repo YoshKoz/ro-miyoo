@@ -313,7 +313,8 @@ static void step(RoWorld *w) {
     case TRAVEL: {                       /* 20 x town -> field -> town -> interior -> town, a rendered frame between */
         static const struct { const char *map; int x, y; } route[4] = {   /* the warps' arrival cells */
             { "prt_fild08", 170, 24 }, { "prontera", 156, 365 }, { "prt_in", 131, 128 }, { "prontera", 136, 172 } };
-        if (t == 0) { mon_hp0 = w->map_gen; cnt0 = 0; snprintf(msg0, sizeof msg0, "%s", w->map.name); }
+        if (t == 0) { mon_hp0 = w->map_gen; cnt0 = 0; snprintf(msg0, sizeof msg0, "%s", w->map.name); press(SDLK_TAB); press(SDLK_TAB); }
+        if (t == 2) { press(SDLK_BACKSPACE); press(SDLK_BACKSPACE); }   /* camera turned and turned back while travelling */
         if (strcmp(msg0, "prontera") != 0) {   /* asset-free playtest map: nothing to travel between */
             check(0, "20 travel cycles (real maps)", "start map %s is not prontera (assets not converted?)", msg0);
             next_phase();
