@@ -21,6 +21,9 @@
 #define ZOOM (CELL_PX / (float)RO_TILE)
 #define TEXT_CACHE 64               /* rendered strings kept (HUD + menu lines), least recently used is replaced */
 #define ICON_CACHE 96
+/* Window chrome from the client's own bitmaps (<asset_dir>/ui/<name>.png, tools/ro_ui.py). A handful of pieces
+ * (tab and button slices, menu icons) live here for the whole run; loading is lazy and never evicted. */
+#define UI_CACHE 12
 #define NPC_SPR_CACHE 16
 #define KEY 0xF81Fu                    /* colour key = transparent (RGBA alpha < 128 in the source PNG) */
 
@@ -33,6 +36,9 @@ typedef struct { int w, h; SgSurf tex; GndCell *c; RoGndMeta meta; } Gnd;
 
 typedef struct { uint8_t *m; int w, h; char s[96]; long used; } TextSlot;   /* m = 8-bit glyph coverage */
 typedef struct { int id; SgSurf s; } IconSlot;                            /* id 0 = free, s.px NULL = no icon file */
+/* 40 chars: the longest name in use is menu_icon/bt_achievement_new_press (35), and a truncated name would
+ * silently collide with another piece. */
+typedef struct { char name[40]; SgSurf s; } UiSlot;                        /* name[0] = free, s.px NULL = missing */
 typedef struct { char name[RO_NAME_LEN]; Spr spr; int ok; } NpcSpr;
 
 /* Ground chunk cache. A gnd cell is 2x2 gat cells = 96 world units = exactly 52 screen px, so the ground can be
@@ -46,7 +52,17 @@ typedef struct { SgSurf s; int cx, cy; long used; int valid, cells; } Chunk;
 
 /* Map decor (trees, bushes, props) from tools/ro_decor.py: billboards at screen scale, Y-sorted with entities. */
 #define MAX_VIS_DECOR 160
-typedef struct { RoDecMeta meta; SgSurf *tex; } Decor;
+/* Decor textures load on first sight and the least recently drawn are dropped above this budget: Prontera's turned
+ * buildings come to ~24 MB as RGB565, half the device's memory target, but a screen shows a few MB of them. */
+#define DECOR_BUDGET (6L << 20)
+typedef struct {
+    RoDecMeta meta;
+    SgSurf *tex;          /* tex[i].px NULL = not loaded */
+    long *used;           /* frame stamp of the last draw, per type */
+    uint8_t *bad;         /* 1 = PNG missing or wrong size: the type is not drawn */
+    long bytes, frame;
+    char dir[320];        /* <asset_dir>/decor/<map> */
+} Decor;
 
 enum { SPR_BODY, SPR_HEAD, SPR_COUNT };
 static const char *SPR_FILES[SPR_COUNT] = { "novice_m_body", "novice_m_head" };
@@ -61,6 +77,7 @@ struct RoRenderer {
     TextSlot text[TEXT_CACHE];
     long text_clock;
     IconSlot icon[ICON_CACHE];
+    UiSlot ui_img[UI_CACHE];
     NpcSpr npc[NPC_SPR_CACHE];
     Spr spr[SPR_COUNT];
     int have_spr;                  /* 1 = real player sprites loaded, 0 = procedural placeholder */
@@ -156,11 +173,41 @@ static void decor_free(Decor *d) {
     if (d->tex)
         for (int i = 0; i < d->meta.n_types; i++) surf_free(&d->tex[i]);
     free(d->tex);
+    free(d->used);
+    free(d->bad);
     ro_rdec_free(&d->meta);
     memset(d, 0, sizeof *d);
 }
 
-/* <asset_dir>/maps/<map>.rdec + <asset_dir>/decor/<map>/<i>.png; optional (0 = no decor). */
+/* Texture of decor type t, loaded now if needed; NULL when it cannot be drawn. Loading may first drop types not
+ * drawn this frame, least recently drawn first, to stay under DECOR_BUDGET. */
+static const SgSurf *decor_tex(Decor *d, int t) {
+    if (d->bad[t]) return NULL;
+    d->used[t] = d->frame;
+    if (d->tex[t].px) return &d->tex[t];
+    const long need = (long)d->meta.t[t].w * d->meta.t[t].h * 2;
+    while (d->bytes + need > DECOR_BUDGET) {
+        int lru = -1;
+        for (int i = 0; i < d->meta.n_types; i++)
+            if (d->tex[i].px && d->used[i] < d->frame && (lru < 0 || d->used[i] < d->used[lru])) lru = i;
+        if (lru < 0) break;   /* everything loaded is on screen: go over budget rather than drop visible decor */
+        d->bytes -= (long)d->tex[lru].w * d->tex[lru].h * 2;
+        surf_free(&d->tex[lru]);
+    }
+    char path[400];
+    snprintf(path, sizeof path, "%s/%d.png", d->dir, t);
+    if (!load_png(&d->tex[t], path) || d->tex[t].w != d->meta.t[t].w || d->tex[t].h != d->meta.t[t].h) {
+        fprintf(stderr, "decor %s missing or size mismatch, type not drawn\n", path);
+        surf_free(&d->tex[t]);
+        d->bad[t] = 1;
+        return NULL;
+    }
+    d->bytes += need;
+    return &d->tex[t];
+}
+
+/* <asset_dir>/maps/<map>.rdec; the textures <asset_dir>/decor/<map>/<i>.png load on first sight (decor_tex).
+ * Optional (0 = no decor). */
 static int load_decor(Decor *d, const char *asset_dir, const char *map_path, int map_w, int map_h) {
     char name[128], path[512];
     memset(d, 0, sizeof *d);
@@ -175,15 +222,11 @@ static int load_decor(Decor *d, const char *asset_dir, const char *map_path, int
     free(buf);
     if (!ok) return 0;
     d->tex = (SgSurf *)calloc((size_t)d->meta.n_types, sizeof *d->tex);
-    if (!d->tex) { decor_free(d); return 0; }
-    for (int i = 0; i < d->meta.n_types; i++) {
-        snprintf(path, sizeof path, "%s/decor/%s/%d.png", asset_dir, name, i);
-        if (!load_png(&d->tex[i], path) || d->tex[i].w != d->meta.t[i].w || d->tex[i].h != d->meta.t[i].h) {
-            fprintf(stderr, "decor %s missing or size mismatch, map drawn without decor\n", path);
-            decor_free(d);
-            return 0;
-        }
-    }
+    d->used = (long *)calloc((size_t)d->meta.n_types, sizeof *d->used);
+    d->bad = (uint8_t *)calloc((size_t)d->meta.n_types, 1);
+    if (!d->tex || !d->used || !d->bad) { decor_free(d); return 0; }
+    snprintf(d->dir, sizeof d->dir, "%s/decor/%s", asset_dir, name);
+    d->frame = 1;
     return 1;
 }
 
@@ -262,6 +305,7 @@ void ro_render_free(RoRenderer *r) {
     decor_free(&r->dec);
     for (int i = 0; i < TEXT_CACHE; i++) free(r->text[i].m);
     for (int i = 0; i < ICON_CACHE; i++) surf_free(&r->icon[i].s);
+    for (int i = 0; i < UI_CACHE; i++) surf_free(&r->ui_img[i].s);
     for (int i = 0; i < NPC_SPR_CACHE; i++) spr_free(&r->npc[i].spr);
     if (r->font) TTF_CloseFont(r->font);
     if (TTF_WasInit()) TTF_Quit();
@@ -386,6 +430,43 @@ void ro_draw_rect(RoRenderer *r, int x, int y, int w, int h, int cr, int cg, int
 }
 
 /* RO-style window: light body, blue title strip, thin dark frame. */
+/* UI chrome image <asset_dir>/ui/<name>.png, loaded on first use; NULL when missing (caller draws its own
+ * fallback, so an asset-free build still has a usable menu). */
+static const SgSurf *ui_image(RoRenderer *r, const char *name) {
+    for (int i = 0; i < UI_CACHE; i++)
+        if (r->ui_img[i].name[0] && strcmp(r->ui_img[i].name, name) == 0)
+            return r->ui_img[i].s.px ? &r->ui_img[i].s : NULL;
+    UiSlot *e = NULL;
+    for (int i = 0; i < UI_CACHE && !e; i++) if (!r->ui_img[i].name[0]) e = &r->ui_img[i];
+    if (!e) return NULL;   /* the set is small and fixed: never evict */
+    snprintf(e->name, sizeof e->name, "%s", name);
+    char path[512];
+    snprintf(path, sizeof path, "%s/ui/%s.png", r->asset_dir, name);
+    if (!load_png(&e->s, path)) return NULL;
+    return &e->s;
+}
+
+/* The client's window chrome: a left cap, a stretched middle and a right cap (tabs, buttons), h = the middle's
+ * height. Rows are drawn only when all three pieces exist. */
+int ro_draw_ui3(RoRenderer *r, const char *l, const char *m, const char *rt, int x, int y, int w) {
+    const SgSurf *sl = ui_image(r, l), *sm = ui_image(r, m), *sr = ui_image(r, rt);
+    if (!sl || !sm || !sr || w < sl->w + sr->w) return 0;
+    sg_blit_key(&r->scr, sl, 0, 0, sl->w, sl->h, x, y, (uint16_t)KEY);
+    sg_blit_key(&r->scr, sr, 0, 0, sr->w, sr->h, x + w - sr->w, y, (uint16_t)KEY);
+    const int32_t uv[8] = { 0, 0, sm->w << 16, 0, 0, sm->h << 16, sm->w << 16, sm->h << 16 };
+    sg_quad_key(&r->scr, x + sl->w, y, x + w - sr->w, y + sm->h, sm, uv, (uint16_t)KEY);
+    return sm->h;
+}
+
+/* A menu icon (<asset_dir>/ui/menu_icon/<name>.png) scaled into w x h; 0 when the file is missing. */
+int ro_draw_ui_icon(RoRenderer *r, const char *name, int x, int y, int w, int h) {
+    const SgSurf *s = ui_image(r, name);
+    if (!s || w <= 0 || h <= 0) return 0;
+    const int32_t uv[8] = { 0, 0, s->w << 16, 0, 0, s->h << 16, s->w << 16, s->h << 16 };
+    sg_quad_key(&r->scr, x, y, x + w, y + h, s, uv, (uint16_t)KEY);
+    return 1;
+}
+
 void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *title) {
     sg_fill(&r->scr, x - 1, y - 1, w + 2, h + 2, sg_rgb(40, 52, 82));
     sg_fill(&r->scr, x, y, w, h, sg_rgb(236, 238, 246));
@@ -686,12 +767,21 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
 
     if (!(r->gnd.c && cam.yaw == 0)) r->prof.ground_submits += r->prof.cells - raster_before;
 
-    /* warp portals: a pulsing blue glow on the warp cell */
+    /* warp portals: the client's own portal sprite (sprites/npc_portal, tools/ro_convert.py --actions 0) on the
+     * warp cell, animated at its own 100 ms delay; the pulsing glow stays as the fallback when the sprite is
+     * missing, so a build without converted assets still shows where the warp is. */
+    const Spr *portal = npc_sprite(r, "portal");
+    const SprAction *pa = portal && portal->n_actions > 0 && portal->a[0].n ? &portal->a[0] : NULL;
     for (int i = 0; i < w->map.n_warps; i++) {
         const RoWarp *wp = &w->map.warps[i];
         int fx = (int)floorf(cam_x(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
         int fy = (int)floorf(cam_y(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
         if (fx < -40 || fx > RO_SCREEN_W + 40 || fy < -40 || fy > RO_SCREEN_H + 40) continue;
+        if (pa) {   /* the sprite carries its glow; the cell centre is its foot */
+            draw_frame(r, portal, &pa->f[((w->tick * RO_TICK_MS) / (pa->delay ? pa->delay : 100)) % pa->n],
+                       (float)fx, (float)fy);
+            continue;
+        }
         int pulse = (w->tick / 4) % 8;
         sg_ellipse_blend(scr, fx, fy, 16 + pulse / 2, 7 + pulse / 4, sg_rgb(90, 160, 255), 12);
         sg_ellipse_blend(scr, fx, fy, 8, 3, sg_rgb(220, 240, 255), 18);
@@ -743,6 +833,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         ents[j + 1] = k;
     }
 
+    r->dec.frame++;
     r->prof.sprites += n;
     prof_mark(r, RP_SPRITE, &prof_t); /* sorting counts as sprite work */
 
@@ -812,7 +903,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         } else if (ents[i].kind == 3) {
             const RoDecInst *d = &r->dec.meta.i[ents[i].idx];
             const RoDecType *t = &r->dec.meta.t[d->type];
-            const SgSurf *tex = &r->dec.tex[d->type];
+            const SgSurf *tex = decor_tex(&r->dec, d->type);
+            if (!tex) continue;
             int fx = (int)floorf(cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE));
             int fy = (int)floorf(cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE));
             /* in front of the player (drawn after it) and covering it: see-through so the player stays visible */
