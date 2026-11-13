@@ -229,6 +229,12 @@ package() {
 # Offline button + HUD test: the real game on SDL's dummy video driver, driven by scripted Miyoo
 # key events (engine/test_ui.c). Needs host sdl2 + SDL2_ttf and staged assets; frames go to build/ui/.
 ui() {
+    # assets/ carries the maps, sprites and font the UI loop draws. Without it the
+    # run cannot start, which is NOT RUN (77), not a failed check.
+    if [ ! -f assets/maps/playtest.txt ]; then
+        echo "ui: no staged assets (run ./build.sh assets first): NOT RUN" >&2
+        return 77
+    fi
     mkdir -p build/ui
     local san; sanitizers
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
