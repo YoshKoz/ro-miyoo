@@ -103,5 +103,6 @@
     "runs/run-9-ao-mainui-end.txt"
    ]
   }
- ]
+ ],
+ "owner_statement": "2026-11-13, YoshKoz (owner, said in chat to the AI): he physically tested the game's sound on the device himself. No details (which sounds, which volume) and no log or recording were supplied; recorded on his word, not measured by the AI. The automated audio data in this dossier (vol=0, bMute=1 during the automated run) refers to the AI's own run only."
 }
