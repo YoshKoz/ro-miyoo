@@ -59,6 +59,10 @@ typedef struct { SgSurf s; int cx, cy; long used; int valid, cells; } Chunk;
 
 /* Map decor (trees, bushes, props) from tools/ro_decor.py: billboards at screen scale, Y-sorted with entities. */
 #define MAX_VIS_DECOR 160
+/* Warp portals drawn per frame. A map such as prt_in carries 27 warps; each one blits or blends a sprite, so the
+ * frame budget caps them at the 8 nearest the player. A city interior rarely shows more than a handful at once, and
+ * the cap keeps a warp-heavy map from dropping frames when the player stands in the middle of it. */
+#define MAX_VIS_WARPS 8
 /* Decor textures load on first sight and the least recently drawn are dropped above this budget: Prontera's turned
  * buildings come to ~24 MB as RGB565, half the device's memory target, but a screen shows a few MB of them. */
 #define DECOR_BUDGET (6L << 20)
@@ -903,11 +907,30 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
      * missing, so a build without converted assets still shows where the warp is. */
     const Spr *portal = npc_sprite(r, "portal");
     const SprAction *pa = portal && portal->n_actions > 0 && portal->a[0].n ? &portal->a[0] : NULL;
+    /* Screen positions of the on-screen warps, nearest to the player first, then only the first MAX_VIS_WARPS are
+     * drawn. Selection is by world distance so the cap does not flicker with camera drift, and insertion sort
+     * keeps it allocation-free (the game loop never allocates). */
+    int warp_i[MAX_VIS_WARPS], warp_n = 0;
+    long warp_d2[MAX_VIS_WARPS];
     for (int i = 0; i < w->map.n_warps; i++) {
         const RoWarp *wp = &w->map.warps[i];
         int fx = (int)floorf(cam_x(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
         int fy = (int)floorf(cam_y(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
         if (fx < -40 || fx > RO_SCREEN_W + 40 || fy < -40 || fy > RO_SCREEN_H + 40) continue;
+        long dx = (long)wp->x * RO_TILE - (long)p->pos.x, dy = (long)wp->y * RO_TILE - (long)p->pos.y;
+        long d2 = dx * dx + dy * dy;
+        /* full and this one is farther than the current far end: the cap already holds 8 nearer warps */
+        if (warp_n == MAX_VIS_WARPS && d2 >= warp_d2[MAX_VIS_WARPS - 1]) continue;
+        /* shift the sorted tail right, dropping the old last entry when the window is full */
+        int j = warp_n < MAX_VIS_WARPS ? warp_n++ : MAX_VIS_WARPS - 1;
+        while (j > 0 && warp_d2[j - 1] > d2) { warp_d2[j] = warp_d2[j - 1]; warp_i[j] = warp_i[j - 1]; j--; }
+        warp_d2[j] = d2;
+        warp_i[j] = i;
+    }
+    for (int k = 0; k < warp_n; k++) {
+        const RoWarp *wp = &w->map.warps[warp_i[k]];
+        int fx = (int)floorf(cam_x(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
+        int fy = (int)floorf(cam_y(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
         if (pa) {   /* the sprite carries its glow; the cell centre is its foot */
             draw_frame(r, portal, &pa->f[((w->tick * RO_TICK_MS) / (pa->delay ? pa->delay : 100)) % pa->n],
                        (float)fx, (float)fy);
