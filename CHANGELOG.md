@@ -2,6 +2,15 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-14 — Package closure gate, no EGL/GLES stubs, pinned SDK re-verified
+
+- `build.sh package` no longer copies the prebuilt `libEGL.so` / `libGLESv2.so` into either app. Nothing `NEEDED`s `libGLESv2.so`, the firmware supplies hardware-backed EGL/GLES (`DEVICE_LIBS`, as recorded in the M0 notes), and the swiftshader stubs were 21 MiB each while shadowing the firmware copies on `LD_LIBRARY_PATH`. `ROMiyoo-playtest.zip` drops from 38,440,518 to 20,560,708 bytes.
+- New `verify_package_closure` in `build.sh`: it walks the `NEEDED` list of every ELF it is about to ship and fails the package when a library is neither bundled nor a known firmware one. Before this, a shipped library's own dependencies were never checked (the prebuilt `libEGL.so` wanted `libstdc++.so.6`, which nothing declared or bundled).
+- Pinned SDK rebuilt twice from the pins on `3dca86e`, in two fresh clones with empty prefixes: member-identical archives (141/141, 20/20, 23/23, 1/1, 13/13, 1/1), identical generated `SDL_config.h`/`SDL_revision.h`, byte-identical gate ELFs, and a reproducible ARM binary across two `build.sh arm` runs. Mini video + Mini audio only; every fallback driver `#undef`.
+- Host suites green after the packaging change: 181 core checks, 63 content checks, 30 UI checks, 54 hostcheck blocks per compiler.
+- `docs/sources.md` recorded the tarball names from before the upstream rename (`libsdl-org/SDL2_image` -> `SDL_image`): the old URL answers `404` with a 9-byte body, and the pin refused it before anything was built. The working URLs hash-match `toolchain/pins.sh`.
+- Device, audio and physical checks: **NOT RUN** (the handheld was off the network). The OpenGL benchmark is the only binary that touches GL and has not been run against the firmware's EGL/GLES.
+
 ## 2026-11-13 — Shared host basis and the expanded candidate (PR #44)
 
 Lands with [PR #44](https://github.com/YoshKoz/ro-miyoo/pull/44); `main` does not contain it before that merge. Its host-test delivery came via PR #41, which was closed in favour of this candidate.

@@ -194,6 +194,26 @@ copy_needed() { # <elf> <dest-lib-dir>
     echo "package: bundled libs:${seen}"
 }
 
+# verify_package_closure <app dir>: every ELF in the app may only need a library that is bundled in <dir>/lib or that
+# the firmware supplies (DEVICE_LIBS). A library copied into lib/ without its own dependencies is how a ROM ships
+# something that only fails once the loader touches it on the device, which no host test can see.
+verify_package_closure() {
+    local dir=$1 elf lib bad=0
+    for elf in "$dir"/* "$dir"/lib/*; do
+        [ -f "$elf" ] || continue
+        readelf -h "$elf" >/dev/null 2>&1 || continue   # launch.sh, config.json, icon and assets are not ELF
+        while read -r lib; do
+            [ -n "$lib" ] || continue
+            [[ "$lib" =~ $DEVICE_LIBS ]] && continue
+            [ -f "$dir/lib/$lib" ] && continue
+            echo "package: $(basename "$elf") needs $lib, which is neither bundled nor a firmware library" >&2
+            bad=1
+        done < <(readelf -d "$elf" 2>/dev/null | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')
+    done
+    [ "$bad" = 0 ] || { echo "package: library closure incomplete, refusing to ship this app" >&2; return 1; }
+    echo "package: closure ok: $(basename "$dir")"
+}
+
 package() {
     local root=build/ROMiyoo-playtest out app
     rm -rf "$root" build/ROMiyoo-playtest.zip
@@ -203,8 +223,11 @@ package() {
     cp -r assets "$out/"
     rm -f "$out/assets/icon.png"
     copy_needed build/ro_miyoo "$out/lib"
-    # libSDL2.a still links EGL/GLES2 (unused at run time, the engine draws in software); ship the prebuilt libs so the loader finds them.
-    cp "$SDLC/steward/prebuilt/640x480/libEGL.so" "$SDLC/steward/prebuilt/640x480/libGLESv2.so" "$out/lib/"
+    # EGL and GLES2 are deliberately not bundled. libSDL2.a links them at build time only: the engine draws in
+    # software and never initialises EGL, and the firmware supplies the hardware-backed copies (DEVICE_LIBS). The
+    # prebuilt swiftshader stubs weigh 21 MiB each, they shadow the firmware copies on LD_LIBRARY_PATH, and
+    # libEGL.so pulled libstdc++.so.6 into the closure for a code path nothing calls.
+    verify_package_closure "$out"
     sed 's/\r$//' packaging/launch.sh > "$out/launch.sh"
     cp packaging/config.json "$out/"
     cp assets/icon.png "$out/icon.png"
@@ -213,9 +236,9 @@ package() {
         app="$root/App/ROBench"
         mkdir -p "$app/lib"
         cp build/robench build/robench_gl "$app/"
-        cp "$SDLC/steward/prebuilt/640x480/libEGL.so" "$SDLC/steward/prebuilt/640x480/libGLESv2.so" "$app/lib/"
         copy_needed build/robench "$app/lib"
         copy_needed build/robench_gl "$app/lib"
+        verify_package_closure "$app"
         sed 's/\r$//' packaging/bench/launch.sh > "$app/launch.sh"
         cp packaging/bench/config.json "$app/"
         uv run --quiet tools/gen_icon.py "$app/icon.png" BENCH
