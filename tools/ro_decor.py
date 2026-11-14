@@ -13,9 +13,15 @@ renders each distinct model once, orthographically, from the south at a fixed pi
   <out>/maps/<map>.rdec      placements (format below)
 
 .rdec, little-endian:
-  "RDEC", u16 n_types, u16 n_inst
-  n_types x { u16 w, h, ax, ay }        PNG size and foot anchor in pixels (decor/<index>.png)
+  "RDE2", u16 n_types, u16 n_inst
+  n_types x { u16 w, h, ax, ay, flags, fw_x100, fd_x100 }
+      PNG size and foot anchor in pixels (decor/<index>.png); flags bit 0 = flat model; fw/fd = the model's
+      footprint in cells (only for flat models, which are drawn as a ground-plane quad instead of a billboard)
   n_inst  x { u16 type, f32 x, f32 y, u16 scale_x100 }   x,y in GAT cells (the .rmap grid)
+
+Flat models (flower beds, floor blocks, tree bases, graves: h < FLAT_RATIO of the footprint) are rendered from
+directly above and drawn lying on the ground, because the client draws them as 3D geometry on the ground plane:
+as a billboard they read as a patch of lawn pasted over the pavement.
 
 Verified against the ground lightmap: tree centres sit in the darkened cells only with
   gat_x = gnd_w + x/5,  gat_y = gnd_h - z/5   (RSW x,z; gnd_w/gnd_h = GND cells)
@@ -41,6 +47,12 @@ YAW_SIGN = 1
 YAW_STEP = 45
 # near-round models (trees, grass, flowers) look the same from every side: one billboard each
 ROUND_PREFIXES = ("나무잡초꽃/",)
+# A model is laid on the ground when it is flatter than it is wide in either direction and no taller than this many
+# cells: a flower bed (8x8x0.6), a floor block (8x0.3x0.24), a tree base, a fallen grave. A bush that is 3 cells
+# tall, or a bar partition that is a zero-depth vertical panel, stays a billboard.
+FLAT_MAX_HEIGHT = 1.2
+# .rdec type flag: the image is a plan view that lies on the ground
+DEC_FLAT = 1
 
 
 class Reader:
@@ -136,10 +148,20 @@ def node_vertices(n, nodes):
     return w                                       # +y is up
 
 
+def model_extent(path) -> tuple[float, float, float]:
+    """(width, depth, height) of a model in RO cells, from its own bounding box."""
+    model = parse_rsm(Path(path).read_bytes())
+    nodes = {n["name"]: n for n in model["nodes"]}
+    v = np.vstack([node_vertices(n, nodes) for n in model["nodes"]])
+    ext = (v.max(axis=0) - v.min(axis=0)) / 5.0
+    return float(ext[0]), float(ext[2]), float(ext[1])
+
+
 def render_model(path, tex_path, ppu, yaw_deg=0.0, pitch_deg=30.0, pad=2):
     """Z-buffered orthographic render, the model turned yaw_deg about the vertical axis (the RSW instance rotation).
-    Returns (RGBA image, (anchor_x, anchor_y)) or None; the anchor is the model's pivot, the centre of its
-    unturned bounding box, which is the point the RSW position places."""
+    Returns (RGBA image, (anchor_x, anchor_y), (footprint_w, footprint_d)) or None; the anchor is the model's pivot,
+    the centre of its unturned bounding box, which is the point the RSW position places. pitch_deg=90 is the plan
+    view used for flat models, which are drawn lying on the ground."""
     model = parse_rsm(Path(path).read_bytes())
     nodes = {n["name"]: n for n in model["nodes"]}
     cache, tris = {}, []
@@ -201,7 +223,8 @@ def render_model(path, tex_path, ppu, yaw_deg=0.0, pitch_deg=30.0, pad=2):
     # or two outside the bitmap. ro_rdec_parse rejects the whole map for that, so clamp it to the image.
     ax = min(max(round(-minx), 0), W)
     ay = min(max(round(-miny), 0), H)
-    return Image.fromarray(img, "RGBA"), (ax, ay)
+    return Image.fromarray(img, "RGBA"), (ax, ay), (float(allv[:, 0].max() - allv[:, 0].min()) / 5.0,
+                                                     float(allv[:, 2].max() - allv[:, 2].min()) / 5.0)
 
 
 def rsw_models(d):
@@ -256,8 +279,19 @@ def main():
 
     types, sprites, placed = {}, [], []
     skipped = {}
+    flat_cache = {}   # model path -> (is_flat, footprint_w, footprint_d)
     for name, pos, rot, sc in inst:
-        yaw = 0 if name.startswith(ROUND_PREFIXES) else round(rot[1] / YAW_STEP) * YAW_STEP % 360
+        # a flat model is drawn from above and laid on the ground, so its instance rotation is baked as 0: the quad
+        # the renderer draws is axis-aligned and a rotated bed only differs by its own outline
+        mpath = models.get(name.lower())
+        if mpath is not None and mpath not in flat_cache:
+            try:
+                w, d, h = model_extent(mpath)
+            except (ValueError, struct.error, IndexError):
+                w = d = h = 0.0
+            flat_cache[mpath] = (h <= FLAT_MAX_HEIGHT and h < min(w, d), w, d)
+        flat = flat_cache.get(mpath, (False, 0.0, 0.0))[0] if mpath else False
+        yaw = 0 if (flat or name.startswith(ROUND_PREFIXES)) else round(rot[1] / YAW_STEP) * YAW_STEP % 360
         key = (name.lower(), yaw)
         if (not any(name.startswith(p) for p in prefixes) or any(e in name for e in excludes)
                 or key[0] not in models):
@@ -265,7 +299,7 @@ def main():
             continue
         if key not in types:
             try:
-                res = render_model(models[key[0]], tex_path, a.ppu, yaw)
+                res = render_model(models[key[0]], tex_path, a.ppu, yaw, 90.0 if flat else 30.0)
             except (ValueError, struct.error, IndexError) as e:
                 print(f"skip {name}: {e}", file=sys.stderr)
                 res = None
@@ -273,24 +307,28 @@ def main():
                 skipped[name] = skipped.get(name, 0) + 1
                 continue
             types[key] = len(sprites)
-            sprites.append((name, res))
+            sprites.append((name, res, DEC_FLAT if flat else 0))
         placed.append((types[key], gw + pos[0] / 5.0, gh - pos[2] / 5.0, max(1, round(sc[0] * 100))))
 
     out = Path(a.out)
     ddir = out / "decor" / man["map"]
     ddir.mkdir(parents=True, exist_ok=True)
     (out / "maps").mkdir(parents=True, exist_ok=True)
-    for i, (name, (im, anchor)) in enumerate(sprites):
+    n_flat = 0
+    for i, (name, (im, anchor, foot), flags) in enumerate(sprites):
         im.save(ddir / f"{i}.png")
-        print(f"decor/{man['map']}/{i}.png {im.size[0]}x{im.size[1]} anchor {anchor}  {name}")
-    blob = bytearray(b"RDEC" + struct.pack("<HH", len(sprites), len(placed)))
-    for _, (im, anchor) in sprites:
-        blob += struct.pack("<4H", im.size[0], im.size[1], anchor[0], anchor[1])
+        n_flat += 1 if flags & DEC_FLAT else 0
+        print(f"decor/{man['map']}/{i}.png {im.size[0]}x{im.size[1]} anchor {anchor}"
+              f"{' flat %.2fx%.2f cells' % foot if flags & DEC_FLAT else ''}  {name}")
+    blob = bytearray(b"RDE2" + struct.pack("<HH", len(sprites), len(placed)))
+    for _, (im, anchor, foot), flags in sprites:
+        blob += struct.pack("<7H", im.size[0], im.size[1], anchor[0], anchor[1], flags,
+                            min(round(foot[0] * 100), 65535), min(round(foot[1] * 100), 65535))
     for t, x, y, s in placed:
         blob += struct.pack("<Hff", t, x, y) + struct.pack("<H", min(s, 65535))
     dest = out / "maps" / f"{man['map']}.rdec"
     dest.write_bytes(bytes(blob))
-    print(f"{dest}: {len(sprites)} types, {len(placed)} instances; skipped {sum(skipped.values())} "
+    print(f"{dest}: {len(sprites)} types ({n_flat} flat), {len(placed)} instances; skipped {sum(skipped.values())} "
           f"({', '.join(f'{k} x{v}' for k, v in sorted(skipped.items())[:6])})")
     return 0
 
