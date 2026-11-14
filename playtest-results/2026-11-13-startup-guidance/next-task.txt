@@ -1,0 +1,3 @@
+PKG-007  Restore and reproduce the pinned Miyoo SDK before any gameplay test
+gate: automated  lane: packaging  milestone: M0
+card: board/cards/PKG-007-fresh-checkout-device-build.md

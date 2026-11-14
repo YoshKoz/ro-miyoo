@@ -4,10 +4,10 @@ title: Record all eight camera-angle device timings
 milestone: M1
 lane: evidence
 priority: normal
-status: ready
+status: backlog
 owner: unclaimed
 gate: automated
-depends-on: []
+depends-on: [PKG-007, QA-017]
 evidence: []
 updated: 2026-11-15
 ---
@@ -31,6 +31,9 @@ measured number instead of an assumption.
 - `docs/integration-playtest.md` - how to identify the build
 
 ## Notes
+
+- PAUSED pending the bounded SDK/startup recovery and explicit gameplay
+  resumption. Do not launch camera cases to diagnose a missing video backend.
 
 - `docs/device-harness-hardening.md` expands this to three maps/eight angles.
   Distinguish cached nonempty ground submissions from rerasterised cells;
