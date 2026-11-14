@@ -4,12 +4,13 @@ title: Restore and reproduce the pinned Miyoo SDK before any gameplay test
 milestone: M0
 lane: packaging
 priority: high
-status: ready
-owner: unclaimed
+status: claimed
+owner: pi-local-01a1d92a
 gate: automated
+claimed-at: 2026-11-14
 depends-on: []
 evidence: []
-updated: 2026-11-13
+updated: 2026-11-14
 ---
 
 ## Goal

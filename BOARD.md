@@ -6,18 +6,19 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 2 | 0 | 3 | 4 | 7 | 1 |
+| 1 | 1 | 3 | 4 | 7 | 1 |
 
-## Ready - unclaimed (2)
+## Ready - unclaimed (1)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
-| PKG-007 | Restore and reproduce the pinned Miyoo SDK before any gameplay test | packaging | M0 | high | unclaimed | - |
 | ENG-008 | Reproduce the sticky input seen during external input injection | input | M3 | normal | unclaimed | - |
 
-## Claimed (0)
+## Claimed (1)
 
-_Nothing here._
+| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+|---|---|---|---|---|---|---|
+| PKG-007 | Restore and reproduce the pinned Miyoo SDK before any gameplay test | packaging | M0 | high | pi-local-01a1d92a | - |
 
 ## In review (3)
 
