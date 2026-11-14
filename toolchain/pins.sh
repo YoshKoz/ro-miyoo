@@ -25,8 +25,16 @@ pin_fail() { printf 'PIN FAIL: %s\n' "$*" >&2; return 1; }
 
 # pin_git_commit <dir> <expected commit> <label>: dir is a git checkout at exactly that commit
 pin_git_commit() {
-    local dir=$1 want=$2 label=$3 have
+    local dir=$1 want=$2 label=$3 have top
     have=$(git -C "$dir" rev-parse --verify -q HEAD 2>/dev/null) || { pin_fail "$label: $dir is not a git checkout (provenance unknown)"; return 1; }
+    # A directory without its own .git resolves through the parent work tree (a leftover $WORKDIR/steward under a
+    # dotfiles repository, for instance) and would report that repository's HEAD as this directory's provenance.
+    # Only a checkout that is its own top level proves where $dir came from.
+    top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || top=
+    if [ -z "$top" ] || [ "$(cd "$top" && pwd -P)" != "$(cd "$dir" && pwd -P)" ]; then
+        pin_fail "$label: $dir is not its own git checkout (provenance unknown; top level ${top:-unknown})"
+        return 1
+    fi
     [ "$have" = "$want" ] || { pin_fail "$label: $dir is at $have, pinned $want"; return 1; }
 }
 
