@@ -70,6 +70,10 @@ void sg_affine_quad(SgSurf *d, float px, float py,
 void sg_blit_key_dither(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
                         int dx, int dy, uint16_t key);
 
+/* sg_quad_key on the same 2x2 grid, for decor drawn scaled. */
+void sg_quad_key_dither(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
+                       const int32_t uv[8], uint16_t key);
+
 /* Nearest-neighbour 2x upscale: d is 2x the size of s. Used for the turned ground, which is rasterised at
  * half resolution on the device because a full-resolution turned view does not fit the frame budget. */
 void sg_scale2x(SgSurf *d, const SgSurf *s);

@@ -213,6 +213,38 @@ int main(void)
             bad += a.s.px[y * a.s.stride + x] != want;
         }
     CHECK(bad == 0, "key quad skips exactly the key texels");
+    /* The dithered quad is the scaled analogue of sg_blit_key_dither: same 2x2 rule, same key skip. */
+    guarded_init(&a, 0x0042);
+    sg_quad_key_dither(&a.s, 0, 0, 16, 16, &tex, id, key);
+    bad = 0;
+    for (int y = 0; y < 16; y++)
+        for (int x = 0; x < 16; x++) {
+            uint16_t want = texpx[y * 16 + x] == key ? 0x0042 : texpx[y * 16 + x];
+            if (((x | y) & 1) == 0 && a.s.px[y * a.s.stride + x] != want) bad++;
+            if (((x | y) & 1) != 0 && a.s.px[y * a.s.stride + x] != 0x0042) bad++;
+        }
+    CHECK(bad == 0, "dithered key quad writes only pixels with x and y even, and skips the key");
+    bad = 0;
+    for (int n = 0; n < 1000; n++) {
+        int32_t uv[8];
+        for (int i = 0; i < 8; i++) uv[i] = rnd(-40, 40) * 65536 + rnd(0, 0xFFFF);
+        int x0 = rnd(-100, BW + 20), y0 = rnd(-100, BH + 20);
+        guarded_init(&a, 0);
+        sg_quad_key_dither(&a.s, x0, y0, x0 + rnd(-5, 200), y0 + rnd(-5, 200), &tex, uv, key);
+        bad += !guarded_ok(&a);
+    }
+    CHECK(bad == 0, "dithered key quad fuzz stays in bounds");
+    guarded_init(&a, 0x0042);
+    sg_quad_key_dither(&a.s, 4, 4, 36, 36, &tex, id, key);   /* scaled 2x, odd origin */
+    bad = 0;
+    for (int y = 0; y < 32; y++)
+        for (int x = 0; x < 32; x++) {
+            int even = (((x + 4) | (y + 4)) & 1) == 0;
+            uint16_t want = texpx[(y / 2) * 16 + (x / 2)];
+            if (!even && a.s.px[(y + 4) * a.s.stride + x + 4] != 0x0042) bad++;
+            if (even && want != key && a.s.px[(y + 4) * a.s.stride + x + 4] != want) bad++;
+        }
+    CHECK(bad == 0, "a scaled dithered quad samples the texture and keeps the destination on odd pixels");
     bad = 0;
     for (int n = 0; n < 1000; n++) {
         int32_t uv[8];

@@ -128,7 +128,7 @@ static inline int32_t clampi(int32_t v, int32_t lo, int32_t hi)
 
 /* key < 0: no colour key. */
 static void quad_impl(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
-                      const int32_t uv_in[8], uint8_t tr, uint8_t tg, uint8_t tb, int key)
+                      const int32_t uv_in[8], uint8_t tr, uint8_t tg, uint8_t tb, int key, int dither)
 {
     if (!tex || !tex->px || tex->w <= 0 || tex->h <= 0 || !uv_in) return;
     long long W = (long long)x1 - x0, H = (long long)y1 - y0;
@@ -155,12 +155,21 @@ static void quad_impl(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *t
     uint32_t mr = (uint32_t)tr + 1, mg = (uint32_t)tg + 1, mb = (uint32_t)tb + 1;
 
     for (int j = 0; j < ch; j++) {
+        /* Dither keeps only destination pixels whose x and y are both even (the sg_blit_key_dither rule), so the
+         * source shows at quarter density and the player underneath stays visible. */
+        if (dither && ((cy + j) & 1)) { lu += dlu; lv += dlv; ru += dru; rv += drv; continue; }
         int32_t du = (int32_t)((ru - lu) / W), dv = (int32_t)((rv - lv) / W);
         int32_t u = (int32_t)(lu + du / 2 + du * col0), v = (int32_t)(lv + dv / 2 + dv * col0);
         uint16_t *p = d->px + (long)(cy + j) * d->stride + cx;
         const uint16_t *t = tex->px;
         int ts = tex->stride;
-        if (key >= 0) {
+        if (dither) {
+            for (int i = 0; i < cw; i++, u += du, v += dv) {
+                if ((cx + i) & 1) continue;
+                uint16_t c = t[(v >> 16) * ts + (u >> 16)];
+                if (key < 0 || c != key) p[i] = c;
+            }
+        } else if (key >= 0) {
             for (int i = 0; i < cw; i++, u += du, v += dv) {
                 uint16_t c = t[(v >> 16) * ts + (u >> 16)];
                 if (c != key) p[i] = c;
@@ -184,13 +193,20 @@ static void quad_impl(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *t
 void sg_quad_tex(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
                  const int32_t uv[8], uint8_t tr, uint8_t tg, uint8_t tb)
 {
-    quad_impl(d, x0, y0, x1, y1, tex, uv, tr, tg, tb, -1);
+    quad_impl(d, x0, y0, x1, y1, tex, uv, tr, tg, tb, -1, 0);
 }
 
 void sg_quad_key(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
                  const int32_t uv[8], uint16_t key)
 {
-    quad_impl(d, x0, y0, x1, y1, tex, uv, 255, 255, 255, key);
+    quad_impl(d, x0, y0, x1, y1, tex, uv, 255, 255, 255, key, 0);
+}
+
+/* sg_quad_key on the same 2x2 grid as sg_blit_key_dither: for scaled decor in front of the player. */
+void sg_quad_key_dither(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
+                       const int32_t uv[8], uint16_t key)
+{
+    quad_impl(d, x0, y0, x1, y1, tex, uv, 255, 255, 255, key, 1);
 }
 
 /* x where the segment (ax,ay)-(bx,by) crosses the horizontal line y = sy. */
