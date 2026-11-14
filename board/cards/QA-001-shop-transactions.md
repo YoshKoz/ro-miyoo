@@ -4,10 +4,10 @@ title: Measure shop transactions S01-S07 and record the result
 milestone: M5
 lane: evidence
 priority: high
-status: ready
+status: backlog
 owner: unclaimed
 gate: automated
-depends-on: []
+depends-on: [PKG-007, QA-017]
 evidence: []
 updated: 2026-11-15
 ---
@@ -31,6 +31,10 @@ pending assignment in `docs/execute-shop-yaw-results.md`.
 - `engine/` shop code - the behaviour under test
 
 ## Notes
+
+- PAUSED by `docs/toolchain-startup-recovery.md`. Resume only after the SDK
+  and real-backend startup evidence are accepted and the owner explicitly
+  releases the gameplay phase. No repeated SDL-bootstrap failures as shop runs.
 
 - The repaired executable procedure is `docs/device-harness-hardening.md`;
   review QA-016 and use the named combined candidate, not old installed helpers.
