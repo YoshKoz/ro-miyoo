@@ -663,6 +663,10 @@ int ro_world_new(RoWorld *w, const char *map_path) {
     p->exp = 0; p->exp_next = ro_exp_next(1);
     p->str = 10; p->agi = 10; p->vit = 10; p->int_ = 10; p->dex = 10; p->luk = 10;
     p->gold = 0;
+    /* A new game starts with the client's basic sword and no armour, which keeps the damage numbers the
+     * hardcoded RO_WEAPON_ATK produced before weapon ATK became a field. */
+    p->weapon_atk = RO_WEAPON_ATK;
+    p->armor_def = 0;
     ro_recalc_stats(p);
     p->hp = p->max_hp; p->sp = p->max_sp;
     memcpy(w->save_map, w->map.name, sizeof w->save_map);
@@ -857,7 +861,7 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, c
         ro_msg(w, "You missed %s.", ro_mon_def(m->type)->name);
         return;
     }
-    int wmax = RO_WEAPON_ATK;
+    int wmax = p->weapon_atk > 0 ? p->weapon_atk : 0;
     int wmin = p->dex * (80 + RO_WEAPON_LEVEL * 20) / 100;
     if (wmin > wmax) wmin = wmax;
     int weapon = crit ? wmax : wmin + (wmax > wmin ? (int)(ro_rng(w) % (uint32_t)(wmax - wmin)) : 0);
@@ -881,7 +885,7 @@ static void ro_monster_attack(RoWorld *w, RoMonster *m) {
         return;
     }
     int atk = m->atk_min + (m->atk_max > m->atk_min ? (int)(ro_rng(w) % (uint32_t)(m->atk_max - m->atk_min)) : 0);
-    int d = atk - ro_pc_vit_def(w, p->def);
+    int d = atk - ro_pc_vit_def(w, p->def) - p->armor_def;
     if (d < 1) d = 1;
     p->hp -= d;
     ro_msg(w, "%s hit you for %d", ro_mon_def(m->type)->name, d);
@@ -1306,12 +1310,14 @@ void ro_tick(RoWorld *w, const RoInput *in) {
  *   u32 tick, u32 kills
  *   player: f32 x, f32 y, u8 facing, u16 level, u16 job_level, u32 exp,
  *           6 x u16 stats (str agi vit int dex luk), u32 hp, u32 sp, u32 gold, u16 status points,
- *           u8 body colour, u8 head colour,
+ *           u8 body colour, u8 head colour, u16 weapon atk, u16 armour def,
  *           RO_MAX_INV x (u16 item id, u16 count)
  *   char save_map[24], u16 save_x, u16 save_y
  *   u16 n_mons, n x (u16 type, f32 x, f32 y, u32 hp, u8 state, u32 respawn_cd)
  *   u16 n_items, n x (u16 item id, f32 x, f32 y)
  * v3 adds the save point; v2 had no map name, u8 item types (1 = Red / 2 = Yellow Potion) and u8 block counts.
+ * v5 adds the equipped weapon ATK and armour DEF; a v4 or older save loads with weapon ATK = RO_WEAPON_ATK (the
+ * constant it used to be hardcoded to) and armour DEF 0, so its damage is unchanged.
  * Every older version still loads: the fields it lacks keep their default, the player and inventory carry over.
  * still loads: the player and inventory carry over; monsters that no longer match the map's spawn table respawn
  * fresh. The monster and ground-item blocks of any version must be well-formed, but are applied only if they
@@ -1379,6 +1385,8 @@ int ro_save(const RoWorld *w, const char *path) {
     put_u16(&io, clamp_u32(p->status_points));
     put_u8(&io, (uint32_t)(p->body_pal & (RO_MAX_PAL - 1)));   /* v4 */
     put_u8(&io, (uint32_t)(p->head_pal & (RO_MAX_PAL - 1)));
+    put_u16(&io, clamp_u32(p->weapon_atk));   /* v5 */
+    put_u16(&io, clamp_u32(p->armor_def));
     for (int i = 0; i < RO_MAX_INV; i++) {
         put_u16(&io, clamp_u32(p->inv[i]));
         put_u16(&io, clamp_u32(p->inv_n[i]));
@@ -1468,6 +1476,11 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
     ok = ok && spts <= 9999;
     uint32_t bpal = ver >= 4 ? get_u8(&io) : 0, hpal = ver >= 4 ? get_u8(&io) : 0;
     ok = ok && bpal < RO_MAX_PAL && hpal < RO_MAX_PAL;
+    /* v5 adds the equipped weapon ATK and armour DEF. An older save has neither, so it loads with the sword the
+     * hardcoded RO_WEAPON_ATK used to stand for and no armour: the same damage it dealt when it was written. */
+    uint32_t watk = ver >= 5 ? get_u16(&io) : (uint32_t)RO_WEAPON_ATK;
+    uint32_t adef = ver >= 5 ? get_u16(&io) : 0;
+    ok = ok && watk <= 999 && adef <= 999;
     for (int i = 0; i < RO_MAX_INV; i++) {
         uint32_t ty = ver >= 3 ? get_u16(&io) : get_u8(&io), n = get_u16(&io);
         int id = ver >= 3 ? (int)ty : (ty == 0 ? 0 : v2_item(ty));
@@ -1492,6 +1505,8 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
         p->status_points = (int)spts;
         p->body_pal = (int)bpal;
         p->head_pal = (int)hpal;
+        p->weapon_atk = (int)watk;
+        p->armor_def = (int)adef;
         ro_recalc_stats(p);
         p->hp = hp > (uint32_t)p->max_hp ? p->max_hp : (int)hp;
         p->sp = sp > (uint32_t)p->max_sp ? p->max_sp : (int)sp;
