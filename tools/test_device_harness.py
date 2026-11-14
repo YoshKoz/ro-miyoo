@@ -330,6 +330,27 @@ class WrapperTests(unittest.TestCase):
         self.assertIn("driver exit: 7", (self.app / "case/status").read_text())
         self.assertFalse((self.app / "lock").exists())
 
+    def test_driver_receives_command_file(self):
+        # Regression for 9e16bf8: a POSIX sh gives a background job /dev/null as stdin, so
+        # `session_spawn ./rod < file` handed rod nothing; it answered nothing and exited 0.
+        self.game.write_text("#!/bin/sh\nexec sleep 2\n"); self.env["RO_CASE_SECONDS"] = "10"
+        rod = self.app / "rod"
+        rod.write_text("#!/bin/sh\n"
+                       "while read -r line; do printf '{\"ok\":1,\"cmd\":\"%s\"}\\n' \"$line\"; done\n")
+        rod.chmod(0o700)
+        keytap = self.app / "keytap"
+        keytap.write_text("#!/bin/sh\nexit 0\n"); keytap.chmod(0o700)
+        commands = self.app / "commands"; commands.write_text("attach\nst\nwait 1\n")
+        self.command()
+        result = subprocess.run(["sh", str(ROOT / "tools/device/route_run.sh"),
+                                 str(self.fixture), "3000", str(commands), "map.rmap"],
+                                env=self.env, capture_output=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        lines = (self.app / "case/driver.jsonl").read_text().splitlines()
+        self.assertEqual([json.loads(line)["cmd"] for line in lines], ["attach", "st", "wait 1"])
+        self.assertIn("driver exit: 0", (self.app / "case/status").read_text())
+        self.assertFalse((self.app / "lock").exists())
+
     def test_mainui_resumed_after_failure(self):
         ui = subprocess.Popen(["sleep", "30"])
         self.addCleanup(lambda: ui.poll() is None and (ui.terminate(), ui.wait()))
