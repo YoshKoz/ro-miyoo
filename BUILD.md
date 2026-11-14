@@ -43,8 +43,10 @@ Install GCC, pkg-config, and development packages for SDL2, SDL2_ttf and SDL2_mi
 ```sh
 ./build.sh assets
 ./build.sh host
-./build/ro_host
+./build/ro_host            # --trace events.jsonl writes one JSON line per event
 ```
+
+`assets` needs no network: the Onion app icon is drawn with `uv` when it is installed and skipped otherwise.
 
 The preview uses software drawing and does not need an OpenGL context. Arrow keys or WASD move; Space/J attacks, left Ctrl/K talks or drinks a potion, left Shift/L uses Bash, Enter/Escape opens the menu, right Ctrl/Q saves and quits, and Tab/Backspace turn the camera.
 

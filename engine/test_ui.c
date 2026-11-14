@@ -42,6 +42,9 @@ static int ticks_seen;
  * in from black, so that frame must be darker than the settled one. */
 static double frame_luma, fade_dark;
 static int want_dark, last_warp_tick;
+/* Real converted content staged (prontera in assets/): the frames draw Gravity's maps and torches, so the
+ * synthetic-map golden baselines do not apply. */
+static int real_content;
 
 static void check(int ok, const char *what, const char *fmt, ...) {
     char buf[200];
@@ -58,6 +61,41 @@ static void press(SDL_Keycode k) { if (n_pending < 8) pending[n_pending++] = k; 
 static void hold(SDL_Scancode s, int on) { keys[s] = (Uint8)on; }
 static void release_all(void) { memset(keys, 0, sizeof keys); }
 static void shot(const char *name) { snprintf(shot_name, sizeof shot_name, "%s", name); }
+
+/* Golden frames: a 16x8 grid of mean green levels per shot. Comparing block means instead of pixels keeps a
+ * baseline valid across compilers and FreeType versions (text hinting shifts single pixels, not 30x34 means),
+ * while still catching a missing sprite, a wrong camera angle, a lost decor placement or a black gap. */
+#define GOLD_W 16
+#define GOLD_H 8
+#define GOLD_N (GOLD_W * GOLD_H)
+#define GOLD_TOL 8          /* levels, of the 64 a green channel carries */
+#define GOLD_BLOCKS 6       /* blocks allowed to differ, of 128: text and dither live on block edges */
+#include "test_ui_golden.h"
+
+static int golden_matches(const char *name, const unsigned char *sig) {
+    for (size_t i = 0; i < sizeof GOLD_FRAMES / sizeof GOLD_FRAMES[0]; i++) {
+        if (strcmp(GOLD_FRAMES[i].name, name) != 0) continue;
+        int over = 0, worst = 0;
+        for (int b = 0; b < GOLD_N; b++) {
+            int d = (int)sig[b] - (int)GOLD_FRAMES[i].lvl[b];
+            if (d < 0) d = -d;
+            if (d > worst) worst = d;
+            if (d > GOLD_TOL) over++;
+        }
+        check(over <= GOLD_BLOCKS, "golden frame", "%s %d/%d blocks over %d (worst %d)",
+              name, over, GOLD_N, GOLD_TOL, worst);
+        return 1;
+    }
+    printf("SKIP golden frame %-24s no baseline (RO_GOLDEN_UPDATE=1 ./build/ro_ui ... prints one)\n", name);
+    return 0;
+}
+
+static void golden_print(const char *name, const unsigned char *sig) {
+    printf("    { \"%s\", {", name);
+    for (int b = 0; b < GOLD_N; b++)
+        printf("%s%u", b % GOLD_W ? "," : (b ? ",\n        " : "\n        "), (unsigned)sig[b]);
+    printf("\n    } },\n");
+}
 
 int __wrap_SDL_PollEvent(SDL_Event *e) {
     if (n_pending > 0) {
@@ -93,21 +131,32 @@ int __wrap_SDL_UpdateTexture(SDL_Texture *t, const SDL_Rect *rect, const void *p
     }
     if (shot_name[0] && shot_dir) {
         char path[512];
+        unsigned char sig[GOLD_N];
+        memset(sig, 0, sizeof sig);
         snprintf(path, sizeof path, "%s/%s.ppm", shot_dir, shot_name);
         FILE *f = fopen(path, "wb");
         if (f) {
             fprintf(f, "P6\n%d %d\n255\n", RO_SCREEN_W, RO_SCREEN_H);
+            /* Block means in the same pass as the PPM: 30x34 px blocks on a 480x272 frame. */
+            unsigned int sum[GOLD_N] = { 0 };
             for (int y = 0; y < RO_SCREEN_H; y++) {
                 const uint16_t *row = (const uint16_t *)((const char *)pixels + (size_t)y * (size_t)pitch);
                 for (int x = 0; x < RO_SCREEN_W; x++) {
                     unsigned c = row[x];
+                    sum[(y * GOLD_H / RO_SCREEN_H) * GOLD_W + (x * GOLD_W / RO_SCREEN_W)] += (c >> 5) & 63;
                     unsigned char rgb[3] = { (unsigned char)(((c >> 11) & 31) * 255 / 31),
                                              (unsigned char)(((c >> 5) & 63) * 255 / 63),
                                              (unsigned char)((c & 31) * 255 / 31) };
                     fwrite(rgb, 1, 3, f);
                 }
             }
+            for (int b = 0; b < GOLD_N; b++) {
+                int cells = (RO_SCREEN_W / GOLD_W) * (RO_SCREEN_H / GOLD_H);
+                sig[b] = (unsigned char)((sum[b] + (unsigned)cells / 2) / (unsigned)cells);
+            }
             fclose(f);
+            if (getenv("RO_GOLDEN_UPDATE")) golden_print(shot_name, sig);
+            else if (!real_content) golden_matches(shot_name, sig);
         }
         shot_name[0] = 0;
     }
@@ -270,9 +319,15 @@ static void step(RoWorld *w) {
             check(p->str == cnt0 + 1 && p->status_points == 10 - ro_stat_cost(cnt0), "menu Status: A raises STR",
                   "STR %d->%d points 10->%d msg=\"%s\"", cnt0, p->str, p->status_points, p->msg);
             shot("07_menu_status");
+            press(SDLK_RIGHT);           /* Status -> Look, the colour tab */
+        }
+        if (t == 8) { cnt0 = p->body_pal; press(SDLK_SPACE); }
+        if (t == 10) {
+            check(p->body_pal == (cnt0 + 1) % RO_MAX_PAL && strncmp(p->msg, "Body colour", 11) == 0,
+                  "menu Look: A cycles the body colour", "body %d->%d msg=\"%s\"", cnt0, p->body_pal, p->msg);
             press(SDLK_LCTRL);
         }
-        if (t == 8) { check(w->paused == 0, "B closes the menu", "paused=%d", w->paused); next_phase(); }
+        if (t == 12) { check(w->paused == 0, "B closes the menu", "paused=%d", w->paused); next_phase(); }
         break;
     case MENU_ITEMS:                     /* START menu (Items tab) -> A uses the first item, a Red Potion */
         if (t == 0) {
@@ -390,6 +445,12 @@ static int file_has(const char *path, const char *want, size_t n) {
 int main(int argc, char **argv) {
     if (argc < 2) { fprintf(stderr, "usage: %s <save path> [shot dir]\n", argv[0]); return 2; }
     shot_dir = argc > 2 ? argv[2] : NULL;
+    {
+        FILE *rc = fopen("assets/maps/prontera.rmap", "rb");
+        real_content = rc != NULL;
+        if (rc) fclose(rc);
+        if (real_content) printf("golden frames: SKIP (real converted maps staged)\n");
+    }
     setenv("SDL_VIDEODRIVER", "dummy", 1);
     setenv("SDL_AUDIODRIVER", "dummy", 1);
     /* Start like the launcher does (no --new) on a corrupt save: the game must start fresh and keep the file. */

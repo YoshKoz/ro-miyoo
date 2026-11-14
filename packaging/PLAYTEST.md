@@ -14,6 +14,9 @@ of een via ssh ingespoten knop is geen vervanging.
 - Bewaar de vorige `save.dat` buiten de app-map voordat je hem uit de app-map
   verwijdert. Deze ronde start met een **nieuwe speler** (geen `save.dat`).
 - Noteer: volumeknop-stand, batterij %, en de buildnaam in `log.txt`
+- De app start met `--trace trace.jsonl`: elke zichtbare gebeurtenis (loot, schade, level-up, winkel, warp,
+  camerastap, save) staat er als één JSON-regel met tick, map, positie, level, HP/SP en zeny. Een eerdere sessie
+  blijft als `trace.<n>.jsonl` naast `log.<n>.txt` bewaard, dus je hoeft niets met de hand te noteren.
   (eerste regel na `ro-miyoo`). Die moet `@VERSION@` zijn.
 - Start altijd via **Apps > RO Miyoo**, met geluid aan. Niet overklokken.
 - Noteer bij elke fase ongeveer de **begintijd in seconden** sinds de start

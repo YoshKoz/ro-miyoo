@@ -1,4 +1,4 @@
-/* In-game windows: the START menu (Items, Status) and NPC shops. No SDL: input arrives as per-frame key edges,
+/* In-game windows: the START menu (Items, Status, Look) and NPC shops. No SDL: input arrives as per-frame key edges,
  * drawing goes through the render.h drawing API, so the logic is testable on the host. While a window is open the
  * world is paused (RoWorld.paused). */
 #ifndef RO_UI_H
@@ -11,7 +11,7 @@
 typedef struct { int up, down, left, right, a, b, start; } RoUiKeys;
 
 enum { RO_UI_NONE = 0, RO_UI_MENU, RO_UI_SHOP };
-enum { RO_TAB_ITEMS = 0, RO_TAB_STATUS, RO_TAB_COUNT };
+enum { RO_TAB_ITEMS = 0, RO_TAB_STATUS, RO_TAB_LOOK, RO_TAB_COUNT };
 enum { RO_SHOP_BUY = 0, RO_SHOP_SELL };
 
 typedef struct {

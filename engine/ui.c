@@ -1,11 +1,11 @@
-/* START menu (Items, Status) and NPC shops. See ui.h. */
+/* START menu (Items, Status, Look) and NPC shops. See ui.h. */
 #include "ui.h"
 
 #include <stdio.h>
 #include <string.h>
 
 static const char *STAT_NAMES[6] = { "STR", "AGI", "VIT", "INT", "DEX", "LUK" };
-static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status" };
+static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look" };
 
 void ro_ui_init(RoUi *ui) {
     memset(ui, 0, sizeof *ui);
@@ -19,6 +19,8 @@ int ro_ui_rows(const RoUi *ui, const RoWorld *w, int *ids, int max) {
     const RoPlayer *p = &w->player;
     if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_STATUS) {
         for (int i = 0; i < 6 && n < max; i++) ids[n++] = i;
+    } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_LOOK) {
+        for (int i = 0; i < 2 && n < max; i++) ids[n++] = i;
     } else if (ui->mode == RO_UI_SHOP && ui->tab == RO_SHOP_BUY) {
         if (ui->npc >= 0 && ui->npc < w->map.n_npcs)
             for (int i = 0; i < w->map.npcs[ui->npc].n_shop && n < max; i++) ids[n++] = w->map.npcs[ui->npc].shop[i];
@@ -82,7 +84,13 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
     select_row(ui, n);
     if (k->a && n > 0) {
         int id = ids[ui->sel];
-        if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_STATUS) {
+        if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_LOOK) {
+            /* A cycles the highlighted row's colour; the renderer falls back to the base sprite when the
+             * staged variant is not on the card, so the index is kept even without converted art. */
+            int *pal = id == 0 ? &w->player.body_pal : &w->player.head_pal;
+            *pal = (*pal + 1) % RO_MAX_PAL;
+            ro_msg(w, "%s colour %d of %d.", id == 0 ? "Body" : "Hair", *pal + 1, RO_MAX_PAL);
+        } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_STATUS) {
             int cost = ro_stat_cost(ro_stat(&w->player, id));
             if (ro_raise_stat(&w->player, id)) ro_msg(w, "%s raised to %d.", STAT_NAMES[id], ro_stat(&w->player, id));
             else if (ro_stat(&w->player, id) >= RO_MAX_STAT) ro_msg(w, "%s is at its maximum.", STAT_NAMES[id]);
@@ -111,7 +119,7 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
 /* The client's own chrome (data/texture/유저인터페이스/basic_interface): menu_icon\bt_* for the tabs and the
  * tab/button slices for their frames. Everything falls back to the plain rectangles when the bitmaps are not
  * installed, so the menu still works without converted assets. */
-static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status" };
+static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status", NULL };
 static const char *SHOP_TAB_ICONS[2] = { "menu_icon/bt_shop", "menu_icon/bt_item" };
 
 /* The client's list area: a white inset under a 1 px rule, so rows and 24 px icons sit on light ground the way they
@@ -224,6 +232,28 @@ static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     ro_draw_text(r, line, x, y, p->status_points ? 200 : 60, p->status_points ? 90 : 64, p->status_points ? 20 : 90);
 }
 
+/* Body and hair colour: the client's own dye slots (data/palette), selected here because the device has no
+ * other way to reach them. A missing variant draws the base sprite, so the row stays usable without art. */
+static void draw_look(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+    static const char *const what[2] = { "Body colour", "Hair colour" };
+    const int pal[2] = { w->player.body_pal, w->player.head_pal };
+    char line[96];
+    for (int i = 0; i < 2; i++) {
+        int y = PY + 56 + i * ROW_H;
+        draw_row_bg(r, i, i == ui->sel);
+        ro_draw_text(r, what[i], PX + 20, y + 4, 30, 34, 50);
+        if (pal[i] == 0) snprintf(line, sizeof line, "default (%d of %d)", 1, RO_MAX_PAL);
+        else snprintf(line, sizeof line, "%d of %d", pal[i] + 1, RO_MAX_PAL);
+        ro_draw_text(r, line, PX + 160, y + 4, 30, 34, 50);
+    }
+    int x = PX + 260, y = PY + 60;
+    ro_draw_text(r, "Staged with", x, y, 60, 64, 90); y += 24;
+    ro_draw_text(r, "tools/ro_assets.sh --palette", x, y, 60, 64, 90); y += 34;
+    ro_draw_text(r, "from your own data.grf.", x, y, 60, 64, 90);
+    snprintf(line, sizeof line, "%d variants on the card", RO_MAX_PAL);
+    ro_draw_text(r, line, x, y + 26, 60, 64, 90);
+}
+
 void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     if (ui->mode == RO_UI_NONE) return;
     int ids[64];
@@ -234,10 +264,12 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
         draw_tabs(r, TAB_NAMES, MENU_TAB_ICONS, RO_TAB_COUNT, ui->tab);
         draw_list_bg(r, PX + 8, LIST_Y, PW - 16, LIST_H);
         if (ui->tab == RO_TAB_STATUS) draw_status(ui, w, r);
+        else if (ui->tab == RO_TAB_LOOK) draw_look(ui, w, r);
         else draw_item_rows(ui, w, r, ids, n, 0);
-        ro_draw_text(r, ui->tab == RO_TAB_STATUS ? "A raise   </> tab   B close   SELECT save + quit"
-                                                 : "A use   </> tab   B close   SELECT save + quit",
-                     PX + 12, PY + PH - 24, 40, 52, 80);
+        const char *hint = ui->tab == RO_TAB_STATUS ? "A raise   </> tab   B close   SELECT save + quit"
+                         : ui->tab == RO_TAB_LOOK   ? "A change colour   </> tab   B close   SELECT save + quit"
+                                                    : "A use   </> tab   B close   SELECT save + quit";
+        ro_draw_text(r, hint, PX + 12, PY + PH - 24, 40, 52, 80);
         draw_close_button(r, PX + PW - 56, PY + PH - 30);
     } else {
         const RoNpc *np = &w->map.npcs[ui->npc];

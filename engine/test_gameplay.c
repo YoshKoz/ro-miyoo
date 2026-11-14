@@ -23,6 +23,50 @@ static void write_map(void) {
 
 static void ticks(RoWorld *w, int n, const RoInput *in) { for (int i = 0; i < n; i++) ro_tick(w, in); }
 
+/* ---- evidence trace ---- */
+
+/* Reads <path> back into buf and returns its length; 0 when the file cannot be read. */
+static size_t slurp(const char *path, char *buf, size_t n) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    size_t got = fread(buf, 1, n - 1, f);
+    fclose(f);
+    buf[got] = 0;
+    return got;
+}
+
+static void trace_tests(void) {
+    const char *TR = "gp_trace.jsonl";
+    char buf[4096];
+    write_map();                                    /* rules_tests() removes the map it was given */
+    memset(buf, 0, sizeof buf);
+    CHECK(!ro_trace_open(NULL), "trace: no path opens nothing");
+    CHECK(ro_trace_open(TR), "trace: opens the evidence file");
+    RoWorld w;
+    if (!ro_world_new(&w, MAP)) { CHECK(0, "trace: world"); return; }
+    w.n_mons = 0;
+    ro_trace_yaw(3);
+    ro_msg(&w, "Bought %d %s for %d zeny.", 2, "Red Potion", 24);
+    ro_trace_mark(&w, "quote", "a\"b\\c");        /* JSON escaping, not a broken line */
+    ro_trace_close();
+    CHECK(slurp(TR, buf, sizeof buf) > 0, "trace: writes the file on close");
+    CHECK(strstr(buf, "\"kind\":\"event\"") && strstr(buf, "Bought 2 Red Potion for 24 zeny."),
+          "trace: a ro_msg event becomes a JSON line");
+    CHECK(strstr(buf, "\"map\":\"gp_map\"") != NULL, "trace: every line carries the map");
+    CHECK(strstr(buf, "\"yaw\":3"), "trace: the camera step is recorded");
+    CHECK(strstr(buf, "a\\\"b\\\\c"), "trace: quotes and backslashes are escaped");
+    {
+        int lines = 0;
+        for (const char *p = buf; *p; p++) lines += *p == '\n';
+        CHECK(lines == 2, "trace: one line per event, no split records");
+    }
+    ro_trace_mark(&w, "event", "after close");      /* the file must not grow after close */
+    slurp(TR, buf, sizeof buf);
+    CHECK(strstr(buf, "after close") == NULL, "trace: closed trace drops later events");
+    ro_world_free(&w);
+    remove(TR);
+}
+
 
 /* ---- pathfinding ---- */
 
@@ -358,6 +402,7 @@ int main(void) {
 
     path_tests();
     rules_tests();
+    trace_tests();
 
     remove(MAP);
     printf(fails ? "GAMEPLAY TESTS FAILED: %d\n" : "ALL GAMEPLAY TESTS PASSED\n", fails);

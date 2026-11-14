@@ -45,7 +45,7 @@ Counts below are from that listing; "converted" means present in `data/conv/` / 
 | Player body | 536 male + 543 female | 1 (`초보자_남`) | No other job, no female. |
 | Player head | 90 male + 90 female | 1 (`1_남`) | |
 | Headgear | `data\sprite\악세사리` 7,996 | 0 | Not extracted at all. |
-| Dye palettes | 3,385 body + 797 hair | 0 | `.pal` files, 256-colour remaps. |
+| Dye palettes | 3,385 body + 797 hair | up to 7 body + 7 hair | `tools/ro_assets.sh` stages `_p<n>` variants for the Look tab; only the novice body/head are wired. |
 | Item ground sprites | `data\sprite\아이템` 20,964 | 0 | Ground items use the 24x24 icon atlas instead. |
 | Effects | `data\texture\effect` 32,760 + `data\sprite\이팩트` 465 | 0 | Includes the portal, magic circles, hit sparks. |
 | UI textures | `data\texture\유저인터페이스` 28,666 | 0 | Window frames, buttons, tabs, slots (`basic_interface` alone has 604 BMPs). |
@@ -60,7 +60,9 @@ Concrete next steps, in the order that unblocks the most content:
       destinations are in the converted set.
 - [ ] **All monsters the current maps spawn**, not a fixed list of four.
 - [ ] **Item ground sprites** (`data\sprite\아이템`) so drops look like RO drops instead of icons.
-- [ ] **Headgears and dye palettes** for the player sprite (`.pal` remap at load time).
+- [x] ~~Dye palettes for the player sprite~~ — staged as `_p<n>` by `tools/ro_assets.sh`, selected in the Look tab
+      (save v4). Only the Novice male body and head 1 are covered: a job or head change still needs its own sheet.
+- [ ] **Headgear** for the player sprite (`.spr` layer above the body, `data\sprite\악세사리`).
 - [ ] **Female and non-novice bodies** for character variety.
 - [ ] **The rest of the combat SFX** (`data\wav\effect`), at least the hits and skill sounds we play.
 
