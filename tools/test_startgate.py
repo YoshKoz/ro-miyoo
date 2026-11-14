@@ -181,6 +181,18 @@ class Startup(Base):
     def test_audio_substitute_selected(self):
         self.expect(log(backend_audio="alsa"), ready=False, gate_name="STARTUP_OK")
 
+    def test_sdk_colour_codes_do_not_hide_the_telemetry(self):
+        # Seen on the device: an MI SDK colour reset lands at the start of the next game line.
+        text = log(backend_audio="-")
+        text = text.replace("startup backend video=", "\x1b[0mstartup backend video=")
+        text = text.replace("startup frame upload=", "\x1b[1;31m[MI ERR ]: MI_AO_DisableChn\x1b[0m\nstartup frame upload=")
+        self.expect(text, ready=True)
+
+    def test_renderer_name_with_a_space_still_parses(self):
+        # The device reports renderer "Miyoo Mini", not a single token.
+        text = log().replace("renderer=software", "renderer=Miyoo Mini")
+        self.expect(text, ready=True)
+
 
 class RealHostBinary(Base):
     """The real binary on the host's dummy driver: identity and runtime are fine, startup must not pass."""
