@@ -38,6 +38,10 @@ static int fails, checks;
 static RoPlayer last_p;                 /* player after the last tick, compared with the reloaded save */
 static char last_map[RO_NAME_LEN];      /* map after the last tick */
 static int ticks_seen;
+/* Mean luminance of the last presented frame, and the first frame after a map change: the client fades a new map
+ * in from black, so that frame must be darker than the settled one. */
+static double frame_luma, fade_dark;
+static int want_dark, last_warp_tick;
 
 static void check(int ok, const char *what, const char *fmt, ...) {
     char buf[200];
@@ -78,6 +82,15 @@ const Uint8 *__wrap_SDL_GetKeyboardState(int *numkeys) {
 Uint64 __wrap_SDL_GetTicks64(void) { return vclock; }
 
 int __wrap_SDL_UpdateTexture(SDL_Texture *t, const SDL_Rect *rect, const void *pixels, int pitch) {
+    {   /* green carries most of the luminance and needs no colour maths */
+        double g = 0;
+        for (int y = 0; y < RO_SCREEN_H; y++) {
+            const uint16_t *row = (const uint16_t *)((const char *)pixels + (size_t)y * (size_t)pitch);
+            for (int x = 0; x < RO_SCREEN_W; x++) g += (double)((row[x] >> 5) & 63);
+        }
+        frame_luma = g / ((double)RO_SCREEN_W * (double)RO_SCREEN_H * 63.0);
+        if (want_dark) { fade_dark = frame_luma; want_dark = 0; }
+    }
     if (shot_name[0] && shot_dir) {
         char path[512];
         snprintf(path, sizeof path, "%s/%s.ppm", shot_dir, shot_name);
@@ -325,12 +338,18 @@ static void step(RoWorld *w) {
             break;
         }
         if (t % 4 == 1 && cnt0 < 80) {
-            if (ro_world_goto(w, route[cnt0 % 4].map, route[cnt0 % 4].x, route[cnt0 % 4].y)) cnt0++;
+            if (ro_world_goto(w, route[cnt0 % 4].map, route[cnt0 % 4].x, route[cnt0 % 4].y)) {
+                cnt0++;
+                if (cnt0 == 80) { want_dark = 1; last_warp_tick = t; }
+            }
             else { check(0, "20 travel cycles (real maps)", "goto %s failed at step %d", route[cnt0 % 4].map, cnt0); next_phase(); }
         }
-        if (cnt0 == 80 && t % 4 == 3) {
+        if (cnt0 == 80 && t == last_warp_tick + 20) {
             check(w->map_gen - mon_hp0 == 80 && strcmp(w->map.name, "prontera") == 0, "20 travel cycles (real maps)",
                   "80 map changes rendered, map_gen +%d, now %s", w->map_gen - mon_hp0, w->map.name);
+            check(fade_dark >= 0 && frame_luma > 0.01 && fade_dark < frame_luma * 0.75, "warp fade",
+                  "first frame after the warp at %.2f of the settled frame (%.2f vs %.2f)", 
+                  frame_luma > 0 ? fade_dark / frame_luma : 0.0, fade_dark, frame_luma);
             next_phase();
         }
         break;

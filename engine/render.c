@@ -25,6 +25,10 @@
  * (tab and button slices, menu icons) live here for the whole run; loading is lazy and never evicted. */
 #define UI_CACHE 12
 #define NPC_SPR_CACHE 24                 /* map NPC sprites, plus the warp portal sprite */
+/* The client cuts to black on a map change and fades the new map in. Milliseconds measured with prof_now(), so the
+ * length is the same on the handheld and on a host that renders a frame in a millisecond. SDL_GetTicks64 is the
+ * clock the harness wraps, so the fade is testable there; prof_now() would run on real time. */
+#define FADE_MS 280.0
 #define KEY 0xF81Fu                    /* colour key = transparent (RGBA alpha < 128 in the source PNG) */
 
 typedef RoSprFrame SprFrame;
@@ -85,6 +89,7 @@ struct RoRenderer {
     char asset_dir[256];
     char map_name[RO_NAME_LEN];    /* map whose ground and decor are loaded */
     int map_gen;
+    double fade_start;             /* prof_now() ms of the last map change; the world fades in from black */
     Gnd gnd;
     Chunk chunk[CHUNK_SLOTS];
     Decor dec;
@@ -750,6 +755,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         snprintf(path, sizeof path, "%s/%s.rmap", w->dir, w->map.name);
         load_map_assets(r, path);
         r->map_gen = w->map_gen;
+        r->fade_start = (double)SDL_GetTicks64();   /* black now, the new map fades in over FADE_MS */
         memset(r->moving, 0, sizeof r->moving);
         r->last_pos_ok = 0;
     }
@@ -1027,4 +1033,12 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         text_line(r, line, 8, RO_SCREEN_H - 52, 0.7f, 0.9f, 1);
     }
     prof_mark(r, RP_HUD, &prof_t); /* minus the SDL_ttf time moved to RP_TEXT in text_line */
+
+    /* The world fades in after a map change, the way the client does it. Drawn last so it also dims the HUD of the
+     * new map, but before ro_ui_draw, which paints the menu over the finished frame. */
+    double since = (double)SDL_GetTicks64() - r->fade_start;
+    if (since < FADE_MS) {
+        int a = (int)((1.0 - since / FADE_MS) * 32.0);
+        if (a > 0) sg_blend(&r->scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, sg_rgb(0, 0, 0), a);
+    }
 }
