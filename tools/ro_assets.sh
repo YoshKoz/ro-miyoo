@@ -1,7 +1,12 @@
 #!/bin/bash
 # Build every converted asset the engine needs from your own data.grf (M2 pipeline). Output: data/conv/.
 #
-#   tools/ro_assets.sh <data.grf> <extract-grf.mjs> <rathena dir> [MAP ...]  (default: prontera prt_fild08 prt_in)
+#   tools/ro_assets.sh <data.grf> <extract-grf.mjs> <rathena dir> [MAP ...]
+#   (default: prontera prt_fild01..prt_fild08 prt_in izlude izlude_in prt_church prt_castle)
+#
+# The default set is the Prontera slice plus every map a Prontera, Izlude or castle exit leads to, so a warp
+# through a city gate arrives on a real map instead of a dead end. Each extra map adds its own converted
+# ground, decor, spawns and music to data/conv, so pass an explicit list to build a smaller slice.
 #
 # Needs node 18+ and uv. <rathena dir> holds the rAthena files listed in tools/ro_db.py at the commit pinned in
 # docs/sources.md. Item icons resolve ids through the client's iteminfo: ITEMINFO=<path> overrides the copy inside
@@ -12,7 +17,7 @@ set -euo pipefail
 grf=$1 ex=$2 ra=$3
 shift 3
 maps=("$@")
-[ ${#maps[@]} -gt 0 ] || maps=(prontera prt_fild08 prt_in)
+[ ${#maps[@]} -gt 0 ] || maps=(prontera prt_fild01 prt_fild02 prt_fild03 prt_fild04 prt_fild05 prt_fild06 prt_fild07 prt_fild08 prt_in izlude izlude_in prt_church prt_castle)
 cd "$(dirname "$0")/.."
 mkdir -p data/conv/maps data/conv/sprites data/conv/db data/conv/icons data/conv/wav data/conv/bgm
 
