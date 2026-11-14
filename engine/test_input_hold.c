@@ -12,6 +12,11 @@
  * Usage: test_input_hold (run inside a fixture directory, see tools/hostcheck.sh); writes input-hold-result.json.
  */
 #define _POSIX_C_SOURCE 200809L
+/* This harness provides its own entry point and calls ro_game_main directly, so SDL must not rename main() to
+ * SDL_main on platforms where it thinks it owns the entry point. No effect on the Linux build. */
+#ifndef SDL_MAIN_HANDLED
+#define SDL_MAIN_HANDLED
+#endif
 #include <SDL2/SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -116,8 +121,10 @@ void __wrap_ro_tick(RoWorld *w, const RoInput *in) {
 }
 
 int main(void) {
-    setenv("SDL_VIDEODRIVER", "dummy", 1);
-    setenv("SDL_AUDIODRIVER", "dummy", 1);
+    /* Dummy SDL drivers. putenv exists in both POSIX and mingw, unlike setenv, and the literal below has static
+     * storage for as long as the process runs, which is what putenv requires. */
+    putenv("SDL_VIDEODRIVER=dummy");
+    putenv("SDL_AUDIODRIVER=dummy");
     trace = fopen("input-hold-trace.jsonl", "w");
     if (!trace || !ro_db_load("assets/db")) return 2;
     RoWorld w;

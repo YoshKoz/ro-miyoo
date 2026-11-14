@@ -2,6 +2,11 @@
  * Only input/time are wrapped. After the initial saved fixture no world, inventory,
  * map, HP, position or RNG is patched. Not a Miyoo or real-RO-content test. */
 #define _POSIX_C_SOURCE 200809L
+/* This harness provides its own entry point and calls ro_game_main directly, so SDL must not rename main() to
+ * SDL_main on platforms where it thinks it owns the entry point. No effect on the Linux build. */
+#ifndef SDL_MAIN_HANDLED
+#define SDL_MAIN_HANDLED
+#endif
 #include <SDL2/SDL.h>
 #include <math.h>
 #include <stdio.h>
@@ -274,8 +279,10 @@ int main(int argc, char **argv) {
     if (argc != 2) { fprintf(stderr, "usage: ro_host_loop <fault-or-none>\n"); return 2; }
     fault = argv[1];
     reload_mode = strcmp(fault, "verify-reload") == 0;
-    setenv("SDL_VIDEODRIVER", "dummy", 1);
-    setenv("SDL_AUDIODRIVER", "dummy", 1);
+    /* Dummy SDL drivers. putenv exists in both POSIX and mingw, unlike setenv, and the literal has static storage
+     * for as long as the process runs, which is what putenv requires. */
+    putenv("SDL_VIDEODRIVER=dummy");
+    putenv("SDL_AUDIODRIVER=dummy");
     trace = fopen(reload_mode ? "reload-trace.jsonl" : "trace.jsonl", "w");
     if (!trace) return 2;
     if (!ro_db_load("assets/db")) { fclose(trace); return 2; }
