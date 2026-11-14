@@ -207,6 +207,8 @@ class RealHostBinary(Base):
         binary = self.build()
         if binary is None:
             self.skipTest("build/ro_host missing (run ./build.sh host) - NOT RUN, not a pass")
+        if not (ROOT / "assets" / "maps" / "playtest.txt").is_file():
+            self.skipTest("assets/ not staged (run ./build.sh assets) - NOT RUN, not a pass")
         save = Path(self.id().replace(".", "-") + ".dat")
         try:
             result = subprocess.run([str(binary), "--run-ms", "1500", "--save-path", str(save), "--new"],
