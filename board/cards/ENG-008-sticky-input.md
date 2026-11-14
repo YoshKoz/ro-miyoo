@@ -4,7 +4,7 @@ title: Reproduce the sticky input seen during external input injection
 milestone: M3
 lane: input
 priority: normal
-status: review
+status: done
 owner: pi-local
 gate: automated
 depends-on: []
@@ -48,3 +48,4 @@ reproducer or a recorded non-defect.
 - **Not fixed here.** A lost release has no recovery by design; the card only asked for a reproducer. Follow-ups,
   each needing an owner decision: clear held movement keys on `SDL_WINDOWEVENT_FOCUS_LOST`; make the harness refuse
   to reuse a session after a killed injector; consider edge-state movement only after a hand-play comparison.
+- **Merged in #58** (2026-11-14), so the card is `done`; the reproducer runs in `tools/hostcheck.sh` from then on.
