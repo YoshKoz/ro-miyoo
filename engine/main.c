@@ -243,6 +243,7 @@ int main(int argc, char **argv) {
     Uint64 t_start = last, perf_t0 = last, ui_t0 = last;
     int acc = 0;
     long frames = 0, ui_frames = 0, frames_total = 0;
+    int first_frame = 0;   /* startup gate: proves a frame reached present, and on which driver */
     int worst_ms = 0;
     /* per-frame cost split (perf log): logic, draw (render.c sections), copy to the
      * MI_GFX blitter, present. "busy" = logic + draw + copy; at 60 Hz a frame whose
@@ -325,6 +326,14 @@ int main(int argc, char **argv) {
         Uint64 c3 = SDL_GetPerformanceCounter();
         SDL_RenderPresent(ren);
         Uint64 c4 = SDL_GetPerformanceCounter();
+        if (!first_frame) {
+            /* One line, once: the startup gate (docs/toolchain-startup-recovery.md) may not infer a
+             * working video path from a driver list, so name the opened driver at the first present. */
+            const char *drv = SDL_GetCurrentVideoDriver();
+            first_frame = 1;
+            printf("first frame: present=1 driver=%s t=%lums\n", drv ? drv : "none",
+                   (unsigned long)(SDL_GetTicks64() - t_start));
+        }
         tick_ms += (double)(c1 - c0) / freq_ms;
         draw_ms += (double)(c2 - c1) / freq_ms;
         copy_ms += (double)(c3 - c2) / freq_ms;
