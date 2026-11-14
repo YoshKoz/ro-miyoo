@@ -1072,10 +1072,14 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             } else if (d->scale == 100) {
                 sg_blit_key(scr, tex, 0, 0, t->w, t->h, fx - t->ax, fy - t->ay, (uint16_t)KEY);
             } else {
+                /* Scaled decor gets the same see-through rule as 1:1 decor: a building or a tree drawn larger than
+                 * its bitmap hid the player completely, which is the same bug at a different scale. */
                 float s = (float)d->scale / 100.0f;
                 const int32_t uv[8] = { 0, 0, t->w << 16, 0, 0, t->h << 16, t->w << 16, t->h << 16 };
-                sg_quad_key(scr, fx - (int)((float)t->ax * s), fy - (int)((float)t->ay * s),
-                            fx + (int)((float)(t->w - t->ax) * s), fy + (int)((float)(t->h - t->ay) * s), tex, uv, (uint16_t)KEY);
+                int qx0 = fx - (int)((float)t->ax * s), qy0 = fy - (int)((float)t->ay * s);
+                int qx1 = fx + (int)((float)(t->w - t->ax) * s), qy1 = fy + (int)((float)(t->h - t->ay) * s);
+                if (cover) sg_quad_key_dither(scr, qx0, qy0, qx1, qy1, tex, uv, (uint16_t)KEY);
+                else sg_quad_key(scr, qx0, qy0, qx1, qy1, tex, uv, (uint16_t)KEY);
             }
         } else {
             int attacking = p->attack_cd > 28;

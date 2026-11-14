@@ -1,6 +1,11 @@
 # Changelog
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
+## 2026-11-15 — Scaled decor dithers over the player (TASK-02)
+- Decor drawn larger or smaller than its bitmap (`d->scale != 100`) now gets the same see-through treatment in front of the player as 1:1 decor. It previously fell into a plain `sg_quad_key`, so a scaled building or tree hid the player completely: the same bug at a different scale. The cause was that no dithered quad existed, so `soft_gfx` grew `sg_quad_key_dither`, which samples a scaled quad but writes only destination pixels whose x and y are both even, the same 2x2 rule `sg_blit_key_dither` already uses.
+- Four checks in `test_soft.c`: the dithered quad's exact 2x2-plus-key output, a scaled quad at an odd origin, a 1000-quad in-bounds fuzz, and the guard that odd pixels keep the destination.
+- Host suites after the change: `build.sh test` green with 0 warnings, `tools/hostcheck.sh` green. Device and visual appearance: **NOT RUN**.
+
 ## 2026-11-15 — Warp portal cap (TASK-01)
 - Warp portals are capped at the 8 nearest the player per frame (`MAX_VIS_WARPS` in `engine/render.c`). A map such as `prt_in` carries 27 warps, and each on-screen portal costs a sprite blit or two blended ellipses, so standing in the middle of a warp-heavy interior spent frame time on portals the player cannot tell apart. Only on-screen warps are candidates, and they are ranked by world distance rather than screen distance so the selection does not flicker while the camera drifts. The ranking is an insertion sort over two fixed arrays: no allocation in the render loop.
 - Host suites after the change: `build.sh test` green with 0 warnings, `tools/hostcheck.sh` green (15+15 integration blocks, GCC). Device and visual appearance: **NOT RUN**.
