@@ -1,37 +1,43 @@
-# Agent instructions
+# Agent Instructions — RO Miyoo
 
-Offline single-player C99 game for the Miyoo Mini Plus. Read `README.md`, `BUILD.md` and `AI_REVIEW.md` first.
+You are working on **RO Miyoo**, an offline single-player C99 Ragnarok Online game for the **Miyoo Mini Plus (Onion OS)**.
+Keep your workflow simple, clean, and strictly scoped.
 
-## Task board
-`BOARD.md` lists the open work; `board/cards/` holds one file per task and is the source of truth. Claim a card before starting, so two agents do not take the same job:
+## 1. Core Technical Constraints (Never Break These)
+- **Language & Rendering:** Pure C99, software rendering (640x480 RGB565), no OpenGL, no external server or database.
+- **Hardware Budget:** Target ~60 FPS and keep peak memory well below **48 MB** on the Miyoo Mini Plus (ARMv7 Cortex-A7).
+- **No Dynamic Allocation in Game Loop:** Only allocate memory when loading a map or asset; always free it cleanly on map change or exit.
+- **Game Scope:** Pre-renewal / pre-trans only (Novice, 6 original first jobs, original 2-1 and 2-2 jobs, max level 99). No Renewal, no 3rd/4th jobs, no multiplayer.
+- **Assets:** Never commit proprietary Gravity files (`data.grf`, extracted sprites/maps/audio) or personal `save.dat` files.
 
-```sh
-python3 tools/board.py next
-python3 tools/board.py claim QA-001 --owner codex
-python3 tools/board.py finish QA-001 --evidence playtest-results/<dir>/RESULTS.md
-```
+## 2. How to Work (Step-by-Step Loop)
+1. **Pick the next unfinished task** from the **Active Roadmap** below (work strictly top-to-bottom, one small task at a time).
+2. **Create a branch** (`fix/...` or `feat/...`) in `YoshKoz/ro-miyoo`. Never push directly to `main` without owner approval.
+3. **Implement the change** cleanly in `engine/` or `tools/`.
+4. **Verify your work** before finishing:
+   - Always run: `bash build.sh test` (must pass with 0 errors and 0 compiler warnings).
+   - If SDL2 dev libraries are installed on the host, also run: `bash tools/hostcheck.sh`.
+   - Update `CHANGELOG.md` with a short, factual bullet point of what changed.
+5. **Report to Yoshi in plain language** (see Section 4).
 
-`finish` refuses an unticked acceptance box or a missing evidence path. Never edit `BOARD.md` by hand; run `board.py render`. The board does not grant device access, authorize merges or override the rules below.
+## 3. Active Roadmap (Work Top-to-Bottom)
 
-How the board and the six stage gates fit together (continuous Kanban inside stage gates, why there are no sprints, and what GitHub does not enforce): `docs/process.md`. Stage state is also mirrored as GitHub Milestones `M0`..`M6`, and issues use the forms in `.github/ISSUE_TEMPLATE/`.
+### Phase A: Polish & Bugfixes (Current Focus)
+- [ ] **TASK-01 (Portal Render Cap):** In `engine/render.c`, cap the maximum number of warp portals drawn in a single frame (e.g., max 8 closest on-screen portals) so maps with many warps like `prt_in` (27 warps) never drop frames. Add a unit/render check if applicable.
+- [ ] **TASK-02 (NPC & Decor Dithering):** In `engine/render.c`, apply `sg_blit_key_dither` when decor or large sprites overlap the player regardless of scale, and ensure consistent foot alignment.
+- [ ] **TASK-03 (Icon Cache LRU):** In `engine/render.c` (`ro_draw_icon`), replace the direct-mapped `id % ICON_CACHE` slot lookup with a proper Least-Recently-Used (LRU) lookup (matching `text_get`) so item icons never collide and reload every frame.
+- [ ] **TASK-04 (Expand Neighbouring Maps):** In `tools/ro_assets.sh` and `tools/ro_db.py`, add support and conversion targets for `prt_fild01`..`prt_fild07`, `izlude`, `izlude_in`, `prt_church`, and `prt_castle` so city exits connect to real maps.
 
-## Work split
-- **Current execution override:** only `docs/toolchain-startup-recovery.md` is active. Claim PKG-007 for host SDK recovery first; QA-017 is the dependent, separately owner-authorized single target-start. Do not run shops, expanded tests, object audits or new features until explicit phase release. Identity preflight is not DEVICE_READY.
-- **Primary repository:** YoshKoz/ro-miyoo is the review and integration home and the only place CI reports. Develop in branches **in this repository** (`integration/**`, `fix/**`, `test/**`); contributors already have write access, so CI runs on every push. Do not open pull requests from a fork: this repository is private and GitHub queues no workflow run for a fork pull request, so such a PR shows no checks and offers no approval prompt either. jaaperror/ro-miyoo is archive, backup and upstream snapshots only. Do not push to `main` or merge without the owner's authorization.
-- **Host work** (code, tests, review, docs): any agent. Run `bash build.sh test` and `bash tools/hostcheck.sh`. The latter exercises the real SDL/main/UI/core/render path with original generated fixtures and runs in cloud CI without client assets. Real converted-content acceptance still needs privately staged assets; synthetic passes do not close that gate.
-- **Device work** (Miyoo over ssh, LAN only): exactly one executor explicitly appointed by YoshKoz for the current session, never from a cloud agent. Acknowledging host availability is not a device appointment. Follow `docs/device-harness-hardening.md`: host fault tests first, rebuild/package the new protocols, then preflight/shops before the expanded round. Never reuse the old deployed helper interface.
-- Work in phases: finish a whole phase, log everything to files, open one PR. Batch findings and fixes to reduce repeated analysis, not test coverage. Every required case must have evidence or an explicit NOT RUN/BLOCKED reason.
-- Recurring monitoring was stopped at the user's request. Do not restart it implicitly when collaboration resumes.
+### Phase B: Combat & Job Progression (Novice -> Swordsman -> Knight)
+- [ ] **TASK-05 (Equipment & Weapon ATK):** Extend `RoPlayer` in `engine/core.h` / `engine/core.c` to support equipped weapon ATK and basic armor DEF instead of hardcoded `RO_WEAPON_ATK`, while keeping save-file backwards compatibility (bump `RO_SAVE_VERSION` safely or preserve v3 loading).
+- [ ] **TASK-06 (Job System Foundation):** Add `job_id` (Novice, Swordsman, Knight) and job-specific HP/SP modifiers and job-level stat bonuses to `ro_recalc_stats` in `engine/core.c` following pre-renewal rAthena formulas.
+- [ ] **TASK-07 (Job Change Quest / NPC):** Add a Job Changer NPC interaction so a Novice at Job Level 10 can change into a Swordsman (and later Knight), unlocking class skills.
 
-## Evidence rules
-- Label every result `host`, `device`, `NOT RUN` or `BLOCKED` with the reason. A merge or review is not a test.
-- A crash that does not reproduce is `NOT REPRODUCED`, never `FIXED`, unless the cause is shown.
-- Use your own `--save-path`; never loop on `save.dat`. Keep `ps` snapshots before and after device runs.
-- Do not commit proprietary assets, screenshots made from them, or personal saves.
-- Keep raw device runs under gitignored `playtest-results/device-private/`; publish only reviewed logs/JSON/CSV and hashes, not an unfiltered directory copy.
-- Do not use `Closes`/`Fixes` for #31 until its acceptance criteria are reviewed.
-- Keep the agreed scope: offline pre-renewal/pre-trans, Novice, the six original first classes and original 2-1/2-2 classes only. No Renewal or third/fourth jobs. Equipment WIP in the fork is not an accepted feature.
+## 4. Mandatory Report Format for Yoshi
+Yoshi is the project owner and playtester. **Every time you finish a task, end your message with this exact summary in plain, non-technical Dutch** (no C jargon, no git hashes):
 
-## Device notes
-- During an ssh run `MainUI` holds `/dev/mi_ao`, so in-game audio fails; from the Onion menu it works. A device restart restores the audio server.
-- Never expose the Miyoo to the internet: it has passwordless root ssh, telnet and unauthenticated FTP.
+> **Klaar voor Yoshi:**
+> - **Wat ik heb gebouwd/opgelost:** (1-2 simpele zinnen)
+> - **Wat jij hiervan merkt in het spel:** (bijv. "De game hapert minder in gebouwen" of "Je kunt nu van baan wisselen")
+> - **Hoe je het kunt testen:** (concrete stappen op de PC of Miyoo Mini Plus)
+> - **Volgende stap:** (welke `TASK-XX` hierna aan de beurt is)
