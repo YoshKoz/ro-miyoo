@@ -1,6 +1,7 @@
 #!/bin/sh
 # Onion OS launcher for RO Miyoo. Runs from the app folder, logs to log.txt (earlier sessions: log.<n>.txt).
-# Pauses MainUI; lib/ holds the bundled libs (libEGL/libGLESv2 only because libSDL2.a links them).
+# Pauses MainUI; lib/ holds only the shared libraries the firmware does not supply (no EGL/GLES2: the engine
+# draws in software and never initialises EGL, so the firmware's hardware-backed copies are used as-is).
 # Sound: the SDL port plays through MI_AO directly, which Onion's audioserver holds while an app runs, so the
 # audioserver is stopped for the game and restarted afterwards the way .tmp_update/runtime.sh starts it.
 cd "$(dirname "$0")" || exit 1

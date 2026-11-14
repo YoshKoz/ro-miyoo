@@ -1,0 +1,15 @@
+run: run-d3f0eb1e0a-d4q6vbkv
+db: 4 monsters from /mnt/SDCARD/App/ROMiyoo-startup/assets/db
+ro-miyoo 9d6cc60 start: map=assets/maps/prt_fild08.rmap assets=/mnt/SDCARD/App/ROMiyoo-startup/assets MemAvailable=63968 kB
+loaded save /mnt/SDCARD/App/ROMiyoo-startup/devtest/run-d3f0eb1e0a-d4q6vbkv/startup/save.dat
+map prt_fild08 400x400, 140 monsters, 1 warps, bgm 12.mp3
+render driver: Miyoo Mini
+[1;31m[MI ERR ]: MI_AO_SetPubAttr[3364]: Dev0 failed to set pub attr!!! error number:0xa0052009!!!
+[0m[1;31m[MI ERR ]: MI_AO_DisableChn[3667]: Dev0 has not been enabled.
+audio: Mix_OpenAudio:  (sound off)
+[0mdecor: 19 types, 565 placements
+init done: VmRSS=14940 kB
+first frame: present=1 driver=Mini t=97ms
+exit: 5 s, avg fps=58.7, peak VmHWM=19160 kB
+saved /mnt/SDCARD/App/ROMiyoo-startup/devtest/run-d3f0eb1e0a-d4q6vbkv/startup/save.dat
+exit code: 0
