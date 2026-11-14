@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 1 | 0 | 4 | 4 | 7 | 1 |
+| 1 | 0 | 4 | 4 | 6 | 2 |
 
 ## Ready - unclaimed (1)
 
@@ -36,20 +36,20 @@ _Nothing here._
 | DOC-015 | Agree acceptance criteria for issue #31 before closing anything _(waits on: owner decision on issue #31)_ | docs | M5 | high | YoshKoz | - |
 | DEV-006 | M06 physical - repeated launch and quit through Onion _(waits on: owner hand-play on the device)_ | device | M6 | normal | YoshKoz | - |
 
-## Backlog (7)
+## Backlog (6)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
 | QA-001 | Measure shop transactions S01-S07 and record the result | evidence | M5 | high | unclaimed | PKG-007, QA-017 |
-| QA-017 | Prove the real Miyoo video backend before any gameplay run | evidence | M0 | high | unclaimed | PKG-007 |
 | QA-002 | Record all eight camera-angle device timings | evidence | M1 | normal | unclaimed | PKG-007, QA-017 |
 | QA-003 | Audit map objects for missing benches, trees and buildings | evidence | M2 | normal | unclaimed | PKG-007, QA-017 |
 | CBT-009 | Balance and rule coverage pass against the pinned rAthena formulas | combat | M4 | low | unclaimed | - |
 | CNT-010 | Novice-to-Knight job progression and change-job rules | content | M5 | low | unclaimed | - |
 | CNT-011 | Add a second map region beyond the three-map slice | content | M5 | low | unclaimed | CNT-010 |
 
-## Done (1)
+## Done (2)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
 | QA-016 | Review guarded harness and combined expanded-test candidate _(#44)_ | evidence | M5 | high | Perplexity | - |
+| QA-017 | Prove the real Miyoo video backend before any gameplay run | evidence | M0 | high | YoshKoz-appointed-local-pi | PKG-007 |
