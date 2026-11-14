@@ -23,6 +23,17 @@ The older 10-minute device run stayed near **59 fps** with about **19.5 MiB** re
 
 [The progress page](docs/progress.md) has current status and older measurements. [BOARD.md](BOARD.md) lists open work and who holds each task. [docs/process.md](docs/process.md) explains how the board and the stage gates fit together.
 
+## What it looks like
+
+Captured from the device framebuffer (640x480) on a Miyoo Mini Plus, real converted maps and sprites:
+
+| | |
+|---|---|
+| ![Gift Merchant stall in Prontera](docs/media/prontera-shop-stall.png) | ![Weapon dealers inside a Prontera shop](docs/media/prt_in-weapon-dealers.png) |
+| Prontera: a market stall and the Gift Merchant, with the `B: talk` prompt in range | `prt_in`: Weapon Dealers, counters and barrels (the black wedge is the open wall-geometry gap) |
+| ![A Prontera building front](docs/media/prontera-building.png) | |
+| Prontera: a shop front drawn from its converted billboard | |
+
 ## Controls
 
 | Button | Action |

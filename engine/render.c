@@ -276,6 +276,10 @@ static void load_map_assets(RoRenderer *r, const char *map_path) {
         fprintf(stderr, "no ground mesh for %s, drawing placeholder tiles\n", map_path);
     else if (load_decor(&r->dec, r->asset_dir, map_path, r->gnd.w * 2, r->gnd.h * 2))
         printf("decor: %d types, %d placements\n", r->dec.meta.n_types, r->dec.meta.n_inst);
+    else
+        /* A rejected .rdec draws a bare map with no error of its own, which is how a device build can look
+         * finished while every tree, stall and building is missing: say so in the log instead. */
+        printf("decor: none for %s (no .rdec, or a format this build cannot read)\n", map_path);
 }
 
 void ro_render_set_debug(RoRenderer *r, const char *line) {
