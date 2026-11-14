@@ -110,8 +110,29 @@ sdl2/src/audio/mini/SDL_audio_mini.h:10: warning: "_THIS" redefined  (upstream p
 ## 5. Not done here
 
 - No device access, no installs, no changes to the card.
-- No ARM build of the game against this new prefix: the assignment asked for the
-  SDL2 family and its manifest. Building `build/ro_miyoo` from this prefix is a
-  separate, cheap step if the PR wants the game binary re-measured.
+- No ARM build of the game against this new prefix inside the verified run: the
+  assignment asked for the SDL2 family and its manifest. It was done afterwards as
+  an extra link check and is recorded below.
+
+## 6. Extra: does the pinned prefix link the game?
+
+`SDLC=<workdir> bash build.sh arm` against this prefix (symlink `install -> prefix`)
+exits 0 and produces a stripped ARM hard-float `build/ro_miyoo`:
+
+| | |
+|---|---|
+| SHA-256 | `876d153079b7c13d586e818c4ec49ea22fb5691b2af2231cadc87605f7181f9e` |
+| Size | 1,412,380 bytes (documented build: 1,412,396) |
+| `NEEDED` | identical list to `ARM-BUILD.md` (13 entries, verified with `diff`) |
+| `.comment` | same GCC 8.2.1 arm-rel-8.23 |
+| Embedded revision | `https://github.com/steward-fu/sdl2@0631abc8…548a530…` |
+
+The binary hash differs from `023a19dc…` by design: `SDL_GetRevision()`'s string is
+compiled in, and this tree is a real checkout. That also makes a byte-level `cmp`
+useless once the string length changes (every later offset shifts), so the useful
+checks are the `NEEDED` list, the compiler stamp and the embedded revision.
+
+This says nothing about runtime behaviour: **no device action was taken**, so the
+startup gate for this binary is NOT RUN.
 - The host test suites were not re-run by me for this branch; CI runs
   `toolchain/test-pins.sh` in the lint job.
