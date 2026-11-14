@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Any
 
-EXPECTED_DRIVER = "mini"
+EXPECTED_DRIVER = "mini"   # SDL's MI driver registers as "Mini"; comparison is case-insensitive
 EXPECTED_SDL_VERSION = (2, 0, 20)
 FALLBACK_DRIVERS = ("dummy", "offscreen", "x11", "wayland", "kmsdrm", "cocoa", "windows", "directfb")
 
@@ -116,11 +116,16 @@ def runtime_compatible(probe: dict, expected: str = EXPECTED_DRIVER,
         reasons.append(f"SDL runtime {'.'.join(map(str, probe['version']))} != pinned "
                        f"{'.'.join(map(str, expected_version))}")
     available = set(probe.get("drivers", {}).values())
-    if expected not in available:
+    if not any(_same_driver(name, expected) for name in available):
         # A driver list without the pinned backend means a borrowed or wrong SDL build.
         reasons.append(f"pinned backend '{expected}' is not among the available video drivers "
                        f"({', '.join(sorted(available)) or 'none reported'})")
     return (not reasons, reasons)
+
+
+def _same_driver(name, expected: str) -> bool:
+    """SDL names the Miyoo driver "Mini"; a case-only difference is the same backend."""
+    return isinstance(name, str) and name.lower() == expected.lower()
 
 
 def startup_ok(probe: dict, game: dict, *, probe_exit: int, game_exit: int, cleanup_ok: bool,
@@ -129,7 +134,7 @@ def startup_ok(probe: dict, game: dict, *, probe_exit: int, game_exit: int, clea
     reasons = []
     if probe_exit != 0:
         reasons.append(f"probe exited {probe_exit}")
-    if probe.get("current") != expected:
+    if not _same_driver(probe.get("current"), expected):
         reasons.append(f"probe opened video driver '{probe.get('current')}', expected '{expected}'")
     if probe.get("frame") != 1:
         reasons.append("probe did not upload a texture/frame")
@@ -142,7 +147,7 @@ def startup_ok(probe: dict, game: dict, *, probe_exit: int, game_exit: int, clea
     first = game.get("first_frame")
     if not first or first.get("present") != 1:
         reasons.append("game log has no first presented frame")
-    elif first.get("driver") != expected:
+    elif not _same_driver(first.get("driver"), expected):
         reasons.append(f"game presented on driver '{first.get('driver')}', expected '{expected}'")
     if game.get("exit") is None:
         reasons.append("game log has no exit summary")
@@ -157,7 +162,8 @@ def startup_ok(probe: dict, game: dict, *, probe_exit: int, game_exit: int, clea
     if not candidate_unchanged:
         reasons.append("candidate changed while it was running")
     presented_on = (game.get("first_frame") or {}).get("driver")
-    fallback = presented_on in FALLBACK_DRIVERS or probe.get("current") in FALLBACK_DRIVERS
+    fallback = (isinstance(presented_on, str) and presented_on.lower() in FALLBACK_DRIVERS) or \
+        (isinstance(probe.get("current"), str) and probe["current"].lower() in FALLBACK_DRIVERS)
     if fallback:
         reasons.append("a fallback video driver (dummy/offscreen/X11/...) was used")
     return (not reasons, reasons)
