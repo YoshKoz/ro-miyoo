@@ -1,5 +1,10 @@
 /* M1b device benchmark — software 2D path (no GL, no SwiftShader).
  *
+ * Build note: this file includes "soft_gfx.h" by bare name, so it needs
+ * -Iengine (build.sh's bench() passes it, and tools/gen_compile_commands.sh
+ * emits the same flags for editors). Without that include path the file looks
+ * like a wall of unknown-type errors.
+ *
  * Frames are drawn on the CPU into a 640x480 RGB565 buffer (engine/soft_gfx.c)
  * and presented through SDL_Renderer. On the device we pick the steward-fu
  * "Miyoo Mini" render driver: SDL_UpdateTexture hands it our buffer,

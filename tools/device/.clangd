@@ -1,0 +1,8 @@
+# Language-server configuration for the device helpers.
+#
+# These tools include the engine headers by bare name. `core.h` here is a
+# forwarding header (it includes ../engine/core.h), and the sources are built
+# on the device rather than by build.sh, so clangd needs both directories: this
+# one for the forwarder and ../engine for everything it pulls in.
+CompileFlags:
+  Add: [-I., -I../../engine]

@@ -1,0 +1,9 @@
+# Language-server configuration for the device benchmarks.
+#
+# The benchmarks include the engine headers by bare name ("soft_gfx.h"), and
+# build.sh compiles them with -Iengine -Ibench (see the `bench()` function).
+# clangd does not rebase a relative -I from the root .clangd, so the include
+# path has to sit next to the files that need it; without it every bench
+# translation unit looked like a wall of unknown-type errors.
+CompileFlags:
+  Add: [-I../engine, -I.]

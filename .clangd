@@ -2,8 +2,14 @@
 #
 # The engine headers live in engine/ and every translation unit includes them
 # as "core.h". clangd does not rebase a relative -I from this file's directory,
-# so the include path belongs next to the files that need it
-# (tools/device/.clangd); this file only carries the shared language level.
+# so the include paths belong next to the files that need them (bench/.clangd,
+# tools/device/.clangd); this file carries the shared language level.
+#
+# -xc-header is not redundant with -std=c99: given a bare .h with no compile
+# command, clangd falls back to "-x objective-c++-header", and the driver then
+# rejects -std=c99 outright ("not allowed with 'Objective-C++'"). The last -x
+# wins, so naming the C header language here makes these headers parse as the
+# C99 they are. Verified with `clangd --check engine/core.h` (0 errors).
 CompileFlags:
-  Add: [-std=c99, -Wall, -Wextra]
+  Add: [-xc-header, -std=c99, -Wall, -Wextra]
   Remove: [-Werror]
