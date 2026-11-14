@@ -289,6 +289,61 @@ int bench_sprites(FILE *out, int secs)
 #define WORLD_TILES_Y 16
 #define MAX_QUADS 400           /* max visible tiles per frame */
 
+/* Map-bench scratch vertices, kept at file scope rather than as a static local of bench_map so the two
+ * helpers below can be plain file-scope functions. They used to be GCC nested functions, which is a GNU
+ * extension: gcc accepts them (so `build.sh bench` never noticed) but Clang rejects the file outright
+ * with "function definition is not allowed here", and a nested function cannot be analysed or tested. */
+static float verts[MAX_QUADS * 6 * 4];
+
+/* Emit one tile as 2 triangles (6 verts) into the vertex array. Returns number of floats written. */
+static int emit_tile(float *v, int tx, int ty, float camx, float camy)
+{
+    float sx = tx * TILE - camx;
+    float sy = ty * TILE - camy;
+    /* screen px -> NDC */
+    float x0 = (sx / WIN_W) * 2.0f - 1.0f;
+    float y0 = 1.0f - (sy / WIN_H) * 2.0f;
+    float x1 = ((sx + TILE) / WIN_W) * 2.0f - 1.0f;
+    float y1 = 1.0f - ((sy + TILE) / WIN_H) * 2.0f;
+    int tile = (tx * 7 + ty * 13) % ATLAS_TILES;
+    float u0 = (float)tile / ATLAS_TILES;
+    float u1 = (float)(tile + 1) / ATLAS_TILES;
+    /* tri 1: (x0,y0)(x1,y0)(x0,y1) */
+    v[0] = x0; v[1] = y0; v[2] = u0; v[3] = 0.0f;
+    v[4] = x1; v[5] = y0; v[6] = u1; v[7] = 0.0f;
+    v[8] = x0; v[9] = y1; v[10] = u0; v[11] = 1.0f;
+    /* tri 2: (x1,y0)(x1,y1)(x0,y1) */
+    v[12] = x1; v[13] = y0; v[14] = u1; v[15] = 0.0f;
+    v[16] = x1; v[17] = y1; v[18] = u1; v[19] = 1.0f;
+    v[20] = x0; v[21] = y1; v[22] = u0; v[23] = 1.0f;
+    return 24;
+}
+
+/* One frame: compute camera, emit visible tiles, upload, draw. vbo is passed in because it belongs to the
+ * caller's GL context setup. */
+static int draw_frame(GLuint vbo, float camx, float camy)
+{
+    int tx0 = (int)(camx / TILE);
+    int tx1 = (int)((camx + WIN_W) / TILE);
+    int ty0 = (int)(camy / TILE);
+    int ty1 = (int)((camy + WIN_H) / TILE);
+    float *v = verts;
+    int quads = 0;
+    for (int ty = ty0; ty <= ty1 && quads < MAX_QUADS; ty++) {
+        for (int tx = tx0; tx <= tx1 && quads < MAX_QUADS; tx++) {
+            if (tx < 0 || ty < 0 || tx >= WORLD_TILES_X || ty >= WORLD_TILES_Y)
+                continue;
+            v += emit_tile(v, tx, ty, camx, camy);
+            quads++;
+        }
+    }
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, (size_t)quads * 24 * sizeof(float), verts);
+    glDrawArrays(GL_TRIANGLES, 0, quads * 6);
+    return quads;
+}
+
+
 int bench_map(FILE *out, int secs)
 {
     if (!g_gl.win) {
@@ -316,62 +371,13 @@ int bench_map(FILE *out, int secs)
     float world_px_w = (float)WORLD_TILES_X * TILE;
     float world_px_h = (float)WORLD_TILES_Y * TILE;
 
-    /* Emit one tile as 2 triangles (6 verts) into the vertex array.
-     * Returns number of floats written. */
-    static float verts[MAX_QUADS * 6 * 4];
-    int emit_tile(float *v, int tx, int ty, float camx, float camy)
-    {
-        float sx = tx * TILE - camx;
-        float sy = ty * TILE - camy;
-        /* screen px -> NDC */
-        float x0 = (sx / WIN_W) * 2.0f - 1.0f;
-        float y0 = 1.0f - (sy / WIN_H) * 2.0f;
-        float x1 = ((sx + TILE) / WIN_W) * 2.0f - 1.0f;
-        float y1 = 1.0f - ((sy + TILE) / WIN_H) * 2.0f;
-        int tile = (tx * 7 + ty * 13) % ATLAS_TILES;
-        float u0 = (float)tile / ATLAS_TILES;
-        float u1 = (float)(tile + 1) / ATLAS_TILES;
-        /* tri 1: (x0,y0)(x1,y0)(x0,y1) */
-        v[0] = x0; v[1] = y0; v[2] = u0; v[3] = 0.0f;
-        v[4] = x1; v[5] = y0; v[6] = u1; v[7] = 0.0f;
-        v[8] = x0; v[9] = y1; v[10] = u0; v[11] = 1.0f;
-        /* tri 2: (x1,y0)(x1,y1)(x0,y1) */
-        v[12] = x1; v[13] = y0; v[14] = u1; v[15] = 0.0f;
-        v[16] = x1; v[17] = y1; v[18] = u1; v[19] = 1.0f;
-        v[20] = x0; v[21] = y1; v[22] = u0; v[23] = 1.0f;
-        return 24;
-    }
-
-    /* One frame: compute camera, emit visible tiles, upload, draw. */
-    int draw_frame(float camx, float camy)
-    {
-        int tx0 = (int)(camx / TILE);
-        int tx1 = (int)((camx + WIN_W) / TILE);
-        int ty0 = (int)(camy / TILE);
-        int ty1 = (int)((camy + WIN_H) / TILE);
-        float *v = verts;
-        int quads = 0;
-        for (int ty = ty0; ty <= ty1 && quads < MAX_QUADS; ty++) {
-            for (int tx = tx0; tx <= tx1 && quads < MAX_QUADS; tx++) {
-                if (tx < 0 || ty < 0 || tx >= WORLD_TILES_X || ty >= WORLD_TILES_Y)
-                    continue;
-                v += emit_tile(v, tx, ty, camx, camy);
-                quads++;
-            }
-        }
-        glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        glBufferSubData(GL_ARRAY_BUFFER, 0, (size_t)quads * 24 * sizeof(float), verts);
-        glDrawArrays(GL_TRIANGLES, 0, quads * 6);
-        return quads;
-    }
-
     /* warm up */
     {
         Uint32 t0 = SDL_GetTicks();
         while (SDL_GetTicks() - t0 < 2000) {
             glClearColor(0, 0, 0, 1);
             glClear(GL_COLOR_BUFFER_BIT);
-            draw_frame(world_px_w / 2.0f - WIN_W / 2.0f,
+            draw_frame(vbo, world_px_w / 2.0f - WIN_W / 2.0f,
                        world_px_h / 2.0f - WIN_H / 2.0f);
             SDL_GL_SwapWindow(gs.win);
         }
@@ -392,7 +398,7 @@ int bench_map(FILE *out, int secs)
                      + (float)(30.0 * sin(t * 1.1));
         glClearColor(0, 0, 0, 1);
         glClear(GL_COLOR_BUFFER_BIT);
-        int quads = draw_frame(camx, camy);
+        int quads = draw_frame(vbo, camx, camy);
         SDL_GL_SwapWindow(gs.win);
         frames++;
         sum_quads += quads;
