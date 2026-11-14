@@ -64,12 +64,6 @@ submits the first frame and exits cleanly.
 - Not proven here: audio (`MI_AO_SetPubAttr … 0xa0052009`), visual quality,
   longer runs, other maps.
 
-Evidence: `playtest-results/2026-11-14-startup-gate/2d5c3e14/` — DEVICE_READY on 2026-11-14
-(video `Mini`, renderer `Miyoo Mini`, first frame presented, 5 s loop at 58.2 fps, exit 0).
-Audio is a separate gate and was NOT RUN under SSH (MainUI holds `/dev/mi_ao`).
-The first verdict was wrong because of two parser defects (ANSI at line start, renderer name with a
-space); they are fixed and the same log was re-judged offline — no second target start.
-
 Evidence: `playtest-results/2026-11-14-startup-gate/2d5c3e14/` — DEVICE_READY on 2026-11-14 (video `Mini`,
 renderer `Miyoo Mini`, first frame presented, 5 s loop at 58.2 fps, exit 0, cleanup proof). Audio is a separate gate
 and was NOT RUN under SSH (MainUI holds `/dev/mi_ao`). The gate's first verdict was wrong through two parser defects

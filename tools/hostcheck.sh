@@ -88,4 +88,17 @@ for scenario in poor exact full stack stack-cap hold-buy cycles cancel; do
 done
 python3 tools/test_host_edges_evidence.py "$out/edges/stack"
 python3 -O tools/test_host_edges_evidence.py "$out/edges/stack"
+# ENG-008: held input across a map change, and a release that never arrives (dead injector).
+hold_dir=$out/hold
+mkdir -p "$hold_dir/assets/fonts"
+cp "$font" "$hold_dir/assets/fonts/LiberationSans-Regular.ttf"
+python3 tools/gen_host_fixtures.py "$hold_dir/assets"
+# shellcheck disable=SC2046
+"$cc" "${flags[@]}" -o "$out/ro_input_hold" "$out/main.o" \
+    engine/core.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c \
+    engine/test_input_hold.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
+    -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=ro_tick
+hold_rc=0
+(cd "$hold_dir" && timeout 60 "$out/ro_input_hold") > "$hold_dir/run.log" 2>&1 || hold_rc=$?
+python3 tools/check_input_hold.py "$hold_dir" "$hold_rc"
 printf 'Host integration and all negative cases passed. Evidence: %s\n' "$out"
