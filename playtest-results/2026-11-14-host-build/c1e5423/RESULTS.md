@@ -29,7 +29,7 @@ This one does not repeat that run; it closes what was still open and corrects wh
 
 ## 2. First real failure this round: the pin suite was red on this host
 
-Before any build: `bash toolchain/test-pins.sh` → **38 passed, 1 failed**.
+Before any build: `bash toolchain/test-pins.sh` → **37 passed, 1 failed** ([raw log](test-pins-prefix-failure.log)).
 
 ```
 FAIL steward without git (unknown provenance) (refused, but not with 'not a git checkout')
@@ -51,10 +51,16 @@ Fix, `c1e5423`:
   (`git rev-parse --show-toplevel`) and otherwise refuses with `… is not its own git checkout (provenance unknown;
   top level <path>)`.
 - `toolchain/test-pins.sh`: new regression "steward without git inside another work tree" builds exactly that
-  situation, and the fixture suite pins `GIT_CEILING_DIRECTORIES` so throw-away repositories cannot resolve against
-  the host again.
+  situation, its positive counterpart "steward inside another work tree keeps its own provenance" locks out an
+  over-refusing fix, and the fixture suite pins `GIT_CEILING_DIRECTORIES` so throw-away repositories cannot resolve
+  against the host again.
 
-Result: **39 passed, 0 failed** ([test-pins.log](test-pins.log)). No gameplay, engine or build-behaviour change.
+Result: **40 passed, 0 failed** ([test-pins.log](test-pins.log)). No gameplay, engine or build-behaviour change.
+
+The counts in this section are the whole story of the fix: 37/1 before it (the raw log above), 38/1 in the
+intermediate state after adding the negative regression but before `GIT_CEILING_DIRECTORIES`, and 40/0 after it.
+A first draft of this dossier printed 38/1 as the "before any build" number; review caught that the quoted log shows
+37/1, so the raw log is now part of the dossier instead of a transcript.
 
 ## 3. Backend: what this SDL2 can actually open
 
@@ -111,7 +117,7 @@ produce the same `b67efdb4…`. Across commits it changes by design, because `bu
 
 | Gate | Result | Evidence |
 |---|---|---|
-| `toolchain/test-pins.sh` | **PASS** 39/0 | [test-pins.log](test-pins.log) |
+| `toolchain/test-pins.sh` | **PASS** 40/0 | [test-pins.log](test-pins.log) · [pre-fix 37/1](test-pins-prefix-failure.log) |
 | `toolchain/build-wsl.sh` `VERIFY_ONLY=1` | **PASS** exit 0, six inputs + `env cleared: LDFLAGS=-fuse-ld=mold` | [verify-only.log](verify-only.log) |
 | `toolchain/build-wsl.sh` full | **PASS** exit 0, 1011 lines, M0 gate ARM EABI5 hard-float | [build.log](build.log), [inputs-manifest.txt](inputs-manifest.txt) |
 | `build.sh test` | **PASS** 181 checks, ASan+UBSan linked (`build/ro_test` links libasan) | [build-test.log](build-test.log) |
@@ -159,7 +165,7 @@ ARM binaries, package and helper hashes: [identity.txt](identity.txt). Points th
 |---|---|---|---|
 | `ro_miyoo` sha256 | `876d1530…` | `b67efdb4…` | `RO_VERSION` embeds the commit; engine sources identical |
 | `libSDL2.a` sha256 | `e36008e6…` | `3615e8c6…` | member mtimes only; 141/141 members identical (§4) |
-| `test-pins.sh` | "CI runs it" (not run locally) | run locally: was red, fixed, now 39/0 | §2 |
+| `test-pins.sh` | "CI runs it" (not run locally) | run locally: was red, fixed, now 40/0 | §2 |
 
 ## 9. PKG-007 acceptance boxes
 

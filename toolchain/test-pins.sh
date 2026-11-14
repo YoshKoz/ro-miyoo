@@ -71,6 +71,8 @@ expect_pass "the one allowed steward edit passes" verify "$W"
 new; ( . "$W/pins.sh"; pin_clone_jsonc "$W/steward/dependency/json-c" ) > "$W/verify.log" 2>&1 && ok "pin_clone_jsonc clones the pinned tag" || bad "pin_clone_jsonc"
 expect_pass "pinned json-c checkout passes" verify "$W"
 new; mkdir -p "$W/install/include"; expect_pass "existing prefix without libraries passes" verify "$W"
+new; git -C "$W" init -q; echo x > "$W/marker"; git -C "$W" add -A; git -C "$W" commit -qm outer
+expect_pass "steward inside another work tree keeps its own provenance" verify "$W"
 
 # --- negatives ------------------------------------------------------------------------------------------------------
 new; echo x > "$W/steward/sdl2/new.c"; git -C "$W/steward" add -A; git -C "$W/steward" commit -qm moved
