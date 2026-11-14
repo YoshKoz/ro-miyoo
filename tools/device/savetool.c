@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include "core.h"
 static void dump(const RoWorld *w, const char *tag) {

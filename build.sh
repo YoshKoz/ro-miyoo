@@ -14,7 +14,14 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 SRC=(engine/core.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/main.c)
-CFLAGS=(-std=c99 -O2 -Wall -Wextra -Iengine)
+# CC picks the host compiler (gcc or clang); the ARM build always uses the cross prefix below.
+CC="${CC:-gcc}"
+# EXTRA_CFLAGS appends flags for a stricter local or CI run, e.g. EXTRA_CFLAGS=-Werror.
+EXTRA=()
+if [ -n "${EXTRA_CFLAGS:-}" ]; then
+    read -r -a EXTRA <<< "$EXTRA_CFLAGS"
+fi
+CFLAGS=(-std=c99 -O2 -Wall -Wextra -Iengine "${EXTRA[@]}")
 ARMFLAGS=(-march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard)
 CROSS="${MIYOO_CROSS:-/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-}"
 SYSROOT="${MIYOO_SYSROOT:-/opt/miyoomini-toolchain/usr/arm-linux-gnueabihf/sysroot}"
@@ -97,8 +104,11 @@ assets() {
         echo "assets: no data/raw/fonts/malgun.ttf, using Liberation Sans"
     fi
     rm -f assets/fonts/LiberationSans-Regular.ttf   # the name the font had before tools/ro_font.py
+    # The Onion app icon is cosmetic: without uv or Pillow, stage without one instead of failing the
+    # asset step, so `assets` (and the CI golden-frame job) needs no network or Python packages.
     if [ -f data/conv/icon.png ]; then cp data/conv/icon.png assets/icon.png
-    else uv run --quiet tools/gen_icon.py assets/icon.png; fi
+    elif command -v uv >/dev/null 2>&1; then uv run --quiet tools/gen_icon.py assets/icon.png
+    else rm -f assets/icon.png; echo "assets: no uv, staging without an app icon"; fi
     du -sh assets
 }
 
@@ -106,7 +116,7 @@ assets() {
 sanitizers() {
     # shellcheck disable=SC2054  # the comma is part of the -fsanitize value
     san=(-fsanitize=address,undefined,float-cast-overflow -fno-sanitize-recover=all)
-    if ! echo 'int main(void){return 0;}' | gcc -x c - "${san[@]}" -o build/.santest 2>/dev/null; then san=(); fi
+    if ! echo 'int main(void){return 0;}' | "$CC" -x c - "${san[@]}" -o build/.santest 2>/dev/null; then san=(); fi
     rm -f build/.santest
 }
 
@@ -114,10 +124,10 @@ sanitizers() {
 test_() {
     mkdir -p build
     local san; sanitizers
-    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_test engine/core.c engine/test_headless.c -lm
-    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_regress engine/core.c engine/assets.c engine/test_regress.c -lm
-    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_soft engine/soft_gfx.c engine/test_soft.c -lm
-    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_gameplay engine/core.c engine/test_gameplay.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_test engine/core.c engine/test_headless.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_regress engine/core.c engine/assets.c engine/test_regress.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_soft engine/soft_gfx.c engine/test_soft.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_gameplay engine/core.c engine/test_gameplay.c -lm
     (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay)
 }
 
@@ -126,7 +136,7 @@ content() {
     mkdir -p build
     local san; sanitizers
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
-    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_content engine/core.c engine/assets.c engine/audio.c engine/test_content.c \
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_content engine/core.c engine/assets.c engine/audio.c engine/test_content.c \
         $(pkg-config --cflags --libs sdl2 SDL2_mixer) -lm
     ./build/ro_content
 }
@@ -134,7 +144,7 @@ content() {
 host() {
     mkdir -p build
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
-    gcc "${CFLAGS[@]}" -o build/ro_host "${SRC[@]}" $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm
+    "$CC" "${CFLAGS[@]}" -o build/ro_host "${SRC[@]}" $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm
     echo "host: build/ro_host"
 }
 
@@ -230,7 +240,8 @@ package() {
     verify_package_closure "$out"
     sed 's/\r$//' packaging/launch.sh > "$out/launch.sh"
     cp packaging/config.json "$out/"
-    cp assets/icon.png "$out/icon.png"
+    if [ -f assets/icon.png ]; then cp assets/icon.png "$out/icon.png"
+    else echo "package: no assets/icon.png, Onion shows its default icon" >&2; fi
     chmod +x "$out/launch.sh" "$out/ro_miyoo"
     if [ -f build/robench ]; then
         app="$root/App/ROBench"
@@ -241,7 +252,8 @@ package() {
         verify_package_closure "$app"
         sed 's/\r$//' packaging/bench/launch.sh > "$app/launch.sh"
         cp packaging/bench/config.json "$app/"
-        uv run --quiet tools/gen_icon.py "$app/icon.png" BENCH
+        if command -v uv >/dev/null 2>&1; then uv run --quiet tools/gen_icon.py "$app/icon.png" BENCH
+        else echo "package: no uv, RO Bench has no icon" >&2; fi
         chmod +x "$app/launch.sh" "$app/robench" "$app/robench_gl"
     fi
     sed "s/@VERSION@/$VERSION/" packaging/PLAYTEST.md > "$root/PLAYTEST.md"
@@ -261,9 +273,9 @@ ui() {
     mkdir -p build/ui
     local san; sanitizers
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
-    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -Dmain=ro_game_main -c engine/main.c -o build/ui/main.o $(pkg-config --cflags sdl2)
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -Dmain=ro_game_main -c engine/main.c -o build/ui/main.o $(pkg-config --cflags sdl2)
     # shellcheck disable=SC2046
-    gcc "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_ui build/ui/main.o engine/core.c engine/assets.c engine/atlas.c \
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_ui build/ui/main.o engine/core.c engine/assets.c engine/atlas.c \
         engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/test_ui.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
         -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=SDL_UpdateTexture,--wrap=ro_tick
     rm -f build/ui/save.dat build/ui/save.dat.bad-* build/ui/*.ppm
