@@ -21,7 +21,7 @@ The last verified candidate is **`5694ee0`** (source `2ec179f`, merged with PR #
 
 The older 10-minute device run stayed near **59 fps** with about **19.5 MiB** resident memory, using scripted input. It does not show how the game feels in hand, and sound was not verified by listening.
 
-[The progress page](docs/progress.md) has current status and older measurements. [BOARD.md](BOARD.md) lists open work and who holds each task.
+[The progress page](docs/progress.md) has current status and older measurements. [BOARD.md](BOARD.md) lists open work and who holds each task. [docs/process.md](docs/process.md) explains how the board and the stage gates fit together.
 
 ## Controls
 

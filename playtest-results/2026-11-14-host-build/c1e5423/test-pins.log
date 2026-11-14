@@ -3,6 +3,23 @@ ok   the one allowed steward edit passes
 ok   pin_clone_jsonc clones the pinned tag
 ok   pinned json-c checkout passes
 ok   existing prefix without libraries passes
+warning: adding embedded git repository: jsonc-upstream
+hint: You've added another git repository inside your current repository.
+hint: Clones of the outer repository will not contain the contents of
+hint: the embedded repository and will not know how to obtain it.
+hint: If you meant to add a submodule, use:
+hint:
+hint: 	git submodule add <url> jsonc-upstream
+hint:
+hint: If you added this path by mistake, you can remove it from the
+hint: index with:
+hint:
+hint: 	git rm --cached jsonc-upstream
+hint:
+hint: See "git help submodule" for more information.
+hint: Disable this message with "git config set advice.addEmbeddedRepo false"
+warning: adding embedded git repository: steward
+ok   steward inside another work tree keeps its own provenance
 ok   steward at another commit
 ok   steward without git (unknown provenance)
 warning: adding embedded git repository: jsonc-upstream
@@ -53,4 +70,4 @@ ok   backend checked after the SDL2 install
 ok   inputs verified before step 1
 ok   inherited flags cleared before step 1
 ok   static check rejects the original unpinned clone line
-pins: 39 passed, 0 failed
+pins: 40 passed, 0 failed

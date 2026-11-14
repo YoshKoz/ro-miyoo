@@ -691,6 +691,38 @@ static void ground_rotated(RoRenderer *r, const Cam *c, SgSurf *dst, float scale
         }
 }
 
+/* Flat decor (flower beds, floor blocks, tree bases, graves): the client draws these as geometry lying on the
+ * ground, so a billboard turns them into a patch of lawn pasted over the pavement. They are plane-projected
+ * instead: ro_decor.py renders the model from above and the quad is mapped through the same camera transform as a
+ * ground cell, so it lies flat at every camera angle. Drawn with the ground, before any entity, so the player
+ * walks over it. */
+static void draw_flat_decor(RoRenderer *r, const Cam *c, SgSurf *dst, float scale)
+{
+    if (!r->dec.meta.n_types || !r->dec.tex) return;
+    const float ox = dst->w * 0.5f, oy = dst->h * 0.5f;
+    float box[4];
+    cam_world_box(c, box);
+    for (int i = 0; i < r->dec.meta.n_inst; i++) {
+        const RoDecInst *d = &r->dec.meta.i[i];
+        const RoDecType *t = &r->dec.meta.t[d->type];
+        if (!(t->flags & RO_DEC_FLAT)) continue;
+        float fw = (float)t->fw * 0.01f, fd = (float)t->fd * 0.01f;   /* cells */
+        float x0 = (d->x - fw * 0.5f) * RO_TILE, y0 = (d->y - fd * 0.5f) * RO_TILE;
+        float x1 = x0 + fw * RO_TILE, y1 = y0 + fd * RO_TILE;
+        if (x1 < box[0] || x0 > box[2] || y1 < box[1] || y0 > box[3]) continue;
+        const SgSurf *tex = decor_tex(&r->dec, d->type);
+        if (!tex) continue;
+        float exx, exy, eyx, eyy;
+        ro_view_rot(c->yaw, fw * RO_TILE * ZOOM * scale, 0, &exx, &exy);
+        ro_view_rot(c->yaw, 0, fd * RO_TILE * ZOOM * scale, &eyx, &eyy);
+        float px = (cam_x(c, x0, y0) - RO_SCREEN_W * 0.5f) * scale + ox;
+        float py = (cam_y(c, x0, y0) - RO_SCREEN_H * 0.5f) * scale + oy;
+        sg_affine_quad(dst, px, py, exx, exy, eyx, eyy, tex, 0, 0, (float)tex->w, 0, 0, (float)tex->h,
+                       255, 255, 255, (int)KEY);
+        r->prof.sprites++;
+    }
+}
+
 /* Placeholder tiles for a turned camera, from the procedural atlas. */
 static void tiles_rotated(RoRenderer *r, const RoWorld *w, const Cam *c, SgSurf *dst, float scale)
 {
@@ -756,13 +788,16 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
                 }
                 else sg_fill(scr, ccx * CHUNK_PX - camx, ccy * CHUNK_PX - camy, CHUNK_PX, CHUNK_PX, 0);
             }
+        draw_flat_decor(r, &cam, scr, 1.0f);
     } else if (r->gnd.c) {
         if (r->half.px) {
             sg_fill(&r->half, 0, 0, r->half.w, r->half.h, 0);
             ground_rotated(r, &cam, &r->half, 0.5f);
+            draw_flat_decor(r, &cam, &r->half, 0.5f);
             sg_scale2x(scr, &r->half);
         } else {
             ground_rotated(r, &cam, scr, 1.0f);
+            draw_flat_decor(r, &cam, scr, 1.0f);
         }
     } else if (cam.yaw == 0) {
         int tx0 = (int)floorf((cam.px + cam.vx - RO_SCREEN_W / (2 * ZOOM)) / RO_TILE);
@@ -836,6 +871,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     for (int i = 0, nd = 0; i < r->dec.meta.n_inst && nd < MAX_VIS_DECOR; i++) {
         const RoDecInst *d = &r->dec.meta.i[i];
         const RoDecType *t = &r->dec.meta.t[d->type];
+        if (t->flags & RO_DEC_FLAT) continue;   /* drawn with the ground, not as a billboard */
         float s = (float)d->scale / 100.0f;
         float fx = cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE);
         float fy = cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE);

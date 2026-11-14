@@ -130,6 +130,27 @@ linksucces, driverlijst of zelf geprinte marker zonder succesvolle initialisatie
 en framepad is niet voldoende. Geen PASS bij dummy/offscreen/X11-fallback.
 Beschikbare driver is niet hetzelfde als geopende driver.
 
+### Hostdeel van de gate (geimplementeerd)
+
+De gate is host-implementeerbaar zonder device:
+
+- `tools/device/sdlprobe.c` drukt de SDL-versie, de beschikbare videodrivers, de
+  daadwerkelijk geopende driver en een geslaagde upload/present af; elke stap
+  heeft een eigen exitcode.
+- `tools/startup_gate.py` scheidt IDENTITY_OK, RUNTIME_COMPATIBLE en STARTUP_OK
+  en geeft alleen bij de combinatie DEVICE_READY. Het weigert een driverlijst
+  zonder de gepinde backend, een andere SDL-versie, een fallback-driver, een
+  ontbrekend eerste frame, een niet-nul exit, een aflopende deadline, een
+  verouderd log, ontbrekende cleanup en een tussentijds gewijzigde kandidaat.
+- `tools/test_startup_gate.py` dekt die negatieven met mocks, inclusief een
+  goede mock-start die moet slagen (ook onder `python3 -O`).
+- `tools/devtest.py startup` is de ene begrensde start: probe, daarna vijf
+  seconden spel met een eigen save, harde deadline, `ps` voor/na. De fase faalt
+  op de gate, niet op een zelfgeprinte READY-marker.
+
+Het device-deel blijft NOT RUN tot de eigenaar precies een LAN-uitvoerder
+aanwijst en het apparaat bereikbaar is.
+
 ### Verplichte hostregressies
 
 - Identiteit correct maar target-backend ontbreekt: weigeren vóór shops.
