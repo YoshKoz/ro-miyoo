@@ -115,6 +115,15 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(result["RUNTIME_COMPATIBLE"])
         self.assertIn("pinned", " ".join(result["reasons"]["RUNTIME_COMPATIBLE"]))
 
+    def test_sdl_capitalised_driver_name_is_the_same_backend(self):
+        # The device probe reports SDL's real name: "Mini" (capital M).
+        probe = GOOD_PROBE.replace("probe driver 0 mini", "probe driver 0 Mini").replace(
+            "probe current mini", "probe current Mini")
+        game = GOOD_GAME.replace("driver=mini", "driver=Mini")
+        result = gate(probe_text=probe, game_text=game)
+        self.assertTrue(result["RUNTIME_COMPATIBLE"], result["reasons"])
+        self.assertTrue(result["STARTUP_OK"], result["reasons"])
+
     def test_probe_without_marker_is_refused(self):
         result = gate(probe_text=GOOD_PROBE.replace("SDLPROBE_V1\n", ""))
         self.assertFalse(result["RUNTIME_COMPATIBLE"])
