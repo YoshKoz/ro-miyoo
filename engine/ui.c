@@ -114,6 +114,15 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
 static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status" };
 static const char *SHOP_TAB_ICONS[2] = { "menu_icon/bt_shop", "menu_icon/bt_item" };
 
+/* The client's list area: a white inset under a 1 px rule, so rows and 24 px icons sit on light ground the way they
+ * do in its inventory and status windows instead of floating on the window body. */
+#define LIST_Y (PY + 52)
+#define LIST_H (PH - 100)
+static void draw_list_bg(RoRenderer *r, int x, int y, int w, int h) {
+    ro_draw_rect(r, x, y, w, h, 0, 0, 0, 32);                    /* the client's thin dark frame */
+    ro_draw_rect(r, x + 1, y + 1, w - 2, h - 2, 255, 255, 255, 32);
+}
+
 static void draw_tabs(RoRenderer *r, const char *const *names, const char *const *icons, int n, int cur) {
     int x = PX + 10;
     for (int i = 0; i < n; i++) {
@@ -139,10 +148,17 @@ static void draw_button(RoRenderer *r, int x, int y, int w, const char *label) {
     else ro_draw_text(r, label, x, y, 70, 76, 100);
 }
 
+/* The client's own close key (basic_interface\btn_close, 42x20, a rounded light key with 닫기 baked in), drawn at
+ * its native size; the drawn text button stays as the fallback for an asset-free build. */
+static void draw_close_button(RoRenderer *r, int x, int y) {
+    if (ro_draw_ui_icon(r, "btn_close", x, y, 42, 20)) return;
+    draw_button(r, x, y, 72, "Close");
+}
+
 static void draw_row_bg(RoRenderer *r, int row, int selected) {
     int y = PY + 56 + row * ROW_H;
-    if (selected) ro_draw_rect(r, PX + 8, y, PW - 16, ROW_H - 2, 255, 226, 150, 32);
-    else if (row & 1) ro_draw_rect(r, PX + 8, y, PW - 16, ROW_H - 2, 226, 230, 240, 32);
+    if (selected) ro_draw_rect(r, PX + 9, y, PW - 18, ROW_H - 2, 255, 226, 150, 32);
+    else if (row & 1) ro_draw_rect(r, PX + 9, y, PW - 18, ROW_H - 2, 238, 244, 252, 32);
 }
 
 static void draw_item_rows(const RoUi *ui, const RoWorld *w, RoRenderer *r, const int *ids, int n, int shop_price) {
@@ -165,7 +181,7 @@ static void draw_item_rows(const RoUi *ui, const RoWorld *w, RoRenderer *r, cons
         int hh = track * RO_UI_ROWS / n;
         if (hh < 12) hh = 12;
         int max = n - RO_UI_ROWS, hp = ty + (track - hh) * (max > 0 ? ui->scroll : 0) / (max > 0 ? max : 1);
-        ro_draw_rect(r, PX + PW - 9, ty, 7, track, 0xC2, 0xC2, 0xC2, 32);
+        ro_draw_rect(r, PX + PW - 9, ty, 7, track, 0xD6, 0xDD, 0xE8, 32);
         ro_draw_rect(r, PX + PW - 8, hp, 5, hh, 0x9E, 0xB6, 0xE4, 32);
     }
     if (n == 0) ro_draw_text(r, "(nothing)", PX + 20, PY + 62, 120, 120, 140);
@@ -213,26 +229,26 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     int ids[64];
     int n = ro_ui_rows(ui, w, ids, 64);
     ro_draw_rect(r, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0, 0, 0, 12);
-    char line[96];
     if (ui->mode == RO_UI_MENU) {
         ro_draw_panel(r, PX, PY, PW, PH, "Menu");
         draw_tabs(r, TAB_NAMES, MENU_TAB_ICONS, RO_TAB_COUNT, ui->tab);
+        draw_list_bg(r, PX + 8, LIST_Y, PW - 16, LIST_H);
         if (ui->tab == RO_TAB_STATUS) draw_status(ui, w, r);
         else draw_item_rows(ui, w, r, ids, n, 0);
         ro_draw_text(r, ui->tab == RO_TAB_STATUS ? "A raise   </> tab   B close   SELECT save + quit"
                                                  : "A use   </> tab   B close   SELECT save + quit",
-                     PX + 12, PY + PH - 24, 70, 76, 100);
-        draw_button(r, PX + PW - 84, PY + PH - 32, 72, "Close");
+                     PX + 12, PY + PH - 24, 40, 52, 80);
+        draw_close_button(r, PX + PW - 56, PY + PH - 30);
     } else {
         const RoNpc *np = &w->map.npcs[ui->npc];
         ro_draw_panel(r, PX, PY, PW, PH, np->name);
         static const char *const shop_tabs[2] = { "Buy", "Sell" };
         draw_tabs(r, shop_tabs, SHOP_TAB_ICONS, 2, ui->tab);
+        draw_list_bg(r, PX + 8, LIST_Y, PW - 16, LIST_H);
         draw_item_rows(ui, w, r, ids, n, ui->tab == RO_SHOP_BUY ? 1 : 2);
-        snprintf(line, sizeof line, "Zeny %d", w->player.gold);
-        ro_draw_text(r, line, PX + PW - 20 - ro_text_width(r, line), PY + PH - 56, 30, 34, 50);
+        /* no Zeny line here: the HUD already carries it, and the row would sit on the list panel's edge */
         ro_draw_text(r, ui->tab == RO_SHOP_BUY ? "A buy 1   </> sell   B close" : "A sell 1   </> buy   B close",
-                     PX + 12, PY + PH - 24, 70, 76, 100);
-        draw_button(r, PX + PW - 84, PY + PH - 32, 72, "Close");
+                     PX + 12, PY + PH - 24, 40, 52, 80);
+        draw_close_button(r, PX + PW - 56, PY + PH - 30);
     }
 }
