@@ -74,6 +74,10 @@ typedef struct {
 enum { SPR_BODY, SPR_HEAD, SPR_COUNT };
 static const char *SPR_FILES[SPR_COUNT] = { "novice_m_body", "novice_m_head" };
 
+/* A staged colour variant of one player part (novice_m_body_p3, ...). Loaded on first use and replaced when the
+ * player picks another, so eight palettes cost two extra atlases instead of sixteen on a 48 MB device. */
+typedef struct { Spr spr; int pal; int state; } PalSpr;   /* state: 0 untried, 1 loaded, -1 not on the card */
+
 struct RoRenderer {
     uint16_t *fb;                  /* RO_SCREEN_W x RO_SCREEN_H RGB565 */
     SgSurf scr;
@@ -87,6 +91,7 @@ struct RoRenderer {
     UiSlot ui_img[UI_CACHE];
     NpcSpr npc[NPC_SPR_CACHE];
     Spr spr[SPR_COUNT];
+    PalSpr var[SPR_COUNT];         /* colour variants, one per part, loaded on demand */
     int have_spr;                  /* 1 = real player sprites loaded, 0 = procedural placeholder */
     Spr mspr[RO_MAX_MOB_DEFS];     /* per monster definition (ro_mon_def(i)->sprite); tex.px NULL = placeholder */
     char asset_dir[256];
@@ -157,6 +162,25 @@ static int load_spr(Spr *s, const char *dir, const char *name) {
         return 0;
     }
     return 1;
+}
+
+/* The sprite to draw for one player part: the base sheet, or the staged colour variant the save asks for.
+ * A variant that is not on the card falls back to the base and is not retried until the player picks another. */
+static const Spr *part_spr(RoRenderer *r, int part, int pal) {
+    if (pal <= 0 || pal >= RO_MAX_PAL) return &r->spr[part];
+    PalSpr *v = &r->var[part];
+    if (v->pal == pal && v->state != 0) return v->state > 0 ? &v->spr : &r->spr[part];
+    spr_free(&v->spr);
+    v->pal = pal;
+    v->state = 0;
+    char name[64];
+    snprintf(name, sizeof name, "%s_p%d", SPR_FILES[part], pal);
+    if (!load_spr(&v->spr, r->asset_dir, name)) {
+        v->state = -1;
+        return &r->spr[part];
+    }
+    v->state = 1;
+    return &v->spr;
 }
 
 static int load_gnd(Gnd *g, const char *map_path) {
@@ -1034,11 +1058,13 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             float fy = cam_y(&cam, p->pos.x + 24, p->pos.y + 40);
             int vface = ro_view_facing(cam.yaw, p->facing);
             if (r->have_spr) {
-                const SprFrame *bf = spr_frame(&r->spr[SPR_BODY], group, vface, pt);
-                const SprFrame *hf = spr_frame(&r->spr[SPR_HEAD], group, vface, pt);
-                draw_frame(r, &r->spr[SPR_BODY], bf, fx, fy);
+                const Spr *bspr = part_spr(r, SPR_BODY, p->body_pal);
+                const Spr *hspr = part_spr(r, SPR_HEAD, p->head_pal);
+                const SprFrame *bf = spr_frame(bspr, group, vface, pt);
+                const SprFrame *hf = spr_frame(hspr, group, vface, pt);
+                draw_frame(r, bspr, bf, fx, fy);
                 if (bf && hf)
-                    draw_frame(r, &r->spr[SPR_HEAD], hf, fx + bf->ax - hf->ax, fy + bf->ay - hf->ay);
+                    draw_frame(r, hspr, hf, fx + bf->ax - hf->ax, fy + bf->ay - hf->ay);
             } else {
                 float u0, v0, u1, v1;
                 ro_atlas_player_uv(vface, p->anim_frame, &u0, &v0, &u1, &v1);

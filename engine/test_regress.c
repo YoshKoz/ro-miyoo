@@ -374,7 +374,7 @@ int main(void) {
         CHECK(ro_mon_count() == MON_BUILTIN_COUNT && ro_item_known(ITEM_POTION), "ro_db_reset restores the built-in tables");
     }
 
-    /* Map info (.rinfo): spawns from the db, a warp moves the player to the other map, save v3 keeps the map. */
+    /* Map info (.rinfo): spawns from the db, a warp moves the player to the other map, the save keeps the map. */
     {
         Buf mb, ib;
         build_db(&mb, &ib, 0x83, "poring");
@@ -429,10 +429,10 @@ int main(void) {
               "warp: standing in the warp area loads the destination map");
         CHECK((int)(w.player.pos.x / RO_TILE) == 10 && (int)(w.player.pos.y / RO_TILE) == 10, "warp: player at the destination cell");
         w.player.gold = 4321;
-        CHECK(ro_save(&w, "rt_v3.dat"), "save v3 on the second map");
+        CHECK(ro_save(&w, "rt_v3.dat"), "save on the second map");
         RoWorld w2;
         CHECK(ro_load(&w2, "rt_v3.dat", "./rt_wa.rmap") && strcmp(w2.map.name, "rt_wb") == 0 && w2.player.gold == 4321,
-              "load v3 returns to the saved map (not the default one)");
+              "load returns to the saved map (not the default one)");
         ro_world_free(&w2);
         ro_world_free(&w);
         ri.b[4 + 16 + 2 + 4] = 0xFF; ri.b[4 + 16 + 2 + 5] = 0xFF;   /* spawn area x 65535: outside the map */
@@ -463,6 +463,37 @@ int main(void) {
         ro_world_free(&w);
     }
 
+    /* A v3 save (before the colour index) still loads, with both colours at the base sprite. */
+    {
+        RoWorld w;
+        CHECK(ro_world_new(&w, MAP), "world for the v3 save");
+        Buf o; o.n = 0;
+        memcpy(o.b, "ROMS", 4); o.n = 4; b32(&o, 3); bstr(&o, w.map.name, RO_NAME_LEN);
+        b32(&o, 100); b32(&o, 3);
+        bf(&o, w.player.pos.x); bf(&o, w.player.pos.y); b8(&o, 0); b16(&o, 9); b16(&o, 1); b32(&o, 42);
+        for (int i = 0; i < 6; i++) b16(&o, 12);
+        b32(&o, 30); b32(&o, 5); b32(&o, 888);
+        b16(&o, 0);                                            /* status points */
+        for (int i = 0; i < RO_MAX_INV; i++) { b16(&o, i == 0 ? ITEM_POTION : 0); b16(&o, i == 0 ? 2 : 0); }
+        bstr(&o, w.map.name, RO_NAME_LEN); b16(&o, w.map.spawn_x); b16(&o, w.map.spawn_y);
+        b16(&o, 0);                                            /* monsters: respawn fresh */
+        b16(&o, 0);                                            /* ground items */
+        write_file("rt_v3old.dat", o.b, (size_t)o.n);
+        RoWorld w2;
+        CHECK(ro_load(&w2, "rt_v3old.dat", MAP) && w2.player.level == 9 && w2.player.gold == 888 &&
+                  ro_inv_count(&w2.player, ITEM_POTION) == 2 && w2.player.body_pal == 0 && w2.player.head_pal == 0,
+              "v3 save loads: level 9, 888 zeny, 2 red potions, colours default");
+        /* and the colour index survives a v4 round trip */
+        w2.player.body_pal = 3; w2.player.head_pal = RO_MAX_PAL - 1;
+        CHECK(ro_save(&w2, "rt_v4.dat"), "save v4 with colours");
+        RoWorld w3;
+        CHECK(ro_load(&w3, "rt_v4.dat", MAP) && w3.player.body_pal == 3 && w3.player.head_pal == RO_MAX_PAL - 1,
+              "v4 round trip keeps body 3 and the last hair colour");
+        ro_world_free(&w3);
+        ro_world_free(&w2);
+        ro_world_free(&w);
+    }
+
     /* An Aggressive monster (rAthena 0x85) starts the fight inside its view range; a passive one does not. */
     {
         Buf mb, ib;
@@ -483,7 +514,7 @@ int main(void) {
 
     const char *junk[] = { MAP, SAVE, "rt_bad.txt", "rt_blocked.rmap", "rt_short.rmap", "rt_ok.rmap", "rt_wide.txt",
                            "rt_cut.dat", "rt_ext.dat", "rt_v1.dat", "rt_fz.dat", "rt_wa.rmap", "rt_wb.rmap",
-                           "rt_wa.rinfo", "rt_wb.rinfo", "rt_v3.dat", "rt_v2.dat", "rt_ag.rmap" };
+                           "rt_wa.rinfo", "rt_wb.rinfo", "rt_v3.dat", "rt_v2.dat", "rt_v3old.dat", "rt_v4.dat", "rt_ag.rmap" };
     for (size_t i = 0; i < sizeof junk / sizeof junk[0]; i++) remove(junk[i]);
     if (fails) { printf("%d FAILURES\n", fails); return 1; }
     printf("ALL REGRESSION TESTS PASSED\n");

@@ -121,6 +121,7 @@ int main(int argc, char **argv) {
     const char *asset_dir = DEFAULT_ASSETS;
     const char *save_path = RO_SAVE_PATH;
     const char *shot_path = NULL;
+    const char *trace_path = NULL;
     int headless = 0, fresh = 0, shot_ticks = 120, demo = 0, show_perf = 1, run_ms = 0, yaw = 0;
 
     for (int i = 1; i < argc; i++) {
@@ -132,13 +133,15 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--new") == 0) fresh = 1;
         else if (strcmp(argv[i], "--demo") == 0) demo = 1;
         else if (strcmp(argv[i], "--shot") == 0 && i + 1 < argc) shot_path = argv[++i];
+        else if (strcmp(argv[i], "--trace") == 0 && i + 1 < argc) trace_path = argv[++i];
         else if (strcmp(argv[i], "--shot-ticks") == 0 && i + 1 < argc) shot_ticks = atoi(argv[++i]);
         else if (strcmp(argv[i], "--no-perf") == 0) show_perf = 0;
         else if (strcmp(argv[i], "--run-ms") == 0 && i + 1 < argc) run_ms = atoi(argv[++i]);
         else if (strcmp(argv[i], "--yaw") == 0 && i + 1 < argc) yaw = atoi(argv[++i]);
         else if (strcmp(argv[i], "--help") == 0) {
             printf("usage: %s [--map f] [--assets dir] [--font f] [--save-path f] [--new] [--headless]\n"
-                   "          [--shot out.ppm] [--shot-ticks n] [--demo] [--no-perf] [--run-ms n] [--yaw step]\n",
+                   "          [--shot out.ppm] [--shot-ticks n] [--demo] [--no-perf] [--run-ms n] [--yaw step]\n"
+                   "          [--trace events.jsonl]   one JSON line per event, for device evidence\n",
                    argv[0]);
             return 0;
         }
@@ -194,6 +197,12 @@ int main(int argc, char **argv) {
     }
     printf("map %s %dx%d, %d monsters, %d warps, bgm %s\n", world.map.name, world.map.w, world.map.h, world.n_mons,
            world.map.n_warps, world.map.bgm[0] ? world.map.bgm : "-");
+    if (trace_path) {
+        if (ro_trace_open(trace_path)) {
+            printf("trace %s\n", trace_path);
+            ro_trace_mark(&world, "start", world.map.name);
+        } else fprintf(stderr, "cannot write trace %s, continuing without it\n", trace_path);
+    }
 
     if (headless) {
         RoInput in;
@@ -208,6 +217,7 @@ int main(int argc, char **argv) {
                world.map.w, world.map.h, world.n_mons, world.player.pos.x, world.player.pos.y,
                world.player.level, world.player.exp, world.player.hp, world.player.max_hp,
                world.kills, world.player.msg);
+        ro_trace_close();
         ro_world_free(&world);
         return 0;
     }
@@ -260,6 +270,7 @@ int main(int argc, char **argv) {
     }
     printf("init done: VmRSS=%ld kB\n", proc_kb("VmRSS:"));
     for (int i = 0; i < yaw; i++) ro_render_rotate(r, +1);   /* screenshot/benchmark camera angle */
+    ro_trace_yaw(ro_render_yaw(r));                          /* every later line carries the camera step */
 
     RoInput in;
     memset(&in, 0, sizeof in);
@@ -290,9 +301,8 @@ int main(int argc, char **argv) {
                 case SDLK_SPACE: case SDLK_j: in.attack = 1; uk.a = 1; break;
                 case SDLK_LCTRL: case SDLK_k: in.interact = 1; uk.b = 1; break;
                 case SDLK_LSHIFT: case SDLK_l: in.skill = 1; break;
-                case SDLK_TAB: ro_render_rotate(r, +1); break;        /* L: turn the camera right */
-                case SDLK_BACKSPACE: ro_render_rotate(r, -1); break;  /* R: turn the camera left */
-                case SDLK_UP: case SDLK_w: uk.up = 1; break;
+                case SDLK_TAB: ro_render_rotate(r, +1); ro_trace_yaw(ro_render_yaw(r)); ro_trace_mark(&world, "yaw", ""); break;   /* L: turn the camera right */
+                case SDLK_BACKSPACE: ro_render_rotate(r, -1); ro_trace_yaw(ro_render_yaw(r)); ro_trace_mark(&world, "yaw", ""); break; /* R: turn the camera left */                case SDLK_UP: case SDLK_w: uk.up = 1; break;
                 case SDLK_DOWN: case SDLK_s: uk.down = 1; break;
                 case SDLK_LEFT: case SDLK_a: uk.left = 1; break;
                 case SDLK_RIGHT: case SDLK_d: uk.right = 1; break;
@@ -425,9 +435,11 @@ int main(int argc, char **argv) {
     }
 
     if (quit_save || !shot_path) {
-        if (ro_save(&world, save_path)) printf("saved %s\n", save_path);
+        ro_trace_mark(&world, "quit", quit_save ? "save and quit" : "exit");
+        if (ro_save(&world, save_path)) { printf("saved %s\n", save_path); ro_trace_mark(&world, "save", save_path); }
         else fprintf(stderr, "save to %s FAILED\n", save_path);
     }
+    ro_trace_close();
     ro_audio_quit();
     ro_render_free(r);
     if (tex) SDL_DestroyTexture(tex);

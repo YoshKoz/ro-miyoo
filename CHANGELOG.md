@@ -1,6 +1,14 @@
 # Changelog
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
+## 2026-11-14 — Evidence trace, golden frames, colour variants, and CI that runs both compilers
+- `--trace <file>` (device launcher: `trace.jsonl`, previous sessions kept as `trace.<n>.jsonl`): one JSON line per player-visible event with tick, map, position, camera step, level, HP/SP and zeny. Every event already funnelled through `ro_msg` and every warp through `ro_world_goto`, so the hook is one function and the normal build pays nothing when `--trace` is absent. This is the evidence QA-001..003 and DEV-004..006 ask for, collected by a hand-play session instead of a stopwatch. Covered by eight checks in `test_gameplay.c`.
+- Golden frames: `build.sh ui` now compares a 16x8 grid of block-mean levels per shot against `engine/test_ui_golden.h`. Block means survive compiler and FreeType differences (GCC and Clang produce identical values here) while catching a missing sprite, a wrong camera angle or a black gap, which no host check covered before. Baselines are regenerated with `RO_GOLDEN_UPDATE=1 bash build.sh ui`; the check reports the shot name, how many blocks moved and the worst delta (verified against a deliberately broken baseline: 9/128 blocks, worst 26).
+- The Look tab cycles body and hair colour through up to 8 palette variants (`data/palette`, staged as `novice_m_body_p<n>` / `novice_m_head_p<n>` by `tools/ro_assets.sh`). Variants load on demand and replace each other, so eight palettes cost two extra atlases rather than sixteen; a variant that is not staged draws the base sprite. The save is v4 and still loads v2 and v3, with both colours defaulting to the base.
+- `build.sh` takes `CC` and `EXTRA_CFLAGS`, so the same suite runs under Clang and under `-Werror` (both green here). `assets` no longer needs `uv` or the network: a missing `uv` stages the build without an app icon instead of failing.
+- CI: `host-tests` now runs a `gcc`/`clang` matrix, a `-Werror` job, and a `golden-frames` job (SDL packages, synthetic assets, `build.sh ui`, exit 77 tolerated for the two real-content checks).
+- `tools/release.sh v<tag> [--dry-run]`: verifies the host checks, builds the SD-card zip, tags and publishes with notes from this file. Nothing was released from this session (the ARM package needs the pinned Miyoo toolchain, which is not on this host).
+- Editor/tooling: `.clangd` files and a forwarding `core.h` make the device tools and the archived evidence copies resolve the engine header without build flags; `tools/device/savetool.c` drops an unused `<stdlib.h>`.
 
 ## 2026-11-14 — Package closure gate, no EGL/GLES stubs, pinned SDK re-verified
 

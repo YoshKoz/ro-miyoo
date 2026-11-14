@@ -35,6 +35,9 @@ The older 10-minute device run stayed near **59 fps** with about **19.5 MiB** re
 | START / MENU | Open the inventory and stats menu; pauses the game |
 | SELECT | Save and quit to Onion |
 
+The menu has three tabs: **Items**, **Status** (A spends a status point) and **Look**, where A cycles the body or
+hair colour through the staged palette variants (8 slots; a variant that is not on the card draws the base sprite).
+
 Walk over drops to collect them. In a menu, left/right changes tabs, A selects and B goes back. On the PC preview the arrow keys or WASD move, Space/J attacks, K interacts, L uses Bash, Enter/Escape opens the menu, Q saves and quits, and Tab/Backspace turn the camera.
 
 Follow [the device checklist](packaging/PLAYTEST.md) when testing a build.
@@ -44,13 +47,15 @@ Follow [the device checklist](packaging/PLAYTEST.md) when testing a build.
 Host checks need GCC and the C math library only:
 
 ```sh
-bash build.sh test          # game rules, saves, parsers, software rasteriser, extended gameplay
+bash build.sh test                    # game rules, saves, parsers, software rasteriser, extended gameplay
+CC=clang EXTRA_CFLAGS=-Werror bash build.sh test   # the same under another compiler, warnings fatal
 ```
 
 Checks that need SDL development packages (SDL2, SDL2_ttf, SDL2_mixer):
 
 ```sh
 bash tools/hostcheck.sh     # real SDL/main/UI loop with original fixtures
+                            # the UI run also compares block-mean golden frames against engine/test_ui_golden.h
 bash build.sh ui            # menu and scripted-input checks
 bash build.sh content       # converted content and travel; exit 77 means NOT RUN, not passed
 ```
@@ -60,7 +65,7 @@ PC preview:
 ```sh
 bash build.sh assets
 bash build.sh host
-build/ro_host
+build/ro_host            # --trace events.jsonl for a machine-readable event log
 ```
 
 `build.sh assets` needs your own `data.grf`, the external `extract-grf.mjs` and the pinned rAthena files; [BUILD.md](BUILD.md) has the exact commands.
@@ -68,6 +73,19 @@ build/ro_host
 Miyoo build: install an ARM cross compiler and the Miyoo SDL libraries, then run `bash build.sh all`. That stages assets, runs the host checks, builds the ARM game and benchmarks, and writes `build/ROMiyoo-playtest.zip`. Copy the zip's `App/` folder to the SD card root and launch **RO Miyoo** from Onion's Apps menu. The package also includes **RO Bench**.
 
 The app writes `save.dat` and `log.txt` in its folder and rotates older logs. Back up an existing save before testing a new build.
+
+## Evidence from a play session
+
+The packaged game runs with `--trace trace.jsonl`: every player-visible event (loot, damage, level-up, shop
+transaction, warp, camera turn, save) becomes one JSON line with its tick, map, position, level, HP/SP and zeny.
+`packaging/launch.sh` keeps the previous session as `trace.<n>.jsonl`, next to `log.<n>.txt`, so a hand-play pass
+on the device produces the evidence the open QA cards ask for without anyone taking notes. On a PC:
+
+```sh
+build/ro_host --trace events.jsonl     # or: ./build.sh host first
+```
+
+`--trace` is off by default and costs nothing when it is not given.
 
 ## Project layout
 
@@ -86,6 +104,7 @@ The app writes `save.dat` and `log.txt` in its folder and rotates older logs. Ba
 
 - **Build or run it:** [BUILD.md](BUILD.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Review code or evidence:** [AI_REVIEW.md](AI_REVIEW.md).
+- **Cut a release:** `tools/release.sh v<version> [--dry-run]` (host checks, SD-card zip, tag, GitHub release).
 - **See what is open:** [BOARD.md](BOARD.md); claim a card before starting work.
 - **Understand a past change:** [CHANGELOG.md](CHANGELOG.md) and [the pull request index](docs/pull-requests.md).
 

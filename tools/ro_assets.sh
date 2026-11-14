@@ -86,4 +86,25 @@ uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/몸통
     "data/raw/data/sprite/인간족/몸통/남/초보자_남.act" data/conv/sprites/novice_m_body
 uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/머리통/남/1_남.spr" \
     "data/raw/data/sprite/인간족/머리통/남/1_남.act" data/conv/sprites/novice_m_head
+
+# Colour variants (data/palette, a 256-entry remap of the same .spr): index 0 is the base sheet above, 1..6 are
+# staged as <sprite>_p<n>. The Look tab in the game picks one; RO_MAX_PAL in engine/core.h is the limit, and a
+# variant that is not staged just draws the base sprite, so an incomplete palette set is not an error.
+pal_max=$(( $(sed -n 's/^#define RO_MAX_PAL \([0-9]*\).*/\1/p' engine/core.h) - 1 ))
+node "$ex" --extract data/raw --grf "$grf" \
+    --match '^data\\palette\\(몸통\\남\\초보자_남|머리통\\남\\1_남)_[0-9]+\.pal$' > /dev/null || true
+for part in body:몸통/남/초보자_남 head:머리통/남/1_남; do
+    kind=${part%%:*} stem=${part#*:}
+    dir="data/raw/data/palette/${stem%/*}" base=${stem##*/}
+    [ -d "$dir" ] || continue
+    for pal in "$dir/$base"_*.pal; do
+        [ -f "$pal" ] || continue
+        n=${pal##*_}; n=${n%.pal}
+        case $n in ''|*[!0-9]*) continue ;; esac
+        [ "$n" -ge 1 ] && [ "$n" -le "$pal_max" ] || continue
+        uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/${stem}.spr" \
+            "data/raw/data/sprite/인간족/${stem}.act" "data/conv/sprites/novice_m_${kind}_p$n" --pal "$pal"
+    done
+done
+echo "palette: $(find data/conv/sprites -name 'novice_m_*_p*' -o -name 'novice_m_*_p*.png' | wc -l) files (base palette is the plain sprite)"
 du -sh data/conv

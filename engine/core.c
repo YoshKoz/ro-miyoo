@@ -538,12 +538,60 @@ void ro_recalc_stats(RoPlayer *p) {
     if (p->sp > p->max_sp) p->sp = p->max_sp;
 }
 
+/* ---------------- evidence trace ---------------- */
+
+/* One JSON object per line, written only when --trace is given: the device build must not pay for it.
+ * Every player-visible event already goes through ro_msg, so that is the single place to hook: a hand-play
+ * session then carries its own evidence for shops, travel, combat and level-ups, with the position it
+ * happened at. The camera step is renderer state, so main reports it through ro_trace_yaw. */
+static FILE *trace_f;
+static int trace_yaw;
+
+static void trace_escape(const char *s, char *out, size_t n) {
+    size_t o = 0;
+    for (; *s && o + 7 < n; s++) {
+        unsigned char c = (unsigned char)*s;
+        if (c == '"' || c == '\\') { out[o++] = '\\'; out[o++] = (char)c; }
+        else if (c < 0x20) o += (size_t)snprintf(out + o, n - o, "\\u%04x", c);
+        else out[o++] = (char)c;
+    }
+    out[o] = 0;
+}
+
+int ro_trace_open(const char *path) {
+    ro_trace_close();
+    if (!path || !*path) return 0;
+    trace_f = fopen(path, "w");
+    return trace_f != NULL;
+}
+
+void ro_trace_close(void) {
+    if (trace_f) fclose(trace_f);
+    trace_f = NULL;
+    trace_yaw = 0;
+}
+
+void ro_trace_yaw(int yaw_step) { trace_yaw = yaw_step; }
+
+void ro_trace_mark(const RoWorld *w, const char *kind, const char *text) {
+    if (!trace_f) return;
+    /* worst case for an 80-byte message is 6 bytes per control character */
+    char esc[512];
+    trace_escape(text ? text : "", esc, sizeof esc);
+    fprintf(trace_f, "{\"t\":%d,\"map\":\"%s\",\"x\":%.0f,\"y\":%.0f,\"yaw\":%d,\"lv\":%d,"
+                     "\"hp\":%d,\"sp\":%d,\"zeny\":%d,\"kind\":\"%s\",\"msg\":\"%s\"}\n",
+            w->tick, w->map.name, (double)w->player.pos.x, (double)w->player.pos.y, trace_yaw, w->player.level,
+            w->player.hp, w->player.sp, w->player.gold, kind ? kind : "event", esc);
+    fflush(trace_f);   /* a device run can be switched off mid-session: never leave a buffered tail */
+}
+
 void ro_msg(RoWorld *w, const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     vsnprintf(w->player.msg, sizeof w->player.msg, fmt, ap);
     va_end(ap);
     w->player.msg_t = 160; /* 4 s */
+    ro_trace_mark(w, "event", w->player.msg);
 }
 
 static void sfx(RoWorld *w, int kind, int mon_type) {
@@ -650,6 +698,7 @@ int ro_world_goto(RoWorld *w, const char *name, int x, int y) {
     w->map_gen++;
     w->warp_cd = 40;
     w->talk_npc = -1;
+    ro_trace_mark(w, "map", name);   /* no-op without --trace: the map a warp landed on is evidence */
     return 1;
 }
 
@@ -1252,16 +1301,18 @@ void ro_tick(RoWorld *w, const RoInput *in) {
 }
 
 /* ---------------- save / load ----------------
- * v3 layout, all little-endian:
+ * v4 layout, all little-endian:
  *   "ROMS" u32 version, char map[24]
  *   u32 tick, u32 kills
  *   player: f32 x, f32 y, u8 facing, u16 level, u16 job_level, u32 exp,
  *           6 x u16 stats (str agi vit int dex luk), u32 hp, u32 sp, u32 gold, u16 status points,
+ *           u8 body colour, u8 head colour,
  *           RO_MAX_INV x (u16 item id, u16 count)
  *   char save_map[24], u16 save_x, u16 save_y
  *   u16 n_mons, n x (u16 type, f32 x, f32 y, u32 hp, u8 state, u32 respawn_cd)
  *   u16 n_items, n x (u16 item id, f32 x, f32 y)
- * v2 (no map name, u8 item types 1 = Red / 2 = Yellow Potion, u8 counts for monsters and items, u16 respawn)
+ * v3 adds the save point; v2 had no map name, u8 item types (1 = Red / 2 = Yellow Potion) and u8 block counts.
+ * Every older version still loads: the fields it lacks keep their default, the player and inventory carry over.
  * still loads: the player and inventory carry over; monsters that no longer match the map's spawn table respawn
  * fresh. The monster and ground-item blocks of any version must be well-formed, but are applied only if they
  * match the loaded map (a re-converted map changes its spawn table; that must not cost the player's progress).
@@ -1326,6 +1377,8 @@ int ro_save(const RoWorld *w, const char *path) {
     put_u16(&io, clamp_u32(p->int_)); put_u16(&io, clamp_u32(p->dex)); put_u16(&io, clamp_u32(p->luk));
     put_u32(&io, clamp_u32(p->hp)); put_u32(&io, clamp_u32(p->sp)); put_u32(&io, clamp_u32(p->gold));
     put_u16(&io, clamp_u32(p->status_points));
+    put_u8(&io, (uint32_t)(p->body_pal & (RO_MAX_PAL - 1)));   /* v4 */
+    put_u8(&io, (uint32_t)(p->head_pal & (RO_MAX_PAL - 1)));
     for (int i = 0; i < RO_MAX_INV; i++) {
         put_u16(&io, clamp_u32(p->inv[i]));
         put_u16(&io, clamp_u32(p->inv_n[i]));
@@ -1378,7 +1431,7 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
     uint8_t magic[4];
     get_bytes(&io, magic, 4);
     uint32_t ver = get_u32(&io);
-    int ok = io.ok && memcmp(magic, RO_SAVE_MAGIC, 4) == 0 && (ver == 2 || ver == RO_SAVE_VERSION);
+    int ok = io.ok && memcmp(magic, RO_SAVE_MAGIC, 4) == 0 && ver >= 2 && ver <= RO_SAVE_VERSION;
     char map_name[RO_NAME_LEN] = { 0 };
     if (ok && ver >= 3) ok = get_map_name(&io, map_name);
     if (ok) {
@@ -1413,6 +1466,8 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
     for (int i = 0; i < 6; i++) ok = ok && in_range(st[i], 1, 255);
     uint32_t spts = ver >= 3 ? get_u16(&io) : 0;
     ok = ok && spts <= 9999;
+    uint32_t bpal = ver >= 4 ? get_u8(&io) : 0, hpal = ver >= 4 ? get_u8(&io) : 0;
+    ok = ok && bpal < RO_MAX_PAL && hpal < RO_MAX_PAL;
     for (int i = 0; i < RO_MAX_INV; i++) {
         uint32_t ty = ver >= 3 ? get_u16(&io) : get_u8(&io), n = get_u16(&io);
         int id = ver >= 3 ? (int)ty : (ty == 0 ? 0 : v2_item(ty));
@@ -1435,6 +1490,8 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
         p->int_ = (int)st[3]; p->dex = (int)st[4]; p->luk = (int)st[5];
         p->gold = (int)gold;
         p->status_points = (int)spts;
+        p->body_pal = (int)bpal;
+        p->head_pal = (int)hpal;
         ro_recalc_stats(p);
         p->hp = hp > (uint32_t)p->max_hp ? p->max_hp : (int)hp;
         p->sp = sp > (uint32_t)p->max_sp ? p->max_sp : (int)sp;

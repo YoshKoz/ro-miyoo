@@ -168,7 +168,12 @@ typedef struct {
     int skill_cd;                  /* ticks until Bash is ready again (not saved) */
     char msg[80];
     int msg_t;                     /* ticks remaining */
+    int body_pal, head_pal;        /* staged colour variant: 0 = the base sprite, 1..RO_MAX_PAL-1 = <sprite>_p<n> */
 } RoPlayer;
+
+/* Colour variants a player sprite may be staged in (tools/ro_assets.sh --palette): the save keeps the index
+ * even when the variant is not on the card, and the renderer falls back to the base sprite for a missing one. */
+#define RO_MAX_PAL 8
 
 typedef struct {
     RoMap map;
@@ -298,6 +303,14 @@ void ro_msg(RoWorld *w, const char *fmt, ...) __attribute__((format(printf, 2, 3
 void ro_msg(RoWorld *w, const char *fmt, ...);
 #endif
 
+/* Evidence trace for a hand-play session on the device: one JSON line per player-visible event, carrying
+ * tick, map, position, camera step, level, HP/SP and zeny. Off until ro_trace_open succeeds, so the normal
+ * build pays nothing; every line is flushed, because a device session can be switched off at any point. */
+int  ro_trace_open(const char *path);                 /* 1 when the file is open and lines will be written */
+void ro_trace_close(void);
+void ro_trace_yaw(int yaw_step);                      /* camera step (renderer state), copied into later lines */
+void ro_trace_mark(const RoWorld *w, const char *kind, const char *text);
+
 /* Save / load (versioned, little-endian binary, independent of host layout).
  * ro_save writes to "<path>.tmp" and renames, so a crash never leaves a
  * half-written save. ro_load does not need an initialised RoWorld: on success
@@ -309,6 +322,6 @@ int  ro_load(RoWorld *w, const char *path, const char *map_path);
 
 #define RO_SAVE_PATH "save.dat"
 #define RO_SAVE_MAGIC "ROMS"
-#define RO_SAVE_VERSION 3
+#define RO_SAVE_VERSION 4
 
 #endif /* RO_CORE_H */
