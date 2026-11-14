@@ -6,23 +6,23 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 2 | 0 | 3 | 4 | 7 | 1 |
+| 1 | 0 | 4 | 4 | 7 | 1 |
 
-## Ready - unclaimed (2)
+## Ready - unclaimed (1)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
-| PKG-007 | Restore and reproduce the pinned Miyoo SDK before any gameplay test | packaging | M0 | high | unclaimed | - |
 | ENG-008 | Reproduce the sticky input seen during external input injection | input | M3 | normal | unclaimed | - |
 
 ## Claimed (0)
 
 _Nothing here._
 
-## In review (3)
+## In review (4)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
+| PKG-007 | Restore and reproduce the pinned Miyoo SDK before any gameplay test | packaging | M0 | high | pi-local-01a1d92a | - |
 | ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(#42)_ | rendering | M6 | normal | PR-42 | - |
 | QA-013 | Shared host test basis, evidence and S05 parser fix _(#44)_ | evidence | M5 | normal | Perplexity | - |
 | PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |

@@ -19,6 +19,10 @@
 # Produces in INSTALL_PREFIX/lib:
 #   libSDL2.a  libSDL2_image.a  libSDL2_mixer.a  libSDL2_ttf.a  libjson-c.a
 # and gate binaries in <WORKDIR>/out/.
+#
+# Inputs are pinned (toolchain/pins.sh): the steward-fu/sdl2 commit, json-c 0.15, the three tarball sha256s and an
+# empty install prefix. Any mismatch stops the build before it starts. VERIFY_ONLY=1 checks the inputs and exits.
+# <WORKDIR>/out/inputs-manifest.txt records inputs, tool versions and the sha256 of every produced library/ELF.
 
 set -euo pipefail
 
@@ -48,7 +52,35 @@ export AS="${CROSS}as"
 export LD="${CROSS}ld"
 export RANLIB="${CROSS}ranlib"
 
-mkdir -p "$PREFIX" "$OUT"
+# Compiler/linker flags inherited from the calling shell leak into every configure and CMake step (CMake turns
+# LDFLAGS into its initial linker flags). A host-only flag such as LDFLAGS=-fuse-ld=mold is unknown to GCC 8.2.1, so
+# CMake's compiler check fails at the first CMake step (json-c). Clear them here and record what was cleared; every
+# step below sets its own flags.
+CLEARED_ENV=""
+for v in CFLAGS CXXFLAGS CPPFLAGS LDFLAGS LIBS CMAKE_TOOLCHAIN_FILE PKG_CONFIG_PATH PKG_CONFIG_LIBDIR; do
+  if [ -n "${!v+x}" ]; then CLEARED_ENV="$CLEARED_ENV $v=${!v}"; unset "$v"; fi
+done
+
+# shellcheck source=toolchain/pins.sh
+. "$(dirname "$0")/pins.sh"
+mkdir -p "$OUT"
+MANIFEST="$OUT/inputs-manifest.txt"
+echo "# build-wsl.sh inputs, $(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$MANIFEST.tmp"
+if ! pin_verify_inputs "$STEWARD" "$DEPS" "$PREFIX" >> "$MANIFEST.tmp"; then
+  rm -f "$MANIFEST.tmp"
+  echo "build-wsl.sh: input check failed, nothing built" >&2
+  exit 3
+fi
+{
+  echo "tool cc $("$CC" --version 2>/dev/null | head -n1 || echo missing)"
+  echo "tool sysroot $SYSROOT"
+  echo "tool cmake $(cmake --version 2>/dev/null | head -n1 || echo missing)"
+  echo "env cleared:${CLEARED_ENV:- none}"
+} >> "$MANIFEST.tmp"
+mv "$MANIFEST.tmp" "$MANIFEST"
+cat "$MANIFEST"
+if [ "${VERIFY_ONLY:-0}" = 1 ]; then echo "VERIFY_ONLY: inputs match the pins"; exit 0; fi
+mkdir -p "$PREFIX"
 
 # --- CMake toolchain files (generated so PREFIX/sysroot are correct) ---
 cat > "$WORKDIR/.tc-arm.cmake" <<EOF
@@ -71,7 +103,7 @@ FAMILY_TC="$WORKDIR/.tc-family.cmake"
 
 # --- 1. json-c (static; required by SDL2) ---
 if [ ! -f "$PREFIX/lib/libjson-c.a" ]; then
-  [ -d "$DEPS/json-c" ] || git clone --depth 1 https://github.com/json-c/json-c "$DEPS/json-c"
+  [ -d "$DEPS/json-c" ] || pin_clone_jsonc "$DEPS/json-c"
   mkdir -p "$DEPS/json-c/build"
   ( cd "$DEPS/json-c/build" && \
     cmake -DCMAKE_TOOLCHAIN_FILE="$ARM_TC" \
@@ -104,6 +136,8 @@ if [ ! -f "$PREFIX/lib/libSDL2.a" ]; then
       --disable-sndio --disable-diskaudio --disable-pulseaudio \
       --disable-dummyaudio --disable-pipewire \
     && make -j"$(nproc)" && make install )
+  # the configured port must carry the Miyoo "Mini" drivers and no dummy/offscreen/X11 fallback
+  pin_sdl_backend "$PREFIX/include/SDL2/SDL_config.h"
 fi
 
 # --- 3. SDL2_image (PNG via vendored stb_image) ---
@@ -210,4 +244,9 @@ EOF
 # --- Verify the gate ---
 file "$OUT/hello" "$OUT/fulltest"
 "${CROSS}readelf" -h "$OUT/fulltest" | grep -E 'Class|Machine|Flags'
-echo "M0 gate build complete: $OUT/hello, $OUT/fulltest"
+{
+  echo "# outputs"
+  ( cd "$PREFIX/lib" && sha256sum libSDL2.a libSDL2_image.a libSDL2_mixer.a libSDL2_ttf.a libjson-c.a )
+  ( cd "$OUT" && sha256sum hello fulltest )
+} >> "$MANIFEST"
+echo "M0 gate build complete: $OUT/hello, $OUT/fulltest (manifest: $MANIFEST)"
