@@ -1,7 +1,7 @@
 # Pull requests
 
 Complete index of the pull requests opened against this repository, oldest number
-first. Taken from the GitHub API on 2026-11-13; update the states here when a pull
+first. Taken from the GitHub API on 2026-11-14; update the states here when a pull
 request changes. Issue #31 is not a pull request and is listed below the table.
 
 | State | Meaning |
@@ -55,6 +55,21 @@ request changes. Issue #31 is not a pull request and is listed below the table.
 | #42 | 2026-11-13 | YoshKoz | merged | Engine: RSW yaw for decor, warp portal sprite, client menu chrome and font |
 | #43 | 2026-11-13 | YoshKoz | merged | Board: one card per task with a generated kanban view |
 | #44 | 2026-11-13 | jaaperror | merged | fix/test: gezamenlijke kandidaat, veilige runner en grotere integratieronde |
+| #45 | 2026-11-13 | jaaperror | merged | docs: afgebakend SDK-herstel en verplichte startup-gate vóór gameplay |
+| #46 | 2026-11-13 | jaaperror | closed | toolchain: SDL2-familie-invoer vastpinnen en hergebruik weigeren (PKG-007, host) |
+| #47 | 2026-11-13 | jaaperror | merged | test(harness): regressie voor lege rod-stdin in route_run.sh |
+| #48 | 2026-11-14 | YoshKoz | merged | host: PKG-007 — backends, tweede buildmap, hostgates en pakket voor c1e5423 |
+| #49 | 2026-11-14 | YoshKoz | merged | docs: make the README, architecture and build pages easier to scan |
+| #50 | 2026-11-14 | YoshKoz | merged | ui: client chrome for the menu and crisp 1-bit HUD text |
+| #51 | 2026-11-14 | YoshKoz | merged | pkg: drop the EGL/GLES stubs and gate the library closure |
+| #52 | 2026-11-14 | YoshKoz | merged | game: fade a new map in, and check the placement that broke twice |
+| #53 | 2026-11-14 | YoshKoz | merged | gate: IDENTITY_OK, RUNTIME_COMPATIBLE en STARTUP_OK als losse bewijzen (QA-017, host) |
+| #54 | 2026-11-14 | YoshKoz | merged | review: PKG-007 dossier — eerlijke pre-fix-telling, ruw log, positieve pintest |
+| #55 | 2026-11-14 | YoshKoz | merged | decor: lay flat models on the ground instead of billboarding them |
+| #56 | 2026-11-14 | YoshKoz | merged | evidence: echte Miyoo-backend opent en presenteert een frame (QA-017 target start) |
+| #57 | 2026-11-14 | YoshKoz | merged | gate: QA-017 startup gate with real driver telemetry (rebased onto main) |
+| #58 | 2026-11-14 | YoshKoz | merged | test(input): reproduce the lost-release sticky movement (ENG-008) |
+| #59 | 2026-11-14 | YoshKoz | merged | docs(process): state the hybrid process, mirror stages as milestones, add issue forms |
 
 ## Notes on the current state
 
