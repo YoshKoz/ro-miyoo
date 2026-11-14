@@ -12,6 +12,7 @@ import sys
 import tempfile
 import uuid
 
+from startup_gate import evaluate
 from device_evidence import (driver_rows, game_log, parse_save, require, same_saved_state,
                              validate_full_route, validate_shop, yaw_log)
 
@@ -55,6 +56,9 @@ def make_route(town, interior, index):
 
 def plan(phase):
     cases = []
+    if phase == "startup":
+        # QA-017: one isolated candidate start, five seconds of active loop, hard deadline.
+        return [{"id": "startup", "kind": "startup", "map": "prt_fild08", "yaw": 0, "ms": 5000}]
     if phase in ("yaw", "all", "expanded"):
         for name in MAPS if phase == "expanded" else ("prt_fild08",):
             cases += [{"id": f"yaw-{name}-{y}", "kind": "yaw", "map": name,
@@ -106,7 +110,8 @@ class Runner:
         require(b"map=%s yaw=%d" in (pkg / "ro_miyoo").read_bytes()
                 and b"ground_submits/frame" in (pkg / "ro_miyoo").read_bytes(),
                 "rebuild the ARM game: map/yaw telemetry protocol missing")
-        for name, marker in (("rod", b"ROD_OWNED_V1"), ("keytap", b"KEYTAP_OWNED_V1")):
+        for name, marker in (("rod", b"ROD_OWNED_V1"), ("keytap", b"KEYTAP_OWNED_V1"),
+                             ("sdlprobe", b"SDLPROBE_V1")):
             require((pkg / name).is_file() and marker in (pkg / name).read_bytes(),
                     f"rebuild/package {name}: owned-process input protocol missing")
             self.tool_shas[name] = digest(pkg / name)
@@ -118,7 +123,7 @@ class Runner:
         self.ssh(f"umask 077; mkdir -p {shlex.quote(self.args.app + '/devtest')} && mkdir {shlex.quote(self.work)}")
         self.put(f"{self.work}/assets.sha256", manifest.encode())
         self.script_shas = {}
-        for name in ("session.sh", "run_camera.sh", "shoprun.sh", "route_run.sh"):
+        for name in ("session.sh", "run_camera.sh", "shoprun.sh", "route_run.sh", "startup_run.sh"):
             source = ROOT / "tools/device" / name
             self.script_shas[name] = digest(source)
             self.put(f"{self.work}/{name}", source.read_bytes())
@@ -229,7 +234,10 @@ class Runner:
             require("full-route" in self.saves, "full route did not produce reload source")
             self.put(f"{self.work}/fixture-route-reload.dat", self.saves["full-route"].read_bytes())
             fixture = "route-reload"
-        if kind in ("shop", "route", "reload"):
+        if kind == "startup":
+            invocation = ["sh", f"{self.work}/startup_run.sh", f"assets/maps/{map_name}.rmap",
+                          f"{self.work}/fixture-{fixture}.dat"]
+        elif kind in ("shop", "route", "reload"):
             self.put(f"{self.work}/{ident}-commands.txt", ("\n".join(commands) + "\n").encode())
             invocation = ["sh", f"{self.work}/route_run.sh", f"{self.work}/fixture-{fixture}.dat",
                           str(case["ms"]), f"{self.work}/{ident}-commands.txt",
@@ -261,6 +269,8 @@ class Runner:
         filenames = ["game.log", "save.dat", "input.dat", "game.pid", "ps-before.txt", "ps-after.txt"]
         if kind in ("shop", "route", "reload"):
             filenames += ["driver.jsonl", "driver.stderr"]
+        if kind == "startup":
+            filenames += ["probe.log", "probe.stderr", "startup.stderr"]
         for filename in filenames:
             try:
                 content = self.ssh(f"cat {shlex.quote(remote_case + '/' + filename)}")
@@ -276,7 +286,28 @@ class Runner:
                 "game did not load the requested map")
         require((directory / "save.dat").read_bytes() != (directory / "input.dat").read_bytes(),
                 "save was not rewritten")
-        if kind in ("yaw", "soak"):
+        if kind == "startup":
+            # QA-017: the three gates are separate answers; only the combination may be READY.
+            status = (directory / "status").read_text()
+
+            def status_value(label):
+                found = re.search(rf"^{re.escape(label)}: (\S+)$", status, re.M)
+                require(found is not None, f"startup status line missing: {label}")
+                return found.group(1)
+
+            gate = evaluate(candidate_sha=self.bin_sha, installed_sha=status_value("candidate before"),
+                            manifest_sha=self.asset_manifest_sha,
+                            installed_manifest_sha=self.asset_manifest_sha,
+                            probe_text=(directory / "probe.log").read_text(), game_text=text,
+                            probe_exit=int(status_value("probe exit")),
+                            game_exit=int(status_value("game exit")), cleanup_ok=True,
+                            deadline_ok=rc == 0, log_fresh=True,
+                            candidate_unchanged=status_value("candidate before") == status_value("candidate after"))
+            result = gate
+            require(gate["DEVICE_READY"], "startup gate refused: "
+                    + "; ".join(gate["reasons"]["IDENTITY_OK"] + gate["reasons"]["RUNTIME_COMPATIBLE"]
+                                + gate["reasons"]["STARTUP_OK"]))
+        elif kind in ("yaw", "soak"):
             result = yaw_log(text, self.run_id, 1800 if kind == "soak" else 60, map_name, case["yaw"])
             require(self.dump(directory / "save.dat", map_name)["map"] == map_name,
                     "camera/soak changed map (for example on death)")
@@ -379,7 +410,7 @@ class Runner:
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("phase", choices=("preflight", "yaw", "shops", "route", "soak", "all", "expanded"))
+    p.add_argument("phase", choices=("preflight", "startup", "yaw", "shops", "route", "soak", "all", "expanded"))
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--host", default="miyoo")
     p.add_argument("--app", default="/mnt/SDCARD/App/ROMiyoo")

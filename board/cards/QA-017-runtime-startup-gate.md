@@ -9,7 +9,7 @@ owner: unclaimed
 gate: automated
 depends-on: [PKG-007]
 evidence: []
-updated: 2026-11-13
+updated: 2026-11-15
 ---
 
 ## Goal
@@ -41,3 +41,14 @@ submits the first frame and exits cleanly.
 - Remain incomplete without the target attempt; host mocks alone cannot finish.
 - Stop and report after one target attempt, including success. Later gameplay
   requires review and a separate explicit go-ahead.
+
+- 2026-11-15 host part delivered (no claim: the board still blocks on PKG-007
+  review, and forcing that guard would defeat it). `tools/device/sdlprobe.c`,
+  `tools/startup_gate.py`, `tools/test_startup_gate.py` and `tools/devtest.py
+  startup` implement IDENTITY_OK / RUNTIME_COMPATIBLE / STARTUP_OK with 24 host
+  regressions (good mock passes, 15+ negatives refused). DEVICE_READY is
+  impossible without all three.
+- **Device: NOT RUN.** The Miyoo is unreachable (`.41`, ARP INCOMPLETE), so the
+  single authorised target attempt has not been used. The device path of
+  `startup_run.sh` is shellcheck-clean but never executed on hardware; treat it
+  as unproven until the one attempt runs and its raw logs are attached.
