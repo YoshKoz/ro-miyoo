@@ -26,11 +26,14 @@ emit() {   # emit <file> <extra flags>
     local esc=${1//\"/\\\"}
     json+=$'\n  {"directory": "'"$PWD"'", "file": "'"$esc"'", "command": "gcc '"$cflags"' '"$2"' -fsyntax-only '"$esc"'"}'
 }
-# bench sources include the engine headers by bare name: they need -Iengine -Ibench too.
-# bench/gles.c is skipped: it is the device OpenGL benchmark and needs the pinned ARM
-# toolchain's EGL/GLES headers, so a host command would analyse it with the wrong flags.
+# bench sources include the engine headers by bare name: they need -Iengine -Ibench too. bench/gles.c
+# also needs the SDL2 include dir for SDL_opengles2.h.
 for f in bench/*.c; do
-    [ -e "$f" ] && [ "$(basename "$f")" != "gles.c" ] && emit "$f" "-Ibench"
+    [ -e "$f" ] || continue
+    case $(basename "$f") in
+        gles.c) emit "$f" "-Ibench -I/usr/include/SDL2" ;;
+        *)      emit "$f" "-Ibench" ;;
+    esac
 done
 for f in engine/*.c; do emit "$f" "$sdl"; done
 for f in tools/device/*.c; do emit "$f" "-I. -I../../engine"; done
