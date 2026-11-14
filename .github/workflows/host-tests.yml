@@ -1,19 +1,58 @@
 name: host-tests
-
-# Host unit and regression tests (ASan/UBSan). Needs no converted assets and no Miyoo:
-# `./build.sh content`, `ui` and every device run stay outside CI.
+# Host unit and regression tests (ASan/UBSan). Needs no converted assets and no
+# Miyoo: `./build.sh content`, `ui` and every device run stay outside CI.
+#
+# jobs:
+#   test           both host compilers; the README claims "GCC and Clang"
+#   strict         -Werror, so a new warning cannot land silently
+#   golden-frames  the real SDL/main/UI/render loop on the synthetic map, with
+#                  block-mean baselines (engine/test_ui_golden.h). The two
+#                  real-content checks are NOT RUN (exit 77) without Gravity's
+#                  maps; a render regression is a failure.
 on:
   pull_request:
   push:
     branches: [main]
-
 permissions:
   contents: read
-
 jobs:
   test:
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - run: ./build.sh test
+      - name: Install clang
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang
+      - name: Unit and regression tests (${{ matrix.cc }})
+        env:
+          CC: ${{ matrix.cc }}
+        run: ./build.sh test
+  strict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every warning is an error
+        env:
+          EXTRA_CFLAGS: -Werror
+        run: ./build.sh test
+  golden-frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the host SDL packages and a font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libsdl2-dev libsdl2-ttf-dev libsdl2-mixer-dev fonts-liberation
+      - name: Stage the synthetic assets
+        run: bash build.sh assets
+      - name: Golden frames (77 = real-content checks are NOT RUN)
+        run: bash build.sh ui || [ $? -eq 77 ]
