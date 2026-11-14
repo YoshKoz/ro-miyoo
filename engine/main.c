@@ -84,8 +84,8 @@ static int pick_render_driver(void) {
 /* Startup-gate telemetry (QA-017). tools/startgate.py reads these "startup <key>=<value>" lines back together with
  * the exit code, the log's freshness and the candidate hashes; a self-printed READY marker alone is not evidence.
  * Keep the field format stable: the gate rejects a log it cannot parse. */
-static void startup_drivers(const char *key, int count, const char *(*name)(int)) {
-    printf("startup %s=", key);
+static void startup_drivers(const char *label, int count, const char *(*name)(int)) {
+    printf("%s", label);
     for (int i = 0; i < count; i++) printf("%s%s", i ? "," : "", name(i));
     printf("\n");
 }
@@ -94,8 +94,9 @@ static void startup_telemetry(void) {
     SDL_version v;
     SDL_GetVersion(&v);
     printf("startup sdl=%d.%d.%d\n", v.major, v.minor, v.patch);
-    startup_drivers("video_drivers", SDL_GetNumVideoDrivers(), SDL_GetVideoDriver);
-    startup_drivers("audio_drivers", SDL_GetNumAudioDrivers(), SDL_GetAudioDriver);
+    /* The full label is one literal so the harness can prove the binary carries this telemetry at all. */
+    startup_drivers("startup video_drivers=", SDL_GetNumVideoDrivers(), SDL_GetVideoDriver);
+    startup_drivers("startup audio_drivers=", SDL_GetNumAudioDrivers(), SDL_GetAudioDriver);
 }
 
 /* autoplay for screenshots: walk to the nearest live monster and attack it */
