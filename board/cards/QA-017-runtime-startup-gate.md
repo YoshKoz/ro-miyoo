@@ -9,7 +9,7 @@ owner: YoshKoz-appointed-local-pi
 gate: automated
 claimed-at: 2026-11-14
 depends-on: [PKG-007]
-evidence: [playtest-results/2026-11-14-sdk-startup/45ecc2da/RESULTS.md]
+evidence: [playtest-results/2026-11-14-sdk-startup/45ecc2da/RESULTS.md, playtest-results/2026-11-14-startup-gate/2d5c3e14/RESULTS.md]
 updated: 2026-11-14
 ---
 
@@ -69,3 +69,9 @@ Evidence: `playtest-results/2026-11-14-startup-gate/2d5c3e14/` — DEVICE_READY 
 Audio is a separate gate and was NOT RUN under SSH (MainUI holds `/dev/mi_ao`).
 The first verdict was wrong because of two parser defects (ANSI at line start, renderer name with a
 space); they are fixed and the same log was re-judged offline — no second target start.
+
+Evidence: `playtest-results/2026-11-14-startup-gate/2d5c3e14/` — DEVICE_READY on 2026-11-14 (video `Mini`,
+renderer `Miyoo Mini`, first frame presented, 5 s loop at 58.2 fps, exit 0, cleanup proof). Audio is a separate gate
+and was NOT RUN under SSH (MainUI holds `/dev/mi_ao`). The gate's first verdict was wrong through two parser defects
+(MI SDK colour codes at line start, renderer name with a space); both are fixed with regressions and the same log was
+re-judged offline — no second target start.
