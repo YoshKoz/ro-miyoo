@@ -1,0 +1,115 @@
+name: Bug report
+description: >-
+  Something in the engine, tools, packaging or evidence pipeline is wrong
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Single-player C99 engine for the Miyoo Mini Plus. Before filing,
+        check [BOARD.md](../blob/main/BOARD.md) and
+        [docs/process.md](../blob/main/docs/process.md): if the work is
+        already a card, comment there instead of opening a competing issue.
+
+        Never paste proprietary RO assets, personal saves or raw device
+        directories. A bug that does not reproduce is `NOT REPRODUCED`,
+        never `FIXED`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: >-
+        The observed behaviour, with the exact output or the smallest log
+        excerpt that shows it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+      description: >-
+        The rule, doc or test that says so (file path + line, or card id).
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: >-
+        Exact commands. Include fixture, save path and arguments; never use
+        someone else's save.
+      placeholder: |
+        ./build.sh test
+        bash tools/hostcheck.sh
+        build/ro_host --map assets/maps/playtest.txt \
+          --save-path /tmp/case.dat --new
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Where did you see it?
+      description: >-
+        Label every claim. A merge or a review is not a test.
+      options:
+        - host (GCC/Clang, synthetic fixtures)
+        - host with converted assets
+        - device (Miyoo over ssh)
+        - not run / blocked - reason below
+    validations:
+      required: true
+  - type: input
+    id: candidate
+    attributes:
+      label: Candidate
+      description: >-
+        Commit and, for device work, the installed binary sha256 and asset
+        manifest hash.
+      placeholder: "commit 0cf4d09, ro_miyoo sha256 2d5c3e14..."
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Milestone
+      description: Which stage gate does this belong to? See docs/process.md.
+      options:
+        - "M0: Build tools"
+        - "M1: Device performance"
+        - "M2: Asset conversion"
+        - "M3: Engine"
+        - "M4: Combat and stats"
+        - "M5: Game content"
+        - "M6: Presentation and packaging"
+    validations:
+      required: true
+  - type: dropdown
+    id: lane
+    attributes:
+      label: Lane
+      description: Matches the lane on a board card.
+      options:
+        - input
+        - rendering
+        - combat
+        - content
+        - evidence
+        - device
+        - packaging
+        - ci
+        - docs
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: >-
+            No proprietary assets, screenshots made from them, or personal
+            saves are included
+          required: true
+        - label: >-
+            Every result above is labelled host / device / NOT RUN / BLOCKED
+          required: true
