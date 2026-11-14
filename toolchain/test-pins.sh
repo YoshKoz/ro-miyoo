@@ -11,6 +11,9 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+# Keep git from walking out of the fixtures: a host whose TMPDIR lives inside a work tree ($HOME/tmp in a dotfiles
+# repository, for example) would otherwise resolve the throw-away directories against that repository.
+export GIT_CEILING_DIRECTORIES="$T"
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 pass=0; fail=0
 ok()  { pass=$((pass + 1)); echo "ok   $*"; }
@@ -73,6 +76,9 @@ new; mkdir -p "$W/install/include"; expect_pass "existing prefix without librari
 new; echo x > "$W/steward/sdl2/new.c"; git -C "$W/steward" add -A; git -C "$W/steward" commit -qm moved
 expect_refuse "steward at another commit" "pinned" verify "$W"
 new; rm -rf "$W/steward/.git"; expect_refuse "steward without git (unknown provenance)" "not a git checkout" verify "$W"
+new; git -C "$W" init -q; echo x > "$W/marker"; git -C "$W" add -A; git -C "$W" commit -qm outer
+rm -rf "$W/steward/.git"
+expect_refuse "steward without git inside another work tree" "not its own git checkout" verify "$W"
 new; echo x >> "$W/steward/sdl2/configure.ac"; expect_refuse "unexpected tracked edit in steward" "unexpected changes" verify "$W"
 new; echo x > "$W/steward/sdl2/stray.c"; expect_refuse "untracked file in steward" "unexpected changes" verify "$W"
 new; mkdir -p "$W/steward/sdl2/build"; echo o > "$W/steward/sdl2/build/SDL.lo"
