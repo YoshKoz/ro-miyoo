@@ -20,10 +20,13 @@
 #define CELL_PX 26.0f                  /* screen px per RO cell */
 #define ZOOM (CELL_PX / (float)RO_TILE)
 #define TEXT_CACHE 64               /* rendered strings kept (HUD + menu lines), least recently used is replaced */
+/* The client draws its UI text at 12 px through GDI with a 1-bit bitmap face (Gulim); the Malgun subset is the
+ * closest free face, and one pixel more keeps its stems apart once it is rendered unantialiased. */
+#define TEXT_PX 13
 #define ICON_CACHE 96
 /* Window chrome from the client's own bitmaps (<asset_dir>/ui/<name>.png, tools/ro_ui.py). A handful of pieces
  * (tab and button slices, menu icons) live here for the whole run; loading is lazy and never evicted. */
-#define UI_CACHE 12
+#define UI_CACHE 32                 /* 9-slice frame (9) + tabs (6) + menu icons (2-4) + buttons (3) + room to spare */
 #define NPC_SPR_CACHE 24                 /* map NPC sprites, plus the warp portal sprite */
 /* The client cuts to black on a map change and fades the new map in. Milliseconds measured with prof_now(), so the
  * length is the same on the handheld and on a host that renders a frame in a millisecond. SDL_GetTicks64 is the
@@ -266,7 +269,7 @@ RoRenderer *ro_render_alloc(void) {
 int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, const char *map_path) {
     /* Text is optional: without a font the game still runs, only the HUD text is missing. */
     if (TTF_Init() == 0) {
-        r->font = TTF_OpenFont(font_path, 12);   /* the client draws its UI text at 12 px */
+        r->font = TTF_OpenFont(font_path, TEXT_PX);   /* the client draws its UI text at 12 px */
         if (!r->font) fprintf(stderr, "font %s: %s (HUD text disabled)\n", font_path, TTF_GetError());
     } else {
         fprintf(stderr, "TTF_Init: %s (HUD text disabled)\n", TTF_GetError());
@@ -387,7 +390,10 @@ static const TextSlot *text_get(RoRenderer *r, const char *s) {
     }
     double t0 = prof_now();
     r->prof.text_renders++;
-    SDL_Surface *src = TTF_RenderUTF8_Blended(r->font, s, (SDL_Color){ 255, 255, 255, 255 });
+    /* Solid, not blended: the client's UI face is a 1-bit bitmap (Gulim through GDI), so its glyph edges are hard.
+     * Blended text left a grey fringe that read as blur on cobblestone, and the 4-way outline then thickened it. */
+    SDL_Surface *src = TTF_RenderUTF8_Solid(r->font, s, (SDL_Color){ 255, 255, 255, 255 });
+    if (!src) src = TTF_RenderUTF8_Blended(r->font, s, (SDL_Color){ 255, 255, 255, 255 });
     if (!src) return NULL;
     SDL_Surface *surf = SDL_ConvertSurfaceFormat(src, SDL_PIXELFORMAT_ARGB8888, 0);
     SDL_FreeSurface(src);
@@ -397,7 +403,7 @@ static const TextSlot *text_get(RoRenderer *r, const char *s) {
     lru->m = m;
     for (int yy = 0; yy < surf->h; yy++) {
         const uint32_t *row = (const uint32_t *)((const uint8_t *)surf->pixels + (size_t)yy * surf->pitch);
-        for (int xx = 0; xx < surf->w; xx++) m[(size_t)yy * surf->w + xx] = (uint8_t)(row[xx] >> 24);
+        for (int xx = 0; xx < surf->w; xx++) m[(size_t)yy * surf->w + xx] = (row[xx] >> 24) >= 128 ? 255 : 0;
     }
     lru->w = surf->w;
     lru->h = surf->h;
@@ -477,25 +483,63 @@ int ro_draw_ui_icon(RoRenderer *r, const char *name, int x, int y, int w, int h)
     return 1;
 }
 
-/* Window frame in the client's own colours, sampled from data\texture\유저인터페이스\login_interface\win_select.bmp:
- * a #C2C2C2 outer border, white body, a 16 px glossy blue title bar (#CAD4E9 -> #9EB6E4 -> #C5DEF3) and the
- * black 1 px rule under it. That file is a whole character-select screen with its title baked in, so it cannot be
- * nine-sliced as a frame; the colours are what carries the client's look. */
+/* Nine-slice of the client's own flat window (basic_interface\sysbox_comparison_*: 14x14 rounded tiles, white
+ * highlight, 1 px black rule, light blue body). Corners go down 1:1, the edges stretch along one axis and the body
+ * tile stretches over the middle, so the frame survives any window size. 0 when the pieces are missing, and the
+ * caller keeps its drawn fallback. */
+#define UI9 14
+static void ui9_part(RoRenderer *r, const SgSurf *s, int dx, int dy, int dw, int dh) {
+    const int32_t uv[8] = { 0, 0, s->w << 16, 0, 0, s->h << 16, s->w << 16, s->h << 16 };
+    sg_quad_key(&r->scr, dx, dy, dx + dw, dy + dh, s, uv, (uint16_t)KEY);
+}
+
+static int ui9_window(RoRenderer *r, int x, int y, int w, int h) {
+    const SgSurf *lu = ui_image(r, "sysbox_comparison_lu"), *mu = ui_image(r, "sysbox_comparison_mu");
+    const SgSurf *ru = ui_image(r, "sysbox_comparison_ru"), *lm = ui_image(r, "sysbox_comparison_lm");
+    const SgSurf *bg = ui_image(r, "sysbox_comparison_bg"), *rm = ui_image(r, "sysbox_comparison_rm");
+    const SgSurf *ld = ui_image(r, "sysbox_comparison_ld"), *md = ui_image(r, "sysbox_comparison_md");
+    const SgSurf *rd = ui_image(r, "sysbox_comparison_rd");
+    if (!lu || !mu || !ru || !lm || !bg || !rm || !ld || !md || !rd) return 0;
+    if (w < 2 * UI9 + 2 || h < 2 * UI9 + 2) return 0;
+    int iw = w - 2 * UI9, ih = h - 2 * UI9;
+    ui9_part(r, lu, x, y, UI9, UI9);
+    ui9_part(r, ru, x + w - UI9, y, UI9, UI9);
+    ui9_part(r, ld, x, y + h - UI9, UI9, UI9);
+    ui9_part(r, rd, x + w - UI9, y + h - UI9, UI9, UI9);
+    ui9_part(r, mu, x + UI9, y, iw, UI9);
+    ui9_part(r, md, x + UI9, y + h - UI9, iw, UI9);
+    ui9_part(r, lm, x, y + UI9, UI9, ih);
+    ui9_part(r, rm, x + w - UI9, y + UI9, UI9, ih);
+    ui9_part(r, bg, x + UI9, y + UI9, iw, ih);
+    return 1;
+}
+
+/* Window frame: the client's own 9-slice when the UI bitmaps are installed, else the colours sampled from
+ * login_interface\win_select.bmp (#C2C2C2 border, white body, glossy blue title bar, black rule under it). */
 #define PANEL_BAR 16
 void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *title) {
-    static const int stop[3][3] = { { 0xCA, 0xD4, 0xE9 }, { 0x9E, 0xB6, 0xE4 }, { 0xC5, 0xDE, 0xF3 } };
-    sg_fill(&r->scr, x - 1, y - 1, w + 2, h + 2, sg_rgb(0xC2, 0xC2, 0xC2));
-    sg_fill(&r->scr, x, y, w, h, sg_rgb(255, 255, 255));
+    static const int stop[3][3] = { { 0xA8, 0xBE, 0xE0 }, { 0x5A, 0x76, 0xA8 }, { 0x8B, 0xA6, 0xD2 } };
+    int framed = ui9_window(r, x, y, w, h);
+    if (!framed) {
+        sg_fill(&r->scr, x - 1, y - 1, w + 2, h + 2, sg_rgb(0xC2, 0xC2, 0xC2));
+        sg_fill(&r->scr, x, y, w, h, sg_rgb(255, 255, 255));
+    }
+    int bx = x + 3, by = y + 3, bw = w - 6;   /* the title sits inside the frame, the way the client draws it */
     for (int i = 0; i < PANEL_BAR; i++) {   /* gloss: light at the top, deep blue in the middle, light at the foot */
         const int *lo, *hi;
         float t;
         if (i < PANEL_BAR / 2) { lo = stop[0]; hi = stop[1]; t = (float)i / (float)(PANEL_BAR / 2 - 1); }
         else { lo = stop[1]; hi = stop[2]; t = (float)(i - PANEL_BAR / 2) / (float)(PANEL_BAR - 1 - PANEL_BAR / 2); }
-        sg_fill(&r->scr, x, y + i, w, 1, sg_rgb((int)(lo[0] + (hi[0] - lo[0]) * t), (int)(lo[1] + (hi[1] - lo[1]) * t),
-                                                 (int)(lo[2] + (hi[2] - lo[2]) * t)));
+        sg_fill(&r->scr, bx, by + i, bw, 1,
+                sg_rgb((int)(lo[0] + (hi[0] - lo[0]) * t), (int)(lo[1] + (hi[1] - lo[1]) * t),
+                       (int)(lo[2] + (hi[2] - lo[2]) * t)));
     }
-    sg_fill(&r->scr, x, y + PANEL_BAR, w, 1, sg_rgb(0, 0, 0));
-    if (title) ro_draw_text(r, title, x + 6, y + 2, 255, 255, 255);
+    sg_fill(&r->scr, bx, by + PANEL_BAR, bw, 1, sg_rgb(0x3A, 0x46, 0x60));
+    if (title) {   /* centred, white with the client's one-pixel dark shadow */
+        int tx = x + (w - ro_text_width(r, title)) / 2;
+        ro_draw_text(r, title, tx + 1, by + 3, 0x1E, 0x28, 0x3C);
+        ro_draw_text(r, title, tx, by + 2, 255, 255, 255);
+    }
 }
 
 /* 24x24 item icon from <assets>/icons/<id>.png (tools/ro_assets.sh), the placeholder atlas when there is none. */

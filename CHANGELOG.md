@@ -17,6 +17,16 @@ Selected changes from git history and the recorded tests. No release has been pu
 - The `ui` suite grew a `warp fade` check: the first frame after a warp must be measurably darker than the settled frame (0.00 against 0.64 mean luminance). 30 -> 31 UI checks.
 - The warp portal sprite (`sprites/npc_portal`, `tools/ro_convert.py --actions 0`) is converted and staged again from `data/raw`, so warps draw the client's portal instead of the fallback glow that logged `missing or corrupt assets/sprites/npc_portal.rspr`.
 
+## 2026-11-14 — Client UI chrome and crisp HUD text
+
+- HUD and menu text now render with `TTF_RenderUTF8_Solid` at 13 px instead of blended at 12 px. The client draws its UI face as a 1-bit bitmap (Gulim through GDI), so blended glyphs left a grey fringe that read as blur over cobblestone, and the four-way black outline then thickened it further. Text keeps the client's white-on-black outline.
+- The menu window is now the client's own nine-slice (`basic_interface\sysbox_comparison_*`: rounded tiles, white highlight, 1 px black rule, light blue body) instead of drawn rectangles, with a centred white title on the client's blue gloss bar and a 1 px dark shadow.
+- Menu and shop lists sit on a white inset with the client's thin frame, an alternating row tint and tan selection; the footer key hints use the client's dark navy, and the Close key is the client's own `btn_close` bitmap (42x20, 닫기 baked in) with the drawn text button kept as the asset-free fallback.
+- The shop window no longer repeats Zeny: the HUD already carries it and the row sat on the list panel's edge.
+- `UI_CACHE` 12 -> 32. The nine-slice frame alone needs nine of the twelve slots, which had silently pushed the tab icons out of the cache, so the tabs fell back to plain rectangles.
+- The chrome needs `assets/ui` staged (`./build.sh assets` after `tools/ro_ui.py`); without it every piece falls back to the drawn rectangles, so an asset-free build still has a usable menu. Host suites after the change: 181 core checks, 63 content checks, 30 UI checks, 54 hostcheck blocks (GCC and Clang).
+- Device, audio and physical appearance: **NOT RUN** (the handheld was off the network for this round).
+
 ## 2026-11-13 — Shared host basis and the expanded candidate (PR #44)
 
 Lands with [PR #44](https://github.com/YoshKoz/ro-miyoo/pull/44); `main` does not contain it before that merge. Its host-test delivery came via PR #41, which was closed in favour of this candidate.
