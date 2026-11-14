@@ -223,7 +223,7 @@ static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     snprintf(line, sizeof line, fmt[0], p->level, expct); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
     snprintf(line, sizeof line, fmt[1], p->hp, p->max_hp); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
     snprintf(line, sizeof line, fmt[2], p->sp, p->max_sp); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
-    snprintf(line, sizeof line, fmt[3], p->atk, RO_WEAPON_ATK); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
+    snprintf(line, sizeof line, fmt[3], p->atk, p->weapon_atk); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
     snprintf(line, sizeof line, fmt[4], p->def); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
     snprintf(line, sizeof line, fmt[5], p->hit, p->flee); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
     snprintf(line, sizeof line, fmt[6], p->cri / 10, p->cri % 10); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;

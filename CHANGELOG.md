@@ -1,6 +1,13 @@
 # Changelog
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
+## 2026-11-15 — Equipment: weapon ATK and armour DEF (TASK-05)
+- `RoPlayer` carries `weapon_atk` and `armor_def` instead of every hit reading the `RO_WEAPON_ATK` constant. Damage still uses the same pre-renewal shape (weapon min from DEX and the weapon level, max from the weapon), and armour DEF is subtracted from incoming monster damage alongside soft DEF. A new game starts with `weapon_atk = RO_WEAPON_ATK` and `armor_def = 0`, so nothing the player could feel changes until equipment exists.
+- Save format is v5: the two values sit right after the body/head colour bytes. v2, v3 and v4 saves still load; a v4-or-older save has no such fields, so it loads with `weapon_atk = RO_WEAPON_ATK` (the constant it used to be hardcoded to) and `armor_def = 0`. That keeps the damage of an old save exactly where it was rather than wiping it to bare hands.
+- The status menu shows the equipped weapon ATK (`ATK <status> + <weapon>`) instead of the fixed constant.
+- Nine checks added in `test_headless.c`: the new-game defaults, the weapon/armour round trip through the save, and an explicit v4 file built by stripping the two fields and stamping version 4, which must still load with the old weapon ATK and no armour.
+- Host suites: `build.sh test` green with 0 warnings, `tools/hostcheck.sh` green. Device and visual appearance: **NOT RUN**.
+
 ## 2026-11-15 — City exits lead to real maps (TASK-04)
 - `tools/ro_assets.sh` now converts the whole Prontera slice by default: `prontera`, `prt_fild01`..`prt_fild08`, `prt_in`, `izlude`, `izlude_in`, `prt_church` and `prt_castle` (14 maps, up from 3). Before this, walking out of a Prontera gate hit a destination the build had never converted, so the exit was a dead end. `tools/ro_db.py` needed no change: it already takes the map list as arguments and keeps only warps whose destination is inside the slice, reporting how many it skipped.
 - The default grew rather than the tool changing shape, so a smaller slice is still one explicit argument list away (`tools/ro_assets.sh <grf> <ex> <rathena> prontera prt_fild08`).

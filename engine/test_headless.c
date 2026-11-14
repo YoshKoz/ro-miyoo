@@ -119,6 +119,45 @@ int main(void) {
           "position matches");
 
     ro_world_free(&w2);
+
+    /* TASK-05: equipped weapon ATK and armour DEF travel in the save (v5), and a fresh world starts with the
+     * value the hardcoded RO_WEAPON_ATK used to give so existing damage numbers do not move. */
+    CHECK(w.player.weapon_atk == RO_WEAPON_ATK, "a new game starts with the base weapon ATK");
+    CHECK(w.player.armor_def == 0, "a new game starts with no armour DEF");
+    w.player.weapon_atk = 42;
+    w.player.armor_def = 7;
+    CHECK(ro_save(&w, save_path), "save wrote with equipment");
+    CHECK(ro_load(&w2, save_path, map_path), "load read with equipment");
+    CHECK(w2.player.weapon_atk == 42, "weapon ATK round-trips through the save");
+    CHECK(w2.player.armor_def == 7, "armour DEF round-trips through the save");
+    ro_world_free(&w2);
+
+    /* Backwards compatibility: a v4 save has neither field. Rewrite this v5 file as v4 by dropping the two u16s
+     * (they sit right after the two colour bytes) and stamping version 4; it must still load, with weapon ATK at
+     * the constant the field replaced and no armour, so a save made before this change keeps its damage. */
+    {
+        FILE *fv = fopen(save_path, "rb");
+        CHECK(fv != NULL, "v4 conversion: reopen the save");
+        if (fv) {
+            static unsigned char buf[65536];
+            size_t len = fread(buf, 1, sizeof buf, fv);
+            fclose(fv);
+            const size_t off = 4 + 4 + 24 + 4 + 4 + 4 + 4 + 1 + 2 + 2 + 4 + 12 + 4 + 4 + 4 + 2 + 1 + 1;
+            CHECK(len > off + 4, "v4 conversion: save is long enough to hold the equipment fields");
+            if (len > off + 4) {
+                buf[4] = 4; buf[5] = 0; buf[6] = 0; buf[7] = 0;         /* version 5 -> 4 */
+                memmove(buf + off, buf + off + 4, len - off - 4);       /* drop weapon_atk + armor_def */
+                FILE *fo = fopen(save_path, "wb");
+                if (fo) { fwrite(buf, 1, len - 4, fo); fclose(fo); }
+                CHECK(ro_load(&w2, save_path, map_path), "a v4 save still loads");
+                CHECK(w2.player.weapon_atk == RO_WEAPON_ATK,
+                      "a v4 save loads with the weapon ATK its hardcoded constant used to give");
+                CHECK(w2.player.armor_def == 0, "a v4 save loads with no armour DEF");
+                ro_world_free(&w2);
+            }
+        }
+    }
+
     ro_world_free(&w);
     remove(map_path);
     remove(save_path);

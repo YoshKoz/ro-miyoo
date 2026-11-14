@@ -169,6 +169,8 @@ typedef struct {
     char msg[80];
     int msg_t;                     /* ticks remaining */
     int body_pal, head_pal;        /* staged colour variant: 0 = the base sprite, 1..RO_MAX_PAL-1 = <sprite>_p<n> */
+    int weapon_atk;                /* equipped weapon ATK, 0 = bare hands (saved from v5) */
+    int armor_def;                 /* equipped armour hard DEF, 0 = none (saved from v5) */
 } RoPlayer;
 
 /* Colour variants a player sprite may be staged in (tools/ro_assets.sh --palette): the save keeps the index
@@ -322,6 +324,6 @@ int  ro_load(RoWorld *w, const char *path, const char *map_path);
 
 #define RO_SAVE_PATH "save.dat"
 #define RO_SAVE_MAGIC "ROMS"
-#define RO_SAVE_VERSION 4
+#define RO_SAVE_VERSION 5
 
 #endif /* RO_CORE_H */
