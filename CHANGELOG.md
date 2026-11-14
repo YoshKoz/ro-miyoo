@@ -1,6 +1,11 @@
 # Changelog
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
+## 2026-11-15 — Item icon cache is least-recently-used (TASK-03)
+- `ro_draw_icon` no longer picks its cache slot with `id % ICON_CACHE`. That direct mapping let any two item ids differing by a multiple of 96 share one slot, so a shop listing both reloaded a PNG per row on every frame, forever. Slots now carry a `used` stamp and are replaced least-recently-drawn first (`icon_clock`), the same scheme `text_get` already uses for strings.
+- Verified with a standalone model of the selection loop: two ids that collided under `id % 96` now cost 2 loads across 100 alternating draws instead of 100, and 288 distinct ids still fill exactly 96 slots and evict the rest (no unbounded growth).
+- Host suites after the change: `build.sh test` green with 0 warnings, `tools/hostcheck.sh` green. Device and visual appearance: **NOT RUN**.
+
 ## 2026-11-15 — Scaled decor dithers over the player (TASK-02)
 - Decor drawn larger or smaller than its bitmap (`d->scale != 100`) now gets the same see-through treatment in front of the player as 1:1 decor. It previously fell into a plain `sg_quad_key`, so a scaled building or tree hid the player completely: the same bug at a different scale. The cause was that no dithered quad existed, so `soft_gfx` grew `sg_quad_key_dither`, which samples a scaled quad but writes only destination pixels whose x and y are both even, the same 2x2 rule `sg_blit_key_dither` already uses.
 - Four checks in `test_soft.c`: the dithered quad's exact 2x2-plus-key output, a scaled quad at an odd origin, a 1000-quad in-bounds fuzz, and the guard that odd pixels keep the destination.
