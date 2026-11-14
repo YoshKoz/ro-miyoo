@@ -8,6 +8,9 @@ out/
 build/
 atlas/
 *.png
+# ... except the evidence media that is committed on purpose (README screenshots, results figures):
+!docs/media/*.png
+!playtest-results/**/media/*.png
 *.act
 *.spr
 *.gnd
