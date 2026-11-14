@@ -81,6 +81,44 @@ Beoordeel de nieuwe code tegen deze tests; een host-PASS is geen garantie dat
 de wrappers al op de Miyoo/BusyBox-combinatie zijn beproefd. Voeg een
 host-regressie toe als tijdens de volgende fase een nieuwe fout blijkt.
 
+## Startup-gate (QA-017)
+
+De preflight bewijst identiteit; deze gate bewijst de videobackend. Houd de
+drie vragen gescheiden, want alleen de combinatie is `DEVICE_READY`:
+
+- **IDENTITY_OK** — de geïnstalleerde bestanden zijn de gebouwde
+  (`candidate.json`: binary-, helper- en assetmanifest-hashes).
+- **RUNTIME_COMPATIBLE** — de runtime-SDL levert de Miyoo-backends en géén
+  vervanger. `engine/main.c` print daarvoor `startup sdl=`, `startup
+  video_drivers=` en `startup audio_drivers=`; `tools/startgate.py` weigert
+  dummy/offscreen/X11/Wayland/KMSDRM en een ontbrekende `Mini`/`Miyoo Mini`.
+- **STARTUP_OK** — die backend is geopend, het eerste frame is geüpload en
+  gepresenteerd, de loop liep door en het proces sloot schoon af. Vereist
+  `startup backend video=Mini`, `startup frame upload=1 copy=1 present=1`,
+  `startup cleanup ok`, exitcode 0, een verse log en de minimale loopduur.
+
+Audio is een aparte gate: tijdens een SSH-run houdt `MainUI` `/dev/mi_ao`, dus
+de Miyoo-audiodriver opent dan legitiem niet. `startgate` rapporteert dat in de
+reden maar blokkeert de videostartup er niet op (`require_audio=True` dwingt
+het wel af, bijvoorbeeld vanaf de Onion-menu-router).
+
+Eén poging per kandidaat:
+
+```sh
+python3 tools/devtest.py --dry-run startup          # alleen het plan, geen SSH
+python3 tools/devtest.py startup \
+    --executor-session <aangewezen-sessie> \
+    --host miyoo --app /mnt/SDCARD/App/ROMiyoo-qa017 \
+    --package build/ROMiyoo-playtest/App/ROMiyoo
+```
+
+`tools/device/startup_run.sh` gebruikt de bestaande guard (`session.sh`), een
+nieuwe case-map en een eigen save met `--new`; het spel begrenst zichzelf met
+`--run-ms`. De runner weigert een tweede poging op dezelfde binary-hash zolang
+`startup-attempt.json` bestaat: een herkansing vereist een nieuwe kandidaat én
+een nieuwe expliciete aanwijzing. Stop ook na succes; shops, matrix, route en
+soak blijven dicht tot een afzonderlijk groen licht.
+
 ## Voorbereiding door de lokale uitvoerder
 
 YoshKoz moet voor de actuele sessie precies één LAN-uitvoerder expliciet

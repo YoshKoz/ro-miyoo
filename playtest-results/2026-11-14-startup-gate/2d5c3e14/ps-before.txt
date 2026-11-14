@@ -1,0 +1,74 @@
+PID   USER     TIME   COMMAND
+    1 root       0:00 {linuxrc} init
+    2 root       0:00 [kthreadd]
+    3 root       0:09 [ksoftirqd/0]
+    5 root       0:00 [kworker/0:0H]
+    6 root       0:00 [kworker/u4:0]
+    7 root       0:08 [rcu_preempt]
+    8 root       0:00 [rcu_sched]
+    9 root       0:00 [rcu_bh]
+   10 root       0:00 [migration/0]
+   11 root       0:00 [lru-add-drain]
+   12 root       0:00 [watchdog/0]
+   13 root       0:00 [cpuhp/0]
+   14 root       0:00 [cpuhp/1]
+   15 root       0:00 [watchdog/1]
+   16 root       0:02 [migration/1]
+   17 root       0:03 [ksoftirqd/1]
+   18 root       0:00 [kworker/1:0]
+   19 root       0:00 [kworker/1:0H]
+   20 root       0:00 [kdevtmpfs]
+   21 root       0:00 [netns]
+  236 root       0:00 [oom_reaper]
+  237 root       0:00 [writeback]
+  239 root       0:00 [kcompactd0]
+  240 root       0:00 [crypto]
+  241 root       0:00 [bioset]
+  243 root       0:00 [kblockd]
+  250 root       0:00 [ata_sff]
+  276 root       0:18 [kworker/0:1]
+  278 root       0:00 [cfg80211]
+  279 root       0:00 [watchdogd]
+  373 root       0:00 [kswapd0]
+  374 root       0:00 [vmstat]
+  496 root       0:00 [bioset]
+  501 root       0:00 [bioset]
+  506 root       0:00 [bioset]
+  511 root       0:00 [bioset]
+  516 root       0:00 [bioset]
+  521 root       0:00 [bioset]
+  526 root       0:00 [bioset]
+  531 root       0:00 [bioset]
+  540 root       0:01 [kworker/1:1]
+  553 root       0:00 [kworker/1:1H]
+  554 root       0:00 [kworker/0:1H]
+  563 root       0:00 -/bin/sh
+  575 root       0:00 [jffs2_gcd_mtd7]
+  585 root       0:00 [kworker/u4:2]
+  614 root       0:00 [bioset]
+  617 root       0:01 [mmcqd/0]
+  634 root       0:00 [ehci_monitor]
+  766 root       0:00 {main} /bin/sh /customer/main
+  780 root       0:00 {runtime.sh} /bin/sh /mnt/SDCARD/.tmp_update/runtime.sh
+  830 root       3:51 /mnt/SDCARD/miyoo/app/audioserver -17
+  832 root       0:00 /dev/l
+  833 root       0:10 [disp0_P0_MAIN]
+  873 root       0:07 batmon
+  992 root       0:00 [kworker/0:3]
+ 1003 root       0:07 [RTW_CMD_THREAD]
+ 1005 root       0:01 /mnt/SDCARD/miyoo/app/wpa_supplicant -B -D nl80211 -iwlan0 -c /appconfigs/wpa_supplicant.conf
+ 1039 root       0:00 /mnt/SDCARD/.tmp_update/bin/filebrowser -p 80 -a 0.0.0.0 -r /mnt/SDCARD -d /mnt/SDCARD/.tmp_update/config/filebrowser/filebrowser.db
+ 1058 root       0:00 bftpd -d -c /mnt/SDCARD/.tmp_update/config/bftpd.conf
+ 1067 root       0:03 dropbear -R -B
+ 1093 root       0:00 telnetd -l /mnt/SDCARD/.tmp_update/script/network/telnetenv.sh
+ 1106 root       0:00 /mnt/SDCARD/.tmp_update/bin/samba/sbin/smbd --no-process-group -D
+ 1110 root       0:00 {smbd-notifyd} /mnt/SDCARD/.tmp_update/bin/samba/sbin/smbd --no-process-group -D
+ 1111 root       0:00 {smbd-cleanupd} /mnt/SDCARD/.tmp_update/bin/samba/sbin/smbd --no-process-group -D
+ 1136 root       0:00 udhcpc -i wlan0 -s /etc/init.d/udhcpc.script
+ 1219 root       0:00 keymon
+ 1239 root       0:00 /mnt/SDCARD/App/GuideWatch/guidewatch
+ 1323 root       6:04 ./MainUI
+ 3083 root       0:00 dropbear -R -B
+ 3084 root       0:00 sh -c RO_APP=/mnt/SDCARD/App/ROMiyoo-qa017 RO_CASE=/mnt/SDCARD/App/ROMiyoo-qa017/devtest/run-0e2433686b-6pydvia8/startup RO_RUN_ID=run-0e2433686b-6pydvia8 RO_BINARY_SHA=2d5c3e140328cff0eb86677e75936461c740fe7f77dea2c594f5f3615c1f11e7 RO_CASE_SECONDS=50 sh /mnt/SDCARD/App/ROMiyoo-qa017/devtest/run-0e2433686b-6pydvia8/startup_run.sh assets/maps/prontera.rmap 5000
+ 3085 root       0:00 sh /mnt/SDCARD/App/ROMiyoo-qa017/devtest/run-0e2433686b-6pydvia8/startup_run.sh assets/maps/prontera.rmap 5000
+ 3100 root       0:00 ps

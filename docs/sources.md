@@ -26,6 +26,14 @@ See [BUILD.md](../BUILD.md) for current setup instructions.
 - EGL/GLES libraries used by the Miyoo SDL build and older GL benchmark: `steward/prebuilt/640x480/`
   (libEGL.so, libGLESv2.so — SwiftShader, 21.7 MB in the original setup).
   The current engine draws in software; these libraries remain build/package dependencies.
+- Derived target backend names of the pinned port: video `Mini` (`src/video/mini/SDL_video_mini.c`),
+  audio `Miyoo Mini` (`src/audio/mini/SDL_audio_mini.c`). SDL2 matches a requested driver case-insensitively but
+  requires the same length, so `SDL_AUDIODRIVER=mini` does not select the Miyoo audio driver. Read the opened driver
+  back (`SDL_GetCurrentVideoDriver()`) instead of trusting an environment variable or a shipped file.
+- Build inputs are pinned in `toolchain/pins.sh` and checked before every build; the generated `SDL_config.h` must
+  enable `SDL_VIDEO_DRIVER_MINI`/`SDL_AUDIO_DRIVER_MINI` and no fallback driver, or the build refuses. A
+  `.a` archive sha256 is **not** a reproducibility test for this family (per-member mtimes): compare the extracted
+  members or the linked ELF. Evidence: [the PKG-007 host build](../playtest-results/2026-11-14-host-build/c1e5423/RESULTS.md).
 
 ## Game rules / formulas (pre-renewal, ported 2026-11-12)
 rAthena (GPL-3) @ `1ca3e77009` (master, 2026-11-10), pre-renewal paths. Each row is implemented in `engine/core.c`

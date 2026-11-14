@@ -81,6 +81,24 @@ static int pick_render_driver(void) {
     return -1;
 }
 
+/* Startup-gate telemetry (QA-017). tools/startgate.py reads these "startup <key>=<value>" lines back together with
+ * the exit code, the log's freshness and the candidate hashes; a self-printed READY marker alone is not evidence.
+ * Keep the field format stable: the gate rejects a log it cannot parse. */
+static void startup_drivers(const char *label, int count, const char *(*name)(int)) {
+    printf("%s", label);
+    for (int i = 0; i < count; i++) printf("%s%s", i ? "," : "", name(i));
+    printf("\n");
+}
+
+static void startup_telemetry(void) {
+    SDL_version v;
+    SDL_GetVersion(&v);
+    printf("startup sdl=%d.%d.%d\n", v.major, v.minor, v.patch);
+    /* The full label is one literal so the harness can prove the binary carries this telemetry at all. */
+    startup_drivers("startup video_drivers=", SDL_GetNumVideoDrivers(), SDL_GetVideoDriver);
+    startup_drivers("startup audio_drivers=", SDL_GetNumAudioDrivers(), SDL_GetAudioDriver);
+}
+
 /* autoplay for screenshots: walk to the nearest live monster and attack it */
 static void demo_input(const RoWorld *w, RoInput *in) {
     memset(in, 0, sizeof *in);
@@ -198,10 +216,12 @@ int main(int argc, char **argv) {
     SDL_Window *win = NULL;
     SDL_Renderer *ren = NULL;
     SDL_Texture *tex = NULL;
+    startup_telemetry();
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
+        printf("startup fail video_init err=%s\n", SDL_GetError());
         ro_world_free(&world);
-        return 1;
+        return 2;
     }
     if (!shot_path) {
         win = SDL_CreateWindow("RO Miyoo", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, RO_SCREEN_W, RO_SCREEN_H, 0);
@@ -209,20 +229,27 @@ int main(int argc, char **argv) {
         if (ren) tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STREAMING, RO_SCREEN_W, RO_SCREEN_H);
         if (!tex) {
             fprintf(stderr, "video: %s\n", SDL_GetError());
+            printf("startup fail video window=%d renderer=%d err=%s\n", win ? 1 : 0, ren ? 1 : 0, SDL_GetError());
             if (ren) SDL_DestroyRenderer(ren);
             if (win) SDL_DestroyWindow(win);
             SDL_Quit();
             ro_world_free(&world);
-            return 1;
+            return 2;
         }
         SDL_RendererInfo info;
         if (SDL_GetRendererInfo(ren, &info) == 0) printf("render driver: %s\n", info.name);
+        printf("startup video window=1 renderer=%s texture=1\n",
+               SDL_GetRendererInfo(ren, &info) == 0 ? info.name : "-");
         ro_audio_init(asset_dir);
+        printf("startup backend video=%s audio=%s\n",
+               SDL_GetCurrentVideoDriver() ? SDL_GetCurrentVideoDriver() : "-",
+               SDL_GetCurrentAudioDriver() ? SDL_GetCurrentAudioDriver() : "-");
     }
 
     RoRenderer *r = ro_render_alloc();
     if (!r || !ro_render_init(r, font_path, asset_dir, map_path)) {
         fprintf(stderr, "render init failed (assets: %s, font: %s)\n", asset_dir, font_path);
+        printf("startup fail render assets=%s font=%s\n", asset_dir, font_path);
         ro_render_free(r);
         if (tex) SDL_DestroyTexture(tex);
         if (ren) SDL_DestroyRenderer(ren);
@@ -238,11 +265,12 @@ int main(int argc, char **argv) {
     memset(&in, 0, sizeof in);
     RoUi ui;
     ro_ui_init(&ui);
-    int running = 1, quit_save = 0;
+    int running = 1, quit_save = 0, startup_ok = 1, startup_frame = 0;
     Uint64 last = SDL_GetTicks64();
     Uint64 t_start = last, perf_t0 = last, ui_t0 = last;
     int acc = 0;
     long frames = 0, ui_frames = 0, frames_total = 0;
+    int first_frame = 0;   /* startup gate: proves a frame reached present, and on which driver */
     int worst_ms = 0;
     /* per-frame cost split (perf log): logic, draw (render.c sections), copy to the
      * MI_GFX blitter, present. "busy" = logic + draw + copy; at 60 Hz a frame whose
@@ -320,11 +348,31 @@ int main(int argc, char **argv) {
         ro_render_frame(r, &world);
         ro_ui_draw(&ui, &world, r);
         Uint64 c2 = SDL_GetPerformanceCounter();
-        SDL_UpdateTexture(tex, NULL, ro_render_pixels(r), RO_SCREEN_W * 2);
-        SDL_RenderCopy(ren, tex, NULL, NULL);
+        int up = SDL_UpdateTexture(tex, NULL, ro_render_pixels(r), RO_SCREEN_W * 2);
+        int cp = SDL_RenderCopy(ren, tex, NULL, NULL);
         Uint64 c3 = SDL_GetPerformanceCounter();
+        if (up != 0 || cp != 0) {
+            /* No frame reached the target: the gate must not see a PASS after this line. */
+            printf("startup fail frame upload=%d copy=%d err=%s\n", up == 0, cp == 0, SDL_GetError());
+            startup_ok = 0;
+            running = 0;
+        }
         SDL_RenderPresent(ren);
+        if (!startup_frame && startup_ok) {
+            startup_frame = 1;
+            printf("startup frame upload=1 copy=1 present=1 driver=%s\n",
+                   SDL_GetCurrentVideoDriver() ? SDL_GetCurrentVideoDriver() : "-");
+            fflush(stdout);
+        }
         Uint64 c4 = SDL_GetPerformanceCounter();
+        if (!first_frame) {
+            /* One line, once: the startup gate (docs/toolchain-startup-recovery.md) may not infer a
+             * working video path from a driver list, so name the opened driver at the first present. */
+            const char *drv = SDL_GetCurrentVideoDriver();
+            first_frame = 1;
+            printf("first frame: present=1 driver=%s t=%lums\n", drv ? drv : "none",
+                   (unsigned long)(SDL_GetTicks64() - t_start));
+        }
         tick_ms += (double)(c1 - c0) / freq_ms;
         draw_ms += (double)(c2 - c1) / freq_ms;
         copy_ms += (double)(c3 - c2) / freq_ms;
@@ -387,5 +435,6 @@ int main(int argc, char **argv) {
     if (win) SDL_DestroyWindow(win);
     SDL_Quit();
     ro_world_free(&world);
-    return 0;
+    printf("startup cleanup ok\n");
+    return startup_ok ? 0 : 2;
 }
