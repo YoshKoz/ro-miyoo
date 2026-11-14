@@ -25,8 +25,8 @@ jobs:
           python3 tools/test_devtest_expectations.py
           python3 tools/test_device_harness.py
           python3 -O tools/test_device_harness.py
-          python3 tools/test_startup_gate.py
-          python3 -O tools/test_startup_gate.py
+          python3 tools/test_startgate.py
+          python3 -O tools/test_startgate.py
       - name: board tests
         run: python3 -m unittest discover -s tools -p 'test_board.py'
       - name: board check

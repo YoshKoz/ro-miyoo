@@ -1,0 +1,10 @@
+[
+  {
+    "id": "startup",
+    "kind": "startup",
+    "map": "prontera",
+    "ms": 5000,
+    "verdict": "FAIL",
+    "reason": "startup gate: STARTUP_OK FAIL: selected video driver missing from the log"
+  }
+]
