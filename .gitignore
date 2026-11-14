@@ -55,3 +55,6 @@ playtest-results/device-private/
 
 # Local private staging: client assets, pulled device libraries, harness attempts.
 .private/
+
+# Generated local editor aid (tools/gen_compile_commands.sh)
+compile_commands.json
