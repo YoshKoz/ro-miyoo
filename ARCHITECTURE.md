@@ -25,8 +25,9 @@ User-supplied RO files + rAthena data
 | `engine/core.c`, `core.h` | Movement, collision, pathfinding, combat, monsters, drops, levels, items, shops, stats and saves |
 | `engine/assets.c`, `assets.h` | Read converted maps, game databases, NPCs and map exits |
 | `engine/atlas.c`, `atlas.h` | Read sprite sheets and animation descriptions |
-| `engine/soft_gfx.c`, `soft_gfx.h` | Draw pixels and images into a software framebuffer |
-| `engine/render.c`, `render.h` | Draw the map, scenery, characters, effects and text |
+| `engine/soft_gfx.c`, `soft_gfx.h` | Draw pixels and images into a software framebuffer: blits, textured ground cells, the affine cell rasteriser and its 2x upscale |
+| `engine/render.c`, `render.h` | Draw the map, scenery, characters, effects and text; own the camera yaw |
+| `engine/view.h` | Camera step arithmetic: rotate/unrotate, sprite facing and RO action direction |
 | `engine/ui.c`, `ui.h` | Inventory, stat and shop menus |
 | `engine/audio.c`, `audio.h` | Map music and sound effects through SDL_mixer |
 | `engine/main.c` | Startup, SDL input, the game loop, map changes, logging and shutdown |
@@ -38,6 +39,14 @@ User-supplied RO files + rAthena data
 The game uses a 640 × 480 screen. Drawing happens in an RGB565 buffer: each pixel uses two bytes. The Miyoo SDL renderer presents that buffer using the device's graphics blitter. The game no longer draws its scene with OpenGL ES. The older GL benchmark remains for comparison, and the Miyoo SDL build still needs EGL/GLES libraries in the package.
 
 Map backgrounds and scenery are prepared by the converters. Characters and scenery are drawn in an order that lets them pass in front of or behind each other. Only the current map's rendering resources are kept loaded; the travel tests check repeated changes for leaks and incorrect exits.
+
+## Camera
+
+The view is top-down, 26 px per game cell. L and R turn it in eight 45-degree steps (`view.h`); the step is presentation state only, with no save field and no effect on the simulation.
+
+With the camera unturned, ground cells are blitted from a screen-space chunk cache. Turned, each `.rgnd` cell becomes a textured parallelogram: `sg_affine_quad` rasterises it into a half-resolution 320x240 buffer, and `sg_scale2x` upscales that over the frame. Entities, decor, shadows and the HUD stay at full resolution above it. Depth order, sprite facing and NPC action directions rotate with the view; billboards stay upright and the view centre stays clamped inside the turned map.
+
+Cost on the device (MI_GFX driver): unturned ground about 1.4 ms per frame at roughly 58 fps; turned ground about 7.6 ms at roughly 59 fps, including the upscale (PR #29).
 
 ## Rules and data
 
@@ -57,9 +66,10 @@ Saves contain the character's map, position, stats, progress and inventory. Writ
 
 | Command | What it checks |
 |---|---|
-| `./build.sh test` | Game rules, save and asset parsing regressions, software drawing and longer gameplay sequences; no SDL or game assets required |
-| `./build.sh content` | Converted content, map travel, shops, saves and repeated loading; requires staged game data and SDL2/SDL2_mixer |
-| `./build.sh ui` | Menu and main-loop behavior with simulated SDL input; requires SDL2/SDL2_ttf/SDL2_mixer |
+| `bash build.sh test` | Game rules, save and asset parsing regressions, software drawing and longer gameplay sequences; no SDL or game assets required |
+| `bash tools/hostcheck.sh` | Real SDL/main/UI loop with original fixtures; needs SDL2, SDL2_ttf and SDL2_mixer |
+| `bash build.sh content` | Converted content, map travel, shops, saves and repeated loading; requires staged game data and SDL2/SDL2_mixer |
+| `bash build.sh ui` | Menu and main-loop behavior with simulated SDL input; requires SDL2/SDL2_ttf/SDL2_mixer |
 | Device checklist | Physical controls, appearance, audible sound, playability and returning to Onion |
 
-The first three do not replace the last. See [the candidate report](playtest-results/2026-11-12-integration/3caeda0/RESULTS.md) for measured results and the remaining physical checks.
+These checks do not replace the last. See [the latest verified report](playtest-results/2026-11-13-expanded-harness/9f50a1c/RESULTS.md) for measured results and the remaining physical checks.
