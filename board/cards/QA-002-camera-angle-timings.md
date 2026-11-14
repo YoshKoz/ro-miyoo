@@ -9,7 +9,7 @@ owner: unclaimed
 gate: automated
 depends-on: []
 evidence: []
-updated: 2026-11-14
+updated: 2026-11-15
 ---
 
 ## Goal
@@ -39,3 +39,10 @@ measured number instead of an assumption.
 - Report the binary hash and package with the numbers; a timing without a build is not evidence.
 - The assignment asks for one results/fix PR covering QA-001, QA-002 and
   QA-003. Claim them together under one owner if you run them as one pass.
+
+- 2026-11-15 device round: `prt_fild08` x 8 yaw angles measured on binary
+  `023a19dc...e01540` in one run (`run-6a4c58708e-pvo8_yj6`): 57.5-59.6 fps,
+  peak HWM 19.0 MiB, turned views submit 130-272 ground cells per frame and yaw 0
+  correctly reports the copied cache chunk. Data:
+  `playtest-results/2026-11-13-expanded-harness/2ec179f/`. The `prontera` and
+  `prt_in` angles are still **NOT RUN**, so the card stays open.

@@ -9,7 +9,7 @@ owner: unclaimed
 gate: automated
 depends-on: []
 evidence: []
-updated: 2026-11-14
+updated: 2026-11-15
 ---
 
 ## Goal
@@ -39,3 +39,11 @@ pending assignment in `docs/execute-shop-yaw-results.md`.
 - PR #24 supplied the plan. Merging it is not evidence that these tests ran.
 - The assignment asks for one results/fix PR covering QA-001, QA-002 and
   QA-003. Claim them together under one owner if you run them as one pass.
+
+- 2026-11-15 device round: S01-S07 **NOT RUN**. Every attempt failed with an
+  empty `driver.jsonl` (`driver reply count differs from commands`). Cause found:
+  BusyBox ash does not pass a function-call stdin redirection to a background
+  child, so `rod` read EOF and exited 0. Fixed in `route_run.sh` (`9e16bf8`,
+  regression test `59dec39`) and the device then dropped off the network before
+  the fix could be exercised. No shop numbers exist yet; see
+  `playtest-results/2026-11-13-expanded-harness/59dec39/SHOPS-BLOCKED.md`.
