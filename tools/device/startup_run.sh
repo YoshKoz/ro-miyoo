@@ -3,8 +3,9 @@
 # The QA-017 startup gate: run the SDL probe, then the game for a short fixed loop, and stop.
 # One isolated start; the wrapper records the ps state before/after and never retries.
 set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=tools/device/session.sh
-. "$(dirname "$0")/session.sh"
+. "$HERE/session.sh"
 session_begin
 export LD_LIBRARY_PATH="$RO_APP/lib:/config/lib:/customer/lib:${LD_LIBRARY_PATH:-}"
 map=$1
