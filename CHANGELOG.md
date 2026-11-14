@@ -1,6 +1,12 @@
 # Changelog
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
+## 2026-11-15 — City exits lead to real maps (TASK-04)
+- `tools/ro_assets.sh` now converts the whole Prontera slice by default: `prontera`, `prt_fild01`..`prt_fild08`, `prt_in`, `izlude`, `izlude_in`, `prt_church` and `prt_castle` (14 maps, up from 3). Before this, walking out of a Prontera gate hit a destination the build had never converted, so the exit was a dead end. `tools/ro_db.py` needed no change: it already takes the map list as arguments and keeps only warps whose destination is inside the slice, reporting how many it skipped.
+- The default grew rather than the tool changing shape, so a smaller slice is still one explicit argument list away (`tools/ro_assets.sh <grf> <ex> <rathena> prontera prt_fild08`).
+- `tools/ro_assets.sh` passes `bash -n`, `tools/ro_db.py` passes `py_compile`; the default list evaluates to 14 entries.
+- Host suites after the change: `build.sh test` green with 0 warnings, `tools/hostcheck.sh` green. Real asset conversion for the 11 new maps is **NOT RUN** here (it needs `data.grf`, node and `uv`).
+
 ## 2026-11-15 — Item icon cache is least-recently-used (TASK-03)
 - `ro_draw_icon` no longer picks its cache slot with `id % ICON_CACHE`. That direct mapping let any two item ids differing by a multiple of 96 share one slot, so a shop listing both reloaded a PNG per row on every frame, forever. Slots now carry a `used` stamp and are replaced least-recently-drawn first (`icon_clock`), the same scheme `text_get` already uses for strings.
 - Verified with a standalone model of the selection loop: two ids that collided under `id % 96` now cost 2 loads across 100 alternating draws instead of 100, and 288 distinct ids still fill exactly 96 slots and evict the rest (no unbounded growth).
