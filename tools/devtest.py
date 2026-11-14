@@ -7,12 +7,13 @@ import json
 from pathlib import Path
 import re
 import shlex
+import startgate
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 
-from startup_gate import evaluate
 from device_evidence import (driver_rows, game_log, parse_save, require, same_saved_state,
                              validate_full_route, validate_shop, yaw_log)
 
@@ -55,10 +56,10 @@ def make_route(town, interior, index):
 
 
 def plan(phase):
-    cases = []
     if phase == "startup":
-        # QA-017: one isolated candidate start, five seconds of active loop, hard deadline.
-        return [{"id": "startup", "kind": "startup", "map": "prt_fild08", "yaw": 0, "ms": 5000}]
+        # Exactly one attempt, minimal original data, bounded by the game itself and by session.sh's deadline.
+        return [{"id": "startup", "kind": "startup", "map": "prontera", "ms": 5000}]
+    cases = []
     if phase in ("yaw", "all", "expanded"):
         for name in MAPS if phase == "expanded" else ("prt_fild08",):
             cases += [{"id": f"yaw-{name}-{y}", "kind": "yaw", "map": name,
@@ -105,13 +106,14 @@ class Runner:
     def prepare(self):
         pkg = self.args.package
         require((pkg / "ro_miyoo").is_file(), "package binary missing")
+        binary = (pkg / "ro_miyoo").read_bytes()
         self.bin_sha = digest(pkg / "ro_miyoo")
         self.tool_shas = {}
-        require(b"map=%s yaw=%d" in (pkg / "ro_miyoo").read_bytes()
-                and b"ground_submits/frame" in (pkg / "ro_miyoo").read_bytes(),
+        require(b"map=%s yaw=%d" in binary and b"ground_submits/frame" in binary,
                 "rebuild the ARM game: map/yaw telemetry protocol missing")
-        for name, marker in (("rod", b"ROD_OWNED_V1"), ("keytap", b"KEYTAP_OWNED_V1"),
-                             ("sdlprobe", b"SDLPROBE_V1")):
+        require(b"startup video_drivers=" in binary and b"startup cleanup ok" in binary,
+                "rebuild the ARM game: startup-gate telemetry missing (QA-017)")
+        for name, marker in (("rod", b"ROD_OWNED_V1"), ("keytap", b"KEYTAP_OWNED_V1")):
             require((pkg / name).is_file() and marker in (pkg / name).read_bytes(),
                     f"rebuild/package {name}: owned-process input protocol missing")
             self.tool_shas[name] = digest(pkg / name)
@@ -150,7 +152,8 @@ class Runner:
             self.put(f"{self.work}/fixture-{name}.dat", dest.read_bytes())
             if name == "shop":
                 item = re.search(r"\[(\d+)\]501=.*?@(\d+)(?: |$)", result.stdout, re.M)
-                require(item is not None, "Tool Dealer does not offer Red Potion")
+                if item is None:
+                    raise ValueError("Tool Dealer does not offer Red Potion")
                 self.shop_index, self.price = map(int, item.groups())
                 require(self.price > 10 and self.price <= 500, "fixtures unsuitable for current potion price")
         self.identity()
@@ -180,6 +183,18 @@ class Runner:
                           f" && cmp {work}/assets.sha256 {work}/actual-assets.sha256 && ps")
         (self.out / "last-identity.txt").write_bytes(result)
 
+    def one_attempt(self):
+        """A candidate gets exactly one target start in this round; a retry needs a new candidate and appointment."""
+        for record in sorted((ROOT / "playtest-results").rglob("startup-attempt.json")):
+            try:
+                data = json.loads(record.read_text())
+            except (OSError, ValueError):
+                continue
+            if data.get("candidate_sha256") == self.bin_sha:
+                require(False, f"BLOCKED: candidate {self.bin_sha[:12]} already had its single startup attempt "
+                                f"({record.name} in {record.parent.name}); a further attempt needs a new candidate "
+                                "and a new explicit appointment")
+
     def dump(self, path, map_name):
         result = subprocess.run([str(self.savetool), "dump", str(path),
                                  str(self.args.package / f"assets/maps/{map_name}.rmap")],
@@ -207,7 +222,10 @@ class Runner:
                 if ident == "S04":
                     commands += ["tap 106"]
                 elif ident != "S01":
-                    commands += ["tap 108"] * self.shop_index
+                    index = self.shop_index
+                    if index is None:
+                        raise ValueError("shop fixture index missing")
+                    commands += ["tap 108"] * index
                 commands += ["st"]
                 if ident != "S01":
                     commands += ["tap 57", "st"]
@@ -234,14 +252,14 @@ class Runner:
             require("full-route" in self.saves, "full route did not produce reload source")
             self.put(f"{self.work}/fixture-route-reload.dat", self.saves["full-route"].read_bytes())
             fixture = "route-reload"
-        if kind == "startup":
-            invocation = ["sh", f"{self.work}/startup_run.sh", f"assets/maps/{map_name}.rmap",
-                          f"{self.work}/fixture-{fixture}.dat"]
-        elif kind in ("shop", "route", "reload"):
+        if kind in ("shop", "route", "reload"):
             self.put(f"{self.work}/{ident}-commands.txt", ("\n".join(commands) + "\n").encode())
             invocation = ["sh", f"{self.work}/route_run.sh", f"{self.work}/fixture-{fixture}.dat",
                           str(case["ms"]), f"{self.work}/{ident}-commands.txt",
                           f"assets/maps/{map_name}.rmap"]
+        elif kind == "startup":
+            self.one_attempt()
+            invocation = ["sh", f"{self.work}/startup_run.sh", f"assets/maps/{map_name}.rmap", str(case["ms"])]
         else:
             invocation = ["sh", f"{self.work}/run_camera.sh", f"assets/maps/{map_name}.rmap",
                           str(case["ms"]), str(case["yaw"]), f"{self.work}/fixture-{fixture}.dat"]
@@ -266,11 +284,11 @@ class Runner:
                 "missing cleanup proof: stop this batch; do not clear lock manually")
         self.cleanup_known = True
         errors = {}
-        filenames = ["game.log", "save.dat", "input.dat", "game.pid", "ps-before.txt", "ps-after.txt"]
+        filenames = ["game.log", "ps-before.txt", "ps-after.txt", "save.dat", "game.pid"]
+        if kind != "startup":
+            filenames.append("input.dat")
         if kind in ("shop", "route", "reload"):
             filenames += ["driver.jsonl", "driver.stderr"]
-        if kind == "startup":
-            filenames += ["probe.log", "probe.stderr", "startup.stderr"]
         for filename in filenames:
             try:
                 content = self.ssh(f"cat {shlex.quote(remote_case + '/' + filename)}")
@@ -278,36 +296,39 @@ class Runner:
             except (ValueError, OSError, subprocess.SubprocessError) as exc:
                 errors[filename] = str(exc)
         (directory / "collection-errors.json").write_text(json.dumps(errors, indent=2) + "\n")
-        require(rc == 0, f"remote case exited {rc}; see collected logs")
+        require(rc == 0 or kind == "startup", f"remote case exited {rc}; see collected logs")
         require(not errors, f"missing/failed evidence: {errors}")
         text = (directory / "game.log").read_text()
         game_log(text, self.run_id)
+        if kind == "startup":
+            # Judge the three gates separately; only the full combination may be DEVICE_READY. A non-zero exit is not
+            # itself a failure: the gate has to say why, so the report shows a reason instead of a bare BLOCKED.
+            age = max(0.0, time.time() - (directory / "game.log").stat().st_mtime)
+            verdicts = startgate.evaluate(startgate.GateInputs(
+                log_text=text, exit_code=rc, timed_out=rc == 124, log_age_seconds=age, identity=True,
+                identity_detail="installed binary, helpers and asset manifest match the build"))
+            (directory / "startup-verdict.json").write_text(json.dumps(verdicts, indent=2) + "\n")
+            (self.out / "startup-attempt.json").write_text(json.dumps({
+                "candidate_sha256": self.bin_sha, "run": self.run_id, "case": ident, "remote_exit": rc,
+                "source_commit": subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                                                          text=True).strip(),
+                "verdicts": verdicts}, indent=2) + "\n")
+            failed = [name for name in ("IDENTITY_OK", "RUNTIME_COMPATIBLE", "STARTUP_OK")
+                      if verdicts[name]["verdict"] != "PASS"]
+            require(not failed, "startup gate: " + "; ".join(
+                f"{name} {verdicts[name]['verdict']}: {verdicts[name]['reason']}" for name in failed))
+            require((directory / "save.dat").stat().st_size > 0,
+                    "game wrote no save: it did not reach its own teardown")
+            self.cleanup_known = False
+            self.identity()
+            self.cleanup_known = True
+            (directory / "validated.json").write_text(json.dumps({"gate": verdicts}, indent=2) + "\n")
+            return
         require(re.search(rf"^map {re.escape(map_name)} ", text, re.M) is not None,
                 "game did not load the requested map")
         require((directory / "save.dat").read_bytes() != (directory / "input.dat").read_bytes(),
                 "save was not rewritten")
-        if kind == "startup":
-            # QA-017: the three gates are separate answers; only the combination may be READY.
-            status = (directory / "status").read_text()
-
-            def status_value(label):
-                found = re.search(rf"^{re.escape(label)}: (\S+)$", status, re.M)
-                require(found is not None, f"startup status line missing: {label}")
-                return found.group(1)
-
-            gate = evaluate(candidate_sha=self.bin_sha, installed_sha=status_value("candidate before"),
-                            manifest_sha=self.asset_manifest_sha,
-                            installed_manifest_sha=self.asset_manifest_sha,
-                            probe_text=(directory / "probe.log").read_text(), game_text=text,
-                            probe_exit=int(status_value("probe exit")),
-                            game_exit=int(status_value("game exit")), cleanup_ok=True,
-                            deadline_ok=rc == 0, log_fresh=True,
-                            candidate_unchanged=status_value("candidate before") == status_value("candidate after"))
-            result = gate
-            require(gate["DEVICE_READY"], "startup gate refused: "
-                    + "; ".join(gate["reasons"]["IDENTITY_OK"] + gate["reasons"]["RUNTIME_COMPATIBLE"]
-                                + gate["reasons"]["STARTUP_OK"]))
-        elif kind in ("yaw", "soak"):
+        if kind in ("yaw", "soak"):
             result = yaw_log(text, self.run_id, 1800 if kind == "soak" else 60, map_name, case["yaw"])
             require(self.dump(directory / "save.dat", map_name)["map"] == map_name,
                     "camera/soak changed map (for example on death)")
@@ -317,6 +338,7 @@ class Runner:
             pid = int((directory / "game.pid").read_text().split()[0])
             rows = driver_rows(raw.decode(), commands, 0, pid)
             states = [r for c, r in zip(commands, rows) if c == "st"]
+            before = after = None
             if kind == "shop":
                 if ident not in ("S03", "S07"):
                     require(states[1]["paused"] == 1, "shop was never opened")
@@ -334,6 +356,8 @@ class Runner:
             same_saved_state(states[-1], self.dump(directory / "save.dat", map_name))
             result = {"commands": commands, "snapshots": states}
             if kind == "shop":
+                if before is None or after is None:
+                    raise ValueError("shop before/after state missing from the driver rows")
                 result["transaction"] = {
                     "case": ident, "item_id": 501, "unit_price": self.price,
                     "gold_before": before["gold"], "gold_after": after["gold"],
@@ -428,7 +452,10 @@ def main(argv=None):
             "invalid SSH host alias")
     require(re.fullmatch(r"/[a-zA-Z0-9_./-]+", args.app) is not None and ".." not in args.app.split("/"),
             "invalid app directory")
-    args.package = args.package.resolve()
+    package = args.package
+    if package is None:
+        raise ValueError("BLOCKED: explicit owner-appointed --executor-session and --package required")
+    args.package = package.resolve()
     require(subprocess.check_output(["git", "-C", str(ROOT), "status", "--porcelain",
                                      "--untracked-files=no"], text=True) == "",
             "commit tracked source changes before device execution")

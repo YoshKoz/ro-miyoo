@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 1 | 0 | 4 | 4 | 6 | 2 |
+| 1 | 0 | 3 | 4 | 6 | 3 |
 
 ## Ready - unclaimed (1)
 
@@ -18,11 +18,10 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 _Nothing here._
 
-## In review (4)
+## In review (3)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
-| PKG-007 | Restore and reproduce the pinned Miyoo SDK before any gameplay test | packaging | M0 | high | pi-local-01a1d92a | - |
 | ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(#42)_ | rendering | M6 | normal | PR-42 | - |
 | QA-013 | Shared host test basis, evidence and S05 parser fix _(#44)_ | evidence | M5 | normal | Perplexity | - |
 | PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |
@@ -47,9 +46,10 @@ _Nothing here._
 | CNT-010 | Novice-to-Knight job progression and change-job rules | content | M5 | low | unclaimed | - |
 | CNT-011 | Add a second map region beyond the three-map slice | content | M5 | low | unclaimed | CNT-010 |
 
-## Done (2)
+## Done (3)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
+| PKG-007 | Restore and reproduce the pinned Miyoo SDK before any gameplay test | packaging | M0 | high | pi-local-01a1d92a | - |
 | QA-016 | Review guarded harness and combined expanded-test candidate _(#44)_ | evidence | M5 | high | Perplexity | - |
 | QA-017 | Prove the real Miyoo video backend before any gameplay run | evidence | M0 | high | YoshKoz-appointed-local-pi | PKG-007 |
