@@ -34,7 +34,7 @@ The following checks need SDL development packages:
 ./build.sh content   # checks the converted content staged in assets/
 ```
 
-`content` returns exit code 77 when the required content is missing. That means the check was skipped, not passed. The latest recorded results are in the [integration playtest report](playtest-results/2026-11-12-integration/3caeda0/RESULTS.md). These checks do not replace playing on the handheld.
+`content` returns exit code 77 when the required content is missing. That means the check was skipped, not passed. The latest verified host results are in [the expanded-harness report](playtest-results/2026-11-13-expanded-harness/9f50a1c/RESULTS.md). These checks do not replace playing on the handheld.
 
 ## Run on a PC
 
@@ -46,7 +46,7 @@ Install GCC, pkg-config, and development packages for SDL2, SDL2_ttf and SDL2_mi
 ./build/ro_host
 ```
 
-The preview uses software drawing and does not need an OpenGL context. Arrow keys or WASD move; Space/J attacks, left Ctrl/K talks or drinks a potion, left Shift/L uses Bash, Enter/Escape opens the menu, and right Ctrl/Q saves and quits.
+The preview uses software drawing and does not need an OpenGL context. Arrow keys or WASD move; Space/J attacks, left Ctrl/K talks or drinks a potion, left Shift/L uses Bash, Enter/Escape opens the menu, right Ctrl/Q saves and quits, and Tab/Backspace turn the camera.
 
 ## Prepare game data
 
