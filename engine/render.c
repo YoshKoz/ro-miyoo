@@ -42,7 +42,7 @@ typedef RoGndCell GndCell;
 typedef struct { int w, h; SgSurf tex; GndCell *c; RoGndMeta meta; } Gnd;
 
 typedef struct { uint8_t *m; int w, h; char s[96]; long used; } TextSlot;   /* m = 8-bit glyph coverage */
-typedef struct { int id; SgSurf s; } IconSlot;                            /* id 0 = free, s.px NULL = no icon file */
+typedef struct { int id; SgSurf s; long used; } IconSlot;              /* id 0 = free, s.px NULL = no icon file */
 /* 40 chars: the longest name in use is menu_icon/bt_achievement_new_press (35), and a truncated name would
  * silently collide with another piece. */
 typedef struct { char name[40]; SgSurf s; } UiSlot;                        /* name[0] = free, s.px NULL = missing */
@@ -91,6 +91,7 @@ struct RoRenderer {
     TTF_Font *font;
     TextSlot text[TEXT_CACHE];
     long text_clock;
+    long icon_clock;
     IconSlot icon[ICON_CACHE];
     UiSlot ui_img[UI_CACHE];
     NpcSpr npc[NPC_SPR_CACHE];
@@ -574,19 +575,27 @@ void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *title)
     }
 }
 
-/* 24x24 item icon from <assets>/icons/<id>.png (tools/ro_assets.sh), the placeholder atlas when there is none. */
+/* 24x24 item icon from <assets>/icons/<id>.png (tools/ro_assets.sh), the placeholder atlas when there is none.
+ * Slots are least-recently-used, the same scheme text_get uses: a direct-mapped id % ICON_CACHE slot let two ids
+ * that differ by a multiple of ICON_CACHE evict each other every frame, so a shop that lists them both reloaded a
+ * PNG per row per frame. */
 void ro_draw_icon(RoRenderer *r, int id, int x, int y) {
-    IconSlot *slot = NULL;
-    for (int i = 0; i < ICON_CACHE && !slot; i++)
-        if (r->icon[i].id == id) slot = &r->icon[i];
+    IconSlot *slot = NULL, *lru = &r->icon[0];
+    for (int i = 0; i < ICON_CACHE; i++) {
+        IconSlot *c = &r->icon[i];
+        if (c->id == id) { c->used = ++r->icon_clock; slot = c; break; }
+        if (c->id == 0 || c->used < lru->used) lru = c;
+    }
     if (!slot) {
-        slot = &r->icon[(unsigned)id % ICON_CACHE];
+        /* lru is either a free slot (id 0) or the least recently drawn one; both are safe to overwrite. */
+        slot = lru;
         surf_free(&slot->s);
         slot->id = id;
         char path[512];
         snprintf(path, sizeof path, "%s/icons/%d.png", r->asset_dir, id);
         FILE *f = fopen(path, "rb");
         if (f) { fclose(f); load_png(&slot->s, path); }
+        slot->used = ++r->icon_clock;
     }
     if (slot->s.px) {
         sg_blit_key(&r->scr, &slot->s, 0, 0, slot->s.w, slot->s.h, x, y, (uint16_t)KEY);
