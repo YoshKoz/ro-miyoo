@@ -1,0 +1,12 @@
+{
+  "executor_session": "01a1d92a-08c5-7163-ad73-1eb454bdd623",
+  "source_commit": "a5acd9c7d3a42a2baee2bfe9b09cabc5194ea599",
+  "plan": [
+    {
+      "id": "startup",
+      "kind": "startup",
+      "map": "prontera",
+      "ms": 5000
+    }
+  ]
+}

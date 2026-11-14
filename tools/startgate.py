@@ -34,6 +34,15 @@ STALE_LOG_SECONDS = 120     # a log written before the attempt started is not ev
 
 _NO_MATCH = object()
 
+# The Miyoo MI SDK writes coloured errors to stdout ("\x1b[1;31m[MI ERR ]…\x1b[0m"), sometimes glued to the start of
+# the next line. Those bytes are noise, not telemetry: strip them before matching or a real backend line looks absent.
+_ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+
+def clean(text):
+    """Remove terminal escape sequences a device library may interleave with the game's own log lines."""
+    return _ANSI.sub("", text)
+
 
 class GateInputs:
     """Everything the verdict needs about one attempt, gathered by the caller."""
@@ -67,13 +76,14 @@ def _driver_list(value):
 
 def parse(log_text):
     """Pull the gate's facts out of one game log. Missing fields stay None; the verdict decides what that means."""
+    log_text = clean(log_text)
     facts = {
         "sdl": _field(log_text, r"^startup sdl=(\S+)$"),
         "video_drivers": _driver_list(_field(log_text, r"^startup video_drivers=(.*)$")),
         "audio_drivers": _driver_list(_field(log_text, r"^startup audio_drivers=(.*)$")),
-        "window": _field(log_text, r"^startup video window=(\d+) renderer=\S+ texture=(\d+)$"),
-        "texture": _field(log_text, r"^startup video window=\d+ renderer=\S+ texture=(\d+)$"),
-        "renderer": _field(log_text, r"^startup video window=\d+ renderer=(\S+) texture=\d+$"),
+        "window": _field(log_text, r"^startup video window=(\d+) renderer=.+? texture=(\d+)$"),
+        "texture": _field(log_text, r"^startup video window=\d+ renderer=.+? texture=(\d+)$"),
+        "renderer": _field(log_text, r"^startup video window=\d+ renderer=(.+?) texture=\d+$"),
         # The audio backend name contains a space ("Miyoo Mini"), so these two fields take the rest of the line.
         "backend_video": _field(log_text, r"^startup backend video=(.+?) audio=(.+)$"),
         "backend_audio": _field(log_text, r"^startup backend video=.+? audio=(.+)$"),
