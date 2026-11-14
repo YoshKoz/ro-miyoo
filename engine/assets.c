@@ -17,18 +17,22 @@ static float rdf32(const uint8_t *p) {
 
 int ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *out) {
     memset(out, 0, sizeof *out);
-    if (!b || len < 8 || memcmp(b, "RDEC", 4) != 0) return 0;
+    if (!b || len < 8 || memcmp(b, "RDE2", 4) != 0) return 0;
     int nt = rd16(b + 4), ni = rd16(b + 6);
     if (nt <= 0 || nt > RO_MAX_DECOR_TYPES || ni > RO_MAX_DECOR_INST) return 0;
-    if (len != 8 + (long)nt * 8 + (long)ni * 12) return 0;
+    if (len != 8 + (long)nt * 14 + (long)ni * 12) return 0;
     out->t = (RoDecType *)malloc((size_t)nt * sizeof *out->t);
     out->i = (RoDecInst *)malloc((size_t)(ni ? ni : 1) * sizeof *out->i);
     if (!out->t || !out->i) { ro_rdec_free(out); return 0; }
     const uint8_t *q = b + 8;
-    for (int k = 0; k < nt; k++, q += 8) {
+    for (int k = 0; k < nt; k++, q += 14) {
         RoDecType *t = &out->t[k];
         t->w = rd16(q); t->h = rd16(q + 2); t->ax = rd16(q + 4); t->ay = rd16(q + 6);
+        t->flags = rd16(q + 8); t->fw = rd16(q + 10); t->fd = rd16(q + 12);
         if (!t->w || !t->h || t->w > 2048 || t->h > 2048 || t->ax > t->w || t->ay > t->h) { ro_rdec_free(out); return 0; }
+        /* a flat type without a footprint would be drawn as nothing at all */
+        if ((t->flags & RO_DEC_FLAT) && (!t->fw || !t->fd || t->fw > 2000 || t->fd > 2000)) { ro_rdec_free(out); return 0; }
+        if (t->flags & ~RO_DEC_FLAT) { ro_rdec_free(out); return 0; }
     }
     for (int k = 0; k < ni; k++, q += 12) {
         RoDecInst *d = &out->i[k];
