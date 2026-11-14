@@ -282,12 +282,12 @@ int main(void) {
 
     /* .rdec decor placements: valid parses; truncation, bad type, NaN / out-of-map position rejected */
     {
-        unsigned char dc[8 + 8 + 2 * 12];
+        unsigned char dc[8 + 14 + 2 * 12];
         long p = 0;
-        memcpy(dc, "RDEC", 4); p = 4;
+        memcpy(dc, "RDE2", 4); p = 4;
         dc[p++] = 1; dc[p++] = 0; dc[p++] = 2; dc[p++] = 0;           /* 1 type, 2 instances */
-        unsigned char ty[8] = { 40,0, 60,0, 20,0, 58,0 };              /* 40x60, anchor (20,58) */
-        memcpy(dc + p, ty, 8); p += 8;
+        unsigned char ty[14] = { 40,0, 60,0, 20,0, 58,0, 0,0, 0,0, 0,0 };   /* 40x60, anchor (20,58), billboard */
+        memcpy(dc + p, ty, 14); p += 14;
         for (int k = 0; k < 2; k++) {
             float x = 10.5f + k, y = 20.25f;
             uint16_t t = 0, sc = 100;
@@ -302,13 +302,24 @@ int main(void) {
         for (long cut = 0; cut < p; cut++) { if (ro_rdec_parse(dc, cut, 64, 64, &d)) t_ok = 0; ro_rdec_free(&d); }
         CHECK(t_ok, "all truncated .rdec rejected");
         unsigned char bad[sizeof dc];
-        memcpy(bad, dc, sizeof dc); bad[16] = 5;                       /* instance 0 type 5 >= n_types */
+        memcpy(bad, dc, sizeof dc); bad[22] = 5;                       /* instance 0 type 5 >= n_types */
         CHECK(!ro_rdec_parse(bad, p, 64, 64, &d), ".rdec instance with unknown type rejected");
-        memcpy(bad, dc, sizeof dc); { float nan = 0.0f / 0.0f; memcpy(bad + 18, &nan, 4); }
+        memcpy(bad, dc, sizeof dc); { float nan = 0.0f / 0.0f; memcpy(bad + 24, &nan, 4); }
         CHECK(!ro_rdec_parse(bad, p, 64, 64, &d), ".rdec NaN position rejected");
         CHECK(!ro_rdec_parse(dc, p, 8, 8, &d), ".rdec position outside the map rejected");
         memcpy(bad, dc, sizeof dc); bad[12] = 99;                      /* anchor x 99 > w 40 */
         CHECK(!ro_rdec_parse(bad, p, 64, 64, &d), ".rdec anchor outside billboard rejected");
+        /* a flat type is only meaningful with a footprint, and an unknown flag is refused outright */
+        memcpy(bad, dc, sizeof dc); bad[8 + 8] = 1;                    /* flags = RO_DEC_FLAT, fw/fd still 0 */
+        CHECK(!ro_rdec_parse(bad, p, 64, 64, &d), ".rdec flat type without a footprint rejected");
+        memcpy(bad, dc, sizeof dc);
+        bad[8 + 8] = 1; bad[8 + 10] = 0x20; bad[8 + 11] = 0x03;        /* flags flat, fw = 800 */
+        bad[8 + 12] = 0x20; bad[8 + 13] = 0x03;                        /* fd = 800 */
+        CHECK(ro_rdec_parse(bad, p, 64, 64, &d) && d.t[0].flags == RO_DEC_FLAT && d.t[0].fw == 800 &&
+                  d.t[0].fd == 800, "flat .rdec type carries its footprint");
+        ro_rdec_free(&d);
+        memcpy(bad, dc, sizeof dc); bad[8 + 8] = 2;                    /* an unknown flag bit */
+        CHECK(!ro_rdec_parse(bad, p, 64, 64, &d), ".rdec unknown type flag rejected");
         uint32_t seed = 0xDEC0u;
         int f_ok = 1;
         for (int it = 0; it < 4000; it++) {

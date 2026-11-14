@@ -1,0 +1,40 @@
+ok   fresh pinned inputs pass
+ok   the one allowed steward edit passes
+ok   pin_clone_jsonc clones the pinned tag
+ok   pinned json-c checkout passes
+ok   existing prefix without libraries passes
+ok   steward at another commit
+FAIL steward without git (unknown provenance) (refused, but not with 'not a git checkout')
+PIN FAIL: steward-fu/sdl2: /home/yoshkoz/tmp/tmp.0SQWHprqNf/last/steward is at 95da3634e46ab08125970204c5cdc6bec0520c31, pinned ff91d06d840f44df6fcf7160661c69b488ab10de
+ok   unexpected tracked edit in steward
+ok   untracked file in steward
+ok   ignored objects of an earlier build in steward
+ok   stale generated configure in steward
+ok   tarball with wrong sha256
+ok   missing tarball
+ok   extracted tree of an earlier run
+ok   json-c on the moving default branch
+ok   json-c with an old build directory
+ok   prefix with a library of an earlier build
+ok   prefix holding a foreign SDL runtime
+ok   Mini video+audio config passes
+ok   config without the Mini video driver
+ok   config without the Mini audio driver
+ok   config with a dummy fallback
+ok   config with an X11 fallback
+ok   missing SDL_config.h refused
+ok   build-wsl.sh VERIFY_ONLY passes on pinned inputs
+ok   inputs-manifest.txt written
+ok   build-wsl.sh with inherited host flags passes the input check
+ok   inherited CFLAGS/LDFLAGS cleared and recorded
+ok   clean environment records nothing cleared
+ok   build-wsl.sh refuses a reused libjson-c.a (e.g. copied from the sysroot)
+ok   refusal leaves no manifest
+ok   build-wsl.sh refuses a wrong tarball
+ok   no direct json-c clone in build-wsl.sh
+ok   json-c comes from pin_clone_jsonc
+ok   backend checked after the SDL2 install
+ok   inputs verified before step 1
+ok   inherited flags cleared before step 1
+ok   static check rejects the original unpinned clone line
+pins: 37 passed, 1 failed

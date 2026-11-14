@@ -96,7 +96,7 @@ Set those variables to your actual paths. `MIYOO_CROSS` is a compiler prefix, no
 
 `all` stages assets, runs the core and content checks, builds the ARM game and benchmarks, and creates `build/ROMiyoo-playtest.zip`. It allows the content check to be skipped when data is absent. Run `./build.sh ui` separately; it is not part of `all`.
 
-The package includes the game, benchmarks, font, staged assets and required shared libraries that the firmware does not supply. The old OpenGL benchmark remains for comparison; the game uses software drawing. SDL still links EGL/GLES libraries, which are included when packaging requires them.
+The package includes the game, benchmarks, font, staged assets and required shared libraries that the firmware does not supply. The old OpenGL benchmark remains for comparison; the game uses software drawing. SDL links EGL/GLES at build time, but those libraries are not bundled: the firmware supplies hardware-backed copies and the engine never initialises EGL. Packaging fails if any shipped binary needs a library that is neither bundled nor a known firmware library.
 
 ## Install and test
 

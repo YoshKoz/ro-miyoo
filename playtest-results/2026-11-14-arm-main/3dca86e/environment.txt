@@ -1,0 +1,8 @@
+host: Linux 7.3.0-2-cachyos-bore-lto x86_64 16 cores
+gcc: gcc (GCC) 16.2.1 20260810
+clang: clang version 23.1.5
+cmake: cmake version 4.5.0
+arm cc: arm-linux-gnueabihf-gcc (GNU Toolchain for the A-profile Architecture 8.2-2018-08 (arm-rel-8.23)) 8.2.1 20180802
+sysroot: /opt/mini/arm-buildroot-linux-gnueabihf/sysroot
+commit: 3dca86e39fb2f9e4b684c8588b273cb555cbde44
+date: 2026-11-14T09:56:21Z

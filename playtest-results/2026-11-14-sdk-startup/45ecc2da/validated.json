@@ -1,0 +1,37 @@
+{
+  "IDENTITY_OK": true,
+  "RUNTIME_COMPATIBLE": true,
+  "STARTUP_OK": true,
+  "DEVICE_READY": true,
+  "reasons": {
+    "IDENTITY_OK": [],
+    "RUNTIME_COMPATIBLE": [],
+    "STARTUP_OK": []
+  },
+  "probe": {
+    "marker": true,
+    "version": [
+      2,
+      0,
+      20
+    ],
+    "drivers": {
+      "0": "Mini"
+    },
+    "current": "Mini",
+    "renderer": "Miyoo",
+    "frame": 1,
+    "ok": 1
+  },
+  "game": {
+    "render_driver": "Miyoo Mini",
+    "first_frame": {
+      "present": 1,
+      "driver": "Mini",
+      "t_ms": 97
+    },
+    "exit": "exit: 5 s, avg fps=58.7, peak VmHWM=19160 kB",
+    "map": "prt_fild08",
+    "run_id": "run-d3f0eb1e0a-d4q6vbkv"
+  }
+}

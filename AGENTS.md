@@ -13,6 +13,8 @@ python3 tools/board.py finish QA-001 --evidence playtest-results/<dir>/RESULTS.m
 
 `finish` refuses an unticked acceptance box or a missing evidence path. Never edit `BOARD.md` by hand; run `board.py render`. The board does not grant device access, authorize merges or override the rules below.
 
+How the board and the six stage gates fit together (continuous Kanban inside stage gates, why there are no sprints, and what GitHub does not enforce): `docs/process.md`. Stage state is also mirrored as GitHub Milestones `M0`..`M6`, and issues use the forms in `.github/ISSUE_TEMPLATE/`.
+
 ## Work split
 - **Current execution override:** only `docs/toolchain-startup-recovery.md` is active. Claim PKG-007 for host SDK recovery first; QA-017 is the dependent, separately owner-authorized single target-start. Do not run shops, expanded tests, object audits or new features until explicit phase release. Identity preflight is not DEVICE_READY.
 - **Primary repository:** YoshKoz/ro-miyoo is the review and integration home and the only place CI reports. Develop in branches **in this repository** (`integration/**`, `fix/**`, `test/**`); contributors already have write access, so CI runs on every push. Do not open pull requests from a fork: this repository is private and GitHub queues no workflow run for a fork pull request, so such a PR shows no checks and offers no approval prompt either. jaaperror/ro-miyoo is archive, backup and upstream snapshots only. Do not push to `main` or merge without the owner's authorization.

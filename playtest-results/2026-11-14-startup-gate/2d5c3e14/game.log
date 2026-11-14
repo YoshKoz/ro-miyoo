@@ -1,0 +1,19 @@
+run: run-0e2433686b-6pydvia8
+db: 4 monsters from /mnt/SDCARD/App/ROMiyoo-qa017/assets/db
+ro-miyoo 1cdb634-dirty start: map=assets/maps/prontera.rmap assets=/mnt/SDCARD/App/ROMiyoo-qa017/assets MemAvailable=63952 kB
+map prontera 312x392, 0 monsters, 16 warps, bgm 08.mp3
+startup sdl=2.0.20
+startup video_drivers=Mini
+startup audio_drivers=Miyoo Mini
+render driver: Miyoo Mini
+startup video window=1 renderer=Miyoo Mini texture=1
+[1;31m[MI ERR ]: MI_AO_SetPubAttr[3364]: Dev0 failed to set pub attr!!! error number:0xa0052009!!!
+[0m[1;31m[MI ERR ]: MI_AO_DisableChn[3667]: Dev0 has not been enabled.
+audio: Mix_OpenAudio:  (sound off)
+[0mstartup backend video=Mini audio=-
+init done: VmRSS=14420 kB
+startup frame upload=1 copy=1 present=1 driver=Mini
+exit: 5 s, avg fps=58.2, peak VmHWM=19244 kB
+saved /mnt/SDCARD/App/ROMiyoo-qa017/devtest/run-0e2433686b-6pydvia8/startup/save.dat
+startup cleanup ok
+exit code: 0

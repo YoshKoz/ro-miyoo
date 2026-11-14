@@ -1,0 +1,19 @@
+# build-wsl.sh inputs, 2026-11-14T09:54:58Z
+input steward-fu/sdl2 0631abc8e8916db6f9bc7e2afd0c22913d092a29
+input json-c 9021cdcdd01fc9dbcbe1f06391848c2ac915212f (json-c-0.15-20200726, to be cloned)
+input SDL2_image-2.8.1.tar.gz e4cab9a58c347a490c46723c17553b4e12233cd821d3b993a8475a50497f5a3e
+input SDL2_mixer-2.6.3.tar.gz 7a6ba86a478648ce617e3a5e9277181bc67f7ce9876605eea6affd4a0d6eea8f
+input SDL2_ttf-2.20.2.tar.gz 9dc71ed93487521b107a2c4a9ca6bf43fb62f6bddd5c26b055e6b91418a22053
+input prefix /home/yoshkoz/scratch/arm-main-b/install (empty)
+tool cc arm-linux-gnueabihf-gcc (GNU Toolchain for the A-profile Architecture 8.2-2018-08 (arm-rel-8.23)) 8.2.1 20180802
+tool sysroot /opt/mini/arm-buildroot-linux-gnueabihf/sysroot
+tool cmake cmake version 3.16.9
+env cleared: LDFLAGS=-fuse-ld=mold
+# outputs
+acd5488380da400ac71ef35ede21334a5c765caab8caadd1afd0aa457f15a870  libSDL2.a
+5218e4df16e4088f504829881e2acd69721ab341b3ca92117535df302b543832  libSDL2_image.a
+03403eacdb866a3ec0fdca055087f3a4b51510768392530bd9f77c1e8f1c0e4d  libSDL2_mixer.a
+5b237006ecd1be89cff35903fdbfa8331a977e1caa535c5b5e1b5c36f5f3f727  libSDL2_ttf.a
+b1139287cb8dd36da15d7c74ba68afec1cc37492960d6c9e7fa714e4fb819736  libjson-c.a
+0c30b45194410711536e69715bd162279f0c4eddf1dd1671b2d647b626c2e4ed  hello
+52b3f0651365856abd1ca6321ff2eaae5ae9f8e5fdca94b8c12fba4ce7d0d332  fulltest

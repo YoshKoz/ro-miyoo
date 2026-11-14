@@ -26,6 +26,11 @@ jobs:
           python3 -m py_compile tools/*host*.py
       - name: Continuous synthetic route and negative tests
         run: bash tools/hostcheck.sh
+      - name: Startup gate on the host binary (dummy must fail)
+        run: |
+          ./build.sh host
+          python3 tools/test_startgate.py | tee build/startgate-normal.log
+          python3 -O tools/test_startgate.py | tee build/startgate-O.log
       - name: Device harness fault injection (host only, no SSH)
         run: |
           python3 tools/test_device_harness.py 2>&1 | tee build/device-harness-normal.log
@@ -41,4 +46,5 @@ jobs:
           path: |
             build/hostcheck-*/
             build/device-harness-*.log
+            build/startgate-*.log
           retention-days: 14

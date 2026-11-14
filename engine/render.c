@@ -28,6 +28,10 @@
  * (tab and button slices, menu icons) live here for the whole run; loading is lazy and never evicted. */
 #define UI_CACHE 32                 /* 9-slice frame (9) + tabs (6) + menu icons (2-4) + buttons (3) + room to spare */
 #define NPC_SPR_CACHE 24                 /* map NPC sprites, plus the warp portal sprite */
+/* The client cuts to black on a map change and fades the new map in. Milliseconds measured with prof_now(), so the
+ * length is the same on the handheld and on a host that renders a frame in a millisecond. SDL_GetTicks64 is the
+ * clock the harness wraps, so the fade is testable there; prof_now() would run on real time. */
+#define FADE_MS 280.0
 #define KEY 0xF81Fu                    /* colour key = transparent (RGBA alpha < 128 in the source PNG) */
 
 typedef RoSprFrame SprFrame;
@@ -88,6 +92,7 @@ struct RoRenderer {
     char asset_dir[256];
     char map_name[RO_NAME_LEN];    /* map whose ground and decor are loaded */
     int map_gen;
+    double fade_start;             /* prof_now() ms of the last map change; the world fades in from black */
     Gnd gnd;
     Chunk chunk[CHUNK_SLOTS];
     Decor dec;
@@ -524,8 +529,10 @@ void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *title)
         const int *lo, *hi;
         float t;
         if (i < PANEL_BAR / 2) { lo = stop[0]; hi = stop[1]; t = (float)i / (float)(PANEL_BAR / 2 - 1); }
-        else { lo = stop[1]; hi = stop[2]; t = (float)(i - PANEL_BAR / 2) / (float)(PANEL_BAR - 1 - PANEL_BAR / 2); }        sg_fill(&r->scr, bx, by + i, bw, 1, sg_rgb((int)(lo[0] + (hi[0] - lo[0]) * t), (int)(lo[1] + (hi[1] - lo[1]) * t),
-                                                 (int)(lo[2] + (hi[2] - lo[2]) * t)));
+        else { lo = stop[1]; hi = stop[2]; t = (float)(i - PANEL_BAR / 2) / (float)(PANEL_BAR - 1 - PANEL_BAR / 2); }
+        sg_fill(&r->scr, bx, by + i, bw, 1,
+                sg_rgb((int)(lo[0] + (hi[0] - lo[0]) * t), (int)(lo[1] + (hi[1] - lo[1]) * t),
+                       (int)(lo[2] + (hi[2] - lo[2]) * t)));
     }
     sg_fill(&r->scr, bx, by + PANEL_BAR, bw, 1, sg_rgb(0x3A, 0x46, 0x60));
     if (title) {   /* centred, white with the client's one-pixel dark shadow */
@@ -728,6 +735,38 @@ static void ground_rotated(RoRenderer *r, const Cam *c, SgSurf *dst, float scale
         }
 }
 
+/* Flat decor (flower beds, floor blocks, tree bases, graves): the client draws these as geometry lying on the
+ * ground, so a billboard turns them into a patch of lawn pasted over the pavement. They are plane-projected
+ * instead: ro_decor.py renders the model from above and the quad is mapped through the same camera transform as a
+ * ground cell, so it lies flat at every camera angle. Drawn with the ground, before any entity, so the player
+ * walks over it. */
+static void draw_flat_decor(RoRenderer *r, const Cam *c, SgSurf *dst, float scale)
+{
+    if (!r->dec.meta.n_types || !r->dec.tex) return;
+    const float ox = dst->w * 0.5f, oy = dst->h * 0.5f;
+    float box[4];
+    cam_world_box(c, box);
+    for (int i = 0; i < r->dec.meta.n_inst; i++) {
+        const RoDecInst *d = &r->dec.meta.i[i];
+        const RoDecType *t = &r->dec.meta.t[d->type];
+        if (!(t->flags & RO_DEC_FLAT)) continue;
+        float fw = (float)t->fw * 0.01f, fd = (float)t->fd * 0.01f;   /* cells */
+        float x0 = (d->x - fw * 0.5f) * RO_TILE, y0 = (d->y - fd * 0.5f) * RO_TILE;
+        float x1 = x0 + fw * RO_TILE, y1 = y0 + fd * RO_TILE;
+        if (x1 < box[0] || x0 > box[2] || y1 < box[1] || y0 > box[3]) continue;
+        const SgSurf *tex = decor_tex(&r->dec, d->type);
+        if (!tex) continue;
+        float exx, exy, eyx, eyy;
+        ro_view_rot(c->yaw, fw * RO_TILE * ZOOM * scale, 0, &exx, &exy);
+        ro_view_rot(c->yaw, 0, fd * RO_TILE * ZOOM * scale, &eyx, &eyy);
+        float px = (cam_x(c, x0, y0) - RO_SCREEN_W * 0.5f) * scale + ox;
+        float py = (cam_y(c, x0, y0) - RO_SCREEN_H * 0.5f) * scale + oy;
+        sg_affine_quad(dst, px, py, exx, exy, eyx, eyy, tex, 0, 0, (float)tex->w, 0, 0, (float)tex->h,
+                       255, 255, 255, (int)KEY);
+        r->prof.sprites++;
+    }
+}
+
 /* Placeholder tiles for a turned camera, from the procedural atlas. */
 static void tiles_rotated(RoRenderer *r, const RoWorld *w, const Cam *c, SgSurf *dst, float scale)
 {
@@ -760,6 +799,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         snprintf(path, sizeof path, "%s/%s.rmap", w->dir, w->map.name);
         load_map_assets(r, path);
         r->map_gen = w->map_gen;
+        r->fade_start = (double)SDL_GetTicks64();   /* black now, the new map fades in over FADE_MS */
         memset(r->moving, 0, sizeof r->moving);
         r->last_pos_ok = 0;
     }
@@ -792,13 +832,16 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
                 }
                 else sg_fill(scr, ccx * CHUNK_PX - camx, ccy * CHUNK_PX - camy, CHUNK_PX, CHUNK_PX, 0);
             }
+        draw_flat_decor(r, &cam, scr, 1.0f);
     } else if (r->gnd.c) {
         if (r->half.px) {
             sg_fill(&r->half, 0, 0, r->half.w, r->half.h, 0);
             ground_rotated(r, &cam, &r->half, 0.5f);
+            draw_flat_decor(r, &cam, &r->half, 0.5f);
             sg_scale2x(scr, &r->half);
         } else {
             ground_rotated(r, &cam, scr, 1.0f);
+            draw_flat_decor(r, &cam, scr, 1.0f);
         }
     } else if (cam.yaw == 0) {
         int tx0 = (int)floorf((cam.px + cam.vx - RO_SCREEN_W / (2 * ZOOM)) / RO_TILE);
@@ -872,6 +915,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     for (int i = 0, nd = 0; i < r->dec.meta.n_inst && nd < MAX_VIS_DECOR; i++) {
         const RoDecInst *d = &r->dec.meta.i[i];
         const RoDecType *t = &r->dec.meta.t[d->type];
+        if (t->flags & RO_DEC_FLAT) continue;   /* drawn with the ground, not as a billboard */
         float s = (float)d->scale / 100.0f;
         float fx = cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE);
         float fy = cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE);
@@ -1033,4 +1077,12 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         text_line(r, line, 8, RO_SCREEN_H - 52, 0.7f, 0.9f, 1);
     }
     prof_mark(r, RP_HUD, &prof_t); /* minus the SDL_ttf time moved to RP_TEXT in text_line */
+
+    /* The world fades in after a map change, the way the client does it. Drawn last so it also dims the HUD of the
+     * new map, but before ro_ui_draw, which paints the menu over the finished frame. */
+    double since = (double)SDL_GetTicks64() - r->fade_start;
+    if (since < FADE_MS) {
+        int a = (int)((1.0 - since / FADE_MS) * 32.0);
+        if (a > 0) sg_blend(&r->scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, sg_rgb(0, 0, 0), a);
+    }
 }
