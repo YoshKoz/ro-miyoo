@@ -1,0 +1,66 @@
+# Candidate identity: PKG-007 host build, 2026-11-14
+
+## Source
+
+    candidate commit   c1e5423cff75e554a75c837348f205f7dc394a3d
+    branch             fix/pkg-007-host-verify  (YoshKoz/ro-miyoo)
+    base               main bd9a6f0 + PR #46 commits ae2380c8, cf52b3f (cherry-picks 72de670, 11d1e2d)
+                       + pin fix c1e5423
+    tracked worktree   clean (only the gitignored playtest-results/2026-11-13-devtest/ was untracked)
+    embedded version   -DRO_VERSION="c1e5423" (build.sh:24, git describe --always --dirty)
+
+The ARM binaries embed the source commit, so their sha256 identifies the commit as well as the code. Rebuilding from
+the same commit and prefix reproduces them byte for byte (verified: `build.sh arm` twice → same sha256).
+
+## ARM binaries (this candidate)
+
+    b67efdb4ffb259986a68d3593df3d691c9b3cf45a59b132c3dd5420764ba4dfc  build/ro_miyoo      1412380 bytes
+    c8dc741036a7b6f27539d08318d0726cf956af14e4912349f24af3d9ee4afa31  build/robench       1083996 bytes
+    4a51f6ee51e7b0e5c99dfdb487e9c9db9653d1b7a1cc8aec7ecdb8e4cdeae382  build/robench_gl    1075908 bytes
+
+The earlier dossier recorded `ro_miyoo` `876d1530…` for `cf52b3f`. The engine sources are identical between
+`cf52b3f` and this candidate; the difference is the embedded `RO_VERSION` string, which carries the commit.
+
+## Helper binaries (QA-017 input, cross-compiled from the same source, not installed anywhere)
+
+    41c2b1e7e57ca9e8bd1c15b9d0b56e7374eeafe4995f8b92a97cfbedc482a9c3  rod      (ARM EABI5 hard-float, ROD_OWNED_V1)
+    c0953a3fad2d1c492e730ace3c0407df692c01baa48129b7f4402cbcbbb15c54  keytap   (ARM EABI5 hard-float, KEYTAP_OWNED_V1)
+
+Recipe: `docs/device-harness-hardening.md` (the two `${MIYOO_CROSS}gcc` lines). Both reproducible (rebuilt twice,
+identical). They are **not** inside `ROMiyoo-playtest.zip`; QA-017 has to place them next to `ro_miyoo`.
+
+## Package
+
+    c17700fa37e857184bb901f51e41707611ca5b8f42b5dad41f32ae1e57d64c50  build/ROMiyoo-playtest.zip   (first run)
+    e6957616622c694aff4b54cb9456ef6a45518b9af3bd1798a458fa7ec5789d06  build/ROMiyoo-playtest.zip   (second run)
+    content-manifest-sha256  8b328db4f130c3696ac8569069a09567fdf5b910d0de07c505e2fefacb53466f
+    339 files, 67071105 bytes uncompressed, 38440527 bytes zipped
+
+Two consecutive `build.sh package` runs produce different zip sha256 (zip stores per-file mtimes) but an identical
+set of 339 files with identical hashes — the `content-manifest-sha256` above is sha256 over the sorted
+`sha256  path` list. Compare that value, not the zip hash, when checking a device install.
+
+Bundled device libraries (`App/ROMiyoo/lib/`):
+
+    58e07aec9d59058b02c3ab8478038eec7e7c7964bedb8707f369998425692570  libEGL.so
+    80374f563291d83042f1fe1970f9c99063bcd48f1578cfec83ea8613d36382fe  libGLESv2.so
+    d02176214e8b06287d1ccb6f4fbd43f69c1ff7ef403e9d1889b304293d0fbba6  libfreetype.so.6
+    d4e57704e545fcf5102abbb52c6fa54ce63d467afbb323cdaf74e861244d2fc6  libbz2.so.1.0
+    07d588538e7922145f163fbbba33806269e345de4c7d292c2ac44b128b3b217d  libpng16.so.16
+    480907f680d4feea4d98a10aa0355fd73fa8aacf21fd67ce84b1a65d4de24e73  libz.so.1
+
+## Prefix produced by this build (archive hashes are per-build, see RESULTS §4)
+
+    3615e8c680a7f064b691798898f1f81350e1b73016759c47d47a5089b87fae16  libSDL2.a
+    0a790daffd8b19132b2722a3f05b187f6d1d4502adb480da19e0fc6f42a480de  libSDL2_image.a
+    2968a45bb3753eecfb3f7554a14f3c60e707a97b8bf9ec850dad9336e681d162  libSDL2_mixer.a
+    9ba96ebbe5a5e4d78ee5b9f6eddd6a08525a2ae98dfb8f05e6fb23f1abd03a92  libSDL2_ttf.a
+    25122a39cccafd103b20a0265299177bcf98725a9ac594b84d2be3ee178622fb  libjson-c.a
+
+## M0 gate binaries
+
+    5a9d89a032fabfbc0f6afeafa724057f26572c99e41f96bf841f047ad595cb81  out/hello
+    7cb1875b0f323342fc616394c2a29132d449dd2f5c2d1854db326493bec1d9ec  out/fulltest
+
+Both ARM EABI5 hard-float. These two hashes are identical across all three build directories of this round, while
+the five `.a` archives are not (member mtimes inside the archive) — which is exactly the point of RESULTS §4.

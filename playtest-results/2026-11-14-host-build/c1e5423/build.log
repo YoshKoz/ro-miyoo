@@ -1,0 +1,1011 @@
+# build-wsl.sh inputs, 2026-11-14T08:37:21Z
+input steward-fu/sdl2 0631abc8e8916db6f9bc7e2afd0c22913d092a29
+input json-c 9021cdcdd01fc9dbcbe1f06391848c2ac915212f (json-c-0.15-20200726, to be cloned)
+input SDL2_image-2.8.1.tar.gz e4cab9a58c347a490c46723c17553b4e12233cd821d3b993a8475a50497f5a3e
+input SDL2_mixer-2.6.3.tar.gz 7a6ba86a478648ce617e3a5e9277181bc67f7ce9876605eea6affd4a0d6eea8f
+input SDL2_ttf-2.20.2.tar.gz 9dc71ed93487521b107a2c4a9ca6bf43fb62f6bddd5c26b055e6b91418a22053
+input prefix /home/yoshkoz/scratch/pkg007-run3/prefix (empty)
+tool cc arm-linux-gnueabihf-gcc (GNU Toolchain for the A-profile Architecture 8.2-2018-08 (arm-rel-8.23)) 8.2.1 20180802
+tool sysroot /opt/mini/arm-buildroot-linux-gnueabihf/sysroot
+tool cmake cmake version 3.16.9
+env cleared: LDFLAGS=-fuse-ld=mold
+warning: refs/tags/json-c-0.15-20200726 da405092bc764a32b92554578a0d1b839abf3250 is not a commit!
+Note: switching to '9021cdcdd01fc9dbcbe1f06391848c2ac915212f'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+-- The C compiler identification is GNU 8.2.1
+-- Check for working C compiler: /opt/mini/bin/arm-linux-gnueabihf-gcc
+-- Check for working C compiler: /opt/mini/bin/arm-linux-gnueabihf-gcc -- works
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for sys/resource.h
+-- Looking for sys/resource.h - found
+-- Looking for getrusage
+-- Looking for getrusage - found
+-- Wrote /home/yoshkoz/scratch/pkg007-run3/steward/dependency/json-c/build/apps_config.h
+-- Looking for fcntl.h
+-- Looking for fcntl.h - found
+-- Looking for inttypes.h
+-- Looking for inttypes.h - found
+-- Looking for stdarg.h
+-- Looking for stdarg.h - found
+-- Looking for strings.h
+-- Looking for strings.h - found
+-- Looking for string.h
+-- Looking for string.h - found
+-- Looking for syslog.h
+-- Looking for syslog.h - found
+-- Looking for 4 include files stdlib.h, ..., float.h
+-- Looking for 4 include files stdlib.h, ..., float.h - found
+-- Looking for unistd.h
+-- Looking for unistd.h - found
+-- Looking for sys/types.h
+-- Looking for sys/types.h - found
+-- Looking for dlfcn.h
+-- Looking for dlfcn.h - found
+-- Looking for endian.h
+-- Looking for endian.h - found
+-- Looking for limits.h
+-- Looking for limits.h - found
+-- Looking for locale.h
+-- Looking for locale.h - found
+-- Looking for memory.h
+-- Looking for memory.h - found
+-- Looking for stdint.h
+-- Looking for stdint.h - found
+-- Looking for stdlib.h
+-- Looking for stdlib.h - found
+-- Looking for sys/cdefs.h
+-- Looking for sys/cdefs.h - found
+-- Looking for sys/param.h
+-- Looking for sys/param.h - found
+-- Looking for sys/stat.h
+-- Looking for sys/stat.h - found
+-- Looking for xlocale.h
+-- Looking for xlocale.h - not found
+-- Looking for _isnan
+-- Looking for _isnan - not found
+-- Looking for _finite
+-- Looking for _finite - not found
+-- Looking for INFINITY
+-- Looking for INFINITY - found
+-- Looking for isinf
+-- Looking for isinf - found
+-- Looking for isnan
+-- Looking for isnan - found
+-- Looking for nan
+-- Looking for nan - found
+-- Looking for _doprnt
+-- Looking for _doprnt - not found
+-- Looking for snprintf
+-- Looking for snprintf - found
+-- Looking for vasprintf
+-- Looking for vasprintf - found
+-- Looking for vsnprintf
+-- Looking for vsnprintf - found
+-- Looking for vprintf
+-- Looking for vprintf - found
+-- Looking for open
+-- Looking for open - found
+-- Looking for realloc
+-- Looking for realloc - found
+-- Looking for setlocale
+-- Looking for setlocale - found
+-- Looking for uselocale
+-- Looking for uselocale - found
+-- Looking for strcasecmp
+-- Looking for strcasecmp - found
+-- Looking for strncasecmp
+-- Looking for strncasecmp - found
+-- Looking for strdup
+-- Looking for strdup - found
+-- Looking for strerror
+-- Looking for strerror - found
+-- Looking for vsyslog
+-- Looking for vsyslog - found
+-- Looking for strtoll
+-- Looking for strtoll - found
+-- Looking for strtoull
+-- Looking for strtoull - found
+-- Looking for stddef.h
+-- Looking for stddef.h - found
+-- Check size of int
+-- Check size of int - done
+-- Check size of int64_t
+-- Check size of int64_t - done
+-- Check size of long
+-- Check size of long - done
+-- Check size of long long
+-- Check size of long long - done
+-- Check size of size_t
+-- Check size of size_t - done
+-- Check size of ssize_t
+-- Check size of ssize_t - done
+-- Performing Test HAS_GNU_WARNING_LONG
+-- Performing Test HAS_GNU_WARNING_LONG - Failed
+-- Performing Test HAVE_ATOMIC_BUILTINS
+-- Performing Test HAVE_ATOMIC_BUILTINS - Success
+-- Performing Test HAVE___THREAD
+-- Performing Test HAVE___THREAD - Success
+-- Wrote /home/yoshkoz/scratch/pkg007-run3/steward/dependency/json-c/build/config.h
+-- Wrote /home/yoshkoz/scratch/pkg007-run3/steward/dependency/json-c/build/json_config.h
+-- Performing Test REENTRANT_WORKS
+-- Performing Test REENTRANT_WORKS - Success
+-- Performing Test BSYMBOLIC_WORKS
+-- Performing Test BSYMBOLIC_WORKS - Success
+-- Performing Test VERSION_SCRIPT_WORKS
+-- Performing Test VERSION_SCRIPT_WORKS - Success
+-- Could NOT find Doxygen (missing: DOXYGEN_EXECUTABLE) 
+Warning: doxygen not found, the 'doc' target will not be included
+-- Configuring done
+-- Generating done
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    CMAKE_POLICY_VERSION_MINIMUM
+
+
+-- Build files have been written to: /home/yoshkoz/scratch/pkg007-run3/steward/dependency/json-c/build
+Scanning dependencies of target json-c
+[  4%] Building C object CMakeFiles/json-c.dir/debug.c.o
+[  4%] Building C object CMakeFiles/json-c.dir/arraylist.c.o
+[  4%] Building C object CMakeFiles/json-c.dir/json_c_version.c.o
+[  5%] Building C object CMakeFiles/json-c.dir/json_object.c.o
+[  7%] Building C object CMakeFiles/json-c.dir/json_object_iterator.c.o
+[  8%] Building C object CMakeFiles/json-c.dir/json_pointer.c.o
+[ 10%] Building C object CMakeFiles/json-c.dir/json_tokener.c.o
+[ 11%] Building C object CMakeFiles/json-c.dir/json_util.c.o
+[ 14%] Building C object CMakeFiles/json-c.dir/json_visit.c.o
+[ 13%] Building C object CMakeFiles/json-c.dir/linkhash.c.o
+[ 16%] Building C object CMakeFiles/json-c.dir/printbuf.c.o
+[ 17%] Building C object CMakeFiles/json-c.dir/random_seed.c.o
+[ 19%] Building C object CMakeFiles/json-c.dir/strerror_override.c.o
+[ 20%] Linking C static library libjson-c.a
+[ 20%] Built target json-c
+Scanning dependencies of target test_float
+Scanning dependencies of target test_compare
+Scanning dependencies of target test_parse
+Scanning dependencies of target test_cast
+Scanning dependencies of target test2Formatted
+Scanning dependencies of target testReplaceExisting
+Scanning dependencies of target test_deep_copy
+[ 22%] Building C object tests/CMakeFiles/test_float.dir/test_float.c.o
+Scanning dependencies of target test_double_serializer
+Scanning dependencies of target test2
+Scanning dependencies of target test1
+Scanning dependencies of target test_json_pointer
+Scanning dependencies of target test_visit
+Scanning dependencies of target test_set_serializer
+Scanning dependencies of target test4
+[ 23%] Building C object tests/CMakeFiles/test_compare.dir/test_compare.c.o
+Scanning dependencies of target test_int_add
+Scanning dependencies of target test_charcase
+[ 25%] Building C object tests/CMakeFiles/test_cast.dir/test_cast.c.o
+[ 28%] Building C object tests/CMakeFiles/test_deep_copy.dir/test_deep_copy.c.o
+[ 28%] Building C object tests/CMakeFiles/test_parse.dir/test_parse.c.o
+[ 29%] Building C object tests/CMakeFiles/testReplaceExisting.dir/testReplaceExisting.c.o
+[ 32%] Building C object tests/CMakeFiles/test2Formatted.dir/test2.c.o
+[ 32%] Building C object tests/CMakeFiles/test1.dir/test1.c.o
+[ 38%] Building C object tests/CMakeFiles/test_int_add.dir/test_int_add.c.o
+[ 37%] Building C object tests/CMakeFiles/test2.dir/test2.c.o
+[ 38%] Building C object tests/CMakeFiles/test_charcase.dir/test_charcase.c.o
+[ 37%] Building C object tests/CMakeFiles/test4.dir/test4.c.o
+[ 40%] Building C object tests/CMakeFiles/test_visit.dir/test_visit.c.o
+[ 41%] Building C object tests/CMakeFiles/test_double_serializer.dir/test_double_serializer.c.o
+[ 43%] Building C object tests/CMakeFiles/test_set_serializer.dir/test_set_serializer.c.o
+[ 44%] Building C object tests/CMakeFiles/test_json_pointer.dir/test_json_pointer.c.o
+[ 46%] Linking C executable test_float
+[ 47%] Building C object tests/CMakeFiles/test2Formatted.dir/parse_flags.c.o
+[ 49%] Linking C executable test4
+[ 50%] Linking C executable test_cast
+[ 52%] Linking C executable test2
+[ 53%] Linking C executable test_charcase
+[ 55%] Linking C executable test_int_add
+[ 56%] Linking C executable testReplaceExisting
+[ 58%] Linking C executable test_set_serializer
+[ 59%] Linking C executable test_double_serializer
+[ 61%] Linking C executable test_visit
+[ 62%] Linking C executable test_compare
+[ 64%] Linking C executable test_deep_copy
+[ 65%] Linking C executable test1
+[ 67%] Linking C executable test_parse
+[ 67%] Built target test4
+[ 67%] Built target test2
+[ 67%] Built target test_cast
+[ 67%] Built target test_int_add
+Scanning dependencies of target test_set_value
+Scanning dependencies of target test_printbuf
+Scanning dependencies of target test_null
+[ 67%] Built target testReplaceExisting
+[ 67%] Built target test_set_serializer
+Scanning dependencies of target test1Formatted
+[ 67%] Built target test_visit
+[ 70%] Building C object tests/CMakeFiles/test_null.dir/test_null.c.o
+[ 70%] Building C object tests/CMakeFiles/test_printbuf.dir/test_printbuf.c.o
+[ 70%] Built target test_double_serializer
+[ 71%] Building C object tests/CMakeFiles/test_set_value.dir/test_set_value.c.o
+[ 73%] Building C object tests/CMakeFiles/test1Formatted.dir/test1.c.o
+Scanning dependencies of target test_locale
+Scanning dependencies of target test_parse_int64
+[ 73%] Built target test_compare
+Scanning dependencies of target test_object_iterator
+Scanning dependencies of target test_util_file
+[ 73%] Built target test_deep_copy
+[ 73%] Built target test1
+[ 74%] Building C object tests/CMakeFiles/test_parse_int64.dir/test_parse_int64.c.o
+[ 74%] Built target test_parse
+[ 76%] Building C object tests/CMakeFiles/test_locale.dir/test_locale.c.o
+[ 77%] Building C object tests/CMakeFiles/test_object_iterator.dir/test_object_iterator.c.o
+[ 79%] Building C object tests/CMakeFiles/test1Formatted.dir/parse_flags.c.o
+Scanning dependencies of target json_parse
+[ 80%] Building C object tests/CMakeFiles/test_util_file.dir/test_util_file.c.o
+[ 82%] Building C object tests/CMakeFiles/test_util_file.dir/__/strerror_override.c.o
+[ 82%] Built target test_float
+[ 83%] Building C object apps/CMakeFiles/json_parse.dir/json_parse.c.o
+[ 85%] Linking C executable test2Formatted
+[ 85%] Built target test_charcase
+[ 86%] Linking C executable test_null
+[ 88%] Linking C executable test_json_pointer
+[ 89%] Linking C executable test_set_value
+[ 91%] Linking C executable test_object_iterator
+[ 92%] Linking C executable test_parse_int64
+[ 94%] Linking C executable test_printbuf
+[ 97%] Linking C executable test1Formatted
+[ 95%] Linking C executable test_locale
+[ 97%] Built target test2Formatted
+[ 98%] Linking C executable test_util_file
+[ 98%] Built target test_null
+[ 98%] Built target test_set_value
+[ 98%] Built target test_object_iterator
+[ 98%] Built target test_json_pointer
+[100%] Linking C executable json_parse
+[100%] Built target test_printbuf
+[100%] Built target test_parse_int64
+[100%] Built target test1Formatted
+[100%] Built target test_locale
+[100%] Built target test_util_file
+[100%] Built target json_parse
+[ 20%] Built target json-c
+[ 26%] Built target test_float
+[ 26%] Built target test_cast
+[ 29%] Built target test_charcase
+[ 32%] Built target test_deep_copy
+[ 35%] Built target test_int_add
+[ 40%] Built target test2Formatted
+[ 43%] Built target test_parse
+[ 46%] Built target test_compare
+[ 49%] Built target testReplaceExisting
+[ 52%] Built target test1
+[ 58%] Built target test2
+[ 58%] Built target test4
+[ 61%] Built target test_visit
+[ 64%] Built target test_json_pointer
+[ 67%] Built target test_double_serializer
+[ 70%] Built target test_set_value
+[ 73%] Built target test_set_serializer
+[ 77%] Built target test_locale
+[ 79%] Built target test_parse_int64
+[ 85%] Built target test_null
+[ 85%] Built target test_printbuf
+[ 89%] Built target test1Formatted
+[ 97%] Built target test_util_file
+[ 97%] Built target test_object_iterator
+[100%] Built target json_parse
+Install the project...
+-- Install configuration: "Release"
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/libjson-c.a
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/json-c/json-c-targets.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/json-c/json-c-targets-release.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/json-c/json-c-config.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/pkgconfig/json-c.pc
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/json_config.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/json.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/arraylist.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/debug.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/json_c_version.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/json_inttypes.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/json_object.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/json_object_iterator.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/json_pointer.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/json_tokener.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/json_types.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/json_util.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/json_visit.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/linkhash.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/json-c/printbuf.h
+Generating build information using autoconf
+This may take a while ...
+configure.ac:328: warning: The macro `AC_HEADER_STDC' is obsolete.
+configure.ac:328: You should run autoupdate.
+./lib/autoconf/headers.m4:704: AC_HEADER_STDC is expanded from...
+configure.ac:328: the top level
+Now you are ready to run ./configure
+checking build system type... x86_64-pc-linux-gnu
+checking host system type... arm-unknown-linux-gnueabihf
+checking how to print strings... printf
+checking for arm-linux-gnueabihf-gcc... /opt/mini/bin/arm-linux-gnueabihf-gcc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... yes
+checking for suffix of object files... o
+checking whether the compiler supports GNU C... yes
+checking whether /opt/mini/bin/arm-linux-gnueabihf-gcc accepts -g... yes
+checking for /opt/mini/bin/arm-linux-gnueabihf-gcc option to enable C11 features... none needed
+checking for a sed that does not truncate output... /usr/bin/sed
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for egrep... /usr/bin/grep -E
+checking for fgrep... /usr/bin/grep -F
+checking for ld used by /opt/mini/bin/arm-linux-gnueabihf-gcc... /opt/mini/bin/arm-linux-gnueabihf-ld
+checking if the linker (/opt/mini/bin/arm-linux-gnueabihf-ld) is GNU ld... yes
+checking for BSD- or MS-compatible name lister (nm)... /opt/mini/bin/arm-linux-gnueabihf-nm -B
+checking the name lister (/opt/mini/bin/arm-linux-gnueabihf-nm -B) interface... BSD nm
+checking whether ln -s works... yes
+checking the maximum length of command line arguments... 3145728
+checking how to convert x86_64-pc-linux-gnu file names to arm-unknown-linux-gnueabihf format... func_convert_file_noop
+checking how to convert x86_64-pc-linux-gnu file names to toolchain format... func_convert_file_noop
+checking for /opt/mini/bin/arm-linux-gnueabihf-ld option to reload object files... -r
+checking for arm-linux-gnueabihf-objdump... arm-linux-gnueabihf-objdump
+checking how to recognize dependent libraries... pass_all
+checking for arm-linux-gnueabihf-dlltool... no
+checking for dlltool... no
+checking how to associate runtime and link libraries... printf %s\n
+checking for arm-linux-gnueabihf-ar... /opt/mini/bin/arm-linux-gnueabihf-ar
+checking for archiver @FILE support... @
+checking for arm-linux-gnueabihf-strip... arm-linux-gnueabihf-strip
+checking for arm-linux-gnueabihf-ranlib... /opt/mini/bin/arm-linux-gnueabihf-ranlib
+checking for gawk... gawk
+checking command to parse /opt/mini/bin/arm-linux-gnueabihf-nm -B output from /opt/mini/bin/arm-linux-gnueabihf-gcc object... ok
+checking for sysroot... no
+checking for a working dd... /usr/bin/dd
+checking how to truncate binary pipes... /usr/bin/dd bs=4096 count=1
+checking for arm-linux-gnueabihf-mt... no
+checking for mt... no
+checking if : is a manifest tool... no
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for dlfcn.h... yes
+checking for objdir... .libs
+checking if /opt/mini/bin/arm-linux-gnueabihf-gcc supports -fno-rtti -fno-exceptions... no
+checking for /opt/mini/bin/arm-linux-gnueabihf-gcc option to produce PIC... -fPIC -DPIC
+checking if /opt/mini/bin/arm-linux-gnueabihf-gcc PIC flag -fPIC -DPIC works... yes
+checking if /opt/mini/bin/arm-linux-gnueabihf-gcc static flag -static works... yes
+checking if /opt/mini/bin/arm-linux-gnueabihf-gcc supports -c -o file.o... yes
+checking if /opt/mini/bin/arm-linux-gnueabihf-gcc supports -c -o file.o... (cached) yes
+checking whether the /opt/mini/bin/arm-linux-gnueabihf-gcc linker (/opt/mini/bin/arm-linux-gnueabihf-ld) supports shared libraries... yes
+checking dynamic linker characteristics... GNU/Linux ld.so
+checking how to hardcode library paths into programs... immediate
+checking whether stripping libraries is possible... yes
+checking if libtool supports shared libraries... yes
+checking whether to build shared libraries... no
+checking whether to build static libraries... yes
+checking for arm-linux-gnueabihf-windres... no
+checking for windres... no
+checking for arm-linux-gnueabihf-gcc... (cached) /opt/mini/bin/arm-linux-gnueabihf-gcc
+checking whether the compiler supports GNU C... (cached) yes
+checking whether /opt/mini/bin/arm-linux-gnueabihf-gcc accepts -g... (cached) yes
+checking for /opt/mini/bin/arm-linux-gnueabihf-gcc option to enable C11 features... (cached) none needed
+checking whether the compiler supports GNU C++... yes
+checking whether /opt/mini/bin/arm-linux-gnueabihf-g++ accepts -g... yes
+checking for /opt/mini/bin/arm-linux-gnueabihf-g++ option to enable C++11 features... none needed
+checking how to run the C++ preprocessor... /opt/mini/bin/arm-linux-gnueabihf-g++ -E
+checking for ld used by /opt/mini/bin/arm-linux-gnueabihf-g++... /opt/mini/bin/arm-linux-gnueabihf-ld
+checking if the linker (/opt/mini/bin/arm-linux-gnueabihf-ld) is GNU ld... yes
+checking whether the /opt/mini/bin/arm-linux-gnueabihf-g++ linker (/opt/mini/bin/arm-linux-gnueabihf-ld) supports shared libraries... yes
+checking for /opt/mini/bin/arm-linux-gnueabihf-g++ option to produce PIC... -fPIC -DPIC
+checking if /opt/mini/bin/arm-linux-gnueabihf-g++ PIC flag -fPIC -DPIC works... yes
+checking if /opt/mini/bin/arm-linux-gnueabihf-g++ static flag -static works... yes
+checking if /opt/mini/bin/arm-linux-gnueabihf-g++ supports -c -o file.o... yes
+checking if /opt/mini/bin/arm-linux-gnueabihf-g++ supports -c -o file.o... (cached) yes
+checking whether the /opt/mini/bin/arm-linux-gnueabihf-g++ linker (/opt/mini/bin/arm-linux-gnueabihf-ld) supports shared libraries... yes
+checking dynamic linker characteristics... (cached) GNU/Linux ld.so
+checking how to hardcode library paths into programs... immediate
+checking for a BSD-compatible install... /usr/bin/install -c
+checking whether make sets $(MAKE)... yes
+checking for arm-linux-gnueabihf-pkg-config... no
+checking for pkg-config... /opt/mini/bin/pkg-config
+configure: WARNING: using cross tools not prefixed with host triplet
+checking pkg-config is at least version 0.9.0... yes
+checking for an ANSI C-conforming const... yes
+checking for inline... inline
+checking for working volatile... yes
+checking for GCC -MMD -MT option... yes
+checking for linker option --no-undefined... yes
+checking for linker option --dynamicbase... no
+checking for linker option --nxcompat... no
+checking for linker option --high-entropy-va... no
+checking for egrep... (cached) /usr/bin/grep -E
+checking for sys/types.h... (cached) yes
+checking for stdio.h... (cached) yes
+checking for stdlib.h... (cached) yes
+checking for stddef.h... yes
+checking for stdarg.h... yes
+checking for malloc.h... yes
+checking for memory.h... yes
+checking for string.h... (cached) yes
+checking for strings.h... (cached) yes
+checking for wchar.h... yes
+checking for inttypes.h... (cached) yes
+checking for stdint.h... (cached) yes
+checking for limits.h... yes
+checking for ctype.h... yes
+checking for math.h... yes
+checking for float.h... yes
+checking for iconv.h... yes
+checking for signal.h... yes
+checking for size_t... yes
+checking how to run the C preprocessor... /opt/mini/bin/arm-linux-gnueabihf-gcc -E
+checking for M_PI in math.h... yes
+checking for working alloca.h... yes
+checking for alloca... yes
+checking for working memcmp... no
+checking for working strtod... no
+checking for pow... no
+checking for pow in -lm... yes
+checking for mprotect... yes
+checking for malloc... yes
+checking for calloc... yes
+checking for realloc... yes
+checking for free... yes
+checking for getenv... yes
+checking for setenv... yes
+checking for putenv... yes
+checking for unsetenv... yes
+checking for qsort... yes
+checking for abs... yes
+checking for bcopy... yes
+checking for memset... yes
+checking for memcpy... yes
+checking for memmove... yes
+checking for wcslen... yes
+checking for wcslcpy... no
+checking for wcslcat... no
+checking for _wcsdup... no
+checking for wcsdup... yes
+checking for wcsstr... yes
+checking for wcscmp... yes
+checking for wcsncmp... yes
+checking for wcscasecmp... yes
+checking for _wcsicmp... no
+checking for wcsncasecmp... yes
+checking for _wcsnicmp... no
+checking for strlen... yes
+checking for strlcpy... no
+checking for strlcat... no
+checking for _strrev... no
+checking for _strupr... no
+checking for _strlwr... no
+checking for index... yes
+checking for rindex... yes
+checking for strchr... yes
+checking for strrchr... yes
+checking for strstr... yes
+checking for strtok_r... yes
+checking for itoa... no
+checking for _ltoa... no
+checking for _uitoa... no
+checking for _ultoa... no
+checking for strtol... yes
+checking for strtoul... yes
+checking for _i64toa... no
+checking for _ui64toa... no
+checking for strtoll... yes
+checking for strtoull... yes
+checking for atoi... yes
+checking for atof... yes
+checking for strcmp... yes
+checking for strncmp... yes
+checking for _stricmp... no
+checking for strcasecmp... yes
+checking for _strnicmp... no
+checking for strncasecmp... yes
+checking for vsscanf... yes
+checking for vsnprintf... yes
+checking for fopen64... yes
+checking for fseeko... yes
+checking for fseeko64... yes
+checking for sigaction... yes
+checking for setjmp... yes
+checking for nanosleep... yes
+checking for sysconf... yes
+checking for sysctlbyname... no
+checking for getauxval... yes
+checking for elf_aux_info... no
+checking for poll... yes
+checking for _Exit... yes
+checking for pow in -lm... (cached) yes
+checking for acos... yes
+checking for acosf... yes
+checking for asin... yes
+checking for asinf... yes
+checking for atan... yes
+checking for atanf... yes
+checking for atan2... yes
+checking for atan2f... yes
+checking for ceil... yes
+checking for ceilf... yes
+checking for copysign... yes
+checking for copysignf... yes
+checking for cos... yes
+checking for cosf... yes
+checking for exp... yes
+checking for expf... yes
+checking for fabs... yes
+checking for fabsf... yes
+checking for floor... yes
+checking for floorf... yes
+checking for trunc... yes
+checking for truncf... yes
+checking for fmod... yes
+checking for fmodf... yes
+checking for log... yes
+checking for logf... yes
+checking for log10... yes
+checking for log10f... yes
+checking for lround... yes
+checking for lroundf... yes
+checking for pow... (cached) no
+checking for powf... yes
+checking for round... yes
+checking for roundf... yes
+checking for scalbn... yes
+checking for scalbnf... yes
+checking for sin... yes
+checking for sinf... yes
+checking for sqrt... yes
+checking for sqrtf... yes
+checking for tan... yes
+checking for tanf... yes
+checking for iconv_open in -liconv... no
+checking for iconv... yes
+checking for struct sigaction.sa_sigaction... yes
+checking for libunwind.h... no
+checking for GCC builtin atomic operations... yes
+checking for GCC -mmmx option... no
+checking for GCC -m3dnow option... no
+checking for GCC -msse option... no
+checking for immintrin.h... no
+checking for Altivec with GCC altivec.h and -maltivec option... no
+checking for Altivec with GCC -maltivec option... no
+checking for Altivec with GCC altivec.h and -faltivec option... no
+checking for Altivec with GCC -faltivec option... no
+checking for GCC -Wall option... yes
+checking for necessary GCC -Wno-multichar option... no
+checking for GCC -fno-strict-aliasing option... yes
+checking for GCC -fvisibility=hidden option... yes
+checking for GCC -Wdeclaration-after-statement option... yes
+checking for dlfcn.h... (cached) yes
+checking for dlopen in -lc... no
+checking for dlopen in -ldl... yes
+checking for dlopen... yes
+checking for O_CLOEXEC... yes
+checking for artsc-config... no
+checking for esd-config... no
+checking for ESD - version >= 0.2.8... no
+*** The esd-config script installed by ESD could not be found
+*** If ESD was installed in PREFIX, make sure PREFIX/bin is in
+*** your path, or set the ESD_CONFIG environment variable to the
+*** full path to esd-config.
+checking for audio/audiolib.h... no
+checking for AuOpenServer in -laudio... no
+checking for NAS audio support... no
+checking for samplerate.h... no
+checking for bcm_host brcmegl... no
+checking for Raspberry Pi 2/3... no
+checking for Linux 2.4 unified input interface... yes
+checking for sys/inotify.h... yes
+checking for inotify_init... yes
+checking for inotify_init1... yes
+checking for ibus-1.0... no
+checking for ibus-1.0/ibus.h... no
+checking for Linux kd.h... yes
+checking for pthreads... yes
+checking for recursive mutexes... yes
+checking for pthread semaphores... yes
+checking for sem_timedwait... yes
+checking for pthread_np.h... no
+checking for pthread_setname_np... yes
+checking for pthread_set_name_np... no
+checking for clock_gettime in -lrt... yes
+checking for linux/version.h... yes
+checking for Vivante VDK API... no
+checking for Vivante FB API... no
+checking whether to install sdl2-config... yes
+configure: creating ./config.status
+config.status: creating Makefile
+config.status: creating sdl2-config
+config.status: creating sdl2-config.cmake
+config.status: creating sdl2-config-version.cmake
+config.status: creating SDL2.spec
+config.status: creating sdl2.pc
+config.status: creating include/SDL_config.h
+config.status: executing libtool commands
+config.status: executing sdl2_config commands
+config.status: executing summary commands
+SDL2 Configure Summary:
+Building Static Libraries
+Enabled modules : atomic audio video render events joystick haptic sensor filesystem threads timers file loadso cpuinfo assembly
+Assembly Math   :
+Audio drivers   : mini
+Video drivers   : mini
+Input drivers   : linuxev linuxkd
+Enable virtual joystick APIs : NO
+Using libsamplerate : NO
+Using libudev       : NO
+Using dbus          : NO
+Using ime           : NO
+Using ibus          : NO
+Using fcitx         : NO
+/bin/sh ./build-scripts//updaterev.sh
+/bin/sh ./build-scripts//mkinstalldirs build
+mkdir -p -- build
+touch build/.created
+  CC     build/SDL_assert.lo
+  CC     build/SDL_error.lo
+  CC     build/SDL_dataqueue.lo
+  CC     build/SDL_hints.lo
+  CC     build/SDL_log.lo
+  CC     build/SDL_atomic.lo
+  CC     build/SDL_spinlock.lo
+  CC     build/SDL_audio.lo
+  CC     build/SDL_audiocvt.lo
+  CC     build/SDL_audiodev.lo
+  CC     build/SDL_audiotypecvt.lo
+  CC     build/SDL_mixer.lo
+  CC     build/SDL_wave.lo
+  CC     build/SDL_cpuinfo.lo
+  CC     build/SDL_dynapi.lo
+  CC     build/SDL_clipboardevents.lo
+  CC     build/SDL_displayevents.lo
+  CC     build/SDL_dropevents.lo
+  CC     build/SDL_events.lo
+  CC     build/SDL_gesture.lo
+  CC     build/SDL_keyboard.lo
+  CC     build/SDL_mouse.lo
+  CC     build/SDL_quit.lo
+  CC     build/SDL_touch.lo
+  CC     build/SDL_windowevents.lo
+  CC     build/imKStoUCS.lo
+  CC     build/SDL_rwops.lo
+  CC     build/SDL_haptic.lo
+  CC     build/SDL_hidapi.lo
+  CC     build/SDL_gamecontroller.lo
+  CC     build/SDL_joystick.lo
+  CC     build/e_atan2.lo
+  CC     build/e_exp.lo
+  CC     build/e_fmod.lo
+  CC     build/e_log.lo
+  CC     build/e_log10.lo
+  CC     build/e_pow.lo
+  CC     build/e_rem_pio2.lo
+  CC     build/e_sqrt.lo
+  CC     build/k_cos.lo
+  CC     build/k_rem_pio2.lo
+  CC     build/k_sin.lo
+  CC     build/k_tan.lo
+  CC     build/s_atan.lo
+  CC     build/s_copysign.lo
+  CC     build/s_cos.lo
+  CC     build/s_fabs.lo
+  CC     build/s_floor.lo
+  CC     build/s_sin.lo
+  CC     build/s_scalbn.lo
+  CC     build/s_tan.lo
+  CC     build/SDL_url.lo
+  CC     build/SDL_power.lo
+  CC     build/SDL_d3dmath.lo
+  CC     build/SDL_render.lo
+  CC     build/SDL_yuv_sw.lo
+  CC     build/SDL_render_a30.lo
+  CC     build/SDL_render_d3d.lo
+  CC     build/SDL_shaders_d3d.lo
+  CC     build/SDL_render_d3d11.lo
+  CC     build/SDL_shaders_d3d11.lo
+  CC     build/SDL_render_mini.lo
+  CC     build/SDL_render_gl.lo
+  CC     build/SDL_shaders_gl.lo
+  CC     build/SDL_render_gles.lo
+  CC     build/SDL_render_gles2.lo
+  CC     build/SDL_shaders_gles2.lo
+  CC     build/SDL_render_psp.lo
+  CC     build/SDL_blendfillrect.lo
+  CC     build/SDL_blendline.lo
+  CC     build/SDL_blendpoint.lo
+  CC     build/SDL_drawline.lo
+  CC     build/SDL_drawpoint.lo
+  CC     build/SDL_render_sw.lo
+  CC     build/SDL_rotate.lo
+  CC     build/SDL_triangle.lo
+  CC     build/SDL_render_vita_gxm.lo
+  CC     build/SDL_render_vita_gxm_memory.lo
+  CC     build/SDL_render_vita_gxm_tools.lo
+  CC     build/SDL_render_xt894.lo
+  CC     build/SDL_render_xt897.lo
+  CC     build/SDL_sensor.lo
+  CC     build/SDL_crc32.lo
+  CC     build/SDL_getenv.lo
+  CC     build/SDL_iconv.lo
+  CC     build/SDL_malloc.lo
+  CC     build/SDL_qsort.lo
+  CC     build/SDL_stdlib.lo
+  CC     build/SDL_string.lo
+  CC     build/SDL_strtokr.lo
+  CC     build/SDL_thread.lo
+  CC     build/SDL_timer.lo
+  CC     build/SDL_RLEaccel.lo
+  CC     build/SDL_blit.lo
+  CC     build/SDL_blit_0.lo
+  CC     build/SDL_blit_1.lo
+  CC     build/SDL_blit_A.lo
+  CC     build/SDL_blit_N.lo
+  CC     build/SDL_blit_auto.lo
+  CC     build/SDL_blit_copy.lo
+  CC     build/SDL_blit_slow.lo
+  CC     build/SDL_bmp.lo
+  CC     build/SDL_clipboard.lo
+  CC     build/SDL_egl.lo
+  CC     build/SDL_fillrect.lo
+  CC     build/SDL_pixels.lo
+  CC     build/SDL_rect.lo
+  CC     build/SDL_shape.lo
+  CC     build/SDL_stretch.lo
+  CC     build/SDL_surface.lo
+  CC     build/SDL_video.lo
+  CC     build/SDL_vulkan_utils.lo
+  CC     build/SDL_yuv.lo
+  CC     build/yuv_rgb.lo
+  CC     build/SDL_locale.lo
+  CC     build/SDL_sysloadso.lo
+  CC     build/SDL_event_mini.lo
+  CC     build/SDL_fb_mini.lo
+  CC     build/SDL_gles_mini.lo
+  CC     build/SDL_video_mini.lo
+  CC     build/SDL_audio_mini.lo
+  CC     build/SDL_systhread.lo
+  CC     build/SDL_syssem.lo
+  CC     build/SDL_sysmutex.lo
+  CC     build/SDL_syscond.lo
+  CC     build/SDL_systls.lo
+  CC     build/SDL_sysurl.lo
+  CC     build/SDL_syslocale.lo
+  CC     build/SDL_sysjoystick.lo
+In file included from /home/yoshkoz/scratch/pkg007-run3/steward/sdl2/src/audio/mini/SDL_audio_mini.c:30:
+/home/yoshkoz/scratch/pkg007-run3/steward/sdl2/src/audio/mini/SDL_audio_mini.h:10: warning: "_THIS" redefined
+ #define _THIS SDL_AudioDevice *this
+ 
+In file included from /home/yoshkoz/scratch/pkg007-run3/steward/sdl2/src/audio/mini/../../video/mini/SDL_video_mini.h:8,
+                 from /home/yoshkoz/scratch/pkg007-run3/steward/sdl2/src/audio/mini/SDL_audio_mini.c:29:
+/home/yoshkoz/scratch/pkg007-run3/steward/sdl2/src/audio/mini/../../video/mini/../SDL_sysvideo.h:145: note: this is the location of the previous definition
+ #define _THIS   SDL_VideoDevice *_this
+ 
+  CC     build/SDL_steamcontroller.lo
+  CC     build/SDL_syshaptic.lo
+  CC     build/SDL_sysfilesystem.lo
+  CC     build/SDL_systimer.lo
+  CC     build/SDL_evdev.lo
+  CC     build/SDL_evdev_kbd.lo
+  CC     build/SDL_evdev_kbd_freebsd.lo
+  CC     build/SDL_evdev_capabilities.lo
+  CC     build/SDL_threadprio.lo
+  CC     build/SDL_poll.lo
+  CC     build/SDL_dummysensor.lo
+  CC     build/SDL_dummy_main.lo
+  CC     build/SDL_test_assert.lo
+  CC     build/SDL_test_common.lo
+  CC     build/SDL_test_compare.lo
+  CC     build/SDL_test_crc32.lo
+  CC     build/SDL_test_font.lo
+  CC     build/SDL_test_fuzzer.lo
+  CC     build/SDL_test_harness.lo
+  CC     build/SDL_test_imageBlit.lo
+  CC     build/SDL_test_imageBlitBlend.lo
+  CC     build/SDL_test_imageFace.lo
+  CC     build/SDL_test_imagePrimitives.lo
+  CC     build/SDL_test_imagePrimitivesBlend.lo
+  CC     build/SDL_test_log.lo
+  CC     build/SDL_test_md5.lo
+  CC     build/SDL_test_memory.lo
+  CC     build/SDL_test_random.lo
+  CC     build/SDL.lo
+  LTLINK build/libSDL2main.la
+  LTLINK build/libSDL2_test.la
+  LTLINK build/libSDL2.la
+/bin/sh ./build-scripts//updaterev.sh
+/bin/sh ./build-scripts//mkinstalldirs /home/yoshkoz/scratch/pkg007-run3/prefix/bin
+/bin/sh ./build-scripts//mkinstalldirs /home/yoshkoz/scratch/pkg007-run3/prefix/share/aclocal
+mkdir -p -- /home/yoshkoz/scratch/pkg007-run3/prefix/bin
+mkdir -p -- /home/yoshkoz/scratch/pkg007-run3/prefix/share/aclocal
+fgrep: warning: fgrep is obsolescent; using grep -F
+/usr/bin/install -c -m 755 sdl2-config /home/yoshkoz/scratch/pkg007-run3/prefix/bin/sdl2-config
+/usr/bin/install -c -m 644 /home/yoshkoz/scratch/pkg007-run3/steward/sdl2/sdl2.m4 /home/yoshkoz/scratch/pkg007-run3/prefix/share/aclocal/sdl2.m4
+/bin/sh ./build-scripts//mkinstalldirs /home/yoshkoz/scratch/pkg007-run3/prefix/include/SDL2
+/bin/sh ./build-scripts//mkinstalldirs /home/yoshkoz/scratch/pkg007-run3/prefix/lib
+/bin/sh ./build-scripts//mkinstalldirs /home/yoshkoz/scratch/pkg007-run3/prefix/lib/pkgconfig
+/bin/sh ./libtool --quiet --mode=install /usr/bin/install -c build/libSDL2.la /home/yoshkoz/scratch/pkg007-run3/prefix/lib/libSDL2.la
+/usr/bin/install -c -m 644 sdl2.pc /home/yoshkoz/scratch/pkg007-run3/prefix/lib/pkgconfig
+mkdir -p -- /home/yoshkoz/scratch/pkg007-run3/prefix/include/SDL2
+/bin/sh ./build-scripts//mkinstalldirs /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2
+for file in SDL.h SDL_assert.h SDL_atomic.h SDL_audio.h SDL_bits.h SDL_blendmode.h SDL_clipboard.h SDL_cpuinfo.h SDL_egl.h SDL_endian.h SDL_error.h SDL_events.h SDL_filesystem.h SDL_gamecontroller.h SDL_gesture.h SDL_haptic.h SDL_hidapi.h SDL_hints.h SDL_joystick.h SDL_keyboard.h SDL_keycode.h SDL_loadso.h SDL_locale.h SDL_log.h SDL_main.h SDL_messagebox.h SDL_metal.h SDL_misc.h SDL_mouse.h SDL_mutex.h SDL_name.h SDL_opengl.h SDL_opengl_glext.h SDL_opengles.h SDL_opengles2_gl2ext.h SDL_opengles2_gl2.h SDL_opengles2_gl2platform.h SDL_opengles2.h SDL_opengles2_khrplatform.h SDL_pixels.h SDL_platform.h SDL_power.h SDL_quit.h SDL_rect.h SDL_render.h SDL_rwops.h SDL_scancode.h SDL_sensor.h SDL_shape.h SDL_stdinc.h SDL_surface.h SDL_system.h SDL_syswm.h SDL_thread.h SDL_timer.h SDL_touch.h SDL_types.h SDL_version.h SDL_video.h SDL_vulkan.h begin_code.h close_code.h SDL_test_assert.h SDL_test_common.h SDL_test_compare.h SDL_test_crc32.h SDL_test_font.h SDL_test_fuzzer.h SDL_test.h SDL_test_harness.h SDL_test_images.h SDL_test_log.h SDL_test_md5.h SDL_test_memory.h SDL_test_random.h; do \
+    /usr/bin/install -c -m 644 /home/yoshkoz/scratch/pkg007-run3/steward/sdl2/include/$file /home/yoshkoz/scratch/pkg007-run3/prefix/include/SDL2/$file; \
+done
+mkdir -p -- /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2
+/usr/bin/install -c -m 644 sdl2-config.cmake /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2
+/usr/bin/install -c -m 644 sdl2-config-version.cmake /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2
+/bin/sh ./libtool --quiet --mode=install /usr/bin/install -c build/libSDL2main.la /home/yoshkoz/scratch/pkg007-run3/prefix/lib/libSDL2main.la
+/bin/sh ./libtool --quiet --mode=install /usr/bin/install -c build/libSDL2_test.la /home/yoshkoz/scratch/pkg007-run3/prefix/lib/libSDL2_test.la
+/usr/bin/install -c -m 644 include/SDL_config.h /home/yoshkoz/scratch/pkg007-run3/prefix/include/SDL2/SDL_config.h
+if test -f include/SDL_revision.h; then \
+    /usr/bin/install -c -m 644 include/SDL_revision.h /home/yoshkoz/scratch/pkg007-run3/prefix/include/SDL2/SDL_revision.h; \
+else \
+    /usr/bin/install -c -m 644 /home/yoshkoz/scratch/pkg007-run3/steward/sdl2/include/SDL_revision.h /home/yoshkoz/scratch/pkg007-run3/prefix/include/SDL2/SDL_revision.h; \
+fi
+-- The C compiler identification is GNU 8.2.1
+-- Check for working C compiler: /opt/mini/bin/arm-linux-gnueabihf-gcc
+-- Check for working C compiler: /opt/mini/bin/arm-linux-gnueabihf-gcc -- works
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Configuring SDL2_image 2.8.1
+-- Configuring done
+-- Generating done
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    SDL2IMAGE_JPEG
+
+
+-- Build files have been written to: /home/yoshkoz/scratch/pkg007-run3/steward/dependency/SDL2_image-2.8.1/build
+Scanning dependencies of target SDL2_image
+[  9%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_avif.c.o
+[  4%] Building C object CMakeFiles/SDL2_image.dir/src/IMG.c.o
+[ 23%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_WIC.c.o
+[ 23%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_gif.c.o
+[ 23%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_bmp.c.o
+[ 28%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_jpg.c.o
+[ 38%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_lbm.c.o
+[ 38%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_jxl.c.o
+[ 42%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_pcx.c.o
+[ 47%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_png.c.o
+[ 52%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_pnm.c.o
+[ 57%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_qoi.c.o
+[ 66%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_stb.c.o
+[ 66%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_svg.c.o
+[ 71%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_tga.c.o
+[ 76%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_tif.c.o
+[ 80%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_webp.c.o
+[ 85%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_xcf.c.o
+[ 95%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_xpm.c.o
+[ 95%] Building C object CMakeFiles/SDL2_image.dir/src/IMG_xv.c.o
+[100%] Linking C static library libSDL2_image.a
+[100%] Built target SDL2_image
+[100%] Built target SDL2_image
+Install the project...
+-- Install configuration: "Release"
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/libSDL2_image.a
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/SDL2/SDL_image.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_image/SDL2_imageConfig.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_image/SDL2_imageConfigVersion.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_image/Findlibjxl.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_image/Findwebp.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_image/SDL2_image-static-targets.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_image/SDL2_image-static-targets-release.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/pkgconfig/SDL2_image.pc
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/share/licenses/SDL2_image/LICENSE.txt
+-- The C compiler identification is GNU 8.2.1
+-- Check for working C compiler: /opt/mini/bin/arm-linux-gnueabihf-gcc
+-- Check for working C compiler: /opt/mini/bin/arm-linux-gnueabihf-gcc -- works
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Configuring SDL2_mixer 2.6.3
+-- Looking for fork
+-- Looking for fork - found
+-- Enabled ogg music: using stb_vorbis
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/yoshkoz/scratch/pkg007-run3/steward/dependency/SDL2_mixer-2.6.3/build
+Scanning dependencies of target SDL2_mixer
+[ 12%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/load_aiff.c.o
+[ 12%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/mp3utils.c.o
+[ 12%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/load_voc.c.o
+[ 20%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_drflac.c.o
+[ 20%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_cmd.c.o
+[ 25%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_drmp3.c.o
+[ 29%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_flac.c.o
+[ 33%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_fluidsynth.c.o
+[ 37%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_modplug.c.o
+[ 41%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_mpg123.c.o
+[ 45%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_nativemidi.c.o
+[ 50%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_ogg.c.o
+[ 54%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_ogg_stb.c.o
+[ 58%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_opus.c.o
+[ 62%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_timidity.c.o
+[ 66%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_wav.c.o
+[ 70%] Building C object CMakeFiles/SDL2_mixer.dir/src/codecs/music_xmp.c.o
+[ 75%] Building C object CMakeFiles/SDL2_mixer.dir/src/effect_position.c.o
+[ 79%] Building C object CMakeFiles/SDL2_mixer.dir/src/effect_stereoreverse.c.o
+[ 83%] Building C object CMakeFiles/SDL2_mixer.dir/src/effects_internal.c.o
+[ 87%] Building C object CMakeFiles/SDL2_mixer.dir/src/mixer.c.o
+[ 91%] Building C object CMakeFiles/SDL2_mixer.dir/src/music.c.o
+[ 95%] Building C object CMakeFiles/SDL2_mixer.dir/src/utils.c.o
+[100%] Linking C static library libSDL2_mixer.a
+[100%] Built target SDL2_mixer
+[100%] Built target SDL2_mixer
+Install the project...
+-- Install configuration: "Release"
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/libSDL2_mixer.a
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/SDL2/SDL_mixer.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/SDL2_mixerConfig.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/SDL2_mixerConfigVersion.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/FindFLAC.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/FindFluidSynth.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/Findlibxmp.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/Findlibxmp-lite.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/Findmodplug.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/Findopusfile.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/FindMPG123.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/Findvorbisfile.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/Findtremor.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/SDL2_mixer-static-targets.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_mixer/SDL2_mixer-static-targets-release.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/share/licenses/SDL2_mixer/LICENSE.txt
+-- The C compiler identification is GNU 8.2.1
+-- Check for working C compiler: /opt/mini/bin/arm-linux-gnueabihf-gcc
+-- Check for working C compiler: /opt/mini/bin/arm-linux-gnueabihf-gcc -- works
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Configuring SDL2_ttf 2.20.2
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- SDL2_ttf: Using system freetype library
+-- Found Freetype: /opt/mini/arm-buildroot-linux-gnueabihf/sysroot/usr/lib/libfreetype.so (found version "2.10.4") 
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/yoshkoz/scratch/pkg007-run3/steward/dependency/SDL2_ttf-2.20.2/build
+Scanning dependencies of target SDL2_ttf
+[ 50%] Building C object CMakeFiles/SDL2_ttf.dir/SDL_ttf.c.o
+[100%] Linking C static library libSDL2_ttf.a
+[100%] Built target SDL2_ttf
+[100%] Built target SDL2_ttf
+Install the project...
+-- Install configuration: "Release"
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/libSDL2_ttf.a
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/include/SDL2/SDL_ttf.h
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_ttf/SDL2_ttfConfig.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_ttf/SDL2_ttfConfigVersion.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_ttf/SDL2_ttf-static-targets.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/lib/cmake/SDL2_ttf/SDL2_ttf-static-targets-release.cmake
+-- Installing: /home/yoshkoz/scratch/pkg007-run3/prefix/share/licenses/SDL2_ttf/LICENSE.txt
+/home/yoshkoz/scratch/pkg007-run3/out/hello:    ELF 32-bit LSB pie executable, ARM, EABI5 version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-armhf.so.3, for GNU/Linux 3.2.0, with debug_info, not stripped
+/home/yoshkoz/scratch/pkg007-run3/out/fulltest: ELF 32-bit LSB pie executable, ARM, EABI5 version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-armhf.so.3, for GNU/Linux 3.2.0, with debug_info, not stripped
+  Class:                             ELF32
+  Machine:                           ARM
+  Flags:                             0x5000400, Version5 EABI, hard-float ABI
+M0 gate build complete: /home/yoshkoz/scratch/pkg007-run3/out/hello, /home/yoshkoz/scratch/pkg007-run3/out/fulltest (manifest: /home/yoshkoz/scratch/pkg007-run3/out/inputs-manifest.txt)
