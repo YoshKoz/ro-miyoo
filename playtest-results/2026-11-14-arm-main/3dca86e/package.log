@@ -1,0 +1,5 @@
+package: bundled libs: libfreetype.so.6 libbz2.so.1.0 libpng16.so.16 libz.so.1 
+package: bundled libs: 
+package: bundled libs: 
+65M	build/ROMiyoo-playtest
+37M	build/ROMiyoo-playtest.zip

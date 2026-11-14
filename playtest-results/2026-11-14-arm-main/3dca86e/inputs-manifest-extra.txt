@@ -1,0 +1,7 @@
+steward commit: 0631abc8e8916db6f9bc7e2afd0c22913d092a29
+steward tree clean:      M sdl2/include/SDL_config.h      M sdl2/src/video/mini/SDL_video_mini.c     ?? dependency/     !! sdl2/Makefile     !! sdl2/Makefile.rules     !! sdl2/build/     !! sdl2/config.log     !! sdl2/config.status     !! sdl2/configure     !! sdl2/include/SDL_revision.h     !! sdl2/libtool     !! sdl2/sdl2-config     !! sdl2/sdl2-config.cmake     !! sdl2/sdl2.pc     !! sdl2/test/configure 
+tarballs:
+e4cab9a58c347a490c46723c17553b4e12233cd821d3b993a8475a50497f5a3e  /home/yoshkoz/scratch/arm-main/steward/dependency/SDL2_image-2.8.1.tar.gz
+7a6ba86a478648ce617e3a5e9277181bc67f7ce9876605eea6affd4a0d6eea8f  /home/yoshkoz/scratch/arm-main/steward/dependency/SDL2_mixer-2.6.3.tar.gz
+9dc71ed93487521b107a2c4a9ca6bf43fb62f6bddd5c26b055e6b91418a22053  /home/yoshkoz/scratch/arm-main/steward/dependency/SDL2_ttf-2.20.2.tar.gz
+json-c: 9021cdcdd01fc9dbcbe1f06391848c2ac915212f
