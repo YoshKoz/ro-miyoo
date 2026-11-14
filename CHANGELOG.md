@@ -2,6 +2,13 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-14 — Warp fade, and checks for the placement bugs that survived
+
+- The world now fades in from black after a map change, the way the client cuts: `FADE_MS` (280 ms) on the `SDL_GetTicks64` clock, drawn after the HUD and before the menu so the menu is not dimmed. The first frame of a new map is fully black, which also hides the frame between two maps that a warp used to show. Keeping it on `SDL_GetTicks64` rather than real time means the test harness can drive it.
+- `build.sh content` grew a `B01 placement` group that pins the two bugs that survived every other check when they were only looked at by eye: decor whose foot anchor fell outside its own bitmap made `ro_rdec_parse` reject the whole map (Prontera silently drew 0 of its 165 types), and NPC sprites that were missing or had no frames drew a placeholder nobody noticed. It parses each `.rdec` with that map's own bounds, requires every type to have a bitmap and every map to have placements, and checks that each NPC has a sprite with frames, sits inside the map and has a walkable cell within the talk range `ro_npc_near` uses. The client warp portal sprite must parse with at least one frame too. Tampering one instance of `prt_fild08.rdec` to x=9999 fails the suite, so the check bites. 63 -> 76 content checks.
+- The `ui` suite grew a `warp fade` check: the first frame after a warp must be measurably darker than the settled frame (0.00 against 0.64 mean luminance). 30 -> 31 UI checks.
+- The warp portal sprite (`sprites/npc_portal`, `tools/ro_convert.py --actions 0`) is converted and staged again from `data/raw`, so warps draw the client's portal instead of the fallback glow that logged `missing or corrupt assets/sprites/npc_portal.rspr`.
+
 ## 2026-11-13 — Shared host basis and the expanded candidate (PR #44)
 
 Lands with [PR #44](https://github.com/YoshKoz/ro-miyoo/pull/44); `main` does not contain it before that merge. Its host-test delivery came via PR #41, which was closed in favour of this candidate.

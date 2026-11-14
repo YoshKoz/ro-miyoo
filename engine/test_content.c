@@ -403,12 +403,79 @@ static void cycles(void) {
     ro_world_free(&w);
 }
 
+/* Placement: what the client's own data says stands where. Two real bugs survived every other check in this
+ * file, so they are pinned here instead of by eye: decor whose foot anchor fell outside its own bitmap made
+ * ro_rdec_parse reject the whole map (Prontera drew 0 of its 165 types / 1302 placements while every other check
+ * stayed green), and NPC sprites that were missing or had no frames drew a placeholder nobody noticed. */
+static void placement(void) {
+    char path[300];
+    long len;
+    /* the warp portal is drawn on every warp cell; without it the driver-only glow is the fallback */
+    snprintf(path, sizeof path, "assets/sprites/npc_portal.rspr");
+    uint8_t *pb = (uint8_t *)ro_slurp(path, &len);
+    RoSprMeta pm;
+    int portal_ok = pb && ro_rspr_parse(pb, len, &pm) && pm.n_actions > 0 && pm.a[0].n > 0;
+    CHECK(portal_ok, "B01 portal: the client warp sprite parses with at least one frame (tools/ro_convert.py --actions 0)");
+    if (portal_ok) ro_rspr_free(&pm);
+    free(pb);
+
+    for (int k = 0; k < N_MAPS; k++) {
+        RoWorld w;
+        snprintf(path, sizeof path, DIR "/%s.rmap", MAPS[k]);
+        if (!ro_world_new(&w, path)) { CHECK(0, "B01 placement: %s loads", MAPS[k]); continue; }
+
+        /* Bounded by the map itself, exactly as the renderer loads it (load_decor passes the ground size): a
+         * placement outside the map, or a foot anchor outside its bitmap, makes the parser reject the file. */
+        snprintf(path, sizeof path, DIR "/%s.rdec", MAPS[k]);
+        uint8_t *b = (uint8_t *)ro_slurp(path, &len);
+        RoDecMeta d;
+        int parsed = b && ro_rdec_parse(b, len, w.map.w, w.map.h, &d);
+        CHECK(parsed, "B01 decor: %s.rdec parses inside the %dx%d map (placements and anchors in range)", MAPS[k], w.map.w,
+              w.map.h);
+        if (parsed) {
+            int dead = 0;
+            for (int t = 0; t < d.n_types; t++)
+                if (!d.t[t].w || !d.t[t].h) dead++;
+            CHECK(d.n_types > 0 && d.n_inst > 0 && dead == 0, "B01 decor: %s has %d types / %d placements, %d empty bitmaps",
+                  MAPS[k], d.n_types, d.n_inst, dead);
+            ro_rdec_free(&d);
+        }
+        free(b);
+
+        /* NPCs: a drawable sprite, a cell inside the map, and a walkable cell within the talk range ro_npc_near
+         * uses (|dx|,|dy| <= 2) so nothing can be stranded behind walls or left invisible. */
+        int spriteless = 0, outside = 0, stranded = 0;
+        for (int i = 0; i < w.map.n_npcs; i++) {
+            const RoNpc *n = &w.map.npcs[i];
+            snprintf(path, sizeof path, "assets/sprites/npc_%s.rspr", n->sprite);
+            uint8_t *sb = (uint8_t *)ro_slurp(path, &len);
+            RoSprMeta s;
+            int ok = sb && ro_rspr_parse(sb, len, &s);
+            if (!ok || s.n_actions < 1 || s.a[0].n < 1) spriteless++;
+            if (ok) ro_rspr_free(&s);
+            free(sb);
+            if (n->x < 0 || n->y < 0 || n->x >= w.map.w || n->y >= w.map.h) { outside++; continue; }
+            int reach = 0;
+            for (int dy = -2; dy <= 2 && !reach; dy++)
+                for (int dx = -2; dx <= 2 && !reach; dx++)
+                    if (ro_map_walkable(&w, n->x + dx, n->y + dy)) reach = 1;
+            if (!reach) stranded++;
+        }
+        CHECK(spriteless == 0, "B01 npc: %s draws a sprite with frames for all %d NPCs (%d without)", MAPS[k], w.map.n_npcs,
+              spriteless);
+        CHECK(outside == 0 && stranded == 0, "B01 npc: %s NPC cells inside the map and reachable (%d outside, %d stranded)",
+              MAPS[k], outside, stranded);
+        ro_world_free(&w);
+    }
+}
+
 int main(void) {
     if (!exists(DIR "/prontera.rmap") || !exists("assets/db/mobs.rdb")) {
         printf("content: no converted maps/db in assets/ (run ./build.sh assets with data/conv): NOT RUN\n");
         return 77;
     }
     start_and_assets();
+    placement();
     warp_graph();
     travel_death_save();
     shop();
