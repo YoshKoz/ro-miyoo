@@ -4,12 +4,12 @@ title: Restore and reproduce the pinned Miyoo SDK before any gameplay test
 milestone: M0
 lane: packaging
 priority: high
-status: claimed
+status: review
 owner: pi-local-01a1d92a
 gate: automated
 claimed-at: 2026-11-14
 depends-on: []
-evidence: []
+evidence: [playtest-results/2026-11-14-host-build/c1e5423/RESULTS.md]
 updated: 2026-11-14
 ---
 
@@ -21,11 +21,14 @@ the ARM package. No device access or gameplay tests in this phase.
 
 ## Acceptance criteria
 
-- [ ] Actual compiler/sysroot/SDL/dependency provenance and checksums recorded
-- [ ] First missing input/configure error fixed or precisely reported with full logs
-- [ ] Pinned Miyoo backend and link inputs verified, no borrowed application SDL
-- [ ] SDK/probe rebuilt from pinned inputs in a second empty own build directory
-- [ ] Clean committed candidate and package manifest delivered; host regressions green
+- [x] Actual compiler/sysroot/SDL/dependency provenance and checksums recorded
+- [x] First missing input/configure error fixed or precisely reported with full logs
+- [x] Pinned Miyoo backend and link inputs verified, no borrowed application SDL
+- [x] SDK/probe rebuilt from pinned inputs in a second empty own build directory
+- [x] Clean committed candidate and package manifest delivered; host regressions green
+
+Evidence: `playtest-results/2026-11-14-host-build/c1e5423/` (candidate `c1e5423`, host only).
+The runtime gate stays with QA-017; `DEVICE_READY` is NOT RUN.
 
 ## Touch points
 
