@@ -1,0 +1,22 @@
+db: 4 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prt_fild08.rmap assets=assets MemAvailable=4681572 kB
+no valid save at /tmp/h2.dat, starting a new game
+map prt_fild08 400x400, 140 monsters, 1 warps, bgm 12.mp3
+startup sdl=2.32.74
+startup video_drivers=wayland,x11,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pipewire,pulseaudio,alsa,sndio,jack,disk,dummy
+render driver: opengl
+startup video window=1 renderer=opengl texture=1
+audio: pipewire, 44100 Hz
+startup backend video=wayland audio=pipewire
+decor: 23 types, 565 placements
+init done: VmRSS=195528 kB
+startup frame upload=1 copy=1 present=1 driver=wayland
+first frame: present=1 driver=wayland t=25ms
+perf t=10s fps=548.2 worst_frame=25ms VmRSS=257152 kB VmHWM=257156 kB MemAvailable=4507864 kB mons=140 map=prt_fild08 yaw=2
+prof t=10s ms/frame: tick=0.00 draw=1.22 (clear=0.00 ground=0.94 shadow=0.04 sprite=0.10 hud=0.13 text=0.00) copy=0.32 present=0.24 | busy_max=18.5ms busy>16.7ms=1/5482 ticks/frame=0.07 text_renders=11 cells/frame=130 sprites/frame=141.0 ground_submits/frame=130.0
+perf t=20s fps=550.6 worst_frame=4ms VmRSS=291096 kB VmHWM=291108 kB MemAvailable=4480012 kB mons=140 map=prt_fild08 yaw=2
+prof t=20s ms/frame: tick=0.00 draw=1.22 (clear=0.00 ground=0.94 shadow=0.04 sprite=0.10 hud=0.13 text=0.00) copy=0.32 present=0.24 | busy_max=3.3ms busy>16.7ms=0/5506 ticks/frame=0.07 text_renders=10 cells/frame=130 sprites/frame=141.0 ground_submits/frame=130.0
+exit: 25 s, avg fps=550.0, peak VmHWM=307880 kB
+saved /tmp/h2.dat
+startup cleanup ok
