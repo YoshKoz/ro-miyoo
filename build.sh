@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SRC=(engine/core.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/main.c)
+SRC=(engine/core.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/main.c)
 # CC picks the host compiler (gcc or clang); the ARM build always uses the cross prefix below.
 CC="${CC:-gcc}"
 # EXTRA_CFLAGS appends flags for a stricter local or CI run, e.g. EXTRA_CFLAGS=-Werror.
@@ -126,10 +126,10 @@ sanitizers() {
 test_() {
     mkdir -p build
     local san; sanitizers
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_test engine/core.c engine/test_headless.c -lm
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_regress engine/core.c engine/assets.c engine/test_regress.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_test engine/core.c engine/ro_jobs.c engine/test_headless.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_regress engine/core.c engine/ro_jobs.c engine/assets.c engine/test_regress.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_soft engine/soft_gfx.c engine/test_soft.c -lm
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_gameplay engine/core.c engine/test_gameplay.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_gameplay engine/core.c engine/ro_jobs.c engine/test_gameplay.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_jobs engine/ro_jobs.c engine/test_jobs.c -lm
     (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_jobs)
     python3 tools/test_mob_scan.py
@@ -140,7 +140,7 @@ content() {
     mkdir -p build
     local san; sanitizers
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_content engine/core.c engine/assets.c engine/audio.c engine/test_content.c \
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_content engine/core.c engine/ro_jobs.c engine/assets.c engine/audio.c engine/test_content.c \
         $(pkg-config --cflags --libs sdl2 SDL2_mixer) -lm
     ./build/ro_content
 }
@@ -154,7 +154,7 @@ shops() {
     mkdir -p build
     local san; sanitizers
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_shop engine/core.c engine/assets.c engine/ui.c engine/render.c \
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_shop engine/core.c engine/ro_jobs.c engine/assets.c engine/ui.c engine/render.c \
         engine/soft_gfx.c engine/atlas.c engine/test_shop.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
     ./build/ro_shop "$@"
 }
@@ -309,13 +309,13 @@ ui() {
     local san; sanitizers
     # Character select/creation: a pure UI state machine. It needs no assets, but linking ui.c pulls in the drawing API.
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_select engine/core.c engine/assets.c engine/ui.c engine/render.c \
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_select engine/core.c engine/ro_jobs.c engine/assets.c engine/ui.c engine/render.c \
         engine/soft_gfx.c engine/atlas.c engine/test_select.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
     ./build/ro_select
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -Dmain=ro_game_main -c engine/main.c -o build/ui/main.o $(pkg-config --cflags sdl2)
     # shellcheck disable=SC2046
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_ui build/ui/main.o engine/core.c engine/assets.c engine/atlas.c \
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_ui build/ui/main.o engine/core.c engine/ro_jobs.c engine/assets.c engine/atlas.c \
         engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/test_ui.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
         -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=SDL_UpdateTexture,--wrap=ro_tick
     rm -f build/ui/save.dat build/ui/save.dat.bad-* build/ui/*.ppm
