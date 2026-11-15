@@ -1,2 +1,3 @@
 # sha256 hashes of published helper binaries trip the generic-api-key rule.
 playtest-results/2026-11-14-startup-gate/2d5c3e14/candidate.json:generic-api-key:5
+playtest-results/2026-11-15-device-route/ca4e4718/candidate.json:generic-api-key:5
