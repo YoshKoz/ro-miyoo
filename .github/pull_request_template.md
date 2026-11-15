@@ -8,4 +8,4 @@
 
 ## Rules
 - [ ] No proprietary assets or personal saves committed
-- [ ] No `Closes`/`Fixes` for #31 until its acceptance criteria are reviewed
+- [ ] Evidence provided or explicitly marked NOT RUN / BLOCKED with reason

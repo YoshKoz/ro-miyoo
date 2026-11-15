@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 0 | 3 | 4 | 6 | 4 |
+| 0 | 0 | 3 | 3 | 6 | 5 |
 
 ## Ready - unclaimed (0)
 
@@ -24,13 +24,12 @@ _Nothing here._
 | QA-013 | Shared host test basis, evidence and S05 parser fix _(#44)_ | evidence | M5 | normal | Perplexity | - |
 | PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |
 
-## Blocked (4)
+## Blocked (3)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
 | DEV-004 | M03 physical - confirm field combat by hand _(waits on: owner hand-play on the device)_ | device | M4 | high | YoshKoz | - |
 | DEV-005 | M04 physical - complete the save and reload comparison _(waits on: owner hand-play on the device)_ | device | M3 | high | YoshKoz | - |
-| DOC-015 | Agree acceptance criteria for issue #31 before closing anything _(waits on: owner decision on issue #31)_ | docs | M5 | high | YoshKoz | - |
 | DEV-006 | M06 physical - repeated launch and quit through Onion _(waits on: owner hand-play on the device)_ | device | M6 | normal | YoshKoz | - |
 
 ## Backlog (6)
@@ -44,10 +43,11 @@ _Nothing here._
 | CNT-010 | Novice-to-Knight job progression and change-job rules | content | M5 | low | unclaimed | - |
 | CNT-011 | Add a second map region beyond the three-map slice | content | M5 | low | unclaimed | CNT-010 |
 
-## Done (4)
+## Done (5)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
+| DOC-015 | Agree acceptance criteria for issue #31 before closing anything | docs | M5 | high | YoshKoz | - |
 | PKG-007 | Restore and reproduce the pinned Miyoo SDK before any gameplay test | packaging | M0 | high | pi-local-01a1d92a | - |
 | QA-016 | Review guarded harness and combined expanded-test candidate _(#44)_ | evidence | M5 | high | Perplexity | - |
 | QA-017 | Prove the real Miyoo video backend before any gameplay run | evidence | M0 | high | YoshKoz-appointed-local-pi | PKG-007 |
