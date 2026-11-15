@@ -78,3 +78,28 @@ Bron → conversie → pakket is vergeleken met een draai van `ro_decor.py` op d
 1. YoshKoz wijst één exclusieve device-uitvoerder aan en stopt de `dsh`-sessie (inclusief `dsh-tray`).
 2. Toegangsroute (stad → Tool Dealer → stad) apart uitvoeren; S01–S07 zijn gedaan.
 3. Mapaudit afmaken (bankje: bronbestand controleren). Hoek 5 is inmiddels gedaan (run 3).
+
+## Onafhankelijke hercontrole van dit dossier (2026-11-15, host, geen device-actie)
+
+Een reviewer heeft de beweringen hierboven opnieuw uit de ruwe bestanden afgeleid. Dit is **geen nieuwe
+uitvoering** en verandert geen verdict: het controleert alleen of de bestaande bewijsstukken de tabel dragen.
+
+| Bewering | Herleiding | Uitkomst |
+|---|---|---|
+| S01–S07 apparaat (voor → na) | `savetool`-onafhankelijke lezer `tools/ro_save_dump.py` op `logs/device-shop/s0*.result.dat` | S01 zeny 1000, 501×3 · S02 900, 501×5 · S03 hp 44, 501×1, zeny 100 · S04 1025, 501×2 · S05 zeny 10, geen item · S06 4960, 611×2 · S07 900, 501×5. Alle zeven deltas kloppen met de kolommen in `transactions.csv`. |
+| `yaw.csv` per hoek | `perf`-regels uit `logs/device/yaw*.log` herrekend (warm-up-sample uitgesloten) | 8/8 PASS-rijen reproduceren exact: fps-min/max, `worst_frame_max`, `VmRSS_kB`, `VmHWM_kB`, `exit code: 0` en 6 × 10 s = 60 s actief venster. |
+| Toegangsroute is alleen BLOCKED door uitvoering, niet door de data | `assets/maps/*.rinfo`-warps en NPC's gelezen | `prontera` warp 3 cel (134,170) → `prt_in` (131,128) en `prt_in` warp 0 cel (135,128) → `prontera` (136,172) bestaan zoals beschreven; de Tool Dealer staat op `prt_in` cel (126,123), vijf cellen van de aankomstcel. De keten bron → conversie → runtime is dus intact. |
+| Crash yaw 1–4 | 8 hoeken op `prontera` en 7 op `prt_fild08` op de host, ASan/UBSan/float-cast-overflow, 60–90 ticks per run | Geen crash, geen sanitizer-melding. Blijft **NOT REPRODUCED**, nog steeds zonder oorzaak. |
+| Mapaudit-rijen | `tools/ro_decor.py` op `data/rawmaps/prt_in/manifest.json`, en de `.rdec`/`.rinfo` van de drie kaarten | `prt_in`: 507 van 528 model-instanties, 140 types; de 21 overgeslagen instanties zijn losse prop-modellen uit andere sets (움발라/유노), geen wandfamilie. De opmerking "eerste NPC is de Wedding Shop Dealer" gaat over NPC-volgorde, niet over een ontbrekend object: de Tool Dealer staat in `.rinfo`. |
+
+Twee kolomdefinities in `yaw.csv` zijn te scherp gelezen als je ze als "actief venster" opvat:
+
+- `perf_windows` telt **alle** `perf`-regels, inclusief het laad-/warm-upvenster (7 = 1 warm-up + 6 actieve × 10 s). De
+  fps-kolommen sluiten dat eerste venster juist uit.
+- `VmRSS_kB` is de **laatste** actieve sample, niet de piek (kolom `VmHWM_kB` is de piek). Voor hoek 7 is de laatste
+  sample 20380 kB terwijl de regels t=10–40 s 20384 kB tonen; het verschil valt binnen dezelfde run en is geen spike.
+  `tools/device_evidence.py::yaw_log` toetst elke sample apart op `0 < RSS <= HWM < 48 MiB`, dus de grens is bewaakt.
+
+Buiten dit dossier, en buiten deze repo: audio blijft uit door `MI_AO_SetPubAttr a0052009` in de MI-SDL-backend.
+`ro_audio_init()` (engine/audio.c) valt daar al netjes terug op "sound off" zonder de run te breken, dus dit is geen
+engine-defect dat hier te repareren valt.
