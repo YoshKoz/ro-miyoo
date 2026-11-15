@@ -14,8 +14,8 @@ static const RoJobSpec JOB_SPECS[RO_JOB_COUNT] = {
     { RO_JOB_ARCHER,   "Archer",   RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  26000 },
     { RO_JOB_ACOLYTE,  "Acolyte",  RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     40,    500,    500,  24000 },
     { RO_JOB_MERCHANT, "Merchant", RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     40,    500,    300,  28000 },
-    { RO_JOB_THIEF,    "Thief",    RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  26000 },
-    { RO_JOB_KNIGHT,   "Knight",   RO_JOB_SWORDMAN, RO_TIER_SECOND,  50,    150,    500,    300,  35000 }
+    { RO_JOB_THIEF,    "Thief",    RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  24000 },
+    { RO_JOB_KNIGHT,   "Knight",   RO_JOB_SWORDMAN, RO_TIER_SECOND,  50,    150,    500,    300,  28000 }
 };
 
 /*

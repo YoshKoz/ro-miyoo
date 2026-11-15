@@ -35,6 +35,12 @@ static void test_specs_and_names(void)
     CHECK(ro_job_max_job_lv(RO_JOB_NOVICE) == 10, "Novice max job lv 10");
     CHECK(ro_job_max_job_lv(RO_JOB_SWORDMAN) == 50, "Swordman max job lv 50");
     CHECK(ro_job_max_job_lv(RO_JOB_KNIGHT) == 50, "Knight max job lv 50");
+
+    /* MaxWeight from db/pre-re/job_stats.yml @1ca3e77009 (0.1 units). */
+    CHECK(ro_job_spec(RO_JOB_NOVICE)->max_weight == 20000, "Novice max weight 20000");
+    CHECK(ro_job_spec(RO_JOB_SWORDMAN)->max_weight == 28000, "Swordman max weight 28000");
+    CHECK(ro_job_spec(RO_JOB_THIEF)->max_weight == 24000, "Thief max weight 24000");
+    CHECK(ro_job_spec(RO_JOB_KNIGHT)->max_weight == 28000, "Knight max weight 28000");
 }
 
 static void test_max_hp_sp_formulas(void)
