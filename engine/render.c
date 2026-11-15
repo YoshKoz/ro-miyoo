@@ -66,6 +66,9 @@ typedef struct { SgSurf s; int cx, cy; long used; int valid, cells; } Chunk;
 /* Decor textures load on first sight and the least recently drawn are dropped above this budget: Prontera's turned
  * buildings come to ~24 MB as RGB565, half the device's memory target, but a screen shows a few MB of them. */
 #define DECOR_BUDGET (6L << 20)
+/* How much light the warp portal adds: the client draws it as a glow over the ground, so pure blitting makes it
+ * look like a sticker. 20/32 keeps the ground readable under the swirl, matching the ellipse glow it replaces. */
+#define PORTAL_ADD 20
 typedef struct {
     RoDecMeta meta;
     SgSurf *tex;          /* tex[i].px NULL = not loaded */
@@ -394,6 +397,13 @@ static void draw_frame(RoRenderer *r, const Spr *s, const SprFrame *f, float fx,
     if (!f || !f->w) return;
     sg_blit_key(&r->scr, &s->tex, f->x, f->y, f->w, f->h,
                 (int)floorf(fx - f->ox), (int)floorf(fy - f->oy), (uint16_t)KEY);
+}
+
+/* The same frame, added to the framebuffer instead of blitted (RO's glows). scale is 0..32. */
+static void draw_frame_add(RoRenderer *r, const Spr *s, const SprFrame *f, float fx, float fy, int scale) {
+    if (!f || !f->w) return;
+    sg_blit_add_key(&r->scr, &s->tex, f->x, f->y, f->w, f->h,
+                    (int)floorf(fx - f->ox), (int)floorf(fy - f->oy), (uint16_t)KEY, scale);
 }
 
 static double prof_now(void) {
@@ -911,9 +921,10 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
 
     if (!(r->gnd.c && cam.yaw == 0)) r->prof.ground_submits += r->prof.cells - raster_before;
 
-    /* warp portals: the client's own portal sprite (sprites/npc_portal, tools/ro_convert.py --actions 0) on the
-     * warp cell, animated at its own 100 ms delay; the pulsing glow stays as the fallback when the sprite is
-     * missing, so a build without converted assets still shows where the warp is. */
+    /* warp portals: the client's own portal sprite (sprites/npc_portal, all 20 frames of action 0) on the warp
+     * cell, animated at the act's own 100 ms delay and see-through (additive) so the ground shows through the
+     * swirl the way the client draws it; the pulsing glow stays as the fallback when the sprite is missing, so a
+     * build without converted assets still shows where the warp is. */
     const Spr *portal = npc_sprite(r, "portal");
     const SprAction *pa = portal && portal->n_actions > 0 && portal->a[0].n ? &portal->a[0] : NULL;
     /* Screen positions of the on-screen warps, nearest to the player first, then only the first MAX_VIS_WARPS are
@@ -941,8 +952,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         int fx = (int)floorf(cam_x(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
         int fy = (int)floorf(cam_y(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
         if (pa) {   /* the sprite carries its glow; the cell centre is its foot */
-            draw_frame(r, portal, &pa->f[((w->tick * RO_TICK_MS) / (pa->delay ? pa->delay : 100)) % pa->n],
-                       (float)fx, (float)fy);
+            const SprFrame *pf = &pa->f[((w->tick * RO_TICK_MS) / (pa->delay ? pa->delay : 100)) % pa->n];
+            draw_frame_add(r, portal, pf, (float)fx, (float)fy, PORTAL_ADD);
             continue;
         }
         int pulse = (w->tick / 4) % 8;

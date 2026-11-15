@@ -187,8 +187,17 @@ def cmd_sprite(spr_path, act_path, out_prefix, pal_path=None, scale=1.0, only=No
             anchors[(ai, fi)] = (round(anchor[0] * scale), round(anchor[1] * scale))
             im, ox, oy = compose(f, sprites, n_pal)
             if scale != 1.0:
-                im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))),
-                               Image.Resampling.LANCZOS)
+                # Resample the colour and the alpha separately, then harden the alpha. A plain RGBA LANCZOS resize
+                # mixes edge texels with the transparent background and leaves thousands of semi-transparent
+                # red/black pixels; the engine keys on alpha < 128, so they became KEY for a plain blit, but
+                # additive blending (glow effects) adds them and the sprite's bounding square shows as a dark
+                # checkerboard. Compositing over black first keeps the colour, and the 128 threshold restores the
+                # sprite's hard edges the way the client draws it.
+                rgb = im.convert("RGB").resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))),
+                                               Image.Resampling.LANCZOS)
+                am = im.split()[3].resize(rgb.size, Image.Resampling.LANCZOS).point(lambda v: 255 if v >= 128 else 0)
+                im = rgb.copy()
+                im.putalpha(am)
                 ox, oy = round(ox * scale), round(oy * scale)
             if im.width > MAX_FRAME or im.height > MAX_FRAME:
                 # oversized effect frames blow the atlas; reuse the previous frame
