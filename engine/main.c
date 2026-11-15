@@ -115,6 +115,45 @@ static void demo_input(const RoWorld *w, RoInput *in) {
     in->attack = best < 60.0f * 60.0f;
 }
 
+/* Save files per character slot. Slot 0 keeps the historical single-file path, so an existing save loads untouched
+ * and every script that names --save-path keeps working without knowing about slots. */
+static void slot_save_path(char *out, size_t n, const char *base, int slot) {
+    if (slot == 0) snprintf(out, n, "%s", base);
+    else snprintf(out, n, "%s.s%d", base, slot);
+}
+
+/* Fill a slot's summary by reading its save. Parsing a map grid is not free, so the select screen only does this for
+ * the slot the cursor rested on (RO_SELECT_PREVIEW_MS) rather than for every slot at startup. */
+static void probe_slot(RoSlot *s, const char *map_path) {
+    RoWorld probe;
+    s->probed = 1;
+    s->have = 0;
+    s->level = s->zeny = 0;
+    s->map[0] = 0;
+    if (ro_load(&probe, s->path, map_path)) {
+        s->have = 1;
+        s->level = probe.player.level;
+        s->zeny = probe.player.gold;
+        snprintf(s->map, sizeof s->map, "%s", probe.map.name);
+        ro_world_free(&probe);
+    }
+}
+
+/* A fresh world on map_path, at the client's start cell when it is the start map. */
+static int new_game_world(RoWorld *w, const char *map_path) {
+    if (!ro_world_new(w, map_path)) return 0;
+    if (strcmp(w->map.name, START_MAP) == 0) {
+        int row = ro_row_from_ra(w, START_RA_Y);
+        if (ro_world_goto(w, START_MAP, START_RA_X, row)) {
+            w->map_gen = 0;
+            snprintf(w->save_map, sizeof w->save_map, "%s", START_MAP);
+            w->save_x = START_RA_X;
+            w->save_y = row;
+        }
+    }
+    return 1;
+}
+
 int main(int argc, char **argv) {
     const char *map_path = NULL;
     const char *font_path = DEFAULT_FONT;
@@ -123,6 +162,7 @@ int main(int argc, char **argv) {
     const char *shot_path = NULL;
     const char *trace_path = NULL;
     int headless = 0, fresh = 0, shot_ticks = 120, demo = 0, show_perf = 1, run_ms = 0, yaw = 0;
+    int slot_arg = -1;            /* --slot N: go straight to slot N, no character select (tests/automation) */
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--headless") == 0) headless = 1;
@@ -138,11 +178,19 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--no-perf") == 0) show_perf = 0;
         else if (strcmp(argv[i], "--run-ms") == 0 && i + 1 < argc) run_ms = atoi(argv[++i]);
         else if (strcmp(argv[i], "--yaw") == 0 && i + 1 < argc) yaw = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--slot") == 0 && i + 1 < argc) {
+            slot_arg = atoi(argv[++i]);
+            if (slot_arg < 0 || slot_arg >= RO_SLOTS) {
+                fprintf(stderr, "--slot must be 0..%d\n", RO_SLOTS - 1);
+                return 2;
+            }
+        }
         else if (strcmp(argv[i], "--help") == 0) {
             printf("usage: %s [--map f] [--assets dir] [--font f] [--save-path f] [--new] [--headless]\n"
                    "          [--shot out.ppm] [--shot-ticks n] [--demo] [--no-perf] [--run-ms n] [--yaw step]\n"
+                   "          [--slot 0..%d]   skip the character-select screen (tests/automation)\n"
                    "          [--trace events.jsonl]   one JSON line per event, for device evidence\n",
-                   argv[0]);
+                   argv[0], RO_SLOTS - 1);
             return 0;
         }
     }
@@ -164,35 +212,45 @@ int main(int argc, char **argv) {
     setvbuf(stdout, NULL, _IOLBF, 0);   /* log.txt stays readable if the device is switched off */
     printf("ro-miyoo %s start: map=%s assets=%s MemAvailable=%ld kB\n", RO_VERSION, map_path, asset_dir,
            meminfo_kb("MemAvailable:"));
+    /* Character slots: probe each save so the select screen can show a summary, and so an unreadable slot reads as
+     * empty instead of as a phantom character. Slot 0 is the historical single-save path. */
+    RoSlot slots[RO_SLOTS];
+    for (int i = 0; i < RO_SLOTS; i++) {
+        memset(&slots[i], 0, sizeof slots[i]);
+        slot_save_path(slots[i].path, sizeof slots[i].path, save_path, i);
+    }
+    /* A screenshot decides between the select screen and the world from slot 1, so that one case reads it up front.
+     * Every interactive start reads slots on demand instead, after the cursor rests. */
+    if (shot_path) probe_slot(&slots[0], map_path);
+    /* The select screen is an interactive screen. Screenshots, timed runs, headless runs and an explicit --slot go
+     * straight to the world, so every existing harness and device script behaves exactly as it did before. */
+    /* Interactive runs always start at the select screen. Timed and headless runs skip it; a screenshot skips it only
+     * when the chosen slot already holds a save, so a first-run screenshot shows what a new player sees while every
+     * existing scripted shot of a save keeps showing the world. */
+    int want_select = slot_arg < 0 && run_ms <= 0 && !headless && (!shot_path || !slots[0].have);
+    int chosen_slot = slot_arg >= 0 ? slot_arg : 0;
+    char slot_save[300];
+    slot_save_path(slot_save, sizeof slot_save, save_path, chosen_slot);
     RoWorld world;
-    if (!fresh && ro_load(&world, save_path, map_path)) {
-        printf("loaded save %s\n", save_path);
+    if (!want_select && !fresh && ro_load(&world, slot_save, map_path)) {
+        printf("loaded save %s\n", slot_save);
     } else {
-        if (!fresh) {
+        if (!want_select && !fresh) {
             /* A save that exists but does not load (old version, corrupt, or its map is missing) is moved
              * aside, never overwritten by the new game's save on exit: it may be the player's only copy. */
-            FILE *probe = fopen(save_path, "rb");
+            FILE *probe = fopen(slot_save, "rb");
             if (probe) {
                 fclose(probe);
-                char kept[300];
-                snprintf(kept, sizeof kept, "%s.bad-%ld", save_path, (long)time(NULL));
-                if (rename(save_path, kept) == 0) printf("save %s not loadable, kept as %s\n", save_path, kept);
-                else { fprintf(stderr, "save %s not loadable and cannot be moved aside, not starting\n", save_path); return 1; }
+                char kept[sizeof slot_save + 32];   /* the slot path plus ".bad-" and a timestamp */
+                snprintf(kept, sizeof kept, "%s.bad-%ld", slot_save, (long)time(NULL));
+                if (rename(slot_save, kept) == 0) printf("save %s not loadable, kept as %s\n", slot_save, kept);
+                else { fprintf(stderr, "save %s not loadable and cannot be moved aside, not starting\n", slot_save); return 1; }
             }
-            printf("no valid save at %s, starting a new game\n", save_path);
+            printf("no valid save at %s, starting a new game\n", slot_save);
         }
-        if (!ro_world_new(&world, map_path)) {
+        if (!new_game_world(&world, map_path)) {
             fprintf(stderr, "cannot load map %s\n", map_path);
             return 1;
-        }
-        if (strcmp(world.map.name, START_MAP) == 0) {
-            int row = ro_row_from_ra(&world, START_RA_Y);
-            if (ro_world_goto(&world, START_MAP, START_RA_X, row)) {
-                world.map_gen = 0;
-                snprintf(world.save_map, sizeof world.save_map, "%s", START_MAP);
-                world.save_x = START_RA_X;
-                world.save_y = row;
-            }
         }
     }
     printf("map %s %dx%d, %d monsters, %d warps, bgm %s\n", world.map.name, world.map.w, world.map.h, world.n_mons,
@@ -276,6 +334,15 @@ int main(int argc, char **argv) {
     memset(&in, 0, sizeof in);
     RoUi ui;
     ro_ui_init(&ui);
+    /* The select screen owns the frame until a slot is chosen (interactive runs only). An empty slot goes through
+     * character creation, and the world does not tick until the player is done choosing. */
+    int playing = !want_select;
+    if (want_select) ro_ui_open_select(&ui, slots, RO_SLOTS, chosen_slot);
+    /* Preview debounce for the select screen: the hovered slot is read only once the cursor has rested, so flicking
+     * through the list never pays for a map parse. -1 = nothing hovered yet. */
+    int hover_slot = -1;
+    Uint64 hover_since = 0;
+    ro_render_set_hud(r, playing);      /* the select/create screens keep the world as a bare backdrop */
     int running = 1, quit_save = 0, startup_ok = 1, startup_frame = 0;
     Uint64 last = SDL_GetTicks64();
     Uint64 t_start = last, perf_t0 = last, ui_t0 = last;
@@ -315,6 +382,44 @@ int main(int argc, char **argv) {
          * closes a shop does not also drink a potion. The world is paused while a window is open. */
         int ui_was_open = ro_ui_open(&ui);
         int ui_busy = ro_ui_update(&ui, &world, &uk) || ui_was_open;
+        /* Read the hovered slot after the delay, once. Resetting on every change is the point: fast browsing stays
+         * instant, and only the slot the player settles on is parsed. */
+        if (ui.mode == RO_UI_SELECT && ui.sel != hover_slot) {
+            hover_slot = ui.sel;
+            hover_since = SDL_GetTicks64();
+        }
+        if (ui.mode == RO_UI_SELECT && hover_slot >= 0 && hover_slot < ui.n_slots &&
+            !ui.slots[hover_slot].probed && SDL_GetTicks64() - hover_since >= RO_SELECT_PREVIEW_MS)
+            probe_slot(&ui.slots[hover_slot], map_path);
+        /* Pre-game screens: a pick either loads that slot or starts creation for an empty one. */
+        if (ui.mode == RO_UI_SELECT && ui.done) {
+            int s = ui.slot;
+            RoWorld loaded;
+            ui.done = 0;
+            if (!ui.slots[s].probed) probe_slot(&ui.slots[s], map_path);   /* A decides load vs create */
+            if (slots[s].have && ro_load(&loaded, slots[s].path, map_path)) {
+                ro_world_free(&world);
+                world = loaded;
+                snprintf(slot_save, sizeof slot_save, "%s", slots[s].path);
+                ui.mode = RO_UI_NONE;
+                playing = 1;
+                ro_render_set_hud(r, 1);
+                printf("slot %d: loaded %s\n", s + 1, slot_save);
+            } else {
+                ro_world_free(&world);
+                if (!new_game_world(&world, map_path)) { running = 0; break; }
+                snprintf(slot_save, sizeof slot_save, "%s", slots[s].path);
+                ro_ui_open_create(&ui, s);
+                printf("slot %d: new character (%s)\n", s + 1, slot_save);
+            }
+        } else if (ui.mode == RO_UI_CREATE && ui.done) {
+            ui.mode = RO_UI_NONE;
+            ui.done = 0;
+            playing = 1;
+            ro_render_set_hud(r, 1);
+            printf("slot %d: created, body colour %d hair colour %d of %d\n", ui.slot + 1,
+                   world.player.body_pal + 1, world.player.head_pal + 1, RO_MAX_PAL);
+        }
         const Uint8 *ks = SDL_GetKeyboardState(NULL);
         in.up = ks[SDL_SCANCODE_UP] || ks[SDL_SCANCODE_W];
         in.down = ks[SDL_SCANCODE_DOWN] || ks[SDL_SCANCODE_S];
@@ -326,12 +431,15 @@ int main(int argc, char **argv) {
         else if (demo) demo_input(&world, &in);
 
         if (shot_path) {
-            for (int i = 0; i < shot_ticks; i++) {
-                if (demo) demo_input(&world, &in);
-                ro_tick(&world, &in);
+            if (playing) {
+                for (int i = 0; i < shot_ticks; i++) {
+                    if (demo) demo_input(&world, &in);
+                    ro_tick(&world, &in);
+                }
             }
             ro_render_frame(r, &world);
             ro_render_frame(r, &world);
+            ro_ui_draw(&ui, &world, r);   /* a screenshot shows what the player sees, an open panel included */
             int ok = write_shot(shot_path, ro_render_pixels(r));
             printf("shot %s: %s\n", shot_path, ok ? "ok" : "failed");
             break;
@@ -342,11 +450,12 @@ int main(int argc, char **argv) {
         last = now;
         if (dt > 250) dt = 250;
         acc += dt;
+        if (!playing) acc = 0;      /* the select/create screens must not bank up ticks to replay afterwards */
         Uint64 c0 = SDL_GetPerformanceCounter();
         while (acc >= RO_TICK_MS) {
             ticks_run++;
             acc -= RO_TICK_MS;
-            ro_tick(&world, &in);
+            if (playing) ro_tick(&world, &in);
             in.attack = 0;
             in.interact = 0;
             in.skill = 0;
@@ -354,7 +463,7 @@ int main(int argc, char **argv) {
         }
         Uint64 c1 = SDL_GetPerformanceCounter();
         ro_audio_map(&world);
-        ro_audio_events(&world);
+        if (playing) ro_audio_events(&world);
         ro_render_frame(r, &world);
         ro_ui_draw(&ui, &world, r);
         Uint64 c2 = SDL_GetPerformanceCounter();
@@ -436,8 +545,8 @@ int main(int argc, char **argv) {
 
     if (quit_save || !shot_path) {
         ro_trace_mark(&world, "quit", quit_save ? "save and quit" : "exit");
-        if (ro_save(&world, save_path)) { printf("saved %s\n", save_path); ro_trace_mark(&world, "save", save_path); }
-        else fprintf(stderr, "save to %s FAILED\n", save_path);
+        if (ro_save(&world, slot_save)) { printf("saved %s\n", slot_save); ro_trace_mark(&world, "save", slot_save); }
+        else fprintf(stderr, "save to %s FAILED\n", slot_save);
     }
     ro_trace_close();
     ro_audio_quit();

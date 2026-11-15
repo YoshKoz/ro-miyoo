@@ -101,6 +101,7 @@ struct RoRenderer {
     Spr spr[SPR_COUNT];
     PalSpr var[SPR_COUNT];         /* colour variants, one per part, loaded on demand */
     int have_spr;                  /* 1 = real player sprites loaded, 0 = procedural placeholder */
+    int hud_on;                    /* 0 = draw the world without the gameplay HUD (select/create screens) */
     Spr mspr[RO_MAX_MOB_DEFS];     /* per monster definition (ro_mon_def(i)->sprite); tex.px NULL = placeholder */
     char asset_dir[256];
     char map_name[RO_NAME_LEN];    /* map whose ground and decor are loaded */
@@ -324,6 +325,7 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, 
 
     /* Real RO sprites when present; otherwise the procedural placeholder atlas. */
     snprintf(r->asset_dir, sizeof r->asset_dir, "%s", asset_dir);
+    r->hud_on = 1;                 /* the world HUD is on unless a pre-game screen turns it off */
     r->have_spr = 1;
     for (int i = 0; i < SPR_COUNT && r->have_spr; i++)
         if (!load_spr(&r->spr[i], asset_dir, SPR_FILES[i])) r->have_spr = 0;
@@ -1129,7 +1131,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
 
     prof_mark(r, RP_SPRITE, &prof_t); /* sprites + HP bars */
 
-    /* HUD */
+    /* HUD: the select/create screens show the world as a backdrop only, so they turn this off. */
+    if (r->hud_on) {
     char line[96];
     int potions = ro_inv_count(p, ITEM_POTION), high = ro_inv_count(p, ITEM_POTION_HIGH);
     rect(r, 0, 0, 640, 46, 0, 0, 0, 0.45f);
@@ -1153,6 +1156,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         snprintf(line, sizeof line, "B: talk to %s", w->map.npcs[near].name);
         text_line(r, line, 8, RO_SCREEN_H - 52, 0.7f, 0.9f, 1);
     }
+    }
     prof_mark(r, RP_HUD, &prof_t); /* minus the SDL_ttf time moved to RP_TEXT in text_line */
 
     /* The world fades in after a map change, the way the client does it. Drawn last so it also dims the HUD of the
@@ -1162,4 +1166,21 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         int a = (int)((1.0 - since / FADE_MS) * 32.0);
         if (a > 0) sg_blend(&r->scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, sg_rgb(0, 0, 0), a);
     }
+}
+
+/* Character-creation preview: the same body/head draw the world uses, but idle, facing south, at a fixed spot. A
+ * variant that is not staged resolves to the base sprite in part_spr(), so the screen stays usable without the art. */
+void ro_draw_player_preview(RoRenderer *r, int cx, int cy, int body_pal, int head_pal) {
+    if (!r || !r->have_spr) return;
+    const Spr *bspr = part_spr(r, SPR_BODY, body_pal);
+    const Spr *hspr = part_spr(r, SPR_HEAD, head_pal);
+    const SprFrame *bf = spr_frame(bspr, 0, 0, 0);   /* group 0 (idle), facing 0 (south), first frame */
+    const SprFrame *hf = spr_frame(hspr, 0, 0, 0);
+    draw_frame(r, bspr, bf, (float)cx, (float)cy);
+    if (bf && hf) draw_frame(r, hspr, hf, (float)(cx + bf->ax - hf->ax), (float)(cy + bf->ay - hf->ay));
+}
+
+/* Pre-game screens: the world stays as a backdrop, without the gameplay HUD behind the panel. */
+void ro_render_set_hud(RoRenderer *r, int on) {
+    if (r) r->hud_on = on != 0;
 }
