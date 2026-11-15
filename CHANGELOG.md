@@ -6,7 +6,8 @@ Selected changes from git history and the recorded tests. No release has been pu
 - Added the standalone pre-renewal job module (`engine/ro_jobs.h`, `engine/ro_jobs.c`, `engine/test_jobs.c`) with job specifications (`Novice`, the 6 original first jobs, and `Knight`), pre-renewal HP/SP scaling formulas, cumulative job-level stat bonus tables, and job advancement checks (`ro_job_can_advance`).
 - Added the zero-dependency rAthena monster spawn scanner (`tools/ro_mob_scan.py`, `tools/test_mob_scan.py`) and integration guides (`docs/integration-wp04.md`, `docs/integration-wp07.md`).
 - Added the coordinated 2x5 AI workpackage & reporting plan (`docs/workpackages-plan.md`) splitting Track A (Core, Jobs, Skills, Equipment & Soak-Tests: `WP-A1`..`WP-A5`) and Track B (Pipeline, Assets, UI & Host-Suites: `WP-B1`..`WP-B5`) with strict file boundaries and a shared reporting format.
-- Wired both unit-test suites into `build.sh test` (41 C checks under ASan/UBSan and 2 Python `unittest` cases).
+- Wired both unit-test suites into `build.sh test` (45 C checks under ASan/UBSan and 2 Python `unittest` cases).
+- The spawn scanner now parses the common `map,x,y<TAB>monster<...>` form as well as the area form. Before this it silently dropped every line without spread coordinates, so the Prontera field file reported 4 of its 37 monsters. `Thief` and `Knight` max weight now match `db/pre-re/job_stats.yml` (24000 and 28000).
 - Host suites: `build.sh test` green on GCC and Clang with `-Werror` (0 warnings). Device checks: **NOT RUN**.
 
 ## 2026-11-15 — Decor dithers over NPCs, and NPC feet are pinned (WP-01 / TASK-02b)
