@@ -13,6 +13,18 @@ static inline uint16_t blend565(uint16_t d, uint32_t s_spread, uint32_t a)
     return (uint16_t)(r | (r >> 16));
 }
 
+/* dest + src*scale (scale 0..32), per channel, clamped. Used by sg_blit_add_key / sg_quad_add_key. */
+static inline uint16_t add565(uint16_t d, uint16_t c, uint32_t scale)
+{
+    uint32_t r = (uint32_t)((d >> 11) & 31) + ((((uint32_t)(c >> 11) & 31) * scale) >> 5);
+    uint32_t g = (uint32_t)((d >> 5) & 63) + ((((uint32_t)(c >> 5) & 63) * scale) >> 5);
+    uint32_t b = (uint32_t)(d & 31) + ((((uint32_t)c & 31) * scale) >> 5);
+    if (r > 31) r = 31;
+    if (g > 63) g = 63;
+    if (b > 31) b = 31;
+    return (uint16_t)((r << 11) | (g << 5) | b);
+}
+
 static inline uint32_t spread565(uint16_t c)
 {
     return ((uint32_t)c | ((uint32_t)c << 16)) & 0x07E0F81Fu;
@@ -190,6 +202,44 @@ static void quad_impl(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *t
     }
 }
 
+/* sg_quad_add_key's body: the same nearest-sampled mapping as quad_impl, but each texel brightens the destination
+ * (add565) instead of replacing it. Kept separate so the hot opaque/keyed path keeps its tight loops. */
+static void quad_impl_add(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
+                          const int32_t uv_in[8], int key, int scale)
+{
+    if (!tex || !tex->px || tex->w <= 0 || tex->h <= 0 || !uv_in || scale <= 0) return;
+    long long W = (long long)x1 - x0, H = (long long)y1 - y0;
+    if (W <= 0 || H <= 0 || W > 1 << 20 || H > 1 << 20) return;
+    int cx = x0, cy = y0, cw = (int)W, ch = (int)H;
+    if (!clip_dst(d, &cx, &cy, &cw, &ch)) return;
+
+    int32_t uv[8];
+    int32_t umax = (int32_t)(((int64_t)tex->w << 16) - 1), vmax = (int32_t)(((int64_t)tex->h << 16) - 1);
+    for (int i = 0; i < 8; i += 2) {
+        uv[i] = clampi(uv_in[i], 0, umax);
+        uv[i + 1] = clampi(uv_in[i + 1], 0, vmax);
+    }
+    int64_t dlu = ((int64_t)uv[4] - uv[0]) / H, dlv = ((int64_t)uv[5] - uv[1]) / H;
+    int64_t dru = ((int64_t)uv[6] - uv[2]) / H, drv = ((int64_t)uv[7] - uv[3]) / H;
+    int64_t row0 = cy - y0;
+    int64_t lu = uv[0] + dlu / 2 + dlu * row0, lv = uv[1] + dlv / 2 + dlv * row0;
+    int64_t ru = uv[2] + dru / 2 + dru * row0, rv = uv[3] + drv / 2 + drv * row0;
+    int64_t col0 = cx - x0;
+    const uint32_t sc = (uint32_t)scale;
+    for (int j = 0; j < ch; j++) {
+        int32_t du = (int32_t)((ru - lu) / W), dv = (int32_t)((rv - lv) / W);
+        int32_t u = (int32_t)(lu + du / 2 + du * col0), v = (int32_t)(lv + dv / 2 + dv * col0);
+        uint16_t *p = d->px + (long)(cy + j) * d->stride + cx;
+        const uint16_t *t = tex->px;
+        int ts = tex->stride;
+        for (int i = 0; i < cw; i++, u += du, v += dv) {
+            uint16_t c = t[(v >> 16) * ts + (u >> 16)];
+            if (c != (uint16_t)key) p[i] = add565(p[i], c, sc);
+        }
+        lu += dlu; lv += dlv; ru += dru; rv += drv;
+    }
+}
+
 void sg_quad_tex(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
                  const int32_t uv[8], uint8_t tr, uint8_t tg, uint8_t tb)
 {
@@ -200,6 +250,29 @@ void sg_quad_key(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
                  const int32_t uv[8], uint16_t key)
 {
     quad_impl(d, x0, y0, x1, y1, tex, uv, 255, 255, 255, key, 0);
+}
+
+void sg_blit_add_key(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
+                     int dx, int dy, uint16_t key, int scale)
+{
+    if (!s || !s->px || scale <= 0) return;
+    if (scale > 32) scale = 32;
+    if (!clip_src(d, s->w, s->h, &sx, &sy, &w, &h, &dx, &dy, 0)) return;
+    for (int j = 0; j < h; j++) {
+        uint16_t *p = d->px + (long)(dy + j) * d->stride + dx;
+        const uint16_t *q = s->px + (long)(sy + j) * s->stride + sx;
+        for (int i = 0; i < w; i++) {
+            uint16_t c = q[i];
+            if (c != key) p[i] = add565(p[i], c, (uint32_t)scale);
+        }
+    }
+}
+
+void sg_quad_add_key(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
+                     const int32_t uv[8], uint16_t key, int scale)
+{
+    if (scale <= 0) return;
+    quad_impl_add(d, x0, y0, x1, y1, tex, uv, key, scale > 32 ? 32 : scale);
 }
 
 /* sg_quad_key on the same 2x2 grid as sg_blit_key_dither: for scaled decor in front of the player. */
