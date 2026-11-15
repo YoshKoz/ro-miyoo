@@ -286,6 +286,11 @@ ui() {
     fi
     mkdir -p build/ui
     local san; sanitizers
+    # Character select/creation: a pure UI state machine. It needs no assets, but linking ui.c pulls in the drawing API.
+    # shellcheck disable=SC2046  # pkg-config output must word-split into flags
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_select engine/core.c engine/assets.c engine/ui.c engine/render.c \
+        engine/soft_gfx.c engine/atlas.c engine/test_select.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
+    ./build/ro_select
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -Dmain=ro_game_main -c engine/main.c -o build/ui/main.o $(pkg-config --cflags sdl2)
     # shellcheck disable=SC2046
