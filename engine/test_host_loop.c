@@ -308,8 +308,8 @@ int main(int argc, char **argv) {
         if (!seeded) { fclose(trace); return 2; }
     }
     char *args[] = { argv[0], "--no-perf", "--map", "assets/maps/town.rmap",
-                     "--save-path", "session.dat", NULL };
-    int rc = ro_game_main(6, args);
+                     "--save-path", "session.dat", "--slot", "0", NULL };
+    int rc = ro_game_main(8, args);
     if (reload_mode) {
         require(rc == 0 && reload_seen, "cold process reload completes");
         return finish();
