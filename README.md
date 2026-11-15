@@ -56,6 +56,10 @@ level, map and zeny: A loads it. An empty slot starts **character creation**, wh
 changed (A or left/right cycles, with a live preview of the character) before A on **Begin** starts the game. B goes
 back to the slot list. Slot 1 keeps the historical `save.dat`; slots 2 and 3 are `save.dat.s1` and `save.dat.s2`.
 
+A slot's summary is read only after the cursor has rested on it for `RO_SELECT_PREVIEW_MS` (1.5 s), because reading a
+save parses a whole map grid; while a slot has not been read it shows `...`. Flicking through the list therefore never
+waits on a load, and pressing A on an unread slot reads just that one before deciding load-or-create.
+
 Automation skips both screens so scripted runs behave exactly as before: `--slot N` goes straight to a slot (and a new
 character there has the default colours), and `--run-ms`/`--headless` runs never show them. A `--shot` run shows the
 select screen only when slot 1 is still empty, so a first-run screenshot is what a new player sees.
