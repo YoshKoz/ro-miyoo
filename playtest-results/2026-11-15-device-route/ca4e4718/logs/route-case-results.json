@@ -1,0 +1,18 @@
+[
+  {
+    "id": "full-route",
+    "kind": "route",
+    "map": "prontera",
+    "ms": 600000,
+    "verdict": "FAIL",
+    "reason": "remote case exited 1; see collected logs"
+  },
+  {
+    "id": "route-reload",
+    "kind": "reload",
+    "map": "prontera",
+    "ms": 60000,
+    "verdict": "FAIL",
+    "reason": "full route did not produce reload source"
+  }
+]

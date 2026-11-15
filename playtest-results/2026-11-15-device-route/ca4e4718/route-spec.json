@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "method": "package warp/NPC metadata, real walk/input, no teleport",
+  "steps": [
+    {
+      "send": "attach"
+    },
+    {
+      "send": "st",
+      "checkpoint": "start-town"
+    },
+    {
+      "send": "go 134 170 warp"
+    },
+    {
+      "send": "st",
+      "checkpoint": "entered-shop"
+    },
+    {
+      "send": "near 126 123 1"
+    },
+    {
+      "send": "tap 29"
+    },
+    {
+      "send": "tap 108"
+    },
+    {
+      "send": "tap 108"
+    },
+    {
+      "send": "tap 57"
+    },
+    {
+      "send": "st",
+      "checkpoint": "bought-one"
+    },
+    {
+      "send": "tap 57"
+    },
+    {
+      "send": "st",
+      "checkpoint": "bought-two"
+    },
+    {
+      "send": "tap 29"
+    },
+    {
+      "send": "go 135 128 warp"
+    },
+    {
+      "send": "st",
+      "checkpoint": "returned-town"
+    }
+  ]
+}
