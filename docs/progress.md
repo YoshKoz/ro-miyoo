@@ -33,9 +33,9 @@ request is indexed in [the pull-request list](pull-requests.md).
 | M0: Build tools | ARM builds work with an external compiler and Miyoo SDL libraries. See [BUILD.md](../BUILD.md). |
 | M1: Device performance | Software rendering has been tested on the Miyoo. The earlier GLES renderer was too slow. |
 | M2: Asset conversion | Maps, sprites, database data, scenery and audio are supported for the current three-map slice. Assets and some build inputs remain external. |
-| M3: Engine | Movement, map travel, collision and saves are implemented. Full physical movement and travel checks remain incomplete. |
-| M4: Combat and stats | Basic combat, Bash, monster AI, EXP, levels and stat allocation are implemented. More rules and balancing remain. |
-| M5: Game content | Shops and saves work in the current slice. The Novice-to-Knight progression is unfinished. |
+| M3: Engine | Movement, map travel, collision, Kafra respawn saves and save v6 migration (preserving v2–v5 saves) are implemented. Full physical movement and travel checks remain incomplete. |
+| M4: Combat and stats | Pre-renewal combat, weapon size modifiers, ASPD scaling, class skills (`Bash`, `Magnum Break`, `Endure`, `Two-Hand Quicken`, `HP Recovery`, `Sword Mastery`), monster AI, Base/Job EXP, levels, job stat bonuses and 50%/90% weight thresholds are implemented. |
+| M5: Game content | Shops, saves, 7 equipment slots (with 2H vs. Shield rules), Job Changer NPCs and full pre-renewal job progression (`Novice` -> 6 first jobs -> 6 2-1 jobs including `Swordman` -> `Knight`) are implemented in the engine core. |
 | M6: Presentation and packaging | Menus, music, effects and Onion packaging are implemented. Listening checks and repeated launch/quit tests remain open. |
 
 ## 2026-11-13 — placement, warp portals, menu chrome, font

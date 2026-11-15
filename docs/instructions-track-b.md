@@ -61,8 +61,17 @@ int ro_unequip_item(RoWorld *w, int slot);
 int ro_player_weight(const RoPlayer *p);
 int ro_player_max_weight(const RoPlayer *p);
 
-int ro_npc_job_target(const char *npc_name, int current_job_id);
-int ro_job_change(RoWorld *w, int target_job_id);
+int ro_npc_job_target(const RoNpc *npc, int current_job);
+int ro_job_change(RoWorld *w, int target_job);
+int ro_npc_is_kafra(const RoNpc *npc);
+int ro_kafra_use(RoWorld *w);
+
+int ro_mon_size(int mon_type);
+int ro_weapon_size_mod(int weapon_id, int size);
+int ro_player_atk_cd(const RoPlayer *p);
+int ro_cast_magnum_break(RoWorld *w, int lv);
+int ro_cast_endure(RoWorld *w, int lv);
+int ro_cast_twohand_quicken(RoWorld *w, int lv);
 ```
 
 ---

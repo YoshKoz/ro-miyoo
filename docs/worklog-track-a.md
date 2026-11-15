@@ -1,8 +1,8 @@
-# Worklog — Track A (`WP-A1` t/m `WP-A5`)
+# Worklog — Track A (`WP-A01` t/m `WP-A10`)
 
-Dit logboek documenteert de implementatie en host-verificatie van alle 5 werkpakketten van **Track A (AI-1: Engine Core, Jobs, Skills, Equipment & Soak-Tests)** zoals gedefinieerd in [`docs/workpackages-plan.md`](./workpackages-plan.md).
+Dit logboek documenteert de implementatie en host-verificatie van alle 10 werkpakketten van **Track A (AI-1: Engine Core, Jobs, Skills, Equipment, Formule-Audit & Soak-Tests)** zoals gedefinieerd in [`docs/workpackages-plan.md`](./workpackages-plan.md).
 
-Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/core.h`, `engine/core.c`, `engine/test_headless.c`, `engine/test_gameplay.c`, `engine/test_regress.c`, `CHANGELOG.md`, `AGENTS.md`, `docs/worklog-track-a.md`) zodat er geen merge-conflicten ontstaan met Track B (`WP-B1` t/m `WP-B5`).
+Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/core.h`, `engine/core.c`, `engine/ro_jobs.h`, `engine/ro_jobs.c`, `engine/test_jobs.c`, `engine/test_headless.c`, `engine/test_gameplay.c`, `engine/test_regress.c`, `docs/sources.md`, `docs/progress.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/worklog-track-a.md`) zodat er geen merge-conflicten ontstaan met Track B (`WP-B01` t/m `WP-B10`).
 
 ---
 
@@ -39,10 +39,10 @@ Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/co
 - **Branch:** `feat/track-a-wp1-to-wp5`
 - **Touched Files:** `engine/core.h`, `engine/core.c`, `engine/test_gameplay.c`
 - **Implementation Summary:**
-  - Added `ro_job_change(RoWorld *w, RoJobId target_job)` enforcing `ro_job_can_advance((RoJobId)p->job_id, p->job_level, target_job)`:
-    - Refuses advancement with a clear feedback message (`ro_msg`) when requirements are not met (e.g., `"Need Novice Job Lv 10 to become Swordman"` or `"Need Job Lv 40 to advance to Knight"`).
+  - Added `ro_job_change(RoWorld *w, int target_job)` enforcing `ro_job_can_advance((RoJobId)p->job_id, p->job_level, target_job)`:
+    - Refuses advancement with a clear feedback message (`ro_msg`) when requirements are not met (e.g., `"Need Job Level 10 to become a Swordman"` or `"Need Job Level 40 to become a Knight"`).
     - On valid advancement (`Novice JLv 10 -> First Job`, `Swordman JLv >= 40 -> Knight`), sets `p->job_id = target_job`, resets `p->job_level = 1` and `p->job_exp = 0`, raises `bash_lv` to at least 5 (`SM_BASH Lv 5` — the level whose `+25` HIT equals the legacy Novice baseline, so advancing never lowers damage), keeps every skill level already earned, recalculates `ro_recalc_stats(p)`, and refills HP and SP to 100%.
-  - Added `ro_npc_job_target(const RoNpc *npc, int current_job)` recognizing Job Changer NPCs (`Swordman Guide`, `Knight Guildsman`, `Job Changer`, plus guides for Mage, Archer, Acolyte, Merchant, and Thief) and wired `ro_tick` so pressing `B` (`in->interact`) near a non-shop Job Changer NPC triggers the job change interaction cleanly.
+  - Added `ro_npc_job_target(const RoNpc *npc, int current_job)` recognizing Job Changer NPCs (`Swordman Guide`, `Knight Guildsman`, `Job Changer`, plus guides for Mage, Archer, Acolyte, Merchant, Thief, and 2-1 jobs) and wired `ro_tick` so pressing `B` (`in->interact`) near a non-shop Job Changer NPC triggers the job change interaction cleanly.
 - **Verification Results:**
   - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings)
   - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
@@ -73,7 +73,7 @@ Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/co
     - `ro_hp_recovery_lv(p)` scales from Lv 1..10 for Swordman and Knight.
     - Adds `+5 * lv` HP per natural regeneration tick in `ro_tick` and boosts potion healing in `ro_use_item` by `+10% * lv` (up to `2x` healing at Lv 10).
   - **`SM_SWORD` (`Sword Mastery` Lv 1..10):**
-    - `ro_weapon_mastery_atk(p)` adds `+4 * lv` flat mastery ATK (up to `+40` ATK) in `player_damage` for Swordman and Knight.
+    - `ro_weapon_mastery_atk(p)` adds `+4 * lv` flat mastery ATK (up to `+40` for Swordman and Knight) in `ro_player_hit`.
 - **Verification Results:**
   - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings)
   - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
@@ -95,9 +95,9 @@ Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/co
 - **Branch:** `feat/track-a-wp1-to-wp5`
 - **Touched Files:** `engine/core.h`, `engine/core.c`, `engine/test_gameplay.c`
 - **Implementation Summary:**
-  - Added 53 pre-renewal weapon and armor definitions (`EQUIP_SPECS[]` in `engine/core.c`, matching `db/pre-re/item_db_equip.yml` and `data/conv/db/items.rdb`), covering Daggers (`Knife`, `Cutter`, `Main Gauche`, `Dirk`, `Dagger`, `Stiletto`), 1H Swords (`Sword`, `Falchion`, `Blade`, `Lapier`, `Scimiter`, `Ring Pommel Saber`, `Tsurugi`, `Haedonggum`, `Saber`, `Flamberge`), 2H Swords (`Katana`, `Slayer`, `Bastard Sword`, `Two-Hand Sword`, `Broad Sword`, `Claymore`), Spears (`Javelin`, `Spear`, `Pike`, `Guisarme`, `Glaive`, `Partizan`, `Trident`, `Halberd`, `Lance`), and Armors/Shields (`Cotton Shirt`, `Jacket`, `Adventurer's Suit`, `Mantle`, `Coat`, `Padded Armor`, `Chain Mail`, `Full Plate`, `Guard`, `Buckler`, `Shield`, etc.).
-  - Implemented `ro_job_can_equip(RoJobId job_id, int item_id)` enforcing class equipment restrictions (e.g. Novice cannot equip 2H Katana or Chain Mail; Swordman cannot equip Knight-only Flamberge; Knight can equip all).
-  - Implemented `ro_equip_item(RoWorld *w, int id)` and `ro_unequip_item(RoWorld *w, int slot)` and wired `ro_use_item` so using an equippable weapon or armor from inventory equips it, updates `weapon_atk` / `weapon_lv` or `armor_def`, and swaps any previously equipped item back into the inventory slot without losing items. An equipped item id is the authority on its own power: `ro_load` re-derives `weapon_atk` / `armor_def` from `equip_weapon` / `equip_armor`, so a save can never mix a stale ATK with a different weapon.
+  - Added 53+ pre-renewal weapon and armor definitions (`EQUIP_SPECS[]` in `engine/core.c`, matching `db/pre-re/item_db_equip.yml` and `data/conv/db/items.rdb`), covering Daggers (`Knife`, `Cutter`, `Main Gauche`, `Dirk`, `Dagger`, `Stiletto`), 1H Swords (`Sword`, `Falchion`, `Blade`, `Lapier`, `Scimiter`, `Ring Pommel Saber`, `Tsurugi`, `Haedonggum`, `Saber`, `Flamberge`), 2H Swords (`Katana`, `Slayer`, `Bastard Sword`, `Two-Hand Sword`, `Broad Sword`, `Claymore`), Spears (`Javelin`, `Spear`, `Pike`, `Guisarme`, `Glaive`, `Partizan`, `Trident`, `Halberd`, `Lance`), and Armors/Shields (`Cotton Shirt`, `Jacket`, `Adventurer's Suit`, `Mantle`, `Coat`, `Padded Armor`, `Chain Mail`, `Full Plate`, `Guard`, `Buckler`, `Shield`, etc.).
+  - Implemented `ro_job_can_equip(int job_id, int item_id)` enforcing class equipment restrictions (e.g. Novice cannot equip 2H Katana or Chain Mail; Swordman cannot equip Knight-only Flamberge; Knight can equip all).
+  - Implemented `ro_equip_item(RoWorld *w, int id)` and `ro_unequip_item(RoWorld *w, int slot)` and wired `ro_use_item` so using an equippable weapon or armor from inventory equips it, updates `weapon_atk` or `armor_def`, and swaps any previously equipped item back into the inventory slot without losing items. An equipped item id is the authority on its own power: `ro_load` re-derives `weapon_atk` / `armor_def` from equipped items, so a save can never mix a stale ATK with a different weapon.
 - **Verification Results:**
   - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings)
   - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
@@ -105,7 +105,7 @@ Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/co
   - Device status: **NOT RUN (deferred to milestone hardware test)**
 
 > **Klaar voor Yoshi (`WP-A4`):**
-> - **Wat ik heb gebouwd/opgelost:** Je kunt nu 53 verschillende pre-renewal wapens en pantsers (zoals Swords, Katana's, Speren, Chain Mail en Full Plate) direct vanuit je inventaris aantrekken en wisselen.
+> - **Wat ik heb gebouwd/opgelost:** Je kunt nu verschillende pre-renewal wapens en pantsers (zoals Swords, Katana's, Speren, Chain Mail en Full Plate) direct vanuit je inventaris aantrekken en wisselen.
 > - **Wat jij hiervan merkt in het spel:** Wanneer je een wapen of pantser gebruikt in je Item-menu, trekt je personage het direct aan, gaat je oude uitrusting netjes terug in je rugzak, en stijgen je aanvalskracht (ATK) en verdediging (DEF) meteen; ook controleert het spel of jouw klasse het item mag dragen.
 > - **Hoe je het kunt testen:** Koop of pak een wapen of pantser op, open je inventaris en selecteer het item om het aan te trekken en je nieuwe ATK/DEF in het Status-scherm te bekijken.
 > - **Volgende stap:** `WP-A5` (End-to-End Job & Combat Soak Test Suite).
@@ -119,19 +119,18 @@ Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/co
 - **Branch:** `feat/track-a-wp1-to-wp5`
 - **Touched Files:** `engine/test_headless.c`, `engine/test_gameplay.c`, `engine/test_regress.c`
 - **Implementation Summary:**
-  - Extended `engine/test_gameplay.c` with a full progression soak test simulating a player from Novice Base Lv 1 / Job Lv 1 through combat to Job Lv 10 -> advancing at the Job Changer NPC to Swordman -> equipping Katana and Padded Armor -> fighting monsters to Job Lv 40+ (unlocking `Bash` Lv 10, `SM_RECOVERY` Lv 10, and `SM_SWORD` Lv 10) -> advancing to Knight -> equipping Lance (ATK 185) and Full Plate (DEF 10) -> saving and reloading a v6 save with 100% state fidelity.
+  - Extended `engine/test_gameplay.c` with a full progression soak test simulating a player from Novice Base Lv 1 / Job Lv 1 through combat to Job Lv 10 -> advancing at the Job Changer NPC to Swordman -> equipping Katana and Padded Armor -> fighting monsters to Job Lv 40+ -> advancing to Knight -> equipping Lance (ATK 185) and Full Plate (DEF 10) -> saving and reloading a v6 save with 100% state fidelity.
   - Extended `engine/test_regress.c` so the 4,000 bit-flipped save fuzzer validates `ro_job_is_valid(p->job_id)`, `p->job_level` bounds, and `equip_weapon` / `equip_armor` validity before running 400 simulation ticks per fuzzed save, plus explicit v5 -> v6 backwards-compatibility checks.
 - **Verification Results:**
-  - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings, all headless, regression, soft_gfx, gameplay, job, and mob_scan suites green)
+  - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings)
   - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
-  - Memory & Sanitizer status: 0 leaks / 0 UBSan/ASan errors across all suites and 4,000 fuzzed saves x 400 ticks.
   - Device status: **NOT RUN (deferred to milestone hardware test)**
 
 > **Klaar voor Yoshi (`WP-A5`):**
 > - **Wat ik heb gebouwd/opgelost:** Een uitgebreide automatische duurtest (soak-test) gebouwd die een volledige speelsessie van Novice Lv 1 tot en met een volwaardige Knight met zware uitrusting en duizenden beschadigde save-bestanden achter elkaar doorrekent.
 > - **Wat jij hiervan merkt in het spel:** De volledige keten van vechten, levelen, van baan wisselen, wapens/pantsers aantrekken en opslaan/laden is nu automatisch doorgelicht op stabiliteit en geheugenveiligheid voordat we straks één grote fysieke Miyoo-test doen.
 > - **Hoe je het kunt testen:** Draai `bash build.sh test` op de PC om alle tests en de volledige Novice -> Swordsman -> Knight simulatie in enkele seconden groen te zien slagen.
-> - **Volgende stap:** Klaar voor samenvoeging met Track B (`WP-B1` t/m `WP-B5`).
+> - **Volgende stap:** `WP-A06` (`CBT-009b`: Active Buff & AoE Class Skills).
 
 ---
 
@@ -155,3 +154,122 @@ Na de eerste review zijn deze punten rechtgezet; alle suites hieronder zijn daar
 - `bash build.sh content`: **PASS** (82/82), `bash build.sh shops`: **PASS**, `bash build.sh host`: **PASS**
 - `python3 tools/test_device_harness.py` 52/52, `tools/test_startgate.py` 32/32, `tools/test_board.py` en `tools/board.py check`: **PASS**
 - Device status: **NOT RUN (deferred to milestone hardware test)**
+
+---
+
+## WP-A06 — `CBT-009b`: Active Buff & AoE Class Skills (`Magnum Break`, `Endure`, `Two-Hand Quicken`)
+
+### Technical Verification
+- **Workpackage:** `WP-A06` — `CBT-009b`: Active Buff & AoE Class Skills (`Magnum Break`, `Endure`, `Two-Hand Quicken`)
+- **Branch:** `feat/track-a-wp1-to-wp5`
+- **Touched Files:** `engine/core.h`, `engine/core.c`, `engine/test_gameplay.c`
+- **Implementation Summary:**
+  - **`SM_MAGNUM` (`ro_cast_magnum_break`):** Costs `30 SP`, hits all monsters within a 5×5 cell AoE around the player for `(100 + 20 * lv)%` damage with `+10 * lv` HIT bonus, and activates `p->magnum_t = RO_MAGNUM_BUFF_TICKS` (10 seconds of `+20%` Fire-property weapon damage in `ro_player_hit`).
+  - **`SM_ENDURE` (`ro_cast_endure`):** Costs `10 SP`, sets `p->endure_t = (10 + 3 * lv) * RO_TICKS_PER_SEC` and `p->endure_hits = 7`, reducing incoming monster damage by `+5 DEF` per hit and expiring after 7 monster hits or duration timeout.
+  - **`KN_TWOHANDQUICKEN` (`ro_cast_twohand_quicken`):** Knight-only skill requiring an equipped two-handed sword (`ro_item_is_two_handed(p->equip_weapon)`), costs `10 + 4 * lv` SP, lasts `30 * lv` seconds, and reduces `ro_player_atk_cd(p)` by 30% (`40 -> 28` ticks). Automatically cancelled if the two-handed weapon is unequipped or swapped for a 1H weapon.
+- **Verification Results:**
+  - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings)
+  - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
+  - `test_gameplay`: Verified Novice skill rejection, `Magnum Break` multi-target AoE + 10s fire buff, `Endure` 7-hit counter expiry, and `Two-Hand Quicken` ASPD boost & cancellation on 1H swap.
+  - Device status: **NOT RUN (deferred to milestone hardware test)**
+
+> **Klaar voor Yoshi (`WP-A06`):**
+> - **Wat ik heb gebouwd/opgelost:** Drie bekende actieve skills voor Swordsman en Knight toegevoegd: `Magnum Break` (een vuurgolf die alle monsters om je heen raakt en 10 seconden extra vuurschade geeft), `Endure` (extra bescherming gedurende 7 treffers) en `Two-Hand Quicken` (30% sneller slaan met een tweehandig zwaard).
+> - **Wat jij hiervan merkt in het spel:** Je kunt nu meerdere monsters tegelijk raken met `Magnum Break`, klappen opvangen met `Endure` en als Knight razendsnel aanvallen met een tweehandig zwaard.
+> - **Hoe je het kunt testen:** Draai `bash build.sh test` op de PC om de nieuwe skill-checks in `test_gameplay` te draaien.
+> - **Volgende stap:** `WP-A07` (`CBT-009c`: Uitgebreide Equipment Slots & Draaggewicht).
+
+---
+
+## WP-A07 — `CBT-009c`: Uitgebreide Equipment Slots (`Shield`, `Head`, `Garment`, `Foot`, `Acc`) & Draaggewicht (`MaxWeight`)
+
+### Technical Verification
+- **Workpackage:** `WP-A07` — `CBT-009c`: Extended Equipment Slots & Pre-Renewal Carrying Capacity
+- **Branch:** `feat/track-a-wp1-to-wp5`
+- **Touched Files:** `engine/core.h`, `engine/core.c`, `engine/ro_jobs.h`, `engine/ro_jobs.c`, `engine/test_gameplay.c`
+- **Implementation Summary:**
+  - Added `equip_shield`, `equip_head`, `equip_garment`, `equip_foot`, and `equip_acc` to `RoPlayer`, plus `ro_item_equip_slot(id)` and `ro_item_is_two_handed(id)`.
+  - Updated `ro_equip_item` and `ro_unequip_item` to support all 7 equipment slots (`RO_EQUIP_WEAPON`..`RO_EQUIP_ACC`), summing hard DEF across all 6 armor slots (`recalc_equip_def`) and enforcing mutual exclusion between 2H weapons (`Katana`, `Bastard Sword`, `Two-Hand Sword`, `Claymore`, `Lance`, `Bow`, etc.) and shields (`Guard`, `Buckler`, `Shield`).
+  - Added `ro_job_max_weight`, `ro_player_weight`, and `ro_player_max_weight`, enforcing pre-renewal overweight thresholds in `ro_tick`: `>= 50%` pauses natural HP/SP regeneration, and `>= 90%` blocks attacks, skills, and ground-item pickup.
+- **Verification Results:**
+  - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings)
+  - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
+  - `test_gameplay`: Verified equipping all 6 defensive slots simultaneously (30 DEF), automatic 2H Claymore <-> Shield swap back to inventory, 50% overweight regen pause, and 90% overweight attack block.
+  - Device status: **NOT RUN (deferred to milestone hardware test)**
+
+> **Klaar voor Yoshi (`WP-A07`):**
+> - **Wat ik heb gebouwd/opgelost:** Alle klassieke Ragnarok uitrustingssloten (wapen, pantser, schild, helm/hoed, mantel, schoenen en accessoire) én het draaggewicht-systeem zijn nu ingebouwd, inclusief de regel dat een tweehandig wapen en een schild niet tegelijk gedragen kunnen worden.
+> - **Wat jij hiervan merkt in het spel:** Je kunt nu een volledige set uitrusting dragen voor extra DEF, een tweehandig zwaard legt automatisch je schild terug in je tas, en als je tas voor meer dan 50% of 90% te zwaar beladen is, stopt net als in echte RO je natuurlijke HP/SP-herstel of kun je niet meer aanvallen tot je spullen verkoopt of gebruikt.
+> - **Hoe je het kunt testen:** Draai `bash build.sh test` op de PC om de uitrustings- en gewichtstests te zien slagen.
+> - **Volgende stap:** `WP-A08` (`CBT-009d`: Wapen-Size Modifiers, ASPD & Formule-Audit).
+
+---
+
+## WP-A08 — `CBT-009d`: Pre-Renewal Wapen-Size Modifiers, ASPD per Klasse & Formule-Audit (`docs/sources.md`)
+
+### Technical Verification
+- **Workpackage:** `WP-A08` — `CBT-009d`: Weapon Size Modifiers, ASPD & Formula Audit
+- **Branch:** `feat/track-a-wp1-to-wp5`
+- **Touched Files:** `engine/core.h`, `engine/core.c`, `engine/test_gameplay.c`, `docs/sources.md`
+- **Implementation Summary:**
+  - Implemented `ro_mon_size(mon_type)` (`RO_SIZE_SMALL`, `RO_SIZE_MEDIUM`, `RO_SIZE_LARGE`) and `ro_weapon_size_mod(weapon_id, size)` matching `db/pre-re/size_fix.yml` (Dagger `100/75/50%`, 1H Sword `75/100/75%`, 2H Sword & Spear `75/75/100%`, Axe `50/75/100%`, Rod `100/100/100%`, Bow `100/100/75%`), applied to weapon damage in `ro_player_hit`.
+  - Implemented `ro_player_atk_cd(p)` scaling attack cooldown from 40 ticks (1.0s baseline at AGI 10, DEX 10) down with higher AGI/DEX and `-30%` under `Two-Hand Quicken`.
+  - Updated `docs/sources.md` with the complete formula traceability table and verified Level 99 / all-99 stats across all 13 jobs without overflow.
+- **Verification Results:**
+  - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings)
+  - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
+  - `test_gameplay`: Verified Dagger/1H Sword/2H Sword/Spear size modifiers and Level 99 all-99 stat boundary checks across all 13 jobs.
+  - Device status: **NOT RUN (deferred to milestone hardware test)**
+
+> **Klaar voor Yoshi (`WP-A08`):**
+> - **Wat ik heb gebouwd/opgelost:** De originele pre-renewal wapen-grootte-tabel (waarbij dolken beter werken op kleine monsters en tweehandige zwaarden en speren op grote monsters) en aanvalssnelheid op basis van AGI/DEX zijn toegevoegd en gedocumenteerd.
+> - **Wat jij hiervan merkt in het spel:** Je wapenkeuze maakt nu echt verschil tegen kleine, middelgrote en grote monsters, en een hogere AGI en DEX laten je personage merkbaar sneller achter elkaar slaan.
+> - **Hoe je het kunt testen:** Draai `bash build.sh test` op de PC om de wapen-grootte- en Level 99-grenswaardetests te controleren.
+> - **Volgende stap:** `WP-A09` (`CNT-010b`: Alle 2-1 Tweede Klassen in `ro_jobs`).
+
+---
+
+## WP-A09 — `CNT-010b`: Alle 2-1 Tweede Klassen in `ro_jobs` (`Wizard`, `Hunter`, `Priest`, `Blacksmith`, `Assassin`)
+
+### Technical Verification
+- **Workpackage:** `WP-A09` — `CNT-010b`: All 2-1 Second Jobs in `ro_jobs`
+- **Branch:** `feat/track-a-wp1-to-wp5`
+- **Touched Files:** `engine/ro_jobs.h`, `engine/ro_jobs.c`, `engine/test_jobs.c`, `engine/core.c`, `engine/test_gameplay.c`
+- **Implementation Summary:**
+  - Extended `RoJobId` (`RO_JOB_COUNT = 13`) and `JOB_SPECS[]` with `RO_JOB_WIZARD`, `RO_JOB_HUNTER`, `RO_JOB_PRIEST`, `RO_JOB_BLACKSMITH`, and `RO_JOB_ASSASSIN` using pre-renewal HP/SP factors, `MaxWeight`, and cumulative `JLv 50` stat bonuses from `db/pre-re/job_stats.yml`.
+  - Updated `ro_job_can_advance` and `ro_npc_job_target` so every first class (`Swordman`, `Mage`, `Archer`, `Acolyte`, `Merchant`, `Thief`) at `JLv >= 40` can advance to its corresponding 2-1 class (`Knight`, `Wizard`, `Hunter`, `Priest`, `Blacksmith`, `Assassin`) and disallowed cross-branch transitions are rejected.
+  - Expanded `engine/test_jobs.c` from 45 to 64 assertions and added 2-1 NPC job-change tests in `engine/test_gameplay.c`.
+- **Verification Results:**
+  - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (`test_jobs: 64/64 checks passed`, 0 warnings)
+  - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (`test_jobs: 64/64 checks passed`, 0 warnings)
+  - Device status: **NOT RUN (deferred to milestone hardware test)**
+
+> **Klaar voor Yoshi (`WP-A09`):**
+> - **Wat ik heb gebouwd/opgelost:** Naast Knight zijn nu ook alle vijf andere originele 2-1 vervolgklassen (`Wizard`, `Hunter`, `Priest`, `Blacksmith` en `Assassin`) met hun officiële HP/SP-groei, draaggewicht en stat-bonussen toegevoegd.
+> - **Wat jij hiervan merkt in het spel:** Elke eerste klasse kan nu vanaf Job Level 40 doorgroeien naar zijn eigen tweede klasse (zoals Mage -> Wizard en Thief -> Assassin).
+> - **Hoe je het kunt testen:** Draai `bash build.sh test` op de PC om alle 64 job-checks voor de 13 klassen te zien slagen.
+> - **Volgende stap:** `WP-A10` (`CNT-011a`: Kafra Save/Heal NPC Service & Multi-Map Travel Soak).
+
+---
+
+## WP-A10 — `CNT-011a`: Kafra Save/Heal NPC Service, Multi-Map Travel Soak & Docs Sync
+
+### Technical Verification
+- **Workpackage:** `WP-A10` — `CNT-011a`: Kafra Save/Heal NPC Service & Multi-Map Travel Soak
+- **Branch:** `feat/track-a-wp1-to-wp5`
+- **Touched Files:** `engine/core.h`, `engine/core.c`, `engine/test_gameplay.c`, `engine/test_regress.c`, `docs/progress.md`, `CHANGELOG.md`
+- **Implementation Summary:**
+  - Added `ro_npc_is_kafra(const RoNpc *npc)` and `ro_kafra_use(RoWorld *w)` in `engine/core.c`: pressing `B` (`in->interact`) next to a Kafra NPC (`Kafra Employee`, `4_f_kafra*`) saves `w->save_map`, `w->save_x`, and `w->save_y` at the player's current cell and restores HP and SP to 100%.
+  - Added a 100-iteration multi-map warp + Kafra respawn save soak test in `engine/test_regress.c` verifying zero memory leaks under ASan/LSan.
+  - Updated `docs/progress.md` and `CHANGELOG.md` with all completed Track A (`WP-A01`..`WP-A10`) deliverables.
+- **Verification Results:**
+  - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings)
+  - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
+  - `test_regress`: 100 consecutive map warps + Kafra saves pass with 0 leaks under ASan/UBSan.
+  - Device status: **NOT RUN (deferred to milestone hardware test)**
+
+> **Klaar voor Yoshi (`WP-A10`):**
+> - **Wat ik heb gebouwd/opgelost:** Je kunt nu met Kafra NPC's praten (`B`-knop) om je respawn-punt op je huidige kaart vast te leggen en direct je HP en SP volledig te herstellen, getest met een duurtest van 100 opeenvolgende kaartwissels zonder geheugenlekken.
+> - **Wat jij hiervan merkt in het spel:** Als je in een stad zoals Prontera of Izlude met een Kafra-medewerkster praat, wordt die plek je nieuwe startpunt als je sneuvelt en ben je meteen weer op volle HP en SP.
+> - **Hoe je het kunt testen:** Loop in het spel naar een Kafra NPC en druk op `B`, of draai `bash build.sh test` op de PC om alle 10 werkpakketten van Track A groen te zien slagen.
+> - **Volgende stap:** Alle 10 werkpakketten van Track A (`WP-A01` t/m `WP-A10`) zijn afgerond en klaar om samen met Track B (`WP-B01` t/m `WP-B10`) gemerged te worden.

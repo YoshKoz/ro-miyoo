@@ -595,6 +595,223 @@ int main(void) {
         remove(SOAK_SAVE);
     }
 
+    /* --- WP-A6: active class skills (Magnum Break AoE + fire buff, Endure 7-hit buff, Two-Hand Quicken ASPD) --- */
+    {
+        write_map();
+        if (!ro_world_new(&w, MAP)) return 2;
+        RoPlayer *p = &w.player;
+        p->sp = p->max_sp = 200;
+        CHECK(!ro_cast_magnum_break(&w, 5) && !ro_cast_endure(&w, 5) && !ro_cast_twohand_quicken(&w, 5),
+              "wp-a6: Novice refused Magnum Break, Endure and Two-Hand Quicken");
+
+        p->job_level = 10;
+        CHECK(ro_job_change(&w, RO_JOB_SWORDMAN), "wp-a6: advance to Swordman");
+        p->sp = p->max_sp = 200;
+        p->hit = 500;
+        /* Place two monsters within 5x5 cell AoE of the player */
+        w.n_mons = 2;
+        for (int i = 0; i < 2; i++) {
+            w.mons[i] = w.mons[0];
+            w.mons[i].id = i;
+            w.mons[i].state = RO_MON_IDLE;
+            w.mons[i].hp = w.mons[i].max_hp = 500;
+            w.mons[i].pos.x = p->pos.x + (float)(i == 0 ? 24 : -24);
+            w.mons[i].pos.y = p->pos.y;
+        }
+        CHECK(ro_cast_magnum_break(&w, 5) && p->sp == 200 - RO_MAGNUM_SP &&
+              p->magnum_t == RO_MAGNUM_BUFF_TICKS && p->skill_cd == RO_MAGNUM_CD &&
+              w.mons[0].hp < 500 && w.mons[1].hp < 500,
+              "wp-a6: Magnum Break spends 30 SP, hits multiple AoE targets and starts 10s fire buff");
+
+        /* Endure: 10 SP, 7-hit defense counter */
+        p->skill_cd = 0;
+        CHECK(ro_cast_endure(&w, 5) && p->sp == 200 - RO_MAGNUM_SP - RO_ENDURE_SP &&
+              p->endure_t == 25 * RO_TICKS_PER_SEC && p->endure_hits == RO_ENDURE_HITS,
+              "wp-a6: Endure spends 10 SP and grants 7-hit buff");
+        w.mons[0].state = RO_MON_ATTACK;
+        w.mons[0].pos.x = p->pos.x + 16;
+        w.mons[0].pos.y = p->pos.y;
+        w.mons[0].mlevel = 99;
+        w.mons[0].dex = 99;
+        w.mons[0].atk_min = w.mons[0].atk_max = 40;
+        p->flee = 0; p->flee2 = 0;
+        p->max_hp = p->hp = 5000;
+        for (int hit = 0; hit < 7; hit++) {
+            w.mons[0].attack_cd = 0;
+            ticks(&w, 1, &none);
+        }
+        CHECK(p->endure_hits == 0 && p->endure_t == 0,
+              "wp-a6: Endure expires immediately after absorbing 7 monster hits");
+
+        /* Two-Hand Quicken: Knight only + requires a 2H sword */
+        p->job_level = 40;
+        CHECK(ro_job_change(&w, RO_JOB_KNIGHT), "wp-a6: advance to Knight");
+        p->sp = p->max_sp = 200;
+        ro_inv_add(p, ITEM_SWORD, 1);
+        ro_inv_add(p, ITEM_TWOHAND_SWORD, 1);
+        CHECK(ro_use_item(&w, ITEM_SWORD) && !ro_cast_twohand_quicken(&w, 5),
+              "wp-a6: Two-Hand Quicken refused while wielding 1H Sword");
+        CHECK(ro_use_item(&w, ITEM_TWOHAND_SWORD) && ro_cast_twohand_quicken(&w, 5) &&
+              p->quicken_t == 150 * RO_TICKS_PER_SEC && ro_player_atk_cd(p) == 28,
+              "wp-a6: Two-Hand Quicken activates with 2H Sword and cuts attack cooldown by 30% (40 -> 28 ticks)");
+        CHECK(ro_use_item(&w, ITEM_SWORD) && p->quicken_t == 0 && ro_player_atk_cd(p) == 40,
+              "wp-a6: swapping to 1H Sword cancels Two-Hand Quicken");
+        ro_world_free(&w);
+    }
+
+    /* --- WP-A7: extended equipment slots, 2H vs Shield mutual exclusion, and 50%/90% overweight rules --- */
+    {
+        write_map();
+        if (!ro_world_new(&w, MAP)) return 2;
+        RoPlayer *p = &w.player;
+        p->job_level = 10;
+        ro_job_change(&w, RO_JOB_SWORDMAN);
+        p->job_level = 40;
+        ro_job_change(&w, RO_JOB_KNIGHT);
+
+        ro_inv_add(p, ITEM_FULL_PLATE, 1);
+        ro_inv_add(p, ITEM_SHIELD, 1);
+        ro_inv_add(p, ITEM_HELM, 1);
+        ro_inv_add(p, ITEM_MANTEAU, 1);
+        ro_inv_add(p, ITEM_BOOTS, 1);
+        ro_inv_add(p, ITEM_RING, 1);
+        CHECK(ro_use_item(&w, ITEM_FULL_PLATE) && ro_use_item(&w, ITEM_SHIELD) &&
+              ro_use_item(&w, ITEM_HELM) && ro_use_item(&w, ITEM_MANTEAU) &&
+              ro_use_item(&w, ITEM_BOOTS) && ro_use_item(&w, ITEM_RING),
+              "wp-a7: Knight equips Armor, Shield, Headgear, Garment, Footgear and Accessory");
+        CHECK(p->equip_armor == ITEM_FULL_PLATE && p->equip_shield == ITEM_SHIELD &&
+              p->equip_head == ITEM_HELM && p->equip_garment == ITEM_MANTEAU &&
+              p->equip_foot == ITEM_BOOTS && p->equip_acc == ITEM_RING &&
+              p->armor_def == 10 + 6 + 6 + 4 + 4 + 0,
+              "wp-a7: total armor_def sums all 6 defensive equipment slots (30 DEF)");
+
+        /* Equipping 2H Claymore automatically unequips Shield back to inventory */
+        ro_inv_add(p, ITEM_CLAYMORE, 1);
+        CHECK(ro_use_item(&w, ITEM_CLAYMORE) && p->equip_weapon == ITEM_CLAYMORE &&
+              p->equip_shield == 0 && ro_inv_count(p, ITEM_SHIELD) == 1 &&
+              p->armor_def == 10 + 6 + 4 + 4 + 0,
+              "wp-a7: equipping 2H Claymore auto-unequips Shield to inventory and updates DEF");
+
+        /* Re-equipping Shield automatically unequips 2H Claymore back to inventory */
+        CHECK(ro_use_item(&w, ITEM_SHIELD) && p->equip_shield == ITEM_SHIELD &&
+              p->equip_weapon == 0 && ro_inv_count(p, ITEM_CLAYMORE) == 1 &&
+              p->weapon_atk == RO_WEAPON_ATK,
+              "wp-a7: equipping Shield auto-unequips 2H Claymore to inventory");
+
+        /* Overweight 50% pauses natural HP/SP regeneration; 90% blocks attack & skills */
+        RoWorld w_wt;
+        if (!ro_world_new(&w_wt, MAP)) return 2;
+        w_wt.n_mons = 1;
+        w_wt.mons[0].state = RO_MON_IDLE;
+        w_wt.mons[0].hp = 100;
+        w_wt.mons[0].pos.x = w_wt.player.pos.x + 20;
+        w_wt.mons[0].pos.y = w_wt.player.pos.y;
+        int max_w = ro_player_max_weight(&w_wt.player); /* Novice STR 10 -> 20000 + 3000 = 23000 */
+        CHECK(max_w == 23000, "wp-a7: Novice STR 10 MaxWeight is 23000 (2300.0 weight)");
+        /* Each White Potion weighs 150 -> 80 White Potions = 12000 (>= 50% of 23000) */
+        ro_inv_add(&w_wt.player, ITEM_POTION_WHITE, 80);
+        CHECK(ro_player_weight(&w_wt.player) >= max_w / 2 && ro_player_weight(&w_wt.player) * 10 < max_w * 9,
+              "wp-a7: 80 White Potions put Novice between 50% and 90% MaxWeight");
+        w_wt.player.hp = 10;
+        w_wt.player.sp = 2;
+        ticks(&w_wt, RO_SP_REGEN_TICKS, &none);
+        CHECK(w_wt.player.hp == 10 && w_wt.player.sp == 2,
+              "wp-a7: >= 50% MaxWeight pauses natural HP and SP regeneration");
+        /* Add 60 more White Potions -> 140 * 150 = 21000 (>= 90% of 23000) */
+        ro_inv_add(&w_wt.player, ITEM_POTION_WHITE, 60);
+        CHECK(ro_player_weight(&w_wt.player) * 10 >= max_w * 9,
+              "wp-a7: 140 White Potions put Novice at >= 90% MaxWeight");
+        w_wt.player.attack_cd = 0;
+        ticks(&w_wt, 1, &atk);
+        CHECK(w_wt.mons[0].hp == 100 && w_wt.player.attack_cd == 0,
+              "wp-a7: >= 90% MaxWeight blocks melee attacks");
+        ro_world_free(&w_wt);
+        ro_world_free(&w);
+    }
+
+    /* --- WP-A8 & WP-A9: weapon size modifiers, Lv 99 stat boundary audit & all 2-1 second jobs --- */
+    {
+        CHECK(ro_weapon_size_mod(0, RO_SIZE_SMALL) == 100 &&
+              ro_weapon_size_mod(0, RO_SIZE_MEDIUM) == 100 &&
+              ro_weapon_size_mod(0, RO_SIZE_LARGE) == 100,
+              "wp-a8: bare hands / default weapon has 100% size modifier vs Small/Medium/Large");
+        CHECK(ro_weapon_size_mod(ITEM_KNIFE, RO_SIZE_SMALL) == 100 &&
+              ro_weapon_size_mod(ITEM_KNIFE, RO_SIZE_MEDIUM) == 75 &&
+              ro_weapon_size_mod(ITEM_KNIFE, RO_SIZE_LARGE) == 50,
+              "wp-a8: Dagger size modifiers match pre-renewal (100% / 75% / 50%)");
+        CHECK(ro_weapon_size_mod(ITEM_SWORD, RO_SIZE_SMALL) == 75 &&
+              ro_weapon_size_mod(ITEM_SWORD, RO_SIZE_MEDIUM) == 100 &&
+              ro_weapon_size_mod(ITEM_SWORD, RO_SIZE_LARGE) == 75,
+              "wp-a8: 1H Sword size modifiers match pre-renewal (75% / 100% / 75%)");
+        CHECK(ro_weapon_size_mod(ITEM_KATANA, RO_SIZE_SMALL) == 75 &&
+              ro_weapon_size_mod(ITEM_KATANA, RO_SIZE_MEDIUM) == 75 &&
+              ro_weapon_size_mod(ITEM_KATANA, RO_SIZE_LARGE) == 100 &&
+              ro_weapon_size_mod(ITEM_LANCE, RO_SIZE_LARGE) == 100,
+              "wp-a8: 2H Sword and Spear size modifiers match pre-renewal (75% / 75% / 100%)");
+
+        write_map();
+        if (!ro_world_new(&w, MAP)) return 2;
+        RoPlayer *p = &w.player;
+        int all_ok = 1;
+        for (int j = 0; j < RO_JOB_COUNT; j++) {
+            p->job_id = j;
+            p->level = 99;
+            p->job_level = ro_job_max_job_lv((RoJobId)j);
+            p->str = p->agi = p->vit = p->int_ = p->dex = p->luk = 99;
+            ro_recalc_stats(p);
+            if (p->max_hp <= 0 || p->max_sp <= 0 || p->atk <= 0 || ro_player_atk_cd(p) < 10) all_ok = 0;
+        }
+        CHECK(all_ok, "wp-a8: Level 99 / all-99 stats across all 13 jobs compute positive HP/SP/ATK/ASPD without overflow");
+
+        /* WP-A9: verify NPC job target and advancement for all 5 new 2-1 jobs */
+        RoNpc npc;
+        memset(&npc, 0, sizeof npc);
+        snprintf(npc.name, sizeof npc.name, "Guild Master");
+        p->job_id = RO_JOB_MAGE; p->job_level = 40;
+        CHECK(ro_npc_job_target(&npc, p->job_id) == RO_JOB_WIZARD && ro_job_change(&w, RO_JOB_WIZARD),
+              "wp-a9: Mage JLv 40 advances to Wizard");
+        p->job_id = RO_JOB_ARCHER; p->job_level = 40;
+        CHECK(ro_npc_job_target(&npc, p->job_id) == RO_JOB_HUNTER && ro_job_change(&w, RO_JOB_HUNTER),
+              "wp-a9: Archer JLv 40 advances to Hunter");
+        p->job_id = RO_JOB_ACOLYTE; p->job_level = 40;
+        CHECK(ro_npc_job_target(&npc, p->job_id) == RO_JOB_PRIEST && ro_job_change(&w, RO_JOB_PRIEST),
+              "wp-a9: Acolyte JLv 40 advances to Priest");
+        p->job_id = RO_JOB_MERCHANT; p->job_level = 40;
+        CHECK(ro_npc_job_target(&npc, p->job_id) == RO_JOB_BLACKSMITH && ro_job_change(&w, RO_JOB_BLACKSMITH),
+              "wp-a9: Merchant JLv 40 advances to Blacksmith");
+        p->job_id = RO_JOB_THIEF; p->job_level = 40;
+        CHECK(ro_npc_job_target(&npc, p->job_id) == RO_JOB_ASSASSIN && ro_job_change(&w, RO_JOB_ASSASSIN),
+              "wp-a9: Thief JLv 40 advances to Assassin");
+        ro_world_free(&w);
+    }
+
+    /* --- WP-A10: Kafra NPC save-point & HP/SP recovery service --- */
+    {
+        write_map();
+        if (!ro_world_new(&w, MAP)) return 2;
+        w.n_mons = 0;
+        w.map.n_npcs = 1;
+        memset(&w.map.npcs[0], 0, sizeof w.map.npcs[0]);
+        w.player.pos.x = (float)(4 * RO_TILE);
+        w.player.pos.y = (float)(2 * RO_TILE);
+        w.map.npcs[0].x = (int)((w.player.pos.x + 24) / RO_TILE);
+        w.map.npcs[0].y = (int)((w.player.pos.y + 40) / RO_TILE);
+        snprintf(w.map.npcs[0].name, sizeof w.map.npcs[0].name, "Kafra Employee");
+        snprintf(w.map.npcs[0].sprite, sizeof w.map.npcs[0].sprite, "4_f_kafra1");
+        CHECK(ro_npc_is_kafra(&w.map.npcs[0]) && ro_npc_job_target(&w.map.npcs[0], w.player.job_id) == -1,
+              "wp-a10: Kafra NPC is recognized and not treated as a Job Changer");
+        w.player.hp = 5;
+        w.player.sp = 1;
+        w.save_x = 1;
+        w.save_y = 1;
+        RoInput inter; memset(&inter, 0, sizeof inter); inter.interact = 1;
+        ticks(&w, 1, &inter);
+        CHECK(w.player.hp == w.player.max_hp && w.player.sp == w.player.max_sp &&
+              w.save_x == w.map.npcs[0].x && w.save_y == w.map.npcs[0].y && w.talk_npc == -1,
+              "wp-a10: interacting with Kafra NPC saves respawn point at player feet and refills HP/SP");
+        ro_world_free(&w);
+    }
+
     path_tests();
     rules_tests();
     trace_tests();
