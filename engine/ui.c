@@ -10,9 +10,31 @@ static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look" };
 void ro_ui_init(RoUi *ui) {
     memset(ui, 0, sizeof *ui);
     ui->npc = -1;
+    ui->slot = -1;
 }
 
 int ro_ui_open(const RoUi *ui) { return ui->mode != RO_UI_NONE; }
+
+void ro_ui_open_select(RoUi *ui, const RoSlot *slots, int n_slots, int sel) {
+    int keep_slot = ui->slot;
+    memset(ui, 0, sizeof *ui);
+    ui->npc = -1;
+    ui->slot = keep_slot;
+    ui->mode = RO_UI_SELECT;
+    ui->n_slots = n_slots < RO_SLOTS ? n_slots : RO_SLOTS;
+    if (ui->n_slots < 1) ui->n_slots = 1;
+    for (int i = 0; i < ui->n_slots; i++) ui->slots[i] = slots[i];
+    ui->sel = sel >= 0 && sel < ui->n_slots ? sel : 0;
+}
+
+void ro_ui_open_create(RoUi *ui, int slot) {
+    ui->mode = RO_UI_CREATE;
+    ui->slot = slot;
+    ui->sel = RO_CREATE_BODY;
+    ui->tab = 0;
+    ui->scroll = 0;
+    ui->done = 0;
+}
 
 int ro_ui_rows(const RoUi *ui, const RoWorld *w, int *ids, int max) {
     int n = 0;
@@ -68,6 +90,35 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
             open_ui(ui, w, RO_UI_MENU, -1);
         }
         return ro_ui_open(ui);
+    }
+    /* The pre-game screens own B: closing them with B would skip the choice the player came here to make. */
+    if (ui->mode == RO_UI_SELECT) {
+        w->talk_npc = -1;
+        if (k->up) ui->sel = (ui->sel + ui->n_slots - 1) % ui->n_slots;
+        if (k->down) ui->sel = (ui->sel + 1) % ui->n_slots;
+        if (k->a) { ui->slot = ui->sel; ui->done = 1; }
+        return 1;
+    }
+    if (ui->mode == RO_UI_CREATE) {
+        w->talk_npc = -1;
+        RoPlayer *p = &w->player;
+        int *pal = ui->sel == RO_CREATE_BODY ? &p->body_pal
+                 : ui->sel == RO_CREATE_HAIR ? &p->head_pal : NULL;
+        if (k->up) ui->sel = (ui->sel + RO_CREATE_ROWS - 1) % RO_CREATE_ROWS;
+        if (k->down) ui->sel = (ui->sel + 1) % RO_CREATE_ROWS;
+        if (pal) {
+            /* A cycles forward like the Look tab, so both menus answer to the same button; </> steps either way. */
+            if (k->a || k->right) *pal = (*pal + 1) % RO_MAX_PAL;
+            else if (k->left) *pal = (*pal + RO_MAX_PAL - 1) % RO_MAX_PAL;
+        } else if (k->a) {
+            ui->done = 1;
+        }
+        if (k->b) {   /* back to the slot list, keeping the highlighted slot */
+            ui->sel = ui->slot >= 0 && ui->slot < ui->n_slots ? ui->slot : 0;
+            ui->done = 0;
+            ui->mode = RO_UI_SELECT;
+        }
+        return 1;
     }
     w->talk_npc = -1;
     if (k->start || k->b) { close_ui(ui, w); return 0; }
@@ -259,6 +310,52 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     int ids[64];
     int n = ro_ui_rows(ui, w, ids, 64);
     ro_draw_rect(r, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0, 0, 0, 12);
+    if (ui->mode == RO_UI_SELECT) {
+        char line[96];
+        ro_draw_panel(r, PX, PY, PW, PH, "Character select");
+        draw_list_bg(r, PX + 8, LIST_Y, PW - 16, LIST_H);
+        for (int i = 0; i < ui->n_slots; i++) {
+            int y = PY + 56 + i * ROW_H;
+            draw_row_bg(r, i, i == ui->sel);
+            snprintf(line, sizeof line, "Slot %d", i + 1);
+            ro_draw_text(r, line, PX + 20, y + 4, 30, 34, 50);
+            if (!ui->slots[i].probed) {
+                /* Not read yet: the caller loads a slot only after the cursor rests (RO_SELECT_PREVIEW_MS). */
+                ro_draw_text(r, i == ui->sel ? "reading..." : "...", PX + 120, y + 4, 70, 74, 96);
+            } else if (ui->slots[i].have) {
+                snprintf(line, sizeof line, "Lv %d   %s   %d z", ui->slots[i].level,
+                         ui->slots[i].map[0] ? ui->slots[i].map : "-", ui->slots[i].zeny);
+                ro_draw_text(r, line, PX + 120, y + 4, 30, 34, 50);
+            } else {
+                ro_draw_text(r, "- empty -   A to create", PX + 120, y + 4, 70, 74, 96);
+            }
+        }
+        ro_draw_text(r, "A select   up/down move   SELECT quit", PX + 12, PY + PH - 24, 40, 52, 80);
+        return;
+    }
+    if (ui->mode == RO_UI_CREATE) {
+        static const char *const what[2] = { "Body colour", "Hair colour" };
+        char line[96];
+        ro_draw_panel(r, PX, PY, PW, PH, "New character");
+        draw_list_bg(r, PX + 8, LIST_Y, PW - 16, LIST_H);
+        const int pal[2] = { w->player.body_pal, w->player.head_pal };
+        for (int i = 0; i < RO_CREATE_ROWS; i++) {
+            int y = PY + 56 + i * ROW_H;
+            draw_row_bg(r, i, i == ui->sel);
+            if (i < RO_CREATE_BEGIN) {
+                ro_draw_text(r, what[i], PX + 20, y + 4, 30, 34, 50);
+                if (pal[i] == 0) snprintf(line, sizeof line, "default (%d of %d)", 1, RO_MAX_PAL);
+                else snprintf(line, sizeof line, "%d of %d", pal[i] + 1, RO_MAX_PAL);
+                ro_draw_text(r, line, PX + 160, y + 4, 30, 34, 50);
+            } else {
+                ro_draw_text(r, "Begin", PX + 20, y + 4, 30, 110, 40);
+            }
+        }
+        /* Live preview: the colour rows change this sprite as they change the saved variants. */
+        ro_draw_player_preview(r, PX + PW - 88, PY + PH - 64, w->player.body_pal, w->player.head_pal);
+        ro_draw_text(r, "A change   </> change   B back   SELECT quit", PX + 12, PY + PH - 24, 40, 52, 80);
+        return;
+    }
     if (ui->mode == RO_UI_MENU) {
         ro_draw_panel(r, PX, PY, PW, PH, "Menu");
         draw_tabs(r, TAB_NAMES, MENU_TAB_ICONS, RO_TAB_COUNT, ui->tab);

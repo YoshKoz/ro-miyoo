@@ -49,6 +49,21 @@ Captured from the device framebuffer (640x480) on a Miyoo Mini Plus, real conver
 The menu has three tabs: **Items**, **Status** (A spends a status point) and **Look**, where A cycles the body or
 hair colour through the staged palette variants (8 slots; a variant that is not on the card draws the base sprite).
 
+## Starting a game: characters
+
+Every launch opens a **character select** screen with three save slots. A slot that already has a character shows its
+level, map and zeny: A loads it. An empty slot starts **character creation**, where the body and hair colour can be
+changed (A or left/right cycles, with a live preview of the character) before A on **Begin** starts the game. B goes
+back to the slot list. Slot 1 keeps the historical `save.dat`; slots 2 and 3 are `save.dat.s1` and `save.dat.s2`.
+
+A slot's summary is read only after the cursor has rested on it for `RO_SELECT_PREVIEW_MS` (1.5 s), because reading a
+save parses a whole map grid; while a slot has not been read it shows `...`. Flicking through the list therefore never
+waits on a load, and pressing A on an unread slot reads just that one before deciding load-or-create.
+
+Automation skips both screens so scripted runs behave exactly as before: `--slot N` goes straight to a slot (and a new
+character there has the default colours), and `--run-ms`/`--headless` runs never show them. A `--shot` run shows the
+select screen only when slot 1 is still empty, so a first-run screenshot is what a new player sees.
+
 Walk over drops to collect them. In a menu, left/right changes tabs, A selects and B goes back. On the PC preview the arrow keys or WASD move, Space/J attacks, K interacts, L uses Bash, Enter/Escape opens the menu, Q saves and quits, and Tab/Backspace turn the camera.
 
 Follow [the device checklist](packaging/PLAYTEST.md) when testing a build.
@@ -67,8 +82,9 @@ Checks that need SDL development packages (SDL2, SDL2_ttf, SDL2_mixer):
 ```sh
 bash tools/hostcheck.sh     # real SDL/main/UI loop with original fixtures
                             # the UI run also compares block-mean golden frames against engine/test_ui_golden.h
-bash build.sh ui            # menu and scripted-input checks
+bash build.sh ui            # character select/creation, menu and scripted-input checks
 bash build.sh content       # converted content and travel; exit 77 means NOT RUN, not passed
+bash build.sh shops         # S01-S07 and the access route through the real UI
 ```
 
 PC preview:
