@@ -44,5 +44,11 @@ int  ro_draw_ui3(RoRenderer *r, const char *l, const char *m, const char *rt, in
 int  ro_draw_ui_icon(RoRenderer *r, const char *name, int x, int y, int w, int h);
 /* Short status line drawn top-right (e.g. fps); empty string hides it. */
 void ro_render_set_debug(RoRenderer *r, const char *line);
+/* Draw the player sprite idle facing south, centred on (cx, cy) with the given colour variants: the character-creation
+ * preview. A variant that is not staged falls back to the base sprite, exactly like the in-game Look tab. */
+void ro_draw_player_preview(RoRenderer *r, int cx, int cy, int body_pal, int head_pal);
+/* Draw the gameplay HUD (vitals, messages, prompts) or hide it. The character select/creation screens hide it so the
+ * world reads as a backdrop behind the panel; on is the default. */
+void ro_render_set_hud(RoRenderer *r, int on);
 
 #endif

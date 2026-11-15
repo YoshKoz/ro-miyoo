@@ -457,8 +457,8 @@ int main(int argc, char **argv) {
     FILE *cf = fopen(argv[1], "wb");
     if (!cf || fwrite(CORRUPT, 1, sizeof CORRUPT - 1, cf) != sizeof CORRUPT - 1) { perror(argv[1]); return 2; }
     fclose(cf);
-    char *gargv[] = { argv[0], "--no-perf", "--save-path", argv[1], NULL };
-    int rc = ro_game_main(4, gargv);
+    char *gargv[] = { argv[0], "--no-perf", "--save-path", argv[1], "--slot", "0", NULL };
+    int rc = ro_game_main(6, gargv);
     check(rc == 0, "game exits cleanly", "rc=%d", rc);
     check(phase == SAVE, "SELECT saves and quits", "quit in phase %d after %d ticks", phase, ticks_seen);
     {
