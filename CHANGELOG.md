@@ -2,6 +2,11 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-15 — Decor dithers over NPCs, and NPC feet are pinned (WP-01 / TASK-02b)
+- A decor billboard that sorts in front of an NPC and covers it now draws on the checkerboard, exactly like the existing player rule. The renderer remembers the screen box each NPC actually covered (`npc_box`, from the drawn `.act` frame) and a later decor hit tests against those boxes; 1:1 decor uses `sg_blit_key_dither`, scaled decor `sg_quad_key_dither`. Before this, a tree or building in front of a shopkeeper hid the NPC completely. The cover test for scaled decor now uses the same scaled rectangle that is drawn, so the hit test and the blit agree.
+- NPC placement already used the frame's `.act` feet origin (`ox, oy`, which `tools/ro_convert.py` derives from the frame anchor). WP-01 pins that down rather than changing it: `test_content.c` now asserts, for every NPC frame of every converted map, that the feet origin lies inside the frame it is cut from, and that every NPC stands on a walkable foot cell. That closes the "check against the client" note in `TODO.md` with a check instead of an opinion.
+- Content suite grows from 76 to 82 checks; `build.sh content` is green. Host suites after the change: `build.sh test` 189 checks green on GCC and on Clang with `-Werror` (0 warnings), `tools/hostcheck.sh`, `build.sh ui` (32/32) and `build.sh shops` green. Visual appearance on the device: **NOT RUN**.
+
 ## 2026-11-15 — Documentation sync and host baseline verification (WP-00)
 - Project roadmap and task documentation (`AGENTS.md`, `TODO.md`, `board/cards/`, `BOARD.md`) brought in step with the 2026-11-15 changes: TASK-01, TASK-03, TASK-04, and TASK-05 marked as implemented (host-verified, device NOT RUN); TASK-02 split to reflect completed scaled decor dithering (`sg_quad_key_dither`) with NPC dithering and `.act` foot alignment remaining open for WP-01; host baseline re-verified across GCC and Clang (`-Werror`, 181 core checks, 0 warnings), `tools/hostcheck.sh` (22 continuous, 48 UI edge scenarios, 4 negative checks, 23+15 evidence regressions), and `build.sh content` (76/76 checks); full 14-map conversion NOT RUN (raw client assets not present on host).
 
