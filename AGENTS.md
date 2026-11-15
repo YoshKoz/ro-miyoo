@@ -32,8 +32,8 @@ Keep your workflow simple, clean, and strictly scoped.
 
 ### Phase B: Combat & Job Progression (Novice -> Swordsman -> Knight)
 - [x] **TASK-05 (Equipment & Weapon ATK):** Extend `RoPlayer` in `engine/core.h` / `engine/core.c` to support equipped weapon ATK and basic armor DEF instead of hardcoded `RO_WEAPON_ATK`, while keeping save-file backwards compatibility (bump `RO_SAVE_VERSION` safely or preserve v3 loading). *(Implemented: host-verified, device NOT RUN)*
-- [ ] **TASK-06 (Job System Foundation):** Add `job_id` (Novice, Swordsman, Knight) and job-specific HP/SP modifiers and job-level stat bonuses to `ro_recalc_stats` in `engine/core.c` following pre-renewal rAthena formulas.
-- [ ] **TASK-07 (Job Change Quest / NPC):** Add a Job Changer NPC interaction so a Novice at Job Level 10 can change into a Swordsman (and later Knight), unlocking class skills.
+- [x] **TASK-06 (Job System Foundation):** Add `job_id` (Novice, Swordsman, Knight) and job-specific HP/SP modifiers and job-level stat bonuses to `ro_recalc_stats` in `engine/core.c` following pre-renewal rAthena formulas. *(Implemented: host-verified, device NOT RUN)*
+- [x] **TASK-07 (Job Change Quest / NPC):** Add a Job Changer NPC interaction so a Novice at Job Level 10 can change into a Swordsman (and later Knight), unlocking class skills. *(Implemented: host-verified, device NOT RUN)*
 
 ## 4. Mandatory Report Format for Yoshi
 Yoshi is the project owner and playtester. **Every time you finish a task, end your message with this exact summary in plain, non-technical Dutch** (no C jargon, no git hashes):
