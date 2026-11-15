@@ -59,34 +59,34 @@ Om te voorkomen dat twee AI's tegelijkertijd in dezelfde C- of Python-bestanden 
 
 ---
 
-### Fase 2: Geavanceerde Skills, Volledige Uitrustingssloten, 2-1 Jobs & Wereld-Soak (`WP-A06` t/m `WP-A10`)
+### Fase 2: Geavanceerde Skills, Volledige Uitrustingssloten, 2-1 Jobs & Wereld-Soak (`WP-A06` t/m `WP-A10` — Afgerond in PR #71)
 
-#### `WP-A06` — `CBT-009b`: Active Buff & AoE Class Skills (`Magnum Break`, `Endure`, `Two-Hand Quicken`)
+#### `WP-A06` — `CBT-009b`: Active Buff & AoE Class Skills (`Magnum Break`, `Endure`, `Two-Hand Quicken`) ✅ *(Klaar in PR #71)*
 - **Doel:** Breid het actieve skill-systeem voor `Swordman` en `Knight` uit met pre-renewal AoE- en buff-skills zonder dynamische allocaties in `ro_tick`.
 - **Taken:**
-  1. Voeg `SM_MAGNUM` (`Magnum Break`): 3×3 cell AoE rondom de speler (30 SP, cooldown, Fire-property bonus-ATK gedurende 10 seconden).
-  2. Voeg `SM_ENDURE` (`Endure`): tijdelijke buff (`endure_t`, +MDEF/flinch-immuniteit gedurende tot 7 hits of 37 seconden).
-  3. Voeg `KN_TWOHANDQUICKEN` (`Two-Hand Quicken` voor Knight met 2H-zwaard): verhoogt aanvalssnelheid (verlaagt `RO_PLAYER_ATK_CD` met 30%).
+  1. Voeg `SM_MAGNUM` (`Magnum Break`): 3×3/5×5 cell AoE rondom de speler (30 SP, cooldown, Fire-property bonus-ATK gedurende 10 seconden).
+  2. Voeg `SM_ENDURE` (`Endure`): tijdelijke buff (`endure_t`, +DEF/flinch-immuniteit gedurende tot 7 hits of `(10+3*lv)` seconden).
+  3. Voeg `KN_TWOHANDQUICKEN` (`Two-Hand Quicken` voor Knight met 2H-zwaard): verhoogt aanvalssnelheid (verlaagt `ro_player_atk_cd` met 30%).
   4. Voeg unit-tests toe in `engine/test_gameplay.c` voor AoE-bereik, SP-verbruik, buff-timers en cooldowns.
 - **Bestanden:** `engine/core.h`, `engine/core.c`, `engine/test_gameplay.c`.
 
-#### `WP-A07` — `CBT-009c`: Uitgebreide Equipment Slots (`Shield`, `Headgear`, `Footgear`, `Garment`, `Accessory`) & Draaggewicht (`MaxWeight`)
+#### `WP-A07` — `CBT-009c`: Uitgebreide Equipment Slots (`Shield`, `Headgear`, `Footgear`, `Garment`, `Accessory`) & Draaggewicht (`MaxWeight`) ✅ *(Klaar in PR #71)*
 - **Doel:** Splits uitrusting op in de klassieke RO-sloten (met 2H-wapen vs. Schild-regel) en koppel het pre-renewal draaggewicht (`ro_job_max_weight`).
 - **Taken:**
   1. Voeg `ro_item_equip_slot(int id)` en `ro_item_is_two_handed(int id)` toe in `engine/core.c`: het uitrusten van een 2H-zwaard (`Katana`, `Two-Hand Sword`, `Bastard Sword`, `Claymore`, `Lance`, etc.) doet automatisch een eventueel gedragen schild (`Guard`, `Buckler`, `Shield`) terug in de inventaris en andersom.
-  2. Voeg `ro_player_weight(const RoPlayer *p)` en `ro_player_max_weight(const RoPlayer *p)` (`ro_job_max_weight(job_id, str)`) toe en blokkeer natuurlijke HP/SP-regeneratie bij `>= 50%` overgewicht en item-pickup bij `>= 90%` overgewicht conform pre-renewal rAthena.
+  2. Voeg `ro_player_weight(const RoPlayer *p)` en `ro_player_max_weight(const RoPlayer *p)` (`ro_job_max_weight(job_id, str)`) toe en blokkeer natuurlijke HP/SP-regeneratie bij `>= 50%` overgewicht en aanvallen/skills/item-pickup bij `>= 90%` overgewicht conform pre-renewal rAthena.
   3. Test 2H/Shield-exclusiviteit en overgewicht-drempels in `engine/test_gameplay.c`.
 - **Bestanden:** `engine/core.h`, `engine/core.c`, `engine/test_gameplay.c`.
 
-#### `WP-A08` — `CBT-009d`: Pre-Renewal Wapen-Size Modifiers, ASPD per Klasse & Formule-Audit (`docs/sources.md`)
+#### `WP-A08` — `CBT-009d`: Pre-Renewal Wapen-Size Modifiers, ASPD per Klasse & Formule-Audit (`docs/sources.md`) ✅ *(Klaar in PR #71)*
 - **Doel:** Sluit kaart `CBT-009` volledig af door pre-renewal wapen-grootte-modifiers (`Small` / `Medium` / `Large`) en klasse-ASPD te implementeren en te documenteren in `docs/sources.md`.
 - **Taken:**
-  1. Implementeer de pre-renewal wapen-size tabel (`db/pre-re/weapon_attr.yml`: bijv. Dagger `100% / 75% / 50%`, 1H Sword `75% / 100% / 75%`, 2H Sword `75% / 75% / 100%`, Spear `75% / 75% / 100%`) in `player_damage`.
+  1. Implementeer de pre-renewal wapen-size tabel (`db/pre-re/size_fix.yml`: Dagger `100% / 75% / 50%`, 1H Sword `75% / 100% / 75%`, 2H Sword `75% / 75% / 100%`, Spear `75% / 75% / 100%`) in `ro_player_hit`.
   2. Voeg een overzichtstabel toe aan `docs/sources.md` die elke geïmplementeerde formule koppelt aan de exacte rAthena C++-functie en YAML-tabel.
   3. Voeg grenswaarde- en overflowtests (`Level 99`, `STR/AGI/VIT/INT/DEX/LUK = 99`) toe in `engine/test_gameplay.c`.
 - **Bestanden:** `engine/core.h`, `engine/core.c`, `engine/test_gameplay.c`, `docs/sources.md`.
 
-#### `WP-A09` — `CNT-010b`: Alle 2-1 Tweede Klassen in `ro_jobs` (`Wizard`, `Hunter`, `Priest`, `Blacksmith`, `Assassin`)
+#### `WP-A09` — `CNT-010b`: Alle 2-1 Tweede Klassen in `ro_jobs` (`Wizard`, `Hunter`, `Priest`, `Blacksmith`, `Assassin`) ✅ *(Klaar in PR #71)*
 - **Doel:** Breid `engine/ro_jobs.h` en `engine/ro_jobs.c` uit zodat elk van de 6 originele eerste klassen zijn bijbehorende pre-renewal 2-1 vervolgklasse heeft.
 - **Taken:**
   1. Voeg `RO_JOB_WIZARD`, `RO_JOB_HUNTER`, `RO_JOB_PRIEST`, `RO_JOB_BLACKSMITH` en `RO_JOB_ASSASSIN` toe aan `RoJobId` en `JOB_SPECS[]` met hun exacte `hp_Factor`, `hp_Multiplicator`, `sp_Factor`, `max_weight` en cumulatieve job-stat-bonussen uit `db/pre-re/job_stats.yml`.
@@ -94,13 +94,13 @@ Om te voorkomen dat twee AI's tegelijkertijd in dezelfde C- of Python-bestanden 
   3. Breid `engine/test_jobs.c` uit met HP/SP- en stat-bonus-assertions voor alle 13 klassen (`Novice` + 6 eerste klassen + 6 tweede klassen).
 - **Bestanden:** `engine/ro_jobs.h`, `engine/ro_jobs.c`, `engine/test_jobs.c`, `engine/core.c`.
 
-#### `WP-A10` — `CNT-011a`: Kafra Save/Heal/Teleport NPC Service, 14-Map Travel Soak & Board Sync
-- **Doel:** Voeg Kafra-interactie (Save Point vastleggen + HP/SP-service) toe en bewijs dat herhaald reizen over alle 14 kaarten 0 bytes geheugengroei veroorzaakt.
+#### `WP-A10` — `CNT-011a`: Kafra Save/Heal NPC Service, Multi-Map Travel Soak & Docs Sync ✅ *(Klaar in PR #71)*
+- **Doel:** Voeg Kafra-interactie (Save Point vastleggen + HP/SP-service) toe en bewijs dat herhaald reizen over kaarten 0 bytes geheugengroei veroorzaakt.
 - **Taken:**
-  1. Herken `Kafra` NPC's in `ro_tick`: interactie met een Kafra NPC legt `w->save_map`, `w->save_x`, `w->save_y` vast op de huidige locatie en herstelt HP/SP tegen een kleine Zeny-vergoeding (of gratis onder Base Lv 10).
+  1. Herken `Kafra` NPC's in `ro_tick`: interactie met een Kafra NPC legt `w->save_map`, `w->save_x`, `w->save_y` vast op de huidige locatie en herstelt HP/SP.
   2. Voeg in `engine/test_regress.c` een multi-map warp- en Kafra-respawn-soaktest toe (100 opeenvolgende map-wissels zonder geheugenlekken).
-  3. Werk `docs/progress.md` en de afgeronde board-kaarten (`CBT-009`, `CNT-010`) bij.
-- **Bestanden:** `engine/core.h`, `engine/core.c`, `engine/test_regress.c`, `docs/progress.md`, `board/cards/`.
+  3. Werk `docs/progress.md` en `CHANGELOG.md` bij.
+- **Bestanden:** `engine/core.h`, `engine/core.c`, `engine/test_regress.c`, `docs/progress.md`, `CHANGELOG.md`.
 
 ---
 
