@@ -47,6 +47,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      # `build.sh assets` shells out to `uv run` for the font subset and the app icon.
+      - uses: astral-sh/setup-uv@v10.3.3
       - name: Install the host SDL packages and a font
         run: |
           sudo apt-get update

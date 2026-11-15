@@ -106,7 +106,7 @@ for part in body:몸통/남/초보자_남 head:머리통/남/1_남; do
         [ -f "$pal" ] || continue
         n=${pal##*_}; n=${n%.pal}
         case $n in ''|*[!0-9]*) continue ;; esac
-        [ "$n" -ge 1 ] && [ "$n" -le "$pal_max" ] || continue
+        if [ "$n" -lt 1 ] || [ "$n" -gt "$pal_max" ]; then continue; fi
         uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/${stem}.spr" \
             "data/raw/data/sprite/인간족/${stem}.act" "data/conv/sprites/novice_m_${kind}_p$n" --pal "$pal"
     done
