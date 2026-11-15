@@ -1,6 +1,10 @@
 # Changelog
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
+
+## 2026-11-15 — Documentation sync and host baseline verification (WP-00)
+- Project roadmap and task documentation (`AGENTS.md`, `TODO.md`, `board/cards/`, `BOARD.md`) brought in step with the 2026-11-15 changes: TASK-01, TASK-03, TASK-04, and TASK-05 marked as implemented (host-verified, device NOT RUN); TASK-02 split to reflect completed scaled decor dithering (`sg_quad_key_dither`) with NPC dithering and `.act` foot alignment remaining open for WP-01; host baseline re-verified across GCC and Clang (`-Werror`, 181 core checks, 0 warnings), `tools/hostcheck.sh` (22 continuous, 48 UI edge scenarios, 4 negative checks, 23+15 evidence regressions), and `build.sh content` (76/76 checks); full 14-map conversion NOT RUN (raw client assets not present on host).
+
 ## 2026-11-15 — Equipment: weapon ATK and armour DEF (TASK-05)
 - `RoPlayer` carries `weapon_atk` and `armor_def` instead of every hit reading the `RO_WEAPON_ATK` constant. Damage still uses the same pre-renewal shape (weapon min from DEX and the weapon level, max from the weapon), and armour DEF is subtracted from incoming monster damage alongside soft DEF. A new game starts with `weapon_atk = RO_WEAPON_ATK` and `armor_def = 0`, so nothing the player could feel changes until equipment exists.
 - Save format is v5: the two values sit right after the body/head colour bytes. v2, v3 and v4 saves still load; a v4-or-older save has no such fields, so it loads with `weapon_atk = RO_WEAPON_ATK` (the constant it used to be hardcoded to) and `armor_def = 0`. That keeps the damage of an old save exactly where it was rather than wiping it to bare hands.

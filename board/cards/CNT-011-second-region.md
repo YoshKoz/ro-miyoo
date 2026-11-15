@@ -9,7 +9,7 @@ owner: unclaimed
 gate: automated
 depends-on: [CNT-010]
 evidence: []
-updated: 2026-11-14
+updated: 2026-11-15
 ---
 
 ## Goal
@@ -32,3 +32,4 @@ content checks and travel tests that the slice already uses.
 ## Notes
 
 - Do not commit Gravity assets. The user supplies their own.
+- 2026-11-15: TASK-04 expanded the default conversion slice to 14 maps around Prontera/Izlude (prt_fild01..prt_fild08, izlude, izlude_in, prt_church, prt_castle). Adding a second region outside the Prontera area remains backlog.

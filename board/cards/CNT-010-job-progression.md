@@ -9,7 +9,7 @@ owner: unclaimed
 gate: automated
 depends-on: []
 evidence: []
-updated: 2026-11-14
+updated: 2026-11-15
 ---
 
 ## Goal
@@ -21,7 +21,7 @@ up to base level 99.
 
 - [ ] Change-job requirements written down before implementation
 - [ ] Job-specific stats and skill points implemented or listed as deferred
-- [ ] Save format extended without breaking existing saves
+- [x] Save format extended without breaking existing saves (v5 with weapon_atk and armor_def, backwards-compatible with v2..v4 in TASK-05)
 - [ ] Progress page updated with what is playable
 
 ## Touch points
@@ -32,3 +32,4 @@ up to base level 99.
 ## Notes
 
 - This is the largest open content item; split it into cards rather than one large change.
+- 2026-11-15: Save format v5 implemented in TASK-05 (adds equipped weapon ATK and armour DEF; loads v2-v4 cleanly). Job mechanics (TASK-06 / TASK-07) remain open in backlog.
