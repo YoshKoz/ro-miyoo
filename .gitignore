@@ -1,6 +1,9 @@
-# --- Gravity assets: NEVER committed (user supplies own data.grf) ---
+# --- Gravity assets ---
+# *.grf is never committed: the user supplies their own client data.grf.
+# data/ IS committed in this repository by owner decision (2026-11-15), so the
+# converted pipeline output travels with the repo. That overrides the blanket
+# extension rules further down; see the !data/** rule at the end of this file.
 *.grf
-data/
 assets/
 
 # --- Generated / extracted assets (M2 pipeline output) ---
@@ -58,3 +61,7 @@ playtest-results/device-private/
 
 # Generated local editor aid (tools/gen_compile_commands.sh)
 compile_commands.json
+
+# data/ is committed here by owner decision: re-include it after the blanket
+# *.png / *.spr / *.act / *.gnd / *.rsw / *.gat rules above.
+!data/**
