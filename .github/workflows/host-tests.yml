@@ -58,3 +58,8 @@ jobs:
         run: bash build.sh assets
       - name: Golden frames (77 = real-content checks are NOT RUN)
         run: bash build.sh ui || [ $? -eq 77 ]
+      # data/ is committed, so S01-S07 and the access route run on
+      # real content here and cannot be skipped unnoticed: without
+      # staged prt_in/db the target exits 77, which this step fails.
+      - name: Shops S01-S07 and the access route (real content)
+        run: bash build.sh shops
