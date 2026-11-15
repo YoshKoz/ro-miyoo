@@ -213,6 +213,9 @@ int main(void) {
         if (ro_load(&w2, "rt_fz.dat", MAP)) {
             const RoPlayer *p = &w2.player;
             if (p->hp < 1 || p->hp > p->max_hp || p->level < 1 || p->facing < 0 || p->facing > 7 ||
+                !ro_job_is_valid(p->job_id) || p->job_level < 1 || p->job_level > ro_job_max_job_lv((RoJobId)p->job_id) ||
+                (p->equip_weapon != 0 && ro_item_weapon_atk(p->equip_weapon) <= 0) ||
+                (p->equip_armor != 0 && ro_item_armor_def(p->equip_armor) <= 0) ||
                 !ro_can_move_box(&w2, p->pos)) fuzz_ok = 0;
             for (int i = 0; i < RO_MAX_INV; i++)
                 if ((p->inv[i] != 0 && !ro_item_known(p->inv[i])) || p->inv_n[i] < 0 || p->inv_n[i] > RO_MAX_STACK) fuzz_ok = 0;
@@ -483,12 +486,40 @@ int main(void) {
         CHECK(ro_load(&w2, "rt_v3old.dat", MAP) && w2.player.level == 9 && w2.player.gold == 888 &&
                   ro_inv_count(&w2.player, ITEM_POTION) == 2 && w2.player.body_pal == 0 && w2.player.head_pal == 0,
               "v3 save loads: level 9, 888 zeny, 2 red potions, colours default");
-        /* and the colour index survives a v4 round trip */
+        /* and the colour + job/equipment state survive a v6 round trip, while an explicit v5 save still loads */
         w2.player.body_pal = 3; w2.player.head_pal = RO_MAX_PAL - 1;
-        CHECK(ro_save(&w2, "rt_v4.dat"), "save v4 with colours");
+        w2.player.job_id = RO_JOB_SWORDMAN; w2.player.job_level = 12; w2.player.job_exp = 77;
+        w2.player.bash_lv = 5;   /* ro_recalc_stats below re-derives it to SM_BASH Lv 7 for JLv 12 */
+        w2.player.equip_weapon = ITEM_KATANA; w2.player.weapon_atk = ro_item_weapon_atk(ITEM_KATANA);
+        w2.player.equip_armor = ITEM_PADDED_ARMOR; w2.player.armor_def = ro_item_armor_def(ITEM_PADDED_ARMOR);
+        ro_recalc_stats(&w2.player);
+        CHECK(ro_save(&w2, "rt_v4.dat"), "save v6 with colours, job and equipment");
         RoWorld w3;
-        CHECK(ro_load(&w3, "rt_v4.dat", MAP) && w3.player.body_pal == 3 && w3.player.head_pal == RO_MAX_PAL - 1,
-              "v4 round trip keeps body 3 and the last hair colour");
+        CHECK(ro_load(&w3, "rt_v4.dat", MAP) && w3.player.body_pal == 3 && w3.player.head_pal == RO_MAX_PAL - 1 &&
+                  w3.player.job_id == RO_JOB_SWORDMAN && w3.player.job_level == 12 && w3.player.job_exp == 77 &&
+                  w3.player.bash_lv == 7 && w3.player.equip_weapon == ITEM_KATANA && w3.player.equip_armor == ITEM_PADDED_ARMOR &&
+                  w3.player.weapon_atk == 60 && w3.player.armor_def == 6,
+              "v6 round trip keeps body 3, last hair colour, Swordman JLv 12 and equipped Katana/Padded Armor");
+        ro_world_free(&w3);
+        /* Build an explicit v5 save (with weapon_atk=42, armor_def=6 before inventory, no v6 job/equip tail) and verify it loads as Novice. */
+        Buf o5; o5.n = 0;
+        memcpy(o5.b, "ROMS", 4); o5.n = 4; b32(&o5, 5); bstr(&o5, w.map.name, RO_NAME_LEN);
+        b32(&o5, 100); b32(&o5, 3);
+        bf(&o5, w.player.pos.x); bf(&o5, w.player.pos.y); b8(&o5, 0); b16(&o5, 9); b16(&o5, 1); b32(&o5, 42);
+        for (int i = 0; i < 6; i++) b16(&o5, 12);
+        b32(&o5, 30); b32(&o5, 5); b32(&o5, 888);
+        b16(&o5, 0);                                           /* status points */
+        b8(&o5, 2); b8(&o5, 4);                                /* v4 body_pal=2, head_pal=4 */
+        b16(&o5, 42); b16(&o5, 6);                             /* v5 weapon_atk=42, armor_def=6 */
+        for (int i = 0; i < RO_MAX_INV; i++) { b16(&o5, i == 0 ? ITEM_POTION : 0); b16(&o5, i == 0 ? 2 : 0); }
+        bstr(&o5, w.map.name, RO_NAME_LEN); b16(&o5, w.map.spawn_x); b16(&o5, w.map.spawn_y);
+        b16(&o5, 0);                                           /* monsters: respawn fresh */
+        b16(&o5, 0);                                           /* ground items */
+        write_file("rt_v5old.dat", o5.b, (size_t)o5.n);
+        CHECK(ro_load(&w3, "rt_v5old.dat", MAP) && w3.player.body_pal == 2 && w3.player.head_pal == 4 &&
+                  w3.player.weapon_atk == 42 && w3.player.armor_def == 6 &&
+                  w3.player.job_id == RO_JOB_NOVICE && w3.player.equip_weapon == 0 && w3.player.equip_armor == 0,
+              "v5 save loads with weapon_atk=42, armor_def=6 and Novice defaults");
         ro_world_free(&w3);
         ro_world_free(&w2);
         ro_world_free(&w);
@@ -514,7 +545,7 @@ int main(void) {
 
     const char *junk[] = { MAP, SAVE, "rt_bad.txt", "rt_blocked.rmap", "rt_short.rmap", "rt_ok.rmap", "rt_wide.txt",
                            "rt_cut.dat", "rt_ext.dat", "rt_v1.dat", "rt_fz.dat", "rt_wa.rmap", "rt_wb.rmap",
-                           "rt_wa.rinfo", "rt_wb.rinfo", "rt_v3.dat", "rt_v2.dat", "rt_v3old.dat", "rt_v4.dat", "rt_ag.rmap" };
+                           "rt_wa.rinfo", "rt_wb.rinfo", "rt_v3.dat", "rt_v2.dat", "rt_v3old.dat", "rt_v4.dat", "rt_v5old.dat", "rt_ag.rmap" };
     for (size_t i = 0; i < sizeof junk / sizeof junk[0]; i++) remove(junk[i]);
     if (fails) { printf("%d FAILURES\n", fails); return 1; }
     printf("ALL REGRESSION TESTS PASSED\n");
