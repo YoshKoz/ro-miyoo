@@ -13,15 +13,15 @@ Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/co
 - **Branch:** `feat/track-a-wp1-to-wp5`
 - **Touched Files:** `engine/core.h`, `engine/core.c`, `engine/test_headless.c`, `engine/test_regress.c`
 - **Implementation Summary:**
-  - Included `"ro_jobs.h"` in `engine/core.h` and `"ro_jobs.c"` in `engine/core.c` so all targets and host harnesses (`build.sh`, `tools/hostcheck.sh`, `tools/devtest.py`) automatically link `ro_job_*` symbols without touching Track B scripts.
+  - Included `"ro_jobs.h"` in `engine/core.h` and linked `engine/ro_jobs.c` next to `engine/core.c` in every target (`build.sh`, `tools/hostcheck.sh`, `tools/devtest.py`, `tools/test_device_harness.py`) so all targets and host harnesses link `ro_job_*` symbols. It is a separate translation unit on purpose: `#include`ing a `.c` file would define every `ro_job_*` symbol twice in any target that also lists `ro_jobs.c`.
   - Added `job_id`, `job_exp`, `job_exp_next`, `bash_lv`, `equip_weapon`, and `equip_armor` to `RoPlayer`.
   - Updated `ro_recalc_stats` to compute cumulative pre-renewal job-level stat bonuses (`ro_job_bonus_stats`) and job-specific MaxHP/MaxSP (`ro_job_calc_max_hp`, `ro_job_calc_max_sp`), while preserving the exact Novice HP/SP curve (`40 HP / 11 SP` at Lv 1 all 1s; `44 HP / 12 SP` at all 10s).
-  - Added pre-renewal job EXP tables (`NOVICE_JOB_EXP`, `FIRST_JOB_EXP`, `SECOND_JOB_EXP` via `ro_job_exp_next`) and job EXP awards (`jp = 1 + m->type * 2` fallback or `d->jexp`) in `ro_kill_monster`, with automatic Job Level-ups capped at `ro_job_max_job_lv(job_id)` (`10` for Novice, `50` for 1st/2nd jobs).
+  - Added pre-renewal job EXP tables (`NOVICE_JOB_EXP`, `FIRST_JOB_EXP`, `SECOND_JOB_EXP` via `ro_job_exp_next`) and job EXP awards from the monster definition (`d->job_exp`) in `ro_kill_monster`, with automatic Job Level-ups capped at `ro_job_max_job_lv(job_id)` (`10` for Novice, `50` for 1st/2nd jobs).
   - Bumped `RO_SAVE_VERSION` from `5` to `6`, persisting `job_id`, `job_exp`, `bash_lv`, `equip_weapon`, and `equip_armor` while preserving 100% backwards-compatible loading for `v2`, `v3`, `v4`, and `v5` saves.
 - **Verification Results:**
   - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings)
   - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
-  - `test_headless`: **88/88 checks passed** (including v4, v5, and v6 save compatibility)
+  - `test_headless`: **42/42 checks passed** (including v4, v5, and v6 save compatibility)
   - Device status: **NOT RUN (deferred to milestone hardware test)**
 
 > **Klaar voor Yoshi (`WP-A1`):**
@@ -41,8 +41,8 @@ Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/co
 - **Implementation Summary:**
   - Added `ro_job_change(RoWorld *w, RoJobId target_job)` enforcing `ro_job_can_advance((RoJobId)p->job_id, p->job_level, target_job)`:
     - Refuses advancement with a clear feedback message (`ro_msg`) when requirements are not met (e.g., `"Need Novice Job Lv 10 to become Swordman"` or `"Need Job Lv 40 to advance to Knight"`).
-    - On valid advancement (`Novice JLv 10 -> First Job`, `Swordman JLv >= 40 -> Knight`), sets `p->job_id = target_job`, resets `p->job_level = 1` and `p->job_exp = 0`, unlocks `Bash Lv 1` if `bash_lv < 1`, recalculates `ro_recalc_stats(p)`, and refills HP and SP to 100%.
-  - Added `ro_npc_job_target(const char *npc_name)` recognizing Job Changer NPCs (`Swordman Guide`, `Knight Guildsman`, `Job Changer`, plus guides for Mage, Archer, Acolyte, Merchant, and Thief) and wired `ro_tick` so pressing `B` (`in->interact`) near a non-shop Job Changer NPC triggers the job change interaction cleanly.
+    - On valid advancement (`Novice JLv 10 -> First Job`, `Swordman JLv >= 40 -> Knight`), sets `p->job_id = target_job`, resets `p->job_level = 1` and `p->job_exp = 0`, raises `bash_lv` to at least 5 (`SM_BASH Lv 5` — the level whose `+25` HIT equals the legacy Novice baseline, so advancing never lowers damage), keeps every skill level already earned, recalculates `ro_recalc_stats(p)`, and refills HP and SP to 100%.
+  - Added `ro_npc_job_target(const RoNpc *npc, int current_job)` recognizing Job Changer NPCs (`Swordman Guide`, `Knight Guildsman`, `Job Changer`, plus guides for Mage, Archer, Acolyte, Merchant, and Thief) and wired `ro_tick` so pressing `B` (`in->interact`) near a non-shop Job Changer NPC triggers the job change interaction cleanly.
 - **Verification Results:**
   - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings)
   - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
@@ -68,7 +68,7 @@ Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/co
     - `ro_bash_sp_cost(lv)`: 8 SP for Lv 1..5, 15 SP for Lv 6..10 (matching pre-renewal `db/pre-re/skill_db.yml`).
     - `ro_bash_atk_mult(lv)`: `100 + 30 * lv`% ATK (`130%` at Lv 1 up to `400%` at Lv 10; preserves legacy `160%` fallback when `bash_lv == 0` so existing Novice tests are unchanged).
     - `ro_bash_hit_bonus(lv)`: `+5 * lv`% HIT bonus (`+5%` at Lv 1 up to `+50%` at Lv 10; `+25` fallback at `bash_lv == 0`).
-    - Automatically scales `bash_lv` with Swordman/Knight Job Level (`1 + (job_level - 1) / 4`, reaching Lv 10 by JLv 37).
+    - Automatically scales `bash_lv` with Swordman/Knight Job Level (`5 + (job_level - 1) / 4`, so Lv 10 from JLv 21) and never lowers it: `ro_recalc_stats` re-derives it on every level-up, job change and save load.
   - **`SM_RECOVERY` (`Increase HP Recovery` Lv 1..10):**
     - `ro_hp_recovery_lv(p)` scales from Lv 1..10 for Swordman and Knight.
     - Adds `+5 * lv` HP per natural regeneration tick in `ro_tick` and boosts potion healing in `ro_use_item` by `+10% * lv` (up to `2x` healing at Lv 10).
@@ -97,7 +97,7 @@ Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/co
 - **Implementation Summary:**
   - Added 53 pre-renewal weapon and armor definitions (`EQUIP_SPECS[]` in `engine/core.c`, matching `db/pre-re/item_db_equip.yml` and `data/conv/db/items.rdb`), covering Daggers (`Knife`, `Cutter`, `Main Gauche`, `Dirk`, `Dagger`, `Stiletto`), 1H Swords (`Sword`, `Falchion`, `Blade`, `Lapier`, `Scimiter`, `Ring Pommel Saber`, `Tsurugi`, `Haedonggum`, `Saber`, `Flamberge`), 2H Swords (`Katana`, `Slayer`, `Bastard Sword`, `Two-Hand Sword`, `Broad Sword`, `Claymore`), Spears (`Javelin`, `Spear`, `Pike`, `Guisarme`, `Glaive`, `Partizan`, `Trident`, `Halberd`, `Lance`), and Armors/Shields (`Cotton Shirt`, `Jacket`, `Adventurer's Suit`, `Mantle`, `Coat`, `Padded Armor`, `Chain Mail`, `Full Plate`, `Guard`, `Buckler`, `Shield`, etc.).
   - Implemented `ro_job_can_equip(RoJobId job_id, int item_id)` enforcing class equipment restrictions (e.g. Novice cannot equip 2H Katana or Chain Mail; Swordman cannot equip Knight-only Flamberge; Knight can equip all).
-  - Implemented `ro_equip_item(RoPlayer *p, int inv_slot)` and `ro_unequip_item(RoPlayer *p, int is_armor)` and wired `ro_use_item` so using an equippable weapon or armor from inventory equips it, updates `weapon_atk` / `weapon_lv` or `armor_def`, recalculates stats, and swaps any previously equipped item back into the inventory slot without losing items.
+  - Implemented `ro_equip_item(RoWorld *w, int id)` and `ro_unequip_item(RoWorld *w, int slot)` and wired `ro_use_item` so using an equippable weapon or armor from inventory equips it, updates `weapon_atk` / `weapon_lv` or `armor_def`, and swaps any previously equipped item back into the inventory slot without losing items. An equipped item id is the authority on its own power: `ro_load` re-derives `weapon_atk` / `armor_def` from `equip_weapon` / `equip_armor`, so a save can never mix a stale ATK with a different weapon.
 - **Verification Results:**
   - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings)
   - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
@@ -132,3 +132,26 @@ Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/co
 > - **Wat jij hiervan merkt in het spel:** De volledige keten van vechten, levelen, van baan wisselen, wapens/pantsers aantrekken en opslaan/laden is nu automatisch doorgelicht op stabiliteit en geheugenveiligheid voordat we straks één grote fysieke Miyoo-test doen.
 > - **Hoe je het kunt testen:** Draai `bash build.sh test` op de PC om alle tests en de volledige Novice -> Swordsman -> Knight simulatie in enkele seconden groen te zien slagen.
 > - **Volgende stap:** Klaar voor samenvoeging met Track B (`WP-B1` t/m `WP-B5`).
+
+---
+
+## Reviewvolgingen (PR #71 code review)
+
+Na de eerste review zijn deze punten rechtgezet; alle suites hieronder zijn daarna opnieuw gedraaid.
+
+- **Bash mag nooit zwakker worden door een baanwissel.** De Novice-baseline (`bash_lv == 0`, 160% ATK / +25 HIT) is precies `SM_BASH` Lv 2 (ATK) en Lv 5 (HIT). Een baanwissel zet `bash_lv` daarom op minimaal 5 en verlaagt nooit een skill-level; een nieuwe test bewaakt dat.
+- **`SM_SWORD` voor Knight is terug op de echte bovengrens.** Was `40 + 4 * lv` (tot +80), nu +40 — het maximum van de skill in rAthena. De skill-levels blijven behouden na de overstap naar Knight (net als `SM_RECOVERY` Lv 10), in plaats van terug te vallen.
+- **`bash_lv` groeit nu zoals gedocumenteerd** (`5 + (job_level - 1) / 4`, Lv 10 vanaf JLv 21) en wordt in `ro_recalc_stats` afgeleid, zodat level-up, baanwissel en save-load hetzelfde uitkomen.
+- **Uitrusting is de baas over zijn eigen waarde.** `ro_load` herberekent `weapon_atk` / `armor_def` uit `equip_weapon` / `equip_armor`; een v6-save kan dus geen oude ATK met een ander wapen combineren.
+- **`ro_item_weapon_atk` / `ro_item_armor_def`** lezen niet langer het genezingsveld `hp_min` als ATK/DEF.
+- **`ro_jobs.c` wordt gelinkt in plaats van ge-`#include`d**, zodat geen enkel target de `ro_job_*`-symbolen dubbel definieert.
+- **Mastery-ATK telt mee vóór de DEF-vermindering** (zoals rAthena), niet erachter.
+- **Soak-loops hebben een bovengrens**, zodat een kapotte job-level-up de suite laat falen in plaats van te laten hangen.
+
+### Herverificatie
+- `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (0 warnings) — `test_headless` 42/42, `test_regress`, `test_soft`, `test_gameplay`, `test_jobs` 45/45
+- `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
+- `bash tools/hostcheck.sh`: **PASS** (host-integratie + alle negatieve cases)
+- `bash build.sh content`: **PASS** (82/82), `bash build.sh shops`: **PASS**, `bash build.sh host`: **PASS**
+- `python3 tools/test_device_harness.py` 52/52, `tools/test_startgate.py` 32/32, `tools/test_board.py` en `tools/board.py check`: **PASS**
+- Device status: **NOT RUN (deferred to milestone hardware test)**

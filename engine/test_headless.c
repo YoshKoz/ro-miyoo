@@ -131,17 +131,30 @@ int main(void) {
     w.player.job_level = 15;
     w.player.job_exp = 321;
     w.player.bash_lv = 4;
-    w.player.equip_weapon = ITEM_KATANA;
-    w.player.equip_armor = ITEM_CHAIN_MAIL;
     ro_recalc_stats(&w.player);
-    CHECK(ro_save(&w, save_path), "save wrote with v6 job & equipment");
-    CHECK(ro_load(&w2, save_path, map_path), "load read with v6 job & equipment");
+    CHECK(ro_save(&w, save_path), "save wrote with v6 job state and no equipped item ids");
+    CHECK(ro_load(&w2, save_path, map_path), "load read with v6 job state");
     CHECK(w2.player.weapon_atk == 42, "weapon ATK round-trips through the save");
     CHECK(w2.player.armor_def == 7, "armour DEF round-trips through the save");
     CHECK(w2.player.job_id == RO_JOB_SWORDMAN && w2.player.job_level == 15, "job_id and job_level round-trip");
-    CHECK(w2.player.job_exp == 321 && w2.player.bash_lv == 4, "job_exp and bash_lv round-trip");
+    CHECK(w2.player.job_exp == 321, "job_exp round-trips through the save");
+    CHECK(w2.player.bash_lv == 8,
+          "bash_lv is re-derived from the job level on load (Swordman JLv 15 -> SM_BASH Lv 8)");
+    ro_world_free(&w2);
+
+    /* An equipped item is the authority on its own power: a v6 save whose weapon_atk/armor_def disagree with the
+     * equipped item IDs loads with what the equipped items actually give (Katana 60, Chain Mail 8), so combat can
+     * never mix a wmax from one weapon with the weapon level of another. */
+    w.player.equip_weapon = ITEM_KATANA;
+    w.player.equip_armor = ITEM_CHAIN_MAIL;
+    CHECK(ro_save(&w, save_path), "save wrote with equipped item ids");
+    CHECK(ro_load(&w2, save_path, map_path), "load read with equipped item ids");
     CHECK(w2.player.equip_weapon == ITEM_KATANA && w2.player.equip_armor == ITEM_CHAIN_MAIL,
           "equipped weapon and armour item IDs round-trip");
+    CHECK(w2.player.weapon_atk == 60 && w2.player.weapon_atk == ro_item_weapon_atk(ITEM_KATANA),
+          "an equipped Katana replaces a stale weapon_atk in the save (60)");
+    CHECK(w2.player.armor_def == 8 && w2.player.armor_def == ro_item_armor_def(ITEM_CHAIN_MAIL),
+          "an equipped Chain Mail replaces a stale armor_def in the save (8)");
     ro_world_free(&w2);
 
     /* Backwards compatibility (v5 and v4):

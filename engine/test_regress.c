@@ -489,7 +489,7 @@ int main(void) {
         /* and the colour + job/equipment state survive a v6 round trip, while an explicit v5 save still loads */
         w2.player.body_pal = 3; w2.player.head_pal = RO_MAX_PAL - 1;
         w2.player.job_id = RO_JOB_SWORDMAN; w2.player.job_level = 12; w2.player.job_exp = 77;
-        w2.player.bash_lv = 5;
+        w2.player.bash_lv = 5;   /* ro_recalc_stats below re-derives it to SM_BASH Lv 7 for JLv 12 */
         w2.player.equip_weapon = ITEM_KATANA; w2.player.weapon_atk = ro_item_weapon_atk(ITEM_KATANA);
         w2.player.equip_armor = ITEM_PADDED_ARMOR; w2.player.armor_def = ro_item_armor_def(ITEM_PADDED_ARMOR);
         ro_recalc_stats(&w2.player);
@@ -497,7 +497,7 @@ int main(void) {
         RoWorld w3;
         CHECK(ro_load(&w3, "rt_v4.dat", MAP) && w3.player.body_pal == 3 && w3.player.head_pal == RO_MAX_PAL - 1 &&
                   w3.player.job_id == RO_JOB_SWORDMAN && w3.player.job_level == 12 && w3.player.job_exp == 77 &&
-                  w3.player.bash_lv == 5 && w3.player.equip_weapon == ITEM_KATANA && w3.player.equip_armor == ITEM_PADDED_ARMOR &&
+                  w3.player.bash_lv == 7 && w3.player.equip_weapon == ITEM_KATANA && w3.player.equip_armor == ITEM_PADDED_ARMOR &&
                   w3.player.weapon_atk == 60 && w3.player.armor_def == 6,
               "v6 round trip keeps body 3, last hair colour, Swordman JLv 12 and equipped Katana/Padded Armor");
         ro_world_free(&w3);

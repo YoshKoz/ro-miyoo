@@ -7,7 +7,9 @@
 #include <math.h>
 #include <stdarg.h>
 
-#include "ro_jobs.c"
+/* ro_jobs.c is its own translation unit: build.sh (and tools/hostcheck.sh, tools/devtest.py,
+ * tools/test_device_harness.py) link it next to this file. Never #include it here — a target that
+ * listed both this file and ro_jobs.c would then define every ro_job_* symbol twice. */
 
 /* ---------------- definitions ---------------- */
 
@@ -183,7 +185,7 @@ int ro_item_weapon_atk(int id) {
     const RoEquipSpec *es = find_equip_spec(id);
     if (es && es->kind == RO_ITEM_WEAPON) return (int)es->val;
     const RoItemDef *d = ro_item_def(id);
-    if (d->type == RO_ITEM_WEAPON) return d->hp_min > 0 ? d->hp_min : RO_WEAPON_ATK;
+    if (d->type == RO_ITEM_WEAPON) return RO_WEAPON_ATK;   /* un-specced weapon: the pre-v5 constant */
     return 0;
 }
 
@@ -198,7 +200,7 @@ int ro_item_armor_def(int id) {
     const RoEquipSpec *es = find_equip_spec(id);
     if (es && es->kind == RO_ITEM_ARMOR) return (int)es->val;
     const RoItemDef *d = ro_item_def(id);
-    if (d->type == RO_ITEM_ARMOR) return d->hp_min > 0 ? d->hp_min : 1;
+    if (d->type == RO_ITEM_ARMOR) return 1;                /* un-specced armour: the minimum DEF */
     return 0;
 }
 
@@ -696,12 +698,26 @@ int ro_job_exp_next(int job_id, int job_level) {
     return NOVICE_JOB_EXP[job_level - 1];
 }
 
+/* Class skills follow the job level and never regress: a job change resets job_level to 1 but keeps the skill
+ * levels the player already earned (pre-renewal skills survive an advancement). SM_BASH is Lv 5 on advancement,
+ * +1 every 4 job levels, Lv 10 from JLv 21. Called from ro_recalc_stats so a save, a level-up and a job change
+ * all land on the same value. */
+static void sync_class_skills(RoPlayer *p) {
+    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT) return;
+    int want = 5 + (p->job_level - 1) / 4;
+    if (want > 10) want = 10;
+    if (want > p->bash_lv) p->bash_lv = want;
+}
+
 /* Pre-renewal player stats. Sources @ 1ca3e77009:
  *   max HP/SP: ro_jobs.c (JobDatabase::calc_basehp / calc_basesp + status_calc_maxhp_pc / status_calc_maxsp_pc)
  *   job stat bonuses: ro_job_bonus_stats (db/pre-re/job_stats.yml)
  *   batk: status.cpp status_base_atk  = STR + (STR/10)^2 + DEX/5 + LUK/5
- *   hit/flee/soft DEF/crit/perfect flee: status.cpp status_calc_misc (#else branch, not RENEWAL) */
+ *   hit/flee/soft DEF/crit/perfect flee: status.cpp status_calc_misc (#else branch, not RENEWAL)
+ * Also refreshes the class skill levels (sync_class_skills), so every path that recalculates a player — new
+ * game, level-up, job change, save load — ends up with the same SM_BASH level for the same job level. */
 void ro_recalc_stats(RoPlayer *p) {
+    sync_class_skills(p);
     RoJobStatBonus jb = ro_job_bonus_stats((RoJobId)p->job_id, p->job_level);
     int str = p->str + jb.str;
     int agi = p->agi + jb.agi;
@@ -725,9 +741,12 @@ void ro_recalc_stats(RoPlayer *p) {
 /* Class skill helpers (WP-A3 / CBT-009):
  *   SM_BASH (db/pre-re/skill_db.yml): Lv 1..5 costs 8 SP, Lv 6..10 costs 15 SP;
  *     ATK multiplier = 100 + 30 * lv % (130%..400%); HIT bonus = +5 * lv (+5..+50).
- *     bash_lv == 0 keeps the legacy Novice/default baseline (8 SP, 160% ATK, +25 HIT).
- *   SM_RECOVERY: passive HP regen & potion bonus for Swordman (scales 1..10 with job_level) and Knight (Lv 10).
- *   SM_SWORD / Knight mastery: flat ATK bonus for Swordman (+4..+40) and Knight (+44..+80). */
+ *     bash_lv == 0 is a character without the skill: the legacy Novice baseline of 160% ATK and
+ *     +25 HIT, which is exactly SM_BASH Lv 2 (ATK) / Lv 5 (HIT) — so ro_job_change starts every
+ *     class with the skill at Lv 5 and a job change can never lower the Bash a player already had.
+ *   SM_RECOVERY: passive HP regen & potion bonus (Swordman scales 1..10 with job_level, Lv 10 when the
+ *     advancement to Knight happens, and the level is kept — pre-renewal skills survive a job change).
+ *   SM_SWORD / Knight mastery: flat +4 ATK per level, capped at the skill's real maximum (+40). */
 int ro_bash_sp_cost(int bash_lv) {
     if (bash_lv <= 5) return RO_BASH_SP;
     return 15;
@@ -763,12 +782,7 @@ int ro_weapon_mastery_atk(const RoPlayer *p) {
         if (lv > 10) lv = 10;
         return 4 * lv;
     }
-    if (p->job_id == RO_JOB_KNIGHT) {
-        int lv = (p->job_level + 4) / 5;
-        if (lv < 1) lv = 1;
-        if (lv > 10) lv = 10;
-        return 40 + 4 * lv;
-    }
+    if (p->job_id == RO_JOB_KNIGHT) return 40;   /* SM_SWORD maxes at +40; the level is kept on advancement */
     return 0;
 }
 
@@ -1056,8 +1070,8 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     while (p->job_level < max_jlv && p->job_exp >= p->job_exp_next) {
         p->job_exp -= p->job_exp_next;
         p->job_level++;
-        if ((p->job_id == RO_JOB_SWORDMAN || p->job_id == RO_JOB_KNIGHT) && p->bash_lv > 0 && p->bash_lv < 10)
-            p->bash_lv++;
+        /* SM_BASH / SM_SWORD / SM_RECOVERY: ro_recalc_stats below re-derives the skill level from job_level
+         * (see sync_class_skills) and never lowers it. */
         sfx(w, RO_SFX_LEVELUP, 0);
         ro_recalc_stats(p);
         p->hp = p->max_hp;
@@ -1121,8 +1135,9 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, c
     int wmin = dex * (80 + wlv * 20) / 100;
     if (wmin > wmax) wmin = wmax;
     int weapon = crit ? wmax : wmin + (wmax > wmin ? (int)(ro_rng(w) % (uint32_t)(wmax - wmin)) : 0);
-    int d = (weapon + p->atk) * mult_pct / 100;
-    d = d * (100 - m->def) / 100 - ro_mob_vit_def(w, m->vit) + ro_weapon_mastery_atk(p);
+    /* SM_SWORD / Knight mastery is weapon ATK: it rides in before DEF mitigates, like rAthena's status calc. */
+    int d = (weapon + p->atk + ro_weapon_mastery_atk(p)) * mult_pct / 100;
+    d = d * (100 - m->def) / 100 - ro_mob_vit_def(w, m->vit);
     if (d < 1) d = 1;
     m->hp -= d;
     sfx(w, mult_pct > 100 ? RO_SFX_BASH : RO_SFX_HIT, m->type);
@@ -1340,7 +1355,7 @@ int ro_job_change(RoWorld *w, int target_job) {
     p->job_level = 1;
     p->job_exp = 0;
     p->job_exp_next = ro_job_exp_next(p->job_id, 1);
-    if (target_job == RO_JOB_SWORDMAN && p->bash_lv < 1) p->bash_lv = 1;
+    if (target_job == RO_JOB_SWORDMAN && p->bash_lv < 5) p->bash_lv = 5;
     if (target_job == RO_JOB_KNIGHT && p->bash_lv < 5) p->bash_lv = 5;
     ro_recalc_stats(p);
     p->hp = p->max_hp;
@@ -1910,6 +1925,12 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
         p->armor_def = (int)adef;
         p->equip_weapon = (int)eq_w;
         p->equip_armor = (int)eq_a;
+        /* An equipped item is the authority on its own power. Otherwise a v6 save could carry a weapon_atk
+         * that does not match equip_weapon and combat would mix two weapons in one damage roll (wmax from
+         * weapon_atk, the weapon level from equip_weapon). A v5 or older save has no equipped ids, so the
+         * weapon ATK / armour DEF it does carry stand: that is the equipment it actually had. */
+        if (p->equip_weapon > 0) p->weapon_atk = ro_item_weapon_atk(p->equip_weapon);
+        if (p->equip_armor > 0) p->armor_def = ro_item_armor_def(p->equip_armor);
         ro_recalc_stats(p);
         p->hp = hp > (uint32_t)p->max_hp ? p->max_hp : (int)hp;
         p->sp = sp > (uint32_t)p->max_sp ? p->max_sp : (int)sp;

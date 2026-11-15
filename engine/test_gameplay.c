@@ -441,7 +441,12 @@ int main(void) {
         CHECK(w.player.max_hp > nov_hp && w.player.max_sp > nov_sp &&
               w.player.hp == w.player.max_hp && w.player.sp == w.player.max_sp,
               "wp-a2: Swordman advancement increases MaxHP/MaxSP and refills HP/SP");
-        CHECK(w.player.bash_lv == 1, "wp-a3: Swordman advancement unlocks Bash Lv 1");
+        CHECK(w.player.bash_lv == 5, "wp-a3: Swordman advancement starts SM_BASH at Lv 5");
+        /* A job change must never be a damage downgrade: the Bash a Novice already had (the bash_lv 0 baseline)
+         * is SM_BASH Lv 2 by ATK and Lv 5 by HIT, and advancement unlocks Lv 5. */
+        CHECK(ro_bash_atk_mult(w.player.bash_lv) >= ro_bash_atk_mult(0) &&
+              ro_bash_hit_bonus(w.player.bash_lv) >= ro_bash_hit_bonus(0),
+              "wp-a3: advancement never lowers the Bash a Novice already had");
 
         /* Raise Swordman to JLv 50 and verify cumulative job stat bonuses (+7 STR, +2 AGI, +4 VIT, +3 DEX, +2 LUK) */
         w.player.job_level = 50;
@@ -461,8 +466,10 @@ int main(void) {
         /* Advance Swordman JLv 50 -> Knight via Job Changer NPC */
         w.player.hp = 1; w.player.sp = 1;
         ticks(&w, 1, &inter);
-        CHECK(w.player.job_id == RO_JOB_KNIGHT && w.player.job_level == 1 && w.player.bash_lv >= 5,
-              "wp-a2: Swordman JLv 50 advances to Knight JLv 1 via NPC");
+        CHECK(w.player.job_id == RO_JOB_KNIGHT && w.player.job_level == 1 && w.player.bash_lv == 10,
+              "wp-a2: Swordman JLv 50 advances to Knight JLv 1 and keeps SM_BASH Lv 10");
+        CHECK(ro_weapon_mastery_atk(&w.player) == 40 && ro_hp_recovery_lv(&w.player) == 10,
+              "wp-a3: the Knight keeps SM_SWORD at its +40 cap and SM_RECOVERY Lv 10 (skills survive a job change)");
         CHECK(ro_bash_sp_cost(1) == 8 && ro_bash_sp_cost(5) == 8 && ro_bash_sp_cost(6) == 15 &&
               ro_bash_atk_mult(1) == 130 && ro_bash_atk_mult(10) == 400 &&
               ro_bash_hit_bonus(1) == 5 && ro_bash_hit_bonus(10) == 50,
@@ -530,8 +537,9 @@ int main(void) {
         const char *SOAK_SAVE = "gp_soak.dat";
         write_map();
         if (!ro_world_new(&w, MAP)) return 2;
-        /* Grind monsters from Novice JLv 1 to JLv 10 through real combat ticks */
-        while (w.player.job_level < 10) {
+        /* Grind monsters from Novice JLv 1 to JLv 10 through real combat ticks (bounded: a broken job
+         * level-up must fail the check below, not hang the suite) */
+        for (int guard = 0; w.player.job_level < 10 && guard < 5000; guard++) {
             RoMonster *m = &w.mons[0];
             m->state = RO_MON_IDLE;
             m->hp = 1;
@@ -552,8 +560,8 @@ int main(void) {
         CHECK(ro_use_item(&w, ITEM_KATANA) && ro_use_item(&w, ITEM_PADDED_ARMOR),
               "wp-a5 soak: equipped Katana and Padded Armor as Swordman");
 
-        /* Grind Swordman using Bash up to JLv 40, then advance to Knight */
-        while (w.player.job_level < 40) {
+        /* Grind Swordman using Bash up to JLv 40, then advance to Knight (bounded, see above) */
+        for (int guard = 0; w.player.job_level < 40 && guard < 5000; guard++) {
             RoMonster *m = &w.mons[0];
             m->state = RO_MON_IDLE;
             m->hp = 1;
