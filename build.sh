@@ -141,6 +141,20 @@ content() {
     ./build/ro_content
 }
 
+# Shop acceptance S01-S07 plus the access route, through the real UI on the packaged content. Exit 77 = NOT RUN.
+shops() {
+    if [ ! -f assets/maps/prt_in.rmap ] || [ ! -f assets/db/items.rdb ]; then
+        echo "shops: no packaged prt_in/db (run ./build.sh assets first): NOT RUN" >&2
+        return 77
+    fi
+    mkdir -p build
+    local san; sanitizers
+    # shellcheck disable=SC2046  # pkg-config output must word-split into flags
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_shop engine/core.c engine/assets.c engine/ui.c engine/render.c \
+        engine/soft_gfx.c engine/atlas.c engine/test_shop.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
+    ./build/ro_shop "$@"
+}
+
 host() {
     mkdir -p build
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
@@ -300,11 +314,12 @@ case "${1:-all}" in
     assets) assets ;;
     test) test_ ;;
     content) content ;;
+    shops) shift; shops "$@" ;;
     host) host ;;
     ui) ui ;;
     arm) arm ;;
     bench) bench ;;
     package) package ;;
-    all) assets; test_; content || [ $? -eq 77 ]; arm; bench; package ;;
+    all) assets; test_; content || [ $? -eq 77 ]; shops || [ $? -eq 77 ]; arm; bench; package ;;
     *) echo "unknown target $1" >&2; exit 2 ;;
 esac
