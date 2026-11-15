@@ -7,6 +7,10 @@
 #include <math.h>
 #include <stdarg.h>
 
+/* ro_jobs.c is its own translation unit: build.sh (and tools/hostcheck.sh, tools/devtest.py,
+ * tools/test_device_harness.py) link it next to this file. Never #include it here — a target that
+ * listed both this file and ro_jobs.c would then define every ro_job_* symbol twice. */
+
 /* ---------------- definitions ---------------- */
 
 /* Built-in monsters, used until ro_db_load succeeds (tests, asset-free playtest map). Stats from rAthena
@@ -22,14 +26,130 @@ static const RoMonDef MON_BUILTIN[MON_BUILTIN_COUNT] = {
       1, { { ITEM_POTION_HIGH, 1500 } } },
 };
 
-/* Built-in healing items: rAthena db/pre-re/item_db_usable.yml @ 1ca3e77009 (itemheal ranges, Buy, Weight). */
+/* Built-in healing & equipment items: rAthena db/pre-re/item_db_usable.yml & item_db_equip.yml @ 1ca3e77009. */
 static const RoItemDef ITEM_BUILTIN[] = {
     { ITEM_POTION, "Red Potion", RO_ITEM_HEALING, 45, 65, 0, 0, 50, 70 },
     { ITEM_POTION_ORANGE, "Orange Potion", RO_ITEM_HEALING, 105, 145, 0, 0, 200, 100 },
     { ITEM_POTION_HIGH, "Yellow Potion", RO_ITEM_HEALING, 175, 235, 0, 0, 550, 130 },
     { ITEM_POTION_WHITE, "White Potion", RO_ITEM_HEALING, 325, 405, 0, 0, 1200, 150 },
+    { ITEM_KNIFE, "Knife", RO_ITEM_WEAPON, 0, 0, 0, 0, 50, 400 },
+    { ITEM_CUTTER, "Cutter", RO_ITEM_WEAPON, 0, 0, 0, 0, 1250, 500 },
+    { ITEM_MAIN_GAUCHE, "Main Gauche", RO_ITEM_WEAPON, 0, 0, 0, 0, 2400, 600 },
+    { ITEM_SWORD, "Sword", RO_ITEM_WEAPON, 0, 0, 0, 0, 100, 500 },
+    { ITEM_FALCHION, "Falchion", RO_ITEM_WEAPON, 0, 0, 0, 0, 1500, 600 },
+    { ITEM_BLADE, "Blade", RO_ITEM_WEAPON, 0, 0, 0, 0, 2900, 700 },
+    { ITEM_KATANA, "Katana", RO_ITEM_WEAPON, 0, 0, 0, 0, 2000, 1000 },
+    { ITEM_FLAMBERGE, "Flamberge", RO_ITEM_WEAPON, 0, 0, 0, 0, 60000, 1500 },
+    { ITEM_JAVELIN, "Javelin", RO_ITEM_WEAPON, 0, 0, 0, 0, 150, 700 },
+    { ITEM_SPEAR, "Spear", RO_ITEM_WEAPON, 0, 0, 0, 0, 1700, 850 },
+    { ITEM_PIKE, "Pike", RO_ITEM_WEAPON, 0, 0, 0, 0, 3450, 1000 },
+    { ITEM_LANCE, "Lance", RO_ITEM_WEAPON, 0, 0, 0, 0, 60000, 2500 },
+    { ITEM_GUARD, "Guard", RO_ITEM_ARMOR, 0, 0, 0, 0, 500, 300 },
+    { ITEM_BUCKLER, "Buckler", RO_ITEM_ARMOR, 0, 0, 0, 0, 14000, 600 },
+    { ITEM_COTTON_SHIRT, "Cotton Shirt", RO_ITEM_ARMOR, 0, 0, 0, 0, 10, 100 },
+    { ITEM_JACKET, "Jacket", RO_ITEM_ARMOR, 0, 0, 0, 0, 200, 200 },
+    { ITEM_ADVENTURER_SUIT, "Adventurer's Suit", RO_ITEM_ARMOR, 0, 0, 0, 0, 1000, 300 },
+    { ITEM_MANTLE, "Mantle", RO_ITEM_ARMOR, 0, 0, 0, 0, 10000, 600 },
+    { ITEM_COAT, "Coat", RO_ITEM_ARMOR, 0, 0, 0, 0, 22000, 1200 },
+    { ITEM_PADDED_ARMOR, "Padded Armor", RO_ITEM_ARMOR, 0, 0, 0, 0, 48000, 2800 },
+    { ITEM_CHAIN_MAIL, "Chain Mail", RO_ITEM_ARMOR, 0, 0, 0, 0, 65000, 3300 },
+    { ITEM_FULL_PLATE, "Full Plate", RO_ITEM_ARMOR, 0, 0, 0, 0, 80000, 5500 },
 };
 static const RoItemDef ITEM_UNKNOWN = { 0, "Unknown Item", RO_ITEM_OTHER, 0, 0, 0, 0, 0, 0 };
+
+/* Pre-renewal equipment table (rAthena db/pre-re/item_db_equip.yml @ 1ca3e77009).
+ * job_mask bit j = (1u << RO_JOB_*). */
+#define JM_NOV (1u << RO_JOB_NOVICE)
+#define JM_SWO (1u << RO_JOB_SWORDMAN)
+#define JM_MAG (1u << RO_JOB_MAGE)
+#define JM_ARC (1u << RO_JOB_ARCHER)
+#define JM_ACO (1u << RO_JOB_ACOLYTE)
+#define JM_MER (1u << RO_JOB_MERCHANT)
+#define JM_THI (1u << RO_JOB_THIEF)
+#define JM_KNI (1u << RO_JOB_KNIGHT)
+#define JM_ALL (JM_NOV | JM_SWO | JM_MAG | JM_ARC | JM_ACO | JM_MER | JM_THI | JM_KNI)
+#define JM_NONOV (JM_ALL & ~JM_NOV)
+#define JM_DAGGER (JM_NOV | JM_SWO | JM_MAG | JM_ARC | JM_MER | JM_THI | JM_KNI)
+#define JM_1HSWORD (JM_NOV | JM_SWO | JM_MER | JM_THI | JM_KNI)
+#define JM_SWO_KNI (JM_SWO | JM_KNI)
+#define JM_HEAVY (JM_SWO | JM_MER | JM_THI | JM_KNI)
+
+typedef struct {
+    uint16_t id;
+    uint8_t kind;       /* RO_ITEM_WEAPON or RO_ITEM_ARMOR */
+    uint8_t wlv;        /* WeaponLevel 1..4 (0 for armors) */
+    uint16_t val;       /* Attack for weapons, Defense for armors */
+    uint16_t job_mask;  /* bitmask of allowed RoJobId */
+} RoEquipSpec;
+
+static const RoEquipSpec EQUIP_SPECS[] = {
+    /* Daggers */
+    { 1201, RO_ITEM_WEAPON, 1,  17, JM_DAGGER },  /* Knife */
+    { 1202, RO_ITEM_WEAPON, 1,  17, JM_DAGGER },  /* Knife [4] */
+    { 1204, RO_ITEM_WEAPON, 1,  30, JM_DAGGER },  /* Cutter */
+    { 1207, RO_ITEM_WEAPON, 1,  43, JM_DAGGER },  /* Main Gauche */
+    { 1245, RO_ITEM_WEAPON, 3,  70, JM_THI },     /* Cinquedea */
+    /* 1H Swords */
+    { 1101, RO_ITEM_WEAPON, 1,  25, JM_1HSWORD }, /* Sword */
+    { 1104, RO_ITEM_WEAPON, 1,  39, JM_1HSWORD }, /* Falchion */
+    { 1107, RO_ITEM_WEAPON, 1,  53, JM_1HSWORD }, /* Blade */
+    { 1110, RO_ITEM_WEAPON, 2,  70, JM_1HSWORD }, /* Rapier */
+    { 1113, RO_ITEM_WEAPON, 2,  85, JM_1HSWORD }, /* Scimitar */
+    { 1119, RO_ITEM_WEAPON, 3, 130, JM_1HSWORD }, /* Tsurugi */
+    { 1122, RO_ITEM_WEAPON, 2, 100, JM_1HSWORD }, /* Ring Pommel Saber */
+    { 1123, RO_ITEM_WEAPON, 3, 120, JM_1HSWORD }, /* Haedonggum */
+    { 1126, RO_ITEM_WEAPON, 3, 115, JM_1HSWORD }, /* Saber */
+    { 1129, RO_ITEM_WEAPON, 3, 150, JM_KNI },     /* Flamberge (Knight only) */
+    { 1146, RO_ITEM_WEAPON, 3, 100, JM_1HSWORD }, /* Town Sword */
+    /* 2H Swords */
+    { 1116, RO_ITEM_WEAPON, 1,  60, JM_SWO_KNI }, /* Katana */
+    /* Spears */
+    { 1401, RO_ITEM_WEAPON, 1,  28, JM_SWO_KNI }, /* Javelin */
+    { 1404, RO_ITEM_WEAPON, 1,  44, JM_SWO_KNI }, /* Spear */
+    { 1407, RO_ITEM_WEAPON, 1,  60, JM_SWO_KNI }, /* Pike */
+    { 1410, RO_ITEM_WEAPON, 3, 185, JM_SWO_KNI }, /* Lance */
+    { 1451, RO_ITEM_WEAPON, 2,  84, JM_SWO_KNI }, /* Guisarme */
+    { 1454, RO_ITEM_WEAPON, 2, 104, JM_SWO_KNI }, /* Glaive */
+    { 1457, RO_ITEM_WEAPON, 2, 124, JM_SWO_KNI }, /* Partizan */
+    { 1460, RO_ITEM_WEAPON, 3, 150, JM_SWO_KNI }, /* Trident */
+    { 1463, RO_ITEM_WEAPON, 3, 165, JM_SWO_KNI }, /* Halberd */
+    /* Axes, Rods, Bows */
+    { 1301, RO_ITEM_WEAPON, 1,  38, JM_NOV | JM_SWO | JM_MER | JM_KNI }, /* Axe */
+    { 1601, RO_ITEM_WEAPON, 1,  15, JM_NOV | JM_MAG | JM_ACO },          /* Rod */
+    { 1602, RO_ITEM_WEAPON, 1,  15, JM_NOV | JM_MAG | JM_ACO },          /* Rod [4] */
+    { 1701, RO_ITEM_WEAPON, 1,  15, JM_ARC | JM_THI },                   /* Bow */
+    /* Armors & Shields */
+    { 2101, RO_ITEM_ARMOR,  0,   3, JM_ALL },     /* Guard */
+    { 2102, RO_ITEM_ARMOR,  0,   3, JM_ALL },     /* Guard [1] */
+    { 2103, RO_ITEM_ARMOR,  0,   4, JM_HEAVY },   /* Buckler */
+    { 2206, RO_ITEM_ARMOR,  0,   0, JM_ALL },     /* Wedding Veil */
+    { 2220, RO_ITEM_ARMOR,  0,   2, JM_ALL },     /* Hat */
+    { 2226, RO_ITEM_ARMOR,  0,   4, JM_NONOV },   /* Cap */
+    { 2239, RO_ITEM_ARMOR,  0,   0, JM_ALL },     /* Monocle */
+    { 2262, RO_ITEM_ARMOR,  0,   0, JM_ALL },     /* Clown Nose */
+    { 2301, RO_ITEM_ARMOR,  0,   1, JM_ALL },     /* Cotton Shirt */
+    { 2303, RO_ITEM_ARMOR,  0,   2, JM_ALL },     /* Jacket */
+    { 2305, RO_ITEM_ARMOR,  0,   3, JM_ALL },     /* Adventurer's Suit */
+    { 2307, RO_ITEM_ARMOR,  0,   4, JM_NONOV },   /* Mantle */
+    { 2309, RO_ITEM_ARMOR,  0,   5, JM_NONOV },   /* Coat */
+    { 2312, RO_ITEM_ARMOR,  0,   6, JM_HEAVY },   /* Padded Armor */
+    { 2314, RO_ITEM_ARMOR,  0,   8, JM_HEAVY },   /* Chain Mail */
+    { 2316, RO_ITEM_ARMOR,  0,  10, JM_KNI },     /* Full Plate */
+    { 2328, RO_ITEM_ARMOR,  0,   4, JM_SWO_KNI | JM_MER }, /* Wooden Mail */
+    { 2338, RO_ITEM_ARMOR,  0,   0, JM_ALL },     /* Wedding Dress */
+    { 2401, RO_ITEM_ARMOR,  0,   1, JM_ALL },     /* Sandals */
+    { 2403, RO_ITEM_ARMOR,  0,   2, JM_NONOV },   /* Shoes */
+    { 2501, RO_ITEM_ARMOR,  0,   1, JM_ALL },     /* Hood */
+    { 2503, RO_ITEM_ARMOR,  0,   2, JM_NONOV },   /* Muffler */
+    { 2627, RO_ITEM_ARMOR,  0,   0, JM_NONOV },   /* Belt */
+    { 2628, RO_ITEM_ARMOR,  0,   0, JM_NOV },     /* Novice Armlet */
+};
+
+static const RoEquipSpec *find_equip_spec(int id) {
+    for (size_t i = 0; i < sizeof EQUIP_SPECS / sizeof EQUIP_SPECS[0]; i++)
+        if ((int)EQUIP_SPECS[i].id == id) return &EQUIP_SPECS[i];
+    return NULL;
+}
 
 static RoMonDef g_mon[RO_MAX_MOB_DEFS];
 static int g_nmon = -1;                    /* -1 = built-in tables */
@@ -60,6 +180,37 @@ const RoItemDef *ro_item_def(int id) {
 }
 
 int ro_item_known(int id) { return id > 0 && ro_item_def(id) != &ITEM_UNKNOWN; }
+
+int ro_item_weapon_atk(int id) {
+    const RoEquipSpec *es = find_equip_spec(id);
+    if (es && es->kind == RO_ITEM_WEAPON) return (int)es->val;
+    const RoItemDef *d = ro_item_def(id);
+    if (d->type == RO_ITEM_WEAPON) return RO_WEAPON_ATK;   /* un-specced weapon: the pre-v5 constant */
+    return 0;
+}
+
+int ro_item_weapon_lv(int id) {
+    if (id <= 0) return RO_WEAPON_LEVEL;
+    const RoEquipSpec *es = find_equip_spec(id);
+    if (es && es->kind == RO_ITEM_WEAPON && es->wlv >= 1) return (int)es->wlv;
+    return RO_WEAPON_LEVEL;
+}
+
+int ro_item_armor_def(int id) {
+    const RoEquipSpec *es = find_equip_spec(id);
+    if (es && es->kind == RO_ITEM_ARMOR) return (int)es->val;
+    const RoItemDef *d = ro_item_def(id);
+    if (d->type == RO_ITEM_ARMOR) return 1;                /* un-specced armour: the minimum DEF */
+    return 0;
+}
+
+int ro_job_can_equip(int job_id, int item_id) {
+    if (!ro_job_is_valid(job_id) || !ro_item_known(item_id)) return 0;
+    const RoEquipSpec *es = find_equip_spec(item_id);
+    if (es) return (es->job_mask & (1u << job_id)) != 0;
+    const RoItemDef *d = ro_item_def(item_id);
+    return d->type == RO_ITEM_WEAPON || d->type == RO_ITEM_ARMOR;
+}
 
 static unsigned rd16(const uint8_t *p) { return (unsigned)p[0] | ((unsigned)p[1] << 8); }
 static uint32_t rd32(const uint8_t *p) {
@@ -510,32 +661,129 @@ static const int BASE_EXP[RO_MAX_LEVEL] = {
     58135000, 99999998, 99999999,
 };
 
+/* Pre-renewal Job EXP tables: rAthena db/pre-re/job_exp.yml @ 1ca3e77009. */
+static const int NOVICE_JOB_EXP[RO_NOVICE_MAX_JOB_LEVEL] = {
+    10, 18, 28, 40, 91, 151, 205, 268, 340, 99999999
+};
+
+static const int FIRST_JOB_EXP[RO_CLASS_MAX_JOB_LEVEL] = {
+    30, 45, 68, 95, 164, 224, 297, 385, 490, 613,
+    757, 924, 1116, 1565, 1842, 2154, 2505, 2897, 3334, 4593,
+    5222, 5913, 6669, 7494, 10202, 11416, 12735, 14167, 15717, 20650,
+    22876, 25275, 27856, 30630, 40736, 44769, 49093, 53726, 58682, 81140,
+    88435, 96227, 104543, 113407, 152882, 165604, 179147, 193557, 208878, 99999999
+};
+
+static const int SECOND_JOB_EXP[RO_CLASS_MAX_JOB_LEVEL] = {
+    56, 116, 178, 244, 412, 560, 740, 959, 1222, 1799,
+    2180, 2619, 3121, 3692, 5368, 6235, 7206, 8291, 9498, 13448,
+    15195, 17118, 19231, 21546, 30445, 33997, 37868, 42081, 46656, 65080,
+    72039, 79565, 87692, 96456, 134696, 148009, 162344, 177763, 194328, 272295,
+    298283, 326152, 356013, 387980, 540200, 587643, 638343, 692490, 750275, 99999999
+};
+
 int ro_exp_next(int level) {
     if (level < 1) level = 1;
     if (level > RO_MAX_LEVEL) level = RO_MAX_LEVEL;
     return BASE_EXP[level - 1];
 }
 
+int ro_job_exp_next(int job_id, int job_level) {
+    const RoJobSpec *spec = ro_job_spec((RoJobId)job_id);
+    int max_lv = (int)spec->max_job_lv;
+    if (job_level < 1) job_level = 1;
+    if (job_level >= max_lv) return 99999999;
+    if (spec->tier == RO_TIER_SECOND) return SECOND_JOB_EXP[job_level - 1];
+    if (spec->tier == RO_TIER_FIRST) return FIRST_JOB_EXP[job_level - 1];
+    return NOVICE_JOB_EXP[job_level - 1];
+}
+
+/* Class skills follow the job level and never regress: a job change resets job_level to 1 but keeps the skill
+ * levels the player already earned (pre-renewal skills survive an advancement). SM_BASH is Lv 5 on advancement,
+ * +1 every 4 job levels, Lv 10 from JLv 21. Called from ro_recalc_stats so a save, a level-up and a job change
+ * all land on the same value. */
+static void sync_class_skills(RoPlayer *p) {
+    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT) return;
+    int want = 5 + (p->job_level - 1) / 4;
+    if (want > 10) want = 10;
+    if (want > p->bash_lv) p->bash_lv = want;
+}
+
 /* Pre-renewal player stats. Sources @ 1ca3e77009:
- *   max HP/SP: src/map/pc.cpp JobDatabase::calc_basehp / calc_basesp with the Novice defaults
- *     (HpIncrease 500, SpIncrease 100, no factors): base_hp = 35 + 5*lv, base_sp = 10 + lv;
- *     src/map/status.cpp status_calc_maxhp_pc / status_calc_maxsp_pc: * (1 + VIT/INT * 0.01)
+ *   max HP/SP: ro_jobs.c (JobDatabase::calc_basehp / calc_basesp + status_calc_maxhp_pc / status_calc_maxsp_pc)
+ *   job stat bonuses: ro_job_bonus_stats (db/pre-re/job_stats.yml)
  *   batk: status.cpp status_base_atk  = STR + (STR/10)^2 + DEX/5 + LUK/5
  *   hit/flee/soft DEF/crit/perfect flee: status.cpp status_calc_misc (#else branch, not RENEWAL)
- * Not ported: job-level bonus stats, equipment other than the starter knife. */
+ * Also refreshes the class skill levels (sync_class_skills), so every path that recalculates a player — new
+ * game, level-up, job change, save load — ends up with the same SM_BASH level for the same job level. */
 void ro_recalc_stats(RoPlayer *p) {
-    int base_hp = 35 + p->level * 5, base_sp = 10 + p->level;
-    p->max_hp = (int)(base_hp * (1.0 + p->vit * 0.01));
-    p->max_sp = (int)(base_sp * (1.0 + p->int_ * 0.01));
-    int dstr = p->str / 10;
-    p->atk = p->str + dstr * dstr + p->dex / 5 + p->luk / 5;
-    p->def = p->vit;
-    p->hit = p->level + p->dex;
-    p->flee = p->level + p->agi;
-    p->cri = 10 + p->luk * 10 / 3;
-    p->flee2 = p->luk + 10;
+    sync_class_skills(p);
+    RoJobStatBonus jb = ro_job_bonus_stats((RoJobId)p->job_id, p->job_level);
+    int str = p->str + jb.str;
+    int agi = p->agi + jb.agi;
+    int vit = p->vit + jb.vit;
+    int intel = p->int_ + jb.intel;
+    int dex = p->dex + jb.dex;
+    int luk = p->luk + jb.luk;
+    p->max_hp = ro_job_calc_max_hp((RoJobId)p->job_id, p->level, vit);
+    p->max_sp = ro_job_calc_max_sp((RoJobId)p->job_id, p->level, intel);
+    int dstr = str / 10;
+    p->atk = str + dstr * dstr + dex / 5 + luk / 5;
+    p->def = vit;
+    p->hit = p->level + dex;
+    p->flee = p->level + agi;
+    p->cri = 10 + luk * 10 / 3;
+    p->flee2 = luk + 10;
     if (p->hp > p->max_hp) p->hp = p->max_hp;
     if (p->sp > p->max_sp) p->sp = p->max_sp;
+}
+
+/* Class skill helpers (WP-A3 / CBT-009):
+ *   SM_BASH (db/pre-re/skill_db.yml): Lv 1..5 costs 8 SP, Lv 6..10 costs 15 SP;
+ *     ATK multiplier = 100 + 30 * lv % (130%..400%); HIT bonus = +5 * lv (+5..+50).
+ *     bash_lv == 0 is a character without the skill: the legacy Novice baseline of 160% ATK and
+ *     +25 HIT, which is exactly SM_BASH Lv 2 (ATK) / Lv 5 (HIT) — so ro_job_change starts every
+ *     class with the skill at Lv 5 and a job change can never lower the Bash a player already had.
+ *   SM_RECOVERY: passive HP regen & potion bonus (Swordman scales 1..10 with job_level, Lv 10 when the
+ *     advancement to Knight happens, and the level is kept — pre-renewal skills survive a job change).
+ *   SM_SWORD / Knight mastery: flat +4 ATK per level, capped at the skill's real maximum (+40). */
+int ro_bash_sp_cost(int bash_lv) {
+    if (bash_lv <= 5) return RO_BASH_SP;
+    return 15;
+}
+
+int ro_bash_atk_mult(int bash_lv) {
+    if (bash_lv <= 0) return 160;
+    if (bash_lv > 10) bash_lv = 10;
+    return 100 + 30 * bash_lv;
+}
+
+int ro_bash_hit_bonus(int bash_lv) {
+    if (bash_lv <= 0) return 25;
+    if (bash_lv > 10) bash_lv = 10;
+    return 5 * bash_lv;
+}
+
+int ro_hp_recovery_lv(const RoPlayer *p) {
+    if (!p) return 0;
+    if (p->job_id == RO_JOB_KNIGHT) return 10;
+    if (p->job_id == RO_JOB_SWORDMAN) {
+        int lv = (p->job_level + 4) / 5;
+        return lv < 1 ? 1 : (lv > 10 ? 10 : lv);
+    }
+    return 0;
+}
+
+int ro_weapon_mastery_atk(const RoPlayer *p) {
+    if (!p) return 0;
+    if (p->job_id == RO_JOB_SWORDMAN) {
+        int lv = (p->job_level + 4) / 5;
+        if (lv < 1) lv = 1;
+        if (lv > 10) lv = 10;
+        return 4 * lv;
+    }
+    if (p->job_id == RO_JOB_KNIGHT) return 40;   /* SM_SWORD maxes at +40; the level is kept on advancement */
+    return 0;
 }
 
 /* ---------------- evidence trace ---------------- */
@@ -659,14 +907,19 @@ int ro_world_new(RoWorld *w, const char *map_path) {
     p->pos.x = (float)(w->map.spawn_x * RO_TILE);
     p->pos.y = (float)(w->map.spawn_y * RO_TILE);
     p->facing = 0;
+    p->job_id = RO_JOB_NOVICE;
     p->level = 1; p->job_level = 1;
     p->exp = 0; p->exp_next = ro_exp_next(1);
+    p->job_exp = 0; p->job_exp_next = ro_job_exp_next(p->job_id, 1);
+    p->bash_lv = 0;
     p->str = 10; p->agi = 10; p->vit = 10; p->int_ = 10; p->dex = 10; p->luk = 10;
     p->gold = 0;
     /* A new game starts with the client's basic sword and no armour, which keeps the damage numbers the
      * hardcoded RO_WEAPON_ATK produced before weapon ATK became a field. */
     p->weapon_atk = RO_WEAPON_ATK;
     p->armor_def = 0;
+    p->equip_weapon = 0;
+    p->equip_armor = 0;
     ro_recalc_stats(p);
     p->hp = p->max_hp; p->sp = p->max_sp;
     memcpy(w->save_map, w->map.name, sizeof w->save_map);
@@ -798,8 +1051,8 @@ static int respawn_ticks(RoWorld *w, int i) {
     return (int)(ms / RO_TICK_MS);
 }
 
-/* Kill: base EXP and the rAthena drop table (each entry rolls Rate/10000). RO monsters drop no zeny; it comes
- * from selling loot. Not ported: job EXP (Novice job levels), drop-rate battle_config modifiers. */
+/* Kill: base EXP, job EXP and the rAthena drop table (each entry rolls Rate/10000). RO monsters drop no zeny; it
+ * comes from selling loot. */
 static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     RoPlayer *p = &w->player;
     const RoMonDef *d = ro_mon_def(m->type);
@@ -808,9 +1061,24 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     w->kills++;
     sfx(w, RO_SFX_MON_DIE, m->type);
     p->exp += m->exp;
+    p->job_exp += d->job_exp;
+    if (p->job_exp_next <= 0) p->job_exp_next = ro_job_exp_next(p->job_id, p->job_level);
     ro_msg(w, "%s defeated! +%d EXP", d->name, m->exp);
     for (int k = 0; k < d->n_drops; k++)
         if (ro_rand_range(w, 0, 9999) < d->drops[k].rate) drop_item(w, d->drops[k].item, m->pos);
+    int max_jlv = ro_job_max_job_lv((RoJobId)p->job_id);
+    while (p->job_level < max_jlv && p->job_exp >= p->job_exp_next) {
+        p->job_exp -= p->job_exp_next;
+        p->job_level++;
+        /* SM_BASH / SM_SWORD / SM_RECOVERY: ro_recalc_stats below re-derives the skill level from job_level
+         * (see sync_class_skills) and never lowers it. */
+        sfx(w, RO_SFX_LEVELUP, 0);
+        ro_recalc_stats(p);
+        p->hp = p->max_hp;
+        p->sp = p->max_sp;
+        p->job_exp_next = ro_job_exp_next(p->job_id, p->job_level);
+        ro_msg(w, "Job level up! Now job level %d", p->job_level);
+    }
     while (p->level < RO_MAX_LEVEL && p->exp >= p->exp_next) {
         p->exp -= p->exp_next;
         p->level++;
@@ -862,10 +1130,13 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, c
         return;
     }
     int wmax = p->weapon_atk > 0 ? p->weapon_atk : 0;
-    int wmin = p->dex * (80 + RO_WEAPON_LEVEL * 20) / 100;
+    int wlv = ro_item_weapon_lv(p->equip_weapon);
+    int dex = p->dex + ro_job_bonus_stats((RoJobId)p->job_id, p->job_level).dex;
+    int wmin = dex * (80 + wlv * 20) / 100;
     if (wmin > wmax) wmin = wmax;
     int weapon = crit ? wmax : wmin + (wmax > wmin ? (int)(ro_rng(w) % (uint32_t)(wmax - wmin)) : 0);
-    int d = (weapon + p->atk) * mult_pct / 100;
+    /* SM_SWORD / Knight mastery is weapon ATK: it rides in before DEF mitigates, like rAthena's status calc. */
+    int d = (weapon + p->atk + ro_weapon_mastery_atk(p)) * mult_pct / 100;
     d = d * (100 - m->def) / 100 - ro_mob_vit_def(w, m->vit);
     if (d < 1) d = 1;
     m->hp -= d;
@@ -892,7 +1163,7 @@ static void ro_monster_attack(RoWorld *w, RoMonster *m) {
     if (p->hp <= 0) ro_player_die(w);
 }
 
-/* ---------------- items ---------------- */
+/* ---------------- items & equipment ---------------- */
 
 int ro_inv_count(const RoPlayer *p, int type) {
     int n = 0;
@@ -924,12 +1195,68 @@ int ro_inv_take(RoPlayer *p, int type) {
     return 0;
 }
 
-int ro_use_item(RoWorld *w, int id) {
+int ro_equip_item(RoWorld *w, int id) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
     const RoItemDef *d = ro_item_def(id);
+    if ((d->type != RO_ITEM_WEAPON && d->type != RO_ITEM_ARMOR) || ro_inv_count(p, id) <= 0) return 0;
+    if (!ro_job_can_equip(p->job_id, id)) {
+        ro_msg(w, "%s cannot equip %s.", ro_job_name((RoJobId)p->job_id), d->name);
+        return 0;
+    }
+    int prev = (d->type == RO_ITEM_WEAPON) ? p->equip_weapon : p->equip_armor;
+    if (!ro_inv_take(p, id)) return 0;
+    if (prev > 0 && !ro_inv_add(p, prev, 1)) {
+        ro_inv_add(p, id, 1);
+        ro_msg(w, "Inventory full.");
+        return 0;
+    }
+    if (d->type == RO_ITEM_WEAPON) {
+        p->equip_weapon = id;
+        p->weapon_atk = ro_item_weapon_atk(id);
+        ro_msg(w, "Equipped %s (ATK %d).", d->name, p->weapon_atk);
+    } else {
+        p->equip_armor = id;
+        p->armor_def = ro_item_armor_def(id);
+        ro_msg(w, "Equipped %s (DEF %d).", d->name, p->armor_def);
+    }
+    return 1;
+}
+
+int ro_unequip_item(RoWorld *w, int slot) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (slot == RO_ITEM_WEAPON) {
+        if (p->equip_weapon <= 0) return 0;
+        int id = p->equip_weapon;
+        if (!ro_inv_add(p, id, 1)) { ro_msg(w, "Inventory full."); return 0; }
+        p->equip_weapon = 0;
+        p->weapon_atk = RO_WEAPON_ATK;
+        ro_msg(w, "Unequipped %s.", ro_item_def(id)->name);
+        return 1;
+    }
+    if (slot == RO_ITEM_ARMOR) {
+        if (p->equip_armor <= 0) return 0;
+        int id = p->equip_armor;
+        if (!ro_inv_add(p, id, 1)) { ro_msg(w, "Inventory full."); return 0; }
+        p->equip_armor = 0;
+        p->armor_def = 0;
+        ro_msg(w, "Unequipped %s.", ro_item_def(id)->name);
+        return 1;
+    }
+    return 0;
+}
+
+int ro_use_item(RoWorld *w, int id) {
+    if (!w) return 0;
+    const RoItemDef *d = ro_item_def(id);
+    if (d->type == RO_ITEM_WEAPON || d->type == RO_ITEM_ARMOR) return ro_equip_item(w, id);
     if (d->type != RO_ITEM_HEALING || !ro_inv_take(&w->player, id)) return 0;
     RoPlayer *p = &w->player;
     int hp = d->hp_max ? ro_rand_range(w, d->hp_min, d->hp_max) : 0;
     int sp = d->sp_max ? ro_rand_range(w, d->sp_min, d->sp_max) : 0;
+    int rec_lv = ro_hp_recovery_lv(p);
+    if (hp > 0 && rec_lv > 0) hp = hp * (100 + rec_lv * 10) / 100;
     p->hp = p->hp + hp > p->max_hp ? p->max_hp : p->hp + hp;
     p->sp = p->sp + sp > p->max_sp ? p->max_sp : p->sp + sp;
     sfx(w, RO_SFX_HEAL, 0);
@@ -971,6 +1298,71 @@ int ro_npc_near(const RoWorld *w) {
         if (abs(dx) <= 2 && abs(dy) <= 2 && d < bd) { bd = d; best = i; }
     }
     return best;
+}
+
+/* Case-insensitive substring helper for Job Changer NPC detection. */
+static int has_substr_ci(const char *haystack, const char *needle) {
+    if (!haystack || !needle || !*needle) return 0;
+    size_t nlen = strlen(needle);
+    for (const char *p = haystack; *p; p++) {
+        size_t i = 0;
+        while (i < nlen && p[i]) {
+            char a = p[i], b = needle[i];
+            if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
+            if (b >= 'A' && b <= 'Z') b = (char)(b - 'A' + 'a');
+            if (a != b) break;
+            i++;
+        }
+        if (i == nlen) return 1;
+    }
+    return 0;
+}
+
+int ro_npc_job_target(const RoNpc *npc, int current_job) {
+    if (!npc || npc->n_shop > 0) return -1;
+    if (has_substr_ci(npc->name, "knight") || has_substr_ci(npc->name, "chivalry") ||
+        has_substr_ci(npc->sprite, "knight"))
+        return RO_JOB_KNIGHT;
+    if (has_substr_ci(npc->name, "mage")) return RO_JOB_MAGE;
+    if (has_substr_ci(npc->name, "archer")) return RO_JOB_ARCHER;
+    if (has_substr_ci(npc->name, "acolyte")) return RO_JOB_ACOLYTE;
+    if (has_substr_ci(npc->name, "merchant")) return RO_JOB_MERCHANT;
+    if (has_substr_ci(npc->name, "thief")) return RO_JOB_THIEF;
+    if (has_substr_ci(npc->name, "sword"))
+        return current_job == RO_JOB_SWORDMAN ? RO_JOB_KNIGHT : RO_JOB_SWORDMAN;
+    if (has_substr_ci(npc->name, "job") || has_substr_ci(npc->name, "master") ||
+        has_substr_ci(npc->name, "guild") || has_substr_ci(npc->sprite, "jobguider")) {
+        if (current_job == RO_JOB_NOVICE) return RO_JOB_SWORDMAN;
+        if (current_job == RO_JOB_SWORDMAN) return RO_JOB_KNIGHT;
+    }
+    return -1;
+}
+
+int ro_job_change(RoWorld *w, int target_job) {
+    if (!w || !ro_job_is_valid(target_job)) return 0;
+    RoPlayer *p = &w->player;
+    if (!ro_job_can_advance((RoJobId)p->job_id, p->job_level, (RoJobId)target_job)) {
+        const RoJobSpec *ts = ro_job_spec((RoJobId)target_job);
+        if (ts->base_job == (RoJobId)p->job_id && p->job_id != target_job) {
+            int req = (p->job_id == RO_JOB_NOVICE) ? RO_NOVICE_MAX_JOB_LEVEL : 40;
+            ro_msg(w, "Need Job Level %d to become a %s (now %d).", req, ts->name, p->job_level);
+        } else {
+            ro_msg(w, "Cannot change job from %s to %s.", ro_job_name((RoJobId)p->job_id), ts->name);
+        }
+        return 0;
+    }
+    p->job_id = target_job;
+    p->job_level = 1;
+    p->job_exp = 0;
+    p->job_exp_next = ro_job_exp_next(p->job_id, 1);
+    if (target_job == RO_JOB_SWORDMAN && p->bash_lv < 5) p->bash_lv = 5;
+    if (target_job == RO_JOB_KNIGHT && p->bash_lv < 5) p->bash_lv = 5;
+    ro_recalc_stats(p);
+    p->hp = p->max_hp;
+    p->sp = p->max_sp;
+    sfx(w, RO_SFX_LEVELUP, 0);
+    ro_msg(w, "Job changed to %s!", ro_job_name((RoJobId)target_job));
+    return 1;
 }
 
 /* Status points, rAthena pre-renewal: PC_STATUS_POINT_COST(low) = 1 + (low + 9) / 10 (src/map/pc.cpp), and the
@@ -1241,27 +1633,30 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         else ro_msg(w, "Nothing to attack nearby.");
     }
 
-    /* Bash: 8 SP, +60% damage, +25 hit, 1.5 s cooldown; only fires with a target in reach */
+    /* Bash: 8..15 SP, +30..+300% damage (160% baseline at lv 0), +5..+50 hit (+25 at lv 0), 1.5 s cooldown */
     if (p->skill_cd > 0) p->skill_cd--;
     if (in->skill && p->skill_cd == 0) {
-        if (p->sp < RO_BASH_SP) {
-            ro_msg(w, "Not enough SP for Bash (%d/%d).", p->sp, RO_BASH_SP);
+        int b_sp = ro_bash_sp_cost(p->bash_lv);
+        if (p->sp < b_sp) {
+            ro_msg(w, "Not enough SP for Bash (%d/%d).", p->sp, b_sp);
         } else {
             int target = ro_find_attack_target(w);
             if (target < 0) {
                 ro_msg(w, "Nothing to Bash nearby.");
             } else {
-                p->sp -= RO_BASH_SP;
+                p->sp -= b_sp;
                 p->skill_cd = RO_BASH_CD;
                 p->attack_cd = 40;
-                ro_player_hit(w, target, 160, 25, "Bash hit");
+                ro_player_hit(w, target, ro_bash_atk_mult(p->bash_lv), ro_bash_hit_bonus(p->bash_lv), "Bash hit");
             }
         }
     }
 
-    /* natural regeneration, RO style: slow trickle that scales with the pool */
+    /* natural regeneration, RO style: slow trickle that scales with the pool (+ SM_RECOVERY for Swordman/Knight) */
     if (p->hp > 0 && w->tick % RO_HP_REGEN_TICKS == 0 && p->hp < p->max_hp) {
-        p->hp += 1 + p->max_hp / 100;
+        int rec_lv = ro_hp_recovery_lv(p);
+        int gain = 1 + p->max_hp / 100 + rec_lv * 5 + (p->max_hp * 2 * rec_lv) / 1000;
+        p->hp += gain;
         if (p->hp > p->max_hp) p->hp = p->max_hp;
     }
     if (w->tick % RO_SP_REGEN_TICKS == 0 && p->sp < p->max_sp) {
@@ -1289,10 +1684,14 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         }
     }
 
-    /* interact: talk to an NPC next to the player (the UI opens its shop), else drink the weakest healing potion
-     * carried (red, orange, yellow, white) */
+    /* interact: talk to an NPC next to the player (Job Changer NPC advances job; shop NPC opens in UI), else
+     * drink the weakest healing potion carried (red, orange, yellow, white) */
     if (in->interact && (w->talk_npc = ro_npc_near(w)) >= 0) {
-        /* handled by the UI */
+        int target_job = ro_npc_job_target(&w->map.npcs[w->talk_npc], p->job_id);
+        if (target_job >= 0) {
+            ro_job_change(w, target_job);
+            w->talk_npc = -1;
+        }
     } else if (in->interact) {
         static const int order[4] = { ITEM_POTION, ITEM_POTION_ORANGE, ITEM_POTION_HIGH, ITEM_POTION_WHITE };
         int used = 0;
@@ -1305,12 +1704,13 @@ void ro_tick(RoWorld *w, const RoInput *in) {
 }
 
 /* ---------------- save / load ----------------
- * v4 layout, all little-endian:
+ * v6 layout, all little-endian:
  *   "ROMS" u32 version, char map[24]
  *   u32 tick, u32 kills
  *   player: f32 x, f32 y, u8 facing, u16 level, u16 job_level, u32 exp,
  *           6 x u16 stats (str agi vit int dex luk), u32 hp, u32 sp, u32 gold, u16 status points,
  *           u8 body colour, u8 head colour, u16 weapon atk, u16 armour def,
+ *           u8 job_id, u32 job_exp, u8 bash_lv, u16 equip_weapon, u16 equip_armor,
  *           RO_MAX_INV x (u16 item id, u16 count)
  *   char save_map[24], u16 save_x, u16 save_y
  *   u16 n_mons, n x (u16 type, f32 x, f32 y, u32 hp, u8 state, u32 respawn_cd)
@@ -1318,10 +1718,11 @@ void ro_tick(RoWorld *w, const RoInput *in) {
  * v3 adds the save point; v2 had no map name, u8 item types (1 = Red / 2 = Yellow Potion) and u8 block counts.
  * v5 adds the equipped weapon ATK and armour DEF; a v4 or older save loads with weapon ATK = RO_WEAPON_ATK (the
  * constant it used to be hardcoded to) and armour DEF 0, so its damage is unchanged.
+ * v6 adds job_id, job_exp, bash_lv, equip_weapon and equip_armor; v5 and older saves default to Novice (0).
  * Every older version still loads: the fields it lacks keep their default, the player and inventory carry over.
- * still loads: the player and inventory carry over; monsters that no longer match the map's spawn table respawn
- * fresh. The monster and ground-item blocks of any version must be well-formed, but are applied only if they
- * match the loaded map (a re-converted map changes its spawn table; that must not cost the player's progress).
+ * Monsters that no longer match the map's spawn table respawn fresh. The monster and ground-item blocks of any
+ * version must be well-formed, but are applied only if they match the loaded map (a re-converted map changes its
+ * spawn table; that must not cost the player's progress).
  */
 
 typedef struct { FILE *f; int ok; } Io;
@@ -1387,6 +1788,11 @@ int ro_save(const RoWorld *w, const char *path) {
     put_u8(&io, (uint32_t)(p->head_pal & (RO_MAX_PAL - 1)));
     put_u16(&io, clamp_u32(p->weapon_atk));   /* v5 */
     put_u16(&io, clamp_u32(p->armor_def));
+    put_u8(&io, clamp_u32(p->job_id));        /* v6 */
+    put_u32(&io, clamp_u32(p->job_exp));
+    put_u8(&io, clamp_u32(p->bash_lv));
+    put_u16(&io, clamp_u32(p->equip_weapon));
+    put_u16(&io, clamp_u32(p->equip_armor));
     for (int i = 0; i < RO_MAX_INV; i++) {
         put_u16(&io, clamp_u32(p->inv[i]));
         put_u16(&io, clamp_u32(p->inv_n[i]));
@@ -1481,6 +1887,15 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
     uint32_t watk = ver >= 5 ? get_u16(&io) : (uint32_t)RO_WEAPON_ATK;
     uint32_t adef = ver >= 5 ? get_u16(&io) : 0;
     ok = ok && watk <= 999 && adef <= 999;
+    uint32_t jid = ver >= 6 ? get_u8(&io) : (uint32_t)RO_JOB_NOVICE;
+    uint32_t jexp = ver >= 6 ? get_u32(&io) : 0;
+    uint32_t blv = ver >= 6 ? get_u8(&io) : 0;
+    uint32_t eq_w = ver >= 6 ? get_u16(&io) : 0;
+    uint32_t eq_a = ver >= 6 ? get_u16(&io) : 0;
+    ok = ok && ro_job_is_valid((int)jid) && jexp <= 0x7FFFFFFFu && blv <= 10 &&
+         (ver < 6 || in_range(job, 1, (uint32_t)ro_job_max_job_lv((RoJobId)jid))) &&
+         (eq_w == 0 || (ro_item_known((int)eq_w) && ro_item_def((int)eq_w)->type == RO_ITEM_WEAPON)) &&
+         (eq_a == 0 || (ro_item_known((int)eq_a) && ro_item_def((int)eq_a)->type == RO_ITEM_ARMOR));
     for (int i = 0; i < RO_MAX_INV; i++) {
         uint32_t ty = ver >= 3 ? get_u16(&io) : get_u8(&io), n = get_u16(&io);
         int id = ver >= 3 ? (int)ty : (ty == 0 ? 0 : v2_item(ty));
@@ -1499,6 +1914,7 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
     }
     if (ok) {
         p->facing = (int)facing; p->level = (int)level; p->job_level = (int)job; p->exp = (int)exp;
+        p->job_id = (int)jid; p->job_exp = (int)jexp; p->bash_lv = (int)blv;
         p->str = (int)st[0]; p->agi = (int)st[1]; p->vit = (int)st[2];
         p->int_ = (int)st[3]; p->dex = (int)st[4]; p->luk = (int)st[5];
         p->gold = (int)gold;
@@ -1507,11 +1923,20 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
         p->head_pal = (int)hpal;
         p->weapon_atk = (int)watk;
         p->armor_def = (int)adef;
+        p->equip_weapon = (int)eq_w;
+        p->equip_armor = (int)eq_a;
+        /* An equipped item is the authority on its own power. Otherwise a v6 save could carry a weapon_atk
+         * that does not match equip_weapon and combat would mix two weapons in one damage roll (wmax from
+         * weapon_atk, the weapon level from equip_weapon). A v5 or older save has no equipped ids, so the
+         * weapon ATK / armour DEF it does carry stand: that is the equipment it actually had. */
+        if (p->equip_weapon > 0) p->weapon_atk = ro_item_weapon_atk(p->equip_weapon);
+        if (p->equip_armor > 0) p->armor_def = ro_item_armor_def(p->equip_armor);
         ro_recalc_stats(p);
         p->hp = hp > (uint32_t)p->max_hp ? p->max_hp : (int)hp;
         p->sp = sp > (uint32_t)p->max_sp ? p->max_sp : (int)sp;
         if (p->hp <= 0) p->hp = 1;
         p->exp_next = ro_exp_next(p->level);
+        p->job_exp_next = ro_job_exp_next(p->job_id, p->job_level);
         if (pos_valid(&t, ppos)) p->pos = ppos;   /* else keep the map spawn */
     }
 

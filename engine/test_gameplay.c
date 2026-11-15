@@ -400,6 +400,201 @@ int main(void) {
     CHECK(w.player.hp == w.player.max_hp && w.player.sp == w.player.max_sp, "level-up refills HP and SP");
     ro_world_free(&w);
 
+    /* --- WP-A1..A3: job progression, Job Changer NPC, class skills & passives --- */
+    {
+        write_map();
+        if (!ro_world_new(&w, MAP)) return 2;
+        CHECK(w.player.job_id == RO_JOB_NOVICE && w.player.job_level == 1, "wp-a1: starts as Novice JLv 1");
+        CHECK(ro_job_exp_next(RO_JOB_NOVICE, 1) == 10 && ro_job_exp_next(RO_JOB_NOVICE, 9) == 340 &&
+              ro_job_exp_next(RO_JOB_NOVICE, 10) == 99999999,
+              "wp-a1: Novice job_exp.yml thresholds match pre-renewal (10..340, capped at JLv 10)");
+        CHECK(ro_job_exp_next(RO_JOB_SWORDMAN, 1) == 30 && ro_job_exp_next(RO_JOB_KNIGHT, 1) == 56,
+              "wp-a1: 1st/2nd class job_exp.yml thresholds match pre-renewal (30, 56)");
+
+        /* Novice at JLv 1 cannot advance to Swordman yet */
+        CHECK(!ro_job_change(&w, RO_JOB_SWORDMAN) && w.player.job_id == RO_JOB_NOVICE,
+              "wp-a2: Novice below JLv 10 refused Swordman advancement");
+        CHECK(strstr(w.player.msg, "Need Job Level 10") != NULL, "wp-a2: refusal message explains JLv 10 requirement");
+
+        /* Place a Job Master NPC next to the player and interact at JLv 1 -> refused, then at JLv 10 -> advances */
+        w.map.n_npcs = 1;
+        memset(&w.map.npcs[0], 0, sizeof w.map.npcs[0]);
+        w.map.npcs[0].x = (int)((w.player.pos.x + 24) / RO_TILE);
+        w.map.npcs[0].y = (int)((w.player.pos.y + 40) / RO_TILE);
+        snprintf(w.map.npcs[0].name, sizeof w.map.npcs[0].name, "Swordman Master");
+        snprintf(w.map.npcs[0].sprite, sizeof w.map.npcs[0].sprite, "jobguider");
+        RoInput inter; memset(&inter, 0, sizeof inter); inter.interact = 1;
+        w.n_mons = 0;
+        ticks(&w, 1, &inter);
+        CHECK(w.player.job_id == RO_JOB_NOVICE && w.talk_npc == -1,
+              "wp-a2: interacting with Job Changer NPC at JLv 1 stays Novice and clears talk_npc");
+
+        /* Reach Novice JLv 10 and interact with Swordman Master NPC */
+        w.player.level = 12;
+        w.player.job_level = 10;
+        ro_recalc_stats(&w.player);
+        int nov_hp = w.player.max_hp, nov_sp = w.player.max_sp, nov_atk = w.player.atk;
+        w.player.hp = 1; w.player.sp = 1;
+        ticks(&w, 1, &inter);
+        CHECK(w.player.job_id == RO_JOB_SWORDMAN && w.player.job_level == 1 && w.player.job_exp == 0,
+              "wp-a2: Job Changer NPC advances Novice JLv 10 -> Swordman JLv 1");
+        CHECK(w.player.max_hp > nov_hp && w.player.max_sp > nov_sp &&
+              w.player.hp == w.player.max_hp && w.player.sp == w.player.max_sp,
+              "wp-a2: Swordman advancement increases MaxHP/MaxSP and refills HP/SP");
+        CHECK(w.player.bash_lv == 5, "wp-a3: Swordman advancement starts SM_BASH at Lv 5");
+        /* A job change must never be a damage downgrade: the Bash a Novice already had (the bash_lv 0 baseline)
+         * is SM_BASH Lv 2 by ATK and Lv 5 by HIT, and advancement unlocks Lv 5. */
+        CHECK(ro_bash_atk_mult(w.player.bash_lv) >= ro_bash_atk_mult(0) &&
+              ro_bash_hit_bonus(w.player.bash_lv) >= ro_bash_hit_bonus(0),
+              "wp-a3: advancement never lowers the Bash a Novice already had");
+
+        /* Raise Swordman to JLv 50 and verify cumulative job stat bonuses (+7 STR, +2 AGI, +4 VIT, +3 DEX, +2 LUK) */
+        w.player.job_level = 50;
+        ro_recalc_stats(&w.player);
+        CHECK(w.player.atk > nov_atk && w.player.def == w.player.vit + 4 &&
+              w.player.hit == w.player.level + w.player.dex + 3 && w.player.flee == w.player.level + w.player.agi + 2,
+              "wp-a1: Swordman JLv 50 applies cumulative job stat bonuses to ATK, DEF, HIT, FLEE");
+
+        /* Verify SM_RECOVERY passive regen and potion bonus for Swordman vs Novice */
+        CHECK(ro_hp_recovery_lv(&w.player) == 10 && ro_weapon_mastery_atk(&w.player) == 40,
+              "wp-a3: Swordman JLv 50 reaches SM_RECOVERY Lv 10 and SM_SWORD +40 mastery ATK");
+        w.player.hp = 1;
+        ro_inv_add(&w.player, ITEM_POTION, 1);
+        ro_use_item(&w, ITEM_POTION);
+        CHECK(w.player.hp >= 1 + 45 * 2, "wp-a3: SM_RECOVERY Lv 10 doubles Red Potion healing (>= 90 HP)");
+
+        /* Advance Swordman JLv 50 -> Knight via Job Changer NPC */
+        w.player.hp = 1; w.player.sp = 1;
+        ticks(&w, 1, &inter);
+        CHECK(w.player.job_id == RO_JOB_KNIGHT && w.player.job_level == 1 && w.player.bash_lv == 10,
+              "wp-a2: Swordman JLv 50 advances to Knight JLv 1 and keeps SM_BASH Lv 10");
+        CHECK(ro_weapon_mastery_atk(&w.player) == 40 && ro_hp_recovery_lv(&w.player) == 10,
+              "wp-a3: the Knight keeps SM_SWORD at its +40 cap and SM_RECOVERY Lv 10 (skills survive a job change)");
+        CHECK(ro_bash_sp_cost(1) == 8 && ro_bash_sp_cost(5) == 8 && ro_bash_sp_cost(6) == 15 &&
+              ro_bash_atk_mult(1) == 130 && ro_bash_atk_mult(10) == 400 &&
+              ro_bash_hit_bonus(1) == 5 && ro_bash_hit_bonus(10) == 50,
+              "wp-a3: Bash skill scaling matches pre-renewal SM_BASH Lv 1..10");
+        ro_world_free(&w);
+    }
+
+    /* --- WP-A4: equipment system (weapons, armors, job restrictions, swapping, unequip) --- */
+    {
+        write_map();
+        if (!ro_world_new(&w, MAP)) return 2;
+        RoPlayer *p = &w.player;
+        CHECK(ro_item_weapon_atk(ITEM_KNIFE) == 17 && ro_item_weapon_atk(ITEM_SWORD) == 25 &&
+              ro_item_weapon_atk(ITEM_KATANA) == 60 && ro_item_weapon_atk(ITEM_FLAMBERGE) == 150 &&
+              ro_item_weapon_lv(ITEM_FLAMBERGE) == 3 && ro_item_armor_def(ITEM_CHAIN_MAIL) == 8,
+              "wp-a4: pre-renewal weapon ATK/WLv and armor DEF lookup");
+
+        /* Novice can equip Sword (1101) and Adventurer's Suit (2305), but NOT Katana (1116) or Flamberge (1129) */
+        ro_inv_add(p, ITEM_SWORD, 1);
+        ro_inv_add(p, ITEM_KATANA, 1);
+        ro_inv_add(p, ITEM_FLAMBERGE, 1);
+        ro_inv_add(p, ITEM_ADVENTURER_SUIT, 1);
+        ro_inv_add(p, ITEM_CHAIN_MAIL, 1);
+        CHECK(ro_use_item(&w, ITEM_SWORD) && p->equip_weapon == ITEM_SWORD && p->weapon_atk == 25 &&
+              ro_inv_count(p, ITEM_SWORD) == 0,
+              "wp-a4: Novice equips Sword from inventory via ro_use_item (ATK 25)");
+        CHECK(!ro_use_item(&w, ITEM_KATANA) && p->equip_weapon == ITEM_SWORD && ro_inv_count(p, ITEM_KATANA) == 1,
+              "wp-a4: Novice refused 2H Katana");
+        CHECK(!ro_use_item(&w, ITEM_CHAIN_MAIL) && p->equip_armor == 0 && ro_inv_count(p, ITEM_CHAIN_MAIL) == 1,
+              "wp-a4: Novice refused Chain Mail");
+        CHECK(ro_use_item(&w, ITEM_ADVENTURER_SUIT) && p->equip_armor == ITEM_ADVENTURER_SUIT && p->armor_def == 3 &&
+              ro_inv_count(p, ITEM_ADVENTURER_SUIT) == 0,
+              "wp-a4: Novice equips Adventurer's Suit (DEF 3)");
+
+        /* Advance to Swordman -> can equip Katana & Chain Mail (swapping Sword & Adventurer's Suit back to inv),
+         * still refused Knight-only Flamberge */
+        p->job_level = 10;
+        CHECK(ro_job_change(&w, RO_JOB_SWORDMAN), "wp-a4: advance to Swordman");
+        CHECK(ro_use_item(&w, ITEM_KATANA) && p->equip_weapon == ITEM_KATANA && p->weapon_atk == 60 &&
+              ro_inv_count(p, ITEM_KATANA) == 0 && ro_inv_count(p, ITEM_SWORD) == 1,
+              "wp-a4: Swordman equips Katana (ATK 60) and swaps Sword back to inventory");
+        CHECK(ro_use_item(&w, ITEM_CHAIN_MAIL) && p->equip_armor == ITEM_CHAIN_MAIL && p->armor_def == 8 &&
+              ro_inv_count(p, ITEM_CHAIN_MAIL) == 0 && ro_inv_count(p, ITEM_ADVENTURER_SUIT) == 1,
+              "wp-a4: Swordman equips Chain Mail (DEF 8) and swaps Adventurer's Suit back to inventory");
+        CHECK(!ro_use_item(&w, ITEM_FLAMBERGE) && p->equip_weapon == ITEM_KATANA,
+              "wp-a4: Swordman refused Knight-only Flamberge");
+
+        /* Advance to Knight -> can equip Flamberge (ATK 150), then unequip back to inventory */
+        p->job_level = 40;
+        CHECK(ro_job_change(&w, RO_JOB_KNIGHT), "wp-a4: advance to Knight");
+        CHECK(ro_use_item(&w, ITEM_FLAMBERGE) && p->equip_weapon == ITEM_FLAMBERGE && p->weapon_atk == 150 &&
+              ro_inv_count(p, ITEM_KATANA) == 1,
+              "wp-a4: Knight equips Flamberge (ATK 150) and swaps Katana to inventory");
+        CHECK(ro_unequip_item(&w, RO_ITEM_WEAPON) && p->equip_weapon == 0 && p->weapon_atk == RO_WEAPON_ATK &&
+              ro_inv_count(p, ITEM_FLAMBERGE) == 1,
+              "wp-a4: unequip weapon returns Flamberge to inventory and restores base weapon ATK");
+        CHECK(ro_unequip_item(&w, RO_ITEM_ARMOR) && p->equip_armor == 0 && p->armor_def == 0 &&
+              ro_inv_count(p, ITEM_CHAIN_MAIL) == 1,
+              "wp-a4: unequip armor returns Chain Mail to inventory and resets armor DEF");
+        ro_world_free(&w);
+    }
+
+    /* --- WP-A5: full end-to-end soak (Novice Lv 1 -> JLv 10 -> Swordman -> JLv 40 -> Knight + save/load) --- */
+    {
+        const char *SOAK_SAVE = "gp_soak.dat";
+        write_map();
+        if (!ro_world_new(&w, MAP)) return 2;
+        /* Grind monsters from Novice JLv 1 to JLv 10 through real combat ticks (bounded: a broken job
+         * level-up must fail the check below, not hang the suite) */
+        for (int guard = 0; w.player.job_level < 10 && guard < 5000; guard++) {
+            RoMonster *m = &w.mons[0];
+            m->state = RO_MON_IDLE;
+            m->hp = 1;
+            m->exp = 50;
+            m->pos.x = w.player.pos.x + 20;
+            m->pos.y = w.player.pos.y;
+            w.player.attack_cd = 0;
+            /* Built-in Fabre gives job_exp = 2; give a chunk so we reach JLv 10 in bounded ticks */
+            w.player.job_exp += 80;
+            ticks(&w, 1, &atk);
+            ticks(&w, 2, &none);
+        }
+        CHECK(w.player.job_level == 10 && w.player.level > 1, "wp-a5 soak: Novice reached JLv 10 via combat");
+        CHECK(ro_job_change(&w, RO_JOB_SWORDMAN) && w.player.job_id == RO_JOB_SWORDMAN && w.player.job_level == 1,
+              "wp-a5 soak: advanced to Swordman JLv 1");
+        ro_inv_add(&w.player, ITEM_KATANA, 1);
+        ro_inv_add(&w.player, ITEM_PADDED_ARMOR, 1);
+        CHECK(ro_use_item(&w, ITEM_KATANA) && ro_use_item(&w, ITEM_PADDED_ARMOR),
+              "wp-a5 soak: equipped Katana and Padded Armor as Swordman");
+
+        /* Grind Swordman using Bash up to JLv 40, then advance to Knight (bounded, see above) */
+        for (int guard = 0; w.player.job_level < 40 && guard < 5000; guard++) {
+            RoMonster *m = &w.mons[0];
+            m->state = RO_MON_IDLE;
+            m->hp = 1;
+            m->exp = 200;
+            m->pos.x = w.player.pos.x + 20;
+            m->pos.y = w.player.pos.y;
+            w.player.skill_cd = 0;
+            w.player.sp = w.player.max_sp;
+            w.player.job_exp += w.player.job_exp_next;
+            ticks(&w, 1, &bash);
+            ticks(&w, 2, &none);
+        }
+        CHECK(w.player.job_level >= 40 && w.player.bash_lv == 10,
+              "wp-a5 soak: Swordman reached JLv 40+ and mastered Bash Lv 10");
+        CHECK(ro_job_change(&w, RO_JOB_KNIGHT) && w.player.job_id == RO_JOB_KNIGHT,
+              "wp-a5 soak: advanced to Knight");
+        ro_inv_add(&w.player, ITEM_LANCE, 1);
+        ro_inv_add(&w.player, ITEM_FULL_PLATE, 1);
+        CHECK(ro_use_item(&w, ITEM_LANCE) && ro_use_item(&w, ITEM_FULL_PLATE) &&
+              w.player.weapon_atk == 185 && w.player.armor_def == 10,
+              "wp-a5 soak: Knight equipped Lance (ATK 185) and Full Plate (DEF 10)");
+        CHECK(ro_save(&w, SOAK_SAVE), "wp-a5 soak: saved Knight state");
+        RoWorld w2;
+        CHECK(ro_load(&w2, SOAK_SAVE, MAP) && w2.player.job_id == RO_JOB_KNIGHT &&
+              w2.player.equip_weapon == ITEM_LANCE && w2.player.equip_armor == ITEM_FULL_PLATE &&
+              w2.player.weapon_atk == 185 && w2.player.armor_def == 10 &&
+              w2.player.max_hp == w.player.max_hp && w2.player.max_sp == w.player.max_sp,
+              "wp-a5 soak: reloaded Knight state matches 100%");
+        ro_world_free(&w2);
+        ro_world_free(&w);
+        remove(SOAK_SAVE);
+    }
+
     path_tests();
     rules_tests();
     trace_tests();

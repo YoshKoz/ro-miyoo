@@ -5,6 +5,7 @@
 #define RO_CORE_H
 
 #include <stdint.h>
+#include "ro_jobs.h"
 
 #define RO_SCREEN_W 640
 #define RO_SCREEN_H 480
@@ -78,6 +79,29 @@ enum {
 #define ITEM_POTION_ORANGE 502
 #define ITEM_POTION_HIGH 503          /* Yellow Potion */
 #define ITEM_POTION_WHITE 504
+/* Pre-renewal weapons & armors (rAthena db/pre-re/item_db_equip.yml) */
+#define ITEM_SWORD 1101               /* Sword: ATK 25, WLv 1 */
+#define ITEM_FALCHION 1104            /* Falchion: ATK 39, WLv 1 */
+#define ITEM_BLADE 1107               /* Blade: ATK 53, WLv 1 */
+#define ITEM_KATANA 1116              /* Katana: ATK 60, WLv 1 */
+#define ITEM_FLAMBERGE 1129           /* Flamberge: ATK 150, WLv 3 (Knight) */
+#define ITEM_KNIFE 1201               /* Knife: ATK 17, WLv 1 */
+#define ITEM_CUTTER 1204              /* Cutter: ATK 30, WLv 1 */
+#define ITEM_MAIN_GAUCHE 1207         /* Main Gauche: ATK 43, WLv 1 */
+#define ITEM_JAVELIN 1401             /* Javelin: ATK 28, WLv 1 */
+#define ITEM_SPEAR 1404               /* Spear: ATK 44, WLv 1 */
+#define ITEM_PIKE 1407                /* Pike: ATK 60, WLv 1 */
+#define ITEM_LANCE 1410               /* Lance: ATK 185, WLv 3 (Knight) */
+#define ITEM_GUARD 2101               /* Guard: DEF 3 */
+#define ITEM_BUCKLER 2103             /* Buckler: DEF 4 */
+#define ITEM_COTTON_SHIRT 2301        /* Cotton Shirt: DEF 1 */
+#define ITEM_JACKET 2303              /* Jacket: DEF 2 */
+#define ITEM_ADVENTURER_SUIT 2305     /* Adventurer's Suit: DEF 3 */
+#define ITEM_MANTLE 2307              /* Mantle: DEF 4 */
+#define ITEM_COAT 2309                /* Coat: DEF 5 */
+#define ITEM_PADDED_ARMOR 2312        /* Padded Armor: DEF 6 */
+#define ITEM_CHAIN_MAIL 2314          /* Chain Mail: DEF 8 */
+#define ITEM_FULL_PLATE 2316          /* Full Plate: DEF 10 (Knight) */
 enum { RO_ITEM_ETC = 0, RO_ITEM_HEALING, RO_ITEM_USABLE, RO_ITEM_WEAPON, RO_ITEM_ARMOR, RO_ITEM_CARD, RO_ITEM_OTHER };
 
 typedef struct { float x, y; } RVec2;
@@ -155,6 +179,9 @@ typedef struct {
     int hp, max_hp, sp, max_sp;
     int level, job_level;
     int exp, exp_next;
+    int job_id;                    /* RoJobId: RO_JOB_NOVICE (0) .. RO_JOB_KNIGHT (7) (saved from v6) */
+    int job_exp, job_exp_next;     /* pre-renewal job EXP and next threshold (saved from v6) */
+    int bash_lv;                   /* 0 = default baseline, 1..10 = SM_BASH skill level (saved from v6) */
     int str, agi, vit, int_, dex, luk;
     int atk;                       /* status ATK (rAthena batk) */
     int def;                       /* soft DEF (= VIT) */
@@ -171,6 +198,8 @@ typedef struct {
     int body_pal, head_pal;        /* staged colour variant: 0 = the base sprite, 1..RO_MAX_PAL-1 = <sprite>_p<n> */
     int weapon_atk;                /* equipped weapon ATK, 0 = bare hands (saved from v5) */
     int armor_def;                 /* equipped armour hard DEF, 0 = none (saved from v5) */
+    int equip_weapon;              /* equipped weapon item id, 0 = default starter knife (saved from v6) */
+    int equip_armor;               /* equipped armour item id, 0 = none (saved from v6) */
 } RoPlayer;
 
 /* Colour variants a player sprite may be staged in (tools/ro_assets.sh --palette): the save keeps the index
@@ -253,12 +282,18 @@ int  ro_world_goto(RoWorld *w, const char *name, int x, int y);
 /* rAthena cell (x up from the south edge) -> engine row */
 int  ro_row_from_ra(const RoWorld *w, int ra_y);
 
-/* Inventory */
+/* Inventory & Equipment */
 int  ro_inv_count(const RoPlayer *p, int type);           /* total stacked count of an item */
 int  ro_inv_add(RoPlayer *p, int type, int n);            /* 1 if all n fit, else 0 (nothing added) */
 int  ro_inv_take(RoPlayer *p, int type);                  /* remove one; 1 on success */
-/* Use item id from the inventory (healing items heal). 1 if used. */
+/* Use item id from the inventory (healing items heal, weapons/armors equip). 1 if used/equipped. */
 int  ro_use_item(RoWorld *w, int id);
+int  ro_item_weapon_atk(int id);                          /* pre-renewal weapon ATK (>0 for weapons, 0 otherwise) */
+int  ro_item_weapon_lv(int id);                           /* pre-renewal weapon level (1..4; 1 when id == 0) */
+int  ro_item_armor_def(int id);                           /* pre-renewal armour DEF (>0 for armours, 0 otherwise) */
+int  ro_job_can_equip(int job_id, int item_id);           /* 1 if job_id can equip item_id in pre-renewal */
+int  ro_equip_item(RoWorld *w, int id);                   /* equip weapon/armor from inventory (swapping old one) */
+int  ro_unequip_item(RoWorld *w, int slot);               /* unequip RO_ITEM_WEAPON or RO_ITEM_ARMOR to inventory */
 
 /* Shops: buy at the item's Buy price, sell at half of it (rAthena: Sell defaults to Buy / 2). 1 on success. */
 int  ro_sell_price(int id);
@@ -266,6 +301,8 @@ int  ro_shop_buy(RoWorld *w, int id, int n);
 int  ro_shop_sell(RoWorld *w, int id, int n);
 /* NPC within 2 cells of the player's feet, -1 if none */
 int  ro_npc_near(const RoWorld *w);
+/* Target RoJobId offered by a non-shop Job Changer NPC for current_job, or -1 if not a job changer */
+int  ro_npc_job_target(const RoNpc *npc, int current_job);
 
 /* Stats: 0 STR, 1 AGI, 2 VIT, 3 INT, 4 DEX, 5 LUK. */
 int  ro_stat(const RoPlayer *p, int stat);
@@ -290,9 +327,16 @@ int  ro_path_next(const RoWorld *w, int sx, int sy, int gx, int gy, int *nx, int
 /* Camera, px top-left of screen, clamped to map */
 void ro_camera(const RoWorld *w, int *cam_x, int *cam_y);
 
-/* Progression (rAthena pre-renewal, see ro_recalc_stats) */
+/* Progression, Jobs & Class Skills (rAthena pre-renewal, see ro_recalc_stats) */
 int  ro_exp_next(int level);
+int  ro_job_exp_next(int job_id, int job_level);
 void ro_recalc_stats(RoPlayer *p);
+int  ro_job_change(RoWorld *w, int target_job);           /* advance job if eligible; resets job_level=1 & refills HP/SP */
+int  ro_bash_sp_cost(int bash_lv);                        /* 8 SP for Lv 0..5, 15 SP for Lv 6..10 */
+int  ro_bash_atk_mult(int bash_lv);                       /* 160% at Lv 0, 100 + 30*lv% for Lv 1..10 */
+int  ro_bash_hit_bonus(int bash_lv);                      /* +25 at Lv 0, +5*lv for Lv 1..10 */
+int  ro_hp_recovery_lv(const RoPlayer *p);                /* SM_RECOVERY passive level (0 for Novice, 1..10 for Swordman/Knight) */
+int  ro_weapon_mastery_atk(const RoPlayer *p);            /* SM_SWORD / Knight mastery flat ATK bonus */
 
 /* RNG (xorshift32) */
 uint32_t ro_rng(RoWorld *w);
@@ -324,6 +368,6 @@ int  ro_load(RoWorld *w, const char *path, const char *map_path);
 
 #define RO_SAVE_PATH "save.dat"
 #define RO_SAVE_MAGIC "ROMS"
-#define RO_SAVE_VERSION 5
+#define RO_SAVE_VERSION 6
 
 #endif /* RO_CORE_H */
