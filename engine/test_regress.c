@@ -543,6 +543,25 @@ int main(void) {
         ro_db_reset();
     }
 
+    /* WP-A10: 100-iteration multi-map travel + Kafra save/respawn soak test (zero memory leaks under ASan). */
+    {
+        remove("rt_wa.rinfo");
+        remove("rt_wb.rinfo");
+        write_rmap("rt_wa.rmap", 20, 20);
+        write_rmap("rt_wb.rmap", 20, 20);
+        RoWorld w;
+        CHECK(ro_world_new(&w, "./rt_wa.rmap"), "wp-a10 soak: initial world load");
+        int ok_warps = 1;
+        for (int i = 0; i < 100; i++) {
+            const char *dest = (i & 1) ? "rt_wa" : "rt_wb";
+            if (!ro_world_goto(&w, dest, 5 + (i % 5), 5 + (i % 5))) { ok_warps = 0; break; }
+            if ((i % 10) == 0 && !ro_kafra_use(&w)) { ok_warps = 0; break; }
+        }
+        CHECK(ok_warps && w.map_gen == 100 && strcmp(w.save_map, "rt_wb") == 0,
+              "wp-a10 soak: 100 consecutive map warps + Kafra saves complete cleanly");
+        ro_world_free(&w);
+    }
+
     const char *junk[] = { MAP, SAVE, "rt_bad.txt", "rt_blocked.rmap", "rt_short.rmap", "rt_ok.rmap", "rt_wide.txt",
                            "rt_cut.dat", "rt_ext.dat", "rt_v1.dat", "rt_fz.dat", "rt_wa.rmap", "rt_wb.rmap",
                            "rt_wa.rinfo", "rt_wb.rinfo", "rt_v3.dat", "rt_v2.dat", "rt_v3old.dat", "rt_v4.dat", "rt_v5old.dat", "rt_ag.rmap" };

@@ -40,12 +40,19 @@ static const RoItemDef ITEM_BUILTIN[] = {
     { ITEM_BLADE, "Blade", RO_ITEM_WEAPON, 0, 0, 0, 0, 2900, 700 },
     { ITEM_KATANA, "Katana", RO_ITEM_WEAPON, 0, 0, 0, 0, 2000, 1000 },
     { ITEM_FLAMBERGE, "Flamberge", RO_ITEM_WEAPON, 0, 0, 0, 0, 60000, 1500 },
+    { ITEM_BASTARD_SWORD, "Bastard Sword", RO_ITEM_WEAPON, 0, 0, 0, 0, 22500, 1300 },
+    { ITEM_TWOHAND_SWORD, "Two-Hand Sword", RO_ITEM_WEAPON, 0, 0, 0, 0, 60000, 2200 },
+    { ITEM_CLAYMORE, "Claymore", RO_ITEM_WEAPON, 0, 0, 0, 0, 74000, 2500 },
     { ITEM_JAVELIN, "Javelin", RO_ITEM_WEAPON, 0, 0, 0, 0, 150, 700 },
     { ITEM_SPEAR, "Spear", RO_ITEM_WEAPON, 0, 0, 0, 0, 1700, 850 },
     { ITEM_PIKE, "Pike", RO_ITEM_WEAPON, 0, 0, 0, 0, 3450, 1000 },
     { ITEM_LANCE, "Lance", RO_ITEM_WEAPON, 0, 0, 0, 0, 60000, 2500 },
     { ITEM_GUARD, "Guard", RO_ITEM_ARMOR, 0, 0, 0, 0, 500, 300 },
     { ITEM_BUCKLER, "Buckler", RO_ITEM_ARMOR, 0, 0, 0, 0, 14000, 600 },
+    { ITEM_SHIELD, "Shield", RO_ITEM_ARMOR, 0, 0, 0, 0, 56000, 1300 },
+    { ITEM_HAT, "Hat", RO_ITEM_ARMOR, 0, 0, 0, 0, 1000, 200 },
+    { ITEM_CAP, "Cap", RO_ITEM_ARMOR, 0, 0, 0, 0, 12000, 400 },
+    { ITEM_HELM, "Helm", RO_ITEM_ARMOR, 0, 0, 0, 0, 44000, 600 },
     { ITEM_COTTON_SHIRT, "Cotton Shirt", RO_ITEM_ARMOR, 0, 0, 0, 0, 10, 100 },
     { ITEM_JACKET, "Jacket", RO_ITEM_ARMOR, 0, 0, 0, 0, 200, 200 },
     { ITEM_ADVENTURER_SUIT, "Adventurer's Suit", RO_ITEM_ARMOR, 0, 0, 0, 0, 1000, 300 },
@@ -54,18 +61,26 @@ static const RoItemDef ITEM_BUILTIN[] = {
     { ITEM_PADDED_ARMOR, "Padded Armor", RO_ITEM_ARMOR, 0, 0, 0, 0, 48000, 2800 },
     { ITEM_CHAIN_MAIL, "Chain Mail", RO_ITEM_ARMOR, 0, 0, 0, 0, 65000, 3300 },
     { ITEM_FULL_PLATE, "Full Plate", RO_ITEM_ARMOR, 0, 0, 0, 0, 80000, 5500 },
+    { ITEM_SANDALS, "Sandals", RO_ITEM_ARMOR, 0, 0, 0, 0, 400, 200 },
+    { ITEM_SHOES, "Shoes", RO_ITEM_ARMOR, 0, 0, 0, 0, 3500, 400 },
+    { ITEM_BOOTS, "Boots", RO_ITEM_ARMOR, 0, 0, 0, 0, 18000, 600 },
+    { ITEM_HOOD, "Hood", RO_ITEM_ARMOR, 0, 0, 0, 0, 1000, 200 },
+    { ITEM_MUFFLER, "Muffler", RO_ITEM_ARMOR, 0, 0, 0, 0, 5000, 400 },
+    { ITEM_MANTEAU, "Manteau", RO_ITEM_ARMOR, 0, 0, 0, 0, 32000, 600 },
+    { ITEM_RING, "Ring", RO_ITEM_ARMOR, 0, 0, 0, 0, 30000, 100 },
+    { ITEM_BELT, "Belt", RO_ITEM_ARMOR, 0, 0, 0, 0, 20000, 1200 },
 };
 static const RoItemDef ITEM_UNKNOWN = { 0, "Unknown Item", RO_ITEM_OTHER, 0, 0, 0, 0, 0, 0 };
 
-/* Pre-renewal equipment table (rAthena db/pre-re/item_db_equip.yml @ 1ca3e77009).
+/* Pre-renewal equipment table (rAthena db/pre-re/item_db_equip.yml & size_fix.yml @ 1ca3e77009).
  * job_mask bit j = (1u << RO_JOB_*). */
 #define JM_NOV (1u << RO_JOB_NOVICE)
 #define JM_SWO (1u << RO_JOB_SWORDMAN)
-#define JM_MAG (1u << RO_JOB_MAGE)
-#define JM_ARC (1u << RO_JOB_ARCHER)
-#define JM_ACO (1u << RO_JOB_ACOLYTE)
-#define JM_MER (1u << RO_JOB_MERCHANT)
-#define JM_THI (1u << RO_JOB_THIEF)
+#define JM_MAG ((1u << RO_JOB_MAGE) | (1u << RO_JOB_WIZARD))
+#define JM_ARC ((1u << RO_JOB_ARCHER) | (1u << RO_JOB_HUNTER))
+#define JM_ACO ((1u << RO_JOB_ACOLYTE) | (1u << RO_JOB_PRIEST))
+#define JM_MER ((1u << RO_JOB_MERCHANT) | (1u << RO_JOB_BLACKSMITH))
+#define JM_THI ((1u << RO_JOB_THIEF) | (1u << RO_JOB_ASSASSIN))
 #define JM_KNI (1u << RO_JOB_KNIGHT)
 #define JM_ALL (JM_NOV | JM_SWO | JM_MAG | JM_ARC | JM_ACO | JM_MER | JM_THI | JM_KNI)
 #define JM_NONOV (JM_ALL & ~JM_NOV)
@@ -74,75 +89,105 @@ static const RoItemDef ITEM_UNKNOWN = { 0, "Unknown Item", RO_ITEM_OTHER, 0, 0, 
 #define JM_SWO_KNI (JM_SWO | JM_KNI)
 #define JM_HEAVY (JM_SWO | JM_MER | JM_THI | JM_KNI)
 
+enum {
+    WC_NONE = 0,
+    WC_DAGGER = 1,
+    WC_1HSWORD = 2,
+    WC_2HSWORD = 3,
+    WC_1HSPEAR = 4,
+    WC_2HSPEAR = 5,
+    WC_AXE = 6,
+    WC_ROD = 7,
+    WC_BOW = 8
+};
+
 typedef struct {
     uint16_t id;
-    uint8_t kind;       /* RO_ITEM_WEAPON or RO_ITEM_ARMOR */
-    uint8_t wlv;        /* WeaponLevel 1..4 (0 for armors) */
-    uint16_t val;       /* Attack for weapons, Defense for armors */
-    uint16_t job_mask;  /* bitmask of allowed RoJobId */
+    uint8_t kind;        /* RO_ITEM_WEAPON or RO_ITEM_ARMOR */
+    uint8_t slot;        /* RO_EQUIP_WEAPON .. RO_EQUIP_ACC */
+    uint8_t wlv;         /* WeaponLevel 1..4 (0 for armors) */
+    uint8_t two_handed;  /* 1 for 2H weapons (incompatible with shields) */
+    uint8_t wclass;      /* WC_* weapon class for pre-renewal size modifiers */
+    uint16_t val;        /* Attack for weapons, Defense for armors */
+    uint16_t job_mask;   /* bitmask of allowed RoJobId */
 } RoEquipSpec;
 
 static const RoEquipSpec EQUIP_SPECS[] = {
-    /* Daggers */
-    { 1201, RO_ITEM_WEAPON, 1,  17, JM_DAGGER },  /* Knife */
-    { 1202, RO_ITEM_WEAPON, 1,  17, JM_DAGGER },  /* Knife [4] */
-    { 1204, RO_ITEM_WEAPON, 1,  30, JM_DAGGER },  /* Cutter */
-    { 1207, RO_ITEM_WEAPON, 1,  43, JM_DAGGER },  /* Main Gauche */
-    { 1245, RO_ITEM_WEAPON, 3,  70, JM_THI },     /* Cinquedea */
+    /* Daggers (1H) */
+    { 1201, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_DAGGER,  17, JM_DAGGER },  /* Knife */
+    { 1202, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_DAGGER,  17, JM_DAGGER },  /* Knife [4] */
+    { 1204, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_DAGGER,  30, JM_DAGGER },  /* Cutter */
+    { 1207, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_DAGGER,  43, JM_DAGGER },  /* Main Gauche */
+    { 1245, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_DAGGER,  70, JM_THI },     /* Cinquedea */
     /* 1H Swords */
-    { 1101, RO_ITEM_WEAPON, 1,  25, JM_1HSWORD }, /* Sword */
-    { 1104, RO_ITEM_WEAPON, 1,  39, JM_1HSWORD }, /* Falchion */
-    { 1107, RO_ITEM_WEAPON, 1,  53, JM_1HSWORD }, /* Blade */
-    { 1110, RO_ITEM_WEAPON, 2,  70, JM_1HSWORD }, /* Rapier */
-    { 1113, RO_ITEM_WEAPON, 2,  85, JM_1HSWORD }, /* Scimitar */
-    { 1119, RO_ITEM_WEAPON, 3, 130, JM_1HSWORD }, /* Tsurugi */
-    { 1122, RO_ITEM_WEAPON, 2, 100, JM_1HSWORD }, /* Ring Pommel Saber */
-    { 1123, RO_ITEM_WEAPON, 3, 120, JM_1HSWORD }, /* Haedonggum */
-    { 1126, RO_ITEM_WEAPON, 3, 115, JM_1HSWORD }, /* Saber */
-    { 1129, RO_ITEM_WEAPON, 3, 150, JM_KNI },     /* Flamberge (Knight only) */
-    { 1146, RO_ITEM_WEAPON, 3, 100, JM_1HSWORD }, /* Town Sword */
+    { 1101, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_1HSWORD,  25, JM_1HSWORD }, /* Sword */
+    { 1104, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_1HSWORD,  39, JM_1HSWORD }, /* Falchion */
+    { 1107, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_1HSWORD,  53, JM_1HSWORD }, /* Blade */
+    { 1110, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_1HSWORD,  70, JM_1HSWORD }, /* Rapier */
+    { 1113, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_1HSWORD,  85, JM_1HSWORD }, /* Scimitar */
+    { 1119, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_1HSWORD, 130, JM_1HSWORD }, /* Tsurugi */
+    { 1122, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_1HSWORD, 100, JM_1HSWORD }, /* Ring Pommel Saber */
+    { 1123, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_1HSWORD, 120, JM_1HSWORD }, /* Haedonggum */
+    { 1126, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_1HSWORD, 115, JM_1HSWORD }, /* Saber */
+    { 1129, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_1HSWORD, 150, JM_KNI },     /* Flamberge (Knight only) */
+    { 1146, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_1HSWORD, 100, JM_1HSWORD }, /* Town Sword */
     /* 2H Swords */
-    { 1116, RO_ITEM_WEAPON, 1,  60, JM_SWO_KNI }, /* Katana */
-    /* Spears */
-    { 1401, RO_ITEM_WEAPON, 1,  28, JM_SWO_KNI }, /* Javelin */
-    { 1404, RO_ITEM_WEAPON, 1,  44, JM_SWO_KNI }, /* Spear */
-    { 1407, RO_ITEM_WEAPON, 1,  60, JM_SWO_KNI }, /* Pike */
-    { 1410, RO_ITEM_WEAPON, 3, 185, JM_SWO_KNI }, /* Lance */
-    { 1451, RO_ITEM_WEAPON, 2,  84, JM_SWO_KNI }, /* Guisarme */
-    { 1454, RO_ITEM_WEAPON, 2, 104, JM_SWO_KNI }, /* Glaive */
-    { 1457, RO_ITEM_WEAPON, 2, 124, JM_SWO_KNI }, /* Partizan */
-    { 1460, RO_ITEM_WEAPON, 3, 150, JM_SWO_KNI }, /* Trident */
-    { 1463, RO_ITEM_WEAPON, 3, 165, JM_SWO_KNI }, /* Halberd */
+    { 1116, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 1, WC_2HSWORD,  60, JM_SWO_KNI }, /* Katana */
+    { 1151, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_2HSWORD,  90, JM_SWO_KNI }, /* Slayer */
+    { 1154, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_2HSWORD, 115, JM_SWO_KNI }, /* Bastard Sword */
+    { 1157, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_2HSWORD, 140, JM_SWO_KNI }, /* Broad Sword */
+    { 1160, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_2HSWORD, 160, JM_SWO_KNI }, /* Two-Hand Sword */
+    { 1163, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_2HSWORD, 180, JM_KNI },     /* Claymore (Knight) */
+    /* Spears (1H & 2H) */
+    { 1401, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_1HSPEAR,  28, JM_SWO_KNI }, /* Javelin */
+    { 1404, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_1HSPEAR,  44, JM_SWO_KNI }, /* Spear */
+    { 1407, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_1HSPEAR,  60, JM_SWO_KNI }, /* Pike */
+    { 1410, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_2HSPEAR, 185, JM_SWO_KNI }, /* Lance (2H) */
+    { 1451, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_2HSPEAR,  84, JM_SWO_KNI }, /* Guisarme */
+    { 1454, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_2HSPEAR, 104, JM_SWO_KNI }, /* Glaive */
+    { 1457, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_2HSPEAR, 124, JM_SWO_KNI }, /* Partizan */
+    { 1460, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_2HSPEAR, 150, JM_SWO_KNI }, /* Trident */
+    { 1463, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_2HSPEAR, 165, JM_SWO_KNI }, /* Halberd */
     /* Axes, Rods, Bows */
-    { 1301, RO_ITEM_WEAPON, 1,  38, JM_NOV | JM_SWO | JM_MER | JM_KNI }, /* Axe */
-    { 1601, RO_ITEM_WEAPON, 1,  15, JM_NOV | JM_MAG | JM_ACO },          /* Rod */
-    { 1602, RO_ITEM_WEAPON, 1,  15, JM_NOV | JM_MAG | JM_ACO },          /* Rod [4] */
-    { 1701, RO_ITEM_WEAPON, 1,  15, JM_ARC | JM_THI },                   /* Bow */
-    /* Armors & Shields */
-    { 2101, RO_ITEM_ARMOR,  0,   3, JM_ALL },     /* Guard */
-    { 2102, RO_ITEM_ARMOR,  0,   3, JM_ALL },     /* Guard [1] */
-    { 2103, RO_ITEM_ARMOR,  0,   4, JM_HEAVY },   /* Buckler */
-    { 2206, RO_ITEM_ARMOR,  0,   0, JM_ALL },     /* Wedding Veil */
-    { 2220, RO_ITEM_ARMOR,  0,   2, JM_ALL },     /* Hat */
-    { 2226, RO_ITEM_ARMOR,  0,   4, JM_NONOV },   /* Cap */
-    { 2239, RO_ITEM_ARMOR,  0,   0, JM_ALL },     /* Monocle */
-    { 2262, RO_ITEM_ARMOR,  0,   0, JM_ALL },     /* Clown Nose */
-    { 2301, RO_ITEM_ARMOR,  0,   1, JM_ALL },     /* Cotton Shirt */
-    { 2303, RO_ITEM_ARMOR,  0,   2, JM_ALL },     /* Jacket */
-    { 2305, RO_ITEM_ARMOR,  0,   3, JM_ALL },     /* Adventurer's Suit */
-    { 2307, RO_ITEM_ARMOR,  0,   4, JM_NONOV },   /* Mantle */
-    { 2309, RO_ITEM_ARMOR,  0,   5, JM_NONOV },   /* Coat */
-    { 2312, RO_ITEM_ARMOR,  0,   6, JM_HEAVY },   /* Padded Armor */
-    { 2314, RO_ITEM_ARMOR,  0,   8, JM_HEAVY },   /* Chain Mail */
-    { 2316, RO_ITEM_ARMOR,  0,  10, JM_KNI },     /* Full Plate */
-    { 2328, RO_ITEM_ARMOR,  0,   4, JM_SWO_KNI | JM_MER }, /* Wooden Mail */
-    { 2338, RO_ITEM_ARMOR,  0,   0, JM_ALL },     /* Wedding Dress */
-    { 2401, RO_ITEM_ARMOR,  0,   1, JM_ALL },     /* Sandals */
-    { 2403, RO_ITEM_ARMOR,  0,   2, JM_NONOV },   /* Shoes */
-    { 2501, RO_ITEM_ARMOR,  0,   1, JM_ALL },     /* Hood */
-    { 2503, RO_ITEM_ARMOR,  0,   2, JM_NONOV },   /* Muffler */
-    { 2627, RO_ITEM_ARMOR,  0,   0, JM_NONOV },   /* Belt */
-    { 2628, RO_ITEM_ARMOR,  0,   0, JM_NOV },     /* Novice Armlet */
+    { 1301, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_AXE,  38, JM_NOV | JM_SWO | JM_MER | JM_KNI }, /* Axe */
+    { 1601, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_ROD,  15, JM_NOV | JM_MAG | JM_ACO },          /* Rod */
+    { 1602, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_ROD,  15, JM_NOV | JM_MAG | JM_ACO },          /* Rod [4] */
+    { 1701, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 1, WC_BOW,  15, JM_ARC | JM_THI },                   /* Bow (2H) */
+    /* Shields */
+    { 2101, RO_ITEM_ARMOR,  RO_EQUIP_SHIELD,  0, 0, WC_NONE,  3, JM_ALL },     /* Guard */
+    { 2102, RO_ITEM_ARMOR,  RO_EQUIP_SHIELD,  0, 0, WC_NONE,  3, JM_ALL },     /* Guard [1] */
+    { 2103, RO_ITEM_ARMOR,  RO_EQUIP_SHIELD,  0, 0, WC_NONE,  4, JM_HEAVY },   /* Buckler */
+    { 2105, RO_ITEM_ARMOR,  RO_EQUIP_SHIELD,  0, 0, WC_NONE,  6, JM_SWO_KNI }, /* Shield */
+    /* Headgear */
+    { 2206, RO_ITEM_ARMOR,  RO_EQUIP_HEAD,    0, 0, WC_NONE,  0, JM_ALL },     /* Wedding Veil */
+    { 2220, RO_ITEM_ARMOR,  RO_EQUIP_HEAD,    0, 0, WC_NONE,  2, JM_ALL },     /* Hat */
+    { 2226, RO_ITEM_ARMOR,  RO_EQUIP_HEAD,    0, 0, WC_NONE,  4, JM_NONOV },   /* Cap */
+    { 2228, RO_ITEM_ARMOR,  RO_EQUIP_HEAD,    0, 0, WC_NONE,  6, JM_SWO_KNI }, /* Helm */
+    { 2239, RO_ITEM_ARMOR,  RO_EQUIP_HEAD,    0, 0, WC_NONE,  0, JM_ALL },     /* Monocle */
+    { 2262, RO_ITEM_ARMOR,  RO_EQUIP_HEAD,    0, 0, WC_NONE,  0, JM_ALL },     /* Clown Nose */
+    /* Body Armors */
+    { 2301, RO_ITEM_ARMOR,  RO_EQUIP_ARMOR,   0, 0, WC_NONE,  1, JM_ALL },     /* Cotton Shirt */
+    { 2303, RO_ITEM_ARMOR,  RO_EQUIP_ARMOR,   0, 0, WC_NONE,  2, JM_ALL },     /* Jacket */
+    { 2305, RO_ITEM_ARMOR,  RO_EQUIP_ARMOR,   0, 0, WC_NONE,  3, JM_ALL },     /* Adventurer's Suit */
+    { 2307, RO_ITEM_ARMOR,  RO_EQUIP_ARMOR,   0, 0, WC_NONE,  4, JM_NONOV },   /* Mantle */
+    { 2309, RO_ITEM_ARMOR,  RO_EQUIP_ARMOR,   0, 0, WC_NONE,  5, JM_NONOV },   /* Coat */
+    { 2312, RO_ITEM_ARMOR,  RO_EQUIP_ARMOR,   0, 0, WC_NONE,  6, JM_HEAVY },   /* Padded Armor */
+    { 2314, RO_ITEM_ARMOR,  RO_EQUIP_ARMOR,   0, 0, WC_NONE,  8, JM_HEAVY },   /* Chain Mail */
+    { 2316, RO_ITEM_ARMOR,  RO_EQUIP_ARMOR,   0, 0, WC_NONE, 10, JM_KNI },     /* Full Plate */
+    { 2328, RO_ITEM_ARMOR,  RO_EQUIP_ARMOR,   0, 0, WC_NONE,  4, JM_SWO_KNI | JM_MER }, /* Wooden Mail */
+    { 2338, RO_ITEM_ARMOR,  RO_EQUIP_ARMOR,   0, 0, WC_NONE,  0, JM_ALL },     /* Wedding Dress */
+    /* Footgear */
+    { 2401, RO_ITEM_ARMOR,  RO_EQUIP_FOOT,    0, 0, WC_NONE,  1, JM_ALL },     /* Sandals */
+    { 2403, RO_ITEM_ARMOR,  RO_EQUIP_FOOT,    0, 0, WC_NONE,  2, JM_NONOV },   /* Shoes */
+    { 2405, RO_ITEM_ARMOR,  RO_EQUIP_FOOT,    0, 0, WC_NONE,  4, JM_SWO_KNI | JM_MER | JM_THI | JM_ARC }, /* Boots */
+    /* Garments */
+    { 2501, RO_ITEM_ARMOR,  RO_EQUIP_GARMENT, 0, 0, WC_NONE,  1, JM_ALL },     /* Hood */
+    { 2503, RO_ITEM_ARMOR,  RO_EQUIP_GARMENT, 0, 0, WC_NONE,  2, JM_NONOV },   /* Muffler */
+    { 2505, RO_ITEM_ARMOR,  RO_EQUIP_GARMENT, 0, 0, WC_NONE,  4, JM_HEAVY },   /* Manteau */
+    /* Accessories */
+    { 2621, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_NONOV },   /* Ring */
+    { 2627, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_NONOV },   /* Belt */
+    { 2628, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_NOV },     /* Novice Armlet */
 };
 
 static const RoEquipSpec *find_equip_spec(int id) {
@@ -202,6 +247,20 @@ int ro_item_armor_def(int id) {
     const RoItemDef *d = ro_item_def(id);
     if (d->type == RO_ITEM_ARMOR) return 1;                /* un-specced armour: the minimum DEF */
     return 0;
+}
+
+int ro_item_equip_slot(int id) {
+    const RoEquipSpec *es = find_equip_spec(id);
+    if (es) return (int)es->slot;
+    const RoItemDef *d = ro_item_def(id);
+    if (d->type == RO_ITEM_WEAPON) return RO_EQUIP_WEAPON;
+    if (d->type == RO_ITEM_ARMOR) return RO_EQUIP_ARMOR;
+    return RO_EQUIP_NONE;
+}
+
+int ro_item_is_two_handed(int id) {
+    const RoEquipSpec *es = find_equip_spec(id);
+    return (es && es->two_handed) ? 1 : 0;
 }
 
 int ro_job_can_equip(int job_id, int item_id) {
@@ -786,6 +845,76 @@ int ro_weapon_mastery_atk(const RoPlayer *p) {
     return 0;
 }
 
+/* Pre-renewal monster size classification (db/pre-re/mob_db.yml @ 1ca3e77009). */
+int ro_mon_size(int mon_type) {
+    int id = ro_mon_def(mon_type)->id;
+    switch (id) {
+    case 1019: /* Peco Peco */
+    case 1023: /* Orc Warrior / Ambernite */
+    case 1033: /* Elder Willow */
+    case 1038: /* Osiris */
+    case 1039: /* Baphomet */
+    case 1042: /* Steel Chonchon */
+        return RO_SIZE_LARGE;
+    case 1009: /* Condor */
+    case 1010: /* Willow */
+    case 1012: /* Roda Frog */
+    case 1013: /* Wolf */
+    case 1014: /* Spore */
+    case 1015: /* Zombie */
+    case 1018: /* Creamy */
+    case 1031: /* Poporing */
+    case 1052: /* Rocker */
+    case 1053: /* Thief Bug Female */
+    case 1054: /* Thief Bug Male */
+    case 1076: /* Skeleton */
+    case 1077: /* Poison Spore */
+        return RO_SIZE_MEDIUM;
+    default:
+        return RO_SIZE_SMALL;
+    }
+}
+
+/* Pre-renewal weapon size modifier % from db/pre-re/size_fix.yml @ 1ca3e77009.
+ * Bare hands / starter Knife (weapon_id <= 0) has no size penalty (100% vs all sizes). */
+int ro_weapon_size_mod(int weapon_id, int size) {
+    if (weapon_id <= 0) return 100;
+    if (size < RO_SIZE_SMALL) size = RO_SIZE_SMALL;
+    if (size > RO_SIZE_LARGE) size = RO_SIZE_LARGE;
+    const RoEquipSpec *es = find_equip_spec(weapon_id);
+    if (!es || es->kind != RO_ITEM_WEAPON) return 100;
+    static const uint8_t SIZE_MOD[9][3] = {
+        /* Small, Medium, Large */
+        { 100, 100, 100 }, /* WC_NONE */
+        { 100,  75,  50 }, /* WC_DAGGER */
+        {  75, 100,  75 }, /* WC_1HSWORD */
+        {  75,  75, 100 }, /* WC_2HSWORD */
+        {  75,  75, 100 }, /* WC_1HSPEAR */
+        {  75,  75, 100 }, /* WC_2HSPEAR */
+        {  50,  75, 100 }, /* WC_AXE */
+        { 100, 100, 100 }, /* WC_ROD */
+        { 100, 100,  75 }  /* WC_BOW */
+    };
+    uint8_t wc = es->wclass < 9 ? es->wclass : 0;
+    return (int)SIZE_MOD[wc][size];
+}
+
+/* Pre-renewal player attack cooldown in ticks (40 ticks = 1.0s baseline at AGI 10, DEX 10;
+ * scales faster with AGI/DEX and -30% when KN_TWOHANDQUICKEN is active). */
+int ro_player_atk_cd(const RoPlayer *p) {
+    if (!p) return 40;
+    RoJobStatBonus jb = ro_job_bonus_stats((RoJobId)p->job_id, p->job_level);
+    int agi = p->agi + jb.agi;
+    int dex = p->dex + jb.dex;
+    int bonus = (agi > 10 ? (agi - 10) / 5 : 0) + (dex > 10 ? (dex - 10) / 10 : 0);
+    int cd = 40 - bonus;
+    if (p->quicken_t > 0 && ro_item_is_two_handed(p->equip_weapon))
+        cd = (cd * 70) / 100;
+    if (cd < 10) cd = 10;
+    if (cd > 40) cd = 40;
+    return cd;
+}
+
 /* ---------------- evidence trace ---------------- */
 
 /* One JSON object per line, written only when --trace is given: the device build must not pay for it.
@@ -1135,6 +1264,8 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, c
     int wmin = dex * (80 + wlv * 20) / 100;
     if (wmin > wmax) wmin = wmax;
     int weapon = crit ? wmax : wmin + (wmax > wmin ? (int)(ro_rng(w) % (uint32_t)(wmax - wmin)) : 0);
+    weapon = (weapon * ro_weapon_size_mod(p->equip_weapon, ro_mon_size(m->type))) / 100;
+    if (p->magnum_t > 0) weapon = (weapon * 120) / 100;
     /* SM_SWORD / Knight mastery is weapon ATK: it rides in before DEF mitigates, like rAthena's status calc. */
     int d = (weapon + p->atk + ro_weapon_mastery_atk(p)) * mult_pct / 100;
     d = d * (100 - m->def) / 100 - ro_mob_vit_def(w, m->vit);
@@ -1156,7 +1287,12 @@ static void ro_monster_attack(RoWorld *w, RoMonster *m) {
         return;
     }
     int atk = m->atk_min + (m->atk_max > m->atk_min ? (int)(ro_rng(w) % (uint32_t)(m->atk_max - m->atk_min)) : 0);
-    int d = atk - ro_pc_vit_def(w, p->def) - p->armor_def;
+    int edef = 0;
+    if (p->endure_t > 0 && p->endure_hits > 0) {
+        edef = 5;
+        if (--p->endure_hits <= 0) p->endure_t = 0;
+    }
+    int d = atk - ro_pc_vit_def(w, p->def) - p->armor_def - edef;
     if (d < 1) d = 1;
     p->hp -= d;
     ro_msg(w, "%s hit you for %d", ro_mon_def(m->type)->name, d);
@@ -1195,30 +1331,97 @@ int ro_inv_take(RoPlayer *p, int type) {
     return 0;
 }
 
+static int *equip_slot_ref(RoPlayer *p, int slot) {
+    switch (slot) {
+    case RO_EQUIP_WEAPON:  return &p->equip_weapon;
+    case RO_EQUIP_ARMOR:   return &p->equip_armor;
+    case RO_EQUIP_SHIELD:  return &p->equip_shield;
+    case RO_EQUIP_HEAD:    return &p->equip_head;
+    case RO_EQUIP_GARMENT: return &p->equip_garment;
+    case RO_EQUIP_FOOT:    return &p->equip_foot;
+    case RO_EQUIP_ACC:     return &p->equip_acc;
+    default:               return NULL;
+    }
+}
+
+static void recalc_equip_def(RoPlayer *p) {
+    p->armor_def = ro_item_armor_def(p->equip_armor) +
+                   ro_item_armor_def(p->equip_shield) +
+                   ro_item_armor_def(p->equip_head) +
+                   ro_item_armor_def(p->equip_garment) +
+                   ro_item_armor_def(p->equip_foot) +
+                   ro_item_armor_def(p->equip_acc);
+}
+
+int ro_player_weight(const RoPlayer *p) {
+    if (!p) return 0;
+    int w = 0;
+    for (int i = 0; i < RO_MAX_INV; i++)
+        if (p->inv[i] > 0 && p->inv_n[i] > 0)
+            w += ro_item_def(p->inv[i])->weight * p->inv_n[i];
+    int eq[7] = {
+        p->equip_weapon, p->equip_armor, p->equip_shield,
+        p->equip_head, p->equip_garment, p->equip_foot, p->equip_acc
+    };
+    for (int i = 0; i < 7; i++)
+        if (eq[i] > 0) w += ro_item_def(eq[i])->weight;
+    return w;
+}
+
+int ro_player_max_weight(const RoPlayer *p) {
+    if (!p) return 2000;
+    return ro_job_max_weight((RoJobId)p->job_id, p->str);
+}
+
 int ro_equip_item(RoWorld *w, int id) {
     if (!w) return 0;
     RoPlayer *p = &w->player;
     const RoItemDef *d = ro_item_def(id);
-    if ((d->type != RO_ITEM_WEAPON && d->type != RO_ITEM_ARMOR) || ro_inv_count(p, id) <= 0) return 0;
+    int slot = ro_item_equip_slot(id);
+    int *slot_ptr = equip_slot_ref(p, slot);
+    if (!slot_ptr || ro_inv_count(p, id) <= 0) return 0;
     if (!ro_job_can_equip(p->job_id, id)) {
         ro_msg(w, "%s cannot equip %s.", ro_job_name((RoJobId)p->job_id), d->name);
         return 0;
     }
-    int prev = (d->type == RO_ITEM_WEAPON) ? p->equip_weapon : p->equip_armor;
+    int prev = *slot_ptr;
+    int conflict_id = 0;
+    int *conflict_ptr = NULL;
+    if (slot == RO_EQUIP_WEAPON && ro_item_is_two_handed(id) && p->equip_shield > 0) {
+        conflict_id = p->equip_shield;
+        conflict_ptr = &p->equip_shield;
+    } else if (slot == RO_EQUIP_SHIELD && ro_item_is_two_handed(p->equip_weapon)) {
+        conflict_id = p->equip_weapon;
+        conflict_ptr = &p->equip_weapon;
+    }
     if (!ro_inv_take(p, id)) return 0;
     if (prev > 0 && !ro_inv_add(p, prev, 1)) {
         ro_inv_add(p, id, 1);
         ro_msg(w, "Inventory full.");
         return 0;
     }
-    if (d->type == RO_ITEM_WEAPON) {
-        p->equip_weapon = id;
+    if (conflict_id > 0 && !ro_inv_add(p, conflict_id, 1)) {
+        if (prev > 0) ro_inv_take(p, prev);
+        ro_inv_add(p, id, 1);
+        ro_msg(w, "Inventory full.");
+        return 0;
+    }
+    if (conflict_ptr) {
+        *conflict_ptr = 0;
+        if (conflict_ptr == &p->equip_weapon) {
+            p->weapon_atk = RO_WEAPON_ATK;
+            p->quicken_t = 0;
+        }
+    }
+    *slot_ptr = id;
+    if (slot == RO_EQUIP_WEAPON) {
         p->weapon_atk = ro_item_weapon_atk(id);
+        if (!ro_item_is_two_handed(id)) p->quicken_t = 0;
+        recalc_equip_def(p);
         ro_msg(w, "Equipped %s (ATK %d).", d->name, p->weapon_atk);
     } else {
-        p->equip_armor = id;
-        p->armor_def = ro_item_armor_def(id);
-        ro_msg(w, "Equipped %s (DEF %d).", d->name, p->armor_def);
+        recalc_equip_def(p);
+        ro_msg(w, "Equipped %s (DEF %d).", d->name, ro_item_armor_def(id));
     }
     return 1;
 }
@@ -1226,25 +1429,104 @@ int ro_equip_item(RoWorld *w, int id) {
 int ro_unequip_item(RoWorld *w, int slot) {
     if (!w) return 0;
     RoPlayer *p = &w->player;
-    if (slot == RO_ITEM_WEAPON) {
-        if (p->equip_weapon <= 0) return 0;
-        int id = p->equip_weapon;
-        if (!ro_inv_add(p, id, 1)) { ro_msg(w, "Inventory full."); return 0; }
-        p->equip_weapon = 0;
+    int *slot_ptr = equip_slot_ref(p, slot);
+    if (!slot_ptr || *slot_ptr <= 0) return 0;
+    int id = *slot_ptr;
+    if (!ro_inv_add(p, id, 1)) { ro_msg(w, "Inventory full."); return 0; }
+    *slot_ptr = 0;
+    if (slot == RO_EQUIP_WEAPON) {
         p->weapon_atk = RO_WEAPON_ATK;
-        ro_msg(w, "Unequipped %s.", ro_item_def(id)->name);
-        return 1;
+        p->quicken_t = 0;
+    } else {
+        recalc_equip_def(p);
     }
-    if (slot == RO_ITEM_ARMOR) {
-        if (p->equip_armor <= 0) return 0;
-        int id = p->equip_armor;
-        if (!ro_inv_add(p, id, 1)) { ro_msg(w, "Inventory full."); return 0; }
-        p->equip_armor = 0;
-        p->armor_def = 0;
-        ro_msg(w, "Unequipped %s.", ro_item_def(id)->name);
-        return 1;
+    ro_msg(w, "Unequipped %s.", ro_item_def(id)->name);
+    return 1;
+}
+
+/* Active class skills (WP-A06 / CBT-009b):
+ *   SM_MAGNUM: 30 SP, 5x5 cell AoE around the player, (100+20*lv)% Fire damage, +10*lv HIT, +10s +20% fire buff.
+ *   SM_ENDURE: 10 SP, (10+3*lv)s duration or 7 monster hits, +5 bonus DEF & flinch immunity.
+ *   KN_TWOHANDQUICKEN: (10+4*lv) SP, Knight only with 2H sword equipped, (30*lv)s duration, -30% attack cooldown. */
+int ro_cast_magnum_break(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT) {
+        ro_msg(w, "Only Swordman/Knight can use Magnum Break.");
+        return 0;
     }
-    return 0;
+    if (p->skill_cd > 0) return 0;
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    if (p->sp < RO_MAGNUM_SP) {
+        ro_msg(w, "Not enough SP for Magnum Break (%d/%d).", p->sp, RO_MAGNUM_SP);
+        return 0;
+    }
+    p->sp -= RO_MAGNUM_SP;
+    p->skill_cd = RO_MAGNUM_CD;
+    p->magnum_t = RO_MAGNUM_BUFF_TICKS;
+    sfx(w, RO_SFX_BASH, 0);
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 2) * (float)(RO_TILE * 2); /* 5x5 cell AoE around player */
+    int hits = 0;
+    int gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            ro_player_hit(w, i, 100 + 20 * lv, 10 * lv, "Magnum Break hit");
+            hits++;
+        }
+    }
+    if (hits == 0) ro_msg(w, "Magnum Break! Fire weapon bonus active.");
+    return 1;
+}
+
+int ro_cast_endure(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT) {
+        ro_msg(w, "Only Swordman/Knight can use Endure.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    if (p->sp < RO_ENDURE_SP) {
+        ro_msg(w, "Not enough SP for Endure (%d/%d).", p->sp, RO_ENDURE_SP);
+        return 0;
+    }
+    p->sp -= RO_ENDURE_SP;
+    p->endure_t = (10 + 3 * lv) * RO_TICKS_PER_SEC;
+    p->endure_hits = RO_ENDURE_HITS;
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Endure active (7 hits).");
+    return 1;
+}
+
+int ro_cast_twohand_quicken(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_KNIGHT) {
+        ro_msg(w, "Only Knight can use Two-Hand Quicken.");
+        return 0;
+    }
+    if (!ro_item_is_two_handed(p->equip_weapon)) {
+        ro_msg(w, "Requires a Two-Handed Sword.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 10 + 4 * lv;
+    if (p->sp < sp_cost) {
+        ro_msg(w, "Not enough SP for Two-Hand Quicken (%d/%d).", p->sp, sp_cost);
+        return 0;
+    }
+    p->sp -= sp_cost;
+    p->quicken_t = 30 * lv * RO_TICKS_PER_SEC;
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Two-Hand Quicken active!");
+    return 1;
 }
 
 int ro_use_item(RoWorld *w, int id) {
@@ -1300,7 +1582,7 @@ int ro_npc_near(const RoWorld *w) {
     return best;
 }
 
-/* Case-insensitive substring helper for Job Changer NPC detection. */
+/* Case-insensitive substring helper for Job Changer & Kafra NPC detection. */
 static int has_substr_ci(const char *haystack, const char *needle) {
     if (!haystack || !needle || !*needle) return 0;
     size_t nlen = strlen(needle);
@@ -1318,22 +1600,64 @@ static int has_substr_ci(const char *haystack, const char *needle) {
     return 0;
 }
 
+int ro_npc_is_kafra(const RoNpc *npc) {
+    if (!npc || npc->n_shop > 0) return 0;
+    return has_substr_ci(npc->name, "kafra") || has_substr_ci(npc->sprite, "kafra") ||
+           has_substr_ci(npc->sprite, "4_f_kafra");
+}
+
+int ro_kafra_use(RoWorld *w) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    int fx = (int)((p->pos.x + 24) / RO_TILE), fy = (int)((p->pos.y + 40) / RO_TILE);
+    if (fx < 0) fx = 0;
+    if (fy < 0) fy = 0;
+    if (w->map.w > 0 && fx >= w->map.w) fx = w->map.w - 1;
+    if (w->map.h > 0 && fy >= w->map.h) fy = w->map.h - 1;
+    memcpy(w->save_map, w->map.name, sizeof w->save_map);
+    w->save_x = fx;
+    w->save_y = fy;
+    p->hp = p->max_hp;
+    p->sp = p->max_sp;
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Kafra saved point at %s (%d,%d) & restored HP/SP.", w->save_map, fx, fy);
+    return 1;
+}
+
 int ro_npc_job_target(const RoNpc *npc, int current_job) {
-    if (!npc || npc->n_shop > 0) return -1;
+    if (!npc || npc->n_shop > 0 || ro_npc_is_kafra(npc)) return -1;
     if (has_substr_ci(npc->name, "knight") || has_substr_ci(npc->name, "chivalry") ||
         has_substr_ci(npc->sprite, "knight"))
         return RO_JOB_KNIGHT;
-    if (has_substr_ci(npc->name, "mage")) return RO_JOB_MAGE;
-    if (has_substr_ci(npc->name, "archer")) return RO_JOB_ARCHER;
-    if (has_substr_ci(npc->name, "acolyte")) return RO_JOB_ACOLYTE;
-    if (has_substr_ci(npc->name, "merchant")) return RO_JOB_MERCHANT;
-    if (has_substr_ci(npc->name, "thief")) return RO_JOB_THIEF;
+    if (has_substr_ci(npc->name, "wizard")) return RO_JOB_WIZARD;
+    if (has_substr_ci(npc->name, "hunter")) return RO_JOB_HUNTER;
+    if (has_substr_ci(npc->name, "priest") || has_substr_ci(npc->name, "bishop")) return RO_JOB_PRIEST;
+    if (has_substr_ci(npc->name, "blacksmith")) return RO_JOB_BLACKSMITH;
+    if (has_substr_ci(npc->name, "assassin")) return RO_JOB_ASSASSIN;
+    if (has_substr_ci(npc->name, "mage"))
+        return current_job == RO_JOB_MAGE ? RO_JOB_WIZARD : RO_JOB_MAGE;
+    if (has_substr_ci(npc->name, "archer"))
+        return current_job == RO_JOB_ARCHER ? RO_JOB_HUNTER : RO_JOB_ARCHER;
+    if (has_substr_ci(npc->name, "acolyte") || has_substr_ci(npc->name, "pastor"))
+        return current_job == RO_JOB_ACOLYTE ? RO_JOB_PRIEST : RO_JOB_ACOLYTE;
+    if (has_substr_ci(npc->name, "merchant"))
+        return current_job == RO_JOB_MERCHANT ? RO_JOB_BLACKSMITH : RO_JOB_MERCHANT;
+    if (has_substr_ci(npc->name, "thief"))
+        return current_job == RO_JOB_THIEF ? RO_JOB_ASSASSIN : RO_JOB_THIEF;
     if (has_substr_ci(npc->name, "sword"))
         return current_job == RO_JOB_SWORDMAN ? RO_JOB_KNIGHT : RO_JOB_SWORDMAN;
     if (has_substr_ci(npc->name, "job") || has_substr_ci(npc->name, "master") ||
         has_substr_ci(npc->name, "guild") || has_substr_ci(npc->sprite, "jobguider")) {
-        if (current_job == RO_JOB_NOVICE) return RO_JOB_SWORDMAN;
-        if (current_job == RO_JOB_SWORDMAN) return RO_JOB_KNIGHT;
+        switch (current_job) {
+        case RO_JOB_NOVICE:   return RO_JOB_SWORDMAN;
+        case RO_JOB_SWORDMAN: return RO_JOB_KNIGHT;
+        case RO_JOB_MAGE:     return RO_JOB_WIZARD;
+        case RO_JOB_ARCHER:   return RO_JOB_HUNTER;
+        case RO_JOB_ACOLYTE:  return RO_JOB_PRIEST;
+        case RO_JOB_MERCHANT: return RO_JOB_BLACKSMITH;
+        case RO_JOB_THIEF:    return RO_JOB_ASSASSIN;
+        default:              break;
+        }
     }
     return -1;
 }
@@ -1601,6 +1925,16 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     w->tick++;
 
     RoPlayer *p = &w->player;
+    if (p->endure_t > 0 && --p->endure_t == 0) p->endure_hits = 0;
+    if (p->magnum_t > 0) p->magnum_t--;
+    if (p->quicken_t > 0) {
+        if (!ro_item_is_two_handed(p->equip_weapon)) p->quicken_t = 0;
+        else p->quicken_t--;
+    }
+
+    int wt = ro_player_weight(p), max_wt = ro_player_max_weight(p);
+    int over50 = max_wt > 0 && wt * 2 >= max_wt;
+    int over90 = max_wt > 0 && wt * 10 >= max_wt * 9;
 
     /* player movement: 6 px/tick (240 px/s) */
     int dx = (in->right ? 1 : 0) - (in->left ? 1 : 0);
@@ -1623,21 +1957,27 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         p->anim_frame = 0;
     }
 
-    /* player attack: 1 s cooldown, nearest monster within 64 px */
+    /* player attack: ASPD-scaled cooldown (40 ticks baseline), nearest monster within 64 px */
     if (p->attack_cd > 0) p->attack_cd--;
     if (in->attack && p->attack_cd == 0) {
-        p->attack_cd = 40;
-        sfx(w, RO_SFX_SWING, 0);
-        int target = ro_find_attack_target(w);
-        if (target >= 0) ro_player_attack(w, target);
-        else ro_msg(w, "Nothing to attack nearby.");
+        if (over90) {
+            ro_msg(w, "Overweight (90%%)! Cannot attack.");
+        } else {
+            p->attack_cd = ro_player_atk_cd(p);
+            sfx(w, RO_SFX_SWING, 0);
+            int target = ro_find_attack_target(w);
+            if (target >= 0) ro_player_attack(w, target);
+            else ro_msg(w, "Nothing to attack nearby.");
+        }
     }
 
     /* Bash: 8..15 SP, +30..+300% damage (160% baseline at lv 0), +5..+50 hit (+25 at lv 0), 1.5 s cooldown */
     if (p->skill_cd > 0) p->skill_cd--;
     if (in->skill && p->skill_cd == 0) {
         int b_sp = ro_bash_sp_cost(p->bash_lv);
-        if (p->sp < b_sp) {
+        if (over90) {
+            ro_msg(w, "Overweight (90%%)! Cannot use skills.");
+        } else if (p->sp < b_sp) {
             ro_msg(w, "Not enough SP for Bash (%d/%d).", p->sp, b_sp);
         } else {
             int target = ro_find_attack_target(w);
@@ -1646,20 +1986,21 @@ void ro_tick(RoWorld *w, const RoInput *in) {
             } else {
                 p->sp -= b_sp;
                 p->skill_cd = RO_BASH_CD;
-                p->attack_cd = 40;
+                p->attack_cd = ro_player_atk_cd(p);
                 ro_player_hit(w, target, ro_bash_atk_mult(p->bash_lv), ro_bash_hit_bonus(p->bash_lv), "Bash hit");
             }
         }
     }
 
-    /* natural regeneration, RO style: slow trickle that scales with the pool (+ SM_RECOVERY for Swordman/Knight) */
-    if (p->hp > 0 && w->tick % RO_HP_REGEN_TICKS == 0 && p->hp < p->max_hp) {
+    /* natural regeneration, RO style: slow trickle that scales with the pool (+ SM_RECOVERY for Swordman/Knight);
+     * paused at >= 50% MaxWeight (pre-renewal rAthena status.cpp). */
+    if (!over50 && p->hp > 0 && w->tick % RO_HP_REGEN_TICKS == 0 && p->hp < p->max_hp) {
         int rec_lv = ro_hp_recovery_lv(p);
         int gain = 1 + p->max_hp / 100 + rec_lv * 5 + (p->max_hp * 2 * rec_lv) / 1000;
         p->hp += gain;
         if (p->hp > p->max_hp) p->hp = p->max_hp;
     }
-    if (w->tick % RO_SP_REGEN_TICKS == 0 && p->sp < p->max_sp) {
+    if (!over50 && w->tick % RO_SP_REGEN_TICKS == 0 && p->sp < p->max_sp) {
         p->sp += 1 + p->max_sp / 50;
         if (p->sp > p->max_sp) p->sp = p->max_sp;
     }
@@ -1668,10 +2009,10 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     int gen = w->map_gen;
     for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) ro_monster_tick(w, i);   /* death may change map */
 
-    /* ground items: bob + pickup */
+    /* ground items: bob + pickup (blocked at >= 90% MaxWeight) */
     for (int i = 0; i < w->n_items; i++) {
         w->items[i].bob_t++;
-        if (ro_box_overlap(p->pos, w->items[i].pos)) {
+        if (!over90 && ro_box_overlap(p->pos, w->items[i].pos)) {
             if (ro_inv_add(p, w->items[i].type, 1)) {
                 ro_msg(w, "Picked up %s.", ro_item_def(w->items[i].type)->name);
             } else {
@@ -1684,11 +2025,15 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         }
     }
 
-    /* interact: talk to an NPC next to the player (Job Changer NPC advances job; shop NPC opens in UI), else
-     * drink the weakest healing potion carried (red, orange, yellow, white) */
+    /* interact: talk to an NPC next to the player (Kafra saves respawn & heals; Job Changer advances job;
+     * shop NPC opens in UI), else drink the weakest healing potion carried (red, orange, yellow, white) */
     if (in->interact && (w->talk_npc = ro_npc_near(w)) >= 0) {
-        int target_job = ro_npc_job_target(&w->map.npcs[w->talk_npc], p->job_id);
-        if (target_job >= 0) {
+        const RoNpc *npc = &w->map.npcs[w->talk_npc];
+        int target_job = ro_npc_job_target(npc, p->job_id);
+        if (ro_npc_is_kafra(npc)) {
+            ro_kafra_use(w);
+            w->talk_npc = -1;
+        } else if (target_job >= 0) {
             ro_job_change(w, target_job);
             w->talk_npc = -1;
         }
