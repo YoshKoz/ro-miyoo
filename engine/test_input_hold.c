@@ -137,8 +137,8 @@ int main(void) {
     if (!ro_save(&w, "session.dat")) return 2;
     ro_world_free(&w);
     char *args[] = { "ro_miyoo", "--no-perf", "--map", "assets/maps/town.rmap",
-                     "--save-path", "session.dat", NULL };
-    int rc = ro_game_main(6, args);
+                     "--save-path", "session.dat", "--slot", "0", NULL };
+    int rc = ro_game_main(8, args);
 
     check(rc == 0, "game returns success");
     check(warped, "held right walked into the town warp and changed map");

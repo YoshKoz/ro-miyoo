@@ -279,8 +279,8 @@ int main(int argc, char **argv) {
     start_gold = before.gold;
     ro_world_free(&w);
     char *args[] = { argv[0], "--no-perf", "--map", "assets/maps/store.rmap",
-                     "--save-path", "session.dat", NULL };
-    int rc = ro_game_main(6, args);
+                     "--save-path", "session.dat", "--slot", "0", NULL };
+    int rc = ro_game_main(8, args);
     check(rc == 0, "game returns success");
     check(finished, "edge scenario completes");
     if (check(ro_load(&w, "session.dat", "assets/maps/store.rmap"), "edge save loads")) {
