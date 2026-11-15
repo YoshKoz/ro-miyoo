@@ -1,0 +1,244 @@
+/*
+ * ro_jobs.c — Pre-renewal job specifications, HP/SP formulas, and job stat bonus tables.
+ *
+ * Pure C99, zero dynamic allocations, static const tables in .rodata.
+ */
+
+#include "ro_jobs.h"
+
+static const RoJobSpec JOB_SPECS[RO_JOB_COUNT] = {
+    /* id               name         base_job         tier             max_jlv  hp_f  hp_inc  sp_f  max_wt */
+    { RO_JOB_NOVICE,   "Novice",   RO_JOB_NOVICE,   RO_TIER_NOVICE,  10,      0,    500,    100,  20000 },
+    { RO_JOB_SWORDMAN, "Swordman", RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     70,    500,    200,  28000 },
+    { RO_JOB_MAGE,     "Mage",     RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     30,    500,    600,  22000 },
+    { RO_JOB_ARCHER,   "Archer",   RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  26000 },
+    { RO_JOB_ACOLYTE,  "Acolyte",  RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     40,    500,    500,  24000 },
+    { RO_JOB_MERCHANT, "Merchant", RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     40,    500,    300,  28000 },
+    { RO_JOB_THIEF,    "Thief",    RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  26000 },
+    { RO_JOB_KNIGHT,   "Knight",   RO_JOB_SWORDMAN, RO_TIER_SECOND,  50,    150,    500,    300,  35000 }
+};
+
+/*
+ * Cumulative pre-renewal Job Level stat bonuses (index 0 = Job Lv 1 .. index 49 = Job Lv 50).
+ * Swordman Lv 50 total: +7 STR, +2 AGI, +4 VIT, +0 INT, +3 DEX, +2 LUK (18 pts).
+ */
+static const RoJobStatBonus SWORDMAN_BONUSES[RO_CLASS_MAX_JOB_LEVEL] = {
+    { 0, 0, 0, 0, 0, 0 }, /* Lv  1 */
+    { 1, 0, 0, 0, 0, 0 }, /* Lv  2 */
+    { 1, 0, 0, 0, 0, 0 }, /* Lv  3 */
+    { 1, 0, 0, 0, 0, 0 }, /* Lv  4 */
+    { 1, 0, 0, 0, 0, 0 }, /* Lv  5 */
+    { 1, 0, 1, 0, 0, 0 }, /* Lv  6 */
+    { 1, 0, 1, 0, 0, 0 }, /* Lv  7 */
+    { 1, 0, 1, 0, 0, 0 }, /* Lv  8 */
+    { 1, 0, 1, 0, 0, 0 }, /* Lv  9 */
+    { 1, 0, 1, 0, 1, 0 }, /* Lv 10 */
+    { 1, 0, 1, 0, 1, 0 }, /* Lv 11 */
+    { 1, 0, 1, 0, 1, 0 }, /* Lv 12 */
+    { 1, 0, 1, 0, 1, 0 }, /* Lv 13 */
+    { 2, 0, 1, 0, 1, 0 }, /* Lv 14 */
+    { 2, 0, 1, 0, 1, 0 }, /* Lv 15 */
+    { 2, 0, 1, 0, 1, 0 }, /* Lv 16 */
+    { 2, 0, 1, 0, 1, 0 }, /* Lv 17 */
+    { 2, 0, 2, 0, 1, 0 }, /* Lv 18 */
+    { 2, 0, 2, 0, 1, 0 }, /* Lv 19 */
+    { 2, 0, 2, 0, 1, 0 }, /* Lv 20 */
+    { 2, 0, 2, 0, 1, 0 }, /* Lv 21 */
+    { 2, 0, 2, 0, 2, 0 }, /* Lv 22 */
+    { 2, 0, 2, 0, 2, 0 }, /* Lv 23 */
+    { 2, 0, 2, 0, 2, 0 }, /* Lv 24 */
+    { 2, 0, 2, 0, 2, 0 }, /* Lv 25 */
+    { 2, 0, 2, 0, 2, 1 }, /* Lv 26 */
+    { 2, 0, 2, 0, 2, 1 }, /* Lv 27 */
+    { 2, 0, 2, 0, 2, 1 }, /* Lv 28 */
+    { 2, 0, 2, 0, 2, 1 }, /* Lv 29 */
+    { 2, 1, 2, 0, 2, 1 }, /* Lv 30 */
+    { 2, 1, 2, 0, 2, 1 }, /* Lv 31 */
+    { 2, 1, 2, 0, 2, 1 }, /* Lv 32 */
+    { 3, 1, 2, 0, 2, 1 }, /* Lv 33 */
+    { 3, 1, 2, 0, 2, 1 }, /* Lv 34 */
+    { 3, 1, 2, 0, 2, 1 }, /* Lv 35 */
+    { 3, 1, 2, 0, 3, 1 }, /* Lv 36 */
+    { 3, 1, 2, 0, 3, 1 }, /* Lv 37 */
+    { 3, 1, 3, 0, 3, 1 }, /* Lv 38 */
+    { 3, 1, 3, 0, 3, 1 }, /* Lv 39 */
+    { 4, 1, 3, 0, 3, 1 }, /* Lv 40 */
+    { 4, 1, 3, 0, 3, 1 }, /* Lv 41 */
+    { 4, 1, 4, 0, 3, 1 }, /* Lv 42 */
+    { 4, 1, 4, 0, 3, 1 }, /* Lv 43 */
+    { 4, 1, 4, 0, 3, 2 }, /* Lv 44 */
+    { 4, 1, 4, 0, 3, 2 }, /* Lv 45 */
+    { 4, 2, 4, 0, 3, 2 }, /* Lv 46 */
+    { 5, 2, 4, 0, 3, 2 }, /* Lv 47 */
+    { 5, 2, 4, 0, 3, 2 }, /* Lv 48 */
+    { 6, 2, 4, 0, 3, 2 }, /* Lv 49 */
+    { 7, 2, 4, 0, 3, 2 }  /* Lv 50 */
+};
+
+/*
+ * Cumulative pre-renewal Job Level stat bonuses for Knight (index 0..49 = Job Lv 1..50).
+ * Knight Lv 50 total: +8 STR, +2 AGI, +10 VIT, +0 INT, +6 DEX, +4 LUK (30 pts).
+ */
+static const RoJobStatBonus KNIGHT_BONUSES[RO_CLASS_MAX_JOB_LEVEL] = {
+    { 0, 0,  1, 0, 0, 0 }, /* Lv  1 */
+    { 0, 0,  1, 0, 0, 0 }, /* Lv  2 */
+    { 0, 0,  2, 0, 0, 0 }, /* Lv  3 */
+    { 1, 0,  2, 0, 0, 0 }, /* Lv  4 */
+    { 1, 0,  2, 0, 0, 1 }, /* Lv  5 */
+    { 1, 0,  2, 0, 0, 1 }, /* Lv  6 */
+    { 1, 0,  2, 0, 0, 1 }, /* Lv  7 */
+    { 1, 0,  3, 0, 0, 1 }, /* Lv  8 */
+    { 1, 0,  3, 0, 0, 1 }, /* Lv  9 */
+    { 2, 0,  3, 0, 0, 1 }, /* Lv 10 */
+    { 2, 0,  3, 0, 1, 1 }, /* Lv 11 */
+    { 2, 0,  4, 0, 1, 1 }, /* Lv 12 */
+    { 2, 1,  4, 0, 1, 1 }, /* Lv 13 */
+    { 2, 1,  4, 0, 1, 1 }, /* Lv 14 */
+    { 3, 1,  4, 0, 1, 1 }, /* Lv 15 */
+    { 3, 1,  4, 0, 1, 1 }, /* Lv 16 */
+    { 3, 1,  5, 0, 1, 1 }, /* Lv 17 */
+    { 3, 1,  6, 0, 1, 1 }, /* Lv 18 */
+    { 3, 1,  6, 0, 2, 1 }, /* Lv 19 */
+    { 3, 1,  6, 0, 2, 2 }, /* Lv 20 */
+    { 4, 1,  6, 0, 2, 2 }, /* Lv 21 */
+    { 4, 1,  6, 0, 2, 2 }, /* Lv 22 */
+    { 4, 1,  7, 0, 2, 2 }, /* Lv 23 */
+    { 4, 1,  7, 0, 2, 2 }, /* Lv 24 */
+    { 4, 1,  7, 0, 2, 2 }, /* Lv 25 */
+    { 4, 1,  7, 0, 2, 2 }, /* Lv 26 */
+    { 5, 1,  7, 0, 2, 2 }, /* Lv 27 */
+    { 5, 1,  7, 0, 2, 3 }, /* Lv 28 */
+    { 5, 1,  8, 0, 2, 3 }, /* Lv 29 */
+    { 5, 1,  8, 0, 2, 3 }, /* Lv 30 */
+    { 5, 1,  8, 0, 3, 3 }, /* Lv 31 */
+    { 5, 1,  8, 0, 3, 3 }, /* Lv 32 */
+    { 6, 1,  8, 0, 3, 3 }, /* Lv 33 */
+    { 6, 1,  8, 0, 4, 3 }, /* Lv 34 */
+    { 6, 1,  9, 0, 4, 3 }, /* Lv 35 */
+    { 6, 1,  9, 0, 5, 3 }, /* Lv 36 */
+    { 7, 1,  9, 0, 5, 3 }, /* Lv 37 */
+    { 7, 1,  9, 0, 5, 3 }, /* Lv 38 */
+    { 7, 1,  9, 0, 5, 4 }, /* Lv 39 */
+    { 7, 1,  9, 0, 5, 4 }, /* Lv 40 */
+    { 7, 1, 10, 0, 5, 4 }, /* Lv 41 */
+    { 7, 2, 10, 0, 5, 4 }, /* Lv 42 */
+    { 7, 2, 10, 0, 6, 4 }, /* Lv 43 */
+    { 8, 2, 10, 0, 6, 4 }, /* Lv 44 */
+    { 8, 2, 10, 0, 6, 4 }, /* Lv 45 */
+    { 8, 2, 10, 0, 6, 4 }, /* Lv 46 */
+    { 8, 2, 10, 0, 6, 4 }, /* Lv 47 */
+    { 8, 2, 10, 0, 6, 4 }, /* Lv 48 */
+    { 8, 2, 10, 0, 6, 4 }, /* Lv 49 */
+    { 8, 2, 10, 0, 6, 4 }  /* Lv 50 */
+};
+
+static int clamp_int(int val, int lo, int hi)
+{
+    if (val < lo) return lo;
+    if (val > hi) return hi;
+    return val;
+}
+
+int ro_job_is_valid(int job_id)
+{
+    return job_id >= 0 && job_id < (int)RO_JOB_COUNT;
+}
+
+const RoJobSpec *ro_job_spec(RoJobId job)
+{
+    if (!ro_job_is_valid((int)job)) {
+        return &JOB_SPECS[RO_JOB_NOVICE];
+    }
+    return &JOB_SPECS[job];
+}
+
+const char *ro_job_name(RoJobId job)
+{
+    return ro_job_spec(job)->name;
+}
+
+int ro_job_max_job_lv(RoJobId job)
+{
+    return (int)ro_job_spec(job)->max_job_lv;
+}
+
+RoJobStatBonus ro_job_bonus_stats(RoJobId job, int job_lv)
+{
+    RoJobStatBonus zero = { 0, 0, 0, 0, 0, 0 };
+    const RoJobSpec *spec;
+    int lv;
+
+    if (!ro_job_is_valid((int)job)) {
+        return zero;
+    }
+
+    spec = &JOB_SPECS[job];
+    lv = clamp_int(job_lv, 1, (int)spec->max_job_lv);
+
+    switch (job) {
+        case RO_JOB_SWORDMAN:
+            return SWORDMAN_BONUSES[lv - 1];
+        case RO_JOB_KNIGHT:
+            return KNIGHT_BONUSES[lv - 1];
+        case RO_JOB_NOVICE:
+        default:
+            /* Additional 1st/2nd job bonus tables can be added here as jobs unlock. */
+            return zero;
+    }
+}
+
+int ro_job_calc_max_hp(RoJobId job, int base_lv, int total_vit)
+{
+    const RoJobSpec *spec = ro_job_spec(job);
+    int lv = clamp_int(base_lv, 1, RO_MAX_BASE_LEVEL);
+    int vit = total_vit < 0 ? 0 : total_vit;
+    int32_t base_hp;
+    int32_t sigma = 0;
+    int i;
+
+    for (i = 2; i <= lv; ++i) {
+        sigma += ((int32_t)spec->hp_factor * (int32_t)i + 50) / 100;
+    }
+
+    base_hp = 35 + ((int32_t)lv * (int32_t)spec->hp_increase) / 100 + sigma;
+    base_hp = (int32_t)(((int64_t)base_hp * (int64_t)(100 + vit)) / 100);
+    return base_hp < 1 ? 1 : (int)base_hp;
+}
+
+int ro_job_calc_max_sp(RoJobId job, int base_lv, int total_int)
+{
+    const RoJobSpec *spec = ro_job_spec(job);
+    int lv = clamp_int(base_lv, 1, RO_MAX_BASE_LEVEL);
+    int intel = total_int < 0 ? 0 : total_int;
+    int32_t base_sp;
+
+    base_sp = 10 + ((int32_t)lv * (int32_t)spec->sp_factor) / 100;
+    base_sp = (int32_t)(((int64_t)base_sp * (int64_t)(100 + intel)) / 100);
+    return base_sp < 1 ? 1 : (int)base_sp;
+}
+
+int ro_job_can_advance(RoJobId current_job, int job_lv, RoJobId target_job)
+{
+    const RoJobSpec *target;
+
+    if (!ro_job_is_valid((int)current_job) || !ro_job_is_valid((int)target_job)) {
+        return 0;
+    }
+    if (current_job == target_job) {
+        return 0;
+    }
+
+    target = &JOB_SPECS[target_job];
+    if (target->base_job != current_job) {
+        return 0;
+    }
+
+    if (current_job == RO_JOB_NOVICE && target->tier == RO_TIER_FIRST) {
+        return job_lv >= RO_NOVICE_MAX_JOB_LEVEL;
+    }
+    if (JOB_SPECS[current_job].tier == RO_TIER_FIRST && target->tier == RO_TIER_SECOND) {
+        return job_lv >= 40;
+    }
+
+    return 0;
+}
