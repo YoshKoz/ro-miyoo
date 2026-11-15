@@ -54,6 +54,18 @@ void sg_quad_key(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
 void sg_blit_key(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
                  int dx, int dy, uint16_t key);
 
+/* Additive keyed copy: the destination gets brighter by the source colour (texels equal to key are skipped), so a
+ * black texel adds nothing and a white one saturates. This is how RO draws its glow effects (warp beams, magic
+ * circles, hit sparks, the level-up aura): the .spr carries the shape in its colour, the sum carries the light.
+ * scale is 0..32 and multiplies the source (32 = full strength). */
+void sg_blit_add_key(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
+                     int dx, int dy, uint16_t key, int scale);
+
+/* sg_blit_add_key scaled onto a screen rect, nearest sampling from an arbitrary source rect (uv in 16.16, corners
+ * TL, TR, BL, BR like sg_quad_key). The effects are drawn at their .act size, not 1:1. */
+void sg_quad_add_key(SgSurf *d, int x0, int y0, int x1, int y1, const SgSurf *tex,
+                     const int32_t uv[8], uint16_t key, int scale);
+
 /* Arbitrary parallelogram: the point (i,j) in [0,1]^2 maps to
  * (px + i*exx + j*eyx, py + i*exy + j*eyy), textured with the affine map
  * u = u0 + i*ux + j*uy, v = v0 + i*vx + j*vy (texels, nearest sampling),

@@ -379,8 +379,45 @@ int main(void)
     sg_blit_idx8(&a.s, NULL, 0, 0, 1, 1, 0, 0, 0);
     sg_quad_tex(&a.s, 0, 0, 4, 4, NULL, id, 255, 255, 255);
     sg_quad_key(&a.s, 0, 0, 4, 4, NULL, id, 0);
+    /* additive keyed blit: a glow adds light instead of covering what is under it */
+    {
+        static uint16_t spx[8 * 8];
+        /* Source layout used below (8x8, stride 8, key = 0x0000 = black):
+         *   (1,1) white   (2,1) blue   (2,2) black = key.   The blit lands at (4,4), so source (x,y) -> dest (4+x,4+y). */
+        for (int i = 0; i < 64; i++) spx[i] = 0x0000;
+        spx[1 * 8 + 1] = 0xFFFF;   /* white */
+        spx[1 * 8 + 2] = 0x001F;   /* blue  */
+        SgSurf tex = { spx, 8, 8, 8 };
+        guarded_init(&a, 0x0000);  /* black background: add shows the source colour exactly */
+        sg_blit_add_key(&a.s, &tex, 0, 0, 8, 8, 4, 4, 0x0000, 32);
+        CHECK(a.s.px[5 * a.s.stride + 5] == 0xFFFF, "add: white adds to full on black");
+        CHECK(a.s.px[5 * a.s.stride + 6] == 0x001F, "add: a blue texel adds blue");
+        CHECK(a.s.px[6 * a.s.stride + 6] == 0x0000, "add: a texel equal to the key adds nothing");
+        guarded_init(&a, 0xFFFF);   /* saturated background stays saturated */
+        sg_blit_add_key(&a.s, &tex, 0, 0, 8, 8, 4, 4, 0x0000, 32);
+        CHECK(a.s.px[5 * a.s.stride + 5] == 0xFFFF, "add clamps at white instead of wrapping");
+        guarded_init(&a, 0x0000);
+        sg_blit_add_key(&a.s, &tex, 0, 0, 8, 8, 4, 4, 0x0000, 16);
+        CHECK(((a.s.px[5 * a.s.stride + 5] >> 11) & 31) == 15 && ((a.s.px[5 * a.s.stride + 5] >> 5) & 63) == 31,
+              "add at half strength adds half of white");
+        /* scaled additive quad: the same texels through sg_quad_add_key */
+        guarded_init(&a, 0x0000);
+        {
+            const int32_t uv[8] = { 0, 0, 8 << 16, 0, 0, 8 << 16, 8 << 16, 8 << 16 };
+            sg_quad_add_key(&a.s, 4, 4, 20, 20, &tex, uv, 0x0000, 32);
+            /* 16 screen px from 8 texels: texel (1,1) covers dest (6..7, 6..7), texel (2,2) dest (8..9, 8..9) */
+            CHECK(a.s.px[6 * a.s.stride + 6] == 0xFFFF && a.s.px[8 * a.s.stride + 8] == 0x0000,
+                  "add quad: white adds, the key adds nothing");
+            CHECK(guarded_ok(&a), "add quad stays inside the surface");
+        }
+        sg_blit_add_key(&a.s, &tex, 0, 0, 8, 8, -100, -100, 0x0000, 32);
+        CHECK(guarded_ok(&a), "add far off-screen or with scale 0 writes nothing");
+    }
+
     sg_blit_key(&a.s, NULL, 0, 0, 1, 1, 0, 0, 0);
     sg_blit_key_dither(&a.s, NULL, 0, 0, 1, 1, 0, 0, 0);
+    sg_blit_add_key(&a.s, NULL, 0, 0, 1, 1, 0, 0, 0, 32);
+    sg_quad_add_key(&a.s, 0, 0, 2, 2, NULL, NULL, 0, 32);
     sg_mask(&a.s, NULL, 4, 2, 0, 0, 0, 32);
     sg_scale2x(NULL, &ss);
     sg_scale2x(&a.s, NULL);
