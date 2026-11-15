@@ -7,15 +7,20 @@
 #include "ro_jobs.h"
 
 static const RoJobSpec JOB_SPECS[RO_JOB_COUNT] = {
-    /* id               name         base_job         tier             max_jlv  hp_f  hp_inc  sp_f  max_wt */
-    { RO_JOB_NOVICE,   "Novice",   RO_JOB_NOVICE,   RO_TIER_NOVICE,  10,      0,    500,    100,  20000 },
-    { RO_JOB_SWORDMAN, "Swordman", RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     70,    500,    200,  28000 },
-    { RO_JOB_MAGE,     "Mage",     RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     30,    500,    600,  22000 },
-    { RO_JOB_ARCHER,   "Archer",   RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  26000 },
-    { RO_JOB_ACOLYTE,  "Acolyte",  RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     40,    500,    500,  24000 },
-    { RO_JOB_MERCHANT, "Merchant", RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     40,    500,    300,  28000 },
-    { RO_JOB_THIEF,    "Thief",    RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  24000 },
-    { RO_JOB_KNIGHT,   "Knight",   RO_JOB_SWORDMAN, RO_TIER_SECOND,  50,    150,    500,    300,  28000 }
+    /* id                 name          base_job         tier             max_jlv  hp_f  hp_inc  sp_f  max_wt */
+    { RO_JOB_NOVICE,     "Novice",     RO_JOB_NOVICE,   RO_TIER_NOVICE,  10,      0,    500,    100,  20000 },
+    { RO_JOB_SWORDMAN,   "Swordman",   RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     70,    500,    200,  28000 },
+    { RO_JOB_MAGE,       "Mage",       RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     30,    500,    600,  22000 },
+    { RO_JOB_ARCHER,     "Archer",     RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  26000 },
+    { RO_JOB_ACOLYTE,    "Acolyte",    RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     40,    500,    500,  24000 },
+    { RO_JOB_MERCHANT,   "Merchant",   RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     40,    500,    300,  28000 },
+    { RO_JOB_THIEF,      "Thief",      RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  24000 },
+    { RO_JOB_KNIGHT,     "Knight",     RO_JOB_SWORDMAN, RO_TIER_SECOND,  50,    150,    500,    300,  28000 },
+    { RO_JOB_WIZARD,     "Wizard",     RO_JOB_MAGE,     RO_TIER_SECOND,  50,     55,    500,    900,  24000 },
+    { RO_JOB_HUNTER,     "Hunter",     RO_JOB_ARCHER,   RO_TIER_SECOND,  50,     85,    500,    400,  27000 },
+    { RO_JOB_PRIEST,     "Priest",     RO_JOB_ACOLYTE,  RO_TIER_SECOND,  50,     75,    500,    800,  26000 },
+    { RO_JOB_BLACKSMITH, "Blacksmith", RO_JOB_MERCHANT, RO_TIER_SECOND,  50,     90,    500,    400,  30000 },
+    { RO_JOB_ASSASSIN,   "Assassin",   RO_JOB_THIEF,    RO_TIER_SECOND,  50,    110,    500,    400,  24000 }
 };
 
 /*
@@ -132,6 +137,23 @@ static const RoJobStatBonus KNIGHT_BONUSES[RO_CLASS_MAX_JOB_LEVEL] = {
     { 8, 2, 10, 0, 6, 4 }  /* Lv 50 */
 };
 
+/* Pre-renewal Job Lv 50 stat bonus totals from db/pre-re/job_stats.yml @ 1ca3e77009 */
+static const RoJobStatBonus JOB_LV50_BONUSES[RO_JOB_COUNT] = {
+    { 0,  0,  0,  0,  0, 0 }, /* Novice */
+    { 7,  2,  4,  0,  3, 2 }, /* Swordman */
+    { 0,  4,  0,  8,  3, 3 }, /* Mage */
+    { 3,  3,  1,  2,  7, 2 }, /* Archer */
+    { 3,  2,  3,  3,  3, 4 }, /* Acolyte */
+    { 5,  1,  4,  1,  5, 2 }, /* Merchant */
+    { 4,  4,  2,  1,  4, 3 }, /* Thief */
+    { 8,  2, 10,  0,  6, 4 }, /* Knight */
+    { 1,  8,  1, 12,  9, 2 }, /* Wizard */
+    { 4,  6,  2,  4, 10, 4 }, /* Hunter */
+    { 5,  4,  5,  5,  4, 7 }, /* Priest */
+    { 6,  2,  6,  2, 12, 2 }, /* Blacksmith */
+    { 6, 10,  2,  4,  8, 0 }  /* Assassin */
+};
+
 static int clamp_int(int val, int lo, int hi)
 {
     if (val < lo) return lo;
@@ -162,6 +184,13 @@ int ro_job_max_job_lv(RoJobId job)
     return (int)ro_job_spec(job)->max_job_lv;
 }
 
+int ro_job_max_weight(RoJobId job, int base_str)
+{
+    const RoJobSpec *spec = ro_job_spec(job);
+    int str = clamp_int(base_str, 0, 999);
+    return (int)spec->max_weight + str * 300;
+}
+
 RoJobStatBonus ro_job_bonus_stats(RoJobId job, int job_lv)
 {
     RoJobStatBonus zero = { 0, 0, 0, 0, 0, 0 };
@@ -181,9 +210,19 @@ RoJobStatBonus ro_job_bonus_stats(RoJobId job, int job_lv)
         case RO_JOB_KNIGHT:
             return KNIGHT_BONUSES[lv - 1];
         case RO_JOB_NOVICE:
-        default:
-            /* Additional 1st/2nd job bonus tables can be added here as jobs unlock. */
             return zero;
+        default: {
+            const RoJobStatBonus *cap = &JOB_LV50_BONUSES[job];
+            RoJobStatBonus out;
+            int n = lv - 1;
+            out.str   = (int8_t)((cap->str   * n) / 49);
+            out.agi   = (int8_t)((cap->agi   * n) / 49);
+            out.vit   = (int8_t)((cap->vit   * n) / 49);
+            out.intel = (int8_t)((cap->intel * n) / 49);
+            out.dex   = (int8_t)((cap->dex   * n) / 49);
+            out.luk   = (int8_t)((cap->luk   * n) / 49);
+            return out;
+        }
     }
 }
 

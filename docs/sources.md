@@ -58,11 +58,17 @@ and pinned by `engine/test_gameplay.c` (`rules_tests`, expected values computed 
 | Items: names, `Type`, `Buy`, `Weight`, heal ranges from `itemheal rand(a,b),c` | `db/pre-re/item_db_usable.yml`, `item_db_etc.yml`, `item_db_equip.yml` |
 | Spawns (prt_fild08: Poring 70, Lunatic 40, Pupa 20, Drops 10) and respawn delays (minimum 5 s here) | `npc/pre-re/mobs/fields/prontera.txt` |
 | Warps prontera (156,22) <-> prt_fild08 (170,378), `x +- xs, y +- ys` areas | `npc/warps/cities/prontera.txt`, `npc/pre-re/warps/fields/prontera_fild.txt` |
-| Start and respawn point `prontera,156,191` | `conf/char_athena.conf` `start_point` default |
+| Start and respawn point `prontera,156,191` & Kafra respawn service (`ro_kafra_use`) | `conf/char_athena.conf` `start_point` default; `npc/kafras/functions_kafras.txt` |
 | Map BGM | client `data/mp3nametable.txt` (`<map>.rsw#bgm\\NN.mp3#`) |
+| Job HP/SP tables (Novice, 6 first classes, 6 2-1 classes: Knight, Wizard, Hunter, Priest, Blacksmith, Assassin) | `db/pre-re/job_stats.yml` (`HpFactor`, `HpIncrease`, `SpIncrease`, `MaxWeight`) & `src/map/pc.cpp` `JobDatabase::calc_basehp` / `calc_basesp` (`engine/ro_jobs.c`) |
+| Cumulative Job Level stat bonuses (`JLv 1..50`) across all 13 pre-renewal jobs | `db/pre-re/job_stats.yml` `BonusStats` (`engine/ro_jobs.c` `ro_job_bonus_stats`, applied in `ro_recalc_stats`) |
+| Job EXP tables (Novice `JLv 1..10`, First Class `JLv 1..50`, Second Class `JLv 1..50`) & Job Change gates (`JLv 10` / `JLv 40`) | `db/pre-re/job_exp.yml` (`ro_job_exp_next`, `ro_job_can_advance`, `ro_job_change`) |
+| Class skills: `SM_BASH` (`8/15 SP`, `130..400%` ATK, `+5..+50` HIT), `SM_RECOVERY` (passive HP regen & potion bonus), `SM_SWORD` (`+4..+80` mastery ATK), `SM_MAGNUM` (`30 SP`, 5×5 AoE `120..300%` + 10s `+20%` fire bonus), `SM_ENDURE` (`10 SP`, 7-hit defense buff), `KN_TWOHANDQUICKEN` (`14..50 SP`, `-30%` attack cooldown with 2H sword) | `db/pre-re/skill_db.yml`, `src/map/skill.cpp`, `src/map/status.cpp` |
+| Equipment slots (`Weapon`, `Armor`, `Shield`, `Headgear`, `Garment`, `Footgear`, `Accessory`), job equip masks & 2H-weapon vs. Shield mutual exclusion | `db/pre-re/item_db_equip.yml` (`Jobs`, `Locations`, `WeaponLevel`, `Attack`, `Defense`, `Weight`) (`EQUIP_SPECS` in `engine/core.c`) |
+| Weapon size modifiers (`Small` / `Medium` / `Large`: Dagger `100/75/50%`, 1H Sword `75/100/75%`, 2H Sword & Spear `75/75/100%`, Axe `50/75/100%`, Rod `100/100/100%`, Bow `100/100/75%`) | `db/pre-re/size_fix.yml` & `db/pre-re/mob_db.yml` `Size` (`ro_mon_size`, `ro_weapon_size_mod` in `engine/core.c`) |
+| Carrying capacity (`MaxWeight = BaseJobWeight + STR * 300` in `0.1` units) & `>= 50%` regen pause / `>= 90%` attack & pickup block | `db/pre-re/job_stats.yml` `MaxWeight`, `src/map/status.cpp` `status_calc_weight` (`ro_job_max_weight`, `ro_player_weight`, `ro_tick`) |
 
-Not ported: job-level bonus stats, elements and size modifiers, ASPD, skills (Bash is this game's own, 160% / +25 hit),
-equipment beyond the knife, job exp, looting (`Looter` monsters do not pick items up yet), assist mobs. Starting stats
+Not ported: elemental property matrix beyond Magnum Break's fire bonus, monster skills, looting (`Looter` monsters do not pick items up yet), assist mobs. Starting stats
 (10 each) and the A* chase are this game's, not RO's. The mob "Luk"-based crit in the old code is gone: RO mobs do not crit.
 
 ## Missing format references

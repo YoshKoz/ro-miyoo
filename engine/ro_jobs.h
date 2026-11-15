@@ -19,14 +19,19 @@ extern "C" {
 #define RO_CLASS_MAX_JOB_LEVEL 50
 
 typedef enum RoJobId {
-    RO_JOB_NOVICE   = 0,
-    RO_JOB_SWORDMAN = 1,
-    RO_JOB_MAGE     = 2,
-    RO_JOB_ARCHER   = 3,
-    RO_JOB_ACOLYTE  = 4,
-    RO_JOB_MERCHANT = 5,
-    RO_JOB_THIEF    = 6,
-    RO_JOB_KNIGHT   = 7,
+    RO_JOB_NOVICE     = 0,
+    RO_JOB_SWORDMAN   = 1,
+    RO_JOB_MAGE       = 2,
+    RO_JOB_ARCHER     = 3,
+    RO_JOB_ACOLYTE    = 4,
+    RO_JOB_MERCHANT   = 5,
+    RO_JOB_THIEF      = 6,
+    RO_JOB_KNIGHT     = 7,
+    RO_JOB_WIZARD     = 8,
+    RO_JOB_HUNTER     = 9,
+    RO_JOB_PRIEST     = 10,
+    RO_JOB_BLACKSMITH = 11,
+    RO_JOB_ASSASSIN   = 12,
     RO_JOB_COUNT
 } RoJobId;
 
@@ -70,6 +75,12 @@ const char *ro_job_name(RoJobId job);
 int ro_job_max_job_lv(RoJobId job);
 
 /*
+ * Returns pre-renewal maximum weight capacity (in 0.1 weight units):
+ *   max_weight = spec->max_weight + clamp(base_str, 0, 999) * 300
+ */
+int ro_job_max_weight(RoJobId job, int base_str);
+
+/*
  * Returns cumulative job-level stat bonuses for (job, job_lv).
  * Clamps job_lv to [1, max_job_lv]; returns all-zero for invalid job or Novice.
  */
@@ -96,7 +107,7 @@ int ro_job_calc_max_sp(RoJobId job, int base_lv, int total_int);
  * Checks if a character with (current_job, job_lv) meets the pre-renewal
  * job-change requirement to advance to target_job:
  *   - Novice -> any 1st job requires job_lv >= 10
- *   - Swordman -> Knight requires job_lv >= 40 (up to 50)
+ *   - 1st job -> its 2-1 job requires job_lv >= 40 (up to 50)
  * Returns 1 if allowed, 0 otherwise.
  */
 int ro_job_can_advance(RoJobId current_job, int job_lv, RoJobId target_job);
