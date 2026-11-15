@@ -2,6 +2,13 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-15 — Pre-renewal job module, monster spawn scanner, and 2x5 AI workpackage plan
+- Added the standalone pre-renewal job module (`engine/ro_jobs.h`, `engine/ro_jobs.c`, `engine/test_jobs.c`) with job specifications (`Novice`, the 6 original first jobs, and `Knight`), pre-renewal HP/SP scaling formulas, cumulative job-level stat bonus tables, and job advancement checks (`ro_job_can_advance`).
+- Added the zero-dependency rAthena monster spawn scanner (`tools/ro_mob_scan.py`, `tools/test_mob_scan.py`) and integration guides (`docs/integration-wp04.md`, `docs/integration-wp07.md`).
+- Added the coordinated 2x5 AI workpackage & reporting plan (`docs/workpackages-plan.md`) splitting Track A (Core, Jobs, Skills, Equipment & Soak-Tests: `WP-A1`..`WP-A5`) and Track B (Pipeline, Assets, UI & Host-Suites: `WP-B1`..`WP-B5`) with strict file boundaries and a shared reporting format.
+- Wired both unit-test suites into `build.sh test` (41 C checks under ASan/UBSan and 2 Python `unittest` cases).
+- Host suites: `build.sh test` green on GCC and Clang with `-Werror` (0 warnings). Device checks: **NOT RUN**.
+
 ## 2026-11-15 — Decor dithers over NPCs, and NPC feet are pinned (WP-01 / TASK-02b)
 - A decor billboard that sorts in front of an NPC and covers it now draws on the checkerboard, exactly like the existing player rule. The renderer remembers the screen box each NPC actually covered (`npc_box`, from the drawn `.act` frame) and a later decor hit tests against those boxes; 1:1 decor uses `sg_blit_key_dither`, scaled decor `sg_quad_key_dither`. Before this, a tree or building in front of a shopkeeper hid the NPC completely. The cover test for scaled decor now uses the same scaled rectangle that is drawn, so the hit test and the blit agree.
 - NPC placement already used the frame's `.act` feet origin (`ox, oy`, which `tools/ro_convert.py` derives from the frame anchor). WP-01 pins that down rather than changing it: `test_content.c` now asserts, for every NPC frame of every converted map, that the feet origin lies inside the frame it is cut from, and that every NPC stands on a walkable foot cell. That closes the "check against the client" note in `TODO.md` with a check instead of an opinion.
