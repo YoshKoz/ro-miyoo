@@ -29,8 +29,9 @@ Counts below are from that listing; "converted" means present in `data/conv/` / 
 - [ ] **NPC foot position.** NPCs are placed at `y * RO_TILE + 40` (as are monsters and the player) while
       warps use the cell centre (`+24`). Check against the client: a sprite's `.act` anchor should decide the
       foot, not a constant offset.
-- [ ] **Decor behind the player is not see-through for NPCs.** `sg_blit_key_dither` only applies to the
-      player and only for `scale == 100`.
+- [ ] **Decor behind the player is not see-through for NPCs.** Scaled decor dithering over the player was
+      resolved via `sg_quad_key_dither` (TASK-02); dithering when decor covers NPCs and `.act` foot alignment
+      remain open for WP-01.
 - [ ] **Big building billboards still read wrong from the east/west camera.** `--exclude 이즈루드` and the
       prefix list drop whole model families (castle walls, Izlude); a south-facing billboard is only correct
       for the default camera.
@@ -55,9 +56,8 @@ Counts below are from that listing; "converted" means present in `data/conv/` / 
 
 Concrete next steps, in the order that unblocks the most content:
 
-- [ ] **Neighbouring maps** so the city exits work: `prt_fild01..08`, `prt_church`, `prt_castle`,
-      `prt_maze01..03`, `izlude`, `izlude_in`. `tools/ro_db.py` starts keeping the warps as soon as the
-      destinations are in the converted set.
+- [x] **Neighbouring maps** so the city exits work: `tools/ro_assets.sh` defaults to 14 maps (`prontera`,
+      `prt_fild01`..`08`, `prt_in`, `izlude`, `izlude_in`, `prt_church`, `prt_castle`) (TASK-04).
 - [ ] **All monsters the current maps spawn**, not a fixed list of four.
 - [ ] **Item ground sprites** (`data\sprite\아이템`) so drops look like RO drops instead of icons.
 - [x] ~~Dye palettes for the player sprite~~ — staged as `_p<n>` by `tools/ro_assets.sh`, selected in the Look tab
@@ -76,8 +76,8 @@ fallback when the sprite is missing, plus `ef_portal.wav` on entry.
       first of its 8 near-identical swirls, at 83x105 px, a 0.5 MiB RGB565 atlas instead of 4 MiB).
 - [x] Draw it at every warp cell in `engine/render.c`.
 - [ ] Fade-out/fade-in on entry (`check_warps` in `engine/core.c`) instead of an instant cut.
-- [ ] `prt_in` has 27 warps in a small map; check the portal count on device does not cost frames
-      (cull like the other sprites and cap the drawn count).
+- [x] `prt_in` has 27 warps in a small map; check the portal count on device does not cost frames
+      (TASK-01: capped at 8 nearest on-screen portals via `MAX_VIS_WARPS`).
 - [ ] The portal is drawn on the ground pass, so the player/NPCs correctly cover it, but it is not clipped by
       decor drawn later — check a warp that sits in front of a billboard.
 

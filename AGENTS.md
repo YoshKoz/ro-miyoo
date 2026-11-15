@@ -23,13 +23,15 @@ Keep your workflow simple, clean, and strictly scoped.
 ## 3. Active Roadmap (Work Top-to-Bottom)
 
 ### Phase A: Polish & Bugfixes (Current Focus)
-- [ ] **TASK-01 (Portal Render Cap):** In `engine/render.c`, cap the maximum number of warp portals drawn in a single frame (e.g., max 8 closest on-screen portals) so maps with many warps like `prt_in` (27 warps) never drop frames. Add a unit/render check if applicable.
-- [ ] **TASK-02 (NPC & Decor Dithering):** In `engine/render.c`, apply `sg_blit_key_dither` when decor or large sprites overlap the player regardless of scale, and ensure consistent foot alignment.
-- [ ] **TASK-03 (Icon Cache LRU):** In `engine/render.c` (`ro_draw_icon`), replace the direct-mapped `id % ICON_CACHE` slot lookup with a proper Least-Recently-Used (LRU) lookup (matching `text_get`) so item icons never collide and reload every frame.
-- [ ] **TASK-04 (Expand Neighbouring Maps):** In `tools/ro_assets.sh` and `tools/ro_db.py`, add support and conversion targets for `prt_fild01`..`prt_fild07`, `izlude`, `izlude_in`, `prt_church`, and `prt_castle` so city exits connect to real maps.
+- [x] **TASK-01 (Portal Render Cap):** In `engine/render.c`, cap the maximum number of warp portals drawn in a single frame (e.g., max 8 closest on-screen portals) so maps with many warps like `prt_in` (27 warps) never drop frames. Add a unit/render check if applicable. *(Implemented: host-verified, device NOT RUN)*
+- [ ] **TASK-02 (NPC & Decor Dithering):**
+  - [x] **TASK-02a (Scaled Decor Dithering):** Scaled decor dithering over the player via `sg_quad_key_dither` in `soft_gfx` / `engine/render.c`. *(Implemented: host-verified, device NOT RUN)*
+  - [ ] **TASK-02b (NPC Dithering & Foot Alignment):** NPC-dithering achter decoratie en `.act`-voetuitlijning (open voor WP-01).
+- [x] **TASK-03 (Icon Cache LRU):** In `engine/render.c` (`ro_draw_icon`), replace the direct-mapped `id % ICON_CACHE` slot lookup with a proper Least-Recently-Used (LRU) lookup (matching `text_get`) so item icons never collide and reload every frame. *(Implemented: host-verified, device NOT RUN)*
+- [x] **TASK-04 (Expand Neighbouring Maps):** In `tools/ro_assets.sh` and `tools/ro_db.py`, add support and conversion targets for `prt_fild01`..`prt_fild07`, `izlude`, `izlude_in`, `prt_church`, and `prt_castle` so city exits connect to real maps. *(Implemented: host-verified, device NOT RUN)*
 
 ### Phase B: Combat & Job Progression (Novice -> Swordsman -> Knight)
-- [ ] **TASK-05 (Equipment & Weapon ATK):** Extend `RoPlayer` in `engine/core.h` / `engine/core.c` to support equipped weapon ATK and basic armor DEF instead of hardcoded `RO_WEAPON_ATK`, while keeping save-file backwards compatibility (bump `RO_SAVE_VERSION` safely or preserve v3 loading).
+- [x] **TASK-05 (Equipment & Weapon ATK):** Extend `RoPlayer` in `engine/core.h` / `engine/core.c` to support equipped weapon ATK and basic armor DEF instead of hardcoded `RO_WEAPON_ATK`, while keeping save-file backwards compatibility (bump `RO_SAVE_VERSION` safely or preserve v3 loading). *(Implemented: host-verified, device NOT RUN)*
 - [ ] **TASK-06 (Job System Foundation):** Add `job_id` (Novice, Swordsman, Knight) and job-specific HP/SP modifiers and job-level stat bonuses to `ro_recalc_stats` in `engine/core.c` following pre-renewal rAthena formulas.
 - [ ] **TASK-07 (Job Change Quest / NPC):** Add a Job Changer NPC interaction so a Novice at Job Level 10 can change into a Swordsman (and later Knight), unlocking class skills.
 
