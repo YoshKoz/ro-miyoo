@@ -122,6 +122,23 @@ static void slot_save_path(char *out, size_t n, const char *base, int slot) {
     else snprintf(out, n, "%s.s%d", base, slot);
 }
 
+/* Fill a slot's summary by reading its save. Parsing a map grid is not free, so the select screen only does this for
+ * the slot the cursor rested on (RO_SELECT_PREVIEW_MS) rather than for every slot at startup. */
+static void probe_slot(RoSlot *s, const char *map_path) {
+    RoWorld probe;
+    s->probed = 1;
+    s->have = 0;
+    s->level = s->zeny = 0;
+    s->map[0] = 0;
+    if (ro_load(&probe, s->path, map_path)) {
+        s->have = 1;
+        s->level = probe.player.level;
+        s->zeny = probe.player.gold;
+        snprintf(s->map, sizeof s->map, "%s", probe.map.name);
+        ro_world_free(&probe);
+    }
+}
+
 /* A fresh world on map_path, at the client's start cell when it is the start map. */
 static int new_game_world(RoWorld *w, const char *map_path) {
     if (!ro_world_new(w, map_path)) return 0;
@@ -201,15 +218,10 @@ int main(int argc, char **argv) {
     for (int i = 0; i < RO_SLOTS; i++) {
         memset(&slots[i], 0, sizeof slots[i]);
         slot_save_path(slots[i].path, sizeof slots[i].path, save_path, i);
-        RoWorld probe;
-        if (ro_load(&probe, slots[i].path, map_path)) {
-            slots[i].have = 1;
-            slots[i].level = probe.player.level;
-            slots[i].zeny = probe.player.gold;
-            snprintf(slots[i].map, sizeof slots[i].map, "%s", probe.map.name);
-            ro_world_free(&probe);
-        }
     }
+    /* A screenshot decides between the select screen and the world from slot 1, so that one case reads it up front.
+     * Every interactive start reads slots on demand instead, after the cursor rests. */
+    if (shot_path) probe_slot(&slots[0], map_path);
     /* The select screen is an interactive screen. Screenshots, timed runs, headless runs and an explicit --slot go
      * straight to the world, so every existing harness and device script behaves exactly as it did before. */
     /* Interactive runs always start at the select screen. Timed and headless runs skip it; a screenshot skips it only
@@ -326,6 +338,10 @@ int main(int argc, char **argv) {
      * character creation, and the world does not tick until the player is done choosing. */
     int playing = !want_select;
     if (want_select) ro_ui_open_select(&ui, slots, RO_SLOTS, chosen_slot);
+    /* Preview debounce for the select screen: the hovered slot is read only once the cursor has rested, so flicking
+     * through the list never pays for a map parse. -1 = nothing hovered yet. */
+    int hover_slot = -1;
+    Uint64 hover_since = 0;
     ro_render_set_hud(r, playing);      /* the select/create screens keep the world as a bare backdrop */
     int running = 1, quit_save = 0, startup_ok = 1, startup_frame = 0;
     Uint64 last = SDL_GetTicks64();
@@ -366,11 +382,21 @@ int main(int argc, char **argv) {
          * closes a shop does not also drink a potion. The world is paused while a window is open. */
         int ui_was_open = ro_ui_open(&ui);
         int ui_busy = ro_ui_update(&ui, &world, &uk) || ui_was_open;
+        /* Read the hovered slot after the delay, once. Resetting on every change is the point: fast browsing stays
+         * instant, and only the slot the player settles on is parsed. */
+        if (ui.mode == RO_UI_SELECT && ui.sel != hover_slot) {
+            hover_slot = ui.sel;
+            hover_since = SDL_GetTicks64();
+        }
+        if (ui.mode == RO_UI_SELECT && hover_slot >= 0 && hover_slot < ui.n_slots &&
+            !ui.slots[hover_slot].probed && SDL_GetTicks64() - hover_since >= RO_SELECT_PREVIEW_MS)
+            probe_slot(&ui.slots[hover_slot], map_path);
         /* Pre-game screens: a pick either loads that slot or starts creation for an empty one. */
         if (ui.mode == RO_UI_SELECT && ui.done) {
             int s = ui.slot;
             RoWorld loaded;
             ui.done = 0;
+            if (!ui.slots[s].probed) probe_slot(&ui.slots[s], map_path);   /* A decides load vs create */
             if (slots[s].have && ro_load(&loaded, slots[s].path, map_path)) {
                 ro_world_free(&world);
                 world = loaded;

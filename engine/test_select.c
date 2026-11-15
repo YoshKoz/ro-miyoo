@@ -61,6 +61,7 @@ static void select_tests(void) {
           ui.slots[0].map);
     CHECK(ui.slots[1].have == 0 && ui.slots[2].have == 1, "select: empty and occupied slots are distinguished");
 
+
     step(&ui, &w, DOWN);
     CHECK(ui.sel == 2, "select: DOWN moves to the next slot (%d)", ui.sel + 1);
     step(&ui, &w, DOWN);
@@ -75,6 +76,18 @@ static void select_tests(void) {
     CHECK(ui.slot == RO_SLOTS - 1 && ui.done == 1, "select: A picks the highlighted slot (%d) and reports done",
           ui.slot + 1);
     CHECK(ui.mode == RO_UI_SELECT, "select: the mode stays SELECT after a pick; the caller decides what follows");
+    /* Lazy reading: a slot the caller has not looked at yet must not claim to be empty. The screen shows "..." for
+     * those, and main.c reads one only after the cursor rests (RO_SELECT_PREVIEW_MS). */
+    RoSlot lazy[RO_SLOTS];
+    memset(lazy, 0, sizeof lazy);
+    snprintf(lazy[0].path, sizeof lazy[0].path, "save.dat");
+    ro_ui_open_select(&ui, lazy, RO_SLOTS, 0);
+    CHECK(ui.slots[0].probed == 0 && ui.slots[0].have == 0,
+          "select: an unread slot is neither probed nor reported as an empty character");
+    lazy[0].probed = 1;
+    ro_ui_open_select(&ui, lazy, RO_SLOTS, 0);
+    CHECK(ui.slots[0].probed == 1 && ui.slots[0].have == 0,
+          "select: a read slot with no save is an empty slot (A creates)");
 }
 
 /* ---- creation ---- */

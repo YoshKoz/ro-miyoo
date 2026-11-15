@@ -319,7 +319,10 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
             draw_row_bg(r, i, i == ui->sel);
             snprintf(line, sizeof line, "Slot %d", i + 1);
             ro_draw_text(r, line, PX + 20, y + 4, 30, 34, 50);
-            if (ui->slots[i].have) {
+            if (!ui->slots[i].probed) {
+                /* Not read yet: the caller loads a slot only after the cursor rests (RO_SELECT_PREVIEW_MS). */
+                ro_draw_text(r, i == ui->sel ? "reading..." : "...", PX + 120, y + 4, 70, 74, 96);
+            } else if (ui->slots[i].have) {
                 snprintf(line, sizeof line, "Lv %d   %s   %d z", ui->slots[i].level,
                          ui->slots[i].map[0] ? ui->slots[i].map : "-", ui->slots[i].zeny);
                 ro_draw_text(r, line, PX + 120, y + 4, 30, 34, 50);

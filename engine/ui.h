@@ -16,11 +16,17 @@ typedef struct { int up, down, left, right, a, b, start; } RoUiKeys;
 
 typedef struct {
     char path[300];          /* the save file this slot reads and writes */
-    int have;                /* 1 = a loadable save is present */
-    int level;               /* summary, meaningful only when have */
+    int probed;              /* 1 = the caller has read this slot; 0 = not looked at yet */
+    int have;                /* 1 = a loadable save is present (meaningful only when probed) */
+    int level;               /* summary, meaningful only when probed and have */
     int zeny;
     char map[RO_NAME_LEN];   /* the map the save names */
 } RoSlot;
+
+/* How long the cursor must rest on a slot before its summary is loaded. Reading a save parses a whole map grid, so
+ * browsing the list must not trigger it: with the delay, flicking through slots stays instant and only the slot the
+ * player actually stops on costs a load. */
+#define RO_SELECT_PREVIEW_MS 1500
 
 enum { RO_UI_NONE = 0, RO_UI_MENU, RO_UI_SHOP, RO_UI_SELECT, RO_UI_CREATE };
 enum { RO_TAB_ITEMS = 0, RO_TAB_STATUS, RO_TAB_LOOK, RO_TAB_COUNT };
