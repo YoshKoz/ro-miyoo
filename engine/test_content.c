@@ -444,7 +444,7 @@ static void placement(void) {
 
         /* NPCs: a drawable sprite, a cell inside the map, and a walkable cell within the talk range ro_npc_near
          * uses (|dx|,|dy| <= 2) so nothing can be stranded behind walls or left invisible. */
-        int spriteless = 0, outside = 0, stranded = 0;
+        int spriteless = 0, outside = 0, stranded = 0, bad_anchor = 0, blocked_foot = 0;
         for (int i = 0; i < w.map.n_npcs; i++) {
             const RoNpc *n = &w.map.npcs[i];
             snprintf(path, sizeof path, "assets/sprites/npc_%s.rspr", n->sprite);
@@ -452,9 +452,18 @@ static void placement(void) {
             RoSprMeta s;
             int ok = sb && ro_rspr_parse(sb, len, &s);
             if (!ok || s.n_actions < 1 || s.a[0].n < 1) spriteless++;
-            if (ok) ro_rspr_free(&s);
+            if (ok) {
+                /* The .act feet origin (ox, oy) is the ground point draw_frame uses. It has to land inside the
+                 * frame the atlas cuts, or the sprite floats above or sinks into its cell. */
+                for (int fr = 0; fr < s.a[0].n; fr++) {
+                    const RoSprFrame *f = &s.a[0].f[fr];
+                    if (f->ox < 0 || f->oy < 0 || f->ox > f->w || f->oy > f->h) bad_anchor++;
+                }
+                ro_rspr_free(&s);
+            }
             free(sb);
             if (n->x < 0 || n->y < 0 || n->x >= w.map.w || n->y >= w.map.h) { outside++; continue; }
+            if (!ro_map_walkable(&w, n->x, n->y)) blocked_foot++;
             int reach = 0;
             for (int dy = -2; dy <= 2 && !reach; dy++)
                 for (int dx = -2; dx <= 2 && !reach; dx++)
@@ -465,6 +474,9 @@ static void placement(void) {
               spriteless);
         CHECK(outside == 0 && stranded == 0, "B01 npc: %s NPC cells inside the map and reachable (%d outside, %d stranded)",
               MAPS[k], outside, stranded);
+        CHECK(bad_anchor == 0, "B01 npc: %s every .act frame puts its feet origin inside the frame (%d out of range)",
+              MAPS[k], bad_anchor);
+        CHECK(blocked_foot == 0, "B01 npc: %s every NPC stands on a walkable foot cell (%d blocked)", MAPS[k], blocked_foot);
         ro_world_free(&w);
     }
 }

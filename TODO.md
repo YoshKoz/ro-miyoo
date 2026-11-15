@@ -26,12 +26,14 @@ Counts below are from that listing; "converted" means present in `data/conv/` / 
       `round(-min)` as the foot anchor while the image size is `ceil(max - min)`, so one Prontera type had
       `ay 58` on a 56 px billboard. `ro_rdec_parse` rejects the whole file for that, so Prontera drew 0 of its
       165 types / 1302 placements. Anchors are clamped now; A01 in `test_content.c` asserts it.
-- [ ] **NPC foot position.** NPCs are placed at `y * RO_TILE + 40` (as are monsters and the player) while
-      warps use the cell centre (`+24`). Check against the client: a sprite's `.act` anchor should decide the
-      foot, not a constant offset.
-- [ ] **Decor behind the player is not see-through for NPCs.** Scaled decor dithering over the player was
-      resolved via `sg_quad_key_dither` (TASK-02); dithering when decor covers NPCs and `.act` foot alignment
-      remain open for WP-01.
+- [x] **NPC foot position.** Checked, no offset bug: `draw_frame` already places each frame by the `.act`
+      feet origin (`ox, oy`), and NPC, monster and player share the same cell-to-world rule. `test_content.c`
+      now asserts for every NPC frame of every converted map that the feet origin lies inside the frame, and
+      that each NPC stands on a walkable foot cell (host-verified, device NOT RUN).
+- [x] **Decor behind the player is not see-through for NPCs.** A decor billboard that sorts in front of an NPC
+      and covers it is now dithered over the pixels that NPC actually drew, the same rule the player already
+      had; scaled decor uses `sg_quad_key_dither`, 1:1 decor `sg_blit_key_dither` (WP-01, host-verified, device
+      NOT RUN).
 - [ ] **Big building billboards still read wrong from the east/west camera.** `--exclude 이즈루드` and the
       prefix list drop whole model families (castle walls, Izlude); a south-facing billboard is only correct
       for the default camera.

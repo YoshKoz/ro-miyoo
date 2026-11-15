@@ -1025,6 +1025,10 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     prof_mark(r, RP_SHADOW, &prof_t);
 
     int player_drawn = 0;
+    /* Screen boxes of the NPCs already drawn. A decor billboard that sorts in front of an NPC and covers it is
+     * dithered, so the NPC keeps showing through the same way the player does. */
+    int npc_drawn = 0;
+    int npc_box[RO_MAX_NPCS][4];
     for (int i = 0; i < n; i++) {
         if (ents[i].kind == 2) player_drawn = 1;
         if (ents[i].kind == 0) {
@@ -1066,16 +1070,28 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             float fx = cam_x(&cam, np->x * RO_TILE + 24, np->y * RO_TILE + 40);
             float fy = cam_y(&cam, np->x * RO_TILE + 24, np->y * RO_TILE + 40);
             const Spr *ns = npc_sprite(r, np->sprite);
+            const SprFrame *nf = NULL;
             int ro_dir = (4 - np->dir) & 7;                  /* rAthena 0 N counter-clockwise -> act 0 S clockwise */
             ro_dir = ro_view_ro_dir(cam.yaw, ro_dir);        /* turn the act direction with the camera */
             if (ns && ns->n_actions > ro_dir && ns->a[ro_dir].n) {
                 const SprAction *a = &ns->a[ro_dir];
-                draw_frame(r, ns, &a->f[(t_ms / (a->delay ? a->delay : 150)) % a->n], fx, fy);
+                nf = &a->f[(t_ms / (a->delay ? a->delay : 150)) % a->n];
+                draw_frame(r, ns, nf, fx, fy);
             } else {
                 float u0, v0, u1, v1;
                 ro_atlas_player_uv(0, 0, &u0, &v0, &u1, &v1);
                 float hs = 24.0f * ZOOM * 1.6f;
                 atlas_quad(r, (int)(fx - hs), (int)(fy - 2 * hs + 4), (int)(fx + hs), (int)(fy + 4), u0, v0, u1, v1);
+            }
+            /* The .act frame's own feet origin (ox, oy) decides where the sprite stands; record the pixels it
+             * actually covered so decor drawn later can dither instead of hiding it. */
+            if (nf && npc_drawn < RO_MAX_NPCS) {
+                int bx = (int)floorf(fx - nf->ox), by = (int)floorf(fy - nf->oy);
+                npc_box[npc_drawn][0] = bx;
+                npc_box[npc_drawn][1] = by;
+                npc_box[npc_drawn][2] = bx + nf->w;
+                npc_box[npc_drawn][3] = by + nf->h;
+                npc_drawn++;
             }
         } else if (ents[i].kind == 3) {
             const RoDecInst *d = &r->dec.meta.i[ents[i].idx];
@@ -1084,24 +1100,26 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             if (!tex) continue;
             int fx = (int)floorf(cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE));
             int fy = (int)floorf(cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE));
-            /* in front of the player (drawn after it) and covering it: see-through so the player stays visible */
+            /* Scaled decor gets the same see-through rule as 1:1 decor: a building or a tree drawn larger than
+             * its bitmap hid the player completely, which is the same bug at a different scale. */
+            float s = (float)d->scale / 100.0f;
+            int x0 = fx - (int)((float)t->ax * s), y0 = fy - (int)((float)t->ay * s);
+            int x1 = x0 + (int)((float)t->w * s + 0.5f), y1 = y0 + (int)((float)t->h * s + 0.5f);
+            /* in front of the player or an NPC (drawn after it) and covering it: see-through so it stays visible */
             int pcx = (int)cam_x(&cam, p->pos.x + 24, p->pos.y + 40);
             int pcy = (int)cam_y(&cam, p->pos.x + 24, p->pos.y + 40);
             int px0 = pcx - 16, px1 = pcx + 16, py1 = pcy, py0 = py1 - 60;
-            int cover = player_drawn && fx - t->ax < px1 && fx - t->ax + t->w > px0 && fy - t->ay < py1 && fy > py0;
+            int cover = player_drawn && x0 < px1 && x1 > px0 && y0 < py1 && y1 > py0;
+            for (int k = 0; k < npc_drawn && !cover; k++)
+                cover = x0 < npc_box[k][2] && x1 > npc_box[k][0] && y0 < npc_box[k][3] && y1 > npc_box[k][1];
             if (d->scale == 100 && cover) {
                 sg_blit_key_dither(scr, tex, 0, 0, t->w, t->h, fx - t->ax, fy - t->ay, (uint16_t)KEY);
             } else if (d->scale == 100) {
                 sg_blit_key(scr, tex, 0, 0, t->w, t->h, fx - t->ax, fy - t->ay, (uint16_t)KEY);
             } else {
-                /* Scaled decor gets the same see-through rule as 1:1 decor: a building or a tree drawn larger than
-                 * its bitmap hid the player completely, which is the same bug at a different scale. */
-                float s = (float)d->scale / 100.0f;
                 const int32_t uv[8] = { 0, 0, t->w << 16, 0, 0, t->h << 16, t->w << 16, t->h << 16 };
-                int qx0 = fx - (int)((float)t->ax * s), qy0 = fy - (int)((float)t->ay * s);
-                int qx1 = fx + (int)((float)(t->w - t->ax) * s), qy1 = fy + (int)((float)(t->h - t->ay) * s);
-                if (cover) sg_quad_key_dither(scr, qx0, qy0, qx1, qy1, tex, uv, (uint16_t)KEY);
-                else sg_quad_key(scr, qx0, qy0, qx1, qy1, tex, uv, (uint16_t)KEY);
+                if (cover) sg_quad_key_dither(scr, x0, y0, x1, y1, tex, uv, (uint16_t)KEY);
+                else sg_quad_key(scr, x0, y0, x1, y1, tex, uv, (uint16_t)KEY);
             }
         } else {
             int attacking = p->attack_cd > 28;

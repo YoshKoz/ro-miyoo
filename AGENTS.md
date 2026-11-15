@@ -24,9 +24,9 @@ Keep your workflow simple, clean, and strictly scoped.
 
 ### Phase A: Polish & Bugfixes (Current Focus)
 - [x] **TASK-01 (Portal Render Cap):** In `engine/render.c`, cap the maximum number of warp portals drawn in a single frame (e.g., max 8 closest on-screen portals) so maps with many warps like `prt_in` (27 warps) never drop frames. Add a unit/render check if applicable. *(Implemented: host-verified, device NOT RUN)*
-- [ ] **TASK-02 (NPC & Decor Dithering):**
+- [x] **TASK-02 (NPC & Decor Dithering):**
   - [x] **TASK-02a (Scaled Decor Dithering):** Scaled decor dithering over the player via `sg_quad_key_dither` in `soft_gfx` / `engine/render.c`. *(Implemented: host-verified, device NOT RUN)*
-  - [ ] **TASK-02b (NPC Dithering & Foot Alignment):** NPC-dithering achter decoratie en `.act`-voetuitlijning (open voor WP-01).
+  - [x] **TASK-02b (NPC Dithering & Foot Alignment):** Decor that sorts in front of an NPC now dithers over the pixels that NPC actually drew, so the NPC stays visible like the player does. Every `.act` frame's own feet origin drives placement, pinned by assertions on all NPCs of the three converted maps. *(Implemented: host-verified, device NOT RUN)*
 - [x] **TASK-03 (Icon Cache LRU):** In `engine/render.c` (`ro_draw_icon`), replace the direct-mapped `id % ICON_CACHE` slot lookup with a proper Least-Recently-Used (LRU) lookup (matching `text_get`) so item icons never collide and reload every frame. *(Implemented: host-verified, device NOT RUN)*
 - [x] **TASK-04 (Expand Neighbouring Maps):** In `tools/ro_assets.sh` and `tools/ro_db.py`, add support and conversion targets for `prt_fild01`..`prt_fild07`, `izlude`, `izlude_in`, `prt_church`, and `prt_castle` so city exits connect to real maps. *(Implemented: host-verified, device NOT RUN)*
 
