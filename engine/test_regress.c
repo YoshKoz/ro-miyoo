@@ -345,6 +345,22 @@ int main(void) {
         CHECK(ro_db_parse(mb.b, mb.n, ib.b, ib.n) && ro_mon_count() == 1 && ro_mon_index(1002) == 0 &&
                   ro_mon_def(0)->drops[0].item == 909 && ro_item_known(909) && !ro_item_known(502),
               "valid game db parses (1 monster, drops resolve to items)");
+        CHECK(ro_mon_size(0) == RO_SIZE_MEDIUM && ro_mon_race(0) == RO_RACE_PLANT &&
+                  ro_mon_element(0) == RO_ELE_EARTH,
+              "monster size/race/element come from the db record, not from the monster id");
+        {
+            /* The same id (1002 Poring) with different bytes must report the bytes: no per-id switch survives. */
+            static Buf m2, i2;
+            m2.n = mb.n; memcpy(m2.b, mb.b, (size_t)mb.n);
+            i2.n = ib.n; memcpy(i2.b, ib.b, (size_t)ib.n);
+            m2.b[6 + 89] = RO_SIZE_LARGE; m2.b[6 + 90] = RO_RACE_ANGEL;
+            m2.b[6 + 91] = RO_ELE_HOLY; m2.b[6 + 92] = 4;
+            CHECK(ro_db_parse(m2.b, m2.n, i2.b, i2.n) && ro_mon_size(0) == RO_SIZE_LARGE &&
+                      ro_mon_race(0) == RO_RACE_ANGEL && ro_mon_element(0) == RO_ELE_HOLY,
+                  "a Poring record carrying Large/Angel/Holy reports that data (no id switch)");
+            m2.b[6 + 89] = RO_SIZE_LARGE + 1;
+            CHECK(!ro_db_parse(m2.b, m2.n, i2.b, i2.n), "an out-of-range monster size is rejected");
+        }
         int t_ok = 1;
         for (long cut = 0; cut < mb.n; cut++) if (ro_db_parse(mb.b, cut, ib.b, ib.n)) t_ok = 0;
         for (long cut = 0; cut < ib.n; cut++) if (ro_db_parse(mb.b, mb.n, ib.b, cut)) t_ok = 0;

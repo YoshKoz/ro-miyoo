@@ -10,6 +10,7 @@ Selected changes from git history and the recorded tests. No release has been pu
 - **Kafra storage window (`RO_UI_STORAGE`):** inventory on the left, storage on the right, `</>` switches pane, `A` moves one item each way. Kafra NPCs keep setting the respawn point and healing.
 - New SDL-free `engine/test_ui_windows.c` (17 checks: equipped rows, take-off, confirm accept/decline, storage both ways) runs in `build.sh test`; golden-frame baselines regenerated for the new Status/HUD drawing (0/128 blocks off); `tools/hostcheck.sh` still passes all 48 UI edge scenarios.
 
+
 ## 2026-11-16 — Monster size/race/element come from `mobs.rdb`, not from per-id switches
 - `RoMonDef` now carries `size`, `race`, `element` and `element_level`, filled from the `mobs.rdb` record (the format already stored them since the first converter run — the engine was ignoring them) and from the built-in rows for the asset-free monsters.
 - `ro_mon_size()`, `ro_mon_element()` and `ro_mon_race()` return the definition's data; the three hand-written switch tables (~150 lines of ids) are gone, so a monster the engine has never heard of can no longer be silently misclassified, and the maps' monsters get exactly what `db/pre-re/mob_db.yml` says. `ro_db_parse` validates the new bytes (size ≤ Large, race/element in range, element level ≤ 4).

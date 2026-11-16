@@ -19,11 +19,11 @@
  * placeholder loot, not RO's (the real tables come from mobs.rdb). */
 static const RoMonDef MON_BUILTIN[MON_BUILTIN_COUNT] = {
     { 1002, "Poring", "poring", 1, 50, 7, 10, 0, 5, 1, 1, 1, 0, 6, 30, 2, 1, 400, 1872, 1, 10, 12, 0x83,
-      1, { { ITEM_POTION, 3000 } } },
+      1, { { ITEM_POTION, 3000 } }, RO_SIZE_MEDIUM, RO_RACE_PLANT, RO_ELE_WATER, 1 },
     { 1063, "Lunatic", "lunatic", 3, 60, 9, 12, 0, 20, 1, 1, 1, 1, 8, 60, 6, 2, 200, 1456, 1, 10, 12, 0x81,
-      1, { { ITEM_POTION, 2000 } } },
+      1, { { ITEM_POTION, 2000 } }, RO_SIZE_SMALL, RO_RACE_BRUTE, RO_ELE_NEUTRAL, 3 },
     { 1007, "Fabre", "fabre", 2, 63, 8, 11, 0, 0, 1, 2, 4, 1, 7, 5, 3, 2, 400, 1672, 1, 10, 12, 0x81,
-      1, { { ITEM_POTION_HIGH, 1500 } } },
+      1, { { ITEM_POTION_HIGH, 1500 } }, RO_SIZE_SMALL, RO_RACE_INSECT, RO_ELE_EARTH, 1 },
 };
 
 /* Built-in healing, usable, card & equipment items: rAthena db/pre-re/item_db_*.yml @ 1ca3e77009. */
@@ -487,11 +487,15 @@ int ro_db_parse(const uint8_t *mb, long ml, const uint8_t *ib, long il) {
         uint32_t bexp = rd32(q + 70), jexp = rd32(q + 74);
         d->walk_ms = (int)rd16(q + 78); d->attack_delay_ms = (int)rd16(q + 80);
         d->range = q[86]; d->skill_range = q[87]; d->chase_range = q[88];
+        /* mob_db.yml Size/Race/Element/ElementLevel travel in the record: the engine reads them from the
+         * definition instead of re-deriving them from the monster id. */
+        d->size = q[89]; d->race = q[90]; d->element = q[91]; d->element_level = q[92];
         d->mode = (int)rd32(q + 93);
         d->n_drops = q[97];
         if (d->level < 1 || d->level > 999 || hp < 1 || hp > 100000000u || d->atk_min > d->atk_max ||
             bexp > 100000000u || jexp > 100000000u || d->walk_ms < 20 || d->walk_ms > 5000 || d->range > 30 ||
-            d->skill_range > 30 || d->chase_range > 30 || d->n_drops > RO_MAX_DROPS || d->def > 1000)
+            d->skill_range > 30 || d->chase_range > 30 || d->n_drops > RO_MAX_DROPS || d->def > 1000 ||
+            d->size > RO_SIZE_LARGE || d->race >= RO_RACE_COUNT || d->element >= RO_ELE_COUNT || d->element_level > 4)
             return 0;
         d->hp = (int)hp; d->exp = (int)bexp; d->job_exp = (int)jexp;
         for (int k = 0; k < d->n_drops; k++) {
@@ -1118,126 +1122,22 @@ int ro_weapon_mastery_atk(const RoPlayer *p) {
     return 0;
 }
 
-/* Pre-renewal monster size classification (db/pre-re/mob_db.yml @ 1ca3e77009). */
+/* Pre-renewal monster size from db/pre-re/mob_db.yml (mobs.rdb `Size` / the built-in row). */
 int ro_mon_size(int mon_type) {
-    int id = ro_mon_def(mon_type)->id;
-    switch (id) {
-    case 1019: /* Peco Peco */
-    case 1023: /* Orc Warrior / Ambernite */
-    case 1033: /* Elder Willow */
-    case 1038: /* Osiris */
-    case 1039: /* Baphomet */
-    case 1042: /* Steel Chonchon */
-        return RO_SIZE_LARGE;
-    case 1009: /* Condor */
-    case 1010: /* Willow */
-    case 1012: /* Roda Frog */
-    case 1013: /* Wolf */
-    case 1014: /* Spore */
-    case 1015: /* Zombie */
-    case 1018: /* Creamy */
-    case 1031: /* Poporing */
-    case 1052: /* Rocker */
-    case 1053: /* Thief Bug Female */
-    case 1054: /* Thief Bug Male */
-    case 1076: /* Skeleton */
-    case 1077: /* Poison Spore */
-        return RO_SIZE_MEDIUM;
-    default:
-        return RO_SIZE_SMALL;
-    }
+    int v = ro_mon_def(mon_type)->size;
+    return (v < RO_SIZE_SMALL || v > RO_SIZE_LARGE) ? RO_SIZE_SMALL : v;
 }
 
-/* Pre-renewal monster element & race classification (db/pre-re/mob_db.yml @ 1ca3e77009, WP-A18/WP-A19). */
+/* Pre-renewal monster element from db/pre-re/mob_db.yml (mobs.rdb `Element`), and its level. */
 int ro_mon_element(int mon_type) {
-    int id = ro_mon_def(mon_type)->id;
-    switch (id) {
-    case 1002: /* Poring */
-    case 1012: /* Roda Frog */
-    case 1014: /* Spore */
-    case 1023: /* Ambernite */
-        return RO_ELE_WATER;
-    case 1004: /* Hornet */
-    case 1009: /* Condor */
-    case 1011: /* Chonchon */
-    case 1018: /* Creamy */
-    case 1042: /* Steel Chonchon */
-        return RO_ELE_WIND;
-    case 1005: /* Familiar */
-    case 1039: /* Baphomet */
-    case 1051: /* Thief Bug */
-    case 1053: /* Thief Bug Female */
-    case 1054: /* Thief Bug Male */
-    case 1086: /* Golden Thief Bug */
-        return RO_ELE_SHADOW;
-    case 1007: /* Fabre */
-    case 1008: /* Pupa */
-    case 1010: /* Willow */
-    case 1013: /* Wolf */
-    case 1020: /* Mandragora */
-    case 1052: /* Rocker */
-    case 1094: /* Andre */
-        return RO_ELE_EARTH;
-    case 1019: /* Peco Peco */
-    case 1033: /* Elder Willow */
-    case 1113: /* Drops */
-        return RO_ELE_FIRE;
-    case 1031: /* Poporing */
-    case 1077: /* Poison Spore */
-        return RO_ELE_POISON;
-    case 1015: /* Zombie */
-    case 1038: /* Osiris */
-    case 1076: /* Skeleton */
-        return RO_ELE_UNDEAD;
-    default:
-        return RO_ELE_NEUTRAL;
-    }
+    int v = ro_mon_def(mon_type)->element;
+    return (v < RO_ELE_NEUTRAL || v > RO_ELE_UNDEAD) ? RO_ELE_NEUTRAL : v;
 }
 
+/* Pre-renewal monster race from db/pre-re/mob_db.yml (mobs.rdb `Race`). */
 int ro_mon_race(int mon_type) {
-    int id = ro_mon_def(mon_type)->id;
-    switch (id) {
-    case 1002: /* Poring */
-    case 1113: /* Drops */
-    case 1010: /* Willow */
-    case 1014: /* Spore */
-    case 1020: /* Mandragora */
-    case 1031: /* Poporing */
-    case 1033: /* Elder Willow */
-    case 1077: /* Poison Spore */
-        return RO_RACE_PLANT;
-    case 1004: /* Hornet */
-    case 1007: /* Fabre */
-    case 1008: /* Pupa */
-    case 1011: /* Chonchon */
-    case 1018: /* Creamy */
-    case 1042: /* Steel Chonchon */
-    case 1051: /* Thief Bug */
-    case 1052: /* Rocker */
-    case 1053: /* Thief Bug Female */
-    case 1054: /* Thief Bug Male */
-    case 1086: /* Golden Thief Bug */
-    case 1094: /* Andre */
-        return RO_RACE_INSECT;
-    case 1005: /* Familiar */
-    case 1006: /* Thief Bug Larva */
-    case 1063: /* Lunatic */
-    case 1009: /* Condor */
-    case 1013: /* Wolf */
-    case 1019: /* Peco Peco */
-        return RO_RACE_BRUTE;
-    case 1012: /* Roda Frog */
-    case 1023: /* Ambernite */
-        return RO_RACE_FISH;
-    case 1015: /* Zombie */
-    case 1038: /* Osiris */
-    case 1076: /* Skeleton */
-        return RO_RACE_UNDEAD;
-    case 1039: /* Baphomet */
-        return RO_RACE_DEMON;
-    default:
-        return RO_RACE_FORMLESS;
-    }
+    int v = ro_mon_def(mon_type)->race;
+    return (v < RO_RACE_FORMLESS || v > RO_RACE_DRAGON) ? RO_RACE_FORMLESS : v;
 }
 
 int ro_mon_is_boss(int mon_type) {
