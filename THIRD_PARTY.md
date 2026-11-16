@@ -25,11 +25,11 @@ These are supplied outside the repository. Some are linked into the program; oth
 | Liberation Sans | System font copied during asset staging | SIL Open Font License 1.1; `FONT` can select another font |
 | `extract-grf.mjs` | User-supplied external tool | Authorship and license are not recorded here |
 
-The game draws in software. EGL/GLES libraries remain SDL link dependencies and may still be packaged. Their presence does not mean the game uses the old OpenGL renderer.
+The game draws in software. EGL/GLES remain SDL link dependencies supplied by the device firmware; the package does not bundle replacements. The optional OpenGL benchmark uses those firmware libraries.
 
 ## Ragnarok assets
 
-Ragnarok Online artwork, maps, music and sounds belong to their respective rights holders. Supply your own client data for conversion. The repository's ignore rules exclude the GRF, extracted files, converted assets and build output; those files are not part of the source package.
+Ragnarok Online artwork, maps, music, sounds and client fonts belong to their respective rights holders. The repository currently tracks `data/conv/` and selected `data/raw/` files following the owner's 2026-11-15 data inclusion decision. The project's GPL license covers its code; it does not relicense those client files. GRFs, local `assets/` and build output remain ignored. Rebuilding the conversion requires your own client data.
 
 Do not add client data or converted assets to source commits. The conversion tools and package scripts are included; the required `extract-grf.mjs` is not. Music is copied from a separate client BGM directory.
 
