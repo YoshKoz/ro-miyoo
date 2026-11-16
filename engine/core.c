@@ -1352,6 +1352,7 @@ int ro_world_new(RoWorld *w, const char *map_path) {
     memcpy(w->save_map, w->map.name, sizeof w->save_map);
     w->save_x = w->map.spawn_x; w->save_y = w->map.spawn_y;
     w->talk_npc = -1;
+    w->pending_job = -1;
     return 1;
 }
 
@@ -1880,6 +1881,25 @@ static int *equip_slot_ref(RoPlayer *p, int slot) {
     case RO_EQUIP_ACC:     return &p->equip_acc;
     default:               return NULL;
     }
+}
+
+static const int *equip_slot_view(const RoPlayer *p, int slot) {
+    if (!p) return NULL;
+    switch (slot) {
+    case RO_EQUIP_WEAPON:  return &p->equip_weapon;
+    case RO_EQUIP_ARMOR:   return &p->equip_armor;
+    case RO_EQUIP_SHIELD:  return &p->equip_shield;
+    case RO_EQUIP_HEAD:    return &p->equip_head;
+    case RO_EQUIP_GARMENT: return &p->equip_garment;
+    case RO_EQUIP_FOOT:    return &p->equip_foot;
+    case RO_EQUIP_ACC:     return &p->equip_acc;
+    default: return NULL;
+    }
+}
+
+int ro_equip_id(const RoPlayer *p, int slot) {
+    const int *v = equip_slot_view(p, slot);
+    return v ? *v : 0;
 }
 
 static void recalc_equip_def(RoPlayer *p) {
@@ -3251,8 +3271,9 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         const RoNpc *npc = &w->map.npcs[w->talk_npc];
         int target_job = ro_npc_job_target(npc, p->job_id);
         if (ro_npc_is_kafra(npc)) {
+            /* The Kafra sets the respawn point (and heals) here; the UI opens the storage window from talk_npc,
+             * which is why it is not cleared. */
             ro_kafra_use(w);
-            w->talk_npc = -1;
         } else if (ro_npc_is_healer(npc)) {
             p->hp = p->max_hp;
             p->sp = p->max_sp;
@@ -3273,7 +3294,9 @@ void ro_tick(RoWorld *w, const RoInput *in) {
                 ro_msg(w, "Entered Prontera Culvert (prt_sewb1)!");
             w->talk_npc = -1;
         } else if (target_job >= 0) {
-            ro_job_change(w, target_job);
+            /* Never advance on the button press: a job change resets job_level/job_exp, so the UI asks first and
+             * calls ro_job_change() only after the player confirms. */
+            w->pending_job = target_job;
             w->talk_npc = -1;
         }
     } else if (in->interact) {
