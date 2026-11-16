@@ -91,6 +91,21 @@ static void park_monsters(RoWorld *w) {
 /* ---- A01: start, map and db selection, asset inventory ---- */
 static void start_and_assets(void) {
     CHECK(ro_db_load("assets/db"), "A01 db: assets/db/mobs.rdb + items.rdb load (%d monsters)", ro_mon_count());
+
+    /* Element/race classification must match rAthena db/pre-re/mob_db.yml for the monsters in this slice; Drops
+     * is Fire/Plant there and must not fall through to the Neutral/Formless default. */
+    {
+        int poring = ro_mon_index(1002), drops = ro_mon_index(1113), pupa = ro_mon_index(1008);
+        if (poring >= 0)
+            CHECK(ro_mon_element(poring) == RO_ELE_WATER && ro_mon_race(poring) == RO_RACE_PLANT,
+                  "A02 bestiary: Poring is Water/Plant per mob_db.yml");
+        if (pupa >= 0)
+            CHECK(ro_mon_element(pupa) == RO_ELE_EARTH && ro_mon_race(pupa) == RO_RACE_INSECT,
+                  "A02 bestiary: Pupa is Earth/Insect per mob_db.yml");
+        if (drops >= 0)
+            CHECK(ro_mon_element(drops) == RO_ELE_FIRE && ro_mon_race(drops) == RO_RACE_PLANT,
+                  "A02 bestiary: Drops is Fire/Plant per mob_db.yml");
+    }
     CHECK(ro_mon_count() > 0 && ro_item_known(ITEM_POTION) && strcmp(ro_item_def(ITEM_POTION)->name, "Red Potion") == 0,
           "A01 db: Red Potion (501) is known with its client name");
 

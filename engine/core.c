@@ -1180,6 +1180,7 @@ int ro_mon_element(int mon_type) {
         return RO_ELE_EARTH;
     case 1019: /* Peco Peco */
     case 1033: /* Elder Willow */
+    case 1113: /* Drops */
         return RO_ELE_FIRE;
     case 1031: /* Poporing */
     case 1077: /* Poison Spore */
@@ -1197,6 +1198,7 @@ int ro_mon_race(int mon_type) {
     int id = ro_mon_def(mon_type)->id;
     switch (id) {
     case 1002: /* Poring */
+    case 1113: /* Drops */
     case 1010: /* Willow */
     case 1014: /* Spore */
     case 1020: /* Mandragora */
