@@ -2,6 +2,11 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-16 — Measured performance budget: `docs/perf-budget.md` and `tools/perf_snapshot.sh`
+- Added a reproducible per-frame cost snapshot (`tools/perf_snapshot.sh`, maps x camera yaws, parses the engine's own `perf`/`prof` log lines) and `docs/perf-budget.md` with the numbers, the structural reasons they stay bounded (fixed 256/64-entry tables, 96/64-entry LRUs, 6 MiB decor budget, no steady-state allocation) and what is still unverified.
+- Measured on this host after #74: worst draw **0.73 ms/frame** and worst total **<0.9 ms/frame** across all 24 map/yaw cells (budget 16.7 ms), `tick ≈ 0.00` ms, peak `VmHWM` ~32 MB (device budget 48 MB), and a 60 s 140-monster soak with **flat RSS** (31,936 → 32,000 kB, no leak). `gcc -fanalyzer` on `engine/core.c`: no findings.
+- The snapshot only fails on catastrophic values (draw > 8 ms/frame or RSS > 200 MB) so it can be used as a smoke check without making CI flaky on shared runners.
+
 ## 2026-11-16 — Repository maintenance, complete equipment saves and firmware EGL
 
 - Rewrote the README around the shipped three-map slice, the 14-map conversion target, current core features versus unfinished UI/content work, reproducible host commands and dated device evidence. Added native-filesystem guidance for WSL builds. Corrected BUILD and dependency notes: `data/conv/` and selected `data/raw/` files are tracked; their client-data terms are separate from the code license. Marked TODO's older measurements as historical (the v3-only standalone save inspector it listed was already fixed in #75).
