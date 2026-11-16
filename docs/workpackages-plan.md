@@ -94,13 +94,89 @@ Om te voorkomen dat twee AI's tegelijkertijd in dezelfde C- of Python-bestanden 
   3. Breid `engine/test_jobs.c` uit met HP/SP- en stat-bonus-assertions voor alle 13 klassen (`Novice` + 6 eerste klassen + 6 tweede klassen).
 - **Bestanden:** `engine/ro_jobs.h`, `engine/ro_jobs.c`, `engine/test_jobs.c`, `engine/core.c`.
 
-#### `WP-A10` — `CNT-011a`: Kafra Save/Heal NPC Service, Multi-Map Travel Soak & Docs Sync ✅ *(Klaar in PR #71)*
+#### `WP-A10` — `CNT-011a`: Kafra Save/Heal NPC Service, Multi-Map Travel Soak & Docs Sync ✅ *(Klaar in PR #72)*
 - **Doel:** Voeg Kafra-interactie (Save Point vastleggen + HP/SP-service) toe en bewijs dat herhaald reizen over kaarten 0 bytes geheugengroei veroorzaakt.
 - **Taken:**
   1. Herken `Kafra` NPC's in `ro_tick`: interactie met een Kafra NPC legt `w->save_map`, `w->save_x`, `w->save_y` vast op de huidige locatie en herstelt HP/SP.
   2. Voeg in `engine/test_regress.c` een multi-map warp- en Kafra-respawn-soaktest toe (100 opeenvolgende map-wissels zonder geheugenlekken).
   3. Werk `docs/progress.md` en `CHANGELOG.md` bij.
 - **Bestanden:** `engine/core.h`, `engine/core.c`, `engine/test_regress.c`, `docs/progress.md`, `CHANGELOG.md`.
+
+---
+
+### Fase 3: De 50 Nieuwe Werkpakketten voor Track A (`WP-A11` t/m `WP-A60`)
+
+Alle 50 werkpakketten (`WP-A11` t/m `WP-A60`) blijven strikt binnen de bestandsgrenzen van **Track A** (`engine/ro_jobs.*`, `engine/core.*`, `engine/test_jobs.c`, `engine/test_gameplay.c`, `engine/test_regress.c`, `docs/*`, `CHANGELOG.md`, `AGENTS.md`).
+
+#### Cluster 1 (`WP-A11`..`WP-A15`): 2-2 Tweede Klassen & Super Novice
+- [x] **`WP-A11` (2-2 Job IDs & Pre-Renewal Specs):** Voeg alle 7 originele `2-2` klassen (`RO_JOB_CRUSADER=13`, `RO_JOB_MONK=14`, `RO_JOB_SAGE=15`, `RO_JOB_ROGUE=16`, `RO_JOB_ALCHEMIST=17`, `RO_JOB_BARD=18`, `RO_JOB_DANCER=19`) toe aan `engine/ro_jobs.h` & `engine/ro_jobs.c` met exacte pre-renewal `HpFactor`, `HpIncrease`, `SpIncrease` en `MaxWeight`.
+- [x] **`WP-A12` (2-2 Cumulatieve Job Stat Bonussen JLv 1..50):** Voeg de cumulatieve job-stat-bonustabellen voor alle 7 `2-2` klassen toe in `engine/ro_jobs.c` (`db/pre-re/job_stats.yml`).
+- [x] **`WP-A13` (Super Novice Klasse & JLv 99 Bonustabel):** Voeg `RO_JOB_SUPERNOVICE=20` (`RO_JOB_COUNT=21`, `RO_SUPERNOVICE_MAX_JOB_LEVEL=99`) en zijn `JLv 1..99` stat-bonustabel toe aan `engine/ro_jobs.h` & `engine/ro_jobs.c`.
+- [x] **`WP-A14` (2-1 / 2-2 Branch Helpers):** Voeg `ro_job_branch_2_1` en `ro_job_branch_2_2` toe en breid `ro_job_can_advance` uit voor alle 2-2 paden en `Novice JLv 10 -> Super Novice`.
+- [x] **`WP-A15` (2-2 & Super Novice Job Changer NPCs):** Breid `ro_npc_job_target` en `ro_job_change` in `engine/core.c` uit met herkenning van alle 2-2 Job Changer NPC's en de `Base Level >= 45` eis voor `Super Novice`.
+
+#### Cluster 2 (`WP-A16`..`WP-A20`): Pre-Renewal MATK, MDEF & 10×10 Elementaire Matrix
+- [x] **`WP-A16` (Pre-Renewal MATK & Soft MDEF):** Bereken `matk_min = INT + (INT/7)^2`, `matk_max = INT + (INT/5)^2` (`+15%` met Rod/Staff via `ro_item_weapon_matk_pct`) en `mdef = INT + VIT/2` in `ro_recalc_stats`.
+- [x] **`WP-A17` (10×10 Level-1 Elementaire Tabel):** Voeg `RO_ELE_NEUTRAL..RO_ELE_UNDEAD` en `ro_ele_mod(atk_ele, def_ele)` toe conform `db/pre-re/attr_fix.yml`.
+- [x] **`WP-A18` (Monster Element Classificatie):** Voeg `ro_mon_element(int mon_type)` toe conform `db/pre-re/mob_db.yml`.
+- [x] **`WP-A19` (Monster Race Classificatie):** Voeg `RO_RACE_FORMLESS..RO_RACE_UNDEAD` en `ro_mon_race(int mon_type)` toe conform `db/pre-re/mob_db.yml`.
+- [x] **`WP-A20` (Elementaire Wapen-Endow in Combat):** Voeg `weapon_ele` toe aan `RoPlayer` en pas `ro_ele_mod(p->weapon_ele, ro_mon_element(m->type))` toe in `ro_player_hit`.
+
+#### Cluster 3 (`WP-A21`..`WP-A25`): Vaardigheden voor Alle 6 Eerste Klassen
+- [x] **`WP-A21` (Mage Elemental Bolts & SP Recovery):** Voeg `ro_cast_bolt` (`Fire`/`Cold`/`Lightning Bolt`, `1..10` hits MATK) en `ro_sp_recovery_lv` (`MG_SRECOVERY` passieve SP-regen) toe.
+- [x] **`WP-A22` (Acolyte Heal, Blessing & Increase AGI):** Voeg `ro_cast_heal` (`((Lv+INT)/8)*(4+8*lv)`), `ro_cast_blessing` (`+lv STR/INT/DEX`, geneest Curse) en `ro_cast_inc_agi` (`+(2+lv) AGI`) toe.
+- [x] **`WP-A23` (Archer Owl's Eye & Double Strafe):** Voeg passieve `Owl's Eye` (`+1..+10 DEX`) in `ro_recalc_stats` en `ro_cast_double_strafe` (`12 SP`, `2*(100+10*(lv-1))%` schade) toe.
+- [x] **`WP-A24` (Thief Double Attack, Improve Dodge & Envenom):** Voeg `ro_double_attack_chance` (`5*lv%` met Dagger), `ro_improve_dodge_bonus` (`+3*lv` / `+4*lv` FLEE) en `ro_cast_envenom` (`Poison` + `+15*lv` schade + kans op vergiftiging) toe.
+- [x] **`WP-A25` (Merchant Discount, Overcharge & Mammonite):** Voeg `ro_discount_pct` (tot `24%` korting in `ro_shop_buy`), `ro_overcharge_pct` (tot `+24%` verkoopbonus in `ro_shop_sell`) en `ro_cast_mammonite` (`5 SP`, `100*lv` Zeny, `(100+50*lv)%` ATK) toe.
+
+#### Cluster 4 (`WP-A26`..`WP-A30`): Vaardigheden voor 2-1 & 2-2 Tweede Klassen
+- [x] **`WP-A26` (Knight Bowling Bash & Pierce; Crusader Auto Guard & Holy Cross):** Voeg `ro_cast_bowling_bash`, `ro_cast_pierce` (`1..3` hits op basis van `ro_mon_size`), `ro_auto_guard_chance` (schild-blokkering in `ro_monster_attack`) en `ro_cast_holy_cross` (`Holy` schade) toe.
+- [x] **`WP-A27` (Wizard Jupitel Thunder & Storm Gust):** Voeg `ro_cast_jupitel_thunder` (`(2+lv)` Wind hits) en `ro_cast_storm_gust` (AoE Water MATK) toe.
+- [x] **`WP-A28` (Hunter Blitz Beat):** Voeg `ro_cast_blitz_beat` (`1..5` hits DEF-negerende valk-schade op basis van DEX/INT) toe.
+- [x] **`WP-A29` (Priest Kyrie Eleison & Magnificat; Monk Asura Strike):** Voeg `ro_cast_kyrie` (fysieke barrière in `ro_monster_attack`), `ro_cast_magnificat` (`2x` SP-regen snelheid) en `ro_cast_asura_strike` (`Guillotina Fist`) toe.
+- [x] **`WP-A30` (Blacksmith Adrenaline Rush; Assassin Sonic Blow; Rogue Backstab):** Voeg `ro_cast_adrenaline_rush` (`-30%` atk cd met Axe/Mace), `ro_cast_sonic_blow` (Katar `300+50*lv%` + Stun) en `ro_cast_backstab` (`300+40*lv%` onfeilbare treffer) toe.
+
+#### Cluster 5 (`WP-A31`..`WP-A35`): Wapenklassen, 35+ Nieuwe Wapens & Accessoire-Bonussen
+- [x] **`WP-A31` (15 Wapenklassen & Size-Matrix):** Breid `ro_weapon_size_mod` uit met `WC_KATAR`, `WC_MACE`, `WC_BOOK`, `WC_KNUCKLE`, `WC_INSTRUMENT` en `WC_WHIP` conform `db/pre-re/size_fix.yml`.
+- [x] **`WP-A32` (Katars, Knuckles & Maces + Katar Double Crit):** Voeg `Jur`, `Katar`, `Jamadhar`, `Waghnak`, `Knuckle Duster`, `Fist`, `Club`, `Mace`, `Flail`, `Chain`, `Sword Mace` toe en verdubbel `p->cri` voor Assassins met een Katar.
+- [x] **`WP-A33` (Bogen, Staven & Boeken):** Voeg `Bow`, `Composite Bow`, `Great Bow`, `Crossbow`, `Arbalest`, `Hunter Bow`, `Rod`, `Wand`, `Staff`, `Arc Wand` (`+15%` MATK), `Book`, `Bible`, `Tablet` toe.
+- [x] **`WP-A34` (2H Bijlen, Muziekinstrumenten & Zwepen):** Voeg `Axe`, `Battle Axe`, `Hammer`, `Buster`, `Two-Handed Axe`, `Violin`, `Mandolin`, `Lute`, `Guitar`, `Rope`, `Whip`, `Wire Whip` toe.
+- [x] **`WP-A35` (Accessoires met Stat-Bonussen):** Voeg `Clip` (`+10 MaxSP`), `Ring` (`+2 STR`), `Glove` (`+2 DEX`), `Necklace` (`+2 VIT`), `Earring` (`+2 INT`), `Brooch` (`+2 AGI`), `Rosary` (`+2 LUK`) en `Belt` toe via `ro_item_stat_bonus`.
+
+#### Cluster 6 (`WP-A36`..`WP-A40`): Hollgrehenn Equipment Refinement (`+1` t/m `+10`)
+- [x] **`WP-A36` (Vlakke Wapen-Refine ATK):** Voeg `refine_weapon` en `ro_refine_weapon_atk` (`+2`/`+3`/`+5`/`+7` ATK per refine voor WLv 1..4) toe.
+- [x] **`WP-A37` (Over-Upgrade Bonus boven Safe Limit):** Voeg `ro_refine_overupgrade_max` (`+3`/`+5`/`+8`/`+13` random max ATK per niveau boven `+7`/`+6`/`+5`/`+4`) toe in `ro_player_hit`.
+- [x] **`WP-A38` (Pantser-Refine DEF):** Voeg `refine_armor` en `ro_refine_armor_def` toe in `ro_monster_attack`.
+- [x] **`WP-A39` (Hollgrehenn Slagingskansen & Breuk bij Mislukking):** Voeg `ro_refine_success_rate` en `ro_refine_equip` toe conform `db/pre-re/refine.yml`.
+- [x] **`WP-A40` (Refiner NPC Interactie):** Voeg `ro_npc_is_refiner` (`Hollgrehenn`, `Aragham`) toe aan `ro_tick`.
+
+#### Cluster 7 (`WP-A41`..`WP-A45`): Monster Card Compounding Systeem
+- [x] **`WP-A41` (10 Pre-Renewal Monsterkaarten):** Voeg `Poring`, `Fabre`, `Pupa`, `Lunatic`, `Rocker`, `Spore`, `Thief Bug`, `Andre`, `Hydra` en `Skeleton Worker` Cards toe.
+- [x] **`WP-A42` (Card Compounding API):** Voeg `card_weapon`, `card_armor` en `ro_compound_card` (gekoppeld aan `ro_use_item`) toe.
+- [x] **`WP-A43` (Stat- & Pool-Bonussen van Kaarten):** Pas de stat-, MaxHP-, ATK-, CRI- en Perfect Dodge-bonussen van gecompounde kaarten toe in `ro_recalc_stats`.
+- [x] **`WP-A44` (Racial & Size Schade-Kaarten in Combat):** Pas `Hydra Card` (`+20%` vs Demi-Human) en `Skeleton Worker Card` (`+15%` vs Medium) toe in `ro_player_hit`.
+- [x] **`WP-A45` (Monster Card Drop Lookup):** Voeg `ro_mon_card_id(int mon_type)` toe.
+
+#### Cluster 8 (`WP-A46`..`WP-A50`): Wings, ASPD Potions, Status Ailments & Zitten
+- [x] **`WP-A46` (`Fly Wing` & `Butterfly Wing`):** Implementeer willekeurige kaart-teleportatie (`Fly Wing`) en terugkeer naar `save_map` (`Butterfly Wing`) in `ro_use_item`.
+- [x] **`WP-A47` (ASPD Drankjes):** Implementeer `Concentration` (`-10%` cd), `Awakening` (`Lv 40+`, `-15%` cd) en `Berserk` (`Lv 85+`, `-20%` cd) Potions.
+- [x] **`WP-A48` (`Blue Potion`, `Green Potion`, `Royal Jelly`, `Yggdrasil Berry` & `Seed`):** Implementeer SP-herstel, status-genezing en 50%/100% HP/SP-herstel in `ro_use_item`.
+- [x] **`WP-A49` (Status Ailments `Poison`, `Stun`, `Blind`, `Curse`):** Implementeer status-timers, HP-drain en stat-penalties in `ro_tick` en `ro_recalc_stats`.
+- [x] **`WP-A50` (`Sit` / `Stand` Toggle voor `2x` Regen):** Voeg `ro_toggle_sit` toe die het HP/SP-regeneratie-interval halveert tot de speler beweegt of vecht.
+
+#### Cluster 9 (`WP-A51`..`WP-A55`): Kafra Opslag & Teleport, Looter AI, MVP Bosses & Stads-NPC's
+- [x] **`WP-A51` (Kafra Opslag van 32 Vakjes):** Voeg `ro_storage_count`, `ro_storage_put` en `ro_storage_take` toe (uitgesloten van `ro_player_weight`).
+- [x] **`WP-A52` (Kafra Steden-Teleport Service):** Voeg `ro_kafra_warp(w, dest_map, x, y, fee)` toe.
+- [x] **`WP-A53` (`RO_MD_LOOTER` Monster AI):** Laat Looter-monsters zoals `Poring` grond-items oppakken in `loot_item` en weer droppen bij hun dood.
+- [x] **`WP-A54` (MVP Boss Monsters & `+50%` Bonus EXP):** Voeg `ro_mon_is_boss` (`Osiris`, `Baphomet`, `Golden Thief Bug`) en `+50%` MVP Base/Job EXP toe.
+- [x] **`WP-A55` (Healer & Culvert Guard Stads-NPC's):** Voeg `ro_npc_is_healer` en `ro_npc_is_culvert_guard` toe aan `ro_tick`.
+
+#### Cluster 10 (`WP-A56`..`WP-A60`): Uitgebreide Verificatie-Suites & Documentatie
+- [x] **`WP-A56` (`engine/test_jobs.c` voor Alle 21 Klassen):** Breid `test_jobs.c` uit van 64 naar 109 checks voor alle 21 jobs (`2-2` klassen & `Super Novice`).
+- [x] **`WP-A57` (`engine/test_gameplay.c` voor Elementen, MATK & Alle Klassen-Skills):** Breid `test_gameplay.c` uit met tests voor `WP-A15` t/m `WP-A30`.
+- [x] **`WP-A58` (`engine/test_regress.c` voor Wapens, Accessoires, Refinement & Kaarten):** Breid `test_regress.c` uit met tests voor `WP-A31` t/m `WP-A45`.
+- [x] **`WP-A59` (`engine/test_regress.c` voor Wings, Potions, Ailments, Zitten, Opslag & Looter AI):** Breid `test_regress.c` uit met tests voor `WP-A46` t/m `WP-A55`.
+- [x] **`WP-A60` (Documentatie, Bronnen & Worklog Sync):** Werk `docs/workpackages-plan.md`, `docs/worklog-track-a.md`, `docs/sources.md`, `docs/progress.md`, `CHANGELOG.md` en `AGENTS.md` bij.
 
 ---
 

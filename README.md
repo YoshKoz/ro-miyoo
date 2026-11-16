@@ -23,8 +23,9 @@ the complete game is still being built.
 - **Exploration and combat:** eight camera angles, monster AI, drops, potions, Bash, buying and
   selling, base/job experience and stat points. Walk over drops to collect them.
 - **Characters:** three save slots, character creation, body/hair palette choices and Items,
-  Status and Look menus. Saves use **v7** and load v2–v6; v7 preserves all seven equipment slots.
-  Keep backups: earlier game versions cannot read a v7 save.
+  Status and Look menus. Saves use **v8** and load v2–v7; v8 keeps all seven equipment slots, refinement,
+  compounded cards, the weapon endow, ailment timers, sitting and Kafra storage.
+  Keep backups: earlier game versions cannot read a v8 save.
 - **Core progression:** Novice, six first jobs and six 2-1 jobs have stat/advancement definitions.
   Job changes, seven equipment slots, carrying weight, weapon size modifiers, Magnum Break,
   Endure, Two-Hand Quicken and Kafra services exist in the core and host tests. Their player UI,

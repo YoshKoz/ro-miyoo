@@ -6,7 +6,7 @@ fixture -> result deltas from a dossier on any host. Layout: ro_save()/ro_load()
 in engine/core.c; constants are read from core.h, so RO_NAME_LEN, RO_MAX_INV and
 RO_SAVE_VERSION follow the engine instead of being hardcoded here.
 
-Every version the engine can still load is understood (v2..v7); the tool never
+Every version the engine can still load is understood (v2..v8); the tool never
 refuses a save the game would accept. A save newer than the newest layout this
 tool knows is dumped from its stable prefix and flagged.
 
@@ -22,7 +22,9 @@ HDR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
 
 # Newest save layout described here. A higher version number parses the same
 # prefix (the fields below are appended in version order) and is flagged.
-KNOWN_VERSION = 7
+KNOWN_VERSION = 8
+
+RO_MAX_STORAGE_DEFAULT = 32
 
 # RoJobId (engine/ro_jobs.h): the pre-renewal jobs this build can produce.
 JOB_NAMES = {0: "Novice", 1: "Swordman", 2: "Mage", 3: "Archer",
@@ -53,7 +55,7 @@ class Reader:
         return raw.split(b"\0")[0].decode("ascii", "replace")
 
 
-def dump(path, name_len, max_inv):
+def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT):
     try:
         with open(path, "rb") as f:
             b = f.read()
@@ -101,6 +103,19 @@ def dump(path, name_len, max_inv):
     if ver >= 7:
         # v7: shield, headgear, garment, footgear, accessory (RO_EQUIP_SHIELD..RO_EQUIP_ACC)
         extra = [r.take("H") for _ in range(5)]
+    v8 = None
+    if ver >= 8:
+        # v8: refinement, compounded cards, weapon endow, sitting, ailment ticks, then Kafra storage
+        v8 = {"refine_weapon": r.take("B"), "refine_armor": r.take("B"),
+              "card_weapon": r.take("H"), "card_armor": r.take("H"),
+              "weapon_ele": r.take("B"), "sitting": r.take("B"),
+              "ailments": [r.take("H") for _ in range(4)]}
+        storage = []
+        for _ in range(max_storage):
+            sid, sn = r.take("H"), r.take("H")
+            if sid:
+                storage.append("%dx%d" % (sid, sn))
+        v8["storage"] = storage
     inv = []
     for i in range(max_inv):
         item = r.take("H") if ver >= 3 else V2_ITEMS.get(r.take("B"), 0)
@@ -123,6 +138,14 @@ def dump(path, name_len, max_inv):
             for name, sid in zip(("shield", "head", "garment", "foot", "acc"), extra):
                 if sid:
                     out.append("%s=%d" % (name, sid))
+    if v8 is not None:
+        out.append("refine=+%d/+%d cards=%d,%d ele=%d%s" % (
+            v8["refine_weapon"], v8["refine_armor"], v8["card_weapon"], v8["card_armor"],
+            v8["weapon_ele"], " sitting" if v8["sitting"] else ""))
+        if any(v8["ailments"]):
+            out.append("ailments=poison:%d stun:%d blind:%d curse:%d" % tuple(v8["ailments"]))
+        if v8["storage"]:
+            out.append("storage=%s" % " ".join(v8["storage"]))
     out.append("pos=%.0f,%.0f tick=%d kills=%d inv=%s" % (
         x, y, tick, kills, " ".join(inv) if inv else "-"))
     if ver > KNOWN_VERSION:
@@ -139,8 +162,9 @@ def main():
     with open(HDR) as f:
         src = f.read()
     name_len, max_inv = const(src, "RO_NAME_LEN"), const(src, "RO_MAX_INV")
+    max_storage = const(src, "RO_MAX_STORAGE")
     for path in sys.argv[1:]:
-        print(dump(path, name_len, max_inv))
+        print(dump(path, name_len, max_inv, max_storage))
     return 0
 
 
