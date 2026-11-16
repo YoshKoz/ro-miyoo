@@ -2,6 +2,10 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-15 — Tooling: the reviewer save dump reads every save version the engine writes (v2..v6)
+- `tools/ro_save_dump.py` refused anything but a v3 save (`save version 6, expected 3`), so every save written since v4 — including the v6 job/equipment saves — could not be inspected by a reviewer. It now parses v2..v6 in `ro_load` order, prints job id/name, job EXP, `SM_BASH` level and equipped weapon/armour ids, reads `RO_NAME_LEN` / `RO_MAX_INV` / `RO_SAVE_VERSION` from `engine/core.h`, flags a save newer than the layout it knows instead of rejecting it, and closes its file handles.
+- Added `tools/test_save_dump.py` (8 checks: v2..v6 layouts, v2 item types, non-save/v1 rejection, newer-version flag, and an assertion that the tool understands at least `RO_SAVE_VERSION`). It runs in `build.sh test` and in the `lint` CI job, so the tool cannot silently fall behind the save format again.
+
 ## 2026-11-15 — Track A (`WP-A06`..`WP-A10`): Active/passive class skills, 7 equipment slots, size/weight mechanics, all 2-1 jobs, and Kafra service (`CBT-009`, `CNT-010`, `CNT-011`)
 - **WP-A06 (`CBT-009b` — Active Buff & AoE Class Skills):** Added `SM_MAGNUM` (`ro_cast_magnum_break`: 30 SP, 5×5 cell AoE `(100+20*lv)%` Fire damage + 10s `+20%` fire weapon bonus), `SM_ENDURE` (`ro_cast_endure`: 10 SP, `(10+3*lv)s` or 7-hit defense buff), and `KN_TWOHANDQUICKEN` (`ro_cast_twohand_quicken`: Knight + 2H sword `-30%` attack cooldown, auto-cancelled on 1H swap/unequip).
 - **WP-A07 (`CBT-009c` — Extended Equipment Slots & Carrying Capacity):** Extended `RoPlayer` and `EQUIP_SPECS` to all 7 equipment slots (`RO_EQUIP_WEAPON`, `RO_EQUIP_ARMOR`, `RO_EQUIP_SHIELD`, `RO_EQUIP_HEAD`, `RO_EQUIP_GARMENT`, `RO_EQUIP_FOOT`, `RO_EQUIP_ACC`) with automatic 2H-weapon vs. Shield mutual exclusion, plus `ro_job_max_weight`, `ro_player_weight`, and `ro_player_max_weight` enforcing pre-renewal `>= 50%` regen pause and `>= 90%` attack/skill/pickup block.
