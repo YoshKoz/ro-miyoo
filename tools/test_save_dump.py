@@ -25,7 +25,8 @@ MAX_INV = ro_save_dump.const(SRC, "RO_MAX_INV")
 SAVE_VERSION = ro_save_dump.const(SRC, "RO_SAVE_VERSION")
 
 
-def player_block(ver, *, job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8):
+def player_block(ver, *, job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8,
+                 extra=(2104, 2220, 2501, 2401, 2628)):
     """The player block in ro_save() order, trimmed to what `ver` had."""
     b = struct.pack("<IIff", 1000, 3, 320.0, 480.0)      # tick, kills, x, y
     b += struct.pack("<B", 0)                            # facing
@@ -41,6 +42,8 @@ def player_block(ver, *, job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8):
         b += struct.pack("<HH", watk, adef)              # weapon ATK, armour DEF
     if ver >= 6:
         b += struct.pack("<BI B HH", job, 99, bash, eq_w, eq_a)
+    if ver >= 7:
+        b += struct.pack("<5H", *extra)      # shield, head, garment, foot, accessory
     for i in range(MAX_INV):
         if ver >= 3:
             b += struct.pack("<HH", 504 if i == 0 else 0, 2 if i == 0 else 0)
@@ -75,6 +78,17 @@ class SaveDump(unittest.TestCase):
                      "atk=60", "def=8", "weapon=1116", "armor=2312",
                      "pos=320,480", "tick=1000", "kills=3", "0:504x2"):
             self.assertIn(want, out, out)
+
+    def test_v7_shows_all_seven_slots(self):
+        out = self.dump(save_bytes(7))
+        for want in ("v7", "weapon=1116", "armor=2312", "shield=2104", "head=2220",
+                     "garment=2501", "foot=2401", "acc=2628"):
+            self.assertIn(want, out, out)
+
+    def test_v6_has_no_additional_slots(self):
+        out = self.dump(save_bytes(6))
+        self.assertIn("v6", out)
+        self.assertNotIn("shield=", out)   # v6 saves no shield/head/... ids
 
     def test_v5_shows_no_job_block(self):
         out = self.dump(save_bytes(5))

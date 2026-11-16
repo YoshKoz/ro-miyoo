@@ -6,7 +6,7 @@ fixture -> result deltas from a dossier on any host. Layout: ro_save()/ro_load()
 in engine/core.c; constants are read from core.h, so RO_NAME_LEN, RO_MAX_INV and
 RO_SAVE_VERSION follow the engine instead of being hardcoded here.
 
-Every version the engine can still load is understood (v2..v6); the tool never
+Every version the engine can still load is understood (v2..v7); the tool never
 refuses a save the game would accept. A save newer than the newest layout this
 tool knows is dumped from its stable prefix and flagged.
 
@@ -22,7 +22,7 @@ HDR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
 
 # Newest save layout described here. A higher version number parses the same
 # prefix (the fields below are appended in version order) and is flagged.
-KNOWN_VERSION = 6
+KNOWN_VERSION = 7
 
 # RoJobId (engine/ro_jobs.h): the pre-renewal jobs this build can produce.
 JOB_NAMES = {0: "Novice", 1: "Swordman", 2: "Mage", 3: "Archer",
@@ -97,6 +97,10 @@ def dump(path, name_len, max_inv):
         bash = r.take("B")
         eq_w = r.take("H")
         eq_a = r.take("H")
+    extra = None
+    if ver >= 7:
+        # v7: shield, headgear, garment, footgear, accessory (RO_EQUIP_SHIELD..RO_EQUIP_ACC)
+        extra = [r.take("H") for _ in range(5)]
     inv = []
     for i in range(max_inv):
         item = r.take("H") if ver >= 3 else V2_ITEMS.get(r.take("B"), 0)
@@ -115,6 +119,10 @@ def dump(path, name_len, max_inv):
             out.append("weapon=%d" % eq_w)
         if eq_a:
             out.append("armor=%d" % eq_a)
+        if extra is not None:
+            for name, sid in zip(("shield", "head", "garment", "foot", "acc"), extra):
+                if sid:
+                    out.append("%s=%d" % (name, sid))
     out.append("pos=%.0f,%.0f tick=%d kills=%d inv=%s" % (
         x, y, tick, kills, " ".join(inv) if inv else "-"))
     if ver > KNOWN_VERSION:
