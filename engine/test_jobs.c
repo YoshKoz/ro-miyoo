@@ -124,12 +124,33 @@ static void test_job_stat_bonuses(void)
     CHECK(b.dex == 12 && b.str == 6 && b.vit == 6, "Blacksmith JLv 50 (+12 DEX, +6 STR, +6 VIT)");
     b = ro_job_bonus_stats(RO_JOB_ASSASSIN, 50);
     CHECK(b.agi == 10 && b.dex == 8 && b.str == 6, "Assassin JLv 50 (+10 AGI, +8 DEX, +6 STR)");
+
+    /* 2-2 classes and Super Novice (WP-A11..WP-A14) */
+    b = ro_job_bonus_stats(RO_JOB_CRUSADER, 50);
+    CHECK(b.str == 7 && b.vit == 7 && b.intel == 6 && b.luk == 5, "Crusader JLv 50 (+7 STR, +7 VIT, +6 INT, +5 LUK)");
+    b = ro_job_bonus_stats(RO_JOB_MONK, 50);
+    CHECK(b.str == 8 && b.agi == 7 && b.vit == 6, "Monk JLv 50 (+8 STR, +7 AGI, +6 VIT)");
+    b = ro_job_bonus_stats(RO_JOB_SAGE, 50);
+    CHECK(b.intel == 9 && b.str == 5 && b.dex == 5, "Sage JLv 50 (+9 INT, +5 STR, +5 DEX)");
+    b = ro_job_bonus_stats(RO_JOB_ROGUE, 50);
+    CHECK(b.agi == 7 && b.dex == 7 && b.str == 6 && b.vit == 6, "Rogue JLv 50 (+7 AGI, +7 DEX, +6 STR, +6 VIT)");
+    b = ro_job_bonus_stats(RO_JOB_ALCHEMIST, 50);
+    CHECK(b.dex == 9 && b.intel == 7 && b.agi == 6, "Alchemist JLv 50 (+9 DEX, +7 INT, +6 AGI)");
+    b = ro_job_bonus_stats(RO_JOB_BARD, 50);
+    CHECK(b.dex == 9 && b.agi == 7 && b.intel == 5, "Bard JLv 50 (+9 DEX, +7 AGI, +5 INT)");
+    b = ro_job_bonus_stats(RO_JOB_DANCER, 50);
+    CHECK(b.luk == 8 && b.agi == 7 && b.dex == 5, "Dancer JLv 50 (+8 LUK, +7 AGI, +5 DEX)");
+    b = ro_job_bonus_stats(RO_JOB_SUPERNOVICE, 99);
+    CHECK(b.str == 5 && b.agi == 5 && b.vit == 5 && b.intel == 5 && b.dex == 5 && b.luk == 5,
+          "Super Novice JLv 99 (+5 all stats)");
+    CHECK(ro_job_max_job_lv(RO_JOB_SUPERNOVICE) == 99, "Super Novice max job lv 99");
 }
 
 static void test_advancement_rules(void)
 {
     CHECK(ro_job_can_advance(RO_JOB_NOVICE, 9, RO_JOB_SWORDMAN) == 0, "Novice JLv 9 cannot advance");
     CHECK(ro_job_can_advance(RO_JOB_NOVICE, 10, RO_JOB_SWORDMAN) == 1, "Novice JLv 10 -> Swordman");
+    CHECK(ro_job_can_advance(RO_JOB_NOVICE, 10, RO_JOB_SUPERNOVICE) == 1, "Novice JLv 10 -> Super Novice");
     CHECK(ro_job_can_advance(RO_JOB_NOVICE, 10, RO_JOB_KNIGHT) == 0, "Novice cannot skip to Knight");
     CHECK(ro_job_can_advance(RO_JOB_SWORDMAN, 39, RO_JOB_KNIGHT) == 0, "Swordman JLv 39 cannot advance");
     CHECK(ro_job_can_advance(RO_JOB_SWORDMAN, 40, RO_JOB_KNIGHT) == 1, "Swordman JLv 40 -> Knight");
@@ -140,6 +161,39 @@ static void test_advancement_rules(void)
     CHECK(ro_job_can_advance(RO_JOB_ACOLYTE, 40, RO_JOB_PRIEST) == 1, "Acolyte JLv 40 -> Priest");
     CHECK(ro_job_can_advance(RO_JOB_MERCHANT, 40, RO_JOB_BLACKSMITH) == 1, "Merchant JLv 40 -> Blacksmith");
     CHECK(ro_job_can_advance(RO_JOB_THIEF, 40, RO_JOB_ASSASSIN) == 1, "Thief JLv 40 -> Assassin");
+
+    /* 2-2 advancements & branch helpers (WP-A11..WP-A14, WP-A56) */
+    CHECK(ro_job_can_advance(RO_JOB_SWORDMAN, 40, RO_JOB_CRUSADER) == 1, "Swordman JLv 40 -> Crusader");
+    CHECK(ro_job_can_advance(RO_JOB_ACOLYTE, 40, RO_JOB_MONK) == 1, "Acolyte JLv 40 -> Monk");
+    CHECK(ro_job_can_advance(RO_JOB_MAGE, 40, RO_JOB_SAGE) == 1, "Mage JLv 40 -> Sage");
+    CHECK(ro_job_can_advance(RO_JOB_THIEF, 40, RO_JOB_ROGUE) == 1, "Thief JLv 40 -> Rogue");
+    CHECK(ro_job_can_advance(RO_JOB_MERCHANT, 40, RO_JOB_ALCHEMIST) == 1, "Merchant JLv 40 -> Alchemist");
+    CHECK(ro_job_can_advance(RO_JOB_ARCHER, 40, RO_JOB_BARD) == 1, "Archer JLv 40 -> Bard");
+    CHECK(ro_job_can_advance(RO_JOB_ARCHER, 40, RO_JOB_DANCER) == 1, "Archer JLv 40 -> Dancer");
+    CHECK(ro_job_can_advance(RO_JOB_SUPERNOVICE, 99, RO_JOB_KNIGHT) == 0, "Super Novice cannot advance to 2nd job");
+    CHECK(ro_job_branch_2_1(RO_JOB_SWORDMAN) == RO_JOB_KNIGHT &&
+          ro_job_branch_2_2(RO_JOB_SWORDMAN) == RO_JOB_CRUSADER, "Swordman 2-1/2-2 branches");
+    CHECK(ro_job_branch_2_1(RO_JOB_MAGE) == RO_JOB_WIZARD &&
+          ro_job_branch_2_2(RO_JOB_MAGE) == RO_JOB_SAGE, "Mage 2-1/2-2 branches");
+    CHECK(ro_job_branch_2_1(RO_JOB_ARCHER) == RO_JOB_HUNTER &&
+          ro_job_branch_2_2(RO_JOB_ARCHER) == RO_JOB_BARD, "Archer 2-1/2-2 branches");
+    CHECK(ro_job_branch_2_1(RO_JOB_ACOLYTE) == RO_JOB_PRIEST &&
+          ro_job_branch_2_2(RO_JOB_ACOLYTE) == RO_JOB_MONK, "Acolyte 2-1/2-2 branches");
+    CHECK(ro_job_branch_2_1(RO_JOB_MERCHANT) == RO_JOB_BLACKSMITH &&
+          ro_job_branch_2_2(RO_JOB_MERCHANT) == RO_JOB_ALCHEMIST, "Merchant 2-1/2-2 branches");
+    CHECK(ro_job_branch_2_1(RO_JOB_THIEF) == RO_JOB_ASSASSIN &&
+          ro_job_branch_2_2(RO_JOB_THIEF) == RO_JOB_ROGUE, "Thief 2-1/2-2 branches");
+
+    /* Monotonicity & positive HP/SP/weight across all 21 jobs (WP-A56) */
+    for (int j = 0; j < RO_JOB_COUNT; j++) {
+        int hp1 = ro_job_calc_max_hp((RoJobId)j, 1, 0);
+        int hp99 = ro_job_calc_max_hp((RoJobId)j, 99, 99);
+        int sp1 = ro_job_calc_max_sp((RoJobId)j, 1, 0);
+        int sp99 = ro_job_calc_max_sp((RoJobId)j, 99, 99);
+        int wt = ro_job_max_weight((RoJobId)j, 99);
+        CHECK(hp1 >= 40 && hp99 > hp1 && sp1 >= 11 && sp99 > sp1 && wt >= 49700,
+              "All 21 jobs have positive monotonic HP/SP/MaxWeight curves");
+    }
 }
 
 int main(void)

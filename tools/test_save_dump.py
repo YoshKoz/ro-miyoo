@@ -23,10 +23,11 @@ SRC = (ROOT / "engine" / "core.h").read_text()
 NAME_LEN = ro_save_dump.const(SRC, "RO_NAME_LEN")
 MAX_INV = ro_save_dump.const(SRC, "RO_MAX_INV")
 SAVE_VERSION = ro_save_dump.const(SRC, "RO_SAVE_VERSION")
+RO_MAX_STORAGE = ro_save_dump.const(SRC, "RO_MAX_STORAGE")
 
 
 def player_block(ver, *, job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8,
-                 extra=(2104, 2220, 2501, 2401, 2628)):
+                 extra=(2104, 2220, 2501, 2401, 2628), storage=((504, 12), (607, 3))):
     """The player block in ro_save() order, trimmed to what `ver` had."""
     b = struct.pack("<IIff", 1000, 3, 320.0, 480.0)      # tick, kills, x, y
     b += struct.pack("<B", 0)                            # facing
@@ -44,6 +45,11 @@ def player_block(ver, *, job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8,
         b += struct.pack("<BI B HH", job, 99, bash, eq_w, eq_a)
     if ver >= 7:
         b += struct.pack("<5H", *extra)      # shield, head, garment, foot, accessory
+    if ver >= 8:
+        b += struct.pack("<BBHHBB", 7, 4, 4023, 4003, 3, 1)   # refines, cards, endow, sitting
+        b += struct.pack("<4H", 120, 7, 30, 0)                 # poison, stun, blind, curse ticks
+        st = list(storage) + [(0, 0)] * (RO_MAX_STORAGE - len(storage))
+        b += b"".join(struct.pack("<HH", i, n) for i, n in st)
     for i in range(MAX_INV):
         if ver >= 3:
             b += struct.pack("<HH", 504 if i == 0 else 0, 2 if i == 0 else 0)
@@ -78,6 +84,19 @@ class SaveDump(unittest.TestCase):
                      "atk=60", "def=8", "weapon=1116", "armor=2312",
                      "pos=320,480", "tick=1000", "kills=3", "0:504x2"):
             self.assertIn(want, out, out)
+
+    def test_v8_shows_refine_cards_and_storage(self):
+        out = self.dump(save_bytes(8))
+        for want in ("v8", "refine=+7/+4", "cards=4023,4003", "ele=3", "sitting",
+                     "ailments=poison:120 stun:7 blind:30 curse:0", "storage=504x12 607x3",
+                     "weapon=1116", "shield=2104"):
+            self.assertIn(want, out, out)
+
+    def test_v7_has_no_v8_state(self):
+        out = self.dump(save_bytes(7))
+        self.assertIn("v7", out)
+        self.assertNotIn("refine=", out)
+        self.assertNotIn("storage=", out)
 
     def test_v7_shows_all_seven_slots(self):
         out = self.dump(save_bytes(7))

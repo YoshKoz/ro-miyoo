@@ -87,6 +87,16 @@ enum {
 #define ITEM_POTION_ORANGE 502
 #define ITEM_POTION_HIGH 503          /* Yellow Potion */
 #define ITEM_POTION_WHITE 504
+#define ITEM_BLUE_POTION 505          /* Blue Potion (+40..60 SP) */
+#define ITEM_GREEN_POTION 506         /* Green Potion (cures Poison/Blind) */
+#define ITEM_ROYAL_JELLY 526          /* Royal Jelly (HP/SP + cures ailments) */
+#define ITEM_FLY_WING 601             /* Fly Wing (random teleport on current map) */
+#define ITEM_BUTTERFLY_WING 602       /* Butterfly Wing (warp to save_map) */
+#define ITEM_YGGDRASIL_BERRY 607      /* Yggdrasil Berry (100% HP/SP) */
+#define ITEM_YGGDRASIL_SEED 608       /* Yggdrasil Seed (50% HP/SP) */
+#define ITEM_CONCENTRATION_POTION 645 /* Concentration Potion (-10% atk cd) */
+#define ITEM_AWAKENING_POTION 656     /* Awakening Potion (Lv 40+, -15% atk cd) */
+#define ITEM_BERSERK_POTION 657       /* Berserk Potion (Lv 85+, -20% atk cd) */
 /* Pre-renewal weapons & armors (rAthena db/pre-re/item_db_equip.yml) */
 #define ITEM_SWORD 1101               /* Sword: ATK 25, WLv 1 */
 #define ITEM_FALCHION 1104            /* Falchion: ATK 39, WLv 1 */
@@ -99,10 +109,46 @@ enum {
 #define ITEM_KNIFE 1201               /* Knife: ATK 17, WLv 1 */
 #define ITEM_CUTTER 1204              /* Cutter: ATK 30, WLv 1 */
 #define ITEM_MAIN_GAUCHE 1207         /* Main Gauche: ATK 43, WLv 1 */
+#define ITEM_JUR 1250                 /* Jur: ATK 90, WLv 2 (Assassin 2H Katar) */
+#define ITEM_KATAR 1252               /* Katar: ATK 125, WLv 3 (Assassin 2H Katar) */
+#define ITEM_JAMADHAR 1254            /* Jamadhar: ATK 165, WLv 3 (Assassin 2H Katar) */
+#define ITEM_AXE 1301                 /* Axe: ATK 38, WLv 1 */
+#define ITEM_BATTLE_AXE 1351          /* Battle Axe: ATK 80, WLv 1 (2H) */
+#define ITEM_HAMMER 1354              /* Hammer: ATK 120, WLv 2 (2H) */
+#define ITEM_BUSTER 1357              /* Buster: ATK 155, WLv 3 (2H) */
+#define ITEM_TWOHAND_AXE 1360         /* Two-Handed Axe: ATK 185, WLv 3 (2H) */
 #define ITEM_JAVELIN 1401             /* Javelin: ATK 28, WLv 1 */
 #define ITEM_SPEAR 1404               /* Spear: ATK 44, WLv 1 */
 #define ITEM_PIKE 1407                /* Pike: ATK 60, WLv 1 */
-#define ITEM_LANCE 1410               /* Lance: ATK 185, WLv 3 (Knight 2H) */
+#define ITEM_LANCE 1410               /* Lance: ATK 185, WLv 3 (Knight/Crusader 2H) */
+#define ITEM_CLUB 1501                /* Club: ATK 23, WLv 1 (Mace) */
+#define ITEM_MACE 1504                /* Mace: ATK 37, WLv 1 (Mace) */
+#define ITEM_FLAIL 1507               /* Flail: ATK 69, WLv 2 (Mace) */
+#define ITEM_CHAIN 1510               /* Chain: ATK 84, WLv 2 (Mace) */
+#define ITEM_SWORD_MACE 1516          /* Sword Mace: ATK 130, WLv 3 (Mace) */
+#define ITEM_BOOK 1550                /* Book: ATK 85, WLv 2 (Priest/Sage) */
+#define ITEM_BIBLE 1551               /* Bible: ATK 115, WLv 3 (Priest/Sage) */
+#define ITEM_TABLET 1552              /* Tablet: ATK 125, WLv 3 (Priest/Sage) */
+#define ITEM_ROD 1601                 /* Rod: ATK 15, +15% MATK, WLv 1 */
+#define ITEM_WAND 1604                /* Wand: ATK 25, +15% MATK, WLv 2 */
+#define ITEM_STAFF 1607               /* Staff: ATK 40, +15% MATK, WLv 2 */
+#define ITEM_ARC_WAND 1610            /* Arc Wand: ATK 60, +15% MATK, WLv 3 */
+#define ITEM_BOW 1701                 /* Bow: ATK 15, WLv 1 (2H) */
+#define ITEM_COMPOSITE_BOW 1704       /* Composite Bow: ATK 29, WLv 1 (2H) */
+#define ITEM_GREAT_BOW 1707           /* Great Bow: ATK 50, WLv 2 (2H) */
+#define ITEM_CROSSBOW 1710            /* Crossbow: ATK 65, WLv 2 (2H) */
+#define ITEM_ARBALEST 1713            /* Arbalest: ATK 90, WLv 3 (2H) */
+#define ITEM_HUNTER_BOW 1718          /* Hunter Bow: ATK 125, WLv 3 (Hunter 2H) */
+#define ITEM_WAGHNAK 1801             /* Waghnak: ATK 30, WLv 1 (Monk/Priest Knuckle) */
+#define ITEM_KNUCKLE_DUSTER 1803      /* Knuckle Duster: ATK 50, WLv 2 (Knuckle) */
+#define ITEM_FIST 1807                /* Fist: ATK 115, WLv 3 (Monk Knuckle) */
+#define ITEM_VIOLIN 1901              /* Violin: ATK 50, WLv 1 (Bard Instrument) */
+#define ITEM_MANDOLIN 1903            /* Mandolin: ATK 70, WLv 2 (Bard Instrument) */
+#define ITEM_LUTE 1905                /* Lute: ATK 85, WLv 2 (Bard Instrument) */
+#define ITEM_GUITAR 1907              /* Guitar: ATK 102, WLv 3 (Bard Instrument) */
+#define ITEM_ROPE 1950                /* Rope: ATK 45, WLv 1 (Dancer Whip) */
+#define ITEM_WHIP 1952                /* Whip: ATK 65, WLv 2 (Dancer Whip) */
+#define ITEM_WIRE_WHIP 1954           /* Wire Whip: ATK 80, WLv 2 (Dancer Whip) */
 #define ITEM_GUARD 2101               /* Guard: DEF 3 (Shield) */
 #define ITEM_BUCKLER 2103             /* Buckler: DEF 4 (Shield) */
 #define ITEM_SHIELD 2105              /* Shield: DEF 6 (Shield) */
@@ -116,15 +162,36 @@ enum {
 #define ITEM_COAT 2309                /* Coat: DEF 5 */
 #define ITEM_PADDED_ARMOR 2312        /* Padded Armor: DEF 6 */
 #define ITEM_CHAIN_MAIL 2314          /* Chain Mail: DEF 8 */
-#define ITEM_FULL_PLATE 2316          /* Full Plate: DEF 10 (Knight) */
+#define ITEM_FULL_PLATE 2316          /* Full Plate: DEF 10 (Knight/Crusader) */
 #define ITEM_SANDALS 2401             /* Sandals: DEF 1 (Foot) */
 #define ITEM_SHOES 2403               /* Shoes: DEF 2 (Foot) */
 #define ITEM_BOOTS 2405               /* Boots: DEF 4 (Foot) */
 #define ITEM_HOOD 2501                /* Hood: DEF 1 (Garment) */
 #define ITEM_MUFFLER 2503             /* Muffler: DEF 2 (Garment) */
 #define ITEM_MANTEAU 2505             /* Manteau: DEF 4 (Garment) */
-#define ITEM_RING 2621                /* Ring: DEF 0 (Accessory) */
+#define ITEM_CLIP 2607                /* Clip: DEF 0, +10 MaxSP (Accessory) */
+#define ITEM_RING 2621                /* Ring: DEF 0, +2 STR (Accessory) */
+#define ITEM_GLOVE 2622               /* Glove: DEF 0, +2 DEX (Accessory) */
+#define ITEM_NECKLACE 2623            /* Necklace: DEF 0, +2 VIT (Accessory) */
+#define ITEM_EARRING 2624             /* Earring: DEF 0, +2 INT (Accessory) */
+#define ITEM_BROOCH 2625              /* Brooch: DEF 0, +2 AGI (Accessory) */
+#define ITEM_ROSARY 2626              /* Rosary: DEF 0, +2 LUK (Accessory) */
 #define ITEM_BELT 2627                /* Belt: DEF 0 (Accessory) */
+/* Pre-renewal Monster Cards (WP-A41..WP-A45) */
+#define ITEM_PORING_CARD 4001         /* Armor: +2 LUK, +1 Perfect Dodge */
+#define ITEM_FABRE_CARD 4002          /* Weapon: +1 VIT, +100 MaxHP */
+#define ITEM_PUPA_CARD 4003           /* Armor: +700 MaxHP */
+#define ITEM_LUNATIC_CARD 4006        /* Weapon: +1 LUK, +1 CRI, +1 Perfect Dodge */
+#define ITEM_ROCKER_CARD 4013         /* Armor: +1 DEX, +5 ATK */
+#define ITEM_SPORE_CARD 4014          /* Armor: +2 VIT */
+#define ITEM_THIEF_BUG_CARD 4016      /* Armor: +1 AGI */
+#define ITEM_ANDRE_CARD 4023          /* Weapon: +20 ATK */
+#define ITEM_HYDRA_CARD 4035          /* Weapon: +20% damage vs Demi-Human */
+#define ITEM_SKEL_WORKER_CARD 4092    /* Weapon: +15% damage vs Medium, +5 ATK */
+
+#define RO_MAX_STORAGE 32
+#define RO_MAX_REFINE 10
+
 enum { RO_ITEM_ETC = 0, RO_ITEM_HEALING, RO_ITEM_USABLE, RO_ITEM_WEAPON, RO_ITEM_ARMOR, RO_ITEM_CARD, RO_ITEM_OTHER };
 enum {
     RO_EQUIP_NONE    = 0,
@@ -137,6 +204,36 @@ enum {
     RO_EQUIP_ACC     = 9
 };
 enum { RO_SIZE_SMALL = 0, RO_SIZE_MEDIUM = 1, RO_SIZE_LARGE = 2 };
+
+/* Pre-renewal 10 Elements (db/pre-re/attr_fix.yml) */
+enum {
+    RO_ELE_NEUTRAL = 0,
+    RO_ELE_WATER   = 1,
+    RO_ELE_EARTH   = 2,
+    RO_ELE_FIRE    = 3,
+    RO_ELE_WIND    = 4,
+    RO_ELE_POISON  = 5,
+    RO_ELE_HOLY    = 6,
+    RO_ELE_SHADOW  = 7,
+    RO_ELE_GHOST   = 8,
+    RO_ELE_UNDEAD  = 9,
+    RO_ELE_COUNT   = 10
+};
+
+/* Pre-renewal 10 Monster Races (db/pre-re/mob_db.yml) */
+enum {
+    RO_RACE_FORMLESS  = 0,
+    RO_RACE_UNDEAD    = 1,
+    RO_RACE_BRUTE     = 2,
+    RO_RACE_PLANT     = 3,
+    RO_RACE_INSECT    = 4,
+    RO_RACE_FISH      = 5,
+    RO_RACE_DEMON     = 6,
+    RO_RACE_DEMIHUMAN = 7,
+    RO_RACE_ANGEL     = 8,
+    RO_RACE_DRAGON    = 9,
+    RO_RACE_COUNT     = 10
+};
 
 typedef struct { float x, y; } RVec2;
 
@@ -197,6 +294,9 @@ typedef struct {
     int wander_dir;
     int path_t;                    /* ticks until the chase path is recomputed (not saved) */
     int wp_ok, wp_x, wp_y;         /* next waypoint tile from the last A* (not saved) */
+    int status_poison_t;           /* poison ticks remaining on monster (not saved) */
+    int status_stun_t;             /* stun ticks remaining on monster (not saved) */
+    int loot_item;                 /* item id swallowed by RO_MD_LOOTER monster, dropped on death */
 } RoMonster;
 
 typedef struct {
@@ -213,23 +313,38 @@ typedef struct {
     int hp, max_hp, sp, max_sp;
     int level, job_level;
     int exp, exp_next;
-    int job_id;                    /* RoJobId: RO_JOB_NOVICE (0) .. RO_JOB_ASSASSIN (12) (saved from v6) */
+    int job_id;                    /* RoJobId: RO_JOB_NOVICE (0) .. RO_JOB_SUPERNOVICE (20) (saved from v6) */
     int job_exp, job_exp_next;     /* pre-renewal job EXP and next threshold (saved from v6) */
     int bash_lv;                   /* 0 = default baseline, 1..10 = SM_BASH skill level (saved from v6) */
     int str, agi, vit, int_, dex, luk;
     int atk;                       /* status ATK (rAthena batk) */
     int def;                       /* soft DEF (= VIT) */
+    int matk_min, matk_max;        /* pre-renewal magic ATK min/max: INT + (INT/7)^2 .. INT + (INT/5)^2 */
+    int mdef;                      /* pre-renewal soft MDEF: INT + VIT/2 */
     int hit, flee;                 /* level + DEX, level + AGI */
     int cri, flee2;                /* critical / perfect flee, in 1/10 %: 10 + 10*LUK/3, LUK + 10 */
     int gold;
     int status_points;             /* unspent; gained on level up (rAthena db/pre-re/statpoint.yml) */
     int inv[RO_MAX_INV];           /* item id per slot, 0 = empty */
     int inv_n[RO_MAX_INV];         /* stack count per slot (1..RO_MAX_STACK), 0 when empty */
+    int storage[RO_MAX_STORAGE];   /* Kafra storage item id per slot, 0 = empty */
+    int storage_n[RO_MAX_STORAGE]; /* Kafra storage stack count per slot */
     int attack_cd;
     int skill_cd;                  /* ticks until Bash/skill is ready again (not saved) */
     int endure_t, endure_hits;     /* SM_ENDURE active buff ticks & remaining hit count (not saved) */
     int magnum_t;                  /* SM_MAGNUM active +20% fire bonus ticks (not saved) */
-    int quicken_t;                 /* KN_TWOHANDQUICKEN active ASPD buff ticks (not saved) */
+    int quicken_t;                 /* KN_TWOHANDQUICKEN / BS_ADRENALINE active ASPD buff ticks (not saved) */
+    int blessing_t, blessing_lv;   /* AL_BLESSING active buff ticks & skill level (+lv STR/INT/DEX) */
+    int inc_agi_t, inc_agi_lv;     /* AL_INCAGI active buff ticks & skill level (+2+lv AGI, +25% move speed) */
+    int kyrie_t, kyrie_hp, kyrie_hits; /* PR_KYRIE barrier ticks, remaining HP and hit count */
+    int magnificat_t;              /* PR_MAGNIFICAT active 2x SP regen buff ticks */
+    int aspd_buff_t, aspd_buff_pct;/* Concentration/Awakening/Berserk potion buff ticks & % cooldown reduction */
+    int status_poison_t;           /* Poison ailment ticks remaining */
+    int status_stun_t;             /* Stun ailment ticks remaining */
+    int status_blind_t;            /* Blind ailment ticks remaining (-25% HIT/FLEE) */
+    int status_curse_t;            /* Curse ailment ticks remaining (-25% ATK, LUK=0) */
+    int sitting;                   /* 1 when sitting (2x HP/SP regen speed), 0 when standing */
+    int weapon_ele;                /* Elemental endow on weapon (RO_ELE_NEUTRAL..RO_ELE_UNDEAD) */
     char msg[80];
     int msg_t;                     /* ticks remaining */
     int body_pal, head_pal;        /* staged colour variant: 0 = the base sprite, 1..RO_MAX_PAL-1 = <sprite>_p<n> */
@@ -242,6 +357,10 @@ typedef struct {
     int equip_garment;             /* equipped garment item id, 0 = none */
     int equip_foot;                /* equipped footgear item id, 0 = none */
     int equip_acc;                 /* equipped accessory item id, 0 = none */
+    int refine_weapon;             /* weapon refinement level 0..RO_MAX_REFINE (+0..+10) */
+    int refine_armor;              /* body armor refinement level 0..RO_MAX_REFINE (+0..+10) */
+    int card_weapon;               /* compounded weapon card item id (4001..4099), 0 = none */
+    int card_armor;                /* compounded armor card item id (4001..4099), 0 = none */
 } RoPlayer;
 
 /* Colour variants a player sprite may be staged in (tools/ro_assets.sh --palette): the save keeps the index
@@ -324,34 +443,54 @@ int  ro_world_goto(RoWorld *w, const char *name, int x, int y);
 /* rAthena cell (x up from the south edge) -> engine row */
 int  ro_row_from_ra(const RoWorld *w, int ra_y);
 
-/* Inventory & Equipment */
+/* Inventory, Storage, Equipment, Refinement & Cards */
 int  ro_inv_count(const RoPlayer *p, int type);           /* total stacked count of an item */
 int  ro_inv_add(RoPlayer *p, int type, int n);            /* 1 if all n fit, else 0 (nothing added) */
 int  ro_inv_take(RoPlayer *p, int type);                  /* remove one; 1 on success */
-/* Use item id from the inventory (healing items heal, weapons/armors equip). 1 if used/equipped. */
+int  ro_storage_count(const RoPlayer *p, int type);       /* total stacked count in Kafra storage */
+int  ro_storage_put(RoWorld *w, int type, int n);         /* move n items from inventory to Kafra storage */
+int  ro_storage_take(RoWorld *w, int type, int n);        /* withdraw n items from Kafra storage to inventory */
+/* Use item id from the inventory (healing/usable items, wings, potions, cards, weapons/armors). 1 if used. */
 int  ro_use_item(RoWorld *w, int id);
 int  ro_item_weapon_atk(int id);                          /* pre-renewal weapon ATK (>0 for weapons, 0 otherwise) */
 int  ro_item_weapon_lv(int id);                           /* pre-renewal weapon level (1..4; 1 when id == 0) */
+int  ro_item_weapon_matk_pct(int id);                     /* weapon MATK bonus % (15 for Rods/Staves, 0 otherwise) */
 int  ro_item_armor_def(int id);                           /* pre-renewal armour DEF (>0 for armours, 0 otherwise) */
 int  ro_item_equip_slot(int id);                          /* RO_EQUIP_WEAPON..RO_EQUIP_ACC, or RO_EQUIP_NONE */
 int  ro_item_is_two_handed(int id);                       /* 1 if id is a 2H weapon (incompatible with shields) */
+RoJobStatBonus ro_item_stat_bonus(int id);                /* stat bonuses granted by accessory/equipment item id */
 int  ro_job_can_equip(int job_id, int item_id);           /* 1 if job_id can equip item_id in pre-renewal */
 int  ro_equip_item(RoWorld *w, int id);                   /* equip weapon/armor from inventory (swapping old one) */
 int  ro_unequip_item(RoWorld *w, int slot);               /* unequip RO_EQUIP_WEAPON..RO_EQUIP_ACC to inventory */
 int  ro_player_weight(const RoPlayer *p);                 /* total inventory + equipped weight in 0.1 units */
 int  ro_player_max_weight(const RoPlayer *p);             /* pre-renewal max weight capacity in 0.1 units */
+int  ro_refine_weapon_atk(int weapon_lv, int refine);     /* flat refine ATK: +2/+3/+5/+7 per refine level */
+int  ro_refine_overupgrade_max(int weapon_lv, int refine);/* max bonus ATK over safe limit (+7/+6/+5/+4) */
+int  ro_refine_armor_def(int refine);                     /* hard DEF bonus from armor refinement */
+int  ro_refine_success_rate(int weapon_lv, int next_ref); /* pre-renewal Hollgrehenn refine success % (10..100) */
+int  ro_refine_equip(RoWorld *w, int slot);               /* refine equipped weapon or armor (+1..+10) */
+int  ro_compound_card(RoWorld *w, int card_id);           /* compound a monster card into equipped weapon or armor */
+int  ro_mon_card_id(int mon_type);                        /* monster's signature pre-renewal card item id, or 0 */
 
-/* Shops: buy at the item's Buy price, sell at half of it (rAthena: Sell defaults to Buy / 2). 1 on success. */
+/* Shops & NPCs: buy at the item's Buy price (with MC_DISCOUNT), sell at half (with MC_OVERCHARGE). 1 on success. */
 int  ro_sell_price(int id);
+int  ro_buy_price(const RoPlayer *p, int id);
+int  ro_sell_price_for(const RoPlayer *p, int id);
+int  ro_discount_pct(const RoPlayer *p);
+int  ro_overcharge_pct(const RoPlayer *p);
 int  ro_shop_buy(RoWorld *w, int id, int n);
 int  ro_shop_sell(RoWorld *w, int id, int n);
 /* NPC within 2 cells of the player's feet, -1 if none */
 int  ro_npc_near(const RoWorld *w);
 /* Target RoJobId offered by a non-shop Job Changer NPC for current_job, or -1 if not a job changer */
 int  ro_npc_job_target(const RoNpc *npc, int current_job);
-/* Kafra NPC detection & service (saves respawn point and restores HP/SP) */
+/* Kafra, Refiner, Healer & Culvert Guard NPC detection & services */
 int  ro_npc_is_kafra(const RoNpc *npc);
 int  ro_kafra_use(RoWorld *w);
+int  ro_kafra_warp(RoWorld *w, const char *dest_map, int x, int y, int fee);
+int  ro_npc_is_refiner(const RoNpc *npc);
+int  ro_npc_is_healer(const RoNpc *npc);
+int  ro_npc_is_culvert_guard(const RoNpc *npc);
 
 /* Stats: 0 STR, 1 AGI, 2 VIT, 3 INT, 4 DEX, 5 LUK. */
 int  ro_stat(const RoPlayer *p, int stat);
@@ -361,6 +500,7 @@ int  ro_status_points_gain(int new_level);                /* points granted on r
 
 /* Simulation */
 void ro_tick(RoWorld *w, const RoInput *in);
+int  ro_toggle_sit(RoWorld *w);                           /* toggle sitting (2x HP/SP regen speed) */
 
 /* Map queries */
 int  ro_map_tile(const RoWorld *w, int tx, int ty);      /* -1 out of range */
@@ -376,7 +516,7 @@ int  ro_path_next(const RoWorld *w, int sx, int sy, int gx, int gy, int *nx, int
 /* Camera, px top-left of screen, clamped to map */
 void ro_camera(const RoWorld *w, int *cam_x, int *cam_y);
 
-/* Progression, Jobs & Class Skills (rAthena pre-renewal, see ro_recalc_stats) */
+/* Progression, Jobs, Elements, Races & Class Skills (rAthena pre-renewal, see ro_recalc_stats) */
 int  ro_exp_next(int level);
 int  ro_job_exp_next(int job_id, int job_level);
 void ro_recalc_stats(RoPlayer *p);
@@ -384,14 +524,41 @@ int  ro_job_change(RoWorld *w, int target_job);           /* advance job if elig
 int  ro_bash_sp_cost(int bash_lv);                        /* 8 SP for Lv 0..5, 15 SP for Lv 6..10 */
 int  ro_bash_atk_mult(int bash_lv);                       /* 160% at Lv 0, 100 + 30*lv% for Lv 1..10 */
 int  ro_bash_hit_bonus(int bash_lv);                      /* +25 at Lv 0, +5*lv for Lv 1..10 */
-int  ro_hp_recovery_lv(const RoPlayer *p);                /* SM_RECOVERY passive level (0 for Novice, 1..10 for Swordman/Knight) */
-int  ro_weapon_mastery_atk(const RoPlayer *p);            /* SM_SWORD / Knight mastery flat ATK bonus */
+int  ro_hp_recovery_lv(const RoPlayer *p);                /* SM_RECOVERY passive level (0 for Novice, 1..10 for Swordman/Knight/Crusader) */
+int  ro_sp_recovery_lv(const RoPlayer *p);                /* MG_SRECOVERY passive level (Mage/Wizard/Sage/Priest) */
+int  ro_weapon_mastery_atk(const RoPlayer *p);            /* SM_SWORD / weapon mastery flat ATK bonus */
+int  ro_double_attack_chance(const RoPlayer *p);          /* TF_DOUBLE % chance with Dagger (0..50) */
+int  ro_improve_dodge_bonus(const RoPlayer *p);           /* TF_MISS flat FLEE bonus */
+int  ro_auto_guard_chance(const RoPlayer *p);             /* CR_AUTOGUARD Shield block % chance */
 int  ro_mon_size(int mon_type);                           /* RO_SIZE_SMALL, RO_SIZE_MEDIUM, or RO_SIZE_LARGE */
+int  ro_mon_element(int mon_type);                        /* RO_ELE_NEUTRAL .. RO_ELE_UNDEAD */
+int  ro_mon_race(int mon_type);                           /* RO_RACE_FORMLESS .. RO_RACE_DRAGON */
+int  ro_mon_is_boss(int mon_type);                        /* 1 if MVP boss (Osiris, Baphomet), 0 otherwise */
+int  ro_ele_mod(int atk_ele, int def_ele);                /* pre-renewal elemental modifier % (0..200) */
 int  ro_weapon_size_mod(int weapon_id, int size);         /* pre-renewal weapon size modifier % (50, 75, or 100) */
-int  ro_player_atk_cd(const RoPlayer *p);                 /* player attack cooldown in ticks (ASPD + Two-Hand Quicken) */
+int  ro_player_atk_cd(const RoPlayer *p);                 /* player attack cooldown in ticks (ASPD + Quicken + Potions) */
 int  ro_cast_magnum_break(RoWorld *w, int lv);            /* SM_MAGNUM Lv 1..10: 30 SP, 5x5 AoE + 10s +20% fire bonus */
-int  ro_cast_endure(RoWorld *w, int lv);                  /* SM_ENDURE Lv 1..10: 10 SP, +lv DEF & 7-hit flinch immunity */
+int  ro_cast_endure(RoWorld *w, int lv);                  /* SM_ENDURE Lv 1..10: 10 SP, +5 DEF & 7-hit flinch immunity */
 int  ro_cast_twohand_quicken(RoWorld *w, int lv);         /* KN_TWOHANDQUICKEN Lv 1..10: Knight + 2H sword +30% ASPD */
+int  ro_cast_bolt(RoWorld *w, int target, int ele, int lv);/* MG_FIREBOLT / COLDBOLT / LIGHTNINGBOLT Lv 1..10 */
+int  ro_cast_heal(RoWorld *w, int lv);                    /* AL_HEAL Lv 1..10 */
+int  ro_cast_blessing(RoWorld *w, int lv);                /* AL_BLESSING Lv 1..10 (+lv STR/INT/DEX, cures Curse) */
+int  ro_cast_inc_agi(RoWorld *w, int lv);                 /* AL_INCAGI Lv 1..10 (+2+lv AGI, +25% move speed) */
+int  ro_cast_double_strafe(RoWorld *w, int target, int lv);/* AC_DOUBLE Lv 1..10 (Bow 2-hit ranged attack) */
+int  ro_cast_envenom(RoWorld *w, int target, int lv);     /* TF_POISON Lv 1..10 (Poison attack + poison DoT) */
+int  ro_cast_mammonite(RoWorld *w, int target, int lv);   /* MC_MAMMONITE Lv 1..10 (5 SP + 100*lv Zeny, up to 600% ATK) */
+int  ro_cast_bowling_bash(RoWorld *w, int target, int lv);/* KN_BOWLINGBASH Lv 1..10 (2-hit AoE) */
+int  ro_cast_pierce(RoWorld *w, int target, int lv);      /* KN_PIERCE Lv 1..10 (Spear 1/2/3 hits vs S/M/L) */
+int  ro_cast_holy_cross(RoWorld *w, int target, int lv);  /* CR_HOLYCROSS Lv 1..10 (Crusader 2-hit Holy) */
+int  ro_cast_jupitel_thunder(RoWorld *w, int target, int lv);/* WZ_JUPITEL Lv 1..10 (Wizard/Sage multi-hit Wind) */
+int  ro_cast_storm_gust(RoWorld *w, int lv);              /* WZ_STORMGUST Lv 1..10 (Wizard 9x9 Water AoE) */
+int  ro_cast_blitz_beat(RoWorld *w, int target, int lv);  /* HT_BLITZBEAT Lv 1..5 (Hunter Falcon DEF-ignoring AoE) */
+int  ro_cast_kyrie(RoWorld *w, int lv);                   /* PR_KYRIE Lv 1..10 (Priest protective barrier) */
+int  ro_cast_magnificat(RoWorld *w, int lv);              /* PR_MAGNIFICAT Lv 1..5 (Priest 2x SP regen speed) */
+int  ro_cast_asura_strike(RoWorld *w, int target, int lv);/* MO_EXTREMITYFIST Lv 1..5 (Monk all-SP finisher) */
+int  ro_cast_adrenaline_rush(RoWorld *w, int lv);         /* BS_ADRENALINE Lv 1..5 (Blacksmith Axe/Mace +30% ASPD) */
+int  ro_cast_sonic_blow(RoWorld *w, int target, int lv);  /* AS_SONICBLOW Lv 1..10 (Assassin Katar 8-hit) */
+int  ro_cast_backstab(RoWorld *w, int target, int lv);    /* RG_BACKSTAP Lv 1..10 (Rogue never-miss attack) */
 
 /* RNG (xorshift32) */
 uint32_t ro_rng(RoWorld *w);
@@ -423,6 +590,6 @@ int  ro_load(RoWorld *w, const char *path, const char *map_path);
 
 #define RO_SAVE_PATH "save.dat"
 #define RO_SAVE_MAGIC "ROMS"
-#define RO_SAVE_VERSION 7
+#define RO_SAVE_VERSION 8
 
 #endif /* RO_CORE_H */
