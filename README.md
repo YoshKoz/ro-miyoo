@@ -4,193 +4,180 @@
 [![lint](https://github.com/YoshKoz/ro-miyoo/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/YoshKoz/ro-miyoo/actions/workflows/lint.yml)
 [![standalone-host](https://github.com/YoshKoz/ro-miyoo/actions/workflows/standalone-host.yml/badge.svg?branch=main)](https://github.com/YoshKoz/ro-miyoo/actions/workflows/standalone-host.yml)
 [![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-[![platform: Miyoo Mini Plus](https://img.shields.io/badge/platform-Miyoo%20Mini%20Plus-orange.svg)](packaging/PLAYTEST.md)
-[![language: C99](https://img.shields.io/badge/language-C99-00599C.svg)](ARCHITECTURE.md)
 [![status: alpha](https://img.shields.io/badge/status-alpha-yellow.svg)](docs/progress.md)
 
-**Build** [BUILD.md](BUILD.md) · **Board** [BOARD.md](BOARD.md) · **Changelog** [CHANGELOG.md](CHANGELOG.md) ·
-**Process** [docs/process.md](docs/process.md) · **Playtest** [packaging/PLAYTEST.md](packaging/PLAYTEST.md)
+[Build and install](BUILD.md) · [Architecture](ARCHITECTURE.md) · [Task board](BOARD.md) ·
+[Changelog](CHANGELOG.md) · [Device checklist](packaging/PLAYTEST.md)
 
-A small, offline Ragnarok Online game for the **Miyoo Mini Plus running Onion OS**. It uses pre-renewal game rules
-and runs as one C99 program. It does not connect to an RO server.
+A single-player, offline Ragnarok Online game for the **Miyoo Mini Plus running Onion OS**.
+One C99 program draws a 640×480 RGB565 framebuffer in software. No RO server, database service,
+network connection or OpenGL context is needed to play. The target is pre-renewal, pre-trans
+content, base level 99, roughly 60 fps and under 48 MB of device memory. This is an alpha;
+the complete game is still being built.
 
-Explore the Prontera slice (14 maps), fight monsters, collect drops, use potions and Bash, buy and sell items, spend
-stat points, turn the camera, pick one of three save slots and save your character. The full Novice-to-Knight game is
-still being built.
+## What works today
 
-**You need your own Ragnarok Online assets** for maps, sprites and audio. They are not in this repository. Without
-them the engine falls back to a test map and placeholder graphics; real content cannot be rebuilt from a fresh
-checkout.
+- **Playable content:** the checked-in conversion contains `prontera`, `prt_fild08` and `prt_in`,
+  with Poring, Pupa, Lunatic and Drops, shopkeepers, portals, decor, item icons and sound.
+  The converter defaults to **14 maps**, but the other 11 are not yet included in that conversion.
+- **Exploration and combat:** eight camera angles, monster AI, drops, potions, Bash, buying and
+  selling, base/job experience and stat points. Walk over drops to collect them.
+- **Characters:** three save slots, character creation, body/hair palette choices and Items,
+  Status and Look menus. Saves use **v7** and load v2–v6; v7 preserves all seven equipment slots.
+  Keep backups: earlier game versions cannot read a v7 save.
+- **Core progression:** Novice, six first jobs and six 2-1 jobs have stat/advancement definitions.
+  Job changes, seven equipment slots, carrying weight, weapon size modifiers, Magnum Break,
+  Endure, Two-Hand Quicken and Kafra services exist in the core and host tests. Their player UI,
+  NPC/content wiring and class artwork are still incomplete; see [remaining work](#remaining-work).
+- **Evidence:** optional JSONL event traces record combat, loot, level-ups, shops, warps, camera
+  turns and saves. Host suites cover game rules, save compatibility, drawing and the SDL/UI loop.
 
-## Features
+## Run on a PC
 
-| Area | What works |
-|---|---|
-| World | 14 maps in the default slice: `prontera`, `prt_fild01`–`prt_fild08`, `prt_in`, `izlude`, `izlude_in`, `prt_church`, `prt_castle`; isometric camera with 8 yaw steps |
-| Rendering | Software 640x480 RGB565 rasteriser, no OpenGL; converted GND/RSW decor as billboards; decor in front of the player or an NPC dithers so both stay visible |
-| Combat | Pre-renewal stats, hit/flee/crit, monster AI, respawn, Poring/Pupa/Lunatic/Drops |
-| Progression | Base levels to 99, stat points, weapon ATK and armour DEF (save v5, v2–v4 still load) |
-| Character | Three save slots, character select and creation with body/hair colour preview |
-| Items | Inventory, potions, ground drops, item icons from the client's own interface |
-| Shops | Buy and sell at the client's prices, S01–S07 covered by host checks |
-| UI | Items/Status/Look menu, HUD, shop windows, client chrome and the subset Malgun Gothic font |
-| Evidence | `--trace events.jsonl` logs loot, damage, level-up, shops, warps, camera turns and saves |
-| Audio | Map BGM and the client's sound effects (SDL_mixer) |
+Use Linux or WSL with Bash, a C99 compiler and Python 3. Core tests need no SDL or game assets:
 
-## Status
+```sh
+bash build.sh test
+CC=clang EXTRA_CFLAGS=-Werror bash build.sh test
+```
 
-The host baseline is green; the current `main` has **no full physical playtest** yet.
+For WSL builds, keep the checkout in the Linux filesystem (for example `~/src/ro-miyoo`)
+rather than `/mnt/c/...` to avoid cross-filesystem build overhead. Windows can open it through
+`\\wsl$\<distribution>\home\<user>\src\ro-miyoo`.
 
-| Area | State |
-|---|---|
-| Host checks | **Verified.** `build.sh test` runs 219 checks on GCC and Clang (`-Werror`, 0 warnings); `build.sh content` 82/82, `build.sh ui` 32/32, `build.sh shops` S01–S07 plus the access route. |
-| SDL host loop | **Verified.** `tools/hostcheck.sh`: 22 continuous checks, 48 UI edge scenarios, 4 negative cases and the evidence regressions. |
-| Device, 2026-11-13 | **Verified.** 8/8 camera angles on `prt_fild08` at 57.5–59.6 fps, 19.0 MiB peak ([startup gate](playtest-results/2026-11-13-expanded-harness/2ec179f/STARTUP-GATE.md)). |
-| Device, 2026-11-15 | **Blocked, not a game regression.** No candidate presents a first frame: `/config` is 100 % full and free RAM is ~27 MB instead of ~62 MB. Core dumps cannot be written ([report](playtest-results/2026-11-15-device-route/ca4e4718/RESULTS.md)). |
-| Shops and camera on device | **Host-verified only** for the current work ([host dossier](playtest-results/2026-11-15-host-shop-yaw/RESULTS.md)). |
-| 14-map asset conversion | **NOT RUN on this host**: needs `data.grf`, `extract-grf.mjs` and the pinned rAthena tree. The default map list is in `tools/ro_assets.sh`. |
-| Physical checks M01–M06 | **Incomplete.** No hand-played pass exists for the current build ([checklist](packaging/PLAYTEST.md)). |
+For the preview and SDL integration checks, install SDL2, SDL2_ttf, SDL2_mixer development
+packages, pkg-config and Liberation Sans. On Debian/Ubuntu:
 
-The older 10-minute device run stayed near **59 fps** with about **19.5 MiB** resident memory, using scripted input.
-It does not show how the game feels in hand, and sound was not verified by listening.
+```sh
+sudo apt-get install build-essential pkg-config python3 \
+    libsdl2-dev libsdl2-ttf-dev libsdl2-mixer-dev fonts-liberation
+# Use the system font without requiring uv/fonttools to subset the client font.
+FONT=/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf bash build.sh assets
+bash build.sh host
+./build/ro_host
+```
 
-[docs/progress.md](docs/progress.md) has the longer history. [BOARD.md](BOARD.md) lists open work and who holds each
-task. [docs/process.md](docs/process.md) explains how the board and the stage gates fit together.
+Set `FONT` to the actual TTF path on other distributions. Without that override, staging uses
+`data/raw/fonts/malgun.ttf` through uv/fonttools when present, then falls back to Liberation Sans.
+The app icon is optional and is generated when uv is available.
+
+This repository currently tracks `data/conv/` **and selected `data/raw/` files**. A fresh checkout
+can stage the existing three-map conversion; it does not need `data.grf` to run it. Rebuilding or
+expanding that conversion requires your own client GRF, the external `extract-grf.mjs`, Node,
+uv and the pinned rAthena tree. See [BUILD.md](BUILD.md#prepare-game-data) and
+[source references](docs/sources.md). `assets/` and `build/` are local output directories.
+
+## Controls and saves
+
+- **D-pad:** move. **A:** attack (hold to repeat). **B:** talk to a shopkeeper or use a potion.
+- **X:** Bash, costing 8 SP at the baseline/Lv 1–5 and 15 SP at Lv 6–10.
+- **L / R:** rotate the camera by 45°. **START / MENU:** open or close the menu and pause.
+- **SELECT:** save and quit. In menus, left/right changes tabs, A selects and B goes back.
+
+On a PC, arrows/WASD move, Space/J attacks, left Ctrl/K interacts, left Shift/L uses Bash,
+Enter/Escape opens the menu, Tab/Backspace turns the camera, and right Ctrl/Q saves and quits.
+
+Interactive launches open character selection. A loads an occupied slot or creates a character
+in an empty one; choose body/hair colours and select **Begin**. Slot files are `save.dat`,
+`save.dat.s1` and `save.dat.s2` in the working directory (the app folder on Onion).
+Back up all three before replacing an installation. Automated `--slot N`, `--run-ms` and
+`--headless` runs can bypass selection; see [BUILD.md](BUILD.md).
+
+## Checks and device status
+
+```sh
+bash tools/hostcheck.sh   # generated fixtures through the real SDL/main/UI/render/core path
+bash build.sh ui          # character selection, menus, scripted input and golden frames
+bash build.sh content     # staged maps, sprites, databases, travel and placement assertions
+bash build.sh shops       # S01–S07 plus the shop access route
+python3 tools/board.py check
+```
+
+Run `assets` before the content/UI/shop checks. Exit **77 means NOT RUN** when required content
+is missing. The core suite enables ASan/UBSan when supported. Host checks and synthetic routes
+do not establish device performance, visual correctness, sound quality or how controls feel.
+
+There is **no complete physical playtest of current main**. Historical device evidence includes
+[eight field camera angles at 57.5–59.6 fps and 19.0 MiB peak memory](playtest-results/2026-11-13-expanded-harness/2ec179f/STARTUP-GATE.md).
+The [2026-11-15 device attempt](playtest-results/2026-11-15-device-route/ca4e4718/RESULTS.md)
+did not present a first frame and reported full `/config` storage and low free RAM. That is the
+last recorded condition, not a fresh measurement. Recheck it before another device run.
+[Progress](docs/progress.md) and [playtest results](playtest-results/) retain evidence for specific
+builds; those results do not automatically apply to later changes.
+
+## Build and install on Miyoo
+
+Prepare the pinned ARM hard-float toolchain and Miyoo SDL dependency tree described in
+[BUILD.md](BUILD.md#build-for-miyoo-mini-plus), then run:
+
+```sh
+bash build.sh all
+```
+
+This stages assets, runs core/content/shop checks, builds the ARM game and benchmarks, and
+writes `build/ROMiyoo-playtest.zip`. UI checks run separately. Copy the ZIP's **App/** folder
+to the SD-card root, then launch **RO Miyoo** from Onion's Apps menu. **RO Bench** is included.
+
+The launcher rotates logs and event traces in the app folder. For the same event evidence on a PC:
+
+```sh
+./build/ro_host --trace events.jsonl
+```
+
+Follow the [physical checklist](packaging/PLAYTEST.md) for hand-play and the
+[guarded harness guide](docs/device-harness-hardening.md) for automated device work.
 
 ## What it looks like
 
-Captured from the device framebuffer (640x480) on a Miyoo Mini Plus, real converted maps and sprites:
+Device framebuffer captures from earlier builds, using converted client artwork:
 
-| | |
-|---|---|
-| ![Gift Merchant stall in Prontera](docs/media/prontera-shop-stall.png) | ![Weapon dealers inside a Prontera shop](docs/media/prt_in-weapon-dealers.png) |
-| Prontera: a market stall and the Gift Merchant, with the `B: talk` prompt in range | `prt_in`: Weapon Dealers, counters and barrels (the black wedge is the open wall-geometry gap) |
-| ![A Prontera building front](docs/media/prontera-building.png) | |
-| Prontera: a shop front drawn from its converted billboard | |
+![Gift Merchant stall in Prontera](docs/media/prontera-shop-stall.png)
 
-## Controls
+![Weapon dealers inside a Prontera shop; a wall-geometry gap remains](docs/media/prt_in-weapon-dealers.png)
 
-| Button | Action |
-|---|---|
-| D-pad | Move |
-| A | Attack; hold to keep attacking |
-| B | Talk to a nearby shopkeeper, or use a potion |
-| X | Use Bash; costs 8 SP |
-| L / R | Turn the camera in 45° steps |
-| START / MENU | Open the inventory and stats menu; pauses the game |
-| SELECT | Save and quit to Onion |
+The black wedge in the shop is a known wall-geometry gap.
 
-The menu has three tabs: **Items**, **Status** (A spends a status point) and **Look**, where A cycles the body or
-hair colour through the staged palette variants (8 slots; a variant that is not on the card draws the base sprite).
+## Remaining work
 
-## Starting a game: characters
+1. **Finish the player-facing progression.** Add job-change/Kafra NPCs to converted content and their dialogue, expose
+   jobs/Job EXP, equipment and weight in the UI, provide controls for the new skills, and add
+   job-specific body sprites. Core support is ahead of the playable interface.
+2. **Complete the content pipeline.** Convert and audit all 14 default maps, integrate the monster
+   spawn scanner into conversion, and include every required monster. The current database and
+   sprite slice still contains four monsters. Ground item sprites, headgear and more player bodies
+   remain open.
+3. **Fix visual gaps.** Interior walls, building billboards seen from other camera angles and
+   portal/decor depth need comparison against the client and device screenshots.
+4. **Validate the current package on hardware.** Recheck startup, all camera angles, shops,
+   travel/combat feel, save/reload, repeated Onion launches and audio by listening. M01–M06
+   physical acceptance remains incomplete.
 
-Every launch opens a **character select** screen with three save slots. A slot that already has a character shows its
-level, map and zeny: A loads it. An empty slot starts **character creation**, where the body and hair colour can be
-changed (A or left/right cycles, with a live preview of the character) before A on **Begin** starts the game. B goes
-back to the slot list. Slot 1 keeps the historical `save.dat`; slots 2 and 3 are `save.dat.s1` and `save.dat.s2`.
+[Track B's work packages](docs/instructions-track-b.md) describe the pipeline/UI work.
+[TODO.md](TODO.md) contains the older asset audit and open visual issues;
+[BOARD.md](BOARD.md) holds task ownership and acceptance criteria. Some historical statuses
+still need reconciliation with the later Track A merges.
 
-A slot's summary is read only after the cursor has rested on it for `RO_SELECT_PREVIEW_MS` (1.5 s), because reading a
-save parses a whole map grid; while a slot has not been read it shows `...`. Flicking through the list therefore never
-waits on a load, and pressing A on an unread slot reads just that one before deciding load-or-create.
+## Project layout and contributing
 
-Automation skips both screens so scripted runs behave exactly as before: `--slot N` goes straight to a slot (and a new
-character there has the default colours), and `--run-ms`/`--headless` runs never show them. A `--shot` run shows the
-select screen only when slot 1 is still empty, so a first-run screenshot is what a new player sees.
+`engine/` contains the game and C tests; `tools/` holds converters and test/board tooling;
+`toolchain/` builds pinned SDL dependencies; `packaging/` contains Onion launchers;
+`bench/` holds device benchmarks. `data/` is the tracked client-data staging/conversion tree.
+`docs/` contains design notes and references; `playtest-results/` preserves historical evidence.
 
-Walk over drops to collect them. In a menu, left/right changes tabs, A selects and B goes back. On the PC preview the
-arrow keys or WASD move, Space/J attacks, K interacts, L uses Bash, Enter/Escape opens the menu, Q saves and quits, and
-Tab/Backspace turn the camera.
-
-Follow [the device checklist](packaging/PLAYTEST.md) when testing a build.
-
-## Build and test
-
-Host checks need GCC and the C math library only:
-
-```sh
-bash build.sh test                    # 219 checks: rules, saves, parsers, rasteriser, gameplay
-CC=clang EXTRA_CFLAGS=-Werror bash build.sh test   # the same under another compiler, warnings fatal
-```
-
-Checks that need SDL development packages (SDL2, SDL2_ttf, SDL2_mixer):
-
-```sh
-bash tools/hostcheck.sh     # real SDL/main/UI loop with original fixtures
-                            # the UI run also compares block-mean golden frames against engine/test_ui_golden.h
-bash build.sh ui            # character select/creation, menu and scripted-input checks (32/32)
-bash build.sh content       # converted content and travel; exit 77 means NOT RUN, not passed
-bash build.sh shops         # S01-S07 and the access route through the real UI
-```
-
-PC preview:
-
-```sh
-bash build.sh assets
-bash build.sh host
-build/ro_host            # --trace events.jsonl for a machine-readable event log
-```
-
-`build.sh assets` needs your own `data.grf`, the external `extract-grf.mjs` and the pinned rAthena files; [BUILD.md](BUILD.md)
-has the exact commands.
-
-Miyoo build: install an ARM cross compiler and the Miyoo SDL libraries, then run `bash build.sh all`. That stages
-assets, runs the host checks, builds the ARM game and benchmarks, and writes `build/ROMiyoo-playtest.zip`. Copy the
-zip's `App/` folder to the SD card root and launch **RO Miyoo** from Onion's Apps menu. The package also includes
-**RO Bench**.
-
-The app writes `save.dat` and `log.txt` in its folder and rotates older logs. Back up an existing save before testing a
-new build.
-
-## Evidence from a play session
-
-The packaged game runs with `--trace trace.jsonl`: every player-visible event (loot, damage, level-up, shop
-transaction, warp, camera turn, save) becomes one JSON line with its tick, map, position, level, HP/SP and zeny.
-`packaging/launch.sh` keeps the previous session as `trace.<n>.jsonl`, next to `log.<n>.txt`, so a hand-play pass
-on the device produces the evidence the open QA cards ask for without anyone taking notes. On a PC:
-
-```sh
-build/ro_host --trace events.jsonl     # or: ./build.sh host first
-```
-
-`--trace` is off by default and costs nothing when it is not given.
-
-## Project layout
-
-| Folder | Contents |
-|---|---|
-| `engine/` | Game rules, rendering, camera, audio, input, menus and tests |
-| `tools/` | Asset and database converters, host harness, task board |
-| `toolchain/` | SDL dependency build script |
-| `packaging/` | Onion launcher and device test instructions |
-| `bench/` | Device rendering benchmarks |
-| `playtest-results/` | Recorded results for specific builds |
-| `board/` | One card per task; `BOARD.md` is generated from it |
-| `docs/` | Progress, source references, test plans and design notes |
-
-## Contributing
-
-Work lands through a branch and a pull request; `main` is protected by review and CI. Read
-[docs/process.md](docs/process.md) for the board, card and stage-gate rules, claim a card before starting, and run
-`bash build.sh test` (and `tools/hostcheck.sh` when SDL is installed) before opening the PR. [CONTRIBUTING.md](CONTRIBUTING.md)
-has the short version. Report vulnerabilities through [SECURITY.md](SECURITY.md), not a public issue.
-
-## Where to start
-
-- **Build or run it:** [BUILD.md](BUILD.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
-- **Review code or evidence:** [AI_REVIEW.md](AI_REVIEW.md).
-- **Cut a release:** `tools/release.sh v<version> [--dry-run]` (host checks, SD-card zip, tag, GitHub release).
-- **See what is open:** [BOARD.md](BOARD.md); claim a card before starting work.
-- **Understand a past change:** [CHANGELOG.md](CHANGELOG.md) and [the pull request index](docs/pull-requests.md).
+Use a branch and pull request, run the checks, and update [CHANGELOG.md](CHANGELOG.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [the work process](docs/process.md) and
+[AI_REVIEW.md](AI_REVIEW.md) before changing code or making evidence claims.
+Reviews and PRs are project convention; do not assume GitHub branch protection is enforced.
+Report vulnerabilities through [SECURITY.md](SECURITY.md).
 
 ## Scope and license
 
-The target is a single-player, pre-renewal game, eventually covering Novice, the six first jobs and their second jobs,
-with base levels up to 99. Multiplayer, trading, guilds and PvP are outside the current plan. Renewal and third/fourth
-jobs are out of scope.
+The plan covers Novice, the six original first jobs and their pre-trans second jobs.
+The current core defines the six 2-1 jobs; 2-2 jobs remain future work. Multiplayer, trading,
+guilds, PvP, Renewal and third/fourth jobs are outside scope.
 
-The engine is C99. It loads maps and sprites from the SD card and draws them in software; the device memory target is
-below 48 MB. No database service or rAthena server runs on the device.
-
-Game rules, formulas and data come in part from [rAthena](docs/sources.md), so the project uses the **GNU GPL v3.0**;
-see [LICENSE](LICENSE). Gravity's assets are excluded. Dependency and asset notes are in [THIRD_PARTY.md](THIRD_PARTY.md).
+Engine code uses **GNU GPL v3.0** because game rules and formulas derive in part from rAthena;
+see [LICENSE](LICENSE) and [sources.md](docs/sources.md). Ragnarok artwork, maps, audio and
+client fonts retain their respective rights holders' terms; the code license does not relicense
+the tracked client data. Do not add GRFs, further proprietary assets or personal saves.
+See [THIRD_PARTY.md](THIRD_PARTY.md) for dependency notes.

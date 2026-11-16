@@ -2,7 +2,9 @@
 
 You can run the core tests with GCC alone. A PC preview needs SDL development packages. A Miyoo build also needs an ARM toolchain and the Miyoo SDL port; those are not included here.
 
-Game graphics and sound come from your own Ragnarok client files. Without converted data, the build uses a small test map and placeholder graphics.
+The checkout contains a three-map conversion in `data/conv/` and selected client files in `data/raw/`. Stage those files to run the existing slice. Rebuilding or expanding the conversion requires your own Ragnarok client files. Without converted data, the engine uses a small test map and placeholder graphics.
+
+When building under WSL, clone into the Linux filesystem (for example `~/src/ro-miyoo`) rather than `/mnt/c/`. This keeps compiler, test and asset I/O on the same filesystem as the Linux tools. Open that checkout from Windows through `\\wsl$\<distribution>\home\<user>\src\ro-miyoo` or run `explorer.exe .` from its WSL shell.
 
 ## Run the tests
 
@@ -46,7 +48,7 @@ Install GCC, pkg-config, and development packages for SDL2, SDL2_ttf and SDL2_mi
 ./build/ro_host            # --trace events.jsonl writes one JSON line per event
 ```
 
-`assets` needs no network: the Onion app icon is drawn with `uv` when it is installed and skipped otherwise.
+Staging the committed conversion needs no GRF or extractor. Set `FONT=/path/to/font.ttf` to use a system font without uv/fonttools; otherwise the tracked client font is subset through uv. The optional app icon is drawn with uv when available. Those Python dependencies may need downloading on first use.
 
 The preview uses software drawing and does not need an OpenGL context. Arrow keys or WASD move; Space/J attacks, left Ctrl/K talks or drinks a potion, left Shift/L uses Bash, Enter/Escape opens the menu, right Ctrl/Q saves and quits, and Tab/Backspace turn the camera.
 
@@ -67,7 +69,7 @@ Music is stored separately from the GRF. Omit `BGM_DIR` to build without music. 
 - `npc/pre-re/mobs/fields/prontera.txt`.
 - `npc/warps/cities/prontera.txt` and `npc/pre-re/warps/fields/prontera_fild.txt`.
 
-Conversion writes to `data/conv/`; `build.sh assets` copies that output into `assets/`. These folders are excluded from Git. Staging does not clear old files, so use a clean staging directory when you need a package containing only the newly converted data. Keep any saves you want before removing a build directory.
+Conversion writes to the tracked `data/conv/` tree; `build.sh assets` copies that output into ignored `assets/`. Selected `data/raw/` inputs are also tracked. Do not add further proprietary client files. Staging does not clear old files, so use a clean staging directory when you need a package containing only the newly converted data. Keep any saves you want before removing a build directory.
 
 ## Build for Miyoo Mini Plus
 
