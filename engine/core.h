@@ -192,7 +192,7 @@ enum {
 #define RO_MAX_STORAGE 32
 #define RO_MAX_REFINE 10
 
-enum { RO_ITEM_ETC = 0, RO_ITEM_HEALING = 1, RO_ITEM_WEAPON = 2, RO_ITEM_ARMOR = 3, RO_ITEM_OTHER = 4, RO_ITEM_USABLE = 5, RO_ITEM_CARD = 6 };
+enum { RO_ITEM_ETC = 0, RO_ITEM_HEALING, RO_ITEM_USABLE, RO_ITEM_WEAPON, RO_ITEM_ARMOR, RO_ITEM_CARD, RO_ITEM_OTHER };
 enum {
     RO_EQUIP_NONE    = 0,
     RO_EQUIP_WEAPON  = RO_ITEM_WEAPON,
@@ -590,6 +590,6 @@ int  ro_load(RoWorld *w, const char *path, const char *map_path);
 
 #define RO_SAVE_PATH "save.dat"
 #define RO_SAVE_MAGIC "ROMS"
-#define RO_SAVE_VERSION 7
+#define RO_SAVE_VERSION 8
 
 #endif /* RO_CORE_H */
