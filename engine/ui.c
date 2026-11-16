@@ -1,4 +1,4 @@
-/* START menu (Items, Status, Look) and NPC shops. See ui.h. */
+/* START menu (Items, Status, Look), NPC shops, the Kafra storage window and the job-change confirmation. See ui.h. */
 #include "ui.h"
 
 #include <stdio.h>
@@ -6,6 +6,15 @@
 
 static const char *STAT_NAMES[6] = { "STR", "AGI", "VIT", "INT", "DEX", "LUK" };
 static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look" };
+static const char *ELE_NAMES[RO_ELE_COUNT] = { "Neutral", "Water", "Earth", "Fire", "Wind", "Poison", "Holy",
+                                               "Shadow", "Ghost", "Undead" };
+
+/* The seven equipment slots in the order the status strip lists them. */
+static const struct { int slot; const char *label; } EQUIP_ROWS[] = {
+    { RO_EQUIP_WEAPON, "W" }, { RO_EQUIP_ARMOR, "A" }, { RO_EQUIP_SHIELD, "S" }, { RO_EQUIP_HEAD, "H" },
+    { RO_EQUIP_GARMENT, "G" }, { RO_EQUIP_FOOT, "F" }, { RO_EQUIP_ACC, "X" },
+};
+#define N_EQUIP_ROWS ((int)(sizeof EQUIP_ROWS / sizeof EQUIP_ROWS[0]))
 
 void ro_ui_init(RoUi *ui) {
     memset(ui, 0, sizeof *ui);
@@ -46,6 +55,9 @@ int ro_ui_rows(const RoUi *ui, const RoWorld *w, int *ids, int max) {
     } else if (ui->mode == RO_UI_SHOP && ui->tab == RO_SHOP_BUY) {
         if (ui->npc >= 0 && ui->npc < w->map.n_npcs)
             for (int i = 0; i < w->map.npcs[ui->npc].n_shop && n < max; i++) ids[n++] = w->map.npcs[ui->npc].shop[i];
+    } else if (ui->mode == RO_UI_STORAGE && ui->pane == RO_STORE_PANE_STORE) {
+        for (int i = 0; i < RO_MAX_STORAGE && n < max; i++)
+            if (p->storage[i] != ITEM_NONE) ids[n++] = p->storage[i];
     } else if (ui->mode != RO_UI_NONE) {
         /* inventory slots in order; the shop's sell tab lists only what has a price */
         for (int i = 0; i < RO_MAX_INV && n < max; i++) {
@@ -54,6 +66,22 @@ int ro_ui_rows(const RoUi *ui, const RoWorld *w, int *ids, int max) {
             ids[n++] = p->inv[i];
         }
     }
+    return n;
+}
+
+int ro_ui_item_rows(const RoUi *ui, const RoWorld *w, int *ids, int *slots, int max) {
+    int n = 0;
+    const RoPlayer *p = &w->player;
+    if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_ITEMS) {
+        /* Equipped items are not in the inventory, so they are listed first with their slot: A unequips them. */
+        for (int i = 0; i < N_EQUIP_ROWS && n < max; i++) {
+            int id = ro_equip_id(p, EQUIP_ROWS[i].slot);
+            if (id > 0) { ids[n] = id; slots[n] = EQUIP_ROWS[i].slot + 1; n++; }
+        }
+    }
+    int inv_ids[RO_MAX_INV];
+    int k = ro_ui_rows(ui, w, inv_ids, RO_MAX_INV < max - n ? RO_MAX_INV : (max - n));
+    for (int i = 0; i < k; i++) { ids[n] = inv_ids[i]; slots[n] = RO_ROW_INV; n++; }
     return n;
 }
 
@@ -68,6 +96,7 @@ static void open_ui(RoUi *ui, RoWorld *w, int mode, int npc) {
     ui->tab = 0;
     ui->sel = 0;
     ui->scroll = 0;
+    ui->pane = RO_STORE_PANE_INV;
     ui->npc = npc;
     w->paused = 1;
 }
@@ -81,10 +110,15 @@ static void select_row(RoUi *ui, int n) {
 
 int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
     if (ui->mode == RO_UI_NONE) {
-        if (w->talk_npc >= 0 && w->talk_npc < w->map.n_npcs) {
+        if (w->pending_job >= 0) {
+            /* A job-changer NPC offered an advancement: ask before resetting job_level/job_exp. */
+            open_ui(ui, w, RO_UI_CONFIRM, -1);
+            ui->slot = w->pending_job;
+        } else if (w->talk_npc >= 0 && w->talk_npc < w->map.n_npcs) {
             int npc = w->talk_npc;
             w->talk_npc = -1;
             if (w->map.npcs[npc].n_shop > 0) open_ui(ui, w, RO_UI_SHOP, npc);
+            else if (ro_npc_is_kafra(&w->map.npcs[npc])) open_ui(ui, w, RO_UI_STORAGE, npc);
             else ro_msg(w, "%s has nothing to sell.", w->map.npcs[npc].name);
         } else if (k->start) {
             open_ui(ui, w, RO_UI_MENU, -1);
@@ -120,16 +154,57 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
         }
         return 1;
     }
+    if (ui->mode == RO_UI_CONFIRM) {
+        int target = ui->slot;
+        ui->slot = -1;
+        if (k->a) {
+            /* Advance at once, then show the result the world reports (job name, refilled HP/SP). */
+            ro_job_change(w, target);
+            w->pending_job = -1;
+            close_ui(ui, w);
+            return 0;
+        }
+        if (k->b || k->start) {
+            w->pending_job = -1;
+            ro_msg(w, "Job change cancelled.");
+            close_ui(ui, w);
+            return 0;
+        }
+        return 1;
+    }
     w->talk_npc = -1;
     if (k->start || k->b) { close_ui(ui, w); return 0; }
+
+    if (ui->mode == RO_UI_STORAGE) {
+        if (k->left || k->right) {
+            ui->pane = ui->pane == RO_STORE_PANE_INV ? RO_STORE_PANE_STORE : RO_STORE_PANE_INV;
+            ui->sel = ui->scroll = 0;
+        }
+        int sids[RO_MAX_INV];
+        int n = ro_ui_rows(ui, w, sids, RO_MAX_INV);
+        if (k->up) ui->sel--;
+        if (k->down) ui->sel++;
+        select_row(ui, n);
+        if (k->a && n > 0) {
+            int id = sids[ui->sel];
+            if (ui->pane == RO_STORE_PANE_INV) ro_storage_put(w, id, 1);
+            else ro_storage_take(w, id, 1);
+            n = ro_ui_rows(ui, w, sids, RO_MAX_INV);
+            select_row(ui, n);
+        }
+        return 1;
+    }
 
     int tabs = ui->mode == RO_UI_MENU ? RO_TAB_COUNT : 2;
     if (k->left || k->right) {
         ui->tab = (ui->tab + (k->right ? 1 : tabs - 1)) % tabs;
         ui->sel = ui->scroll = 0;
     }
-    int ids[64];
-    int n = ro_ui_rows(ui, w, ids, 64);
+    int ids[64], rows[64];
+    int items_tab = ui->mode == RO_UI_MENU && ui->tab == RO_TAB_ITEMS;
+    int n;
+    if (items_tab) n = ro_ui_item_rows(ui, w, ids, rows, 64);
+    else { n = ro_ui_rows(ui, w, ids, 64); memset(rows, 0, sizeof rows); }
     if (k->up) ui->sel--;
     if (k->down) ui->sel++;
     select_row(ui, n);
@@ -146,6 +221,9 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
             if (ro_raise_stat(&w->player, id)) ro_msg(w, "%s raised to %d.", STAT_NAMES[id], ro_stat(&w->player, id));
             else if (ro_stat(&w->player, id) >= RO_MAX_STAT) ro_msg(w, "%s is at its maximum.", STAT_NAMES[id]);
             else ro_msg(w, "Need %d status points for %s.", cost, STAT_NAMES[id]);
+        } else if (ui->mode == RO_UI_MENU && rows[ui->sel] != RO_ROW_INV) {
+            /* An equipped row: A takes it off and puts it back in the inventory. */
+            ro_unequip_item(w, rows[ui->sel] - 1);
         } else if (ui->mode == RO_UI_MENU) {
             if (!ro_use_item(w, id)) ro_msg(w, "%s cannot be used.", ro_item_def(id)->name);
         } else if (ui->tab == RO_SHOP_BUY) {
@@ -153,7 +231,7 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
         } else {
             ro_shop_sell(w, id, 1);
         }
-        n = ro_ui_rows(ui, w, ids, 64);
+        n = items_tab ? ro_ui_item_rows(ui, w, ids, rows, 64) : ro_ui_rows(ui, w, ids, 64);
         select_row(ui, n);
     }
     return 1;
@@ -220,7 +298,9 @@ static void draw_row_bg(RoRenderer *r, int row, int selected) {
     else if (row & 1) ro_draw_rect(r, PX + 9, y, PW - 18, ROW_H - 2, 238, 244, 252, 32);
 }
 
-static void draw_item_rows(const RoUi *ui, const RoWorld *w, RoRenderer *r, const int *ids, int n, int shop_price) {
+/* kind: 0 inventory xN, 1 shop price, 2 shop sell price xN, 3 storage xN, 4 equipped ([E], refine) */
+static void draw_item_rows(const RoUi *ui, const RoWorld *w, RoRenderer *r, const int *ids, const int *rows,
+                           int n, int kind) {
     char line[96];
     for (int row = 0; row < RO_UI_ROWS && ui->scroll + row < n; row++) {
         int i = ui->scroll + row, id = ids[i];
@@ -228,10 +308,19 @@ static void draw_item_rows(const RoUi *ui, const RoWorld *w, RoRenderer *r, cons
         int y = PY + 56 + row * ROW_H;
         draw_row_bg(r, row, i == ui->sel);
         ro_draw_icon(r, id, PX + 14, y + 1);
-        ro_draw_text(r, d->name, PX + 46, y + 4, 30, 34, 50);
-        if (shop_price == 1) snprintf(line, sizeof line, "%d z", d->price);
-        else if (shop_price == 2) snprintf(line, sizeof line, "%d z  x%d", ro_sell_price(id), ro_inv_count(&w->player, id));
-        else snprintf(line, sizeof line, "x %d", ro_inv_count(&w->player, id));
+        int equipped = rows && rows[i] != RO_ROW_INV;
+        if (equipped) ro_draw_text(r, "[E]", PX + 42, y + 4, 40, 120, 40);
+        ro_draw_text(r, d->name, equipped ? PX + 72 : PX + 46, y + 4, 30, 34, 50);
+        if (kind == 1) snprintf(line, sizeof line, "%d z", d->price);
+        else if (kind == 2) snprintf(line, sizeof line, "%d z  x%d", ro_sell_price(id), ro_inv_count(&w->player, id));
+        else if (kind == 3) snprintf(line, sizeof line, "x %d", ro_storage_count(&w->player, id));
+        else if (kind == 4) {
+            int ref = -1;
+            if (rows[i] - 1 == RO_EQUIP_WEAPON) ref = w->player.refine_weapon;
+            else if (rows[i] - 1 == RO_EQUIP_ARMOR) ref = w->player.refine_armor;
+            if (ref > 0) snprintf(line, sizeof line, "+%d", ref);
+            else snprintf(line, sizeof line, "%d", ro_item_def(id)->price);
+        } else snprintf(line, sizeof line, "x %d", ro_inv_count(&w->player, id));
         ro_draw_text(r, line, PX + PW - 20 - ro_text_width(r, line), y + 4, 60, 64, 90);
     }
     /* scroll affordance: a track with a handle sized to the visible share, in the client's window colours */
@@ -250,9 +339,23 @@ static void draw_item_rows(const RoUi *ui, const RoWorld *w, RoRenderer *r, cons
     }
 }
 
+/* "Class, Job Lv, cards, endow, ailments, sitting" as one compact line: the status tab has no room for a panel. */
+static void status_effects_line(const RoWorld *w, char *out, size_t n) {
+    const RoPlayer *p = &w->player;
+    char ail[64] = "";
+    if (p->status_poison_t > 0) strncat(ail, " Poison", sizeof ail - strlen(ail) - 1);
+    if (p->status_stun_t > 0) strncat(ail, " Stun", sizeof ail - strlen(ail) - 1);
+    if (p->status_blind_t > 0) strncat(ail, " Blind", sizeof ail - strlen(ail) - 1);
+    if (p->status_curse_t > 0) strncat(ail, " Curse", sizeof ail - strlen(ail) - 1);
+    if (p->sitting) strncat(ail, " Sitting", sizeof ail - strlen(ail) - 1);
+    snprintf(out, n, "%s  %s%s%s", ro_job_name((RoJobId)p->job_id), ail[0] ? ail : " -",
+             p->weapon_ele != RO_ELE_NEUTRAL ? "  endow:" : "",
+             p->weapon_ele != RO_ELE_NEUTRAL ? ELE_NAMES[p->weapon_ele] : "");
+}
+
 static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     const RoPlayer *p = &w->player;
-    char line[96];
+    char line[128];
     for (int i = 0; i < 6; i++) {
         int y = PY + 56 + i * ROW_H;
         draw_row_bg(r, i, i == ui->sel);
@@ -268,19 +371,44 @@ static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
         }
     }
     int x = PX + 260, y = PY + 60;
-    const char *fmt[] = { "Lv %d   Exp %d%%", "HP %d / %d", "SP %d / %d", "ATK %d + %d", "DEF %d", "HIT %d   FLEE %d",
-                          "CRIT %d.%d%%", "Zeny %d" };
+    const char *fmt[] = { "Lv %d   Exp %d%%", "Job %s", "Job Lv %d (%d%%)", "HP %d / %d", "SP %d / %d",
+                          "ATK %d + %d", "DEF %d", "HIT %d  FLEE %d", "CRIT %d.%d%%", "Zeny %d" };
     int expct = p->exp_next ? (int)((long)p->exp * 100 / p->exp_next) : 0;
-    snprintf(line, sizeof line, fmt[0], p->level, expct); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
-    snprintf(line, sizeof line, fmt[1], p->hp, p->max_hp); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
-    snprintf(line, sizeof line, fmt[2], p->sp, p->max_sp); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
-    snprintf(line, sizeof line, fmt[3], p->atk, p->weapon_atk); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
-    snprintf(line, sizeof line, fmt[4], p->def); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
-    snprintf(line, sizeof line, fmt[5], p->hit, p->flee); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
-    snprintf(line, sizeof line, fmt[6], p->cri / 10, p->cri % 10); ro_draw_text(r, line, x, y, 30, 34, 50); y += 26;
-    snprintf(line, sizeof line, fmt[7], p->gold); ro_draw_text(r, line, x, y, 30, 34, 50); y += 34;
+    int jexpct = p->job_exp_next ? (int)((long)p->job_exp * 100 / p->job_exp_next) : 0;
+    snprintf(line, sizeof line, fmt[0], p->level, expct); ro_draw_text(r, line, x, y, 30, 34, 50); y += 22;
+    snprintf(line, sizeof line, fmt[1], ro_job_name((RoJobId)p->job_id)); ro_draw_text(r, line, x, y, 30, 34, 50); y += 22;
+    snprintf(line, sizeof line, fmt[2], p->job_level, jexpct); ro_draw_text(r, line, x, y, 30, 34, 50); y += 22;
+    snprintf(line, sizeof line, fmt[3], p->hp, p->max_hp); ro_draw_text(r, line, x, y, 30, 34, 50); y += 22;
+    snprintf(line, sizeof line, fmt[4], p->sp, p->max_sp); ro_draw_text(r, line, x, y, 30, 34, 50); y += 22;
+    snprintf(line, sizeof line, fmt[5], p->atk, p->weapon_atk); ro_draw_text(r, line, x, y, 30, 34, 50); y += 22;
+    snprintf(line, sizeof line, fmt[6], p->def); ro_draw_text(r, line, x, y, 30, 34, 50); y += 22;
+    snprintf(line, sizeof line, fmt[7], p->hit, p->flee); ro_draw_text(r, line, x, y, 30, 34, 50); y += 22;
+    snprintf(line, sizeof line, fmt[8], p->cri / 10, p->cri % 10); ro_draw_text(r, line, x, y, 30, 34, 50); y += 22;
+    snprintf(line, sizeof line, fmt[9], p->gold); ro_draw_text(r, line, x, y, 30, 34, 50);
+
+    /* Equipped items, one row each, under the stat list: the client's status window shows them the same way. */
+    int ey = PY + 236;
+    for (int i = 0; i < N_EQUIP_ROWS; i++) {
+        int id = ro_equip_id(p, EQUIP_ROWS[i].slot);
+        if (id <= 0) continue;
+        int ref = EQUIP_ROWS[i].slot == RO_EQUIP_WEAPON ? p->refine_weapon
+                : EQUIP_ROWS[i].slot == RO_EQUIP_ARMOR ? p->refine_armor : 0;
+        if (ref > 0) snprintf(line, sizeof line, "%s %s +%d", EQUIP_ROWS[i].label, ro_item_def(id)->name, ref);
+        else snprintf(line, sizeof line, "%s %s", EQUIP_ROWS[i].label, ro_item_def(id)->name);
+        ro_draw_text(r, line, PX + 20 + (i % 2) * 220, ey + (i / 2) * 16, 30, 34, 50);
+    }
+    /* Cards, class and status effects, then the status points line: all 12 px, two rows above the hint. */
+    char cards[64] = "";
+    if (p->card_weapon) { snprintf(cards, sizeof cards, "W:%s", ro_item_def(p->card_weapon)->name); }
+    if (p->card_armor) {
+        snprintf(cards + strlen(cards), sizeof cards - strlen(cards), "%sA:%s",
+                 cards[0] ? "  " : "", ro_item_def(p->card_armor)->name);
+    }
+    if (cards[0]) { snprintf(line, sizeof line, "Cards  %s", cards); ro_draw_text(r, line, PX + 20, ey + 64, 60, 64, 90); }
+    status_effects_line(w, line, sizeof line);
+    ro_draw_text(r, line, PX + 20, ey + 80, 60, 64, 90);
     snprintf(line, sizeof line, "Status points: %d", p->status_points);
-    ro_draw_text(r, line, x, y, p->status_points ? 200 : 60, p->status_points ? 90 : 64, p->status_points ? 20 : 90);
+    ro_draw_text(r, line, x, y + 24, p->status_points ? 200 : 60, p->status_points ? 90 : 64, p->status_points ? 20 : 90);
 }
 
 /* Body and hair colour: the client's own dye slots (data/palette), selected here because the device has no
@@ -305,9 +433,39 @@ static void draw_look(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     ro_draw_text(r, line, x, y + 26, 60, 64, 90);
 }
 
+/* "Become a Knight? This resets Job Level to 1." — A advances, B cancels. */
+static void draw_confirm(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+    char line[128];
+    int job = ui->slot;
+    ro_draw_panel(r, PX + 60, PY + 110, PW - 120, 140, "Job change");
+    snprintf(line, sizeof line, "Become a %s?", job >= 0 ? ro_job_name((RoJobId)job) : "?");
+    ro_draw_text(r, line, PX + 60 + (PW - 120 - ro_text_width(r, line)) / 2, PY + 150, 30, 34, 50);
+    ro_draw_text(r, "Job Level and Job EXP start again at 1.", PX + 80, PY + 178, 60, 64, 90);
+    snprintf(line, sizeof line, "Now: %s, Job Lv %d", ro_job_name((RoJobId)w->player.job_id), w->player.job_level);
+    ro_draw_text(r, line, PX + 80, PY + 196, 60, 64, 90);
+    ro_draw_text(r, "A yes    B no", PX + 80, PY + 220, 40, 52, 80);
+}
+
+/* Kafra storage: the inventory on the left, the storage on the right, A moves one item between them. */
+static void draw_storage(const RoUi *ui, const RoWorld *w, RoRenderer *r, const int *ids, int n) {
+    char line[128];
+    int used = 0;
+    for (int i = 0; i < RO_MAX_STORAGE; i++) if (w->player.storage[i] != ITEM_NONE) used++;
+    ro_draw_panel(r, PX, PY, PW, PH, w->map.npcs[ui->npc].name);
+    snprintf(line, sizeof line, "%s%s     %d / %d slots used",
+             ui->pane == RO_STORE_PANE_INV ? "> Inventory" : "Inventory",
+             ui->pane == RO_STORE_PANE_STORE ? " > Storage" : "  Storage",
+             used, RO_MAX_STORAGE);
+    ro_draw_text(r, line, PX + 14, PY + 26, 40, 52, 80);
+    draw_list_bg(r, PX + 8, LIST_Y, PW - 16, LIST_H);
+    draw_item_rows(ui, w, r, ids, NULL, n, ui->pane == RO_STORE_PANE_STORE ? 3 : 0);
+    ro_draw_text(r, "</> pane   A move 1   B close", PX + 12, PY + PH - 24, 40, 52, 80);
+    draw_close_button(r, PX + PW - 56, PY + PH - 30);
+}
+
 void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     if (ui->mode == RO_UI_NONE) return;
-    int ids[64];
+    int ids[64], rows[64];
     int n = ro_ui_rows(ui, w, ids, 64);
     ro_draw_rect(r, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0, 0, 0, 12);
     if (ui->mode == RO_UI_SELECT) {
@@ -356,16 +514,27 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
         ro_draw_text(r, "A change   </> change   B back   SELECT quit", PX + 12, PY + PH - 24, 40, 52, 80);
         return;
     }
+    if (ui->mode == RO_UI_CONFIRM) {
+        draw_confirm(ui, w, r);
+        return;
+    }
+    if (ui->mode == RO_UI_STORAGE) {
+        draw_storage(ui, w, r, ids, n);
+        return;
+    }
     if (ui->mode == RO_UI_MENU) {
         ro_draw_panel(r, PX, PY, PW, PH, "Menu");
         draw_tabs(r, TAB_NAMES, MENU_TAB_ICONS, RO_TAB_COUNT, ui->tab);
         draw_list_bg(r, PX + 8, LIST_Y, PW - 16, LIST_H);
         if (ui->tab == RO_TAB_STATUS) draw_status(ui, w, r);
         else if (ui->tab == RO_TAB_LOOK) draw_look(ui, w, r);
-        else draw_item_rows(ui, w, r, ids, n, 0);
+        else {
+            n = ro_ui_item_rows(ui, w, ids, rows, 64);
+            draw_item_rows(ui, w, r, ids, rows, n, 4);
+        }
         const char *hint = ui->tab == RO_TAB_STATUS ? "A raise   </> tab   B close   SELECT save + quit"
                          : ui->tab == RO_TAB_LOOK   ? "A change colour   </> tab   B close   SELECT save + quit"
-                                                    : "A use   </> tab   B close   SELECT save + quit";
+                                                    : "A use / take off   </> tab   B close   SELECT save + quit";
         ro_draw_text(r, hint, PX + 12, PY + PH - 24, 40, 52, 80);
         draw_close_button(r, PX + PW - 56, PY + PH - 30);
     } else {
@@ -374,7 +543,7 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
         static const char *const shop_tabs[2] = { "Buy", "Sell" };
         draw_tabs(r, shop_tabs, SHOP_TAB_ICONS, 2, ui->tab);
         draw_list_bg(r, PX + 8, LIST_Y, PW - 16, LIST_H);
-        draw_item_rows(ui, w, r, ids, n, ui->tab == RO_SHOP_BUY ? 1 : 2);
+        draw_item_rows(ui, w, r, ids, NULL, n, ui->tab == RO_SHOP_BUY ? 1 : 2);
         /* no Zeny line here: the HUD already carries it, and the row would sit on the list panel's edge */
         ro_draw_text(r, ui->tab == RO_SHOP_BUY ? "A buy 1   </> sell   B close" : "A sell 1   </> buy   B close",
                      PX + 12, PY + PH - 24, 40, 52, 80);

@@ -21,6 +21,15 @@ static void write_map(void) {
     fclose(f);
 }
 
+/* A job-changer NPC now only *offers* the advancement (w.pending_job); the UI confirms it. These world tests take
+ * the offer the same way the confirm panel does. */
+static void accept_pending_job(RoWorld *w) {
+    if (w->pending_job >= 0) {
+        ro_job_change(w, w->pending_job);
+        w->pending_job = -1;
+    }
+}
+
 static void ticks(RoWorld *w, int n, const RoInput *in) { for (int i = 0; i < n; i++) ro_tick(w, in); }
 
 /* ---- evidence trace ---- */
@@ -426,8 +435,11 @@ int main(void) {
         RoInput inter; memset(&inter, 0, sizeof inter); inter.interact = 1;
         w.n_mons = 0;
         ticks(&w, 1, &inter);
-        CHECK(w.player.job_id == RO_JOB_NOVICE && w.talk_npc == -1,
-              "wp-a2: interacting with Job Changer NPC at JLv 1 stays Novice and clears talk_npc");
+        CHECK(w.player.job_id == RO_JOB_NOVICE && w.talk_npc == -1 &&
+              w.pending_job == RO_JOB_SWORDMAN, "wp-a2: Job Changer NPC offers the advancement instead of applying it");
+        accept_pending_job(&w);
+        CHECK(w.player.job_id == RO_JOB_NOVICE && strstr(w.player.msg, "Need Job Level 10") != NULL,
+              "wp-a2: interacting at JLv 1 stays Novice (the offer is refused)");
 
         /* Reach Novice JLv 10 and interact with Swordman Master NPC */
         w.player.level = 12;
@@ -436,6 +448,7 @@ int main(void) {
         int nov_hp = w.player.max_hp, nov_sp = w.player.max_sp, nov_atk = w.player.atk;
         w.player.hp = 1; w.player.sp = 1;
         ticks(&w, 1, &inter);
+        accept_pending_job(&w);
         CHECK(w.player.job_id == RO_JOB_SWORDMAN && w.player.job_level == 1 && w.player.job_exp == 0,
               "wp-a2: Job Changer NPC advances Novice JLv 10 -> Swordman JLv 1");
         CHECK(w.player.max_hp > nov_hp && w.player.max_sp > nov_sp &&
@@ -466,6 +479,7 @@ int main(void) {
         /* Advance Swordman JLv 50 -> Knight via Job Changer NPC */
         w.player.hp = 1; w.player.sp = 1;
         ticks(&w, 1, &inter);
+        accept_pending_job(&w);
         CHECK(w.player.job_id == RO_JOB_KNIGHT && w.player.job_level == 1 && w.player.bash_lv == 10,
               "wp-a2: Swordman JLv 50 advances to Knight JLv 1 and keeps SM_BASH Lv 10");
         CHECK(ro_weapon_mastery_atk(&w.player) == 40 && ro_hp_recovery_lv(&w.player) == 10,
@@ -807,8 +821,9 @@ int main(void) {
         RoInput inter; memset(&inter, 0, sizeof inter); inter.interact = 1;
         ticks(&w, 1, &inter);
         CHECK(w.player.hp == w.player.max_hp && w.player.sp == w.player.max_sp &&
-              w.save_x == w.map.npcs[0].x && w.save_y == w.map.npcs[0].y && w.talk_npc == -1,
-              "wp-a10: interacting with Kafra NPC saves respawn point at player feet and refills HP/SP");
+              w.save_x == w.map.npcs[0].x && w.save_y == w.map.npcs[0].y && w.talk_npc == 0,
+              "wp-a10: Kafra NPC saves the respawn point at the player's feet, refills HP/SP and keeps the talk "
+              "open so the UI can show storage");
         ro_world_free(&w);
     }
 

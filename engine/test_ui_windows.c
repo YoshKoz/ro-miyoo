@@ -1,0 +1,161 @@
+/* SDL-free tests for the in-game windows: the Items tab's equipped rows (equip / take off), the job-change
+ * confirmation, and the Kafra storage window. ui.c's drawing goes through the render API, so this file provides
+ * no-op drawing stubs and only exercises ro_ui_update(); the pixels are covered by build.sh ui (golden frames) and
+ * tools/hostcheck.sh.
+ *
+ * Run as part of build.sh test. */
+#include <stdio.h>
+#include <string.h>
+
+#include "core.h"
+#include "ui.h"
+
+/* ---- drawing stubs (the window logic never draws) ---- */
+void ro_draw_text(RoRenderer *r, const char *s, int x, int y, int cr, int cg, int cb) {
+    (void)r; (void)s; (void)x; (void)y; (void)cr; (void)cg; (void)cb;
+}
+int ro_text_width(RoRenderer *r, const char *s) { (void)r; return s ? (int)strlen(s) * 6 : 0; }
+void ro_draw_rect(RoRenderer *r, int x, int y, int w, int h, int cr, int cg, int cb, int alpha32) {
+    (void)r; (void)x; (void)y; (void)w; (void)h; (void)cr; (void)cg; (void)cb; (void)alpha32;
+}
+void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *title) {
+    (void)r; (void)x; (void)y; (void)w; (void)h; (void)title;
+}
+void ro_draw_icon(RoRenderer *r, int item_id, int x, int y) { (void)r; (void)item_id; (void)x; (void)y; }
+int ro_draw_ui3(RoRenderer *r, const char *l, const char *m, const char *rt, int x, int y, int w) {
+    (void)r; (void)l; (void)m; (void)rt; (void)x; (void)y; (void)w; return 0;
+}
+int ro_draw_ui_icon(RoRenderer *r, const char *name, int x, int y, int w, int h) {
+    (void)r; (void)name; (void)x; (void)y; (void)w; (void)h; return 0;
+}
+void ro_draw_player_preview(RoRenderer *r, int cx, int cy, int body_pal, int head_pal) {
+    (void)r; (void)cx; (void)cy; (void)body_pal; (void)head_pal;
+}
+
+static int fails, checks;
+static void CHECK(int ok, const char *what) {
+    checks++;
+    if (!ok) fails++;
+    printf("%s %s\n", ok ? "ok  " : "FAIL", what);
+}
+
+static const char *MAP = "uiwin.txt";
+static void write_map(void) {
+    FILE *f = fopen(MAP, "w");
+    fputs("16 12\n", f);
+    fputs("################\n#................#\n#.tttttttttttt..#\n#................#\n#....1..........#\n"
+          "#................#\n#....2....a.....#\n#................#\n#....3..........#\n#.....P.........#\n"
+          "################\n", f);
+    fclose(f);
+}
+
+static void keys(RoUiKeys *k, int up, int down, int left, int right, int a, int b, int start) {
+    memset(k, 0, sizeof *k);
+    k->up = up; k->down = down; k->left = left; k->right = right; k->a = a; k->b = b; k->start = start;
+}
+
+int main(void) {
+    write_map();
+    RoWorld w;
+    if (!ro_world_new(&w, MAP)) return 2;
+    RoUi ui;
+    ro_ui_init(&ui);
+    RoUiKeys k, none;
+    keys(&none, 0, 0, 0, 0, 0, 0, 0);
+    w.n_mons = 0;
+
+    /* --- Items tab: equipped rows first, A takes one off --- */
+    w.player.job_id = RO_JOB_KNIGHT;
+    w.player.job_level = 20;
+    ro_recalc_stats(&w.player);
+    ro_inv_add(&w.player, ITEM_KATANA, 1);
+    CHECK(ro_equip_item(&w, ITEM_KATANA), "katana equipped for the items-tab test");
+    int inv_before = ro_inv_count(&w.player, ITEM_KATANA);
+    keys(&k, 0, 0, 0, 0, 0, 0, 1);          /* START opens the menu on the Items tab */
+    ro_ui_update(&ui, &w, &k);
+    CHECK(ui.mode == RO_UI_MENU && ui.tab == RO_TAB_ITEMS && ro_ui_open(&ui), "START opens the menu on Items");
+    int ids[64], rows[64];
+    int n = ro_ui_item_rows(&ui, &w, ids, rows, 64);
+    CHECK(n >= 1 && ids[0] == ITEM_KATANA && rows[0] == RO_EQUIP_WEAPON + 1,
+          "an equipped weapon is the first row, flagged with its slot");
+    keys(&k, 0, 0, 0, 0, 1, 0, 0);          /* A on the equipped row */
+    ro_ui_update(&ui, &w, &k);
+    CHECK(w.player.equip_weapon == 0 && ro_inv_count(&w.player, ITEM_KATANA) == inv_before + 1,
+          "A on an equipped row takes the item off into the inventory");
+    CHECK(w.player.weapon_atk == RO_WEAPON_ATK, "taking the weapon off restores the bare-hand weapon ATK");
+    n = ro_ui_item_rows(&ui, &w, ids, rows, 64);
+    CHECK(n >= 1 && rows[0] == RO_ROW_INV, "after unequipping the first row is an inventory stack again");
+    keys(&k, 0, 0, 0, 0, 1, 0, 0);          /* A on the inventory row equips it again */
+    ro_ui_update(&ui, &w, &k);
+    CHECK(w.player.equip_weapon == ITEM_KATANA, "A on an inventory weapon equips it");
+    keys(&k, 0, 0, 0, 0, 0, 1, 0);          /* B closes */
+    ro_ui_update(&ui, &w, &k);
+    CHECK(ui.mode == RO_UI_NONE && w.paused == 0, "B closes the menu and unpauses the world");
+
+    /* --- Job-change confirmation --- */
+    w.map.n_npcs = 1;
+    memset(&w.map.npcs[0], 0, sizeof w.map.npcs[0]);
+    w.map.npcs[0].x = (int)((w.player.pos.x + 24) / RO_TILE);
+    w.map.npcs[0].y = (int)((w.player.pos.y + 40) / RO_TILE);
+    snprintf(w.map.npcs[0].name, sizeof w.map.npcs[0].name, "Knight Guildsman");
+    snprintf(w.map.npcs[0].sprite, sizeof w.map.npcs[0].sprite, "jobguider");
+    w.player.job_id = RO_JOB_SWORDMAN;
+    w.player.job_level = 45;
+    ro_recalc_stats(&w.player);
+    RoInput inter;
+    memset(&inter, 0, sizeof inter);
+    inter.interact = 1;
+    ro_tick(&w, &inter);
+    CHECK(w.pending_job == RO_JOB_KNIGHT && w.player.job_id == RO_JOB_SWORDMAN,
+          "talking to a job changer only offers the advancement (nothing is applied yet)");
+    ro_ui_update(&ui, &w, &none);
+    CHECK(ui.mode == RO_UI_CONFIRM && ui.slot == RO_JOB_KNIGHT, "the offer opens the confirmation window");
+    keys(&k, 0, 0, 0, 0, 0, 1, 0);          /* B = no */
+    ro_ui_update(&ui, &w, &k);
+    CHECK(w.player.job_id == RO_JOB_SWORDMAN && w.pending_job == -1 && ui.mode == RO_UI_NONE &&
+          strcmp(w.player.msg, "Job change cancelled.") == 0,
+          "B declines: still a Swordman, offer cleared, message shown");
+    ro_tick(&w, &inter);
+    ro_ui_update(&ui, &w, &none);
+    keys(&k, 0, 0, 0, 0, 1, 0, 0);          /* A = yes */
+    ro_ui_update(&ui, &w, &k);
+    CHECK(w.player.job_id == RO_JOB_KNIGHT && w.player.job_level == 1 && w.pending_job == -1 && ui.mode == RO_UI_NONE,
+          "A confirms: the Knight advancement applies and job level resets to 1");
+
+    /* --- Kafra storage --- */
+    w.map.npcs[0].x = (int)((w.player.pos.x + 24) / RO_TILE);
+    w.map.npcs[0].y = (int)((w.player.pos.y + 40) / RO_TILE);
+    snprintf(w.map.npcs[0].name, sizeof w.map.npcs[0].name, "Kafra Employee");
+    snprintf(w.map.npcs[0].sprite, sizeof w.map.npcs[0].sprite, "4_f_kafra1");
+    ro_inv_add(&w.player, ITEM_POTION, 5);
+    int potions = ro_inv_count(&w.player, ITEM_POTION);
+    ro_tick(&w, &inter);
+    ro_ui_update(&ui, &w, &none);
+    CHECK(ui.mode == RO_UI_STORAGE && ui.pane == RO_STORE_PANE_INV, "talking to a Kafra opens the storage window");
+    keys(&k, 0, 0, 0, 0, 1, 0, 0);          /* A on the first inventory row: put one in */
+    int sel_id = 0;
+    {
+        int sids[RO_MAX_INV];
+        int sn = ro_ui_rows(&ui, &w, sids, RO_MAX_INV);
+        if (sn > 0) sel_id = sids[ui.sel < sn ? ui.sel : 0];
+    }
+    ro_ui_update(&ui, &w, &k);
+    CHECK(sel_id != 0 && ro_storage_count(&w.player, sel_id) == 1 &&
+          ro_inv_count(&w.player, sel_id) >= 0, "A moves one from the inventory into storage");
+    keys(&k, 0, 0, 0, 1, 0, 0, 0);          /* right: storage pane */
+    ro_ui_update(&ui, &w, &k);
+    CHECK(ui.pane == RO_STORE_PANE_STORE && ui.sel == 0, "right switches to the storage pane");
+    keys(&k, 0, 0, 0, 0, 1, 0, 0);          /* A on the stored stack: take one back */
+    ro_ui_update(&ui, &w, &k);
+    CHECK(ro_storage_count(&w.player, sel_id) == 0, "A in the storage pane takes the item back");
+    keys(&k, 0, 0, 0, 0, 0, 1, 0);
+    ro_ui_update(&ui, &w, &k);
+    CHECK(ui.mode == RO_UI_NONE, "B closes the storage window");
+    (void)potions;
+
+    ro_world_free(&w);
+    remove(MAP);
+    if (fails) { printf("%d FAILURES\n", fails); return 1; }
+    printf("UI window tests: %d/%d checks passed\n", checks, checks);
+    return 0;
+}
