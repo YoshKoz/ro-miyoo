@@ -5,7 +5,7 @@ Current entry point (2026-11-16): [README remaining work](README.md#remaining-wo
 2026-11-13 audit, not a new measurement. Later merges added job/skill/equipment core logic,
 NPC placement assertions and warp fade; the pipeline/UI and physical checks still need work.
 
-Tooling: `tools/ro_save_dump.py` reads every save version the engine writes (v2..v7) and is
+Tooling: `tools/ro_save_dump.py` reads every save version the engine writes (v2..v8) and is
 covered by `tools/test_save_dump.py` in `build.sh test` and the `lint` job; the engine/device
 helper still uses `ro_load`.
 
