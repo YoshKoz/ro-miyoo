@@ -878,7 +878,12 @@ int main(void) {
               ro_ele_mod(RO_ELE_HOLY, RO_ELE_UNDEAD) == 150 &&
               ro_ele_mod(RO_ELE_HOLY, RO_ELE_SHADOW) == 125 &&
               ro_ele_mod(RO_ELE_NEUTRAL, RO_ELE_GHOST) == 25 &&
-              ro_ele_mod(RO_ELE_UNDEAD, RO_ELE_UNDEAD) == 0,
+              ro_ele_mod(RO_ELE_UNDEAD, RO_ELE_UNDEAD) == 0 &&
+              /* the four "attacker is weak against the defender" cells: rAthena attr_fix Lv1 has 50, not 90 */
+              ro_ele_mod(RO_ELE_WATER, RO_ELE_WIND) == 50 &&
+              ro_ele_mod(RO_ELE_EARTH, RO_ELE_FIRE) == 50 &&
+              ro_ele_mod(RO_ELE_FIRE, RO_ELE_WATER) == 50 &&
+              ro_ele_mod(RO_ELE_WIND, RO_ELE_EARTH) == 50,
               "wp-a17: 10x10 Level-1 elemental modifier matrix matches db/pre-re/attr_fix.yml");
 
         /* WP-A18 & WP-A19: Monster element & race classification (Poring=Water/Plant, Lunatic=Neutral/Brute, Fabre=Earth/Insect) */
