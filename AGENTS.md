@@ -35,6 +35,10 @@ Keep your workflow simple, clean, and strictly scoped.
 - [x] **TASK-06 (Job System Foundation):** Add `job_id` (Novice, Swordsman, Knight) and job-specific HP/SP modifiers and job-level stat bonuses to `ro_recalc_stats` in `engine/core.c` following pre-renewal rAthena formulas. *(Implemented: host-verified, device NOT RUN)*
 - [x] **TASK-07 (Job Change Quest / NPC):** Add a Job Changer NPC interaction so a Novice at Job Level 10 can change into a Swordsman (and later Knight), unlocking class skills. *(Implemented: host-verified, device NOT RUN)*
 
+### Phase C: Full Pre-Renewal Classes, Elemental Combat, Refinement, Cards & World Services (`WP-A01`..`WP-A60`)
+- [x] **WP-A01..WP-A10 (Core Job System, 7 Equip Slots, 2-1 Jobs & Kafra Respawn):** Integrated `ro_jobs`, v6 saves, 7 equipment slots, 50%/90% weight thresholds, all 2-1 jobs, and Kafra save/heal service. *(Implemented: host-verified, device NOT RUN)*
+- [x] **WP-A11..WP-A60 (All 2-2 Jobs, Super Novice, MATK/MDEF, 10×10 Elements, 25+ Class Skills, 35+ Weapons/Accessories, Refinement, Cards, Wings/Potions/Ailments, Sitting, Storage & Looter/MVP AI):** Full pre-renewal expansion across `engine/ro_jobs.*` and `engine/core.*` with 109 job checks and expanded gameplay/regression test suites. *(Implemented: host-verified, device NOT RUN)*
+
 ## 4. Mandatory Report Format for Yoshi
 Yoshi is the project owner and playtester. **Every time you finish a task, end your message with this exact summary in plain, non-technical Dutch** (no C jargon, no git hashes):
 

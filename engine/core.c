@@ -26,15 +26,33 @@ static const RoMonDef MON_BUILTIN[MON_BUILTIN_COUNT] = {
       1, { { ITEM_POTION_HIGH, 1500 } } },
 };
 
-/* Built-in healing & equipment items: rAthena db/pre-re/item_db_usable.yml & item_db_equip.yml @ 1ca3e77009. */
+/* Built-in healing, usable, card & equipment items: rAthena db/pre-re/item_db_*.yml @ 1ca3e77009. */
 static const RoItemDef ITEM_BUILTIN[] = {
     { ITEM_POTION, "Red Potion", RO_ITEM_HEALING, 45, 65, 0, 0, 50, 70 },
     { ITEM_POTION_ORANGE, "Orange Potion", RO_ITEM_HEALING, 105, 145, 0, 0, 200, 100 },
     { ITEM_POTION_HIGH, "Yellow Potion", RO_ITEM_HEALING, 175, 235, 0, 0, 550, 130 },
     { ITEM_POTION_WHITE, "White Potion", RO_ITEM_HEALING, 325, 405, 0, 0, 1200, 150 },
+    { ITEM_BLUE_POTION, "Blue Potion", RO_ITEM_HEALING, 0, 0, 40, 60, 5000, 150 },
+    { ITEM_GREEN_POTION, "Green Potion", RO_ITEM_HEALING, 0, 0, 0, 0, 40, 70 },
+    { ITEM_ROYAL_JELLY, "Royal Jelly", RO_ITEM_HEALING, 325, 405, 40, 60, 7000, 150 },
+    { ITEM_FLY_WING, "Fly Wing", RO_ITEM_USABLE, 0, 0, 0, 0, 60, 50 },
+    { ITEM_BUTTERFLY_WING, "Butterfly Wing", RO_ITEM_USABLE, 0, 0, 0, 0, 300, 50 },
+    { ITEM_YGGDRASIL_BERRY, "Yggdrasil Berry", RO_ITEM_HEALING, 9999, 9999, 9999, 9999, 5000, 300 },
+    { ITEM_YGGDRASIL_SEED, "Yggdrasil Seed", RO_ITEM_HEALING, 4999, 4999, 4999, 4999, 3000, 300 },
+    { ITEM_CONCENTRATION_POTION, "Concentration Potion", RO_ITEM_USABLE, 0, 0, 0, 0, 800, 100 },
+    { ITEM_AWAKENING_POTION, "Awakening Potion", RO_ITEM_USABLE, 0, 0, 0, 0, 1500, 150 },
+    { ITEM_BERSERK_POTION, "Berserk Potion", RO_ITEM_USABLE, 0, 0, 0, 0, 3000, 200 },
     { ITEM_KNIFE, "Knife", RO_ITEM_WEAPON, 0, 0, 0, 0, 50, 400 },
     { ITEM_CUTTER, "Cutter", RO_ITEM_WEAPON, 0, 0, 0, 0, 1250, 500 },
     { ITEM_MAIN_GAUCHE, "Main Gauche", RO_ITEM_WEAPON, 0, 0, 0, 0, 2400, 600 },
+    { ITEM_JUR, "Jur", RO_ITEM_WEAPON, 0, 0, 0, 0, 19500, 800 },
+    { ITEM_KATAR, "Katar", RO_ITEM_WEAPON, 0, 0, 0, 0, 41000, 1200 },
+    { ITEM_JAMADHAR, "Jamadhar", RO_ITEM_WEAPON, 0, 0, 0, 0, 37200, 1500 },
+    { ITEM_AXE, "Axe", RO_ITEM_WEAPON, 0, 0, 0, 0, 500, 800 },
+    { ITEM_BATTLE_AXE, "Battle Axe", RO_ITEM_WEAPON, 0, 0, 0, 0, 5400, 1500 },
+    { ITEM_HAMMER, "Hammer", RO_ITEM_WEAPON, 0, 0, 0, 0, 15500, 2000 },
+    { ITEM_BUSTER, "Buster", RO_ITEM_WEAPON, 0, 0, 0, 0, 34000, 2200 },
+    { ITEM_TWOHAND_AXE, "Two-Handed Axe", RO_ITEM_WEAPON, 0, 0, 0, 0, 55000, 3000 },
     { ITEM_SWORD, "Sword", RO_ITEM_WEAPON, 0, 0, 0, 0, 100, 500 },
     { ITEM_FALCHION, "Falchion", RO_ITEM_WEAPON, 0, 0, 0, 0, 1500, 600 },
     { ITEM_BLADE, "Blade", RO_ITEM_WEAPON, 0, 0, 0, 0, 2900, 700 },
@@ -47,6 +65,34 @@ static const RoItemDef ITEM_BUILTIN[] = {
     { ITEM_SPEAR, "Spear", RO_ITEM_WEAPON, 0, 0, 0, 0, 1700, 850 },
     { ITEM_PIKE, "Pike", RO_ITEM_WEAPON, 0, 0, 0, 0, 3450, 1000 },
     { ITEM_LANCE, "Lance", RO_ITEM_WEAPON, 0, 0, 0, 0, 60000, 2500 },
+    { ITEM_CLUB, "Club", RO_ITEM_WEAPON, 0, 0, 0, 0, 120, 700 },
+    { ITEM_MACE, "Mace", RO_ITEM_WEAPON, 0, 0, 0, 0, 1600, 800 },
+    { ITEM_FLAIL, "Flail", RO_ITEM_WEAPON, 0, 0, 0, 0, 16000, 900 },
+    { ITEM_CHAIN, "Chain", RO_ITEM_WEAPON, 0, 0, 0, 0, 23000, 800 },
+    { ITEM_SWORD_MACE, "Sword Mace", RO_ITEM_WEAPON, 0, 0, 0, 0, 50000, 1200 },
+    { ITEM_BOOK, "Book", RO_ITEM_WEAPON, 0, 0, 0, 0, 30000, 600 },
+    { ITEM_BIBLE, "Bible", RO_ITEM_WEAPON, 0, 0, 0, 0, 60000, 1000 },
+    { ITEM_TABLET, "Tablet", RO_ITEM_WEAPON, 0, 0, 0, 0, 51000, 800 },
+    { ITEM_ROD, "Rod", RO_ITEM_WEAPON, 0, 0, 0, 0, 50, 400 },
+    { ITEM_WAND, "Wand", RO_ITEM_WEAPON, 0, 0, 0, 0, 2500, 400 },
+    { ITEM_STAFF, "Staff", RO_ITEM_WEAPON, 0, 0, 0, 0, 9500, 400 },
+    { ITEM_ARC_WAND, "Arc Wand", RO_ITEM_WEAPON, 0, 0, 0, 0, 45000, 400 },
+    { ITEM_BOW, "Bow", RO_ITEM_WEAPON, 0, 0, 0, 0, 1000, 500 },
+    { ITEM_COMPOSITE_BOW, "Composite Bow", RO_ITEM_WEAPON, 0, 0, 0, 0, 2500, 600 },
+    { ITEM_GREAT_BOW, "Great Bow", RO_ITEM_WEAPON, 0, 0, 0, 0, 10000, 1000 },
+    { ITEM_CROSSBOW, "Crossbow", RO_ITEM_WEAPON, 0, 0, 0, 0, 17000, 900 },
+    { ITEM_ARBALEST, "Arbalest", RO_ITEM_WEAPON, 0, 0, 0, 0, 48000, 1000 },
+    { ITEM_HUNTER_BOW, "Hunter Bow", RO_ITEM_WEAPON, 0, 0, 0, 0, 64000, 1500 },
+    { ITEM_WAGHNAK, "Waghnak", RO_ITEM_WEAPON, 0, 0, 0, 0, 8000, 400 },
+    { ITEM_KNUCKLE_DUSTER, "Knuckle Duster", RO_ITEM_WEAPON, 0, 0, 0, 0, 25000, 450 },
+    { ITEM_FIST, "Fist", RO_ITEM_WEAPON, 0, 0, 0, 0, 53000, 650 },
+    { ITEM_VIOLIN, "Violin", RO_ITEM_WEAPON, 0, 0, 0, 0, 4000, 700 },
+    { ITEM_MANDOLIN, "Mandolin", RO_ITEM_WEAPON, 0, 0, 0, 0, 18000, 400 },
+    { ITEM_LUTE, "Lute", RO_ITEM_WEAPON, 0, 0, 0, 0, 24500, 500 },
+    { ITEM_GUITAR, "Guitar", RO_ITEM_WEAPON, 0, 0, 0, 0, 47000, 900 },
+    { ITEM_ROPE, "Rope", RO_ITEM_WEAPON, 0, 0, 0, 0, 2500, 400 },
+    { ITEM_WHIP, "Whip", RO_ITEM_WEAPON, 0, 0, 0, 0, 12000, 300 },
+    { ITEM_WIRE_WHIP, "Wire Whip", RO_ITEM_WEAPON, 0, 0, 0, 0, 25000, 1000 },
     { ITEM_GUARD, "Guard", RO_ITEM_ARMOR, 0, 0, 0, 0, 500, 300 },
     { ITEM_BUCKLER, "Buckler", RO_ITEM_ARMOR, 0, 0, 0, 0, 14000, 600 },
     { ITEM_SHIELD, "Shield", RO_ITEM_ARMOR, 0, 0, 0, 0, 56000, 1300 },
@@ -67,27 +113,50 @@ static const RoItemDef ITEM_BUILTIN[] = {
     { ITEM_HOOD, "Hood", RO_ITEM_ARMOR, 0, 0, 0, 0, 1000, 200 },
     { ITEM_MUFFLER, "Muffler", RO_ITEM_ARMOR, 0, 0, 0, 0, 5000, 400 },
     { ITEM_MANTEAU, "Manteau", RO_ITEM_ARMOR, 0, 0, 0, 0, 32000, 600 },
+    { ITEM_CLIP, "Clip", RO_ITEM_ARMOR, 0, 0, 0, 0, 10000, 100 },
     { ITEM_RING, "Ring", RO_ITEM_ARMOR, 0, 0, 0, 0, 30000, 100 },
+    { ITEM_GLOVE, "Glove", RO_ITEM_ARMOR, 0, 0, 0, 0, 30000, 100 },
+    { ITEM_NECKLACE, "Necklace", RO_ITEM_ARMOR, 0, 0, 0, 0, 30000, 100 },
+    { ITEM_EARRING, "Earring", RO_ITEM_ARMOR, 0, 0, 0, 0, 30000, 100 },
+    { ITEM_BROOCH, "Brooch", RO_ITEM_ARMOR, 0, 0, 0, 0, 30000, 100 },
+    { ITEM_ROSARY, "Rosary", RO_ITEM_ARMOR, 0, 0, 0, 0, 15000, 100 },
     { ITEM_BELT, "Belt", RO_ITEM_ARMOR, 0, 0, 0, 0, 20000, 1200 },
+    { ITEM_PORING_CARD, "Poring Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_FABRE_CARD, "Fabre Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_PUPA_CARD, "Pupa Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_LUNATIC_CARD, "Lunatic Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_ROCKER_CARD, "Rocker Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_SPORE_CARD, "Spore Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_THIEF_BUG_CARD, "Thief Bug Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_ANDRE_CARD, "Andre Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_HYDRA_CARD, "Hydra Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_SKEL_WORKER_CARD, "Skeleton Worker Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
 };
 static const RoItemDef ITEM_UNKNOWN = { 0, "Unknown Item", RO_ITEM_OTHER, 0, 0, 0, 0, 0, 0 };
 
 /* Pre-renewal equipment table (rAthena db/pre-re/item_db_equip.yml & size_fix.yml @ 1ca3e77009).
  * job_mask bit j = (1u << RO_JOB_*). */
-#define JM_NOV (1u << RO_JOB_NOVICE)
+#define JM_NOV ((1u << RO_JOB_NOVICE) | (1u << RO_JOB_SUPERNOVICE))
 #define JM_SWO (1u << RO_JOB_SWORDMAN)
-#define JM_MAG ((1u << RO_JOB_MAGE) | (1u << RO_JOB_WIZARD))
-#define JM_ARC ((1u << RO_JOB_ARCHER) | (1u << RO_JOB_HUNTER))
-#define JM_ACO ((1u << RO_JOB_ACOLYTE) | (1u << RO_JOB_PRIEST))
-#define JM_MER ((1u << RO_JOB_MERCHANT) | (1u << RO_JOB_BLACKSMITH))
-#define JM_THI ((1u << RO_JOB_THIEF) | (1u << RO_JOB_ASSASSIN))
-#define JM_KNI (1u << RO_JOB_KNIGHT)
+#define JM_MAG ((1u << RO_JOB_MAGE) | (1u << RO_JOB_WIZARD) | (1u << RO_JOB_SAGE))
+#define JM_ARC ((1u << RO_JOB_ARCHER) | (1u << RO_JOB_HUNTER) | (1u << RO_JOB_BARD) | (1u << RO_JOB_DANCER))
+#define JM_ACO ((1u << RO_JOB_ACOLYTE) | (1u << RO_JOB_PRIEST) | (1u << RO_JOB_MONK))
+#define JM_MER ((1u << RO_JOB_MERCHANT) | (1u << RO_JOB_BLACKSMITH) | (1u << RO_JOB_ALCHEMIST))
+#define JM_THI ((1u << RO_JOB_THIEF) | (1u << RO_JOB_ASSASSIN) | (1u << RO_JOB_ROGUE))
+#define JM_KNI ((1u << RO_JOB_KNIGHT) | (1u << RO_JOB_CRUSADER))
+#define JM_ASS (1u << RO_JOB_ASSASSIN)
+#define JM_MNK ((1u << RO_JOB_PRIEST) | (1u << RO_JOB_MONK))
+#define JM_BOOK ((1u << RO_JOB_PRIEST) | (1u << RO_JOB_SAGE))
+#define JM_BRD (1u << RO_JOB_BARD)
+#define JM_DNC (1u << RO_JOB_DANCER)
 #define JM_ALL (JM_NOV | JM_SWO | JM_MAG | JM_ARC | JM_ACO | JM_MER | JM_THI | JM_KNI)
-#define JM_NONOV (JM_ALL & ~JM_NOV)
+#define JM_NONOV (JM_ALL & ~(1u << RO_JOB_NOVICE))
 #define JM_DAGGER (JM_NOV | JM_SWO | JM_MAG | JM_ARC | JM_MER | JM_THI | JM_KNI)
 #define JM_1HSWORD (JM_NOV | JM_SWO | JM_MER | JM_THI | JM_KNI)
 #define JM_SWO_KNI (JM_SWO | JM_KNI)
-#define JM_HEAVY (JM_SWO | JM_MER | JM_THI | JM_KNI)
+#define JM_HEAVY (JM_SWO | JM_MER | JM_THI | JM_KNI | JM_ACO)
+#define JM_MACE (JM_NOV | JM_SWO | JM_ACO | JM_MER | JM_KNI)
+#define JM_AXE (JM_NOV | JM_SWO | JM_MER | JM_KNI)
 
 enum {
     WC_NONE = 0,
@@ -98,7 +167,14 @@ enum {
     WC_2HSPEAR = 5,
     WC_AXE = 6,
     WC_ROD = 7,
-    WC_BOW = 8
+    WC_BOW = 8,
+    WC_KATAR = 9,
+    WC_MACE = 10,
+    WC_BOOK = 11,
+    WC_KNUCKLE = 12,
+    WC_INSTRUMENT = 13,
+    WC_WHIP = 14,
+    WC_COUNT = 15
 };
 
 typedef struct {
@@ -109,7 +185,7 @@ typedef struct {
     uint8_t two_handed;  /* 1 for 2H weapons (incompatible with shields) */
     uint8_t wclass;      /* WC_* weapon class for pre-renewal size modifiers */
     uint16_t val;        /* Attack for weapons, Defense for armors */
-    uint16_t job_mask;   /* bitmask of allowed RoJobId */
+    uint32_t job_mask;   /* bitmask of allowed RoJobId */
 } RoEquipSpec;
 
 static const RoEquipSpec EQUIP_SPECS[] = {
@@ -119,6 +195,10 @@ static const RoEquipSpec EQUIP_SPECS[] = {
     { 1204, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_DAGGER,  30, JM_DAGGER },  /* Cutter */
     { 1207, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_DAGGER,  43, JM_DAGGER },  /* Main Gauche */
     { 1245, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_DAGGER,  70, JM_THI },     /* Cinquedea */
+    /* Katars (Assassin 2H, WP-A32) */
+    { 1250, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_KATAR,   90, JM_ASS },     /* Jur */
+    { 1252, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_KATAR,  125, JM_ASS },     /* Katar */
+    { 1254, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_KATAR,  165, JM_ASS },     /* Jamadhar */
     /* 1H Swords */
     { 1101, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_1HSWORD,  25, JM_1HSWORD }, /* Sword */
     { 1104, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_1HSWORD,  39, JM_1HSWORD }, /* Falchion */
@@ -129,7 +209,7 @@ static const RoEquipSpec EQUIP_SPECS[] = {
     { 1122, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_1HSWORD, 100, JM_1HSWORD }, /* Ring Pommel Saber */
     { 1123, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_1HSWORD, 120, JM_1HSWORD }, /* Haedonggum */
     { 1126, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_1HSWORD, 115, JM_1HSWORD }, /* Saber */
-    { 1129, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_1HSWORD, 150, JM_KNI },     /* Flamberge (Knight only) */
+    { 1129, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_1HSWORD, 150, JM_KNI },     /* Flamberge (Knight/Crusader) */
     { 1146, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_1HSWORD, 100, JM_1HSWORD }, /* Town Sword */
     /* 2H Swords */
     { 1116, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 1, WC_2HSWORD,  60, JM_SWO_KNI }, /* Katana */
@@ -137,7 +217,7 @@ static const RoEquipSpec EQUIP_SPECS[] = {
     { 1154, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_2HSWORD, 115, JM_SWO_KNI }, /* Bastard Sword */
     { 1157, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_2HSWORD, 140, JM_SWO_KNI }, /* Broad Sword */
     { 1160, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_2HSWORD, 160, JM_SWO_KNI }, /* Two-Hand Sword */
-    { 1163, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_2HSWORD, 180, JM_KNI },     /* Claymore (Knight) */
+    { 1163, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_2HSWORD, 180, JM_KNI },     /* Claymore (Knight/Crusader) */
     /* Spears (1H & 2H) */
     { 1401, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_1HSPEAR,  28, JM_SWO_KNI }, /* Javelin */
     { 1404, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_1HSPEAR,  44, JM_SWO_KNI }, /* Spear */
@@ -148,11 +228,47 @@ static const RoEquipSpec EQUIP_SPECS[] = {
     { 1457, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_2HSPEAR, 124, JM_SWO_KNI }, /* Partizan */
     { 1460, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_2HSPEAR, 150, JM_SWO_KNI }, /* Trident */
     { 1463, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_2HSPEAR, 165, JM_SWO_KNI }, /* Halberd */
-    /* Axes, Rods, Bows */
-    { 1301, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_AXE,  38, JM_NOV | JM_SWO | JM_MER | JM_KNI }, /* Axe */
-    { 1601, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_ROD,  15, JM_NOV | JM_MAG | JM_ACO },          /* Rod */
-    { 1602, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_ROD,  15, JM_NOV | JM_MAG | JM_ACO },          /* Rod [4] */
-    { 1701, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 1, WC_BOW,  15, JM_ARC | JM_THI },                   /* Bow (2H) */
+    /* Axes (1H & 2H, WP-A34) */
+    { 1301, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_AXE,      38, JM_AXE },     /* Axe */
+    { 1351, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 1, WC_AXE,      80, JM_AXE },     /* Battle Axe (2H) */
+    { 1354, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_AXE,     120, JM_AXE },     /* Hammer (2H) */
+    { 1357, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_AXE,     155, JM_AXE },     /* Buster (2H) */
+    { 1360, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_AXE,     185, JM_AXE },     /* Two-Handed Axe (2H) */
+    /* Maces (WP-A32) */
+    { 1501, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_MACE,     23, JM_MACE },    /* Club */
+    { 1504, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_MACE,     37, JM_MACE },    /* Mace */
+    { 1507, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_MACE,     69, JM_MACE },    /* Flail */
+    { 1510, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_MACE,     84, JM_MACE },    /* Chain */
+    { 1516, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_MACE,    130, JM_MACE },    /* Sword Mace */
+    /* Books (Priest/Sage, WP-A33) */
+    { 1550, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_BOOK,     85, JM_BOOK },    /* Book */
+    { 1551, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_BOOK,    115, JM_BOOK },    /* Bible */
+    { 1552, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_BOOK,    125, JM_BOOK },    /* Tablet */
+    /* Rods & Staves (+15% MATK, WP-A33) */
+    { 1601, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_ROD,      15, JM_NOV | JM_MAG | JM_ACO }, /* Rod */
+    { 1602, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_ROD,      15, JM_NOV | JM_MAG | JM_ACO }, /* Rod [4] */
+    { 1604, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_ROD,      25, JM_NOV | JM_MAG | JM_ACO }, /* Wand */
+    { 1607, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_ROD,      40, JM_NOV | JM_MAG | JM_ACO }, /* Staff */
+    { 1610, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_ROD,      60, JM_MAG | JM_ACO },          /* Arc Wand */
+    /* Bows (2H, WP-A33) */
+    { 1701, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 1, WC_BOW,      15, JM_ARC | JM_THI },          /* Bow */
+    { 1704, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 1, WC_BOW,      29, JM_ARC | JM_THI },          /* Composite Bow */
+    { 1707, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_BOW,      50, JM_ARC | JM_THI },          /* Great Bow */
+    { 1710, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_BOW,      65, JM_ARC | JM_THI },          /* Crossbow */
+    { 1713, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_BOW,      90, JM_ARC | JM_THI },          /* Arbalest */
+    { 1718, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_BOW,     125, (1u << RO_JOB_HUNTER) },    /* Hunter Bow */
+    /* Knuckles (Priest/Monk, WP-A32) */
+    { 1801, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_KNUCKLE,  30, JM_MNK },     /* Waghnak */
+    { 1803, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_KNUCKLE,  50, JM_MNK },     /* Knuckle Duster */
+    { 1807, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_KNUCKLE, 115, (1u << RO_JOB_MONK) }, /* Fist */
+    /* Instruments (Bard, WP-A34) & Whips (Dancer, WP-A34) */
+    { 1901, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_INSTRUMENT,  50, JM_BRD },  /* Violin */
+    { 1903, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_INSTRUMENT,  70, JM_BRD },  /* Mandolin */
+    { 1905, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_INSTRUMENT,  85, JM_BRD },  /* Lute */
+    { 1907, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_INSTRUMENT, 102, JM_BRD },  /* Guitar */
+    { 1950, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_WHIP,        45, JM_DNC },  /* Rope */
+    { 1952, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_WHIP,        65, JM_DNC },  /* Whip */
+    { 1954, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_WHIP,        80, JM_DNC },  /* Wire Whip */
     /* Shields */
     { 2101, RO_ITEM_ARMOR,  RO_EQUIP_SHIELD,  0, 0, WC_NONE,  3, JM_ALL },     /* Guard */
     { 2102, RO_ITEM_ARMOR,  RO_EQUIP_SHIELD,  0, 0, WC_NONE,  3, JM_ALL },     /* Guard [1] */
@@ -184,8 +300,14 @@ static const RoEquipSpec EQUIP_SPECS[] = {
     { 2501, RO_ITEM_ARMOR,  RO_EQUIP_GARMENT, 0, 0, WC_NONE,  1, JM_ALL },     /* Hood */
     { 2503, RO_ITEM_ARMOR,  RO_EQUIP_GARMENT, 0, 0, WC_NONE,  2, JM_NONOV },   /* Muffler */
     { 2505, RO_ITEM_ARMOR,  RO_EQUIP_GARMENT, 0, 0, WC_NONE,  4, JM_HEAVY },   /* Manteau */
-    /* Accessories */
-    { 2621, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_NONOV },   /* Ring */
+    /* Accessories (WP-A35) */
+    { 2607, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_ALL },     /* Clip (+10 MaxSP) */
+    { 2621, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_NONOV },   /* Ring (+2 STR) */
+    { 2622, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_NONOV },   /* Glove (+2 DEX) */
+    { 2623, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_NONOV },   /* Necklace (+2 VIT) */
+    { 2624, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_NONOV },   /* Earring (+2 INT) */
+    { 2625, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_NONOV },   /* Brooch (+2 AGI) */
+    { 2626, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_NONOV },   /* Rosary (+2 LUK) */
     { 2627, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_NONOV },   /* Belt */
     { 2628, RO_ITEM_ARMOR,  RO_EQUIP_ACC,     0, 0, WC_NONE,  0, JM_NOV },     /* Novice Armlet */
 };
@@ -241,6 +363,11 @@ int ro_item_weapon_lv(int id) {
     return RO_WEAPON_LEVEL;
 }
 
+int ro_item_weapon_matk_pct(int id) {
+    const RoEquipSpec *es = find_equip_spec(id);
+    return (es && es->kind == RO_ITEM_WEAPON && es->wclass == WC_ROD) ? 15 : 0;
+}
+
 int ro_item_armor_def(int id) {
     const RoEquipSpec *es = find_equip_spec(id);
     if (es && es->kind == RO_ITEM_ARMOR) return (int)es->val;
@@ -261,6 +388,36 @@ int ro_item_equip_slot(int id) {
 int ro_item_is_two_handed(int id) {
     const RoEquipSpec *es = find_equip_spec(id);
     return (es && es->two_handed) ? 1 : 0;
+}
+
+RoJobStatBonus ro_item_stat_bonus(int id) {
+    RoJobStatBonus b = { 0, 0, 0, 0, 0, 0 };
+    switch (id) {
+    case ITEM_RING:     b.str = 2; break;
+    case ITEM_GLOVE:    b.dex = 2; break;
+    case ITEM_NECKLACE: b.vit = 2; break;
+    case ITEM_EARRING:  b.intel = 2; break;
+    case ITEM_BROOCH:   b.agi = 2; break;
+    case ITEM_ROSARY:   b.luk = 2; break;
+    default:            break;
+    }
+    return b;
+}
+
+int ro_mon_card_id(int mon_type) {
+    int id = ro_mon_def(mon_type)->id;
+    switch (id) {
+    case 1002: return ITEM_PORING_CARD;
+    case 1007: return ITEM_FABRE_CARD;
+    case 1008: return ITEM_PUPA_CARD;
+    case 1063: return ITEM_LUNATIC_CARD;
+    case 1052: return ITEM_ROCKER_CARD;
+    case 1014: return ITEM_SPORE_CARD;
+    case 1051:
+    case 1053:
+    case 1054: return ITEM_THIEF_BUG_CARD;
+    default:   return 0;
+    }
 }
 
 int ro_job_can_equip(int job_id, int item_id) {
@@ -752,8 +909,10 @@ int ro_job_exp_next(int job_id, int job_level) {
     int max_lv = (int)spec->max_job_lv;
     if (job_level < 1) job_level = 1;
     if (job_level >= max_lv) return 99999999;
-    if (spec->tier == RO_TIER_SECOND) return SECOND_JOB_EXP[job_level - 1];
-    if (spec->tier == RO_TIER_FIRST) return FIRST_JOB_EXP[job_level - 1];
+    int idx = job_level - 1;
+    if (idx >= RO_CLASS_MAX_JOB_LEVEL - 1) idx = RO_CLASS_MAX_JOB_LEVEL - 2;
+    if (spec->tier == RO_TIER_SECOND) return SECOND_JOB_EXP[idx];
+    if (spec->tier == RO_TIER_FIRST) return FIRST_JOB_EXP[idx];
     return NOVICE_JOB_EXP[job_level - 1];
 }
 
@@ -762,16 +921,27 @@ int ro_job_exp_next(int job_id, int job_level) {
  * +1 every 4 job levels, Lv 10 from JLv 21. Called from ro_recalc_stats so a save, a level-up and a job change
  * all land on the same value. */
 static void sync_class_skills(RoPlayer *p) {
-    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT) return;
+    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT && p->job_id != RO_JOB_CRUSADER) return;
     int want = 5 + (p->job_level - 1) / 4;
     if (want > 10) want = 10;
     if (want > p->bash_lv) p->bash_lv = want;
+}
+
+int ro_improve_dodge_bonus(const RoPlayer *p) {
+    if (!p) return 0;
+    if (p->job_id != RO_JOB_THIEF && p->job_id != RO_JOB_ASSASSIN && p->job_id != RO_JOB_ROGUE) return 0;
+    int lv = p->job_id == RO_JOB_THIEF ? (p->job_level + 4) / 5 : 10;
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int mult = (p->job_id == RO_JOB_ASSASSIN || p->job_id == RO_JOB_ROGUE) ? 4 : 3;
+    return lv * mult;
 }
 
 /* Pre-renewal player stats. Sources @ 1ca3e77009:
  *   max HP/SP: ro_jobs.c (JobDatabase::calc_basehp / calc_basesp + status_calc_maxhp_pc / status_calc_maxsp_pc)
  *   job stat bonuses: ro_job_bonus_stats (db/pre-re/job_stats.yml)
  *   batk: status.cpp status_base_atk  = STR + (STR/10)^2 + DEX/5 + LUK/5
+ *   matk: status.cpp status_base_matk_min/max = INT + (INT/7)^2 .. INT + (INT/5)^2 (+ rod MATK% bonus)
  *   hit/flee/soft DEF/crit/perfect flee: status.cpp status_calc_misc (#else branch, not RENEWAL)
  * Also refreshes the class skill levels (sync_class_skills), so every path that recalculates a player — new
  * game, level-up, job change, save load — ends up with the same SM_BASH level for the same job level. */
@@ -784,15 +954,88 @@ void ro_recalc_stats(RoPlayer *p) {
     int intel = p->int_ + jb.intel;
     int dex = p->dex + jb.dex;
     int luk = p->luk + jb.luk;
+
+    /* Accessory stat bonuses (WP-A35) */
+    RoJobStatBonus acc_b = ro_item_stat_bonus(p->equip_acc);
+    str   += acc_b.str;
+    agi   += acc_b.agi;
+    vit   += acc_b.vit;
+    intel += acc_b.intel;
+    dex   += acc_b.dex;
+    luk   += acc_b.luk;
+
+    /* Blessing & Increase AGI buff bonuses (WP-A22) */
+    if (p->blessing_t > 0 && p->blessing_lv > 0) {
+        str += p->blessing_lv;
+        intel += p->blessing_lv;
+        dex += p->blessing_lv;
+    }
+    if (p->inc_agi_t > 0 && p->inc_agi_lv > 0) {
+        agi += 2 + p->inc_agi_lv;
+    }
+
+    /* Archer / Hunter / Bard / Dancer Owl's Eye passive (+1..+10 DEX, WP-A23) */
+    if (p->job_id == RO_JOB_ARCHER || p->job_id == RO_JOB_HUNTER ||
+        p->job_id == RO_JOB_BARD   || p->job_id == RO_JOB_DANCER) {
+        int owl = p->job_id == RO_JOB_ARCHER ? (p->job_level + 4) / 5 : 10;
+        if (owl < 1) owl = 1;
+        if (owl > 10) owl = 10;
+        dex += owl;
+    }
+
+    /* Compounded card stat bonuses (WP-A43) */
+    if (p->card_armor == ITEM_PORING_CARD) luk += 2;
+    if (p->card_weapon == ITEM_FABRE_CARD) vit += 1;
+    if (p->card_armor == ITEM_ROCKER_CARD) dex += 1;
+    if (p->card_armor == ITEM_SPORE_CARD) vit += 2;
+    if (p->card_armor == ITEM_THIEF_BUG_CARD) agi += 1;
+    if (p->card_weapon == ITEM_LUNATIC_CARD) luk += 1;
+
+    /* Status ailment Curse: LUK becomes 0 (WP-A49) */
+    if (p->status_curse_t > 0) luk = 0;
+
     p->max_hp = ro_job_calc_max_hp((RoJobId)p->job_id, p->level, vit);
     p->max_sp = ro_job_calc_max_sp((RoJobId)p->job_id, p->level, intel);
+    if (p->equip_acc == ITEM_CLIP) p->max_sp += 10;
+    if (p->card_armor == ITEM_PUPA_CARD) p->max_hp += 700;
+    if (p->card_weapon == ITEM_FABRE_CARD) p->max_hp += 100;
+
     int dstr = str / 10;
     p->atk = str + dstr * dstr + dex / 5 + luk / 5;
+    if (p->card_armor == ITEM_PORING_CARD) p->flee2 = luk + 10 + 10;
+    else if (p->card_weapon == ITEM_LUNATIC_CARD) p->flee2 = luk + 10 + 10;
+    else p->flee2 = luk + 10;
+    if (p->card_armor == ITEM_ROCKER_CARD) p->atk += 5;
+    if (p->card_weapon == ITEM_ANDRE_CARD) p->atk += 20;
+    if (p->card_weapon == ITEM_SKEL_WORKER_CARD) p->atk += 5;
+    if (p->status_curse_t > 0) p->atk = (p->atk * 75) / 100;
+
+    /* Pre-renewal MATK & soft MDEF (WP-A16) */
+    int i7 = intel / 7, i5 = intel / 5;
+    int mmin = intel + i7 * i7;
+    int mmax = intel + i5 * i5;
+    int matk_pct = ro_item_weapon_matk_pct(p->equip_weapon);
+    if (matk_pct > 0) {
+        mmin = (mmin * (100 + matk_pct)) / 100;
+        mmax = (mmax * (100 + matk_pct)) / 100;
+    }
+    p->matk_min = mmin;
+    p->matk_max = mmax;
+    p->mdef = intel + vit / 2;
+
     p->def = vit;
     p->hit = p->level + dex;
-    p->flee = p->level + agi;
+    p->flee = p->level + agi + ro_improve_dodge_bonus(p);
+    if (p->status_blind_t > 0) {
+        p->hit = (p->hit * 75) / 100;
+        p->flee = (p->flee * 75) / 100;
+    }
     p->cri = 10 + luk * 10 / 3;
-    p->flee2 = luk + 10;
+    if (p->card_weapon == ITEM_LUNATIC_CARD) p->cri += 10;
+    /* Assassin with Katar doubles critical rate (pre-renewal battle.cpp, WP-A24) */
+    const RoEquipSpec *wes = find_equip_spec(p->equip_weapon);
+    if (wes && wes->wclass == WC_KATAR) p->cri *= 2;
+
     if (p->hp > p->max_hp) p->hp = p->max_hp;
     if (p->sp > p->max_sp) p->sp = p->max_sp;
 }
@@ -825,12 +1068,42 @@ int ro_bash_hit_bonus(int bash_lv) {
 
 int ro_hp_recovery_lv(const RoPlayer *p) {
     if (!p) return 0;
-    if (p->job_id == RO_JOB_KNIGHT) return 10;
+    if (p->job_id == RO_JOB_KNIGHT || p->job_id == RO_JOB_CRUSADER) return 10;
     if (p->job_id == RO_JOB_SWORDMAN) {
         int lv = (p->job_level + 4) / 5;
         return lv < 1 ? 1 : (lv > 10 ? 10 : lv);
     }
     return 0;
+}
+
+int ro_sp_recovery_lv(const RoPlayer *p) {
+    if (!p) return 0;
+    if (p->job_id == RO_JOB_WIZARD || p->job_id == RO_JOB_SAGE || p->job_id == RO_JOB_PRIEST) return 10;
+    if (p->job_id == RO_JOB_MAGE) {
+        int lv = (p->job_level + 4) / 5;
+        return lv < 1 ? 1 : (lv > 10 ? 10 : lv);
+    }
+    return 0;
+}
+
+int ro_double_attack_chance(const RoPlayer *p) {
+    if (!p) return 0;
+    if (p->job_id != RO_JOB_THIEF && p->job_id != RO_JOB_ASSASSIN && p->job_id != RO_JOB_ROGUE) return 0;
+    const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
+    if (p->equip_weapon > 0 && (!es || es->wclass != WC_DAGGER)) return 0;
+    int lv = p->job_id == RO_JOB_THIEF ? (p->job_level + 4) / 5 : 10;
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    return lv * 5;
+}
+
+int ro_auto_guard_chance(const RoPlayer *p) {
+    if (!p || p->job_id != RO_JOB_CRUSADER || p->equip_shield <= 0) return 0;
+    int lv = (p->job_level + 4) / 5;
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    static const uint8_t GUARD_PCT[11] = { 0, 5, 10, 14, 18, 21, 24, 26, 28, 29, 30 };
+    return (int)GUARD_PCT[lv];
 }
 
 int ro_weapon_mastery_atk(const RoPlayer *p) {
@@ -841,7 +1114,7 @@ int ro_weapon_mastery_atk(const RoPlayer *p) {
         if (lv > 10) lv = 10;
         return 4 * lv;
     }
-    if (p->job_id == RO_JOB_KNIGHT) return 40;   /* SM_SWORD maxes at +40; the level is kept on advancement */
+    if (p->job_id == RO_JOB_KNIGHT || p->job_id == RO_JOB_CRUSADER) return 40;
     return 0;
 }
 
@@ -875,7 +1148,122 @@ int ro_mon_size(int mon_type) {
     }
 }
 
-/* Pre-renewal weapon size modifier % from db/pre-re/size_fix.yml @ 1ca3e77009.
+/* Pre-renewal monster element & race classification (db/pre-re/mob_db.yml @ 1ca3e77009, WP-A18/WP-A19). */
+int ro_mon_element(int mon_type) {
+    int id = ro_mon_def(mon_type)->id;
+    switch (id) {
+    case 1002: /* Poring */
+    case 1012: /* Roda Frog */
+    case 1014: /* Spore */
+    case 1023: /* Ambernite */
+        return RO_ELE_WATER;
+    case 1004: /* Hornet */
+    case 1009: /* Condor */
+    case 1011: /* Chonchon */
+    case 1018: /* Creamy */
+    case 1042: /* Steel Chonchon */
+        return RO_ELE_WIND;
+    case 1005: /* Familiar */
+    case 1039: /* Baphomet */
+    case 1051: /* Thief Bug */
+    case 1053: /* Thief Bug Female */
+    case 1054: /* Thief Bug Male */
+    case 1086: /* Golden Thief Bug */
+        return RO_ELE_SHADOW;
+    case 1007: /* Fabre */
+    case 1008: /* Pupa */
+    case 1010: /* Willow */
+    case 1013: /* Wolf */
+    case 1020: /* Mandragora */
+    case 1052: /* Rocker */
+    case 1094: /* Andre */
+        return RO_ELE_EARTH;
+    case 1019: /* Peco Peco */
+    case 1033: /* Elder Willow */
+        return RO_ELE_FIRE;
+    case 1031: /* Poporing */
+    case 1077: /* Poison Spore */
+        return RO_ELE_POISON;
+    case 1015: /* Zombie */
+    case 1038: /* Osiris */
+    case 1076: /* Skeleton */
+        return RO_ELE_UNDEAD;
+    default:
+        return RO_ELE_NEUTRAL;
+    }
+}
+
+int ro_mon_race(int mon_type) {
+    int id = ro_mon_def(mon_type)->id;
+    switch (id) {
+    case 1002: /* Poring */
+    case 1010: /* Willow */
+    case 1014: /* Spore */
+    case 1020: /* Mandragora */
+    case 1031: /* Poporing */
+    case 1033: /* Elder Willow */
+    case 1077: /* Poison Spore */
+        return RO_RACE_PLANT;
+    case 1004: /* Hornet */
+    case 1007: /* Fabre */
+    case 1008: /* Pupa */
+    case 1011: /* Chonchon */
+    case 1018: /* Creamy */
+    case 1042: /* Steel Chonchon */
+    case 1051: /* Thief Bug */
+    case 1052: /* Rocker */
+    case 1053: /* Thief Bug Female */
+    case 1054: /* Thief Bug Male */
+    case 1086: /* Golden Thief Bug */
+    case 1094: /* Andre */
+        return RO_RACE_INSECT;
+    case 1005: /* Familiar */
+    case 1006: /* Thief Bug Larva */
+    case 1063: /* Lunatic */
+    case 1009: /* Condor */
+    case 1013: /* Wolf */
+    case 1019: /* Peco Peco */
+        return RO_RACE_BRUTE;
+    case 1012: /* Roda Frog */
+    case 1023: /* Ambernite */
+        return RO_RACE_FISH;
+    case 1015: /* Zombie */
+    case 1038: /* Osiris */
+    case 1076: /* Skeleton */
+        return RO_RACE_UNDEAD;
+    case 1039: /* Baphomet */
+        return RO_RACE_DEMON;
+    default:
+        return RO_RACE_FORMLESS;
+    }
+}
+
+int ro_mon_is_boss(int mon_type) {
+    int id = ro_mon_def(mon_type)->id;
+    return (id == 1038 || id == 1039 || id == 1086) ? 1 : 0;
+}
+
+/* Pre-renewal Level-1 Elemental Attribute Table (% damage, db/pre-re/attr_fix.yml @ 1ca3e77009, WP-A17). */
+int ro_ele_mod(int atk_ele, int def_ele) {
+    if (atk_ele < 0 || atk_ele >= RO_ELE_COUNT) atk_ele = RO_ELE_NEUTRAL;
+    if (def_ele < 0 || def_ele >= RO_ELE_COUNT) def_ele = RO_ELE_NEUTRAL;
+    static const int16_t ATTR_FIX_LV1[RO_ELE_COUNT][RO_ELE_COUNT] = {
+        /* Defender:  Neu  Wat  Ear  Fir  Win  Poi  Hol  Sha  Gho  Und */
+        /* Neutral */ { 100, 100, 100, 100, 100, 100, 100, 100,  25, 100 },
+        /* Water   */ { 100,  25, 100, 150,  90, 100,  75, 100, 100, 100 },
+        /* Earth   */ { 100, 100, 100,  90, 150, 100,  75, 100, 100, 100 },
+        /* Fire    */ { 100,  90, 150,  25, 100, 100,  75, 100, 100, 125 },
+        /* Wind    */ { 100, 175,  90, 100,  25, 100,  75, 100, 100, 100 },
+        /* Poison  */ { 100, 100, 125, 125, 125,   0,  75,  50, 100, -25 },
+        /* Holy    */ { 100, 100, 100, 100, 100, 100,   0, 125, 100, 150 },
+        /* Shadow  */ { 100, 100, 100, 100, 100,  50, 125,   0, 100, -25 },
+        /* Ghost   */ {  25, 100, 100, 100, 100, 100,  75,  75, 125, 100 },
+        /* Undead  */ { 100, 100, 100, 100, 100,  50, 100,   0, 100,   0 }
+    };
+    return (int)ATTR_FIX_LV1[atk_ele][def_ele];
+}
+
+/* Pre-renewal weapon size modifier % from db/pre-re/size_fix.yml @ 1ca3e77009 (WP-A31..WP-A34).
  * Bare hands / starter Knife (weapon_id <= 0) has no size penalty (100% vs all sizes). */
 int ro_weapon_size_mod(int weapon_id, int size) {
     if (weapon_id <= 0) return 100;
@@ -883,7 +1271,7 @@ int ro_weapon_size_mod(int weapon_id, int size) {
     if (size > RO_SIZE_LARGE) size = RO_SIZE_LARGE;
     const RoEquipSpec *es = find_equip_spec(weapon_id);
     if (!es || es->kind != RO_ITEM_WEAPON) return 100;
-    static const uint8_t SIZE_MOD[9][3] = {
+    static const uint8_t SIZE_MOD[15][3] = {
         /* Small, Medium, Large */
         { 100, 100, 100 }, /* WC_NONE */
         { 100,  75,  50 }, /* WC_DAGGER */
@@ -893,23 +1281,31 @@ int ro_weapon_size_mod(int weapon_id, int size) {
         {  75,  75, 100 }, /* WC_2HSPEAR */
         {  50,  75, 100 }, /* WC_AXE */
         { 100, 100, 100 }, /* WC_ROD */
-        { 100, 100,  75 }  /* WC_BOW */
+        { 100, 100,  75 }, /* WC_BOW */
+        {  75, 100,  75 }, /* WC_KATAR */
+        {  75, 100, 100 }, /* WC_MACE */
+        { 100, 100,  50 }, /* WC_BOOK */
+        { 100,  75,  50 }, /* WC_KNUCKLE */
+        {  75, 100,  75 }, /* WC_INSTRUMENT */
+        {  75, 100,  50 }  /* WC_WHIP */
     };
-    uint8_t wc = es->wclass < 9 ? es->wclass : 0;
+    uint8_t wc = es->wclass < 15 ? es->wclass : 0;
     return (int)SIZE_MOD[wc][size];
 }
 
 /* Pre-renewal player attack cooldown in ticks (40 ticks = 1.0s baseline at AGI 10, DEX 10;
- * scales faster with AGI/DEX and -30% when KN_TWOHANDQUICKEN is active). */
+ * scales faster with AGI/DEX, -30% when KN_TWOHANDQUICKEN or Adrenaline Rush is active, and ASPD potions). */
 int ro_player_atk_cd(const RoPlayer *p) {
     if (!p) return 40;
     RoJobStatBonus jb = ro_job_bonus_stats((RoJobId)p->job_id, p->job_level);
-    int agi = p->agi + jb.agi;
-    int dex = p->dex + jb.dex;
+    int agi = p->agi + jb.agi + (p->inc_agi_t > 0 ? 2 + p->inc_agi_lv : 0);
+    int dex = p->dex + jb.dex + (p->blessing_t > 0 ? p->blessing_lv : 0);
     int bonus = (agi > 10 ? (agi - 10) / 5 : 0) + (dex > 10 ? (dex - 10) / 10 : 0);
     int cd = 40 - bonus;
-    if (p->quicken_t > 0 && ro_item_is_two_handed(p->equip_weapon))
+    if (p->quicken_t > 0)
         cd = (cd * 70) / 100;
+    if (p->aspd_buff_t > 0 && p->aspd_buff_pct > 0)
+        cd = (cd * (100 - p->aspd_buff_pct)) / 100;
     if (cd < 10) cd = 10;
     if (cd > 40) cd = 40;
     return cd;
@@ -1181,7 +1577,7 @@ static int respawn_ticks(RoWorld *w, int i) {
 }
 
 /* Kill: base EXP, job EXP and the rAthena drop table (each entry rolls Rate/10000). RO monsters drop no zeny; it
- * comes from selling loot. */
+ * comes from selling loot. Boss monsters (RO_MD_BOSS) grant +50% MVP bonus EXP (WP-A54). */
 static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     RoPlayer *p = &w->player;
     const RoMonDef *d = ro_mon_def(m->type);
@@ -1189,12 +1585,25 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     m->respawn_cd = respawn_ticks(w, m->id);
     w->kills++;
     sfx(w, RO_SFX_MON_DIE, m->type);
-    p->exp += m->exp;
-    p->job_exp += d->job_exp;
+    int bexp = m->exp;
+    int jexp = d->job_exp;
+    if (ro_mon_is_boss(m->type)) {
+        bexp += bexp / 2;
+        jexp += jexp / 2;
+    }
+    p->exp += bexp;
+    p->job_exp += jexp;
     if (p->job_exp_next <= 0) p->job_exp_next = ro_job_exp_next(p->job_id, p->job_level);
-    ro_msg(w, "%s defeated! +%d EXP", d->name, m->exp);
+    if (ro_mon_is_boss(m->type))
+        ro_msg(w, "MVP! %s defeated! +%d EXP", d->name, bexp);
+    else
+        ro_msg(w, "%s defeated! +%d EXP", d->name, bexp);
     for (int k = 0; k < d->n_drops; k++)
         if (ro_rand_range(w, 0, 9999) < d->drops[k].rate) drop_item(w, d->drops[k].item, m->pos);
+    if (m->loot_item > 0) {
+        drop_item(w, m->loot_item, m->pos);
+        m->loot_item = 0;
+    }
     int max_jlv = ro_job_max_job_lv((RoJobId)p->job_id);
     while (p->job_level < max_jlv && p->job_exp >= p->job_exp_next) {
         p->job_exp -= p->job_exp_next;
@@ -1264,16 +1673,37 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, c
     int wmin = dex * (80 + wlv * 20) / 100;
     if (wmin > wmax) wmin = wmax;
     int weapon = crit ? wmax : wmin + (wmax > wmin ? (int)(ro_rng(w) % (uint32_t)(wmax - wmin)) : 0);
+    if (p->refine_weapon > 0) {
+        weapon += ro_refine_weapon_atk(wlv, p->refine_weapon);
+        int omax = ro_refine_overupgrade_max(wlv, p->refine_weapon);
+        if (omax > 0) weapon += ro_rand_range(w, 1, omax);
+    }
     weapon = (weapon * ro_weapon_size_mod(p->equip_weapon, ro_mon_size(m->type))) / 100;
     if (p->magnum_t > 0) weapon = (weapon * 120) / 100;
     /* SM_SWORD / Knight mastery is weapon ATK: it rides in before DEF mitigates, like rAthena's status calc. */
     int d = (weapon + p->atk + ro_weapon_mastery_atk(p)) * mult_pct / 100;
+    /* Elemental modifier when weapon_ele is non-Neutral (WP-A20) */
+    if (p->weapon_ele > RO_ELE_NEUTRAL && p->weapon_ele < RO_ELE_COUNT) {
+        int emod = ro_ele_mod(p->weapon_ele, ro_mon_element(m->type));
+        d = (d * emod) / 100;
+    }
+    /* Racial / Size card modifiers (WP-A44) */
+    if (p->card_weapon == ITEM_SKEL_WORKER_CARD && ro_mon_size(m->type) == RO_SIZE_MEDIUM)
+        d = (d * 115) / 100;
+    if (p->card_weapon == ITEM_HYDRA_CARD && ro_mon_race(m->type) == RO_RACE_DEMIHUMAN)
+        d = (d * 120) / 100;
+    /* Thief / Assassin / Rogue Double Attack on normal attack with dagger (WP-A24) */
+    int dbl = 0;
+    if (mult_pct == 100 && ro_double_attack_chance(p) > 0 && ro_rand_range(w, 0, 99) < ro_double_attack_chance(p)) {
+        d *= 2;
+        dbl = 1;
+    }
     d = d * (100 - m->def) / 100 - ro_mob_vit_def(w, m->vit);
     if (d < 1) d = 1;
     m->hp -= d;
     sfx(w, mult_pct > 100 ? RO_SFX_BASH : RO_SFX_HIT, m->type);
     if (m->hp > 0) sfx(w, RO_SFX_MON_DAMAGE, m->type);
-    ro_msg(w, "%s %s for %d%s", skill, ro_mon_def(m->type)->name, d, crit ? " (crit!)" : "");
+    ro_msg(w, "%s %s for %d%s", dbl ? "Double Attack!" : skill, ro_mon_def(m->type)->name, d, crit ? " (crit!)" : "");
     if (m->hp <= 0) ro_kill_monster(w, m);
 }
 
@@ -1281,9 +1711,29 @@ static void ro_player_attack(RoWorld *w, int target) { ro_player_hit(w, target, 
 
 static void ro_monster_attack(RoWorld *w, RoMonster *m) {
     RoPlayer *p = &w->player;
+    p->sitting = 0; /* taking a swing wakes a sitting player (WP-A50) */
     sfx(w, RO_SFX_MON_ATTACK, m->type);
     if (ro_rand_range(w, 0, 999) < p->flee2 || !ro_hit_roll(w, m->mlevel + m->dex, p->flee)) {
         ro_msg(w, "%s missed you.", ro_mon_def(m->type)->name);
+        return;
+    }
+    /* Crusader Auto Guard (WP-A26) */
+    int guard_pct = ro_auto_guard_chance(p);
+    if (guard_pct > 0 && ro_rand_range(w, 0, 99) < guard_pct) {
+        ro_msg(w, "Auto Guard blocked %s!", ro_mon_def(m->type)->name);
+        return;
+    }
+    /* Priest Kyrie Eleison barrier (WP-A29) */
+    if (p->kyrie_t > 0 && p->kyrie_hits > 0 && p->kyrie_hp > 0) {
+        int raw = m->atk_min + (m->atk_max > m->atk_min ? (int)(ro_rng(w) % (uint32_t)(m->atk_max - m->atk_min)) : 0);
+        p->kyrie_hp -= raw;
+        p->kyrie_hits--;
+        if (p->kyrie_hp <= 0 || p->kyrie_hits <= 0) {
+            p->kyrie_t = 0;
+            p->kyrie_hits = 0;
+            p->kyrie_hp = 0;
+        }
+        ro_msg(w, "Kyrie Eleison absorbed %s's attack!", ro_mon_def(m->type)->name);
         return;
     }
     int atk = m->atk_min + (m->atk_max > m->atk_min ? (int)(ro_rng(w) % (uint32_t)(m->atk_max - m->atk_min)) : 0);
@@ -1292,14 +1742,15 @@ static void ro_monster_attack(RoWorld *w, RoMonster *m) {
         edef = 5;
         if (--p->endure_hits <= 0) p->endure_t = 0;
     }
-    int d = atk - ro_pc_vit_def(w, p->def) - p->armor_def - edef;
+    int vdef = p->status_poison_t > 0 ? (p->def * 75) / 100 : p->def;
+    int d = atk - ro_pc_vit_def(w, vdef) - p->armor_def - ro_refine_armor_def(p->refine_armor) - edef;
     if (d < 1) d = 1;
     p->hp -= d;
     ro_msg(w, "%s hit you for %d", ro_mon_def(m->type)->name, d);
     if (p->hp <= 0) ro_player_die(w);
 }
 
-/* ---------------- items & equipment ---------------- */
+/* ---------------- items, storage, refinement & cards ---------------- */
 
 int ro_inv_count(const RoPlayer *p, int type) {
     int n = 0;
@@ -1328,6 +1779,191 @@ int ro_inv_take(RoPlayer *p, int type) {
             if (--p->inv_n[i] == 0) p->inv[i] = ITEM_NONE;
             return 1;
         }
+    return 0;
+}
+
+/* Kafra Storage (WP-A51): 32 slots, excluded from ro_player_weight. */
+int ro_storage_count(const RoPlayer *p, int type) {
+    if (!p) return 0;
+    int n = 0;
+    for (int i = 0; i < RO_MAX_STORAGE; i++)
+        if (p->storage[i] == type) n += p->storage_n[i];
+    return n;
+}
+
+int ro_storage_put(RoWorld *w, int type, int n) {
+    if (!w || !ro_item_known(type) || n <= 0 || ro_inv_count(&w->player, type) < n) return 0;
+    RoPlayer *p = &w->player;
+    int slot = -1;
+    for (int i = 0; i < RO_MAX_STORAGE; i++) {
+        if (p->storage[i] == type) {
+            if (p->storage_n[i] + n > RO_MAX_STACK) return 0;
+            slot = i;
+            break;
+        }
+    }
+    if (slot < 0) {
+        if (n > RO_MAX_STACK) return 0;
+        for (int i = 0; i < RO_MAX_STORAGE; i++)
+            if (p->storage[i] == ITEM_NONE) { slot = i; break; }
+    }
+    if (slot < 0) { ro_msg(w, "Kafra storage full."); return 0; }
+    for (int k = 0; k < n; k++) ro_inv_take(p, type);
+    p->storage[slot] = type;
+    p->storage_n[slot] += n;
+    ro_msg(w, "Stored %d %s in Kafra storage.", n, ro_item_def(type)->name);
+    return 1;
+}
+
+int ro_storage_take(RoWorld *w, int type, int n) {
+    if (!w || n <= 0 || ro_storage_count(&w->player, type) < n) return 0;
+    RoPlayer *p = &w->player;
+    if (!ro_inv_add(p, type, n)) { ro_msg(w, "Inventory full."); return 0; }
+    int rem = n;
+    for (int i = 0; i < RO_MAX_STORAGE && rem > 0; i++) {
+        if (p->storage[i] == type) {
+            int take = p->storage_n[i] < rem ? p->storage_n[i] : rem;
+            p->storage_n[i] -= take;
+            rem -= take;
+            if (p->storage_n[i] == 0) p->storage[i] = ITEM_NONE;
+        }
+    }
+    ro_msg(w, "Withdrew %d %s from Kafra storage.", n, ro_item_def(type)->name);
+    return 1;
+}
+
+/* Equipment refinement (WP-A36..WP-A39, db/pre-re/refine.yml @ 1ca3e77009). */
+int ro_refine_weapon_atk(int weapon_lv, int refine) {
+    if (refine <= 0 || weapon_lv <= 0) return 0;
+    if (refine > RO_MAX_REFINE) refine = RO_MAX_REFINE;
+    static const uint8_t ATK_PER_LV[5] = { 0, 2, 3, 5, 7 };
+    int per = weapon_lv <= 4 ? (int)ATK_PER_LV[weapon_lv] : 7;
+    return refine * per;
+}
+
+int ro_refine_overupgrade_max(int weapon_lv, int refine) {
+    if (refine <= 0 || weapon_lv <= 0) return 0;
+    if (refine > RO_MAX_REFINE) refine = RO_MAX_REFINE;
+    static const uint8_t SAFE_LIMIT[5] = { 0, 7, 6, 5, 4 };
+    static const uint8_t BONUS_PER[5]  = { 0, 3, 5, 8, 13 };
+    int wlv = weapon_lv <= 4 ? weapon_lv : 4;
+    int over = refine - (int)SAFE_LIMIT[wlv];
+    return over > 0 ? over * (int)BONUS_PER[wlv] : 0;
+}
+
+int ro_refine_armor_def(int refine) {
+    if (refine <= 0) return 0;
+    if (refine > RO_MAX_REFINE) refine = RO_MAX_REFINE;
+    return (refine * 2 + 1) / 3;
+}
+
+int ro_refine_success_rate(int weapon_lv, int next_ref) {
+    if (next_ref <= 0) return 100;
+    if (next_ref > RO_MAX_REFINE) return 0;
+    static const uint8_t RATES[5][11] = {
+        /* 0(Armor): +1..+4 100%, +5 60%, +6 40%, +7 40%, +8 20%, +9 20%, +10 10% */
+        { 100, 100, 100, 100, 100,  60,  40,  40,  20,  20,  10 },
+        /* 1(Lv1):   +1..+7 100%, +8 60%, +9 40%, +10 20% */
+        { 100, 100, 100, 100, 100, 100, 100, 100,  60,  40,  20 },
+        /* 2(Lv2):   +1..+6 100%, +7 60%, +8 40%, +9 20%, +10 20% */
+        { 100, 100, 100, 100, 100, 100, 100,  60,  40,  20,  20 },
+        /* 3(Lv3):   +1..+5 100%, +6 60%, +7 50%, +8 20%, +9 20%, +10 20% */
+        { 100, 100, 100, 100, 100, 100,  60,  50,  20,  20,  20 },
+        /* 4(Lv4):   +1..+4 100%, +5 60%, +6 40%, +7 40%, +8 20%, +9 20%, +10 10% */
+        { 100, 100, 100, 100, 100,  60,  40,  40,  20,  20,  10 }
+    };
+    int idx = weapon_lv <= 0 ? 0 : (weapon_lv > 4 ? 4 : weapon_lv);
+    return (int)RATES[idx][next_ref];
+}
+
+int ro_refine_equip(RoWorld *w, int slot) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (slot == RO_EQUIP_WEAPON) {
+        if (p->equip_weapon <= 0 || p->refine_weapon >= RO_MAX_REFINE) return 0;
+        int wlv = ro_item_weapon_lv(p->equip_weapon);
+        int fee = wlv == 1 ? 50 : (wlv == 2 ? 200 : (wlv == 3 ? 5000 : 20000));
+        if (p->gold < fee) { ro_msg(w, "Need %d zeny to refine weapon.", fee); return 0; }
+        p->gold -= fee;
+        int target = p->refine_weapon + 1;
+        int rate = ro_refine_success_rate(wlv, target);
+        if (ro_rand_range(w, 0, 99) < rate) {
+            p->refine_weapon = target;
+            sfx(w, RO_SFX_LEVELUP, 0);
+            ro_msg(w, "Refined %s to +%d!", ro_item_def(p->equip_weapon)->name, p->refine_weapon);
+            return 1;
+        } else {
+            p->equip_weapon = 0;
+            p->weapon_atk = RO_WEAPON_ATK;
+            p->refine_weapon = 0;
+            p->card_weapon = 0;
+            p->quicken_t = 0;
+            ro_recalc_stats(p);
+            ro_msg(w, "Refinement failed! Weapon broke.");
+            return -1;
+        }
+    } else if (slot == RO_EQUIP_ARMOR) {
+        if (p->equip_armor <= 0 || p->refine_armor >= RO_MAX_REFINE) return 0;
+        int fee = 2000;
+        if (p->gold < fee) { ro_msg(w, "Need %d zeny to refine armor.", fee); return 0; }
+        p->gold -= fee;
+        int target = p->refine_armor + 1;
+        int rate = ro_refine_success_rate(0, target);
+        if (ro_rand_range(w, 0, 99) < rate) {
+            p->refine_armor = target;
+            sfx(w, RO_SFX_LEVELUP, 0);
+            ro_msg(w, "Refined %s to +%d!", ro_item_def(p->equip_armor)->name, p->refine_armor);
+            return 1;
+        } else {
+            p->equip_armor = 0;
+            p->refine_armor = 0;
+            p->card_armor = 0;
+            p->armor_def = ro_item_armor_def(p->equip_shield) + ro_item_armor_def(p->equip_head) +
+                           ro_item_armor_def(p->equip_garment) + ro_item_armor_def(p->equip_foot) +
+                           ro_item_armor_def(p->equip_acc);
+            ro_recalc_stats(p);
+            ro_msg(w, "Refinement failed! Armor broke.");
+            return -1;
+        }
+    }
+    return 0;
+}
+
+/* Card compounding (WP-A42): weapon cards vs armor cards. */
+static int is_weapon_card(int card_id) {
+    return card_id == ITEM_FABRE_CARD || card_id == ITEM_LUNATIC_CARD ||
+           card_id == ITEM_HYDRA_CARD || card_id == ITEM_SKEL_WORKER_CARD ||
+           card_id == ITEM_ANDRE_CARD;
+}
+
+static int is_armor_card(int card_id) {
+    return card_id == ITEM_PORING_CARD || card_id == ITEM_PUPA_CARD ||
+           card_id == ITEM_ROCKER_CARD || card_id == ITEM_SPORE_CARD ||
+           card_id == ITEM_THIEF_BUG_CARD;
+}
+
+int ro_compound_card(RoWorld *w, int card_id) {
+    if (!w || ro_item_def(card_id)->type != RO_ITEM_CARD) return 0;
+    RoPlayer *p = &w->player;
+    if (ro_inv_count(p, card_id) <= 0) return 0;
+    if (is_weapon_card(card_id)) {
+        if (p->equip_weapon <= 0) { ro_msg(w, "Equip a weapon first to compound %s.", ro_item_def(card_id)->name); return 0; }
+        if (p->card_weapon > 0) { ro_msg(w, "Weapon card slot is already compounded."); return 0; }
+        ro_inv_take(p, card_id);
+        p->card_weapon = card_id;
+        ro_recalc_stats(p);
+        ro_msg(w, "Compounded %s into %s!", ro_item_def(card_id)->name, ro_item_def(p->equip_weapon)->name);
+        return 1;
+    }
+    if (is_armor_card(card_id)) {
+        if (p->equip_armor <= 0) { ro_msg(w, "Equip armor first to compound %s.", ro_item_def(card_id)->name); return 0; }
+        if (p->card_armor > 0) { ro_msg(w, "Armor card slot is already compounded."); return 0; }
+        ro_inv_take(p, card_id);
+        p->card_armor = card_id;
+        ro_recalc_stats(p);
+        ro_msg(w, "Compounded %s into %s!", ro_item_def(card_id)->name, ro_item_def(p->equip_armor)->name);
+        return 1;
+    }
     return 0;
 }
 
@@ -1413,14 +2049,19 @@ int ro_equip_item(RoWorld *w, int id) {
             p->quicken_t = 0;
         }
     }
+    int old_max_sp = p->max_sp, old_sp = p->sp;
     *slot_ptr = id;
     if (slot == RO_EQUIP_WEAPON) {
         p->weapon_atk = ro_item_weapon_atk(id);
         if (!ro_item_is_two_handed(id)) p->quicken_t = 0;
         recalc_equip_def(p);
+        ro_recalc_stats(p);
+        if (old_max_sp > p->max_sp) { p->max_sp = old_max_sp; p->sp = old_sp; }
         ro_msg(w, "Equipped %s (ATK %d).", d->name, p->weapon_atk);
     } else {
         recalc_equip_def(p);
+        ro_recalc_stats(p);
+        if (slot != RO_EQUIP_ACC && old_max_sp > p->max_sp) { p->max_sp = old_max_sp; p->sp = old_sp; }
         ro_msg(w, "Equipped %s (DEF %d).", d->name, ro_item_armor_def(id));
     }
     return 1;
@@ -1433,6 +2074,7 @@ int ro_unequip_item(RoWorld *w, int slot) {
     if (!slot_ptr || *slot_ptr <= 0) return 0;
     int id = *slot_ptr;
     if (!ro_inv_add(p, id, 1)) { ro_msg(w, "Inventory full."); return 0; }
+    int old_max_sp = p->max_sp, old_sp = p->sp;
     *slot_ptr = 0;
     if (slot == RO_EQUIP_WEAPON) {
         p->weapon_atk = RO_WEAPON_ATK;
@@ -1440,19 +2082,21 @@ int ro_unequip_item(RoWorld *w, int slot) {
     } else {
         recalc_equip_def(p);
     }
+    ro_recalc_stats(p);
+    if (slot != RO_EQUIP_ACC && old_max_sp > p->max_sp) { p->max_sp = old_max_sp; p->sp = old_sp; }
     ro_msg(w, "Unequipped %s.", ro_item_def(id)->name);
     return 1;
 }
 
-/* Active class skills (WP-A06 / CBT-009b):
+/* Active class skills (WP-A06 & WP-A21..WP-A30):
  *   SM_MAGNUM: 30 SP, 5x5 cell AoE around the player, (100+20*lv)% Fire damage, +10*lv HIT, +10s +20% fire buff.
  *   SM_ENDURE: 10 SP, (10+3*lv)s duration or 7 monster hits, +5 bonus DEF & flinch immunity.
  *   KN_TWOHANDQUICKEN: (10+4*lv) SP, Knight only with 2H sword equipped, (30*lv)s duration, -30% attack cooldown. */
 int ro_cast_magnum_break(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = &w->player;
-    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT) {
-        ro_msg(w, "Only Swordman/Knight can use Magnum Break.");
+    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT && p->job_id != RO_JOB_CRUSADER) {
+        ro_msg(w, "Only Swordman/Knight/Crusader can use Magnum Break.");
         return 0;
     }
     if (p->skill_cd > 0) return 0;
@@ -1486,8 +2130,8 @@ int ro_cast_magnum_break(RoWorld *w, int lv) {
 int ro_cast_endure(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = &w->player;
-    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT) {
-        ro_msg(w, "Only Swordman/Knight can use Endure.");
+    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT && p->job_id != RO_JOB_CRUSADER) {
+        ro_msg(w, "Only Swordman/Knight/Crusader can use Endure.");
         return 0;
     }
     if (lv < 1) lv = 1;
@@ -1529,12 +2173,544 @@ int ro_cast_twohand_quicken(RoWorld *w, int lv) {
     return 1;
 }
 
+static int find_ranged_target(RoWorld *w, int cells) {
+    RoPlayer *p = &w->player;
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    int best = -1;
+    float max_r = (float)(cells * RO_TILE);
+    float best_d = max_r * max_r;
+    for (int i = 0; i < w->n_mons; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = m->pos.x + 24 - px, dy = m->pos.y + 24 - py;
+        float d = dx * dx + dy * dy;
+        if (d <= best_d) { best_d = d; best = i; }
+    }
+    return best;
+}
+
+/* Helper to apply magic damage against monster target i. */
+static void apply_magic_hit(RoWorld *w, int target, int hits, int matk_pct, int ele, const char *name) {
+    RoPlayer *p = &w->player;
+    RoMonster *m = &w->mons[target];
+    if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
+    int mmin = p->matk_min > 0 ? p->matk_min : 1;
+    int mmax = p->matk_max >= mmin ? p->matk_max : mmin;
+    int total = 0;
+    int emod = ro_ele_mod(ele, ro_mon_element(m->type));
+    for (int h = 0; h < hits; h++) {
+        int roll = mmin + (mmax > mmin ? (int)(ro_rng(w) % (uint32_t)(mmax - mmin + 1)) : 0);
+        int d = (roll * matk_pct) / 100;
+        d = (d * emod) / 100;
+        if (d < 1) d = 1;
+        total += d;
+    }
+    m->hp -= total;
+    sfx(w, RO_SFX_BASH, m->type);
+    if (m->hp > 0) sfx(w, RO_SFX_MON_DAMAGE, m->type);
+    ro_msg(w, "%s hit %s for %d (%d hits)!", name, ro_mon_def(m->type)->name, total, hits);
+    if (m->hp <= 0) ro_kill_monster(w, m);
+}
+
+/* WP-A21: Mage / Wizard / Sage / Super Novice Elemental Bolts (Fire/Cold/Lightning). */
+int ro_cast_bolt(RoWorld *w, int target, int ele, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_MAGE && p->job_id != RO_JOB_WIZARD &&
+        p->job_id != RO_JOB_SAGE && p->job_id != RO_JOB_SUPERNOVICE) {
+        ro_msg(w, "Only Mage classes can cast Elemental Bolts.");
+        return 0;
+    }
+    if (ele != RO_ELE_FIRE && ele != RO_ELE_WATER && ele != RO_ELE_WIND) return 0;
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 10 + 2 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Bolt (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Bolt."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 30;
+    const char *bname = ele == RO_ELE_FIRE ? "Fire Bolt" : (ele == RO_ELE_WATER ? "Cold Bolt" : "Lightning Bolt");
+    apply_magic_hit(w, target, lv, 100, ele, bname);
+    return 1;
+}
+
+/* WP-A22: Acolyte / Priest / Monk / Crusader / Super Novice Heal, Blessing, Increase AGI. */
+int ro_cast_heal(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_ACOLYTE && p->job_id != RO_JOB_PRIEST &&
+        p->job_id != RO_JOB_MONK    && p->job_id != RO_JOB_CRUSADER &&
+        p->job_id != RO_JOB_SUPERNOVICE) {
+        ro_msg(w, "Cannot cast Heal.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 10 + 3 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Heal (%d/%d).", p->sp, sp_cost); return 0; }
+    p->sp -= sp_cost;
+    RoJobStatBonus jb = ro_job_bonus_stats((RoJobId)p->job_id, p->job_level);
+    int intel = p->int_ + jb.intel + (p->blessing_t > 0 ? p->blessing_lv : 0);
+    int heal = ((p->level + intel) / 8) * (4 + 8 * lv);
+    if (heal < 1) heal = 1;
+    p->hp += heal;
+    if (p->hp > p->max_hp) p->hp = p->max_hp;
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Heal restored %d HP!", heal);
+    return 1;
+}
+
+int ro_cast_blessing(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_ACOLYTE && p->job_id != RO_JOB_PRIEST &&
+        p->job_id != RO_JOB_MONK    && p->job_id != RO_JOB_SUPERNOVICE) {
+        ro_msg(w, "Cannot cast Blessing.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 24 + 4 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Blessing (%d/%d).", p->sp, sp_cost); return 0; }
+    p->sp -= sp_cost;
+    p->blessing_lv = lv;
+    p->blessing_t = (40 + 20 * lv) * RO_TICKS_PER_SEC;
+    p->status_curse_t = 0;
+    ro_recalc_stats(p);
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Blessing Lv %d active (+%d STR/INT/DEX)!", lv, lv);
+    return 1;
+}
+
+int ro_cast_inc_agi(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_ACOLYTE && p->job_id != RO_JOB_PRIEST &&
+        p->job_id != RO_JOB_MONK    && p->job_id != RO_JOB_SUPERNOVICE) {
+        ro_msg(w, "Cannot cast Increase AGI.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 15 + 3 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Increase AGI (%d/%d).", p->sp, sp_cost); return 0; }
+    p->sp -= sp_cost;
+    p->inc_agi_lv = lv;
+    p->inc_agi_t = (40 + 20 * lv) * RO_TICKS_PER_SEC;
+    ro_recalc_stats(p);
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Increase AGI Lv %d active (+%d AGI)!", lv, 2 + lv);
+    return 1;
+}
+
+/* WP-A23: Archer / Hunter / Bard / Dancer / Rogue Double Strafe. */
+int ro_cast_double_strafe(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_ARCHER && p->job_id != RO_JOB_HUNTER &&
+        p->job_id != RO_JOB_BARD   && p->job_id != RO_JOB_DANCER &&
+        p->job_id != RO_JOB_ROGUE) {
+        ro_msg(w, "Cannot use Double Strafe.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    if (p->sp < 12) { ro_msg(w, "Not enough SP for Double Strafe (%d/12).", p->sp); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Double Strafe."); return 0; }
+    p->sp -= 12;
+    p->skill_cd = 25;
+    int mult = 2 * (100 + 10 * (lv - 1));
+    ro_player_hit(w, target, mult, 10, "Double Strafe");
+    return 1;
+}
+
+/* WP-A24: Thief / Assassin / Rogue Envenom. */
+int ro_cast_envenom(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_THIEF && p->job_id != RO_JOB_ASSASSIN &&
+        p->job_id != RO_JOB_ROGUE && p->job_id != RO_JOB_SUPERNOVICE) {
+        ro_msg(w, "Cannot use Envenom.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    if (p->sp < 12) { ro_msg(w, "Not enough SP for Envenom (%d/12).", p->sp); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = ro_find_attack_target(w);
+    if (target < 0) { ro_msg(w, "Nothing to Envenom nearby."); return 0; }
+    p->sp -= 12;
+    p->skill_cd = 25;
+    int prev_ele = p->weapon_ele;
+    p->weapon_ele = RO_ELE_POISON;
+    ro_player_hit(w, target, 100 + 15 * lv, 15, "Envenom");
+    p->weapon_ele = prev_ele;
+    return 1;
+}
+
+/* WP-A25: Merchant / Blacksmith / Alchemist / Super Novice Mammonite (100..600% ATK, 5 SP + 100*lv zeny). */
+int ro_cast_mammonite(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_MERCHANT && p->job_id != RO_JOB_BLACKSMITH &&
+        p->job_id != RO_JOB_ALCHEMIST && p->job_id != RO_JOB_SUPERNOVICE) {
+        ro_msg(w, "Cannot use Mammonite.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int zeny_cost = 100 * lv;
+    if (p->sp < 5) { ro_msg(w, "Not enough SP for Mammonite (%d/5).", p->sp); return 0; }
+    if (p->gold < zeny_cost) { ro_msg(w, "Need %d zeny for Mammonite.", zeny_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = ro_find_attack_target(w);
+    if (target < 0) { ro_msg(w, "Nothing to Mammonite nearby."); return 0; }
+    p->sp -= 5;
+    p->gold -= zeny_cost;
+    p->skill_cd = 25;
+    ro_player_hit(w, target, 100 + 50 * lv, 15, "Mammonite");
+    return 1;
+}
+
+/* WP-A26: Knight Bowling Bash & Pierce; Crusader Holy Cross. */
+int ro_cast_bowling_bash(RoWorld *w, int target, int lv) {
+    (void)target;
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_KNIGHT) { ro_msg(w, "Only Knight can use Bowling Bash."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 12 + lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Bowling Bash (%d/%d).", p->sp, sp_cost); return 0; }
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 2) * (float)(RO_TILE * 2);
+    int hits = 0;
+    int gen = w->map_gen;
+    p->sp -= sp_cost;
+    p->skill_cd = 30;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            ro_player_hit(w, i, 2 * (100 + 40 * lv), 15, "Bowling Bash");
+            hits++;
+        }
+    }
+    if (hits == 0) ro_msg(w, "Bowling Bash missed!");
+    return 1;
+}
+
+int ro_cast_pierce(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_KNIGHT) { ro_msg(w, "Only Knight can use Pierce."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    if (p->sp < 7) { ro_msg(w, "Not enough SP for Pierce (%d/7).", p->sp); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = ro_find_attack_target(w);
+    if (target < 0) { ro_msg(w, "Nothing to Pierce nearby."); return 0; }
+    p->sp -= 7;
+    p->skill_cd = 25;
+    int sz = ro_mon_size(w->mons[target].type);
+    int mult_hits = sz == RO_SIZE_SMALL ? 1 : (sz == RO_SIZE_MEDIUM ? 2 : 3);
+    ro_player_hit(w, target, mult_hits * (100 + 10 * lv), 5 * lv, "Pierce");
+    return 1;
+}
+
+int ro_cast_holy_cross(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_CRUSADER) { ro_msg(w, "Only Crusader can use Holy Cross."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 10 + lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Holy Cross (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = ro_find_attack_target(w);
+    if (target < 0) { ro_msg(w, "Nothing to Holy Cross nearby."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 25;
+    int prev_ele = p->weapon_ele;
+    p->weapon_ele = RO_ELE_HOLY;
+    ro_player_hit(w, target, 100 + 35 * lv, 3 * lv, "Holy Cross");
+    p->weapon_ele = prev_ele;
+    return 1;
+}
+
+/* WP-A27: Wizard Jupitel Thunder & Storm Gust. */
+int ro_cast_jupitel_thunder(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_WIZARD && p->job_id != RO_JOB_SAGE) {
+        ro_msg(w, "Only Wizard/Sage can cast Jupitel Thunder.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 20 + 3 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Jupitel Thunder (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Jupitel Thunder."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 35;
+    apply_magic_hit(w, target, 2 + lv, 100, RO_ELE_WIND, "Jupitel Thunder");
+    return 1;
+}
+
+int ro_cast_storm_gust(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_WIZARD) { ro_msg(w, "Only Wizard can cast Storm Gust."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    if (p->sp < 78) { ro_msg(w, "Not enough SP for Storm Gust (%d/78).", p->sp); return 0; }
+    p->sp -= 78;
+    p->skill_cd = 60;
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 4) * (float)(RO_TILE * 4);
+    int hits = 0, gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            apply_magic_hit(w, i, 3, 100 + 40 * lv, RO_ELE_WATER, "Storm Gust");
+            hits++;
+        }
+    }
+    if (hits == 0) ro_msg(w, "Storm Gust cast!");
+    return 1;
+}
+
+/* WP-A28: Hunter Blitz Beat (DEF-ignoring Falcon strike). */
+int ro_cast_blitz_beat(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_HUNTER) { ro_msg(w, "Only Hunter can use Blitz Beat."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 10 + 3 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Blitz Beat (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Blitz Beat."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 30;
+    RoJobStatBonus jb = ro_job_bonus_stats((RoJobId)p->job_id, p->job_level);
+    int dex = p->dex + jb.dex;
+    int intel = p->int_ + jb.intel;
+    int per_hit = (dex / 10 + intel / 2 + 40) * 2;
+    int total = per_hit * lv;
+    RoMonster *m = &w->mons[target];
+    if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
+    m->hp -= total;
+    sfx(w, RO_SFX_BASH, m->type);
+    ro_msg(w, "Blitz Beat hit %s for %d (%d hits)!", ro_mon_def(m->type)->name, total, lv);
+    if (m->hp <= 0) ro_kill_monster(w, m);
+    return 1;
+}
+
+/* WP-A29: Priest Kyrie Eleison & Magnificat; Monk Asura Strike. */
+int ro_cast_kyrie(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Kyrie Eleison."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 20 + (lv > 5 ? 15 : (lv - 1) * 3);
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Kyrie Eleison (%d/%d).", p->sp, sp_cost); return 0; }
+    p->sp -= sp_cost;
+    p->kyrie_t = 120 * RO_TICKS_PER_SEC;
+    p->kyrie_hits = 5 + lv / 2;
+    p->kyrie_hp = (p->max_hp * (12 + 2 * lv)) / 100;
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Kyrie Eleison active (%d HP / %d hits)!", p->kyrie_hp, p->kyrie_hits);
+    return 1;
+}
+
+int ro_cast_magnificat(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Magnificat."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    if (p->sp < 40) { ro_msg(w, "Not enough SP for Magnificat (%d/40).", p->sp); return 0; }
+    p->sp -= 40;
+    p->magnificat_t = (15 + 15 * lv) * RO_TICKS_PER_SEC;
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Magnificat active (2x SP recovery)!");
+    return 1;
+}
+
+int ro_cast_asura_strike(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_MONK) { ro_msg(w, "Only Monk can use Asura Strike."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    if (p->sp <= 0) { ro_msg(w, "Need SP for Asura Strike."); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = ro_find_attack_target(w);
+    if (target < 0) { ro_msg(w, "Nothing to Asura Strike nearby."); return 0; }
+    int sp_used = p->sp;
+    p->sp = 0;
+    p->skill_cd = 60;
+    int base = p->weapon_atk + p->atk;
+    int d = base * (8 + sp_used / 10) + 250 + 150 * lv;
+    RoMonster *m = &w->mons[target];
+    if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
+    m->hp -= d;
+    sfx(w, RO_SFX_BASH, m->type);
+    ro_msg(w, "Asura Strike hit %s for %d!", ro_mon_def(m->type)->name, d);
+    if (m->hp <= 0) ro_kill_monster(w, m);
+    return 1;
+}
+
+/* WP-A30: Blacksmith Adrenaline Rush; Assassin Sonic Blow; Rogue Backstab. */
+int ro_cast_adrenaline_rush(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_BLACKSMITH) { ro_msg(w, "Only Blacksmith can use Adrenaline Rush."); return 0; }
+    const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
+    if (!es || (es->wclass != WC_AXE && es->wclass != WC_MACE)) {
+        ro_msg(w, "Adrenaline Rush requires an Axe or Mace.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 17 + 3 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Adrenaline Rush (%d/%d).", p->sp, sp_cost); return 0; }
+    p->sp -= sp_cost;
+    p->quicken_t = 30 * lv * RO_TICKS_PER_SEC;
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Adrenaline Rush active!");
+    return 1;
+}
+
+int ro_cast_sonic_blow(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_ASSASSIN) { ro_msg(w, "Only Assassin can use Sonic Blow."); return 0; }
+    const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
+    if (!es || es->wclass != WC_KATAR) { ro_msg(w, "Sonic Blow requires a Katar."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 14 + 2 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Sonic Blow (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = ro_find_attack_target(w);
+    if (target < 0) { ro_msg(w, "Nothing to Sonic Blow nearby."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 30;
+    ro_player_hit(w, target, 300 + 50 * lv, 20, "Sonic Blow");
+    return 1;
+}
+
+int ro_cast_backstab(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    if (p->job_id != RO_JOB_ROGUE) { ro_msg(w, "Only Rogue can use Backstab."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    if (p->sp < 16) { ro_msg(w, "Not enough SP for Backstab (%d/16).", p->sp); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = ro_find_attack_target(w);
+    if (target < 0) { ro_msg(w, "Nothing to Backstab nearby."); return 0; }
+    p->sp -= 16;
+    p->skill_cd = 25;
+    ro_player_hit(w, target, 300 + 40 * lv, 100, "Backstab");
+    return 1;
+}
+
+/* WP-A46..WP-A49: Usable items, Wings, ASPD Potions, Cards, and Status-Curing Healing Items. */
 int ro_use_item(RoWorld *w, int id) {
     if (!w) return 0;
+    RoPlayer *p = &w->player;
     const RoItemDef *d = ro_item_def(id);
     if (d->type == RO_ITEM_WEAPON || d->type == RO_ITEM_ARMOR) return ro_equip_item(w, id);
-    if (d->type != RO_ITEM_HEALING || !ro_inv_take(&w->player, id)) return 0;
-    RoPlayer *p = &w->player;
+    if (d->type == RO_ITEM_CARD) return ro_compound_card(w, id);
+    if (d->type == RO_ITEM_USABLE) {
+        if (id == ITEM_AWAKENING_POTION && p->level < 40) {
+            ro_msg(w, "Need Base Level 40 to use Awakening Potion.");
+            return 0;
+        }
+        if (id == ITEM_BERSERK_POTION && (p->level < 85 ||
+            (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT && p->job_id != RO_JOB_CRUSADER &&
+             p->job_id != RO_JOB_MERCHANT && p->job_id != RO_JOB_BLACKSMITH && p->job_id != RO_JOB_ALCHEMIST))) {
+            ro_msg(w, "Cannot use Berserk Potion.");
+            return 0;
+        }
+        if (!ro_inv_take(p, id)) return 0;
+        if (id == ITEM_FLY_WING) {
+            uint32_t s = ro_rng(w) | 1u;
+            int tx = (int)(p->pos.x / RO_TILE), ty = (int)(p->pos.y / RO_TILE);
+            int area[4] = { 0, 0, -1, -1 };
+            pick_cell(&w->map, area, &s, &tx, &ty);
+            place_player(w, tx, ty);
+            sfx(w, RO_SFX_WARP, 0);
+            ro_msg(w, "Used Fly Wing! Teleported to (%d,%d).", tx, ty);
+            return 1;
+        }
+        if (id == ITEM_BUTTERFLY_WING) {
+            char where[RO_NAME_LEN];
+            memcpy(where, w->save_map, sizeof where);
+            if (strcmp(where, w->map.name) == 0) place_player(w, w->save_x, w->save_y);
+            else ro_world_goto(w, where, w->save_x, w->save_y);
+            sfx(w, RO_SFX_WARP, 0);
+            ro_msg(w, "Used Butterfly Wing! Returned to %s.", where);
+            return 1;
+        }
+        if (id == ITEM_CONCENTRATION_POTION) {
+            p->aspd_buff_pct = 10;
+            p->aspd_buff_t = 300 * RO_TICKS_PER_SEC;
+            sfx(w, RO_SFX_HEAL, 0);
+            ro_msg(w, "Used Concentration Potion (+10%% ASPD)!");
+            return 1;
+        }
+        if (id == ITEM_AWAKENING_POTION) {
+            p->aspd_buff_pct = 15;
+            p->aspd_buff_t = 300 * RO_TICKS_PER_SEC;
+            sfx(w, RO_SFX_HEAL, 0);
+            ro_msg(w, "Used Awakening Potion (+15%% ASPD)!");
+            return 1;
+        }
+        if (id == ITEM_BERSERK_POTION) {
+            p->aspd_buff_pct = 20;
+            p->aspd_buff_t = 300 * RO_TICKS_PER_SEC;
+            sfx(w, RO_SFX_HEAL, 0);
+            ro_msg(w, "Used Berserk Potion (+20%% ASPD)!");
+            return 1;
+        }
+        return 1;
+    }
+    if (d->type != RO_ITEM_HEALING || !ro_inv_take(p, id)) return 0;
+    if (id == ITEM_GREEN_POTION || id == ITEM_ROYAL_JELLY) {
+        p->status_poison_t = 0;
+        p->status_blind_t = 0;
+        if (id == ITEM_ROYAL_JELLY) p->status_curse_t = 0;
+        ro_recalc_stats(p);
+    }
+    if (id == ITEM_YGGDRASIL_BERRY) {
+        p->hp = p->max_hp;
+        p->sp = p->max_sp;
+        sfx(w, RO_SFX_HEAL, 0);
+        ro_msg(w, "Used Yggdrasil Berry! Full HP & SP restored.");
+        return 1;
+    }
+    if (id == ITEM_YGGDRASIL_SEED) {
+        p->hp = p->hp + p->max_hp / 2 > p->max_hp ? p->max_hp : p->hp + p->max_hp / 2;
+        p->sp = p->sp + p->max_sp / 2 > p->max_sp ? p->max_sp : p->sp + p->max_sp / 2;
+        sfx(w, RO_SFX_HEAL, 0);
+        ro_msg(w, "Used Yggdrasil Seed! +50%% HP & SP restored.");
+        return 1;
+    }
     int hp = d->hp_max ? ro_rand_range(w, d->hp_min, d->hp_max) : 0;
     int sp = d->sp_max ? ro_rand_range(w, d->sp_min, d->sp_max) : 0;
     int rec_lv = ro_hp_recovery_lv(p);
@@ -1542,18 +2718,61 @@ int ro_use_item(RoWorld *w, int id) {
     p->hp = p->hp + hp > p->max_hp ? p->max_hp : p->hp + hp;
     p->sp = p->sp + sp > p->max_sp ? p->max_sp : p->sp + sp;
     sfx(w, RO_SFX_HEAL, 0);
-    if (sp && !hp) ro_msg(w, "Used %s. +%d SP", d->name, sp);
+    if (id == ITEM_GREEN_POTION) ro_msg(w, "Used Green Potion. Cured Poison/Blind!");
+    else if (sp && !hp) ro_msg(w, "Used %s. +%d SP", d->name, sp);
     else ro_msg(w, "Used %s. +%d HP", d->name, hp);
     return 1;
 }
 
+/* WP-A25: Merchant / Blacksmith / Alchemist / Super Novice Discount & Overcharge. */
+static int merchant_trade_lv(const RoPlayer *p) {
+    if (!p) return 0;
+    if (p->job_id == RO_JOB_BLACKSMITH || p->job_id == RO_JOB_ALCHEMIST) return 10;
+    if (p->job_id == RO_JOB_MERCHANT || p->job_id == RO_JOB_SUPERNOVICE) {
+        int lv = (p->job_level + 4) / 5;
+        return lv < 1 ? 1 : (lv > 10 ? 10 : lv);
+    }
+    return 0;
+}
+
+int ro_discount_pct(const RoPlayer *p) {
+    int lv = merchant_trade_lv(p);
+    if (lv <= 0) return 0;
+    static const uint8_t DISC[11] = { 0, 7, 9, 11, 13, 15, 17, 19, 21, 23, 24 };
+    return (int)DISC[lv];
+}
+
+int ro_overcharge_pct(const RoPlayer *p) {
+    int lv = merchant_trade_lv(p);
+    if (lv <= 0) return 0;
+    static const uint8_t OVER[11] = { 0, 7, 9, 11, 13, 15, 17, 19, 21, 23, 24 };
+    return (int)OVER[lv];
+}
+
+int ro_buy_price(const RoPlayer *p, int id) {
+    int base = ro_item_def(id)->price;
+    int disc = ro_discount_pct(p);
+    if (disc > 0) {
+        int v = (base * (100 - disc)) / 100;
+        return v < 1 && base > 0 ? 1 : v;
+    }
+    return base;
+}
+
 int ro_sell_price(int id) { return ro_item_def(id)->price / 2; }
+
+int ro_sell_price_for(const RoPlayer *p, int id) {
+    int base = ro_sell_price(id);
+    int over = ro_overcharge_pct(p);
+    if (over > 0) return (base * (100 + over)) / 100;
+    return base;
+}
 
 int ro_shop_buy(RoWorld *w, int id, int n) {
     RoPlayer *p = &w->player;
     const RoItemDef *d = ro_item_def(id);
     if (!ro_item_known(id) || n <= 0 || n > RO_MAX_STACK) return 0;
-    long cost = (long)d->price * n;
+    long cost = (long)ro_buy_price(p, id) * n;
     if (cost > p->gold) { ro_msg(w, "Not enough zeny for %s.", d->name); return 0; }
     if (!ro_inv_add(p, id, n)) { ro_msg(w, "Inventory full."); return 0; }
     p->gold -= (int)cost;
@@ -1565,7 +2784,7 @@ int ro_shop_sell(RoWorld *w, int id, int n) {
     RoPlayer *p = &w->player;
     if (n <= 0 || ro_inv_count(p, id) < n) return 0;
     for (int i = 0; i < n; i++) ro_inv_take(p, id);
-    long gain = (long)ro_sell_price(id) * n;
+    long gain = (long)ro_sell_price_for(p, id) * n;
     p->gold = gain > 0x7FFFFFFF - (long)p->gold ? 0x7FFFFFFF : p->gold + (int)gain;
     ro_msg(w, "Sold %d %s for %ld zeny.", n, ro_item_def(id)->name, gain);
     return 1;
@@ -1606,6 +2825,24 @@ int ro_npc_is_kafra(const RoNpc *npc) {
            has_substr_ci(npc->sprite, "4_f_kafra");
 }
 
+int ro_npc_is_refiner(const RoNpc *npc) {
+    if (!npc || npc->n_shop > 0 || ro_npc_is_kafra(npc)) return 0;
+    return has_substr_ci(npc->name, "hollgrehenn") || has_substr_ci(npc->name, "refin") ||
+           has_substr_ci(npc->name, "smith") || has_substr_ci(npc->name, "aragham") ||
+           has_substr_ci(npc->sprite, "4_m_03");
+}
+
+int ro_npc_is_healer(const RoNpc *npc) {
+    if (!npc || npc->n_shop > 0 || ro_npc_is_kafra(npc)) return 0;
+    return has_substr_ci(npc->name, "healer") || has_substr_ci(npc->name, "nurse") ||
+           has_substr_ci(npc->name, "inn") || has_substr_ci(npc->name, "sammy");
+}
+
+int ro_npc_is_culvert_guard(const RoNpc *npc) {
+    if (!npc || npc->n_shop > 0 || ro_npc_is_kafra(npc)) return 0;
+    return has_substr_ci(npc->name, "culvert") || has_substr_ci(npc->name, "recruiter");
+}
+
 int ro_kafra_use(RoWorld *w) {
     if (!w) return 0;
     RoPlayer *p = &w->player;
@@ -1624,8 +2861,39 @@ int ro_kafra_use(RoWorld *w) {
     return 1;
 }
 
+int ro_kafra_warp(RoWorld *w, const char *dest_map, int x, int y, int fee) {
+    if (!w || !dest_map || !*dest_map || fee < 0) return 0;
+    RoPlayer *p = &w->player;
+    if (p->gold < fee) { ro_msg(w, "Need %d zeny for Kafra Teleport.", fee); return 0; }
+    if (!ro_world_goto(w, dest_map, x, y)) {
+        ro_msg(w, "Kafra cannot warp to %s.", dest_map);
+        return 0;
+    }
+    p->gold -= fee;
+    sfx(w, RO_SFX_WARP, 0);
+    ro_msg(w, "Kafra warped you to %s (-%d zeny).", dest_map, fee);
+    return 1;
+}
+
+int ro_toggle_sit(RoWorld *w) {
+    if (!w) return 0;
+    RoPlayer *p = &w->player;
+    p->sitting = p->sitting ? 0 : 1;
+    ro_msg(w, p->sitting ? "Sitting (2x HP/SP recovery)." : "Standing.");
+    return p->sitting;
+}
+
 int ro_npc_job_target(const RoNpc *npc, int current_job) {
     if (!npc || npc->n_shop > 0 || ro_npc_is_kafra(npc)) return -1;
+    if (has_substr_ci(npc->name, "super novice") || has_substr_ci(npc->name, "tzerero"))
+        return RO_JOB_SUPERNOVICE;
+    if (has_substr_ci(npc->name, "crusader")) return RO_JOB_CRUSADER;
+    if (has_substr_ci(npc->name, "monk"))     return RO_JOB_MONK;
+    if (has_substr_ci(npc->name, "sage"))     return RO_JOB_SAGE;
+    if (has_substr_ci(npc->name, "rogue"))    return RO_JOB_ROGUE;
+    if (has_substr_ci(npc->name, "alchemist")) return RO_JOB_ALCHEMIST;
+    if (has_substr_ci(npc->name, "bard"))     return RO_JOB_BARD;
+    if (has_substr_ci(npc->name, "dancer"))   return RO_JOB_DANCER;
     if (has_substr_ci(npc->name, "knight") || has_substr_ci(npc->name, "chivalry") ||
         has_substr_ci(npc->sprite, "knight"))
         return RO_JOB_KNIGHT;
@@ -1646,6 +2914,10 @@ int ro_npc_job_target(const RoNpc *npc, int current_job) {
         return current_job == RO_JOB_THIEF ? RO_JOB_ASSASSIN : RO_JOB_THIEF;
     if (has_substr_ci(npc->name, "sword"))
         return current_job == RO_JOB_SWORDMAN ? RO_JOB_KNIGHT : RO_JOB_SWORDMAN;
+    if (has_substr_ci(npc->name, "2-2") || has_substr_ci(npc->name, "alternate")) {
+        int b22 = (int)ro_job_branch_2_2((RoJobId)current_job);
+        if (b22 != current_job) return b22;
+    }
     if (has_substr_ci(npc->name, "job") || has_substr_ci(npc->name, "master") ||
         has_substr_ci(npc->name, "guild") || has_substr_ci(npc->sprite, "jobguider")) {
         switch (current_job) {
@@ -1665,6 +2937,10 @@ int ro_npc_job_target(const RoNpc *npc, int current_job) {
 int ro_job_change(RoWorld *w, int target_job) {
     if (!w || !ro_job_is_valid(target_job)) return 0;
     RoPlayer *p = &w->player;
+    if (target_job == RO_JOB_SUPERNOVICE && p->level < 45) {
+        ro_msg(w, "Need Base Level 45 to become a Super Novice (now %d).", p->level);
+        return 0;
+    }
     if (!ro_job_can_advance((RoJobId)p->job_id, p->job_level, (RoJobId)target_job)) {
         const RoJobSpec *ts = ro_job_spec((RoJobId)target_job);
         if (ts->base_job == (RoJobId)p->job_id && p->job_id != target_job) {
@@ -1680,7 +2956,7 @@ int ro_job_change(RoWorld *w, int target_job) {
     p->job_exp = 0;
     p->job_exp_next = ro_job_exp_next(p->job_id, 1);
     if (target_job == RO_JOB_SWORDMAN && p->bash_lv < 5) p->bash_lv = 5;
-    if (target_job == RO_JOB_KNIGHT && p->bash_lv < 5) p->bash_lv = 5;
+    if ((target_job == RO_JOB_KNIGHT || target_job == RO_JOB_CRUSADER) && p->bash_lv < 5) p->bash_lv = 5;
     ro_recalc_stats(p);
     p->hp = p->max_hp;
     p->sp = p->max_sp;
@@ -1838,6 +3114,19 @@ static void ro_monster_tick(RoWorld *w, int i) {
     float view = (float)(d->skill_range * RO_TILE), chase = (float)(d->chase_range * RO_TILE);
     float atk_range = (float)((d->range > 1 ? d->range : 1) * RO_TILE);
     int moved = 0;
+
+    /* WP-A53: Looter AI (RO_MD_LOOTER) picks up overlapping ground items while idle. */
+    if (m->state == RO_MON_IDLE && (d->mode & RO_MD_LOOTER) && m->loot_item == 0) {
+        for (int k = 0; k < w->n_items; k++) {
+            if (ro_box_overlap(m->pos, w->items[k].pos)) {
+                m->loot_item = w->items[k].type;
+                w->n_items--;
+                for (int j = k; j < w->n_items; j++) w->items[j] = w->items[j + 1];
+                break;
+            }
+        }
+    }
+
     switch (m->state) {
     case RO_MON_IDLE:
         if ((d->mode & RO_MD_AGGRESSIVE) && dist < view && (can_move || can_attack)) {
@@ -1925,12 +3214,31 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     w->tick++;
 
     RoPlayer *p = &w->player;
+    int need_recalc = 0;
     if (p->endure_t > 0 && --p->endure_t == 0) p->endure_hits = 0;
     if (p->magnum_t > 0) p->magnum_t--;
     if (p->quicken_t > 0) {
-        if (!ro_item_is_two_handed(p->equip_weapon)) p->quicken_t = 0;
+        const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
+        int valid_q = ro_item_is_two_handed(p->equip_weapon) ||
+                      (es && (es->wclass == WC_AXE || es->wclass == WC_MACE));
+        if (!valid_q) p->quicken_t = 0;
         else p->quicken_t--;
     }
+    if (p->blessing_t > 0 && --p->blessing_t == 0) { p->blessing_lv = 0; need_recalc = 1; }
+    if (p->inc_agi_t > 0 && --p->inc_agi_t == 0) { p->inc_agi_lv = 0; need_recalc = 1; }
+    if (p->kyrie_t > 0 && --p->kyrie_t == 0) { p->kyrie_hits = 0; p->kyrie_hp = 0; }
+    if (p->magnificat_t > 0) p->magnificat_t--;
+    if (p->aspd_buff_t > 0 && --p->aspd_buff_t == 0) p->aspd_buff_pct = 0;
+    if (p->status_poison_t > 0) {
+        p->status_poison_t--;
+        if (w->tick % RO_TICKS_PER_SEC == 0 && p->hp > 1) {
+            int drain = 3 + p->max_hp / 66;
+            p->hp = p->hp - drain > 1 ? p->hp - drain : 1;
+        }
+    }
+    if (p->status_blind_t > 0 && --p->status_blind_t == 0) need_recalc = 1;
+    if (p->status_curse_t > 0 && --p->status_curse_t == 0) need_recalc = 1;
+    if (need_recalc) ro_recalc_stats(p);
 
     int wt = ro_player_weight(p), max_wt = ro_player_max_weight(p);
     int over50 = max_wt > 0 && wt * 2 >= max_wt;
@@ -1940,6 +3248,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     int dx = (in->right ? 1 : 0) - (in->left ? 1 : 0);
     int dy = (in->down ? 1 : 0) - (in->up ? 1 : 0);
     if (dx || dy) {
+        p->sitting = 0;
         float len = sqrtf((float)dx * dx + (float)dy * dy);
         float sp = 6.0f;
         float nx = (float)dx / len * sp;
@@ -1960,6 +3269,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     /* player attack: ASPD-scaled cooldown (40 ticks baseline), nearest monster within 64 px */
     if (p->attack_cd > 0) p->attack_cd--;
     if (in->attack && p->attack_cd == 0) {
+        p->sitting = 0;
         if (over90) {
             ro_msg(w, "Overweight (90%%)! Cannot attack.");
         } else {
@@ -1974,6 +3284,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     /* Bash: 8..15 SP, +30..+300% damage (160% baseline at lv 0), +5..+50 hit (+25 at lv 0), 1.5 s cooldown */
     if (p->skill_cd > 0) p->skill_cd--;
     if (in->skill && p->skill_cd == 0) {
+        p->sitting = 0;
         int b_sp = ro_bash_sp_cost(p->bash_lv);
         if (over90) {
             ro_msg(w, "Overweight (90%%)! Cannot use skills.");
@@ -1992,16 +3303,22 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         }
     }
 
-    /* natural regeneration, RO style: slow trickle that scales with the pool (+ SM_RECOVERY for Swordman/Knight);
-     * paused at >= 50% MaxWeight (pre-renewal rAthena status.cpp). */
-    if (!over50 && p->hp > 0 && w->tick % RO_HP_REGEN_TICKS == 0 && p->hp < p->max_hp) {
+    /* natural regeneration, RO style: slow trickle that scales with the pool (+ SM_RECOVERY / MG_SRECOVERY);
+     * doubled while sitting or under Magnificat; paused at >= 50% MaxWeight (pre-renewal rAthena status.cpp). */
+    int hp_interval = p->sitting ? (RO_HP_REGEN_TICKS / 2) : RO_HP_REGEN_TICKS;
+    if (!over50 && p->hp > 0 && w->tick % hp_interval == 0 && p->hp < p->max_hp) {
         int rec_lv = ro_hp_recovery_lv(p);
         int gain = 1 + p->max_hp / 100 + rec_lv * 5 + (p->max_hp * 2 * rec_lv) / 1000;
         p->hp += gain;
         if (p->hp > p->max_hp) p->hp = p->max_hp;
     }
-    if (!over50 && w->tick % RO_SP_REGEN_TICKS == 0 && p->sp < p->max_sp) {
-        p->sp += 1 + p->max_sp / 50;
+    int sp_interval = RO_SP_REGEN_TICKS;
+    if (p->sitting) sp_interval /= 2;
+    if (p->magnificat_t > 0 && sp_interval > 20) sp_interval /= 2;
+    if (!over50 && w->tick % sp_interval == 0 && p->sp < p->max_sp) {
+        int srec_lv = ro_sp_recovery_lv(p);
+        int sgain = 1 + p->max_sp / 50 + srec_lv * 3 + (p->max_sp * 2 * srec_lv) / 1000;
+        p->sp += sgain;
         if (p->sp > p->max_sp) p->sp = p->max_sp;
     }
 
@@ -2025,13 +3342,33 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         }
     }
 
-    /* interact: talk to an NPC next to the player (Kafra saves respawn & heals; Job Changer advances job;
-     * shop NPC opens in UI), else drink the weakest healing potion carried (red, orange, yellow, white) */
+    /* interact: talk to an NPC next to the player (Kafra saves respawn & heals; Healer heals; Refiner refines;
+     * Culvert Guard warps to prt_sewb1; Job Changer advances job; shop NPC opens in UI),
+     * else drink the weakest healing potion carried (red, orange, yellow, white) */
     if (in->interact && (w->talk_npc = ro_npc_near(w)) >= 0) {
         const RoNpc *npc = &w->map.npcs[w->talk_npc];
         int target_job = ro_npc_job_target(npc, p->job_id);
         if (ro_npc_is_kafra(npc)) {
             ro_kafra_use(w);
+            w->talk_npc = -1;
+        } else if (ro_npc_is_healer(npc)) {
+            p->hp = p->max_hp;
+            p->sp = p->max_sp;
+            p->status_poison_t = p->status_blind_t = p->status_curse_t = 0;
+            ro_recalc_stats(p);
+            sfx(w, RO_SFX_HEAL, 0);
+            ro_msg(w, "%s restored your HP and SP!", npc->name);
+            w->talk_npc = -1;
+        } else if (ro_npc_is_refiner(npc)) {
+            if (p->equip_weapon > 0) ro_refine_equip(w, RO_EQUIP_WEAPON);
+            else if (p->equip_armor > 0) ro_refine_equip(w, RO_EQUIP_ARMOR);
+            else ro_msg(w, "%s: Equip a weapon or armor to refine.", npc->name);
+            w->talk_npc = -1;
+        } else if (ro_npc_is_culvert_guard(npc)) {
+            if (!ro_world_goto(w, "prt_sewb1", 131, 247))
+                ro_msg(w, "%s: Culvert entrance is sealed.", npc->name);
+            else
+                ro_msg(w, "Entered Prontera Culvert (prt_sewb1)!");
             w->talk_npc = -1;
         } else if (target_job >= 0) {
             ro_job_change(w, target_job);

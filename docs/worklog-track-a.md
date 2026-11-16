@@ -272,4 +272,64 @@ Na de eerste review zijn deze punten rechtgezet; alle suites hieronder zijn daar
 > - **Wat ik heb gebouwd/opgelost:** Je kunt nu met Kafra NPC's praten (`B`-knop) om je respawn-punt op je huidige kaart vast te leggen en direct je HP en SP volledig te herstellen, getest met een duurtest van 100 opeenvolgende kaartwissels zonder geheugenlekken.
 > - **Wat jij hiervan merkt in het spel:** Als je in een stad zoals Prontera of Izlude met een Kafra-medewerkster praat, wordt die plek je nieuwe startpunt als je sneuvelt en ben je meteen weer op volle HP en SP.
 > - **Hoe je het kunt testen:** Loop in het spel naar een Kafra NPC en druk op `B`, of draai `bash build.sh test` op de PC om alle 10 werkpakketten van Track A groen te zien slagen.
-> - **Volgende stap:** Alle 10 werkpakketten van Track A (`WP-A01` t/m `WP-A10`) zijn afgerond en klaar om samen met Track B (`WP-B01` t/m `WP-B10`) gemerged te worden.
+> - **Volgende stap:** Fase 3 (`WP-A11` t/m `WP-A60`: 50 nieuwe werkpakketten voor Track A).
+
+---
+
+## WP-A11 t/m WP-A60 — Fase 3: 50 Nieuwe Werkpakketten voor Track A (Alle 21 Pre-Renewal Jobs, Elementen, Skills, Wapens, Refinement, Kaarten, Wings, Ailments, Opslag & Tests)
+
+### Technical Verification (`WP-A11`..`WP-A60`)
+- **Workpackages:** `WP-A11` t/m `WP-A60` (50 werkpakketten in 10 clusters van 5)
+- **Branch:** `feat/track-a-wp11-to-wp60`
+- **Touched Files:** `engine/ro_jobs.h`, `engine/ro_jobs.c`, `engine/core.h`, `engine/core.c`, `engine/test_jobs.c`, `engine/test_gameplay.c`, `engine/test_regress.c`, `docs/workpackages-plan.md`, `docs/worklog-track-a.md`, `docs/sources.md`, `docs/progress.md`, `CHANGELOG.md`, `AGENTS.md`
+- **Implementation Summary by Cluster:**
+  1. **Cluster 1 (`WP-A11`..`WP-A15` — 2-2 Tweede Klassen & Super Novice):**
+     - `WP-A11`: Added `RO_JOB_CRUSADER=13`, `RO_JOB_MONK=14`, `RO_JOB_SAGE=15`, `RO_JOB_ROGUE=16`, `RO_JOB_ALCHEMIST=17`, `RO_JOB_BARD=18`, and `RO_JOB_DANCER=19` with pre-renewal HP/SP factors and `MaxWeight` in `engine/ro_jobs.h` & `engine/ro_jobs.c`.
+     - `WP-A12`: Added cumulative `JLv 1..50` stat bonus tables for all 7 `2-2` jobs from `db/pre-re/job_stats.yml`.
+     - `WP-A13`: Added `RO_JOB_SUPERNOVICE=20` (`RO_JOB_COUNT=21`, `RO_SUPERNOVICE_MAX_JOB_LEVEL=99`) and its `JLv 1..99` cumulative stat bonus table (`+5` STR/AGI/VIT/INT/DEX/LUK at JLv 99).
+     - `WP-A14`: Added `ro_job_branch_2_1` and `ro_job_branch_2_2` query helpers and updated `ro_job_can_advance` for all `2-2` and `Super Novice` transitions.
+     - `WP-A15`: Extended `ro_npc_job_target` and `ro_job_change` in `engine/core.c` to recognize all `2-2` and `Super Novice` Job Changer NPCs and enforce the `Base Level >= 45` gate for `Super Novice`.
+  2. **Cluster 2 (`WP-A16`..`WP-A20` — MATK, MDEF & 10×10 Elementaire Matrix):**
+     - `WP-A16`: Added `matk_min = INT + (INT/7)^2`, `matk_max = INT + (INT/5)^2` (`+15%` with Rod/Staff via `ro_item_weapon_matk_pct`), and `mdef = INT + VIT/2` in `ro_recalc_stats`.
+     - `WP-A17`: Added `RO_ELE_NEUTRAL..RO_ELE_UNDEAD` and the 10×10 Level-1 attribute fix matrix `ro_ele_mod(atk_ele, def_ele)` (`db/pre-re/attr_fix.yml`).
+     - `WP-A18` & `WP-A19`: Added `ro_mon_element(mon_type)` and `ro_mon_race(mon_type)` (`RO_RACE_FORMLESS..RO_RACE_UNDEAD`) (`db/pre-re/mob_db.yml`).
+     - `WP-A20`: Added `weapon_ele` to `RoPlayer` and applied `ro_ele_mod(p->weapon_ele, ro_mon_element(m->type))` in `ro_player_hit`.
+  3. **Cluster 3 (`WP-A21`..`WP-A25` — Eerste Klasse Vaardigheden):**
+     - `WP-A21`: Added Mage `ro_cast_bolt` (`Fire`/`Cold`/`Lightning Bolt`, `1..10` hits MATK) and `ro_sp_recovery_lv` (`MG_SRECOVERY` passive SP regen).
+     - `WP-A22`: Added Acolyte `ro_cast_heal`, `ro_cast_blessing` (`+lv` STR/INT/DEX, cures Curse), and `ro_cast_inc_agi` (`+(2+lv)` AGI).
+     - `WP-A23`: Added Archer passive `Owl's Eye` (`+1..+10` DEX) and `ro_cast_double_strafe` (`12 SP`, `2*(100+10*(lv-1))%` ATK).
+     - `WP-A24`: Added Thief `ro_double_attack_chance` (`5*lv%` with Dagger), `ro_improve_dodge_bonus` (`+3*lv`/`+4*lv` FLEE), and `ro_cast_envenom` (`Poison` element + `+15*lv` flat damage + poison chance).
+     - `WP-A25`: Added Merchant `ro_discount_pct` (up to `24%` shop discount in `ro_shop_buy`), `ro_overcharge_pct` (up to `+24%` sell bonus in `ro_shop_sell`), and `ro_cast_mammonite` (`5 SP`, `100*lv` Zeny, `(100+50*lv)%` ATK).
+  4. **Cluster 4 (`WP-A26`..`WP-A30` — Tweede Klasse 2-1 & 2-2 Vaardigheden):**
+     - `WP-A26`: Added Knight `ro_cast_bowling_bash` & `ro_cast_pierce` (`1..3` size-scaled hits) and Crusader `ro_auto_guard_chance` (shield block in `ro_monster_attack`) & `ro_cast_holy_cross`.
+     - `WP-A27`: Added Wizard `ro_cast_jupitel_thunder` (`(2+lv)` Wind hits) and `ro_cast_storm_gust` (AoE Water MATK).
+     - `WP-A28`: Added Hunter `ro_cast_blitz_beat` (`1..5` DEF-ignoring falcon hits).
+     - `WP-A29`: Added Priest `ro_cast_kyrie` (barrier absorbing `5..10` hits in `ro_monster_attack`) & `ro_cast_magnificat` (`2x` SP regen speed) and Monk `ro_cast_asura_strike`.
+     - `WP-A30`: Added Blacksmith `ro_cast_adrenaline_rush` (`-30%` atk cd with Axe/Mace), Assassin `ro_cast_sonic_blow` (Katar `300+50*lv%` + Stun), and Rogue `ro_cast_backstab` (`300+40*lv%` unerring strike).
+  5. **Cluster 5 (`WP-A31`..`WP-A35` — Wapenklassen, 35+ Nieuwe Wapens & Accessoires):**
+     - `WP-A31`..`WP-A34`: Expanded `ro_weapon_size_mod` to all 15 weapon classes (`WC_KATAR`, `WC_MACE`, `WC_BOOK`, `WC_KNUCKLE`, `WC_INSTRUMENT`, `WC_WHIP`) and added 27 new pre-renewal weapons (`Jur`..`Wire Whip`) + Assassin Katar `2x` CRI bonus.
+     - `WP-A35`: Added 8 accessories (`Clip`, `Ring`, `Glove`, `Necklace`, `Earring`, `Brooch`, `Rosary`, `Belt`) and `ro_item_stat_bonus` (`+2` stat / `+10 MaxSP`).
+  6. **Cluster 6 (`WP-A36`..`WP-A40` — Hollgrehenn Equipment Refinement `+1..+10`):**
+     - `WP-A36`..`WP-A40`: Added `refine_weapon`, `refine_armor`, `ro_refine_weapon_atk`, `ro_refine_overupgrade_max`, `ro_refine_armor_def`, `ro_refine_success_rate`, `ro_refine_equip` (with item breakage on failure past safe limit), and `ro_npc_is_refiner`.
+  7. **Cluster 7 (`WP-A41`..`WP-A45` — Monster Card Compounding):**
+     - `WP-A41`..`WP-A45`: Added 10 pre-renewal monster cards (`ITEM_PORING_CARD`..`ITEM_SKEL_WORKER_CARD`), `ro_compound_card`, stat/pool bonuses in `ro_recalc_stats`, `Hydra`/`Skeleton Worker` combat modifiers in `ro_player_hit`, and `ro_mon_card_id`.
+  8. **Cluster 8 (`WP-A46`..`WP-A50` — Wings, ASPD Potions, Status Ailments & Zitten):**
+     - `WP-A46`..`WP-A50`: Added `Fly Wing`, `Butterfly Wing`, `Concentration`/`Awakening`/`Berserk` potions, `Blue`/`Green` potions, `Royal Jelly`, `Yggdrasil Berry`/`Seed`, status ailments (`Poison`, `Stun`, `Blind`, `Curse`), and `ro_toggle_sit` (`2x` HP/SP regen speed).
+  9. **Cluster 9 (`WP-A51`..`WP-A55` — Kafra Opslag & Teleport, Looter AI, MVP Bosses & Stads-NPC's):**
+     - `WP-A51`..`WP-A55`: Added 32-slot weight-free `Kafra Storage` (`ro_storage_count`, `ro_storage_put`, `ro_storage_take`), `ro_kafra_warp`, `RO_MD_LOOTER` monster ground-item pickup & drop-on-death (`loot_item`), `ro_mon_is_boss` (`+50%` MVP EXP), `ro_npc_is_healer`, and `ro_npc_is_culvert_guard`.
+  10. **Cluster 10 (`WP-A56`..`WP-A60` — Test Suites & Documentatie):**
+      - `WP-A56`: Expanded `engine/test_jobs.c` to `109/109` checks across all 21 jobs.
+      - `WP-A57`: Expanded `engine/test_gameplay.c` with tests for `WP-A15`..`WP-A30`.
+      - `WP-A58` & `WP-A59`: Expanded `engine/test_regress.c` with tests for `WP-A31`..`WP-A55`.
+      - `WP-A60`: Updated `docs/workpackages-plan.md`, `docs/worklog-track-a.md`, `docs/sources.md`, `docs/progress.md`, `CHANGELOG.md`, and `AGENTS.md`.
+- **Verification Results:**
+  - `EXTRA_CFLAGS=-Werror CC=gcc bash build.sh test`: **PASS** (`soft_gfx`, `test_headless`, `test_regress`, `test_gameplay`, `test_jobs: 109/109`, Python `test_mob_scan`, 0 warnings)
+  - `EXTRA_CFLAGS=-Werror CC=clang bash build.sh test`: **PASS** (0 warnings)
+  - Device status: **NOT RUN (deferred to milestone hardware test)**
+
+> **Klaar voor Yoshi (`WP-A11` t/m `WP-A60`):**
+> - **Wat ik heb gebouwd/opgelost:** Ik heb 50 nieuwe werkpakketten (`WP-A11` t/m `WP-A60`) voor Track A opgesteld en gebouwd: alle 21 pre-renewal beroepen (inclusief alle `2-2` klassen zoals Crusader, Monk, Sage, Rogue, Alchemist, Bard, Dancer én Super Novice tot Job Level 99), de 10×10 elemententabel en magische aanvalskracht (`MATK`/`MDEF`), 25+ vaardigheden voor alle klassen, 35+ nieuwe wapens en accessoires, wapen/pantser-refinement (`+1` t/m `+10`), monsterkaarten, `Fly Wing`/`Butterfly Wing`, ASPD- en hersteldrankjes, status-effecten, zitten voor 2x zo snel herstel, Kafra-opslag (32 vakjes) & teleportatie, Looter-monsters (zoals Poring die spullen oppakt) en MVP-bazen.
+> - **Wat jij hiervan merkt in het spel:** Elke klasse in het spel heeft nu eigen wapens, spreuken of vaardigheden, je kunt uitrusting laten smeden bij Hollgrehenn en versterken met monsterkaarten, met korting inkopen als Merchant, sneller herstellen door te gaan zitten, en spullen opslaan bij Kafra zonder dat ze meetellen voor je draaggewicht.
+> - **Hoe je het kunt testen:** Draai `bash build.sh test` op de PC om alle uitgebreide C- en Python-testsuites (waaronder 109 job-checks en tientallen nieuwe gameplay- en regressietests) zonder waarschuwingen te zien slagen.
+> - **Volgende stap:** Deze Pull Request (`WP-A11` t/m `WP-A60`) kan worden gereviewd en gemerged naar `main`.
+
