@@ -2049,13 +2049,14 @@ void ro_tick(RoWorld *w, const RoInput *in) {
 }
 
 /* ---------------- save / load ----------------
- * v6 layout, all little-endian:
+ * v7 layout, all little-endian:
  *   "ROMS" u32 version, char map[24]
  *   u32 tick, u32 kills
  *   player: f32 x, f32 y, u8 facing, u16 level, u16 job_level, u32 exp,
  *           6 x u16 stats (str agi vit int dex luk), u32 hp, u32 sp, u32 gold, u16 status points,
  *           u8 body colour, u8 head colour, u16 weapon atk, u16 armour def,
  *           u8 job_id, u32 job_exp, u8 bash_lv, u16 equip_weapon, u16 equip_armor,
+ *           u16 equip_shield, u16 equip_head, u16 equip_garment, u16 equip_foot, u16 equip_acc,
  *           RO_MAX_INV x (u16 item id, u16 count)
  *   char save_map[24], u16 save_x, u16 save_y
  *   u16 n_mons, n x (u16 type, f32 x, f32 y, u32 hp, u8 state, u32 respawn_cd)
@@ -2064,7 +2065,8 @@ void ro_tick(RoWorld *w, const RoInput *in) {
  * v5 adds the equipped weapon ATK and armour DEF; a v4 or older save loads with weapon ATK = RO_WEAPON_ATK (the
  * constant it used to be hardcoded to) and armour DEF 0, so its damage is unchanged.
  * v6 adds job_id, job_exp, bash_lv, equip_weapon and equip_armor; v5 and older saves default to Novice (0).
- * Every older version still loads: the fields it lacks keep their default, the player and inventory carry over.
+ * v7 adds the remaining five equipment slots; v6 and older saves default these slots to empty.
+ * Supported older versions still load: missing fields keep their defaults; the player and inventory carry over.
  * Monsters that no longer match the map's spawn table respawn fresh. The monster and ground-item blocks of any
  * version must be well-formed, but are applied only if they match the loaded map (a re-converted map changes its
  * spawn table; that must not cost the player's progress).
@@ -2138,6 +2140,11 @@ int ro_save(const RoWorld *w, const char *path) {
     put_u8(&io, clamp_u32(p->bash_lv));
     put_u16(&io, clamp_u32(p->equip_weapon));
     put_u16(&io, clamp_u32(p->equip_armor));
+    put_u16(&io, clamp_u32(p->equip_shield));  /* v7 */
+    put_u16(&io, clamp_u32(p->equip_head));
+    put_u16(&io, clamp_u32(p->equip_garment));
+    put_u16(&io, clamp_u32(p->equip_foot));
+    put_u16(&io, clamp_u32(p->equip_acc));
     for (int i = 0; i < RO_MAX_INV; i++) {
         put_u16(&io, clamp_u32(p->inv[i]));
         put_u16(&io, clamp_u32(p->inv_n[i]));
@@ -2237,6 +2244,13 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
     uint32_t blv = ver >= 6 ? get_u8(&io) : 0;
     uint32_t eq_w = ver >= 6 ? get_u16(&io) : 0;
     uint32_t eq_a = ver >= 6 ? get_u16(&io) : 0;
+    int eq_extra[5] = { 0 };
+    for (int i = 0; i < 5; i++) {
+        eq_extra[i] = ver >= 7 ? (int)get_u16(&io) : 0;
+        ok = ok && (eq_extra[i] == 0 || (ro_item_known(eq_extra[i]) &&
+                    ro_item_equip_slot(eq_extra[i]) == RO_EQUIP_SHIELD + i));
+    }
+    ok = ok && !(ro_item_is_two_handed((int)eq_w) && eq_extra[0] > 0);
     ok = ok && ro_job_is_valid((int)jid) && jexp <= 0x7FFFFFFFu && blv <= 10 &&
          (ver < 6 || in_range(job, 1, (uint32_t)ro_job_max_job_lv((RoJobId)jid))) &&
          (eq_w == 0 || (ro_item_known((int)eq_w) && ro_item_def((int)eq_w)->type == RO_ITEM_WEAPON)) &&
@@ -2270,12 +2284,17 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
         p->armor_def = (int)adef;
         p->equip_weapon = (int)eq_w;
         p->equip_armor = (int)eq_a;
+        int have_armor = p->equip_armor > 0;
+        for (int i = 0; i < 5; i++) {
+            *equip_slot_ref(p, RO_EQUIP_SHIELD + i) = eq_extra[i];
+            have_armor |= eq_extra[i] > 0;
+        }
         /* An equipped item is the authority on its own power. Otherwise a v6 save could carry a weapon_atk
          * that does not match equip_weapon and combat would mix two weapons in one damage roll (wmax from
          * weapon_atk, the weapon level from equip_weapon). A v5 or older save has no equipped ids, so the
          * weapon ATK / armour DEF it does carry stand: that is the equipment it actually had. */
         if (p->equip_weapon > 0) p->weapon_atk = ro_item_weapon_atk(p->equip_weapon);
-        if (p->equip_armor > 0) p->armor_def = ro_item_armor_def(p->equip_armor);
+        if (have_armor) recalc_equip_def(p);
         ro_recalc_stats(p);
         p->hp = hp > (uint32_t)p->max_hp ? p->max_hp : (int)hp;
         p->sp = sp > (uint32_t)p->max_sp ? p->max_sp : (int)sp;
