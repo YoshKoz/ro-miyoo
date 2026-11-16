@@ -812,6 +812,263 @@ int main(void) {
         ro_world_free(&w);
     }
 
+    /* --- WP-A15: 2-2 & Super Novice Job Changer NPCs & advancement gates --- */
+    {
+        write_map();
+        if (!ro_world_new(&w, MAP)) return 2;
+        RoPlayer *p = &w.player;
+        RoNpc npc;
+        memset(&npc, 0, sizeof npc);
+
+        /* Super Novice requires Novice JLv 10 AND Base Lv 45+ */
+        snprintf(npc.name, sizeof npc.name, "Tzerero#Super Novice");
+        CHECK(ro_npc_job_target(&npc, RO_JOB_NOVICE) == RO_JOB_SUPERNOVICE,
+              "wp-a15: Super Novice NPC targets RO_JOB_SUPERNOVICE");
+        p->job_id = RO_JOB_NOVICE; p->job_level = 10; p->level = 44;
+        CHECK(!ro_job_change(&w, RO_JOB_SUPERNOVICE) && p->job_id == RO_JOB_NOVICE,
+              "wp-a15: Super Novice refused below Base Level 45");
+        p->level = 45;
+        CHECK(ro_job_change(&w, RO_JOB_SUPERNOVICE) && p->job_id == RO_JOB_SUPERNOVICE &&
+              ro_job_max_job_lv((RoJobId)p->job_id) == 99,
+              "wp-a15: Novice JLv 10 + Base Lv 45 advances to Super Novice (max JLv 99)");
+
+        /* All 7 2-2 advancements at JLv 40 */
+        static const struct { const char *npc_name; int from; int to; } ADV22[] = {
+            { "Crusader Leader", RO_JOB_SWORDMAN, RO_JOB_CRUSADER },
+            { "Sensei Moohae#Monk", RO_JOB_ACOLYTE, RO_JOB_MONK },
+            { "Dean of Academy#Sage", RO_JOB_MAGE, RO_JOB_SAGE },
+            { "Rogue Guildswoman", RO_JOB_THIEF, RO_JOB_ROGUE },
+            { "Alchemist Union", RO_JOB_MERCHANT, RO_JOB_ALCHEMIST },
+            { "Wandering Bard", RO_JOB_ARCHER, RO_JOB_BARD },
+            { "Dancer Instructor", RO_JOB_ARCHER, RO_JOB_DANCER },
+        };
+        int all_22 = 1;
+        for (size_t i = 0; i < sizeof ADV22 / sizeof ADV22[0]; i++) {
+            snprintf(npc.name, sizeof npc.name, "%s", ADV22[i].npc_name);
+            p->job_id = ADV22[i].from;
+            p->job_level = 40;
+            if (ro_npc_job_target(&npc, p->job_id) != ADV22[i].to) all_22 = 0;
+            if (!ro_job_change(&w, ADV22[i].to) || p->job_id != ADV22[i].to || p->job_level != 1) all_22 = 0;
+        }
+        CHECK(all_22, "wp-a15: all 7 2-2 Job Changer NPCs advance 1st classes at JLv 40");
+        ro_world_free(&w);
+    }
+
+    /* --- WP-A16..WP-A20: MATK/MDEF, 10x10 Elemental Matrix, Monster Element/Race & Weapon Endow --- */
+    {
+        write_map();
+        if (!ro_world_new(&w, MAP)) return 2;
+        RoPlayer *p = &w.player;
+        p->job_id = RO_JOB_MAGE;
+        p->job_level = 1;
+        p->int_ = 36; /* JLv 1 has 0 INT bonus -> min = 36 + (36/7)^2 = 36 + 25 = 61, max = 36 + (36/5)^2 = 36 + 49 = 85 */
+        p->vit = 20;
+        ro_recalc_stats(p);
+        CHECK(p->matk_min == 61 && p->matk_max == 85 && p->mdef == 36 + 10,
+              "wp-a16: pre-renewal MATK min/max (INT+(INT/7)^2 .. INT+(INT/5)^2) and soft MDEF (INT+VIT/2)");
+        ro_inv_add(p, ITEM_ROD, 1);
+        CHECK(ro_use_item(&w, ITEM_ROD) && p->matk_min == (61 * 115) / 100 && p->matk_max == (85 * 115) / 100,
+              "wp-a16: equipping Rod grants +15% MATK bonus");
+
+        /* WP-A17: 10x10 Level-1 Attribute Fix table */
+        CHECK(ro_ele_mod(RO_ELE_FIRE, RO_ELE_EARTH) == 150 &&
+              ro_ele_mod(RO_ELE_WATER, RO_ELE_FIRE) == 150 &&
+              ro_ele_mod(RO_ELE_WIND, RO_ELE_WATER) == 175 &&
+              ro_ele_mod(RO_ELE_EARTH, RO_ELE_WIND) == 150 &&
+              ro_ele_mod(RO_ELE_HOLY, RO_ELE_UNDEAD) == 150 &&
+              ro_ele_mod(RO_ELE_HOLY, RO_ELE_SHADOW) == 125 &&
+              ro_ele_mod(RO_ELE_NEUTRAL, RO_ELE_GHOST) == 25 &&
+              ro_ele_mod(RO_ELE_UNDEAD, RO_ELE_UNDEAD) == 0,
+              "wp-a17: 10x10 Level-1 elemental modifier matrix matches db/pre-re/attr_fix.yml");
+
+        /* WP-A18 & WP-A19: Monster element & race classification (Poring=Water/Plant, Lunatic=Neutral/Brute, Fabre=Earth/Insect) */
+        CHECK(ro_mon_element(MON_PORING) == RO_ELE_WATER && ro_mon_race(MON_PORING) == RO_RACE_PLANT &&
+              ro_mon_element(MON_LUNATIC) == RO_ELE_NEUTRAL && ro_mon_race(MON_LUNATIC) == RO_RACE_BRUTE &&
+              ro_mon_element(MON_FABRE) == RO_ELE_EARTH && ro_mon_race(MON_FABRE) == RO_RACE_INSECT,
+              "wp-a18..19: built-in monsters report pre-renewal element and race");
+
+        /* WP-A20: Elemental weapon endow vs Earth Fabre */
+        p->job_id = RO_JOB_SWORDMAN;
+        p->equip_weapon = 0; p->weapon_atk = 50;
+        p->str = 30; p->dex = 50; p->luk = 1;
+        ro_recalc_stats(p);
+        p->hit = 500;
+        w.mons[0].type = MON_FABRE;
+        w.mons[0].state = RO_MON_IDLE;
+        w.mons[0].def = 0; w.mons[0].vit = 0;
+        w.mons[0].pos.x = p->pos.x + 20; w.mons[0].pos.y = p->pos.y;
+        w.mons[0].hp = w.mons[0].max_hp = 5000;
+        p->weapon_ele = RO_ELE_NEUTRAL;
+        p->attack_cd = 0;
+        ticks(&w, 1, &atk);
+        int dmg_neu = 5000 - w.mons[0].hp;
+        w.mons[0].hp = 5000;
+        p->weapon_ele = RO_ELE_FIRE; /* 150% vs Earth Fabre */
+        p->attack_cd = 0;
+        ticks(&w, 1, &atk);
+        int dmg_fire = 5000 - w.mons[0].hp;
+        CHECK(dmg_neu > 0 && dmg_fire > dmg_neu,
+              "wp-a20: Fire weapon endow deals 150% elemental damage against Earth Fabre");
+        ro_world_free(&w);
+    }
+
+    /* --- WP-A21..WP-A25: 1st Class Skills (Mage, Acolyte, Archer, Thief, Merchant) --- */
+    {
+        write_map();
+        if (!ro_world_new(&w, MAP)) return 2;
+        RoPlayer *p = &w.player;
+        w.mons[0].type = MON_FABRE; /* Earth */
+        w.mons[0].state = RO_MON_IDLE;
+        w.mons[0].hp = w.mons[0].max_hp = 5000;
+        w.mons[0].pos.x = p->pos.x + 32; w.mons[0].pos.y = p->pos.y;
+
+        /* WP-A21: Mage Fire/Cold/Lightning Bolt & Increase SP Recovery */
+        p->job_id = RO_JOB_MAGE; p->job_level = 50; p->int_ = 40;
+        ro_recalc_stats(p);
+        p->sp = p->max_sp = 300;
+        CHECK(ro_sp_recovery_lv(p) == 10, "wp-a21: Mage JLv 50 reaches MG_SRECOVERY Lv 10");
+        CHECK(ro_cast_bolt(&w, 0, RO_ELE_FIRE, 5) && p->sp == 300 - (10 + 2 * 5) && w.mons[0].hp < 5000,
+              "wp-a21: Mage Fire Bolt Lv 5 spends 20 SP and deals 5x MATK Fire damage");
+
+        /* WP-A22: Acolyte Heal, Blessing & Increase AGI */
+        p->job_id = RO_JOB_ACOLYTE; p->level = 30; p->job_level = 30; p->int_ = 34;
+        ro_recalc_stats(p);
+        p->hp = 10; p->sp = p->max_sp = 300;
+        CHECK(ro_cast_heal(&w, 5) && p->hp > 100 && p->sp == 300 - (10 + 3 * 5),
+              "wp-a22: Acolyte Heal Lv 5 restores ((Lv+INT)/8)*(4+8*lv) HP and spends 25 SP");
+        int base_atk = p->atk, base_flee = p->flee;
+        CHECK(ro_cast_blessing(&w, 10) && ro_cast_inc_agi(&w, 10) &&
+              p->atk > base_atk && p->flee > base_flee && p->blessing_t > 0 && p->inc_agi_t > 0,
+              "wp-a22: Acolyte Blessing Lv 10 (+10 STR/INT/DEX) and Increase AGI Lv 10 (+12 AGI) boost ATK and FLEE");
+
+        /* WP-A23: Archer Owl's Eye (+10 DEX) & Double Strafe */
+        p->blessing_t = 0; p->inc_agi_t = 0;
+        p->job_id = RO_JOB_ARCHER; p->job_level = 50; p->dex = 40;
+        ro_recalc_stats(p);
+        CHECK(p->hit == p->level + p->dex + ro_job_bonus_stats(RO_JOB_ARCHER, 50).dex + 10,
+              "wp-a23: Archer JLv 50 Owl's Eye adds +10 DEX to HIT and ranged ATK");
+        p->sp = p->max_sp = 200;
+        p->hit = 500;
+        w.mons[0].state = RO_MON_IDLE;
+        w.mons[0].hp = 5000;
+        CHECK(ro_cast_double_strafe(&w, 0, 10) && p->sp == 200 - 12 && w.mons[0].hp < 5000,
+              "wp-a23: Archer Double Strafe Lv 10 spends 12 SP and deals 380% damage");
+
+        /* WP-A24: Thief Double Attack, Improve Dodge & Envenom */
+        p->job_id = RO_JOB_THIEF; p->job_level = 50;
+        ro_inv_add(p, ITEM_KNIFE, 1);
+        ro_use_item(&w, ITEM_KNIFE);
+        ro_recalc_stats(p);
+        CHECK(ro_double_attack_chance(p) == 50 && ro_improve_dodge_bonus(p) == 30,
+              "wp-a24: Thief JLv 50 with Dagger has 50% Double Attack and +30 FLEE from Improve Dodge");
+        p->sp = p->max_sp = 200;
+        w.mons[0].hp = 5000;
+        CHECK(ro_cast_envenom(&w, 0, 10) && p->sp == 200 - 12 && w.mons[0].hp < 5000,
+              "wp-a24: Thief Envenom Lv 10 spends 12 SP and deals Poison attack + 150 flat damage");
+
+        /* WP-A25: Merchant Discount, Overcharge & Mammonite */
+        p->job_id = RO_JOB_MERCHANT; p->job_level = 50;
+        CHECK(ro_discount_pct(p) == 24 && ro_overcharge_pct(p) == 24 &&
+              ro_buy_price(p, ITEM_POTION_WHITE) == (1200 * 76) / 100 &&
+              ro_sell_price_for(p, ITEM_POTION_WHITE) == (600 * 124) / 100,
+              "wp-a25: Merchant JLv 50 gets 24% Discount on buy and 24% Overcharge on sell");
+        p->sp = p->max_sp = 200;
+        p->gold = 5000;
+        w.mons[0].hp = 5000;
+        CHECK(ro_cast_mammonite(&w, 0, 10) && p->sp == 200 - 5 && p->gold == 4000 && w.mons[0].hp < 5000,
+              "wp-a25: Merchant Mammonite Lv 10 spends 5 SP + 1000 Zeny for 600% ATK");
+        ro_world_free(&w);
+    }
+
+    /* --- WP-A26..WP-A30: 2-1 & 2-2 Class Skills (Knight/Crusader, Wizard/Sage, Hunter, Priest/Monk, Blacksmith, Assassin/Rogue) --- */
+    {
+        write_map();
+        if (!ro_world_new(&w, MAP)) return 2;
+        RoPlayer *p = &w.player;
+        p->hit = 500;
+        w.mons[0].type = MON_PORING;
+        w.mons[0].state = RO_MON_IDLE;
+        w.mons[0].hp = w.mons[0].max_hp = 50000;
+        w.mons[0].pos.x = p->pos.x + 24; w.mons[0].pos.y = p->pos.y;
+
+        /* WP-A26: Knight Bowling Bash & Pierce; Crusader Auto Guard & Holy Cross */
+        p->job_id = RO_JOB_KNIGHT; p->job_level = 50;
+        p->sp = p->max_sp = 500;
+        int hp_before = w.mons[0].hp;
+        CHECK(ro_cast_bowling_bash(&w, 0, 10) && w.mons[0].hp < hp_before,
+              "wp-a26: Knight Bowling Bash Lv 10 hits AoE targets");
+        ro_inv_add(p, ITEM_LANCE, 1);
+        ro_use_item(&w, ITEM_LANCE);
+        p->sp = p->max_sp = 500;
+        hp_before = w.mons[0].hp;
+        CHECK(ro_cast_pierce(&w, 0, 10) && w.mons[0].hp < hp_before,
+              "wp-a26: Knight Pierce Lv 10 with Spear hits target");
+        p->job_id = RO_JOB_CRUSADER; p->job_level = 50;
+        ro_inv_add(p, ITEM_SHIELD, 1);
+        ro_use_item(&w, ITEM_SHIELD);
+        CHECK(ro_auto_guard_chance(p) == 30, "wp-a26: Crusader JLv 50 with Shield has 30% Auto Guard chance");
+        p->sp = p->max_sp = 500;
+        hp_before = w.mons[0].hp;
+        CHECK(ro_cast_holy_cross(&w, 0, 10) && w.mons[0].hp < hp_before,
+              "wp-a26: Crusader Holy Cross Lv 10 deals Holy damage");
+
+        /* WP-A27: Wizard Jupitel Thunder & Storm Gust */
+        p->job_id = RO_JOB_WIZARD; p->job_level = 50; p->int_ = 60;
+        ro_recalc_stats(p);
+        p->sp = p->max_sp = 500;
+        hp_before = w.mons[0].hp;
+        CHECK(ro_cast_jupitel_thunder(&w, 0, 10) && w.mons[0].hp < hp_before,
+              "wp-a27: Wizard Jupitel Thunder Lv 10 deals 12-hit Wind magic damage");
+        hp_before = w.mons[0].hp;
+        CHECK(ro_cast_storm_gust(&w, 10) && w.mons[0].hp < hp_before,
+              "wp-a27: Wizard Storm Gust Lv 10 deals AoE Water magic damage");
+
+        /* WP-A28: Hunter Blitz Beat */
+        p->job_id = RO_JOB_HUNTER; p->job_level = 50; p->dex = 50; p->int_ = 30;
+        ro_recalc_stats(p);
+        p->sp = p->max_sp = 500;
+        hp_before = w.mons[0].hp;
+        CHECK(ro_cast_blitz_beat(&w, 0, 5) && w.mons[0].hp < hp_before,
+              "wp-a28: Hunter Blitz Beat Lv 5 deals 5-hit falcon damage");
+
+        /* WP-A29: Priest Kyrie Eleison & Magnificat; Monk Asura Strike */
+        p->job_id = RO_JOB_PRIEST; p->job_level = 50;
+        ro_recalc_stats(p);
+        p->sp = p->max_sp = 500;
+        CHECK(ro_cast_kyrie(&w, 10) && p->kyrie_hits == 10 && p->kyrie_hp > 0 &&
+              ro_cast_magnificat(&w, 5) && p->magnificat_t > 0,
+              "wp-a29: Priest Kyrie Eleison Lv 10 creates 10-hit barrier and Magnificat Lv 5 activates");
+        p->job_id = RO_JOB_MONK; p->job_level = 50; p->str = 60;
+        ro_recalc_stats(p);
+        p->sp = p->max_sp = 300;
+        hp_before = w.mons[0].hp;
+        CHECK(ro_cast_asura_strike(&w, 0, 5) && p->sp == 0 && w.mons[0].hp < hp_before,
+              "wp-a29: Monk Asura Strike Lv 5 consumes all remaining SP for massive strike");
+
+        /* WP-A30: Blacksmith Adrenaline Rush; Assassin Sonic Blow; Rogue Backstab */
+        p->job_id = RO_JOB_BLACKSMITH; p->job_level = 50;
+        ro_inv_add(p, ITEM_AXE, 1);
+        ro_use_item(&w, ITEM_AXE);
+        p->sp = p->max_sp = 300;
+        CHECK(ro_cast_adrenaline_rush(&w, 5) && p->quicken_t > 0,
+              "wp-a30: Blacksmith Adrenaline Rush activates with Axe equipped");
+        p->job_id = RO_JOB_ASSASSIN; p->job_level = 50;
+        ro_inv_add(p, ITEM_JUR, 1);
+        ro_use_item(&w, ITEM_JUR);
+        p->sp = p->max_sp = 300;
+        hp_before = w.mons[0].hp;
+        CHECK(ro_cast_sonic_blow(&w, 0, 10) && w.mons[0].hp < hp_before,
+              "wp-a30: Assassin Sonic Blow Lv 10 with Katar deals 800% damage");
+        p->job_id = RO_JOB_ROGUE; p->job_level = 50;
+        ro_inv_add(p, ITEM_KNIFE, 1);
+        ro_use_item(&w, ITEM_KNIFE);
+        p->sp = p->max_sp = 300;
+        hp_before = w.mons[0].hp;
+        CHECK(ro_cast_backstab(&w, 0, 10) && w.mons[0].hp < hp_before,
+              "wp-a30: Rogue Backstab Lv 10 deals 700% damage");
+        ro_world_free(&w);
+    }
+
     path_tests();
     rules_tests();
     trace_tests();

@@ -7,20 +7,28 @@
 #include "ro_jobs.h"
 
 static const RoJobSpec JOB_SPECS[RO_JOB_COUNT] = {
-    /* id                 name          base_job         tier             max_jlv  hp_f  hp_inc  sp_f  max_wt */
-    { RO_JOB_NOVICE,     "Novice",     RO_JOB_NOVICE,   RO_TIER_NOVICE,  10,      0,    500,    100,  20000 },
-    { RO_JOB_SWORDMAN,   "Swordman",   RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     70,    500,    200,  28000 },
-    { RO_JOB_MAGE,       "Mage",       RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     30,    500,    600,  22000 },
-    { RO_JOB_ARCHER,     "Archer",     RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  26000 },
-    { RO_JOB_ACOLYTE,    "Acolyte",    RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     40,    500,    500,  24000 },
-    { RO_JOB_MERCHANT,   "Merchant",   RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     40,    500,    300,  28000 },
-    { RO_JOB_THIEF,      "Thief",      RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  24000 },
-    { RO_JOB_KNIGHT,     "Knight",     RO_JOB_SWORDMAN, RO_TIER_SECOND,  50,    150,    500,    300,  28000 },
-    { RO_JOB_WIZARD,     "Wizard",     RO_JOB_MAGE,     RO_TIER_SECOND,  50,     55,    500,    900,  24000 },
-    { RO_JOB_HUNTER,     "Hunter",     RO_JOB_ARCHER,   RO_TIER_SECOND,  50,     85,    500,    400,  27000 },
-    { RO_JOB_PRIEST,     "Priest",     RO_JOB_ACOLYTE,  RO_TIER_SECOND,  50,     75,    500,    800,  26000 },
-    { RO_JOB_BLACKSMITH, "Blacksmith", RO_JOB_MERCHANT, RO_TIER_SECOND,  50,     90,    500,    400,  30000 },
-    { RO_JOB_ASSASSIN,   "Assassin",   RO_JOB_THIEF,    RO_TIER_SECOND,  50,    110,    500,    400,  24000 }
+    /* id                  name            base_job         tier             max_jlv  hp_f  hp_inc  sp_f  max_wt */
+    { RO_JOB_NOVICE,      "Novice",       RO_JOB_NOVICE,   RO_TIER_NOVICE,  10,      0,    500,    100,  20000 },
+    { RO_JOB_SWORDMAN,    "Swordman",     RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     70,    500,    200,  28000 },
+    { RO_JOB_MAGE,        "Mage",         RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     30,    500,    600,  22000 },
+    { RO_JOB_ARCHER,      "Archer",       RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  26000 },
+    { RO_JOB_ACOLYTE,     "Acolyte",      RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     40,    500,    500,  24000 },
+    { RO_JOB_MERCHANT,    "Merchant",     RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     40,    500,    300,  28000 },
+    { RO_JOB_THIEF,       "Thief",        RO_JOB_NOVICE,   RO_TIER_FIRST,   50,     50,    500,    200,  24000 },
+    { RO_JOB_KNIGHT,      "Knight",       RO_JOB_SWORDMAN, RO_TIER_SECOND,  50,    150,    500,    300,  28000 },
+    { RO_JOB_WIZARD,      "Wizard",       RO_JOB_MAGE,     RO_TIER_SECOND,  50,     55,    500,    900,  24000 },
+    { RO_JOB_HUNTER,      "Hunter",       RO_JOB_ARCHER,   RO_TIER_SECOND,  50,     85,    500,    400,  27000 },
+    { RO_JOB_PRIEST,      "Priest",       RO_JOB_ACOLYTE,  RO_TIER_SECOND,  50,     75,    500,    800,  26000 },
+    { RO_JOB_BLACKSMITH,  "Blacksmith",   RO_JOB_MERCHANT, RO_TIER_SECOND,  50,     90,    500,    400,  30000 },
+    { RO_JOB_ASSASSIN,    "Assassin",     RO_JOB_THIEF,    RO_TIER_SECOND,  50,    110,    500,    400,  24000 },
+    { RO_JOB_CRUSADER,    "Crusader",     RO_JOB_SWORDMAN, RO_TIER_SECOND,  50,    110,    500,    470,  28000 },
+    { RO_JOB_MONK,        "Monk",         RO_JOB_ACOLYTE,  RO_TIER_SECOND,  50,     90,    500,    470,  26000 },
+    { RO_JOB_SAGE,        "Sage",         RO_JOB_MAGE,     RO_TIER_SECOND,  50,     75,    500,    800,  24000 },
+    { RO_JOB_ROGUE,       "Rogue",        RO_JOB_THIEF,    RO_TIER_SECOND,  50,     85,    500,    500,  24000 },
+    { RO_JOB_ALCHEMIST,   "Alchemist",    RO_JOB_MERCHANT, RO_TIER_SECOND,  50,     90,    500,    400,  30000 },
+    { RO_JOB_BARD,        "Bard",         RO_JOB_ARCHER,   RO_TIER_SECOND,  50,     75,    500,    600,  27000 },
+    { RO_JOB_DANCER,      "Dancer",       RO_JOB_ARCHER,   RO_TIER_SECOND,  50,     75,    500,    600,  27000 },
+    { RO_JOB_SUPERNOVICE, "Super Novice", RO_JOB_NOVICE,   RO_TIER_FIRST,   99,      0,    500,    100,  20000 }
 };
 
 /*
@@ -137,7 +145,7 @@ static const RoJobStatBonus KNIGHT_BONUSES[RO_CLASS_MAX_JOB_LEVEL] = {
     { 8, 2, 10, 0, 6, 4 }  /* Lv 50 */
 };
 
-/* Pre-renewal Job Lv 50 stat bonus totals from db/pre-re/job_stats.yml @ 1ca3e77009 */
+/* Pre-renewal Job Lv 50 / 99 stat bonus totals from db/pre-re/job_stats.yml @ 1ca3e77009 */
 static const RoJobStatBonus JOB_LV50_BONUSES[RO_JOB_COUNT] = {
     { 0,  0,  0,  0,  0, 0 }, /* Novice */
     { 7,  2,  4,  0,  3, 2 }, /* Swordman */
@@ -151,7 +159,15 @@ static const RoJobStatBonus JOB_LV50_BONUSES[RO_JOB_COUNT] = {
     { 4,  6,  2,  4, 10, 4 }, /* Hunter */
     { 5,  4,  5,  5,  4, 7 }, /* Priest */
     { 6,  2,  6,  2, 12, 2 }, /* Blacksmith */
-    { 6, 10,  2,  4,  8, 0 }  /* Assassin */
+    { 6, 10,  2,  4,  8, 0 }, /* Assassin */
+    { 7,  2,  7,  6,  3, 5 }, /* Crusader (WP-A11) */
+    { 8,  7,  6,  2,  4, 3 }, /* Monk (WP-A11) */
+    { 5,  5,  3,  9,  5, 3 }, /* Sage (WP-A12) */
+    { 6,  7,  6,  4,  7, 0 }, /* Rogue (WP-A12) */
+    { 5,  6,  3,  7,  9, 0 }, /* Alchemist (WP-A13) */
+    { 2,  7,  3,  5,  9, 4 }, /* Bard (WP-A13) */
+    { 2,  7,  3,  5,  5, 8 }, /* Dancer (WP-A13) */
+    { 5,  5,  5,  5,  5, 5 }  /* Super Novice JLv 99 (WP-A14) */
 };
 
 static int clamp_int(int val, int lo, int hi)
@@ -215,12 +231,13 @@ RoJobStatBonus ro_job_bonus_stats(RoJobId job, int job_lv)
             const RoJobStatBonus *cap = &JOB_LV50_BONUSES[job];
             RoJobStatBonus out;
             int n = lv - 1;
-            out.str   = (int8_t)((cap->str   * n) / 49);
-            out.agi   = (int8_t)((cap->agi   * n) / 49);
-            out.vit   = (int8_t)((cap->vit   * n) / 49);
-            out.intel = (int8_t)((cap->intel * n) / 49);
-            out.dex   = (int8_t)((cap->dex   * n) / 49);
-            out.luk   = (int8_t)((cap->luk   * n) / 49);
+            int denom = (int)spec->max_job_lv > 1 ? (int)spec->max_job_lv - 1 : 49;
+            out.str   = (int8_t)((cap->str   * n) / denom);
+            out.agi   = (int8_t)((cap->agi   * n) / denom);
+            out.vit   = (int8_t)((cap->vit   * n) / denom);
+            out.intel = (int8_t)((cap->intel * n) / denom);
+            out.dex   = (int8_t)((cap->dex   * n) / denom);
+            out.luk   = (int8_t)((cap->luk   * n) / denom);
             return out;
         }
     }
@@ -280,4 +297,30 @@ int ro_job_can_advance(RoJobId current_job, int job_lv, RoJobId target_job)
     }
 
     return 0;
+}
+
+RoJobId ro_job_branch_2_1(RoJobId first_job)
+{
+    switch (first_job) {
+        case RO_JOB_SWORDMAN: return RO_JOB_KNIGHT;
+        case RO_JOB_MAGE:     return RO_JOB_WIZARD;
+        case RO_JOB_ARCHER:   return RO_JOB_HUNTER;
+        case RO_JOB_ACOLYTE:  return RO_JOB_PRIEST;
+        case RO_JOB_MERCHANT: return RO_JOB_BLACKSMITH;
+        case RO_JOB_THIEF:    return RO_JOB_ASSASSIN;
+        default:              return RO_JOB_NOVICE;
+    }
+}
+
+RoJobId ro_job_branch_2_2(RoJobId first_job)
+{
+    switch (first_job) {
+        case RO_JOB_SWORDMAN: return RO_JOB_CRUSADER;
+        case RO_JOB_MAGE:     return RO_JOB_SAGE;
+        case RO_JOB_ARCHER:   return RO_JOB_BARD;
+        case RO_JOB_ACOLYTE:  return RO_JOB_MONK;
+        case RO_JOB_MERCHANT: return RO_JOB_ALCHEMIST;
+        case RO_JOB_THIEF:    return RO_JOB_ROGUE;
+        default:              return RO_JOB_NOVICE;
+    }
 }

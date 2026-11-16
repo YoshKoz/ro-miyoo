@@ -562,6 +562,228 @@ int main(void) {
         ro_world_free(&w);
     }
 
+    /* --- WP-A31..WP-A35: Weapon Classes, Size Modifiers, New Weapons & Accessory Stat Bonuses (WP-A58) --- */
+    {
+        write_map();
+        RoWorld w;
+        CHECK(ro_world_new(&w, MAP), "wp-a31..35: world init");
+        RoPlayer *p = &w.player;
+
+        /* WP-A31..WP-A34: Size modifiers for Katar, Mace, Book, Knuckle, Instrument, Whip, Bow, Rod */
+        CHECK(ro_weapon_size_mod(ITEM_JUR, RO_SIZE_SMALL) == 75 &&
+              ro_weapon_size_mod(ITEM_JUR, RO_SIZE_MEDIUM) == 100 &&
+              ro_weapon_size_mod(ITEM_JUR, RO_SIZE_LARGE) == 75,
+              "wp-a31: Katar size modifiers match pre-renewal (75/100/75)");
+        CHECK(ro_weapon_size_mod(ITEM_MACE, RO_SIZE_SMALL) == 75 &&
+              ro_weapon_size_mod(ITEM_MACE, RO_SIZE_MEDIUM) == 100 &&
+              ro_weapon_size_mod(ITEM_MACE, RO_SIZE_LARGE) == 100,
+              "wp-a32: Mace size modifiers match pre-renewal (75/100/100)");
+        CHECK(ro_weapon_size_mod(ITEM_BOOK, RO_SIZE_SMALL) == 100 &&
+              ro_weapon_size_mod(ITEM_BOOK, RO_SIZE_MEDIUM) == 100 &&
+              ro_weapon_size_mod(ITEM_BOOK, RO_SIZE_LARGE) == 50,
+              "wp-a33: Book size modifiers match pre-renewal (100/100/50)");
+        CHECK(ro_weapon_size_mod(ITEM_WAGHNAK, RO_SIZE_SMALL) == 100 &&
+              ro_weapon_size_mod(ITEM_WAGHNAK, RO_SIZE_MEDIUM) == 75 &&
+              ro_weapon_size_mod(ITEM_WAGHNAK, RO_SIZE_LARGE) == 50,
+              "wp-a32: Knuckle size modifiers match pre-renewal (100/75/50)");
+        CHECK(ro_weapon_size_mod(ITEM_VIOLIN, RO_SIZE_MEDIUM) == 100 &&
+              ro_weapon_size_mod(ITEM_WHIP, RO_SIZE_LARGE) == 50 &&
+              ro_weapon_size_mod(ITEM_HUNTER_BOW, RO_SIZE_LARGE) == 75 &&
+              ro_weapon_size_mod(ITEM_ARC_WAND, RO_SIZE_LARGE) == 100,
+              "wp-a33..34: Instrument, Whip, Bow and Rod size modifiers match pre-renewal");
+
+        /* WP-A32: Assassin equipping Katar doubles CRI */
+        p->job_id = RO_JOB_ASSASSIN; p->job_level = 1;
+        ro_recalc_stats(p);
+        int cri_base = p->cri;
+        ro_inv_add(p, ITEM_KATAR, 1);
+        CHECK(ro_use_item(&w, ITEM_KATAR) && p->cri == cri_base * 2,
+              "wp-a32: Assassin equipping Katar doubles critical rate");
+
+        /* WP-A35: Accessory stat bonuses (+2 STR/AGI/VIT/INT/DEX/LUK, Clip +10 MaxSP) */
+        CHECK(ro_item_stat_bonus(ITEM_RING).str == 2 &&
+              ro_item_stat_bonus(ITEM_BROOCH).agi == 2 &&
+              ro_item_stat_bonus(ITEM_NECKLACE).vit == 2 &&
+              ro_item_stat_bonus(ITEM_EARRING).intel == 2 &&
+              ro_item_stat_bonus(ITEM_GLOVE).dex == 2 &&
+              ro_item_stat_bonus(ITEM_ROSARY).luk == 2,
+              "wp-a35: accessory stat bonus lookup matches pre-renewal (+2 per stat)");
+        int sp0 = p->max_sp;
+        ro_inv_add(p, ITEM_CLIP, 1);
+        CHECK(ro_use_item(&w, ITEM_CLIP) && p->max_sp == sp0 + 10,
+              "wp-a35: equipping Clip grants +10 MaxSP");
+        ro_world_free(&w);
+    }
+
+    /* --- WP-A36..WP-A45: Refinement & Monster Card Compounding (WP-A58) --- */
+    {
+        write_map();
+        RoWorld w;
+        CHECK(ro_world_new(&w, MAP), "wp-a36..45: world init");
+        RoPlayer *p = &w.player;
+        p->job_id = RO_JOB_KNIGHT; p->job_level = 50;
+        p->gold = 500000;
+
+        /* WP-A36..WP-A39: Refine math & Hollgrehenn success table */
+        CHECK(ro_refine_weapon_atk(1, 7) == 14 && ro_refine_weapon_atk(3, 5) == 25 &&
+              ro_refine_weapon_atk(4, 4) == 28,
+              "wp-a36: flat weapon refine ATK (+2/+3/+5/+7 per refine)");
+        CHECK(ro_refine_overupgrade_max(1, 7) == 0 && ro_refine_overupgrade_max(1, 10) == 9 &&
+              ro_refine_overupgrade_max(3, 5) == 0 && ro_refine_overupgrade_max(3, 8) == 24 &&
+              ro_refine_overupgrade_max(4, 5) == 13,
+              "wp-a37: over-upgrade random bonus max above safe limit (+7/+6/+5/+4)");
+        CHECK(ro_refine_armor_def(0) == 0 && ro_refine_armor_def(4) == 3 && ro_refine_armor_def(10) == 7,
+              "wp-a38: armor refine DEF bonus");
+        CHECK(ro_refine_success_rate(1, 7) == 100 && ro_refine_success_rate(1, 8) == 60 &&
+              ro_refine_success_rate(3, 5) == 100 && ro_refine_success_rate(3, 6) == 60 &&
+              ro_refine_success_rate(4, 4) == 100 && ro_refine_success_rate(4, 5) == 60 &&
+              ro_refine_success_rate(0, 4) == 100 && ro_refine_success_rate(0, 5) == 60,
+              "wp-a39: pre-renewal Hollgrehenn refine success rates match db/pre-re/refine.yml");
+
+        ro_inv_add(p, ITEM_SWORD, 1); /* WLv 1: safe to +7 */
+        ro_inv_add(p, ITEM_FULL_PLATE, 1); /* Armor: safe to +4 */
+        ro_use_item(&w, ITEM_SWORD);
+        ro_use_item(&w, ITEM_FULL_PLATE);
+        for (int r = 1; r <= 7; r++) {
+            CHECK(ro_refine_equip(&w, RO_EQUIP_WEAPON) == 1 && p->refine_weapon == r,
+                  "wp-a39: WLv 1 Sword refines safely to +7 at 100% rate");
+        }
+        for (int r = 1; r <= 4; r++) {
+            CHECK(ro_refine_equip(&w, RO_EQUIP_ARMOR) == 1 && p->refine_armor == r,
+                  "wp-a39: Full Plate refines safely to +4 at 100% rate");
+        }
+
+        /* WP-A41..WP-A45: Monster Cards & Compounding */
+        CHECK(ro_mon_card_id(MON_PORING) == ITEM_PORING_CARD &&
+              ro_mon_card_id(MON_LUNATIC) == ITEM_LUNATIC_CARD &&
+              ro_mon_card_id(MON_FABRE) == ITEM_FABRE_CARD,
+              "wp-a45: built-in monsters map to their pre-renewal card item IDs");
+        int hp_before = p->max_hp, atk_before = p->atk;
+        ro_inv_add(p, ITEM_PUPA_CARD, 1);
+        ro_inv_add(p, ITEM_ANDRE_CARD, 1);
+        CHECK(ro_use_item(&w, ITEM_PUPA_CARD) && p->card_armor == ITEM_PUPA_CARD && p->max_hp == hp_before + 700,
+              "wp-a42..43: compounding Pupa Card into armor grants +700 MaxHP");
+        CHECK(ro_use_item(&w, ITEM_ANDRE_CARD) && p->card_weapon == ITEM_ANDRE_CARD && p->atk == atk_before + 20,
+              "wp-a42..43: compounding Andre Card into weapon grants +20 ATK");
+        ro_world_free(&w);
+    }
+
+    /* --- WP-A46..WP-A55: Wings, Potions, Ailments, Sitting, Kafra Storage/Warp, Looter AI, MVP & NPCs (WP-A59) --- */
+    {
+        write_rmap("rt_wa.rmap", 20, 20);
+        write_rmap("rt_wb.rmap", 20, 20);
+        RoWorld w;
+        CHECK(ro_world_new(&w, "./rt_wa.rmap"), "wp-a46..55: world init");
+        RoPlayer *p = &w.player;
+
+        /* WP-A46: Fly Wing & Butterfly Wing */
+        snprintf(w.save_map, sizeof w.save_map, "rt_wb");
+        w.save_x = 6; w.save_y = 6;
+        ro_inv_add(p, ITEM_FLY_WING, 1);
+        ro_inv_add(p, ITEM_BUTTERFLY_WING, 1);
+        CHECK(ro_use_item(&w, ITEM_FLY_WING) && ro_inv_count(p, ITEM_FLY_WING) == 0,
+              "wp-a46: Fly Wing teleports player on current map");
+        CHECK(ro_use_item(&w, ITEM_BUTTERFLY_WING) && strcmp(w.map.name, "rt_wb") == 0,
+              "wp-a46: Butterfly Wing warps player back to save_map");
+
+        /* WP-A47: Concentration, Awakening (Lv 40+) & Berserk (Lv 85+ Swordman) Potions */
+        p->job_id = RO_JOB_KNIGHT; p->level = 30;
+        ro_inv_add(p, ITEM_CONCENTRATION_POTION, 1);
+        ro_inv_add(p, ITEM_AWAKENING_POTION, 1);
+        ro_inv_add(p, ITEM_BERSERK_POTION, 1);
+        int cd0 = ro_player_atk_cd(p);
+        CHECK(ro_use_item(&w, ITEM_CONCENTRATION_POTION) && p->aspd_buff_pct == 10 && ro_player_atk_cd(p) < cd0,
+              "wp-a47: Concentration Potion grants +10% ASPD");
+        CHECK(!ro_use_item(&w, ITEM_AWAKENING_POTION), "wp-a47: Awakening Potion refused below Lv 40");
+        p->level = 40;
+        CHECK(ro_use_item(&w, ITEM_AWAKENING_POTION) && p->aspd_buff_pct == 15,
+              "wp-a47: Awakening Potion grants +15% ASPD at Lv 40+");
+        CHECK(!ro_use_item(&w, ITEM_BERSERK_POTION), "wp-a47: Berserk Potion refused below Lv 85");
+        p->level = 85;
+        CHECK(ro_use_item(&w, ITEM_BERSERK_POTION) && p->aspd_buff_pct == 20,
+              "wp-a47: Berserk Potion grants +20% ASPD at Lv 85+");
+
+        /* WP-A48 & WP-A49: Status Ailments (Poison/Blind/Curse) & Green Potion / Royal Jelly / Yggdrasil Berry */
+        p->status_poison_t = 200;
+        p->status_blind_t = 200;
+        p->status_curse_t = 200;
+        ro_recalc_stats(p);
+        ro_inv_add(p, ITEM_GREEN_POTION, 1);
+        CHECK(ro_use_item(&w, ITEM_GREEN_POTION) && p->status_poison_t == 0 && p->status_blind_t == 0 && p->status_curse_t == 200,
+              "wp-a48..49: Green Potion cures Poison and Blind");
+        ro_inv_add(p, ITEM_ROYAL_JELLY, 1);
+        CHECK(ro_use_item(&w, ITEM_ROYAL_JELLY) && p->status_curse_t == 0,
+              "wp-a48..49: Royal Jelly cures Curse and restores HP/SP");
+        p->hp = 1; p->sp = 1;
+        ro_inv_add(p, ITEM_YGGDRASIL_BERRY, 1);
+        CHECK(ro_use_item(&w, ITEM_YGGDRASIL_BERRY) && p->hp == p->max_hp && p->sp == p->max_sp,
+              "wp-a48: Yggdrasil Berry restores 100% HP and SP");
+
+        /* WP-A50: Sitting toggle doubles HP/SP regeneration speed */
+        CHECK(ro_toggle_sit(&w) == 1 && p->sitting == 1, "wp-a50: ro_toggle_sit sits player down");
+        w.n_mons = 0;
+        p->hp = 1;
+        w.tick = 0;
+        RoInput none; memset(&none, 0, sizeof none);
+        for (int t = 0; t < RO_HP_REGEN_TICKS / 2; t++) ro_tick(&w, &none);
+        CHECK(p->hp > 1, "wp-a50: sitting player regenerates HP in half the normal interval (120 ticks)");
+        CHECK(ro_toggle_sit(&w) == 0 && p->sitting == 0, "wp-a50: ro_toggle_sit stands player up");
+
+        /* WP-A51 & WP-A52: Kafra Storage (zero weight impact) & Kafra Teleport Service */
+        ro_inv_add(p, ITEM_POTION_WHITE, 50);
+        int wt_with = ro_player_weight(p);
+        CHECK(ro_storage_put(&w, ITEM_POTION_WHITE, 50) && ro_storage_count(p, ITEM_POTION_WHITE) == 50 &&
+              ro_inv_count(p, ITEM_POTION_WHITE) == 0 && ro_player_weight(p) == wt_with - 50 * 150,
+              "wp-a51: Kafra Storage stores items and excludes them from carried weight");
+        CHECK(ro_storage_take(&w, ITEM_POTION_WHITE, 20) && ro_storage_count(p, ITEM_POTION_WHITE) == 30 &&
+              ro_inv_count(p, ITEM_POTION_WHITE) == 20,
+              "wp-a51: Kafra Storage withdraws items back to inventory");
+        p->gold = 1000;
+        CHECK(ro_kafra_warp(&w, "rt_wa", 5, 5, 600) && strcmp(w.map.name, "rt_wa") == 0 && p->gold == 400,
+              "wp-a52: Kafra teleport service deducts fee and warps player to destination map");
+
+        /* WP-A53: Looter Monster AI picks up ground item and drops it on death */
+        w.n_mons = 1;
+        memset(&w.mons[0], 0, sizeof w.mons[0]);
+        w.mons[0].id = 0;
+        w.mons[0].type = MON_PORING; /* Poring has mode 0x83 (RO_MD_LOOTER bit 0x2 set) */
+        w.mons[0].state = RO_MON_IDLE;
+        w.mons[0].hp = w.mons[0].max_hp = 50;
+        w.mons[0].pos.x = 5 * RO_TILE; w.mons[0].pos.y = 5 * RO_TILE;
+        p->pos.x = 12 * RO_TILE; p->pos.y = 12 * RO_TILE; /* keep player away so Poring doesn't chase player */
+        w.n_items = 1;
+        w.items[0].id = 0;
+        w.items[0].type = ITEM_RING;
+        w.items[0].pos = w.mons[0].pos;
+        ro_tick(&w, &none);
+        CHECK(w.n_items == 0 && w.mons[0].loot_item == ITEM_RING,
+              "wp-a53: Looter monster (Poring) picks up ground item into loot_item");
+        p->pos.x = w.mons[0].pos.x - 40;
+        p->pos.y = w.mons[0].pos.y;
+        p->hit = 500;
+        p->attack_cd = 0;
+        w.mons[0].hp = 1;
+        RoInput atk_in; memset(&atk_in, 0, sizeof atk_in); atk_in.attack = 1;
+        ro_tick(&w, &atk_in);
+        int dropped_ring = 0;
+        for (int i = 0; i < w.n_items; i++) if (w.items[i].type == ITEM_RING) dropped_ring = 1;
+        CHECK(dropped_ring && w.mons[0].loot_item == 0,
+              "wp-a53: killing Looter monster drops its looted item back onto the ground");
+
+        /* WP-A54 & WP-A55: Boss monster query + Healer, Refiner & Culvert Guard NPC detection */
+        CHECK(!ro_mon_is_boss(MON_PORING) && !ro_mon_is_boss(MON_FABRE),
+              "wp-a54: normal field monsters are not flagged as MVP bosses");
+        RoNpc npc;
+        memset(&npc, 0, sizeof npc);
+        snprintf(npc.name, sizeof npc.name, "Hollgrehenn");
+        CHECK(ro_npc_is_refiner(&npc), "wp-a40: Hollgrehenn is recognized as a Refiner NPC");
+        snprintf(npc.name, sizeof npc.name, "Inn Employee Sammy");
+        CHECK(ro_npc_is_healer(&npc), "wp-a55: Inn Employee Sammy is recognized as a Healer NPC");
+        snprintf(npc.name, sizeof npc.name, "Culvert Guardian");
+        CHECK(ro_npc_is_culvert_guard(&npc), "wp-a55: Culvert Guardian is recognized as a Culvert Guard NPC");
+        ro_world_free(&w);
+    }
+
     const char *junk[] = { MAP, SAVE, "rt_bad.txt", "rt_blocked.rmap", "rt_short.rmap", "rt_ok.rmap", "rt_wide.txt",
                            "rt_cut.dat", "rt_ext.dat", "rt_v1.dat", "rt_fz.dat", "rt_wa.rmap", "rt_wb.rmap",
                            "rt_wa.rinfo", "rt_wb.rinfo", "rt_v3.dat", "rt_v2.dat", "rt_v3old.dat", "rt_v4.dat", "rt_v5old.dat", "rt_ag.rmap" };
