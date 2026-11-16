@@ -413,6 +413,12 @@ typedef struct {
     int mode;                      /* RO_MD_* bits */
     int n_drops;
     RoDrop drops[RO_MAX_DROPS];
+    /* Straight from db/pre-re/mob_db.yml via mobs.rdb (or the built-in row): the engine must not re-derive these
+     * from the monster id. `element_level` is 0 only for a definition written by hand. */
+    int size;                      /* RO_SIZE_SMALL..RO_SIZE_LARGE */
+    int race;                      /* RO_RACE_* */
+    int element;                   /* RO_ELE_* */
+    int element_level;             /* 1..4 */
 } RoMonDef;
 
 typedef struct {
