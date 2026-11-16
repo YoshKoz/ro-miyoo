@@ -2,6 +2,15 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-16 — Player UI: class/job/equipment on screen, take-off from the Items tab, Kafra storage, job-change confirmation
+- **HUD:** shows the real class name (`ro_job_name`) instead of a hardcoded "Novice", and flags `SIT`/`PSN`/`STN`/`BLD`/`CRS` next to the HP bar — the -25% HIT/ATK those states carry no longer looks like random misses.
+- **Status tab:** class, `Job Lv` + Job EXP %, all seven equipment slots with their refinement (`+7`), compounded cards, the weapon endow, and the active status effects.
+- **Items tab:** equipped gear is listed first, marked `[E]`, and `A` takes it off (`ro_unequip_item`); `A` on an inventory weapon/armor equips it, as before.
+- **Job change asks first:** `ro_tick` now only records the offer (`pending_job`) and the new `RO_UI_CONFIRM` window applies `ro_job_change` on `A` or drops it on `B` — a stray press next to a guildsman can no longer reset 40 job levels.
+- **Kafra storage window (`RO_UI_STORAGE`):** inventory on the left, storage on the right, `</>` switches pane, `A` moves one item each way. Kafra NPCs keep setting the respawn point and healing.
+- New SDL-free `engine/test_ui_windows.c` (17 checks: equipped rows, take-off, confirm accept/decline, storage both ways) runs in `build.sh test`; golden-frame baselines regenerated for the new Status/HUD drawing (0/128 blocks off); `tools/hostcheck.sh` still passes all 48 UI edge scenarios.
+
+
 ## 2026-11-16 — Monster size/race/element come from `mobs.rdb`, not from per-id switches
 - `RoMonDef` now carries `size`, `race`, `element` and `element_level`, filled from the `mobs.rdb` record (the format already stored them since the first converter run — the engine was ignoring them) and from the built-in rows for the asset-free monsters.
 - `ro_mon_size()`, `ro_mon_element()` and `ro_mon_race()` return the definition's data; the three hand-written switch tables (~150 lines of ids) are gone, so a monster the engine has never heard of can no longer be silently misclassified, and the maps' monsters get exactly what `db/pre-re/mob_db.yml` says. `ro_db_parse` validates the new bytes (size ≤ Large, race/element in range, element level ≤ 4).
