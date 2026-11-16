@@ -2,6 +2,11 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-16 — Monster size/race/element come from `mobs.rdb`, not from per-id switches
+- `RoMonDef` now carries `size`, `race`, `element` and `element_level`, filled from the `mobs.rdb` record (the format already stored them since the first converter run — the engine was ignoring them) and from the built-in rows for the asset-free monsters.
+- `ro_mon_size()`, `ro_mon_element()` and `ro_mon_race()` return the definition's data; the three hand-written switch tables (~150 lines of ids) are gone, so a monster the engine has never heard of can no longer be silently misclassified, and the maps' monsters get exactly what `db/pre-re/mob_db.yml` says. `ro_db_parse` validates the new bytes (size ≤ Large, race/element in range, element level ≤ 4).
+- `test_regress` proves the data path: the same id 1002 with Large/Angel/Holy bytes reports Large/Angel/Holy, and an out-of-range size is rejected. `build.sh content` still pins Poring/Pupa/Drops against `mob_db.yml`.
+
 ## 2026-11-16 — Offline ARM check (`tools/arm_qemu_test.sh`, `bash build.sh armtest`)
 - Added a cross-compiled ARMv7 suite run under `qemu-arm -cpu cortex-a7` so the 32-bit target build is exercised without the device: **516 checks pass across 5 suites** (headless, regress/fuzzer, soft-gfx, gameplay, jobs 109/109), and the ARM `build/ro_miyoo` binary loads the converted map + item db (headless). An inert ARM `libEGL.so` stub is built for the link-time name the vendor tree only ships as x86-64.
 - Cross-ISA save interop verified: a v8 save written by the ARM binary loads identically on the host (job, job level, refine +7, Pupa card, Fire endow, sitting, poison 90, 4 stored potions).
