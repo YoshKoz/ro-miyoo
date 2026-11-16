@@ -6,8 +6,8 @@
 [![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![status: alpha](https://img.shields.io/badge/status-alpha-yellow.svg)](docs/progress.md)
 
-[Build and install](BUILD.md) · [Architecture](ARCHITECTURE.md) · [Task board](BOARD.md) ·
-[Changelog](CHANGELOG.md) · [Device checklist](packaging/PLAYTEST.md)
+[Build and install](BUILD.md) · [Architecture](ARCHITECTURE.md) · [Performance budget](docs/perf-budget.md) ·
+[Task board](BOARD.md) · [Changelog](CHANGELOG.md) · [Device checklist](packaging/PLAYTEST.md)
 
 A single-player, offline Ragnarok Online game for the **Miyoo Mini Plus running Onion OS**.
 One C99 program draws a 640×480 RGB565 framebuffer in software. No RO server, database service,
