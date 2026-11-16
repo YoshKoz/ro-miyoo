@@ -2253,8 +2253,11 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
     ok = ok && !(ro_item_is_two_handed((int)eq_w) && eq_extra[0] > 0);
     ok = ok && ro_job_is_valid((int)jid) && jexp <= 0x7FFFFFFFu && blv <= 10 &&
          (ver < 6 || in_range(job, 1, (uint32_t)ro_job_max_job_lv((RoJobId)jid))) &&
-         (eq_w == 0 || (ro_item_known((int)eq_w) && ro_item_def((int)eq_w)->type == RO_ITEM_WEAPON)) &&
-         (eq_a == 0 || (ro_item_known((int)eq_a) && ro_item_def((int)eq_a)->type == RO_ITEM_ARMOR));
+         /* A save must not smuggle an item into the wrong slot: each equipped id is checked against the slot it
+          * is stored in (the item *type* is not enough — a shield, headgear or accessory all share RO_ITEM_ARMOR,
+          * so a shield in the body-armour field would duplicate DEF and could pair a 2H weapon with a shield). */
+         (eq_w == 0 || (ro_item_known((int)eq_w) && ro_item_equip_slot((int)eq_w) == RO_EQUIP_WEAPON)) &&
+         (eq_a == 0 || (ro_item_known((int)eq_a) && ro_item_equip_slot((int)eq_a) == RO_EQUIP_ARMOR));
     for (int i = 0; i < RO_MAX_INV; i++) {
         uint32_t ty = ver >= 3 ? get_u16(&io) : get_u8(&io), n = get_u16(&io);
         int id = ver >= 3 ? (int)ty : (ty == 0 ? 0 : v2_item(ty));
