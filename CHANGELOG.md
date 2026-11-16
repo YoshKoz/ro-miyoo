@@ -2,6 +2,11 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-16 — Offline ARM check (`tools/arm_qemu_test.sh`, `bash build.sh armtest`)
+- Added a cross-compiled ARMv7 suite run under `qemu-arm -cpu cortex-a7` so the 32-bit target build is exercised without the device: **516 checks pass across 5 suites** (headless, regress/fuzzer, soft-gfx, gameplay, jobs 109/109), and the ARM `build/ro_miyoo` binary loads the converted map + item db (headless). An inert ARM `libEGL.so` stub is built for the link-time name the vendor tree only ships as x86-64.
+- Cross-ISA save interop verified: a v8 save written by the ARM binary loads identically on the host (job, job level, refine +7, Pupa card, Fire endow, sitting, poison 90, 4 stored potions).
+- Documented what this does and does not prove (`BUILD.md`, `docs/perf-budget.md`): qemu is a TCG translator, so its timings are **not** device numbers, and the SDL Mini / MI-GFX renderer cannot run under emulation (needs `/dev/mi/*`) — only `--headless` completes.
+
 ## 2026-11-16 — Measured performance budget: `docs/perf-budget.md` and `tools/perf_snapshot.sh`
 - Added a reproducible per-frame cost snapshot (`tools/perf_snapshot.sh`, maps x camera yaws, parses the engine's own `perf`/`prof` log lines) and `docs/perf-budget.md` with the numbers, the structural reasons they stay bounded (fixed 256/64-entry tables, 96/64-entry LRUs, 6 MiB decor budget, no steady-state allocation) and what is still unverified.
 - Measured on this host after #74: worst draw **0.73 ms/frame** and worst total **<0.9 ms/frame** across all 24 map/yaw cells (budget 16.7 ms), `tick ≈ 0.00` ms, peak `VmHWM` ~32 MB (device budget 48 MB), and a 60 s 140-monster soak with **flat RSS** (31,936 → 32,000 kB, no leak). `gcc -fanalyzer` on `engine/core.c`: no findings.

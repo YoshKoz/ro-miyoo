@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|arm|bench|package|all]
+# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|arm|armtest|bench|package|all]
 #
 # Paths are configurable through the environment (defaults in brackets):
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
@@ -326,6 +326,7 @@ case "${1:-all}" in
     host) host ;;
     ui) ui ;;
     arm) arm ;;
+    armtest) bash tools/arm_qemu_test.sh ;;
     bench) bench ;;
     package) package ;;
     all) assets; test_; content || [ $? -eq 77 ]; shops || [ $? -eq 77 ]; arm; bench; package ;;

@@ -71,6 +71,18 @@ Music is stored separately from the GRF. Omit `BGM_DIR` to build without music. 
 
 Conversion writes to the tracked `data/conv/` tree; `build.sh assets` copies that output into ignored `assets/`. Selected `data/raw/` inputs are also tracked. Do not add further proprietary client files. Staging does not clear old files, so use a clean staging directory when you need a package containing only the newly converted data. Keep any saves you want before removing a build directory.
 
+## Run the ARM build offline (laptop emulator)
+
+`bash tools/arm_qemu_test.sh` (or `bash build.sh armtest`) cross-compiles the SDL-free suites for
+ARMv7 and runs them under `qemu-arm -cpu cortex-a7`, so the 32-bit ARM build is exercised without
+the device. Needs a cross toolchain (`MIYOO_TOOLCHAIN`, default `~/miyoomini-toolchain`) and
+`qemu-user`; exits **77 = NOT RUN** when either is missing.
+
+It proves the simulation, save format, fuzzer and job tables run correctly on the target ISA, and —
+when `build/ro_miyoo` exists — that the ARM game binary starts and loads real content. It does **not**
+measure device frame cost (qemu is a TCG translator) and cannot run the renderer: SDL's Mini video
+driver needs the device's `/dev/mi/*`, so only `--headless` completes under emulation.
+
 ## Build for Miyoo Mini Plus
 
 The recorded Linux build used the steward-fu ARM toolchain (GCC 8.2, hard-float) and SDL port at `0631abc8`. An earlier setup used GCC 8.3. See [sources.md](docs/sources.md) for the recorded versions and remaining gaps in the toolchain's origin.

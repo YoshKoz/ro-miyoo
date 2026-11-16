@@ -65,6 +65,13 @@ placements (prontera 1302, prt_in 507).
   including older builds, so it says nothing about the engine. Everything merged since then (jobs,
   job change, skills, seven equipment slots, size/weight rules, Kafra, decor changes) is
   **host-verified only**.
+- **ARM ISA (offline emulation, 2026-11-16).** `tools/arm_qemu_test.sh` cross-compiles the SDL-free
+  suites for ARMv7 (`-march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard`) and runs them
+  under `qemu-arm -cpu cortex-a7`: **516 checks across 5 suites pass** (headless/regress/soft/gameplay/jobs),
+  and the ARM build of the game binary loads a converted map and item db. A v8 save written by the ARM
+  binary loads identically on the host (job, job level, refine, card, element, ailment, storage intact),
+  so the save format is ISA-clean. qemu's timings are **not** device numbers — it is a TCG translator,
+  and the SDL Mini/MI-GFX renderer cannot run without `/dev/mi/*`, so frame cost still needs hardware.
 - **Open device item.** `TODO.md` still asks for the decor-budget re-check on hardware (Prontera has
   165 billboard types and a 6 MiB lazy texture budget) — watch the `decor: N types` line and RSS.
 - **Audio and hand-played feel** are not measured by any of the numbers above.
