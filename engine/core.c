@@ -3386,7 +3386,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
 }
 
 /* ---------------- save / load ----------------
- * v7 layout, all little-endian:
+ * v8 layout, all little-endian:
  *   "ROMS" u32 version, char map[24]
  *   u32 tick, u32 kills
  *   player: f32 x, f32 y, u8 facing, u16 level, u16 job_level, u32 exp,
@@ -3394,6 +3394,9 @@ void ro_tick(RoWorld *w, const RoInput *in) {
  *           u8 body colour, u8 head colour, u16 weapon atk, u16 armour def,
  *           u8 job_id, u32 job_exp, u8 bash_lv, u16 equip_weapon, u16 equip_armor,
  *           u16 equip_shield, u16 equip_head, u16 equip_garment, u16 equip_foot, u16 equip_acc,
+ *           u8 refine_weapon, u8 refine_armor, u16 card_weapon, u16 card_armor, u8 weapon_ele, u8 sitting,
+ *           u16 poison_ticks, u16 stun_ticks, u16 blind_ticks, u16 curse_ticks,
+ *           RO_MAX_STORAGE x (u16 item id, u16 count),
  *           RO_MAX_INV x (u16 item id, u16 count)
  *   char save_map[24], u16 save_x, u16 save_y
  *   u16 n_mons, n x (u16 type, f32 x, f32 y, u32 hp, u8 state, u32 respawn_cd)
@@ -3403,6 +3406,8 @@ void ro_tick(RoWorld *w, const RoInput *in) {
  * constant it used to be hardcoded to) and armour DEF 0, so its damage is unchanged.
  * v6 adds job_id, job_exp, bash_lv, equip_weapon and equip_armor; v5 and older saves default to Novice (0).
  * v7 adds the remaining five equipment slots; v6 and older saves default these slots to empty.
+ * v8 adds refinement, compounded cards, the weapon endow, status ailment timers, sitting and Kafra storage;
+ * v7 and older saves load unrefined and uncarded, standing, with empty storage.
  * Supported older versions still load: missing fields keep their defaults; the player and inventory carry over.
  * Monsters that no longer match the map's spawn table respawn fresh. The monster and ground-item blocks of any
  * version must be well-formed, but are applied only if they match the loaded map (a re-converted map changes its
@@ -3482,6 +3487,21 @@ int ro_save(const RoWorld *w, const char *path) {
     put_u16(&io, clamp_u32(p->equip_garment));
     put_u16(&io, clamp_u32(p->equip_foot));
     put_u16(&io, clamp_u32(p->equip_acc));
+    /* v8: refinement, compounded cards, weapon endow, status ailments, sitting and Kafra storage. */
+    put_u8(&io, clamp_u32(p->refine_weapon));
+    put_u8(&io, clamp_u32(p->refine_armor));
+    put_u16(&io, clamp_u32(p->card_weapon));
+    put_u16(&io, clamp_u32(p->card_armor));
+    put_u8(&io, clamp_u32(p->weapon_ele));
+    put_u8(&io, clamp_u32(p->sitting));
+    put_u16(&io, clamp_u32(p->status_poison_t));
+    put_u16(&io, clamp_u32(p->status_stun_t));
+    put_u16(&io, clamp_u32(p->status_blind_t));
+    put_u16(&io, clamp_u32(p->status_curse_t));
+    for (int i = 0; i < RO_MAX_STORAGE; i++) {
+        put_u16(&io, clamp_u32(p->storage[i]));
+        put_u16(&io, clamp_u32(p->storage_n[i]));
+    }
     for (int i = 0; i < RO_MAX_INV; i++) {
         put_u16(&io, clamp_u32(p->inv[i]));
         put_u16(&io, clamp_u32(p->inv_n[i]));
@@ -3588,6 +3608,29 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
                     ro_item_equip_slot(eq_extra[i]) == RO_EQUIP_SHIELD + i));
     }
     ok = ok && !(ro_item_is_two_handed((int)eq_w) && eq_extra[0] > 0);
+    /* v8: refinement, compounded cards, weapon endow, ailments, sitting and Kafra storage. A v7 or older save has
+     * none of these, so it loads unrefined, uncarded, unendowed, unafflicted, standing, with empty storage. */
+    uint32_t ref_w = ver >= 8 ? get_u8(&io) : 0;
+    uint32_t ref_a = ver >= 8 ? get_u8(&io) : 0;
+    uint32_t card_w = ver >= 8 ? get_u16(&io) : 0;
+    uint32_t card_a = ver >= 8 ? get_u16(&io) : 0;
+    uint32_t wele = ver >= 8 ? get_u8(&io) : 0;
+    uint32_t sit = ver >= 8 ? get_u8(&io) : 0;
+    uint32_t pois = ver >= 8 ? get_u16(&io) : 0;
+    uint32_t stun = ver >= 8 ? get_u16(&io) : 0;
+    uint32_t blind = ver >= 8 ? get_u16(&io) : 0;
+    uint32_t curse = ver >= 8 ? get_u16(&io) : 0;
+    int st_item[RO_MAX_STORAGE], st_n[RO_MAX_STORAGE];
+    for (int i = 0; i < RO_MAX_STORAGE; i++) {
+        st_item[i] = ver >= 8 ? (int)get_u16(&io) : 0;
+        st_n[i] = ver >= 8 ? (int)get_u16(&io) : 0;
+        int empty = st_item[i] == ITEM_NONE && st_n[i] == 0;
+        int filled = st_item[i] > ITEM_NONE && ro_item_known(st_item[i]) && in_range(st_n[i], 1, RO_MAX_STACK);
+        ok = ok && io.ok && (empty || filled);
+    }
+    ok = ok && ref_w <= RO_MAX_REFINE && ref_a <= RO_MAX_REFINE && wele < RO_ELE_COUNT && sit <= 1 &&
+         (card_w == 0 || (ro_item_known((int)card_w) && ro_item_def((int)card_w)->type == RO_ITEM_CARD)) &&
+         (card_a == 0 || (ro_item_known((int)card_a) && ro_item_def((int)card_a)->type == RO_ITEM_CARD));
     ok = ok && ro_job_is_valid((int)jid) && jexp <= 0x7FFFFFFFu && blv <= 10 &&
          (ver < 6 || in_range(job, 1, (uint32_t)ro_job_max_job_lv((RoJobId)jid))) &&
          /* A save must not smuggle an item into the wrong slot: each equipped id is checked against the slot it
@@ -3635,6 +3678,21 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
          * weapon ATK / armour DEF it does carry stand: that is the equipment it actually had. */
         if (p->equip_weapon > 0) p->weapon_atk = ro_item_weapon_atk(p->equip_weapon);
         if (have_armor) recalc_equip_def(p);
+        /* v8 state is set before the stat recalculation: cards and refinement feed ATK/MaxHP/FLEE. */
+        p->refine_weapon = (int)ref_w;
+        p->refine_armor = (int)ref_a;
+        p->card_weapon = (int)card_w;
+        p->card_armor = (int)card_a;
+        p->weapon_ele = (int)wele;
+        p->sitting = (int)sit;
+        p->status_poison_t = (int)pois;
+        p->status_stun_t = (int)stun;
+        p->status_blind_t = (int)blind;
+        p->status_curse_t = (int)curse;
+        for (int i = 0; i < RO_MAX_STORAGE; i++) {
+            p->storage[i] = st_item[i];
+            p->storage_n[i] = st_n[i];
+        }
         ro_recalc_stats(p);
         p->hp = hp > (uint32_t)p->max_hp ? p->max_hp : (int)hp;
         p->sp = sp > (uint32_t)p->max_sp ? p->max_sp : (int)sp;

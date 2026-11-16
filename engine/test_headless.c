@@ -175,6 +175,47 @@ int main(void) {
     w.player.equip_shield = w.player.equip_head = w.player.equip_garment = 0;
     w.player.equip_foot = w.player.equip_acc = 0;
 
+    /* v8: refinement, compounded cards, weapon endow, ailments, sitting and Kafra storage survive a reload. */
+    w.player.refine_weapon = 7;
+    w.player.refine_armor = 4;
+    w.player.card_weapon = ITEM_ANDRE_CARD;
+    w.player.card_armor = ITEM_PUPA_CARD;
+    w.player.weapon_ele = RO_ELE_FIRE;
+    w.player.sitting = 1;
+    w.player.status_poison_t = 120;
+    w.player.status_stun_t = 7;
+    w.player.status_blind_t = 30;
+    w.player.status_curse_t = 0;
+    w.player.card_weapon = ITEM_ANDRE_CARD;
+    ro_recalc_stats(&w.player);
+    int carded_hp = w.player.max_hp, carded_atk = w.player.atk;
+    ro_inv_add(&w.player, ITEM_POTION, 12);
+    ro_inv_add(&w.player, ITEM_YGGDRASIL_BERRY, 3);
+    CHECK(ro_storage_put(&w, ITEM_POTION, 12) && ro_storage_put(&w, ITEM_YGGDRASIL_BERRY, 3),
+          "v8: 12 potions and 3 berries moved into Kafra storage");
+    CHECK(ro_save(&w, save_path), "save wrote with v8 state");
+    CHECK(ro_load(&w2, save_path, map_path), "load read with v8 state");
+    CHECK(w2.player.refine_weapon == 7 && w2.player.refine_armor == 4,
+          "v8: weapon and armour refinement survive the save");
+    CHECK(w2.player.card_weapon == ITEM_ANDRE_CARD && w2.player.card_armor == ITEM_PUPA_CARD,
+          "v8: compounded cards survive the save");
+    CHECK(w2.player.weapon_ele == RO_ELE_FIRE && w2.player.sitting == 1, "v8: weapon endow and sitting survive the save");
+    CHECK(w2.player.status_poison_t == 120 && w2.player.status_stun_t == 7 &&
+          w2.player.status_blind_t == 30 && w2.player.status_curse_t == 0,
+          "v8: status ailment timers survive the save");
+    CHECK(ro_storage_count(&w2.player, ITEM_POTION) == 12 && ro_storage_count(&w2.player, ITEM_YGGDRASIL_BERRY) == 3,
+          "v8: Kafra storage contents survive the save");
+    CHECK(w2.player.max_hp == carded_hp && w2.player.atk == carded_atk,
+          "v8: cards are re-applied to the stats on load (MaxHP and ATK match)");
+    ro_world_free(&w2);
+    w.player.refine_weapon = w.player.refine_armor = 0;
+    w.player.card_weapon = w.player.card_armor = 0;
+    w.player.weapon_ele = RO_ELE_NEUTRAL;
+    w.player.sitting = 0;
+    w.player.status_poison_t = w.player.status_stun_t = w.player.status_blind_t = w.player.status_curse_t = 0;
+    for (int i = 0; i < RO_MAX_STORAGE; i++) { w.player.storage[i] = 0; w.player.storage_n[i] = 0; }
+    ro_recalc_stats(&w.player);
+
     /* Backwards compatibility: v7 adds 10 equipment bytes after the v6 fields;
      * v5 also lacks the 10 job/equipment bytes, and v4 lacks another 4 ATK/DEF bytes. */
     {
@@ -183,19 +224,38 @@ int main(void) {
         FILE *fv = fopen(save_path, "rb");
         CHECK(fv != NULL, "legacy conversion: reopen the save");
         if (fv) {
-            static unsigned char buf[65536], b6[65536], b5[65536], b4[65536];
+            static unsigned char buf[65536], b7[65536], b6[65536], b5[65536], b4[65536];
             size_t len = fread(buf, 1, sizeof buf, fv);
             fclose(fv);
             const size_t off_v5 = 4 + 4 + 24 + 4 + 4 + 4 + 4 + 1 + 2 + 2 + 4 + 12 + 4 + 4 + 4 + 2 + 1 + 1;
             const size_t off_v6 = off_v5 + 4;
             const size_t off_v7 = off_v6 + 10;
-            CHECK(len > off_v7 + 10, "legacy conversion: save holds v5 + v6 + v7 fields");
-            if (len > off_v7 + 10) {
-                memcpy(b6, buf, len);
-                b6[4] = 6;
-                memmove(b6 + off_v7, b6 + off_v7 + 10, len - off_v7 - 10);
+            const size_t off_v8 = off_v7 + 10;                 /* after the five v7 equipment slots */
+            const size_t v8_bytes = 8 + 8 + RO_MAX_STORAGE * 4; /* refines, cards, endow, sitting, ailments, storage */
+            size_t len7 = 0;
+            CHECK(len > off_v8 + v8_bytes, "legacy conversion: save holds the v8 fields");
+            if (len > off_v8 + v8_bytes) {
+                /* v8 -> v7: drop the v8 tail and stamp version 7 (the base for every older conversion below) */
+                memcpy(b7, buf, len);
+                b7[4] = 7; b7[5] = 0; b7[6] = 0; b7[7] = 0;
+                memmove(b7 + off_v8, b7 + off_v8 + v8_bytes, len - off_v8 - v8_bytes);
+                len7 = len - v8_bytes;
                 FILE *fo = fopen(save_path, "wb");
-                if (fo) { fwrite(b6, 1, len - 10, fo); fclose(fo); }
+                if (fo) { fwrite(b7, 1, len7, fo); fclose(fo); }
+                CHECK(ro_load(&w2, save_path, map_path), "a v7 save still loads");
+                CHECK(w2.player.refine_weapon == 0 && w2.player.card_weapon == 0 && w2.player.weapon_ele == RO_ELE_NEUTRAL &&
+                      w2.player.sitting == 0 && w2.player.status_poison_t == 0 &&
+                      ro_storage_count(&w2.player, ITEM_POTION) == 0,
+                      "a v7 save defaults refinement, cards, endow, ailments, sitting and storage");
+                CHECK(w2.player.equip_weapon == ITEM_KATANA, "a v7 save keeps its equipped weapon");
+                ro_world_free(&w2);
+
+                /* v7 -> v6: drop the five equipment slots */
+                memcpy(b6, b7, len7);
+                b6[4] = 6;
+                memmove(b6 + off_v7, b6 + off_v7 + 10, len7 - off_v7 - 10);
+                fo = fopen(save_path, "wb");
+                if (fo) { fwrite(b6, 1, len7 - 10, fo); fclose(fo); }
                 CHECK(ro_load(&w2, save_path, map_path), "a v6 save still loads");
                 CHECK(w2.player.equip_weapon == ITEM_KATANA && w2.player.equip_armor == ITEM_CHAIN_MAIL &&
                       w2.player.armor_def == 8, "a v6 save keeps its weapon and armour");
@@ -204,40 +264,40 @@ int main(void) {
                 ro_world_free(&w2);
 
                 /* A corrupt shield slot must not load an accessory as a shield. */
-                memcpy(b6, buf, len);
+                memcpy(b6, b7, len7);
                 b6[off_v6 + 6] = ITEM_BLADE & 255; b6[off_v6 + 7] = ITEM_BLADE >> 8;
                 b6[off_v7] = ITEM_RING & 255; b6[off_v7 + 1] = ITEM_RING >> 8;
                 fo = fopen(save_path, "wb");
-                if (fo) { fwrite(b6, 1, len, fo); fclose(fo); }
+                if (fo) { fwrite(b6, 1, len7, fo); fclose(fo); }
                 CHECK(!ro_load(&w2, save_path, map_path), "a save with equipment in the wrong slot is rejected");
 
-                memcpy(b6, buf, len);
+                memcpy(b6, b7, len7);
                 b6[off_v7] = ITEM_SHIELD & 255; b6[off_v7 + 1] = ITEM_SHIELD >> 8;
                 fo = fopen(save_path, "wb");
-                if (fo) { fwrite(b6, 1, len, fo); fclose(fo); }
+                if (fo) { fwrite(b6, 1, len7, fo); fclose(fo); }
                 CHECK(!ro_load(&w2, save_path, map_path), "a save combining a two-handed weapon and shield is rejected");
 
                 /* The weapon and body-armour fields must hold items of their own slot: a shield there would
                  * duplicate DEF (shields, headgear and accessories all share RO_ITEM_ARMOR) and would pair a
                  * two-handed weapon with a shield without going through the check above. */
-                memcpy(b6, buf, len);
+                memcpy(b6, b7, len7);
                 b6[off_v6 + 8] = ITEM_SHIELD & 255; b6[off_v6 + 9] = ITEM_SHIELD >> 8;
                 fo = fopen(save_path, "wb");
-                if (fo) { fwrite(b6, 1, len, fo); fclose(fo); }
+                if (fo) { fwrite(b6, 1, len7, fo); fclose(fo); }
                 CHECK(!ro_load(&w2, save_path, map_path), "a save with a shield in the armour field is rejected");
 
-                memcpy(b6, buf, len);
+                memcpy(b6, b7, len7);
                 b6[off_v6 + 6] = ITEM_SHIELD & 255; b6[off_v6 + 7] = ITEM_SHIELD >> 8;
                 fo = fopen(save_path, "wb");
-                if (fo) { fwrite(b6, 1, len, fo); fclose(fo); }
+                if (fo) { fwrite(b6, 1, len7, fo); fclose(fo); }
                 CHECK(!ro_load(&w2, save_path, map_path), "a save with a shield in the weapon field is rejected");
 
-                /* Convert v7 -> v5 by dropping the 20 v6/v7 bytes and stamping version 5. */
-                memcpy(b5, buf, len);
+                /* v7 -> v5: drop the 20 v6/v7 bytes */
+                memcpy(b5, b7, len7);
                 b5[4] = 5; b5[5] = 0; b5[6] = 0; b5[7] = 0;
-                memmove(b5 + off_v6, b5 + off_v6 + 20, len - off_v6 - 20);
+                memmove(b5 + off_v6, b5 + off_v6 + 20, len7 - off_v6 - 20);
                 fo = fopen(save_path, "wb");
-                if (fo) { fwrite(b5, 1, len - 20, fo); fclose(fo); }
+                if (fo) { fwrite(b5, 1, len7 - 20, fo); fclose(fo); }
                 CHECK(ro_load(&w2, save_path, map_path), "a v5 save still loads");
                 CHECK(w2.player.weapon_atk == 42 && w2.player.armor_def == 7,
                       "a v5 save preserves weapon_atk and armor_def");
@@ -245,12 +305,12 @@ int main(void) {
                       "a v5 save defaults job_id to Novice and equip IDs to 0");
                 ro_world_free(&w2);
 
-                /* Convert v7 -> v4 by dropping all 24 v5/v6/v7 bytes and stamping version 4. */
-                memcpy(b4, buf, len);
+                /* v7 -> v4: drop the 24 v5/v6/v7 bytes */
+                memcpy(b4, b7, len7);
                 b4[4] = 4; b4[5] = 0; b4[6] = 0; b4[7] = 0;
-                memmove(b4 + off_v5, b4 + off_v5 + 24, len - off_v5 - 24);
+                memmove(b4 + off_v5, b4 + off_v5 + 24, len7 - off_v5 - 24);
                 fo = fopen(save_path, "wb");
-                if (fo) { fwrite(b4, 1, len - 24, fo); fclose(fo); }
+                if (fo) { fwrite(b4, 1, len7 - 24, fo); fclose(fo); }
                 CHECK(ro_load(&w2, save_path, map_path), "a v4 save still loads");
                 CHECK(w2.player.weapon_atk == RO_WEAPON_ATK,
                       "a v4 save loads with the weapon ATK its hardcoded constant used to give");
