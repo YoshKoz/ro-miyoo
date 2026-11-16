@@ -1,6 +1,7 @@
-/* In-game windows: the START menu (Items, Status, Look), NPC shops, and the character select/creation screens that
- * run before a game starts. No SDL: input arrives as per-frame key edges, drawing goes through the render.h drawing
- * API, so the logic is testable on the host. While a window is open the world is paused (RoWorld.paused). */
+/* In-game windows: the START menu (Items, Status, Look), NPC shops, the Kafra storage window, the job-change
+ * confirmation, and the character select/creation screens that run before a game starts. No SDL: input arrives as
+ * per-frame key edges, drawing goes through the render.h drawing API, so the logic is testable on the host. While a
+ * window is open the world is paused (RoWorld.paused). */
 #ifndef RO_UI_H
 #define RO_UI_H
 
@@ -28,17 +29,22 @@ typedef struct {
  * player actually stops on costs a load. */
 #define RO_SELECT_PREVIEW_MS 1500
 
-enum { RO_UI_NONE = 0, RO_UI_MENU, RO_UI_SHOP, RO_UI_SELECT, RO_UI_CREATE };
+enum { RO_UI_NONE = 0, RO_UI_MENU, RO_UI_SHOP, RO_UI_SELECT, RO_UI_CREATE, RO_UI_CONFIRM, RO_UI_STORAGE };
 enum { RO_TAB_ITEMS = 0, RO_TAB_STATUS, RO_TAB_LOOK, RO_TAB_COUNT };
 enum { RO_SHOP_BUY = 0, RO_SHOP_SELL };
 enum { RO_CREATE_BODY = 0, RO_CREATE_HAIR, RO_CREATE_BEGIN, RO_CREATE_ROWS };
+enum { RO_STORE_PANE_INV = 0, RO_STORE_PANE_STORE };
+
+/* What a highlighted item row means: an inventory stack, or an equipped slot (RO_EQUIP_* + 1 so 0 stays "inventory"). */
+#define RO_ROW_INV 0
 
 typedef struct {
     int mode;        /* RO_UI_* */
     int tab;         /* menu tab (RO_TAB_*) or shop tab (RO_SHOP_*) */
     int sel;         /* highlighted row */
     int scroll;      /* first visible row */
-    int npc;         /* shop: index into map.npcs */
+    int npc;         /* shop / storage / refiner: index into map.npcs */
+    int pane;        /* storage: RO_STORE_PANE_* */
     /* Character select carries the slot table; creation edits w->player's colour variants in place. */
     RoSlot slots[RO_SLOTS];
     int n_slots;
@@ -56,12 +62,16 @@ void ro_ui_open_select(RoUi *ui, const RoSlot *slots, int n_slots, int sel);
  * be played; B moves back to the slot list with ui->done cleared. */
 void ro_ui_open_create(RoUi *ui, int slot);
 int  ro_ui_open(const RoUi *ui);
-/* Advance the UI by one frame. Opens the menu on START and a shop when the world reports a talk (talk_npc). Returns
+/* Advance the UI by one frame. Opens the menu on START, a shop or the Kafra window when the world reports a talk
+ * (talk_npc), and the job-change confirmation when the world reports a pending advancement (pending_job). Returns
  * 1 when a window is open after the update: the caller then gives the world no player input this frame. */
 int  ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k);
 void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r);
 
 /* Rows of the current list (inventory items, stats, shop goods); used by draw and the tests. */
 int  ro_ui_rows(const RoUi *ui, const RoWorld *w, int *ids, int max);
+/* Item rows with their meaning: `slots` receives RO_ROW_INV for an inventory stack, or RO_EQUIP_* + 1 for one of the
+ * player's equipped items (those are not in the inventory). Equipped rows come first, so A on them means "unequip". */
+int  ro_ui_item_rows(const RoUi *ui, const RoWorld *w, int *ids, int *slots, int max);
 
 #endif
