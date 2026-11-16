@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Print map, zeny, HP, position, tick and inventory of ro-miyoo saves.
+"""Print map, zeny, HP, job, equipment, position, tick and inventory of ro-miyoo saves.
 
 Independent of the engine and of any map/asset file, so a reviewer can check
-fixture -> result deltas from a dossier on any host. Layout: ro_save() in
-engine/core.c (magic "ROMS", version 3); constants are read from core.h.
+fixture -> result deltas from a dossier on any host. Layout: ro_save()/ro_load()
+in engine/core.c; constants are read from core.h, so RO_NAME_LEN, RO_MAX_INV and
+RO_SAVE_VERSION follow the engine instead of being hardcoded here.
+
+Every version the engine can still load is understood (v2..v6); the tool never
+refuses a save the game would accept. A save newer than the newest layout this
+tool knows is dumped from its stable prefix and flagged.
 
 Usage: tools/ro_save_dump.py save.dat [...]
 """
@@ -15,43 +20,121 @@ import sys
 HDR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
                    "engine", "core.h")
 
+# Newest save layout described here. A higher version number parses the same
+# prefix (the fields below are appended in version order) and is flagged.
+KNOWN_VERSION = 6
+
+# RoJobId (engine/ro_jobs.h): the pre-renewal jobs this build can produce.
+JOB_NAMES = {0: "Novice", 1: "Swordman", 2: "Mage", 3: "Archer",
+             4: "Acolyte", 5: "Merchant", 6: "Thief", 7: "Knight"}
+
+# v2 stored item *types*, not ids (engine/core.c v2_item()).
+V2_ITEMS = {0: 0, 1: 501, 2: 503}
+
 
 def const(src, name):
     return int(re.search(r"#define %s\s+(\d+)" % name, src).group(1))
 
 
+class Reader:
+    """Little-endian cursor over the file bytes (mirrors Io in engine/core.c)."""
+
+    def __init__(self, b):
+        self.b, self.o = b, 0
+
+    def take(self, fmt):
+        v = struct.unpack_from("<" + fmt, self.b, self.o)
+        self.o += struct.calcsize("<" + fmt)
+        return v[0] if len(v) == 1 else v
+
+    def name(self, n):
+        raw = self.b[self.o:self.o + n]
+        self.o += n
+        return raw.split(b"\0")[0].decode("ascii", "replace")
+
+
 def dump(path, name_len, max_inv):
-    b = open(path, "rb").read()
+    try:
+        with open(path, "rb") as f:
+            b = f.read()
+    except OSError as e:
+        return "%s: %s" % (path, e)
     if b[:4] != b"ROMS":
         return "%s: not a ROMS save" % path
-    ver, = struct.unpack_from("<I", b, 4)
-    if ver != 3:
-        return "%s: save version %d, expected 3" % (path, ver)
-    o = 8
-    name = b[o:o + name_len].split(b"\0")[0].decode("ascii", "replace")
-    o += name_len
-    tick, kills, x, y = struct.unpack_from("<IIff", b, o)
-    o += 16 + 1                       # + facing
-    o += 2 + 2 + 4 + 6 * 2            # level, job level, exp, six stats
-    hp, sp, gold = struct.unpack_from("<III", b, o)
-    o += 12 + 2                       # + status points
+    ver = struct.unpack_from("<I", b, 4)[0]
+    if ver < 2:
+        return "%s: save version %d is older than v2 (not loadable)" % (path, ver)
+    r = Reader(b)
+    r.take("4s")                     # magic
+    r.take("I")                      # version, read above
+    map_name = r.name(name_len) if ver >= 3 else "(v2: map from the load path)"
+    tick = r.take("I")
+    kills = r.take("I")
+    x = r.take("f")
+    y = r.take("f")
+    r.take("B")                      # facing
+    level = r.take("H")
+    job_level = r.take("H")
+    exp = r.take("I")
+    for _ in range(6):               # str agi vit int dex luk
+        r.take("H")
+    hp = r.take("I")
+    sp = r.take("I")
+    gold = r.take("I")
+    if ver >= 3:
+        r.take("H")                  # status points
+    if ver >= 4:
+        r.take("B")                  # body colour
+        r.take("B")                  # head colour
+    watk = adef = None
+    if ver >= 5:
+        watk = r.take("H")
+        adef = r.take("H")
+    job = jexp = bash = eq_w = eq_a = None
+    if ver >= 6:
+        job = r.take("B")
+        jexp = r.take("I")
+        bash = r.take("B")
+        eq_w = r.take("H")
+        eq_a = r.take("H")
     inv = []
     for i in range(max_inv):
-        item, n = struct.unpack_from("<HH", b, o)
-        o += 4
+        item = r.take("H") if ver >= 3 else V2_ITEMS.get(r.take("B"), 0)
+        n = r.take("H")
         if item:
             inv.append("%d:%dx%d" % (i, item, n))
-    return ("%s: map=%s zeny=%d hp=%d pos=%.0f,%.0f tick=%d kills=%d inv=%s"
-            % (os.path.basename(path), name, gold, hp, x, y, tick, kills,
-               " ".join(inv)))
+
+    out = ["%s: v%d map=%s zeny=%d hp=%d sp=%d lv=%d jlv=%d exp=%d" % (
+        os.path.basename(path), ver, map_name, gold, hp, sp, level, job_level, exp)]
+    if job is not None:
+        out.append("job=%s(%d) jexp=%d bash=%d" % (
+            JOB_NAMES.get(job, "unknown"), job, jexp, bash))
+    if watk is not None:
+        out.append("atk=%d def=%d" % (watk, adef))
+        if eq_w:
+            out.append("weapon=%d" % eq_w)
+        if eq_a:
+            out.append("armor=%d" % eq_a)
+    out.append("pos=%.0f,%.0f tick=%d kills=%d inv=%s" % (
+        x, y, tick, kills, " ".join(inv) if inv else "-"))
+    if ver > KNOWN_VERSION:
+        out.append("(note: version %d is newer than this tool's v%d layout; "
+                   "fields added after v%d are not shown)" % (
+                       ver, KNOWN_VERSION, KNOWN_VERSION))
+    return " ".join(out)
 
 
 def main():
-    src = open(HDR).read()
+    if len(sys.argv) < 2:
+        print("usage: tools/ro_save_dump.py save.dat [...]", file=sys.stderr)
+        return 2
+    with open(HDR) as f:
+        src = f.read()
     name_len, max_inv = const(src, "RO_NAME_LEN"), const(src, "RO_MAX_INV")
     for path in sys.argv[1:]:
         print(dump(path, name_len, max_inv))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
