@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Tests for tools/ro_save_dump.py — the reviewer's independent save reader.
+
+The engine writes v2..v6 saves and keeps loading all of them (ro_load in
+engine/core.c), so the dump tool must read every one of those. These tests build
+each layout from the engine's own write order and check the fields the tool
+prints, plus the cases it must refuse or flag.
+
+Run: python3 tools/test_save_dump.py   (build.sh test runs it too)
+"""
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import ro_save_dump  # noqa: E402
+
+SRC = (ROOT / "engine" / "core.h").read_text()
+NAME_LEN = ro_save_dump.const(SRC, "RO_NAME_LEN")
+MAX_INV = ro_save_dump.const(SRC, "RO_MAX_INV")
+SAVE_VERSION = ro_save_dump.const(SRC, "RO_SAVE_VERSION")
+
+
+def player_block(ver, *, job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8,
+                 extra=(2104, 2220, 2501, 2401, 2628)):
+    """The player block in ro_save() order, trimmed to what `ver` had."""
+    b = struct.pack("<IIff", 1000, 3, 320.0, 480.0)      # tick, kills, x, y
+    b += struct.pack("<B", 0)                            # facing
+    b += struct.pack("<HH", 12, 15)                      # level, job level
+    b += struct.pack("<I", 42)                           # exp
+    b += struct.pack("<6H", 10, 10, 10, 10, 10, 10)      # stats
+    b += struct.pack("<III", 100, 30, 888)               # hp, sp, gold
+    if ver >= 3:
+        b += struct.pack("<H", 5)                        # status points
+    if ver >= 4:
+        b += struct.pack("<BB", 2, 4)                    # body_pal, head_pal
+    if ver >= 5:
+        b += struct.pack("<HH", watk, adef)              # weapon ATK, armour DEF
+    if ver >= 6:
+        b += struct.pack("<BI B HH", job, 99, bash, eq_w, eq_a)
+    if ver >= 7:
+        b += struct.pack("<5H", *extra)      # shield, head, garment, foot, accessory
+    for i in range(MAX_INV):
+        if ver >= 3:
+            b += struct.pack("<HH", 504 if i == 0 else 0, 2 if i == 0 else 0)
+        else:
+            b += struct.pack("<BH", 2 if i == 0 else 0, 2 if i == 0 else 0)
+    if ver >= 3:
+        b += b"prt_fild08".ljust(NAME_LEN, b"\0")
+        b += struct.pack("<HH", 100, 100)                # save point x, y
+    b += struct.pack("<H", 0) if ver >= 3 else struct.pack("<B", 0)   # monsters
+    b += struct.pack("<H", 0) if ver >= 3 else struct.pack("<B", 0)   # ground items
+    return b
+
+
+def save_bytes(ver, **kw):
+    b = b"ROMS" + struct.pack("<I", ver)
+    if ver >= 3:
+        b += b"prt_fild08".ljust(NAME_LEN, b"\0")
+    return b + player_block(ver, **kw)
+
+
+class SaveDump(unittest.TestCase):
+    def dump(self, data, name="t.dat"):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / name
+            p.write_bytes(data)
+            return ro_save_dump.dump(str(p), NAME_LEN, MAX_INV)
+
+    def test_v6_shows_job_and_equipment(self):
+        out = self.dump(save_bytes(6))
+        for want in ("v6", "map=prt_fild08", "zeny=888", "hp=100", "sp=30",
+                     "lv=12", "jlv=15", "job=Swordman(1)", "jexp=99", "bash=7",
+                     "atk=60", "def=8", "weapon=1116", "armor=2312",
+                     "pos=320,480", "tick=1000", "kills=3", "0:504x2"):
+            self.assertIn(want, out, out)
+
+    def test_v7_shows_all_seven_slots(self):
+        out = self.dump(save_bytes(7))
+        for want in ("v7", "weapon=1116", "armor=2312", "shield=2104", "head=2220",
+                     "garment=2501", "foot=2401", "acc=2628"):
+            self.assertIn(want, out, out)
+
+    def test_v6_has_no_additional_slots(self):
+        out = self.dump(save_bytes(6))
+        self.assertIn("v6", out)
+        self.assertNotIn("shield=", out)   # v6 saves no shield/head/... ids
+
+    def test_v5_shows_no_job_block(self):
+        out = self.dump(save_bytes(5))
+        self.assertIn("v5", out)
+        self.assertIn("atk=60", out)
+        self.assertIn("def=8", out)
+        self.assertNotIn("job=", out)      # v5 has no job fields
+        self.assertNotIn("weapon=", out)   # v5 has no equipped item ids
+
+    def test_v4_has_no_equipment_fields(self):
+        out = self.dump(save_bytes(4))
+        self.assertIn("v4", out)
+        self.assertNotIn("atk=", out)
+        self.assertNotIn("job=", out)
+
+    def test_v3_has_no_colours_or_equipment(self):
+        out = self.dump(save_bytes(3))
+        self.assertIn("v3", out)
+        self.assertIn("zeny=888", out)
+
+    def test_v2_uses_item_types_and_no_map_name(self):
+        out = self.dump(save_bytes(2))
+        self.assertIn("v2", out)
+        self.assertIn("map=(v2: map from the load path)", out)
+        self.assertIn("0:503x2", out)      # v2 type 2 = Yellow Potion (503)
+        self.assertNotIn("job=", out)
+
+    def test_newer_version_is_flagged_not_refused(self):
+        out = self.dump(save_bytes(SAVE_VERSION + 1))
+        self.assertIn("v%d" % (SAVE_VERSION + 1), out)
+        self.assertIn("newer than this tool's v%d layout" % ro_save_dump.KNOWN_VERSION, out)
+        self.assertIn("job=Swordman(1)", out)
+
+    def test_refuses_non_saves_and_v1(self):
+        self.assertIn("not a ROMS save", self.dump(b"NOPE" + b"\0" * 32))
+        self.assertIn("older than v2", self.dump(b"ROMS" + struct.pack("<I", 1) + b"\0" * 32))
+
+    def test_tool_layout_matches_engine_version(self):
+        """The tool must at least understand the version the engine writes."""
+        self.assertLessEqual(SAVE_VERSION, ro_save_dump.KNOWN_VERSION,
+                             "engine writes v%d but tools/ro_save_dump.py only knows v%d"
+                             % (SAVE_VERSION, ro_save_dump.KNOWN_VERSION))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

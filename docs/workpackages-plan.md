@@ -44,7 +44,7 @@ Om te voorkomen dat twee AI's tegelijkertijd in dezelfde C- of Python-bestanden 
 - **Opgeleverd:**
   - `SM_BASH` Lv 1..10 (`ro_bash_sp_cost`: 8 SP op Lv 1..5, 15 SP op Lv 6..10; `ro_bash_atk_mult`: `100 + 30 * lv`% ATK; `ro_bash_hit_bonus`: `+5 * lv`% HIT).
   - `SM_RECOVERY` (`ro_hp_recovery_lv` Lv 1..10): passieve HP-regen bonus (`+5 * lv` HP per tick) en drankjes-herstelbonus (`+10% * lv`, tot 2x op Lv 10).
-  - `SM_SWORD` / Knight Mastery (`ro_weapon_mastery_atk`): vlakke wapen-ATK bonus (`+4 * lv` voor Swordman, `+44..+80` voor Knight).
+  - `SM_SWORD` / Knight Mastery (`ro_weapon_mastery_atk`): vlakke wapen-ATK bonus (`+4 * lv`, maximaal `+40` — de bovengrens van de skill; het niveau blijft behouden na de overstap naar Knight).
 
 #### `WP-A04` — Equipment System Phase 1: Wapens & Pantsers Uitrusten vanuit Inventaris ✅ *(Klaar in PR #71)*
 - **Doel:** Maak de `weapon_atk` en `armor_def` velden uit `TASK-05` dynamisch bestuurbaar vanuit de inventaris.

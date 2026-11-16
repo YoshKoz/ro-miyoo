@@ -217,6 +217,21 @@ int main(void) {
                 if (fo) { fwrite(b6, 1, len, fo); fclose(fo); }
                 CHECK(!ro_load(&w2, save_path, map_path), "a save combining a two-handed weapon and shield is rejected");
 
+                /* The weapon and body-armour fields must hold items of their own slot: a shield there would
+                 * duplicate DEF (shields, headgear and accessories all share RO_ITEM_ARMOR) and would pair a
+                 * two-handed weapon with a shield without going through the check above. */
+                memcpy(b6, buf, len);
+                b6[off_v6 + 8] = ITEM_SHIELD & 255; b6[off_v6 + 9] = ITEM_SHIELD >> 8;
+                fo = fopen(save_path, "wb");
+                if (fo) { fwrite(b6, 1, len, fo); fclose(fo); }
+                CHECK(!ro_load(&w2, save_path, map_path), "a save with a shield in the armour field is rejected");
+
+                memcpy(b6, buf, len);
+                b6[off_v6 + 6] = ITEM_SHIELD & 255; b6[off_v6 + 7] = ITEM_SHIELD >> 8;
+                fo = fopen(save_path, "wb");
+                if (fo) { fwrite(b6, 1, len, fo); fclose(fo); }
+                CHECK(!ro_load(&w2, save_path, map_path), "a save with a shield in the weapon field is rejected");
+
                 /* Convert v7 -> v5 by dropping the 20 v6/v7 bytes and stamping version 5. */
                 memcpy(b5, buf, len);
                 b5[4] = 5; b5[5] = 0; b5[6] = 0; b5[7] = 0;
