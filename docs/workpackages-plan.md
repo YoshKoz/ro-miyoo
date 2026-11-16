@@ -205,6 +205,8 @@ Alle 50 werkpakketten (`WP-A11` t/m `WP-A60`) blijven strikt binnen de bestandsg
 - **Taken:**
   1. Toon in de HUD en/of het Status-venster (`engine/ui.c`, `engine/render.c`) de huidige klassenaam via `ro_job_name((RoJobId)p->job_id)` (bijv. `Novice`, `Swordman`, `Knight`), het `Job Lv` + Job EXP-voortgang en de gedragen wapen/pantser-namen (`ro_item_def(p->equip_weapon)->name`).
   2. Toon de job-level stat-bonussen (`+x` achter `STR`, `AGI`, `VIT`, `INT`, `DEX`, `LUK`) via `ro_job_bonus_stats`.
+- **Opgeleverd (PR #80, engine + UI):** de HUD toont de klassenaam (`ro_job_name`) in plaats van een hardcoded `Novice`, en het Status-tabblad toont klasse, `Job Lv` + Job EXP-percentage, de zeven uitrustingsslots met hun refine-niveau, de gecompounde kaarten, de wapen-endow en de actieve status-effecten/sitting. De job-level stat-bonussen zaten al in de stats zelf (`ro_recalc_stats`); de statusregel `+x` per stat blijft Track B-werk (het paneel heeft geen ruimte voor twee kolommen bonussen).
+
 - **Bestanden:** `engine/ui.h`, `engine/ui.c`, `engine/render.h`, `engine/render.c`.
 
 #### `WP-B04` — `TASK-05/07` UI: Inventaris Equip/Unequip Weergave & Job Changer NPC Dialoog
@@ -212,6 +214,8 @@ Alle 50 werkpakketten (`WP-A11` t/m `WP-A60`) blijven strikt binnen de bestandsg
 - **Taken:**
   1. Markeer uitgeruste wapens en pantsers in de inventarislijst (`[E]` badge of status-icoon) en laat de speler via het Item-menu uitrusting aantrekken (`ro_equip_item`) of uittrekken (`ro_unequip_item`).
   2. Voeg een compacte NPC-dialoog of keuzemenu toe voor de Job Changer NPC zodat de speler op Job Level 10 (of 40) visueel kan bevestigen om `Swordman` / `Knight` te worden.
+- **Opgeleverd (PR #80):** uitgeruste items staan bovenaan het Items-tabblad met een `[E]`-markering en `A` trekt ze uit (`ro_unequip_item`); uitrusten gaat zoals voorheen met `A` op een inventarisregel. Een Job Changer NPC past niets meer direct toe: `ro_tick` zet `pending_job` en het bevestigingsvenster (`RO_UI_CONFIRM`, "Become a Knight? A yes / B no") roept pas daarna `ro_job_change` aan. Kafra-NPC's openen nu het opslagvenster (`RO_UI_STORAGE`, inventaris links / opslag rechts, `A` verplaatst één item).
+
 - **Bestanden:** `engine/ui.h`, `engine/ui.c`, `engine/render.c`.
 
 #### `WP-B05` — Golden Frames & Host UI Regression Suite (`test_ui.c` & `hostcheck.sh`)

@@ -384,6 +384,7 @@ typedef struct {
     char save_map[RO_NAME_LEN];    /* respawn point after death */
     int save_x, save_y;            /* engine cells */
     int talk_npc;                  /* set by B next to an NPC: index into map.npcs for the UI, -1 none */
+    int pending_job;               /* a job-changer NPC offered this RoJobId; the UI confirms, -1 = nothing pending */
     int n_sfx;                     /* sound events since the caller last cleared n_sfx (extra ones are dropped) */
     RoSfx sfx[RO_MAX_SFX];
 } RoWorld;
@@ -461,6 +462,8 @@ int  ro_item_is_two_handed(int id);                       /* 1 if id is a 2H wea
 RoJobStatBonus ro_item_stat_bonus(int id);                /* stat bonuses granted by accessory/equipment item id */
 int  ro_job_can_equip(int job_id, int item_id);           /* 1 if job_id can equip item_id in pre-renewal */
 int  ro_equip_item(RoWorld *w, int id);                   /* equip weapon/armor from inventory (swapping old one) */
+/* Item id equipped in RO_EQUIP_* slot (0 = empty); the UI lists equipped items with it. */
+int  ro_equip_id(const RoPlayer *p, int slot);
 int  ro_unequip_item(RoWorld *w, int slot);               /* unequip RO_EQUIP_WEAPON..RO_EQUIP_ACC to inventory */
 int  ro_player_weight(const RoPlayer *p);                 /* total inventory + equipped weight in 0.1 units */
 int  ro_player_max_weight(const RoPlayer *p);             /* pre-renewal max weight capacity in 0.1 units */
