@@ -26,8 +26,6 @@ ARMFLAGS=(-march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard)
 CROSS="${MIYOO_CROSS:-/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-}"
 SYSROOT="${MIYOO_SYSROOT:-/opt/miyoomini-toolchain/usr/arm-linux-gnueabihf/sysroot}"
 SDLC="${SDLC:-/tmp/sdlc}"
-# Generated once per build dir: the inert libEGL.so a software renderer needs as a link-time name only.
-SRC_EGL_STUB="${SRC_EGL_STUB:-$PWD/build/eglstub/libEGL.so}"
 # safe.directory: on WSL the checkout under /mnt/c is owned by another uid and
 # plain `git describe` fails there (the 2026-11-12 device log said "unknown").
 VERSION="${RO_VERSION:-$(git -c safe.directory='*' describe --always --dirty 2>/dev/null || echo unknown)}"
@@ -223,22 +221,6 @@ copy_needed() { # <elf> <dest-lib-dir>
     echo "package: bundled libs:${seen}"
 }
 
-# A program links libEGL because SDL2's static library references it, but the engine never calls eglGetDisplay: it
-# draws in software on the MI backend. On the firmware libEGL is a hardware EGL, so a dev build that carries the
-# name has to resolve to something. Ship an inert stub with that SONAME instead: the loader is satisfied, and a
-# program that ever *did* call into EGL cannot do it silently.
-#   bundle_egl_stub <dest-lib-dir>
-bundle_egl_stub() {
-    local out="$1/lib/libEGL.so"
-    command -v "$CC" >/dev/null 2>&1 || { echo "package: no $CC for the EGL stub" >&2; return 1; }
-    if [ ! -f "$SRC_EGL_STUB" ]; then
-        { mkdir -p "$(dirname "$SRC_EGL_STUB")" && printf 'int egl_stub_unused;\n' > build/eglstub/stub.c &&
-          "$CC" -shared -fPIC -nostdlib -Wl,-soname,libEGL.so -o "$SRC_EGL_STUB" build/eglstub/stub.c; } || return 1
-    fi
-    cp "$SRC_EGL_STUB" "$out" || return 1
-    echo "package: libEGL.so is an inert stub (the engine draws in software and never initialises EGL)"
-}
-
 # verify_package_closure <app dir>: every ELF in the app may only need a library that is bundled in <dir>/lib or that
 # the firmware supplies (DEVICE_LIBS). A library copied into lib/ without its own dependencies is how a ROM ships
 # something that only fails once the loader touches it on the device, which no host test can see.
@@ -268,7 +250,6 @@ package() {
     cp -r assets "$out/"
     rm -f "$out/assets/icon.png"
     copy_needed build/ro_miyoo "$out/lib"
-    bundle_egl_stub "$out"
     # EGL and GLES2 are deliberately not bundled. libSDL2.a links them at build time only: the engine draws in
     # software and never initialises EGL, and the firmware supplies the hardware-backed copies (DEVICE_LIBS). The
     # prebuilt swiftshader stubs weigh 21 MiB each, they shadow the firmware copies on LD_LIBRARY_PATH, and
