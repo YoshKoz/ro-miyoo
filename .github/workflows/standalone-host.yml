@@ -47,4 +47,4 @@ jobs:
             build/hostcheck-*/
             build/device-harness-*.log
             build/startgate-*.log
-          retention-days: 14
+          retention-days: 1
