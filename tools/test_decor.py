@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Tests for tools/ro_decor.py — where map decor and walls land on screen.
+
+Decor placement bugs survived every engine check because the positions were right and the drawing was wrong:
+billboards were rendered at a perspective pitch while the ground is a plan view (footprints at half depth), the RSM
+offset matrix was applied transposed, and the GND's own walls were never drawn. These tests pin each of those on
+small synthetic inputs, no client data needed.
+
+Run: python3 tools/test_decor.py   (needs numpy + pillow; build.sh test runs it through uv when they are missing)
+"""
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import ro_decor
+
+PPU = 5.2
+
+
+def node(verts, faces, offm=(1, 0, 0, 0, 1, 0, 0, 0, 1), **kw):
+    n = {"name": "n", "parent": "", "tex": [0], "offm": list(offm), "offt": [0, 0, 0], "pos": [0, 0, 0],
+         "angle": 0.0, "axis": [0, 0, 0], "scale": [1, 1, 1], "verts": verts,
+         "tv": [(0.5, 0.5)] * 3, "faces": [(f, (0, 1, 2), 0) for f in faces], "quat": None}
+    n.update(kw)
+    return n
+
+
+def opaque_box(im):
+    a = np.array(im)[..., 3]
+    ys, xs = np.nonzero(a)
+    return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+
+class Decor(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.tex = Path(cls.tmp.name) / "t.png"
+        Image.new("RGBA", (4, 4), (200, 100, 50, 255)).save(cls.tex)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_ground_footprint_keeps_its_depth(self):
+        # a 20x10 unit floor plate (RO y = 0): in the plan-view ground it covers 20*ppu x 10*ppu px, and a billboard
+        # must too, or the model drifts off the cells the GAT blocks (the 30-degree pitch drew it 10*ppu*0.5 deep)
+        v = [[-10, 0, -5], [10, 0, -5], [10, 0, 5], [-10, 0, 5]]
+        model = {"textures": ["t"], "nodes": [node(v, [(0, 1, 2), (0, 2, 3)])]}
+        im, (ax, ay), _ = ro_decor.render_model(model, lambda _n: self.tex, PPU)
+        x0, y0, x1, y1 = opaque_box(im)
+        self.assertAlmostEqual(x1 - x0, 20 * PPU, delta=2)
+        self.assertAlmostEqual(y1 - y0, 10 * PPU, delta=2)
+        # the anchor is the plate's centre: the RSW position lands on its own cell
+        self.assertAlmostEqual(ax, (x0 + x1) / 2, delta=1.5)
+        self.assertAlmostEqual(ay, (y0 + y1) / 2, delta=1.5)
+
+    def test_height_goes_straight_up(self):
+        # a vertical 10x10 panel standing on the ground (RO y points down: -10 is up) on the RSW position's line
+        v = [[-5, 0, 0], [5, 0, 0], [5, -10, 0], [-5, -10, 0]]
+        model = {"textures": ["t"], "nodes": [node(v, [(0, 1, 2), (0, 2, 3)])]}
+        im, (_ax, ay), _ = ro_decor.render_model(model, lambda _n: self.tex, PPU)
+        _x0, y0, _x1, y1 = opaque_box(im)
+        self.assertAlmostEqual(y1, ay, delta=1.5)                       # its foot is on the anchor row
+        self.assertAlmostEqual(y1 - y0, 10 * PPU * ro_decor.HEIGHT_K, delta=2)
+
+    def test_offset_matrix_is_column_major(self):
+        # roBrowser reads the node's 3x3 into a column-major mat3: v' = A^T v for the 9 floats read row by row.
+        # Applying A (the transposed reading) turned axis-swapping models 90 degrees.
+        a = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]], dtype=float)   # not symmetric: A != A^T
+        v = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+        model = {"textures": ["t"], "nodes": [node(v, [(0, 1, 2)], offm=a.reshape(-1))]}
+        got = ro_decor.model_vertices(model)[0]
+        np.testing.assert_allclose(got, np.array(v) @ a)
+
+    def test_instance_yaw_turns_counter_clockwise_in_ro_space(self):
+        # a point east of the centre, yawed 90 degrees by RSM.createInstance's rotateY, ends up south (RO z = north)
+        v = [[-10, 0, 0], [10, 0, 0], [10, -1, 0]]
+        model = {"textures": ["t"], "nodes": [node(v, [(0, 1, 2)])]}
+        east = ro_decor.instance_vertices(model, (0, 90, 0))[0][1]
+        np.testing.assert_allclose(east[:2], [0, -10], atol=1e-6)
+
+
+def gnd_bytes(heights, front):
+    """A 1-wide, 3-deep GND (rows south -> north) with one texture and one tile; front[y] puts that tile on the
+    north edge of row y."""
+    w, h = 1, len(heights)
+    b = bytearray(b"GRGN" + bytes([1, 7]) + struct.pack("<IIf", w, h, 10.0))
+    b += struct.pack("<II", 1, 80) + b"t".ljust(80, b"\0")
+    b += struct.pack("<Iiii", 0, 8, 8, 1)                               # no lightmaps
+    b += struct.pack("<I", 1) + struct.pack("<8f", 0, 1, 0, 1, 0, 0, 1, 1) + struct.pack("<Hh4B", 0, -1, 255, 255, 255, 255)
+    for y in range(h):
+        hh = heights[y]
+        up = 0 if hh is not None else -1
+        b += struct.pack("<4f", *([hh or 0.0] * 4)) + struct.pack("<3i", up, 0 if front[y] else -1, -1)
+    return bytes(b)
+
+
+class Walls(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        d = Path(cls.tmp.name)
+        Image.new("RGB", (4, 4), (120, 120, 120)).save(d / "t.png")
+        cls.tex = staticmethod(lambda _n: d / "t.png")
+        # floor (0) to the south, a rim 30 units up (RO y -30), void to the north; the wall tile sits on the
+        # floor row's north edge
+        cls.gnd = d / "w.gnd"
+        cls.gnd.write_bytes(gnd_bytes([0.0, -30.0, None], [True, False, False]))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_outer_wall_is_drawn_on_its_line(self):
+        blocked = np.zeros((6, 2), bool)
+        blocked[2:, :] = True                                           # rim and void are not walkable
+        runs = ro_decor.gnd_walls(self.gnd, self.tex, blocked)
+        self.assertEqual(len(runs), 1)
+        e, n, _foot, tris = runs[0]
+        self.assertEqual((e, n), (5.0, 10.0))                           # centre of the cell, on the row-1 line
+        up = np.vstack([t[0] for t in tris])[:, 2]
+        self.assertAlmostEqual(up.max(), 30.0)
+
+    def test_wall_over_walkable_floor_is_skipped(self):
+        # the same rise with a walkable cell behind it is a wall between two rooms: drawing it would bury that room
+        blocked = np.zeros((6, 2), bool)
+        blocked[2:4, :] = True
+        self.assertEqual(ro_decor.gnd_walls(self.gnd, self.tex, blocked), [])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

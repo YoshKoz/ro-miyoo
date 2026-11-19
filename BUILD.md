@@ -67,7 +67,8 @@ Music is stored separately from the GRF. Omit `BGM_DIR` to build without music. 
 
 - `db/pre-re/mob_db.yml` and `item_db_usable.yml`, `item_db_etc.yml`, `item_db_equip.yml` in that same directory.
 - `npc/pre-re/mobs/fields/prontera.txt`.
-- `npc/warps/cities/prontera.txt` and `npc/pre-re/warps/fields/prontera_fild.txt`.
+- `npc/warps/cities/prontera.txt`, `npc/pre-re/warps/cities/prontera.txt` (castle, church and city gates) and `npc/pre-re/warps/fields/prontera_fild.txt`.
+- `npc/re/warps/cities/izlude.txt`: a current client ships the rebuilt Izlude, so its warps come from the renewal file (`RENEWAL_LAYOUT` in `tools/ro_db.py`). Keep the rest of `npc/re/` out of the directory: `ro_db.py` reads every `.txt` it finds.
 
 Conversion writes to the tracked `data/conv/` tree; `build.sh assets` copies that output into ignored `assets/`. Selected `data/raw/` inputs are also tracked. Do not add further proprietary client files. Staging does not clear old files, so use a clean staging directory when you need a package containing only the newly converted data. Keep any saves you want before removing a build directory.
 

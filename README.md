@@ -35,9 +35,9 @@ Captured in the PC build. Click a thumbnail to open the original 640×480 frame.
 
 ## What works today
 
-- **Playable content:** the checked-in conversion contains `prontera`, `prt_fild08` and `prt_in`,
-  with Poring, Pupa, Lunatic and Drops, shopkeepers, portals, decor, item icons and sound.
-  The converter defaults to **14 maps**, but the other 11 are not yet included in that conversion.
+- **Playable content:** the checked-in conversion contains **14 maps**: `prontera`, `prt_fild01`..`prt_fild08`,
+  `prt_in`, `izlude`, `izlude_in`, `prt_church` and `prt_castle`, so every city exit leads to a real map.
+  20 monsters (the maps' own spawns), shopkeepers, portals, decor and walls, item icons and sound.
 - **Exploration and combat:** eight camera angles, monster AI, drops, potions, Bash, buying and
   selling, base/job experience and stat points. Walk over drops to collect them.
 - **Characters:** three save slots, character creation, body/hair palette choices and Items,
@@ -84,7 +84,7 @@ Set `FONT` to the actual TTF path on other distributions. Without that override,
 The app icon is optional and is generated when uv is available.
 
 This repository currently tracks `data/conv/` **and selected `data/raw/` files**. A fresh checkout
-can stage the existing three-map conversion; it does not need `data.grf` to run it. Rebuilding or
+can stage the existing fourteen-map conversion; it does not need `data.grf` to run it. Rebuilding or
 expanding that conversion requires your own client GRF, the external `extract-grf.mjs`, Node,
 uv and the pinned rAthena tree. See [BUILD.md](BUILD.md#prepare-game-data) and
 [source references](docs/sources.md). `assets/` and `build/` are local output directories.
@@ -154,10 +154,10 @@ Follow the [physical checklist](packaging/PLAYTEST.md) for hand-play and the
 1. **Finish the player-facing progression.** Add job-change/Kafra NPCs to converted content and their dialogue, expose
    jobs/Job EXP, equipment and weight in the UI, provide controls for the new skills, and add
    job-specific body sprites. Core support is ahead of the playable interface.
-2. **Complete the content pipeline.** Convert and audit all 14 default maps, integrate the monster
-   spawn scanner into conversion, and include every required monster. The current database and
-   sprite slice still contains four monsters. Ground item sprites, headgear and more player bodies
-   remain open.
+2. **Validate the expanded content pipeline.** Audit all 14 converted maps, their warp destinations,
+   NPCs and monster coverage against the exact candidate build. The expanded conversion includes 20 monsters;
+   old three-map/four-monster results do not validate this candidate. Ground item sprites, headgear and
+   more player bodies remain open.
 3. **Fix visual gaps.** Interior walls, building billboards seen from other camera angles and
    portal/decor depth need comparison against the client and device screenshots.
 4. **Validate the current package on hardware.** Recheck startup, all camera angles, shops,

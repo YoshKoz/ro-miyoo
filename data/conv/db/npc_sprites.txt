@@ -1,11 +1,15 @@
 1_f_01
 1_f_librarygirl
+1_f_maria
+1_f_priest
 1_m_01
 1_m_02
 1_m_innkeeper
 1_m_jobguider
+1_m_siz
 4_f_01
 4_f_02
+4_m_01
 4_m_03
 4_m_barber
 4w_kid
