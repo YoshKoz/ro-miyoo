@@ -9,14 +9,14 @@ OK
 === scanner-O exit=0 ===
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.010s
+Ran 12 tests in 0.009s
 
 OK
 
 === standard-gcc exit=0 ===
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.011s
+Ran 12 tests in 0.010s
 
 OK
 test_newer_version_is_flagged_not_refused (__main__.SaveDump.test_newer_version_is_flagged_not_refused) ... ok
@@ -34,19 +34,19 @@ test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) 
 test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.013s
+Ran 12 tests in 0.012s
 
 OK
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.025s
+Ran 6 tests in 0.019s
 
 OK
 
 === standard-clang exit=0 ===
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 0.011s
+Ran 12 tests in 0.010s
 
 OK
 test_newer_version_is_flagged_not_refused (__main__.SaveDump.test_newer_version_is_flagged_not_refused) ... ok
@@ -64,12 +64,12 @@ test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) 
 test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.015s
+Ran 12 tests in 0.011s
 
 OK
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.017s
+Ran 6 tests in 0.018s
 
 OK
 
