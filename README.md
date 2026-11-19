@@ -27,13 +27,11 @@ the complete game is still being built.
 
 ## What it looks like
 
-Earlier device captures show two sides of Prontera. Select either picture for the full-size view.
+Captured in the PC build. Click a thumbnail to open the original 640×480 frame.
 
-| Gift Merchant stall | Inside the weapon shop |
+| Prontera | Prontera Field 08 |
 |:---:|:---:|
-| [![Gift Merchant stall in Prontera](docs/media/prontera-shop-stall.png)](docs/media/prontera-shop-stall.png) | [![Weapon dealers beside a gap in the wall geometry](docs/media/prt_in-weapon-dealers.png)](docs/media/prt_in-weapon-dealers.png) |
-
-The black wedge inside the weapon shop is a known wall-geometry gap.
+| <a href="docs/media/prontera-host.png"><img src="docs/media/prontera-host.png" width="210" alt="Prontera gameplay screenshot"></a> | <a href="docs/media/prt_fild08-host.png"><img src="docs/media/prt_fild08-host.png" width="210" alt="Prontera Field 08 gameplay screenshot"></a> |
 
 ## What works today
 

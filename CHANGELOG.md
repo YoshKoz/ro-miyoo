@@ -3,7 +3,7 @@
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
 ## 2026-11-19 — README
-- Added a Prontera cover image, a screenshot gallery and icon links to gameplay, controls and setup.
+- Added a Prontera cover image, a compact gallery with fresh PC captures of Prontera and Prontera Field 08 and icon links to gameplay, controls and setup.
 
 ## 2026-11-16 — Player UI: class/job/equipment on screen, take-off from the Items tab, Kafra storage, job-change confirmation
 - **HUD:** shows the real class name (`ro_job_name`) instead of a hardcoded "Novice", and flags `SIT`/`PSN`/`STN`/`BLD`/`CRS` next to the HP bar — the -25% HIT/ATK those states carry no longer looks like random misses.
