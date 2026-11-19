@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 0 | 4 | 3 | 6 | 5 |
+| 0 | 0 | 9 | 3 | 6 | 5 |
 
 ## Ready - unclaimed (0)
 
@@ -16,13 +16,18 @@ _Nothing here._
 
 _Nothing here._
 
-## In review (4)
+## In review (9)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
 | ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(#42)_ | rendering | M6 | normal | PR-42 | - |
 | QA-013 | Shared host test basis, evidence and S05 parser fix _(#44)_ | evidence | M5 | normal | Perplexity | - |
 | QA-018 | WP-B01a fourteen-map scanner regression coverage | evidence | M2 | normal | codex | - |
+| QA-019 | Deduplicate overlapping spawn paths | evidence | M2 | normal | codex | - |
+| QA-020 | Missing spawn inputs return BLOCKED | evidence | M2 | normal | codex | - |
+| QA-021 | Reject conflicting or empty map selectors | evidence | M2 | normal | codex | - |
+| QA-022 | Preserve hashes in quoted database names | evidence | M2 | normal | codex | - |
+| QA-023 | Missing explicit mob database returns BLOCKED | evidence | M2 | normal | codex | - |
 | PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |
 
 ## Blocked (3)

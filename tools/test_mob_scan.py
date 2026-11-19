@@ -156,5 +156,57 @@ class TestFourteenMapCoverage(unittest.TestCase):
             }])
 
 
+class TestBatchAScannerGuards(unittest.TestCase):
+    def cli(self, argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = scan_main(argv)
+        return rc, out.getvalue(), err.getvalue()
+
+    def test_QA019_overlapping_inputs_count_a_file_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp);f = root/'a.txt'
+            f.write_text('prontera,0,0\tmonster\tFixture\t1002,2\n')
+            result = collect_spawns([root, f, root], {'prontera'}, {})
+            self.assertEqual(result['unique_mobs'][0]['total_amount'], 2)
+
+    def test_QA020_missing_or_empty_spawn_input_is_not_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp);valid = root/'valid.txt';valid.write_text('prontera,0,0\tmonster\tFixture\t1002,2\n')
+            empty = root/'empty';empty.mkdir()
+            import os
+            special = root/'fifo'
+            if hasattr(os, 'mkfifo'): os.mkfifo(special)
+            for paths in [[str(root/'missing')], [str(empty)], [str(valid), str(root/'missing')]] + ([[str(special)]] if hasattr(os, 'mkfifo') else []):
+                with self.subTest(paths=paths):
+                    rc, out, err = self.cli(['--spawns', *paths, '--format', 'json'])
+                    self.assertEqual(rc, 77);self.assertEqual(out, '');self.assertIn('BLOCKED', err)
+
+    def test_QA021_conflicting_or_empty_map_selection_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp)/'s.txt';f.write_text('prontera,0,0\tmonster\tFixture\t1002,2\n')
+            for suffix in [['--maps'], ['--maps', 'prontera', '--all-maps']]:
+                with self.subTest(suffix=suffix), contextlib.redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit) as err:self.cli(['--spawns', str(f), *suffix])
+                    self.assertEqual(err.exception.code, 2)
+
+    def test_QA022_quoted_hash_and_escaped_quote_survive_yaml_comments(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp)/'mob.yml'
+            f.write_text('Body:\n  - Id: 1002\n    AegisName: "PORING" # comment\n    Name: "Poring # boss" # comment\n  - Id: 1007\n    AegisName: FABRE\n    Name: \'Soldier\'\'s #1\' # comment\n')
+            rows = parse_mob_db_yml(f)
+            self.assertEqual(rows[1002]['name'], 'Poring # boss')
+            self.assertEqual(rows[1007]['name'], "Soldier's #1")
+            self.assertEqual(rows[1002]['aegis_name'], 'PORING')
+
+    def test_QA023_explicit_missing_database_does_not_silently_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp)/'s.txt';f.write_text('prontera,0,0\tmonster\tFixture\t1002,2\n')
+            rc, out, err = self.cli(['--spawns', str(f), '--mob-db', str(f.parent/'missing.yml'), '--format', 'json'])
+            self.assertEqual(rc, 77);self.assertEqual(out, '');self.assertIn('BLOCKED', err)
+            rc, out, _ = self.cli(['--spawns', str(f), '--format', 'json'])
+            self.assertEqual(rc, 0);self.assertEqual(json.loads(out)['unique_mobs'][0]['id'], 1002)
+
+
 if __name__ == "__main__":
     unittest.main()

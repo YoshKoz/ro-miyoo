@@ -53,6 +53,33 @@ SPAWN_LINE_RE = re.compile(
 )
 
 
+def _yaml_without_comment(line: str) -> str:
+    quote = None
+    escaped = False
+    for index, char in enumerate(line):
+        if escaped:
+            escaped = False
+            continue
+        if quote == '"' and char == "\\":
+            escaped = True
+        elif char == quote:
+            quote = None
+        elif quote is None and char in ("'", '"'):
+            quote = char
+        elif quote is None and char == "#":
+            return line[:index]
+    return line
+
+
+def _yaml_scalar(value: str) -> str:
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] == "'":
+        return value[1:-1].replace("''", "'")
+    if value.startswith('"') and value.endswith('"'):
+        return json.loads(value)
+    return value
+
+
 def parse_mob_db_yml(mob_db_path: Path) -> Dict[int, Dict[str, str]]:
     """
     Minimal zero-dependency parser for rAthena mob_db.yml (Id, AegisName, Name).
@@ -75,7 +102,7 @@ def parse_mob_db_yml(mob_db_path: Path) -> Dict[int, Dict[str, str]]:
 
     with mob_db_path.open("r", encoding="utf-8", errors="replace") as fh:
         for raw_line in fh:
-            line = raw_line.split("#", 1)[0].rstrip()
+            line = _yaml_without_comment(raw_line).rstrip()
             if not line.strip():
                 continue
 
@@ -90,14 +117,14 @@ def parse_mob_db_yml(mob_db_path: Path) -> Dict[int, Dict[str, str]]:
             if current_id is None:
                 continue
 
-            m_aegis = re.match(r"^\s+AegisName:\s*['\"]?([^'\"]+)['\"]?\s*$", line)
+            m_aegis = re.match(r"^\s+AegisName:\s*(.*?)\s*$", line)
             if m_aegis:
-                current_aegis = m_aegis.group(1).strip()
+                current_aegis = _yaml_scalar(m_aegis.group(1))
                 continue
 
-            m_name = re.match(r"^\s+Name:\s*['\"]?(.+?)['\"]?\s*$", line)
+            m_name = re.match(r"^\s+Name:\s*(.*?)\s*$", line)
             if m_name:
-                current_name = m_name.group(1).strip()
+                current_name = _yaml_scalar(m_name.group(1))
                 continue
 
     flush()
@@ -163,6 +190,8 @@ def collect_spawns(
         elif p.is_file():
             files.append(p)
 
+    files = list(dict.fromkeys(path.resolve() for path in files))
+
     for file_path in files:
         with file_path.open("r", encoding="utf-8", errors="replace") as fh:
             parsed = scan_spawn_text(fh, allowed_maps=allowed_maps)
@@ -223,13 +252,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         default=None,
         help="Optional path to rAthena db/pre-re/mob_db.yml.",
     )
-    parser.add_argument(
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument(
         "--maps",
-        nargs="*",
+        nargs="+",
         default=DEFAULT_MAPS,
         help="Map names to include (defaults to the 14-map Prontera/Izlude slice).",
     )
-    parser.add_argument(
+    selection.add_argument(
         "--all-maps",
         action="store_true",
         help="Include all maps found in --spawns instead of filtering by --maps.",
@@ -242,6 +272,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    spawn_paths = [Path(value) for value in args.spawns]
+    missing = [str(path) for path in spawn_paths if not (path.is_file() or path.is_dir())]
+    empty = [str(path) for path in spawn_paths if path.is_dir() and not any(path.rglob("*.txt"))]
+    if missing or empty:
+        print("BLOCKED: missing or empty spawn inputs: " + ", ".join(missing + empty), file=sys.stderr)
+        return 77
+    if args.mob_db is not None and not args.mob_db.is_file():
+        print("BLOCKED: requested mob database is missing: " + str(args.mob_db), file=sys.stderr)
+        return 77
     allowed = None if args.all_maps else {m.lower() for m in args.maps}
     mob_db = parse_mob_db_yml(args.mob_db) if args.mob_db else {}
     result = collect_spawns([Path(s) for s in args.spawns], allowed, mob_db)
