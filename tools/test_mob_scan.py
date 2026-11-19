@@ -79,5 +79,82 @@ class TestMobScan(unittest.TestCase):
             self.assertEqual(poring["maps"], ["prt_fild08"])
 
 
+import contextlib
+import io
+import json
+from ro_mob_scan import DEFAULT_MAPS, main as scan_main
+
+class TestFourteenMapCoverage(unittest.TestCase):
+    EXPECTED = (
+        'prontera', 'prt_fild01', 'prt_fild02', 'prt_fild03', 'prt_fild04',
+        'prt_fild05', 'prt_fild06', 'prt_fild07', 'prt_fild08', 'prt_in',
+        'izlude', 'izlude_in', 'prt_church', 'prt_castle',
+    )
+
+    def test_default_slice_is_exactly_the_fourteen_documented_maps(self):
+        self.assertEqual(len(DEFAULT_MAPS), 14)
+        self.assertEqual(set(DEFAULT_MAPS), set(self.EXPECTED))
+
+    def test_each_slice_map_is_selected_and_external_map_is_excluded(self):
+        lines = [f'{name},0,0\tmonster\tFixture\t{2000+i},{i+1}'
+                 for i, name in enumerate(self.EXPECTED)]
+        lines.append('gef_fild00,0,0\tmonster\tOutside\t9999,99')
+        result = scan_spawn_text(lines, set(DEFAULT_MAPS))
+        self.assertEqual(set(result), set(self.EXPECTED))
+        for i, name in enumerate(self.EXPECTED):
+            self.assertEqual(result[name][2000+i]['count'], i+1)
+        self.assertNotIn('gef_fild00', result)
+
+    def test_nested_files_aggregate_shared_ids_without_duplicate_map_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'nested').mkdir()
+            (root/'first.txt').write_text('prontera,0,0\tmonster\tPoring\t1002,2\n', encoding='utf-8')
+            (root/'nested/second.txt').write_text(
+                'prontera,0,0\tmonster\tPoring\t1002,3\n'
+                'izlude,0,0\tboss_monster\tPoring\t1002,7\n', encoding='utf-8')
+            result = collect_spawns([root], {'prontera', 'izlude'}, {})
+            self.assertEqual(len(result['unique_mobs']), 1)
+            mob = result['unique_mobs'][0]
+            self.assertEqual(mob['total_amount'], 12)
+            self.assertEqual(mob['maps'], ['izlude', 'prontera'])
+            self.assertTrue(mob['boss'])
+            self.assertEqual(result['maps']['prontera'][1002]['script_names'], ['Poring'])
+
+    def test_cli_defaults_filter_all_fourteen_and_all_maps_is_explicit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'spawns.txt'
+            rows = [f'{name},0,0\tmonster\tShared\t1002,1' for name in self.EXPECTED]
+            rows.append('gef_fild00,0,0\tmonster\tOutside\t9999,4')
+            path.write_text('\n'.join(rows), encoding='utf-8')
+            capture = io.StringIO()
+            with contextlib.redirect_stdout(capture):
+                rc = scan_main(['--spawns', str(path), '--format', 'json'])
+            self.assertEqual(rc, 0)
+            result = json.loads(capture.getvalue())
+            self.assertEqual(set(result['maps']), set(self.EXPECTED))
+            self.assertEqual(result['unique_mobs'][0]['total_amount'], 14)
+            capture = io.StringIO()
+            with contextlib.redirect_stdout(capture):
+                rc = scan_main(['--spawns', str(path), '--format', 'json', '--all-maps'])
+            self.assertEqual(rc, 0)
+            result = json.loads(capture.getvalue())
+            self.assertIn('gef_fild00', result['maps'])
+            self.assertEqual([m['id'] for m in result['unique_mobs']], [1002, 9999])
+
+    def test_missing_optional_database_preserves_spawn_identity_and_script_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root/'spawns.txt'
+            path.write_text('prt_castle,0,0\tmonster\tFixture Mob\t9001,6\n', encoding='utf-8')
+            database = parse_mob_db_yml(root/'absent.yml')
+            self.assertEqual(database, {})
+            result = collect_spawns([path], {'prt_castle'}, database)
+            self.assertEqual(result['unique_mobs'], [{
+                'id': 9001, 'aegis_name': '', 'name': 'Fixture Mob',
+                'total_amount': 6, 'boss': False, 'maps': ['prt_castle'],
+            }])
+
+
 if __name__ == "__main__":
     unittest.main()
