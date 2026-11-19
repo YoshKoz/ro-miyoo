@@ -285,21 +285,31 @@ int main(void) {
 
     /* .rdec decor placements: valid parses; truncation, bad type, NaN / out-of-map position rejected */
     {
-        unsigned char dc[8 + 14 + 2 * 12];
+        unsigned char dc[8 + 14 + 2 * 14];
         long p = 0;
-        memcpy(dc, "RDE2", 4); p = 4;
+        memcpy(dc, "RDE3", 4); p = 4;
         dc[p++] = 1; dc[p++] = 0; dc[p++] = 2; dc[p++] = 0;           /* 1 type, 2 instances */
         unsigned char ty[14] = { 40,0, 60,0, 20,0, 58,0, 0,0, 0,0, 0,0 };   /* 40x60, anchor (20,58), billboard */
         memcpy(dc + p, ty, 14); p += 14;
         for (int k = 0; k < 2; k++) {
             float x = 10.5f + k, y = 20.25f;
             uint16_t t = 0, sc = 100;
+            int16_t lift = (int16_t)(k ? -12 : 90);
             memcpy(dc + p, &t, 2); memcpy(dc + p + 2, &x, 4); memcpy(dc + p + 6, &y, 4); memcpy(dc + p + 10, &sc, 2);
-            p += 12;
+            memcpy(dc + p + 12, &lift, 2);
+            p += 14;
         }
         RoDecMeta d;
         CHECK(ro_rdec_parse(dc, p, 64, 64, &d) && d.n_types == 1 && d.n_inst == 2 && d.t[0].ay == 58 &&
-                  d.i[1].x == 11.5f && d.i[0].scale == 100, "valid .rdec parses");
+                  d.i[1].x == 11.5f && d.i[0].scale == 100 && d.i[0].lift == 90 && d.i[1].lift == -12,
+              "valid .rdec parses, lift included");
+        ro_rdec_free(&d);
+        {
+            unsigned char hi[sizeof dc];
+            int16_t big = RO_MAX_DECOR_LIFT + 1;
+            memcpy(hi, dc, sizeof dc); memcpy(hi + 8 + 14 + 12, &big, 2);
+            CHECK(!ro_rdec_parse(hi, p, 64, 64, &d), ".rdec lift out of range rejected");
+        }
         ro_rdec_free(&d);
         int t_ok = 1;
         for (long cut = 0; cut < p; cut++) { if (ro_rdec_parse(dc, cut, 64, 64, &d)) t_ok = 0; ro_rdec_free(&d); }
@@ -321,8 +331,11 @@ int main(void) {
         CHECK(ro_rdec_parse(bad, p, 64, 64, &d) && d.t[0].flags == RO_DEC_FLAT && d.t[0].fw == 800 &&
                   d.t[0].fd == 800, "flat .rdec type carries its footprint");
         ro_rdec_free(&d);
-        memcpy(bad, dc, sizeof dc); bad[8 + 8] = 2;                    /* an unknown flag bit */
+        memcpy(bad, dc, sizeof dc); bad[8 + 8] = 4;                    /* an unknown flag bit */
         CHECK(!ro_rdec_parse(bad, p, 64, 64, &d), ".rdec unknown type flag rejected");
+        memcpy(bad, dc, sizeof dc); bad[8 + 8] = (unsigned char)RO_DEC_WALL;
+        CHECK(ro_rdec_parse(bad, p, 64, 64, &d) && d.t[0].flags == RO_DEC_WALL, ".rdec wall type accepted");
+        ro_rdec_free(&d);
         uint32_t seed = 0xDEC0u;
         int f_ok = 1;
         for (int it = 0; it < 4000; it++) {

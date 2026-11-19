@@ -1,0 +1,384 @@
+
+===== decor-dependencies exit=1 status=FAIL =====
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import numpy,PIL; print(numpy.__version__,PIL.__version__)
+    ^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'numpy'
+
+===== standard-gcc exit=0 status=PASS =====
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+OK
+test_newer_version_is_flagged_not_refused (__main__.SaveDump.test_newer_version_is_flagged_not_refused) ... ok
+test_refuses_non_saves_and_v1 (__main__.SaveDump.test_refuses_non_saves_and_v1) ... ok
+test_tool_layout_matches_engine_version (__main__.SaveDump.test_tool_layout_matches_engine_version)
+The tool must at least understand the version the engine writes. ... ok
+test_v2_uses_item_types_and_no_map_name (__main__.SaveDump.test_v2_uses_item_types_and_no_map_name) ... ok
+test_v3_has_no_colours_or_equipment (__main__.SaveDump.test_v3_has_no_colours_or_equipment) ... ok
+test_v4_has_no_equipment_fields (__main__.SaveDump.test_v4_has_no_equipment_fields) ... ok
+test_v5_shows_no_job_block (__main__.SaveDump.test_v5_shows_no_job_block) ... ok
+test_v6_has_no_additional_slots (__main__.SaveDump.test_v6_has_no_additional_slots) ... ok
+test_v6_shows_job_and_equipment (__main__.SaveDump.test_v6_shows_job_and_equipment) ... ok
+test_v7_has_no_v8_state (__main__.SaveDump.test_v7_has_no_v8_state) ... ok
+test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) ... ok
+test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.012s
+
+OK
+
+===== standard-clang exit=0 status=PASS =====
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+OK
+test_newer_version_is_flagged_not_refused (__main__.SaveDump.test_newer_version_is_flagged_not_refused) ... ok
+test_refuses_non_saves_and_v1 (__main__.SaveDump.test_refuses_non_saves_and_v1) ... ok
+test_tool_layout_matches_engine_version (__main__.SaveDump.test_tool_layout_matches_engine_version)
+The tool must at least understand the version the engine writes. ... ok
+test_v2_uses_item_types_and_no_map_name (__main__.SaveDump.test_v2_uses_item_types_and_no_map_name) ... ok
+test_v3_has_no_colours_or_equipment (__main__.SaveDump.test_v3_has_no_colours_or_equipment) ... ok
+test_v4_has_no_equipment_fields (__main__.SaveDump.test_v4_has_no_equipment_fields) ... ok
+test_v5_shows_no_job_block (__main__.SaveDump.test_v5_shows_no_job_block) ... ok
+test_v6_has_no_additional_slots (__main__.SaveDump.test_v6_has_no_additional_slots) ... ok
+test_v6_shows_job_and_equipment (__main__.SaveDump.test_v6_shows_job_and_equipment) ... ok
+test_v7_has_no_v8_state (__main__.SaveDump.test_v7_has_no_v8_state) ... ok
+test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) ... ok
+test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.014s
+
+OK
+
+===== decor-explicit exit=1 status=FAIL =====
+Traceback (most recent call last):
+  File "/work/tools/test_decor.py", line 17, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'
+
+===== shellcheck exit=127 status=FAIL =====
+xargs: shellcheck: No such file or directory
+
+===== toolchain-pins exit=0 status=PASS =====
+warning: adding embedded git repository: jsonc-upstream
+hint: You've added another git repository inside your current repository.
+hint: Clones of the outer repository will not contain the contents of
+hint: the embedded repository and will not know how to obtain it.
+hint: If you meant to add a submodule, use:
+hint:
+hint: 	git submodule add <url> jsonc-upstream
+hint:
+hint: If you added this path by mistake, you can remove it from the
+hint: index with:
+hint:
+hint: 	git rm --cached jsonc-upstream
+hint:
+hint: See "git help submodule" for more information.
+hint: Disable this message with "git config set advice.addEmbeddedRepo false"
+warning: adding embedded git repository: steward
+warning: adding embedded git repository: jsonc-upstream
+hint: You've added another git repository inside your current repository.
+hint: Clones of the outer repository will not contain the contents of
+hint: the embedded repository and will not know how to obtain it.
+hint: If you meant to add a submodule, use:
+hint:
+hint: 	git submodule add <url> jsonc-upstream
+hint:
+hint: If you added this path by mistake, you can remove it from the
+hint: index with:
+hint:
+hint: 	git rm --cached jsonc-upstream
+hint:
+hint: See "git help submodule" for more information.
+hint: Disable this message with "git config set advice.addEmbeddedRepo false"
+warning: adding embedded git repository: steward
+
+===== python-physical_evidence exit=0 status=PASS =====
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.007s
+
+OK
+
+===== python-physical_evidence-O exit=0 status=PASS =====
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.006s
+
+OK
+
+===== python-devtest_expectations exit=0 status=PASS =====
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK
+
+===== python-devtest_expectations-O exit=0 status=PASS =====
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK
+
+===== python-device_harness exit=0 status=PASS =====
+....................................................
+----------------------------------------------------------------------
+Ran 52 tests in 11.983s
+
+OK
+
+===== python-device_harness-O exit=0 status=PASS =====
+....................................................
+----------------------------------------------------------------------
+Ran 52 tests in 11.956s
+
+OK
+
+===== python-startup_gate exit=0 status=PASS =====
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 0.020s
+
+OK
+
+===== python-startup_gate-O exit=0 status=PASS =====
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 0.020s
+
+OK
+
+===== python-startgate exit=0 status=PASS =====
+test_changed_candidate_invalidates_readiness (__main__.Identity.test_changed_candidate_invalidates_readiness) ... ok
+test_identity_alone_is_not_ready (__main__.Identity.test_identity_alone_is_not_ready) ... ok
+test_case_insensitive_driver_names (__main__.Positives.test_case_insensitive_driver_names) ... ok
+test_good_attempt_is_device_ready (__main__.Positives.test_good_attempt_is_device_ready) ... ok
+test_good_attempt_reports_the_measured_loop (__main__.Positives.test_good_attempt_reports_the_measured_loop) ... ok
+test_longer_loop_and_other_sdl_patch_stay_ready (__main__.Positives.test_longer_loop_and_other_sdl_patch_stay_ready) ... ok
+test_dummy_host_run_is_not_device_ready (__main__.RealHostBinary.test_dummy_host_run_is_not_device_ready) ... skipped 'build/ro_host missing (run ./build.sh host) - NOT RUN, not a pass'
+test_first_failing_gate_names_the_problem (__main__.Reporting.test_first_failing_gate_names_the_problem) ... ok
+test_verdicts_are_json_serialisable (__main__.Reporting.test_verdicts_are_json_serialisable) ... ok
+test_audio_backend_missing_from_runtime (__main__.Runtime.test_audio_backend_missing_from_runtime) ... ok
+test_audio_driver_name_must_match_the_port (__main__.Runtime.test_audio_driver_name_must_match_the_port) ... ok
+test_backend_missing_from_runtime (__main__.Runtime.test_backend_missing_from_runtime) ... ok
+test_runtime_offering_a_substitute_is_refused (__main__.Runtime.test_runtime_offering_a_substitute_is_refused) ... ok
+test_runtime_without_telemetry (__main__.Runtime.test_runtime_without_telemetry) ... ok
+test_audio_can_be_required_explicitly (__main__.Startup.test_audio_can_be_required_explicitly) ... ok
+test_audio_substitute_selected (__main__.Startup.test_audio_substitute_selected) ... ok
+test_audio_unavailable_under_ssh_still_proves_video_startup (__main__.Startup.test_audio_unavailable_under_ssh_still_proves_video_startup) ... ok
+test_frame_presented_through_another_driver (__main__.Startup.test_frame_presented_through_another_driver) ... ok
+test_loop_missing (__main__.Startup.test_loop_missing) ... ok
+test_loop_too_short (__main__.Startup.test_loop_too_short) ... ok
+test_missing_cleanup (__main__.Startup.test_missing_cleanup) ... ok
+test_missing_first_frame (__main__.Startup.test_missing_first_frame) ... ok
+test_nonzero_exit (__main__.Startup.test_nonzero_exit) ... ok
+test_renderer_name_with_a_space_still_parses (__main__.Startup.test_renderer_name_with_a_space_still_parses) ... ok
+test_sdk_colour_codes_do_not_hide_the_telemetry (__main__.Startup.test_sdk_colour_codes_do_not_hide_the_telemetry) ... ok
+test_sdl_init_failure (__main__.Startup.test_sdl_init_failure) ... ok
+test_stale_log (__main__.Startup.test_stale_log) ... ok
+test_texture_failure (__main__.Startup.test_texture_failure) ... ok
+test_timeout (__main__.Startup.test_timeout) ... ok
+test_upload_failure (__main__.Startup.test_upload_failure) ... ok
+test_window_failure (__main__.Startup.test_window_failure) ... ok
+test_wrong_backend_selected (__main__.Startup.test_wrong_backend_selected) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.047s
+
+OK (skipped=1)
+
+===== python-startgate-O exit=0 status=PASS =====
+test_changed_candidate_invalidates_readiness (__main__.Identity.test_changed_candidate_invalidates_readiness) ... ok
+test_identity_alone_is_not_ready (__main__.Identity.test_identity_alone_is_not_ready) ... ok
+test_case_insensitive_driver_names (__main__.Positives.test_case_insensitive_driver_names) ... ok
+test_good_attempt_is_device_ready (__main__.Positives.test_good_attempt_is_device_ready) ... ok
+test_good_attempt_reports_the_measured_loop (__main__.Positives.test_good_attempt_reports_the_measured_loop) ... ok
+test_longer_loop_and_other_sdl_patch_stay_ready (__main__.Positives.test_longer_loop_and_other_sdl_patch_stay_ready) ... ok
+test_dummy_host_run_is_not_device_ready (__main__.RealHostBinary.test_dummy_host_run_is_not_device_ready) ... skipped 'build/ro_host missing (run ./build.sh host) - NOT RUN, not a pass'
+test_first_failing_gate_names_the_problem (__main__.Reporting.test_first_failing_gate_names_the_problem) ... ok
+test_verdicts_are_json_serialisable (__main__.Reporting.test_verdicts_are_json_serialisable) ... ok
+test_audio_backend_missing_from_runtime (__main__.Runtime.test_audio_backend_missing_from_runtime) ... ok
+test_audio_driver_name_must_match_the_port (__main__.Runtime.test_audio_driver_name_must_match_the_port) ... ok
+test_backend_missing_from_runtime (__main__.Runtime.test_backend_missing_from_runtime) ... ok
+test_runtime_offering_a_substitute_is_refused (__main__.Runtime.test_runtime_offering_a_substitute_is_refused) ... ok
+test_runtime_without_telemetry (__main__.Runtime.test_runtime_without_telemetry) ... ok
+test_audio_can_be_required_explicitly (__main__.Startup.test_audio_can_be_required_explicitly) ... ok
+test_audio_substitute_selected (__main__.Startup.test_audio_substitute_selected) ... ok
+test_audio_unavailable_under_ssh_still_proves_video_startup (__main__.Startup.test_audio_unavailable_under_ssh_still_proves_video_startup) ... ok
+test_frame_presented_through_another_driver (__main__.Startup.test_frame_presented_through_another_driver) ... ok
+test_loop_missing (__main__.Startup.test_loop_missing) ... ok
+test_loop_too_short (__main__.Startup.test_loop_too_short) ... ok
+test_missing_cleanup (__main__.Startup.test_missing_cleanup) ... ok
+test_missing_first_frame (__main__.Startup.test_missing_first_frame) ... ok
+test_nonzero_exit (__main__.Startup.test_nonzero_exit) ... ok
+test_renderer_name_with_a_space_still_parses (__main__.Startup.test_renderer_name_with_a_space_still_parses) ... ok
+test_sdk_colour_codes_do_not_hide_the_telemetry (__main__.Startup.test_sdk_colour_codes_do_not_hide_the_telemetry) ... ok
+test_sdl_init_failure (__main__.Startup.test_sdl_init_failure) ... ok
+test_stale_log (__main__.Startup.test_stale_log) ... ok
+test_texture_failure (__main__.Startup.test_texture_failure) ... ok
+test_timeout (__main__.Startup.test_timeout) ... ok
+test_upload_failure (__main__.Startup.test_upload_failure) ... ok
+test_window_failure (__main__.Startup.test_window_failure) ... ok
+test_wrong_backend_selected (__main__.Startup.test_wrong_backend_selected) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.029s
+
+OK (skipped=1)
+
+===== board-tests exit=0 status=PASS =====
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 0.023s
+
+OK
+
+===== board-check exit=0 status=PASS =====
+
+===== assets exit=0 status=PASS =====
+
+===== host exit=0 status=PASS =====
+
+===== host-smoke exit=0 status=PASS =====
+
+===== content exit=0 status=PASS =====
+
+===== shops exit=0 status=PASS =====
+
+===== ui exit=0 status=PASS =====
+
+===== golden exit=0 status=PASS =====
+missing or corrupt assets/sprites/novice_m_body.rspr
+player sprites not found in assets, using the placeholder
+missing or corrupt assets/sprites/poring.rspr
+missing or corrupt assets/sprites/lunatic.rspr
+missing or corrupt assets/sprites/fabre.rspr
+0 of 3 monster sprites found, the rest use placeholders
+no ground mesh for assets/maps/playtest.txt, drawing placeholder tiles
+missing or corrupt assets/sprites/npc_portal.rspr
+png assets/ui/sysbox_comparison_lu.png: can't fopen
+png assets/ui/sysbox_comparison_mu.png: can't fopen
+png assets/ui/sysbox_comparison_ru.png: can't fopen
+png assets/ui/sysbox_comparison_lm.png: can't fopen
+png assets/ui/sysbox_comparison_bg.png: can't fopen
+png assets/ui/sysbox_comparison_rm.png: can't fopen
+png assets/ui/sysbox_comparison_ld.png: can't fopen
+png assets/ui/sysbox_comparison_md.png: can't fopen
+png assets/ui/sysbox_comparison_rd.png: can't fopen
+png assets/ui/tab_a_l.png: can't fopen
+png assets/ui/tab_a_m.png: can't fopen
+png assets/ui/tab_a_r.png: can't fopen
+png assets/ui/menu_icon/bt_item.png: can't fopen
+png assets/ui/tab_l.png: can't fopen
+png assets/ui/tab_m.png: can't fopen
+png assets/ui/tab_r.png: can't fopen
+png assets/ui/menu_icon/bt_status.png: can't fopen
+png assets/ui/btn_close.png: can't fopen
+png assets/ui/btn_out_left.png: can't fopen
+png assets/ui/btn_out_mid.png: can't fopen
+png assets/ui/btn_out_right.png: can't fopen
+
+
+===== hostcheck-original exit=1 status=FAIL =====
+engine/test_host_loop.c: In function ‘main’:
+engine/test_host_loop.c:284:5: error: implicit declaration of function ‘putenv’; did you mean ‘setenv’? [-Wimplicit-function-declaration]
+  284 |     putenv("SDL_VIDEODRIVER=dummy");
+      |     ^~~~~~
+      |     setenv
+
+===== hostcheck-gcc-wrapper exit=0 status=PASS =====
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.022s
+
+OK
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.021s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.025s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.012s
+
+OK
+
+===== hostcheck-clang-wrapper exit=0 status=PASS =====
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.019s
+
+OK
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.018s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.012s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.013s
+
+OK
+
+===== arm-qemu-existing-only exit=77 status=SKIPPED =====
+arm: no cross compiler at /tmp/miyoomini-toolchain/bin/arm-linux-gnueabihf-gcc (set MIYOO_TOOLCHAIN)
+
+===== decor-dependencies-confirmed exit=0 status=PASS =====
+
+===== decor-explicit-confirmed exit=0 status=PASS =====
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.022s
+
+OK
+
+===== shellcheck-confirmed exit=0 status=PASS =====
+
+===== performance-host exit=0 status=PASS =====
+
+===== map-prt_fild01 exit=0 status=PASS =====
+
+===== map-prt_fild02 exit=0 status=PASS =====
+
+===== map-prt_fild03 exit=0 status=PASS =====
+
+===== map-prt_fild04 exit=0 status=PASS =====
+
+===== map-prt_fild05 exit=0 status=PASS =====
+
+===== map-prt_fild06 exit=0 status=PASS =====
+
+===== map-prt_fild07 exit=0 status=PASS =====
+
+===== map-izlude exit=0 status=PASS =====
+
+===== map-izlude_in exit=0 status=PASS =====
+
+===== map-prt_church exit=0 status=PASS =====
+
+===== map-prt_castle exit=0 status=PASS =====
+
+===== python-host-syntax exit=0 status=PASS =====
+
+===== screenshot-prontera exit=0 status=PASS =====
+
+===== screenshot-prt_fild08 exit=0 status=PASS =====
+
+===== screenshot-prt_in exit=0 status=PASS =====

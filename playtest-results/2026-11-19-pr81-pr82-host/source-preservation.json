@@ -1,0 +1,11 @@
+{
+  "functional_candidate": "a6534743b013651868047fbac09f9dd679499120",
+  "protected_subtrees": {
+    ".github": "553c2aebb33aa9fa6ae4f955ed4b9c7a4b727330",
+    "build.sh": "6ea4849fce357b01d3498d1c5791e7008f68fefc",
+    "data": "ed6faf8aa5d7a97ae3dc1b1e0673ba1620986b04",
+    "engine": "9661790dd209752b635268833c6ca59a62596e21",
+    "tools": "9b2fb49f7cc8e1c7f6c112fc64bdb071a540b3aa"
+  },
+  "expected_changes": "README.md, CHANGELOG.md, this new evidence directory only"
+}

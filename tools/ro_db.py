@@ -7,7 +7,8 @@
   uv run tools/ro_db.py --rathena <dir> --mp3table <mp3nametable.txt> --conv data/conv MAP [MAP ...]
 
 <dir> holds rAthena files at the pinned commit (docs/sources.md): db/pre-re/mob_db.yml, db/pre-re/item_db_usable.yml,
-db/pre-re/item_db_etc.yml, npc/pre-re/mobs/fields/*.txt, npc/warps/cities/*.txt, npc/pre-re/warps/fields/*.txt
+db/pre-re/item_db_etc.yml, npc/pre-re/mobs/fields/*.txt, npc/warps/cities/*.txt, npc/pre-re/warps/fields/*.txt,
+npc/re/warps/cities/izlude.txt (RENEWAL_LAYOUT)
 (any layout: files are found by name under <dir>). Each MAP must already be converted (data/conv/maps/MAP.rmap).
 
 Writes, all little-endian:
@@ -59,6 +60,10 @@ MODE_BITS = {"CanMove": 0x1, "Looter": 0x2, "Aggressive": 0x4, "Assist": 0x8, "C
              "NoRandomWalk": 0x20, "NoCast": 0x40, "CanAttack": 0x80, "CastSensorChase": 0x200, "ChangeChase": 0x400,
              "Angry": 0x800, "ChangeTargetMelee": 0x1000, "ChangeTargetChase": 0x2000, "TargetWeak": 0x4000,
              "RandomTarget": 0x8000, "Mvp": 0x80000, "KnockBackImmune": 0x200000}
+# Maps whose layout in a current client data.grf is the renewal rebuild: pre-renewal rAthena still sends its warps to
+# the old map's cells (prt_fild08 -> izlude 35,78 lands in a wall of the 268x300 map). Warps to or from these maps
+# come from npc/re/warps/cities/<map>.txt instead ("Updated to match the new Izlude Map"); all game rules stay pre-re.
+RENEWAL_LAYOUT = {"izlude"}
 STARTER_ITEMS = ["Red_Potion", "Orange_Potion", "Yellow_Potion", "White_Potion", "Blue_Potion", "Wing_Of_Fly", "Wing_Of_Butterfly"]
 
 
@@ -150,13 +155,17 @@ def main():
             elif kind == "shop":
                 name = parts[2].split("#")[0].strip()
                 v = [t.strip() for t in parts[3].split(",")]
-                sprite_id = int(v[0])
+                # a job id (4_F_02 = 117), or since the newer scripts its constant name without JT_ (4_F_ALCHE_A)
+                sprite_id = int(v[0]) if v[0].lstrip("-").isdigit() else v[0].lower()
                 shop_items = [int(t.split(":")[0]) for t in v[1:] if t]
                 d = int(loc[3]) if len(loc) > 3 else 0
                 npcs[m].append((int(loc[1]), h - 1 - int(loc[2]), d, name, sprite_id, shop_items))
             elif kind == "warp":
                 v = [s.strip() for s in parts[3].split(",")]
                 xs, ys, dest, dx, dy = int(v[0]), int(v[1]), v[2].lower(), int(v[3]), int(v[4])
+                renewal_file = "re" in f.relative_to(a.rathena).parts
+                if renewal_file != (m in RENEWAL_LAYOUT or dest in RENEWAL_LAYOUT):
+                    continue
                 if dest not in maps:
                     skipped_warps += 1
                     continue
@@ -219,7 +228,7 @@ def main():
         blob += struct.pack("<BHHHHIH", ITYPE.get(e.get("Type", "Etc"), 6), hp0, hp1, sp0, sp1, e.get("Buy", 0),
                             e.get("Weight", 0))
     (out_db / "items.rdb").write_bytes(bytes(blob))
-    (out_db / "sprites.txt").write_text("".join(e["AegisName"].lower() + "\n" for e in mobs), encoding="ascii")
+    (out_db / "sprites.txt").write_text("".join(e["AegisName"].lower() + "\n" for e in mobs), encoding="ascii", newline="\n")
 
     bgm = {}
     for line in a.mp3table.read_bytes().decode("euc-kr", "replace").splitlines():
@@ -237,7 +246,7 @@ def main():
         blob += struct.pack("<H", len(npcs[m]))
         for x, y, d, name, sid, shop in npcs[m]:
             shop = [i for i in shop if i in known_ids][:32]
-            spr = jobs.get(sid, "")
+            spr = jobs.get(sid, "") if isinstance(sid, int) else (sid if sid in jobs.values() else "")
             if not spr:
                 raise SystemExit(f"{m}: npc {name}: sprite id {sid} not in npc.hpp")
             npc_sprites.add(spr)
@@ -246,9 +255,9 @@ def main():
         (a.conv / "maps" / f"{m}.rinfo").write_bytes(bytes(blob))
         print(f"{m}: bgm {bgm.get(m, '-')}, {len(spawns[m])} spawn lines "
               f"({sum(s[1] for s in spawns[m])} monsters), {len(warps[m])} warps, {len(npcs[m])} shops")
-    (out_db / "bgm.txt").write_text("".join(sorted({bgm[m] + "\n" for m in maps if bgm.get(m)})), encoding="ascii")
-    (out_db / "npc_sprites.txt").write_text("".join(n + "\n" for n in sorted(npc_sprites)), encoding="ascii")
-    (out_db / "item_ids.txt").write_text("".join(f"{e['Id']}\n" for e in items), encoding="ascii")
+    (out_db / "bgm.txt").write_text("".join(sorted({bgm[m] + "\n" for m in maps if bgm.get(m)})), encoding="ascii", newline="\n")
+    (out_db / "npc_sprites.txt").write_text("".join(n + "\n" for n in sorted(npc_sprites)), encoding="ascii", newline="\n")
+    (out_db / "item_ids.txt").write_text("".join(f"{e['Id']}\n" for e in items), encoding="ascii", newline="\n")
     print(f"mobs.rdb: {len(mobs)} monsters ({', '.join(e['Name'] for e in mobs)})")
     print(f"items.rdb: {len(items)} items; not in item_db: {missing_items or 'none'}; "
           f"warps to maps outside the slice skipped: {skipped_warps}")
