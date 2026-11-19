@@ -1,19 +1,39 @@
-# RO Miyoo
+<h1 align="center">RO Miyoo</h1>
 
-[![host-tests](https://github.com/YoshKoz/ro-miyoo/actions/workflows/host-tests.yml/badge.svg?branch=main)](https://github.com/YoshKoz/ro-miyoo/actions/workflows/host-tests.yml)
-[![lint](https://github.com/YoshKoz/ro-miyoo/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/YoshKoz/ro-miyoo/actions/workflows/lint.yml)
-[![standalone-host](https://github.com/YoshKoz/ro-miyoo/actions/workflows/standalone-host.yml/badge.svg?branch=main)](https://github.com/YoshKoz/ro-miyoo/actions/workflows/standalone-host.yml)
-[![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-[![status: alpha](https://img.shields.io/badge/status-alpha-yellow.svg)](docs/progress.md)
+<p align="center"><strong>Offline Ragnarok Online for the Miyoo Mini Plus</strong><br>Pre-renewal · Single player · Onion OS</p>
 
-[Build and install](BUILD.md) · [Architecture](ARCHITECTURE.md) · [Performance budget](docs/perf-budget.md) ·
-[Task board](BOARD.md) · [Changelog](CHANGELOG.md) · [Device checklist](packaging/PLAYTEST.md)
+<p align="center">
+  <a href="https://github.com/YoshKoz/ro-miyoo/actions/workflows/host-tests.yml"><img src="https://github.com/YoshKoz/ro-miyoo/actions/workflows/host-tests.yml/badge.svg?branch=main" alt="host-tests"></a>
+  <a href="https://github.com/YoshKoz/ro-miyoo/actions/workflows/lint.yml"><img src="https://github.com/YoshKoz/ro-miyoo/actions/workflows/lint.yml/badge.svg?branch=main" alt="lint"></a>
+  <a href="https://github.com/YoshKoz/ro-miyoo/actions/workflows/standalone-host.yml"><img src="https://github.com/YoshKoz/ro-miyoo/actions/workflows/standalone-host.yml/badge.svg?branch=main" alt="standalone-host"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="license: GPL-3.0"></a>
+  <a href="docs/progress.md"><img src="https://img.shields.io/badge/status-alpha-yellow.svg" alt="status: alpha"></a>
+</p>
 
-A single-player, offline Ragnarok Online game for the **Miyoo Mini Plus running Onion OS**.
-One C99 program draws a 640×480 RGB565 framebuffer in software. No RO server, database service,
+<p align="center">
+  <a href="#what-it-looks-like">🖼️ <strong>Gallery</strong></a> ·
+  <a href="#what-works-today">⚔️ <strong>Gameplay</strong></a> ·
+  <a href="#run-on-a-pc">💻 <strong>PC build</strong></a> ·
+  <a href="#controls-and-saves">🎮 <strong>Controls</strong></a> ·
+  <a href="#build-and-install-on-miyoo">📦 <strong>Miyoo install</strong></a>
+</p>
+
+<p align="center"><a href="docs/media/prontera-building.png"><img src="docs/media/prontera-building.png" width="640" alt="A building in Prontera, captured on the Miyoo Mini Plus"></a></p>
+
+RO Miyoo’s C99 engine draws a 640×480 RGB565 framebuffer in software. No RO server, database service,
 network connection or OpenGL context is needed to play. The target is pre-renewal, pre-trans
 content, base level 99, roughly 60 fps and under 48 MB of device memory. This is an alpha;
 the complete game is still being built.
+
+## What it looks like
+
+Earlier device captures show two sides of Prontera. Select either picture for the full-size view.
+
+| Gift Merchant stall | Inside the weapon shop |
+|:---:|:---:|
+| [![Gift Merchant stall in Prontera](docs/media/prontera-shop-stall.png)](docs/media/prontera-shop-stall.png) | [![Weapon dealers beside a gap in the wall geometry](docs/media/prt_in-weapon-dealers.png)](docs/media/prt_in-weapon-dealers.png) |
+
+The black wedge inside the weapon shop is a known wall-geometry gap.
 
 ## What works today
 
@@ -131,16 +151,6 @@ The launcher rotates logs and event traces in the app folder. For the same event
 Follow the [physical checklist](packaging/PLAYTEST.md) for hand-play and the
 [guarded harness guide](docs/device-harness-hardening.md) for automated device work.
 
-## What it looks like
-
-Device framebuffer captures from earlier builds, using converted client artwork:
-
-![Gift Merchant stall in Prontera](docs/media/prontera-shop-stall.png)
-
-![Weapon dealers inside a Prontera shop; a wall-geometry gap remains](docs/media/prt_in-weapon-dealers.png)
-
-The black wedge in the shop is a known wall-geometry gap.
-
 ## Remaining work
 
 1. **Finish the player-facing progression.** Add job-change/Kafra NPCs to converted content and their dialogue, expose
@@ -162,6 +172,8 @@ The black wedge in the shop is a known wall-geometry gap.
 still need reconciliation with the later Track A merges.
 
 ## Project layout and contributing
+
+[Build and install](BUILD.md) · [Architecture](ARCHITECTURE.md) · [Performance budget](docs/perf-budget.md) · [Task board](BOARD.md) · [Changelog](CHANGELOG.md) · [Device checklist](packaging/PLAYTEST.md)
 
 `engine/` contains the game and C tests; `tools/` holds converters and test/board tooling;
 `toolchain/` builds pinned SDL dependencies; `packaging/` contains Onion launchers;
