@@ -1,6 +1,8 @@
 # Gecoördineerd 2x10 AI Werkpakketten- & Rapportageplan — RO Miyoo
 
-Dit document regelt de werkverdeling, bestandsgrenzen (zodat er **nul merge-conflicten** ontstaan) en het vaste rapportageformat tussen de twee samenwerkende AI-agenten op `YoshKoz/ro-miyoo`.
+**Verplicht vóór iedere taak:** lees de actuele [docs/SAMENWERKING.md](SAMENWERKING.md) op GitHub main. Die pagina bepaalt reserveringen, exclusieve bestandsgrenzen, één integrator voor gedeelde documentatie en de gezamenlijke afronding van PR #81/#82. Claim geen werk uitsluitend in een lokale branch.
+
+Dit document regelt de werkverdeling, bestandsgrenzen en integratie-afspraken om overlap en merge-conflicten te beperken en het vaste rapportageformat tussen de twee samenwerkende AI-agenten op `YoshKoz/ro-miyoo`.
 
 > **Belangrijke randvoorwaarde van Yoshi:**
 > Fysieke Miyoo Mini Plus hardwaretests worden **uitgesteld** tot er een grote, volledig softwarematig geteste build staat. Elke AI verifieert zijn werkpakketten daarom uitputtend op de host (`bash build.sh test` onder zowel `gcc` als `clang` met `-Werror`, ASan/UBSan, `tools/hostcheck.sh` en de Python/C-testsuites).
@@ -17,7 +19,7 @@ Om te voorkomen dat twee AI's tegelijkertijd in dezelfde C- of Python-bestanden 
 | **Track B (`WP-B01` t/m `WP-B10`)** | **AI-2 (Pipeline, Assets, UI, Render & Content)** | `ro_mob_scan.py` pipeline-koppeling, 14-map & 2e-regio conversie, HUD/Status/Item/Equip UI, Job sprites & ground drops, warp/decor rendering, content- & golden-frame-tests | `tools/ro_mob_scan.py`, `tools/test_mob_scan.py`, `tools/ro_assets.sh`, `tools/ro_db.py`, `tools/ro_decor.py`, `engine/ui.h`, `engine/ui.c`, `engine/render.h`, `engine/render.c`, `engine/test_ui.c`, `engine/test_ui_golden.h`, `engine/test_content.c`, `tools/check_host_edges.py`, `BUILD.md`, `docs/worklog-track-b.md` |
 
 **Gedeelde documentatie (`CHANGELOG.md`, `AGENTS.md`, `TODO.md`, `BOARD.md`):**
-- Elke AI logt zijn eigen voortgang en testbewijs in zijn eigen logbestand (`docs/worklog-track-a.md` resp. `docs/worklog-track-b.md`) en voegt bij zijn PR een eigen sectie toe bovenaan `CHANGELOG.md`.
+- Elke AI logt voortgang/testbewijs alleen in het exclusief gereserveerde taak- of spoorlogboek. Changelog- en README-teksten gaan als voorstel naar de integrator. Alleen die integrator past gedeelde bestanden achtereenvolgens aan; zie SAMENWERKING.md. Een eigen PR is geen toestemming om zelf bovenaan CHANGELOG.md te schrijven.
 
 ---
 
@@ -106,7 +108,7 @@ Om te voorkomen dat twee AI's tegelijkertijd in dezelfde C- of Python-bestanden 
 
 ### Fase 3: De 50 Nieuwe Werkpakketten voor Track A (`WP-A11` t/m `WP-A60`)
 
-Alle 50 werkpakketten (`WP-A11` t/m `WP-A60`) blijven strikt binnen de bestandsgrenzen van **Track A** (`engine/ro_jobs.*`, `engine/core.*`, `engine/test_jobs.c`, `engine/test_gameplay.c`, `engine/test_regress.c`, `docs/*`, `CHANGELOG.md`, `AGENTS.md`).
+Alle 50 werkpakketten (`WP-A11` t/m `WP-A60`) blijven strikt binnen de bestandsgrenzen van **Track A** (`engine/ro_jobs.*`, `engine/core.*`, `engine/test_jobs.c`, `engine/test_gameplay.c`, `engine/test_regress.c`, de expliciet toegewezen Track A-documenten (geen `docs/*`-wildcard), `CHANGELOG.md`, `AGENTS.md`).
 
 #### Cluster 1 (`WP-A11`..`WP-A15`): 2-2 Tweede Klassen & Super Novice
 - [x] **`WP-A11` (2-2 Job IDs & Pre-Renewal Specs):** Voeg alle 7 originele `2-2` klassen (`RO_JOB_CRUSADER=13`, `RO_JOB_MONK=14`, `RO_JOB_SAGE=15`, `RO_JOB_ROGUE=16`, `RO_JOB_ALCHEMIST=17`, `RO_JOB_BARD=18`, `RO_JOB_DANCER=19`) toe aan `engine/ro_jobs.h` & `engine/ro_jobs.c` met exacte pre-renewal `HpFactor`, `HpIncrease`, `SpIncrease` en `MaxWeight`.
