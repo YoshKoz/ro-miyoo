@@ -174,7 +174,10 @@ class TestBatchAScannerGuards(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp);valid = root/'valid.txt';valid.write_text('prontera,0,0\tmonster\tFixture\t1002,2\n')
             empty = root/'empty';empty.mkdir()
-            for paths in [[str(root/'missing')], [str(empty)], [str(valid), str(root/'missing')]]:
+            import os
+            special = root/'fifo'
+            if hasattr(os, 'mkfifo'): os.mkfifo(special)
+            for paths in [[str(root/'missing')], [str(empty)], [str(valid), str(root/'missing')]] + ([[str(special)]] if hasattr(os, 'mkfifo') else []):
                 with self.subTest(paths=paths):
                     rc, out, err = self.cli(['--spawns', *paths, '--format', 'json'])
                     self.assertEqual(rc, 77);self.assertEqual(out, '');self.assertIn('BLOCKED', err)

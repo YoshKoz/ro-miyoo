@@ -273,7 +273,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     spawn_paths = [Path(value) for value in args.spawns]
-    missing = [str(path) for path in spawn_paths if not path.exists()]
+    missing = [str(path) for path in spawn_paths if not (path.is_file() or path.is_dir())]
     empty = [str(path) for path in spawn_paths if path.is_dir() and not any(path.rglob("*.txt"))]
     if missing or empty:
         print("BLOCKED: missing or empty spawn inputs: " + ", ".join(missing + empty), file=sys.stderr)
