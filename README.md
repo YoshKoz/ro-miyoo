@@ -133,13 +133,11 @@ Follow the [physical checklist](packaging/PLAYTEST.md) for hand-play and the
 
 ## What it looks like
 
-Device framebuffer captures from earlier builds, using converted client artwork:
+Host captures (640x480 framebuffer) using converted client artwork:
 
 ![Gift Merchant stall in Prontera](docs/media/prontera-shop-stall.png)
 
-![Weapon dealers inside a Prontera shop; a wall-geometry gap remains](docs/media/prt_in-weapon-dealers.png)
-
-The black wedge in the shop is a known wall-geometry gap.
+![Weapon dealers inside a Prontera shop](docs/media/prt_in-weapon-dealers.png)
 
 ## Remaining work
 

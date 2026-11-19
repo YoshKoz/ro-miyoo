@@ -7,17 +7,26 @@ no trees and its ground lightmap shows their shadows as dark blocks. This tool f
   ro_decor.py <rawmaps/MAP/manifest.json> --out assets [--ppu 5.2] [--prefix 나무잡초꽃/ ...]
 
 Reads the models and textures that `extract-grf.mjs --maps` already unpacked (see the manifest),
-renders each distinct model once, orthographically, from the south at a fixed pitch, and writes:
+renders each distinct model once and writes:
 
   <out>/decor/<map>/<n>.png  one RGBA billboard per model type
   <out>/maps/<map>.rdec      placements (format below)
 
 .rdec, little-endian:
-  "RDE2", u16 n_types, u16 n_inst
+  "RDE3", u16 n_types, u16 n_inst
   n_types x { u16 w, h, ax, ay, flags, fw_x100, fd_x100 }
       PNG size and foot anchor in pixels (decor/<index>.png); flags bit 0 = flat model; fw/fd = the model's
       footprint in cells (only for flat models, which are drawn as a ground-plane quad instead of a billboard)
-  n_inst  x { u16 type, f32 x, f32 y, u16 scale_x100 }   x,y in GAT cells (the .rmap grid)
+  n_inst  x { u16 type, f32 x, f32 y, u16 scale_x100, i16 lift }
+      x,y in GAT cells (the .rmap grid); lift = screen px the model sits above the ground (a lamp on a wall, a
+      pot on a table), at scale 1
+
+Models are transformed the way the client does it (roBrowser src/Loaders/Model.js): per node T(pos) R S, the
+offset matrix as stored (column-major), the instance's Z/X/Y rotation and scale, and the model's bounding box
+centre (bottom for height) on the RSW position. The engine draws the ground as a plan view, so billboards use
+the matching oblique projection: a point on the ground lands exactly on its cell and height goes straight up
+the screen. A 30-degree perspective pitch squashed every footprint to half its depth, which pulled walls,
+stalls and furniture off the cells the GAT blocks.
 
 Flat models (flower beds, floor blocks, tree bases, graves: h < FLAT_RATIO of the footprint) are rendered from
 directly above and drawn lying on the ground, because the client draws them as 3D geometry on the ground plane:
@@ -41,10 +50,8 @@ from PIL import Image
 # not the 40 of the public spec. Found empirically (see docs/progress.md), so scan for records.
 RSW_REC = 252
 RSW_FILE, RSW_POS, RSW_ROT, RSW_SCALE = 56, 216, 228, 240
-# RSW yaw (degrees about the vertical axis) -> this renderer's turn direction; checked against the GAT walls
-YAW_SIGN = 1
 # instance turns are rounded to this step so a map keeps a few billboards per model, not one per placement
-YAW_STEP = 45
+YAW_STEP = 15
 # near-round models (trees, grass, flowers) look the same from every side: one billboard each
 ROUND_PREFIXES = ("나무잡초꽃/",)
 # A model is laid on the ground when it is flatter than it is wide in either direction and no taller than this many
@@ -53,6 +60,8 @@ ROUND_PREFIXES = ("나무잡초꽃/",)
 FLAT_MAX_HEIGHT = 1.2
 # .rdec type flag: the image is a plan view that lies on the ground
 DEC_FLAT = 1
+# screen px of height per px of ground depth: the view looks down at 60 degrees, as the billboards always did
+HEIGHT_K = math.cos(math.radians(30))
 
 
 class Reader:
@@ -75,8 +84,9 @@ class Reader:
 
 
 def parse_rsm(data):
-    """GRSM v1.x: textures + nodes (vertices, texcoords, faces, transform). Animation is ignored.
-    RSM 2.x (a different layout, newer clients) raises ValueError and the model is skipped."""
+    """GRSM v1.x: textures + nodes (vertices, texcoords, faces, transform). Animation is ignored except the first
+    rotation keyframe, which the client uses as the node's rest pose. RSM 2.x (a different layout, newer clients)
+    raises ValueError and the model is skipped."""
     r = Reader(data)
     if r.raw(4) != b"GRSM":
         raise ValueError("not an RSM file")
@@ -88,14 +98,14 @@ def parse_rsm(data):
         r.take("B")                                # alpha
     r.raw(16)
     textures = [r.name() for _ in range(r.take("i"))]
-    r.name()                                       # main node
+    main = r.name()
     nodes = []
     for _ in range(r.take("i")):
         n = {"name": r.name(), "parent": r.name()}
         n["tex"] = [r.take("i") for _ in range(r.take("i"))]
         n["offm"] = [r.take("f") for _ in range(9)]
         n["offt"] = [r.take("f") for _ in range(3)]
-        n["pos"] = [r.take("f") for _ in range(3)]  # child nodes: offset from the parent (roBrowser Model.js)
+        n["pos"] = [r.take("f") for _ in range(3)]
         n["angle"] = r.take("f")
         n["axis"] = [r.take("f") for _ in range(3)]
         n["scale"] = [r.take("f") for _ in range(3)]
@@ -115,58 +125,105 @@ def parse_rsm(data):
         n["faces"] = faces
         if ver >= 15:
             r.raw(16 * r.take("i"))                # position keyframes (RSM 1.5+ only, roBrowser Model.js)
-        r.raw(20 * r.take("i"))                    # rotation keyframes
+        keys = [r.take("i4f") for _ in range(r.take("i"))]
+        n["quat"] = keys[0][1:] if keys else None  # (frame, qx, qy, qz, qw)
         nodes.append(n)
-    return {"textures": textures, "nodes": nodes}
+    return {"textures": textures, "nodes": nodes, "main": main}
 
 
-def node_transform(n):
-    """(3x3, translation) of node n in its parent's space: T(pos) R(angle, axis) S(scale); the root node has no pos."""
-    m = np.diag(np.array(n["scale"], dtype=np.float64))
-    ax = np.array(n["axis"])
+def _rot(angle, axis):
+    """4x4 rotation about axis (gl-matrix mat4.rotate)."""
+    m = np.eye(4)
+    ax = np.array(axis, dtype=np.float64)
     L = np.linalg.norm(ax)
-    if L > 1e-6 and abs(n["angle"]) > 1e-6:
-        x, y, z = ax / L
-        c, s = math.cos(n["angle"]), math.sin(n["angle"])
-        R = np.array([[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
-                      [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
-                      [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]])
-        m = R @ m
-    return m, (np.zeros(3) if not n["parent"] else np.array(n["pos"], dtype=np.float64))
+    if L < 1e-6 or abs(angle) < 1e-9:
+        return m
+    x, y, z = ax / L
+    c, s = math.cos(angle), math.sin(angle)
+    m[:3, :3] = [[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
+                 [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
+                 [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]]
+    return m
 
 
-def node_vertices(n, nodes):
-    """Model-space vertices of node n: its own offset matrix, then its transform and every ancestor's. Child nodes
-    used to be drawn at the root's origin, which pulled multi-part models (signs, lamps, stalls) apart."""
-    w = np.array(n["verts"], dtype=np.float64) @ np.array(n["offm"]).reshape(3, 3).T + np.array(n["offt"])
-    seen = set()
-    while n is not None and n["name"] not in seen:
-        seen.add(n["name"])
-        m, t = node_transform(n)
-        w = w @ m.T + t
-        n = nodes.get(n["parent"]) if n["parent"] and n["parent"] != n["name"] else None
-    return w                                       # +y is up
+def _quat(q):
+    m = np.eye(4)
+    x, y, z, w = np.array(q, dtype=np.float64) / (np.linalg.norm(q) or 1.0)
+    m[:3, :3] = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                 [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                 [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+    return m
 
 
-def model_extent(path) -> tuple[float, float, float]:
+def _trans(t):
+    m = np.eye(4)
+    m[:3, 3] = t
+    return m
+
+
+def _scale(s):
+    return np.diag([s[0], s[1], s[2], 1.0])
+
+
+def model_vertices(model):
+    """Per node, its vertices in model space (RO axes: x east, y down, z north), as roBrowser's
+    RSM.Node.calcBoundingBox computes them: parent matrix * T(pos) * R (first rotation keyframe if any) * S, then,
+    for the vertices only, T(offset) unless the model has a single node, and the stored 3x3 read column-major."""
+    nodes = model["nodes"]
+    by_name = {n["name"]: n for n in nodes}
+    only = len(nodes) == 1
+    mats = {}
+
+    def node_matrix(n, depth=0):
+        if n["name"] in mats:
+            return mats[n["name"]]
+        p = by_name.get(n["parent"]) if n["parent"] and n["parent"] != n["name"] and depth < 64 else None
+        m = (node_matrix(p, depth + 1) if p is not None else np.eye(4)) @ _trans(n["pos"])
+        m = m @ (_quat(n["quat"]) if n["quat"] else _rot(n["angle"], n["axis"])) @ _scale(n["scale"])
+        mats[n["name"]] = m
+        return m
+
+    out = []
+    for n in nodes:
+        m = node_matrix(n)
+        if not only:
+            m = m @ _trans(n["offt"])
+        off = np.eye(4)
+        off[:3, :3] = np.array(n["offm"], dtype=np.float64).reshape(3, 3).T
+        m = m @ off
+        v = np.array(n["verts"], dtype=np.float64).reshape(-1, 3)
+        out.append(v @ m[:3, :3].T + m[:3, 3])
+    return out
+
+
+def instance_vertices(model, rot=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0)):
+    """Per node, vertices relative to the RSW position, as (east, north, up) in RO world units. The client puts the
+    model's bounding-box centre (x, z) and its bottom (max y; RO's y points down) on the position, then applies the
+    instance's Z, X, Y rotation and scale (roBrowser RSM.createInstance)."""
+    per = model_vertices(model)
+    allv = np.vstack(per)
+    lo, hi = allv.min(axis=0), allv.max(axis=0)
+    c = np.array([(lo[0] + hi[0]) / 2, hi[1], (lo[2] + hi[2]) / 2])
+    m = (_rot(math.radians(rot[2]), (0, 0, 1)) @ _rot(math.radians(rot[0]), (1, 0, 0))
+         @ _rot(math.radians(rot[1]), (0, 1, 0)) @ _scale(scale))[:3, :3]
+    return [np.stack([w[:, 0], w[:, 2], -w[:, 1]], axis=1) for w in ((v - c) @ m.T for v in per)]
+
+
+def model_extent(model) -> tuple[float, float, float]:
     """(width, depth, height) of a model in RO cells, from its own bounding box."""
-    model = parse_rsm(Path(path).read_bytes())
-    nodes = {n["name"]: n for n in model["nodes"]}
-    v = np.vstack([node_vertices(n, nodes) for n in model["nodes"]])
+    v = np.vstack(instance_vertices(model))
     ext = (v.max(axis=0) - v.min(axis=0)) / 5.0
-    return float(ext[0]), float(ext[2]), float(ext[1])
+    return float(ext[0]), float(ext[1]), float(ext[2])
 
 
-def render_model(path, tex_path, ppu, yaw_deg=0.0, pitch_deg=30.0, pad=2):
-    """Z-buffered orthographic render, the model turned yaw_deg about the vertical axis (the RSW instance rotation).
-    Returns (RGBA image, (anchor_x, anchor_y), (footprint_w, footprint_d)) or None; the anchor is the model's pivot,
-    the centre of its unturned bounding box, which is the point the RSW position places. pitch_deg=90 is the plan
-    view used for flat models, which are drawn lying on the ground."""
-    model = parse_rsm(Path(path).read_bytes())
-    nodes = {n["name"]: n for n in model["nodes"]}
+def render_model(model, tex_path, ppu, rot=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0), flat=False, pad=2):
+    """Z-buffered render of one model instance. A billboard is an oblique view: ground point (e, n) lands at
+    (e, -n) * ppu exactly as the plan-view ground does, and height goes up the screen by HEIGHT_K. A flat model is
+    a plan view centred on the position. Returns (RGBA image, (anchor_x, anchor_y), (footprint_w, footprint_d))
+    or None; the anchor is the RSW position on the ground, the footprint (cells) is only meaningful when flat."""
+    per = instance_vertices(model, rot, scale)
     cache, tris = {}, []
-    for n in model["nodes"]:
-        w = node_vertices(n, nodes)
+    for n, w in zip(model["nodes"], per):
         for vi, ti, tid in n["faces"]:
             name = model["textures"][n["tex"][tid] if tid < len(n["tex"]) else 0].replace("\\", "/")
             if name not in cache:
@@ -177,22 +234,23 @@ def render_model(path, tex_path, ppu, yaw_deg=0.0, pitch_deg=30.0, pad=2):
     if not tris:
         return None
     allv = np.vstack([t[0] for t in tris])
-    cx = (allv[:, 0].min() + allv[:, 0].max()) / 2
-    cz = (allv[:, 2].min() + allv[:, 2].max()) / 2
-    y0 = allv[:, 1].min()
-    pit = math.radians(pitch_deg)
-    cy, sy = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
+    k = 0.0 if flat else HEIGHT_K
 
     def project(p):
-        x0, y, z0 = p[:, 0] - cx, p[:, 1] - y0, p[:, 2] - cz
-        x, z = x0 * cy + z0 * sy * YAW_SIGN, z0 * cy - x0 * sy * YAW_SIGN
-        return x * ppu, -(y * math.cos(pit) + z * math.sin(pit)) * ppu, -z * math.cos(pit) + y * math.sin(pit)
+        e, n, u = p[:, 0], p[:, 1], p[:, 2]
+        return e * ppu, -(n + u * k) * ppu, u - n * k
 
     pts = [project(t[0]) for t in tris]
-    minx = min(p[0].min() for p in pts) - pad
-    miny = min(p[1].min() for p in pts) - pad
-    W = math.ceil(max(p[0].max() for p in pts) + pad - minx)
-    H = math.ceil(max(p[1].max() for p in pts) + pad - miny)
+    if flat:
+        # the quad is drawn centred on the position, so the plan view must be too
+        hx = float(np.abs(allv[:, 0]).max()) * ppu + pad
+        hy = float(np.abs(allv[:, 1]).max()) * ppu + pad
+        minx, miny, W, H = -hx, -hy, max(1, math.ceil(2 * hx)), max(1, math.ceil(2 * hy))
+    else:
+        minx = min(p[0].min() for p in pts) - pad
+        miny = min(p[1].min() for p in pts) - pad
+        W = math.ceil(max(p[0].max() for p in pts) + pad - minx)
+        H = math.ceil(max(p[1].max() for p in pts) + pad - miny)
     img = np.zeros((H, W, 4), np.uint8)
     zbuf = np.full((H, W), -1e9)
     for (_, uv, tex), (sx, sy, dp) in zip(tris, pts):
@@ -219,12 +277,11 @@ def render_model(path, tex_path, ppu, yaw_deg=0.0, pitch_deg=30.0, pad=2):
         win = inside & (c[..., 3] > 128) & (z > zbuf[ya:yb + 1, xa:xb + 1])
         zbuf[ya:yb + 1, xa:xb + 1][win] = z[win]
         img[ya:yb + 1, xa:xb + 1][win] = c[win]
-    # the anchor is the model's foot in image px; W/H are ceil'd and minx/miny rounded, so it can land a pixel
+    # the anchor is the position in image px; W/H are ceil'd and minx/miny rounded, so it can land a pixel
     # or two outside the bitmap. ro_rdec_parse rejects the whole map for that, so clamp it to the image.
     ax = min(max(round(-minx), 0), W)
     ay = min(max(round(-miny), 0), H)
-    return Image.fromarray(img, "RGBA"), (ax, ay), (float(allv[:, 0].max() - allv[:, 0].min()) / 5.0,
-                                                     float(allv[:, 2].max() - allv[:, 2].min()) / 5.0)
+    return Image.fromarray(img, "RGBA"), (ax, ay), (W / ppu / 5.0, H / ppu / 5.0)
 
 
 def rsw_models(d):
@@ -246,11 +303,24 @@ def rsw_models(d):
     return out
 
 
-def gnd_size(path):
-    d = Path(path).read_bytes()
-    if d[:4] != b"GRGN":
+def gnd_heights(path):
+    """(w, h, alt) for a GND: alt[y][x] = mean corner altitude of cell (x, y), RO y-down units, row 0 = south."""
+    r = Reader(Path(path).read_bytes())
+    if r.raw(4) != b"GRGN":
         raise ValueError("not a GND file")
-    return struct.unpack_from("<II", d, 6)
+    r.raw(2)
+    w, h = r.take("II")
+    r.raw(4)
+    n_tex, name_len = r.take("II")
+    r.raw(n_tex * name_len)
+    n_lm, lx, ly, lc = r.take("Iiii")
+    r.raw(n_lm * lx * ly * lc * 4)
+    r.raw(40 * r.take("I"))
+    alt = np.zeros((h, w))
+    for i in range(w * h):
+        alt[i // w, i % w] = sum(r.take("4f")) / 4
+        r.raw(12)
+    return w, h, alt
 
 
 def main():
@@ -274,32 +344,39 @@ def main():
     models = {k.lower(): root / v for k, v in man["models"].items()}
     textures = {k.replace("\\", "/").lower(): root / v for k, v in man["textures"].items()}
     tex_path = lambda n: textures.get(n.lower())
-    gw, gh = gnd_size(root / man["files"]["gnd"])
+    gw, gh, alt = gnd_heights(root / man["files"]["gnd"])
     inst = rsw_models((root / man["files"]["rsw"]).read_bytes())
 
     types, sprites, placed = {}, [], []
     skipped = {}
-    flat_cache = {}   # model path -> (is_flat, footprint_w, footprint_d)
+    parsed = {}   # model path -> (model, is_flat) or None
     for name, pos, rot, sc in inst:
-        # a flat model is drawn from above and laid on the ground, so its instance rotation is baked as 0: the quad
-        # the renderer draws is axis-aligned and a rotated bed only differs by its own outline
-        mpath = models.get(name.lower())
-        if mpath is not None and mpath not in flat_cache:
-            try:
-                w, d, h = model_extent(mpath)
-            except (ValueError, struct.error, IndexError):
-                w = d = h = 0.0
-            flat_cache[mpath] = (h <= FLAT_MAX_HEIGHT and h < min(w, d), w, d)
-        flat = flat_cache.get(mpath, (False, 0.0, 0.0))[0] if mpath else False
-        yaw = 0 if (flat or name.startswith(ROUND_PREFIXES)) else round(rot[1] / YAW_STEP) * YAW_STEP % 360
-        key = (name.lower(), yaw)
-        if (not any(name.startswith(p) for p in prefixes) or any(e in name for e in excludes)
-                or key[0] not in models):
+        mp = models.get(name.lower())
+        if (not any(name.startswith(p) for p in prefixes) or any(e in name for e in excludes) or mp is None):
             skipped[name] = skipped.get(name, 0) + 1
             continue
+        if mp not in parsed:
+            try:
+                model = parse_rsm(mp.read_bytes())
+                w, d, h = model_extent(model)
+                parsed[mp] = (model, h <= FLAT_MAX_HEIGHT and h < min(w, d))
+            except (ValueError, struct.error, IndexError) as e:
+                print(f"skip {name}: {e}", file=sys.stderr)
+                parsed[mp] = None
+        if parsed[mp] is None:
+            skipped[name] = skipped.get(name, 0) + 1
+            continue
+        model, flat = parsed[mp]
+        yaw = 0 if name.startswith(ROUND_PREFIXES) else round(rot[1] / YAW_STEP) * YAW_STEP % 360
+        tilt = (round(rot[0] / 5) * 5 % 360, yaw, round(rot[2] / 5) * 5 % 360)
+        # the engine scales a billboard uniformly; the rest of a non-uniform scale is baked into the type. A flat
+        # quad is drawn at its footprint, so its whole scale is baked. Mirrored walls carry a negative x scale.
+        u = 1.0 if flat else max(abs(sc[0]), 0.01)
+        rel = tuple(round(s / u, 2) for s in sc)
+        key = (name.lower(), tilt, rel, flat)
         if key not in types:
             try:
-                res = render_model(models[key[0]], tex_path, a.ppu, yaw, 90.0 if flat else 30.0)
+                res = render_model(model, tex_path, a.ppu, tilt, rel, flat)
             except (ValueError, struct.error, IndexError) as e:
                 print(f"skip {name}: {e}", file=sys.stderr)
                 res = None
@@ -308,7 +385,11 @@ def main():
                 continue
             types[key] = len(sprites)
             sprites.append((name, res, DEC_FLAT if flat else 0))
-        placed.append((types[key], gw + pos[0] / 5.0, gh - pos[2] / 5.0, max(1, round(sc[0] * 100))))
+        cx = min(max(int((pos[0] + gw * 5) / 10), 0), gw - 1)
+        cy = min(max(int((pos[2] + gh * 5) / 10), 0), gh - 1)
+        lift = (alt[cy, cx] - pos[1]) * HEIGHT_K * a.ppu   # RO y points down: a higher model has a smaller y
+        placed.append((types[key], gw + pos[0] / 5.0, gh - pos[2] / 5.0, max(1, round(u * 100)),
+                       max(-32768, min(32767, round(lift)))))
 
     out = Path(a.out)
     ddir = out / "decor" / man["map"]
@@ -320,12 +401,12 @@ def main():
         n_flat += 1 if flags & DEC_FLAT else 0
         print(f"decor/{man['map']}/{i}.png {im.size[0]}x{im.size[1]} anchor {anchor}"
               f"{' flat %.2fx%.2f cells' % foot if flags & DEC_FLAT else ''}  {name}")
-    blob = bytearray(b"RDE2" + struct.pack("<HH", len(sprites), len(placed)))
+    blob = bytearray(b"RDE3" + struct.pack("<HH", len(sprites), len(placed)))
     for _, (im, anchor, foot), flags in sprites:
         blob += struct.pack("<7H", im.size[0], im.size[1], anchor[0], anchor[1], flags,
                             min(round(foot[0] * 100), 65535), min(round(foot[1] * 100), 65535))
-    for t, x, y, s in placed:
-        blob += struct.pack("<Hff", t, x, y) + struct.pack("<H", min(s, 65535))
+    for t, x, y, s, lift in placed:
+        blob += struct.pack("<Hff", t, x, y) + struct.pack("<Hh", min(s, 65535), lift)
     dest = out / "maps" / f"{man['map']}.rdec"
     dest.write_bytes(bytes(blob))
     print(f"{dest}: {len(sprites)} types ({n_flat} flat), {len(placed)} instances; skipped {sum(skipped.values())} "

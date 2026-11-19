@@ -813,7 +813,7 @@ static void draw_flat_decor(RoRenderer *r, const Cam *c, SgSurf *dst, float scal
         ro_view_rot(c->yaw, fw * RO_TILE * ZOOM * scale, 0, &exx, &exy);
         ro_view_rot(c->yaw, 0, fd * RO_TILE * ZOOM * scale, &eyx, &eyy);
         float px = (cam_x(c, x0, y0) - RO_SCREEN_W * 0.5f) * scale + ox;
-        float py = (cam_y(c, x0, y0) - RO_SCREEN_H * 0.5f) * scale + oy;
+        float py = (cam_y(c, x0, y0) - (float)d->lift - RO_SCREEN_H * 0.5f) * scale + oy;
         sg_affine_quad(dst, px, py, exx, exy, eyx, eyy, tex, 0, 0, (float)tex->w, 0, 0, (float)tex->h,
                        255, 255, 255, (int)KEY);
         r->prof.sprites++;
@@ -991,7 +991,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         if (t->flags & RO_DEC_FLAT) continue;   /* drawn with the ground, not as a billboard */
         float s = (float)d->scale / 100.0f;
         float fx = cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE);
-        float fy = cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE);
+        float fy = cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE) - (float)d->lift;
         if (fx + (float)(t->w - t->ax) * s < 0 || fx - (float)t->ax * s > RO_SCREEN_W ||
             fy + (float)(t->h - t->ay) * s < 0 || fy - (float)t->ay * s > RO_SCREEN_H) continue;
         ents[n++] = (Ent){ cam_depth(&cam, d->x * RO_TILE, d->y * RO_TILE), 3, i };
@@ -1099,7 +1099,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             const SgSurf *tex = decor_tex(&r->dec, d->type);
             if (!tex) continue;
             int fx = (int)floorf(cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE));
-            int fy = (int)floorf(cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE));
+            int fy = (int)floorf(cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE)) - d->lift;
             /* Scaled decor gets the same see-through rule as 1:1 decor: a building or a tree drawn larger than
              * its bitmap hid the player completely, which is the same bug at a different scale. */
             float s = (float)d->scale / 100.0f;

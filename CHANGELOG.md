@@ -2,6 +2,12 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-19 — Map decor sits on its real cells (`.rdec` v3)
+- **Projection:** `tools/ro_decor.py` rendered billboards at a 30-degree pitch while the ground is a plan view, so every model's footprint was squashed to half its depth and walls, stalls, benches and shelves drifted off the cells the GAT blocks. Billboards now use the matching oblique view: a ground point lands on its cell, height goes straight up.
+- **Transform as the client does it** (roBrowser `Model.js`): the node offset matrix is read column-major (it was transposed, which turned some models 90 degrees: Prontera's benches now run north-south like their blocked cells), the first rotation keyframe is the rest pose, single-node models skip the offset, and the instance X/Z tilt and non-uniform scale are baked in. Mirrored castle walls (negative x scale) were drawn at 1 % size; they now draw full size.
+- **Height:** each placement carries a `lift` (RSW height above the GND floor, in screen px), so wall lamps, banners and pots on tables sit where the client puts them. `.rdec` is now `RDE3` (14-byte instances); `ro_rdec_parse` rejects `RDE2` and a lift beyond `RO_MAX_DECOR_LIFT`.
+- Yaw step 45 -> 15 degrees. Re-converted prontera (249 types), prt_fild08 (56), prt_in (187); `ro_regress` covers the lift field, `ro_content` A01/B01 pass on the new files. README shots replaced with host captures of this build.
+
 ## 2026-11-16 — Player UI: class/job/equipment on screen, take-off from the Items tab, Kafra storage, job-change confirmation
 - **HUD:** shows the real class name (`ro_job_name`) instead of a hardcoded "Novice", and flags `SIT`/`PSN`/`STN`/`BLD`/`CRS` next to the HP bar — the -25% HIT/ATK those states carry no longer looks like random misses.
 - **Status tab:** class, `Job Lv` + Job EXP %, all seven equipment slots with their refinement (`+7`), compounded cards, the weapon endow, and the active status effects.
