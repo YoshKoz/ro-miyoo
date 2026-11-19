@@ -1,0 +1,17 @@
+{
+  "tools": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "python3": "Python 3.14.4",
+    "ldd": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.7) 2.43"
+  },
+  "network": "disabled in bubblewrap tests",
+  "readonly_source": true,
+  "writable": "only build/assets plus ephemeral runtime root/tmp",
+  "asan": "enabled by build, LSan detection disabled explicitly",
+  "source_repository": "/home/g14-user1/pr81-pr82-validation",
+  "full_suite_runs": 1,
+  "retries": "only dependencies explicitly approved and then decor/lint rechecked",
+  "device": "NOT RUN: deferred by owner",
+  "windows_native": "BLOCKED: original MSYS2 compiler/runtime unavailable; see issue84"
+}

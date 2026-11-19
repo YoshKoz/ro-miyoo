@@ -1,0 +1,146 @@
+
+=== standard-gcc exit=0 ===
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+OK
+test_newer_version_is_flagged_not_refused (__main__.SaveDump.test_newer_version_is_flagged_not_refused) ... ok
+test_refuses_non_saves_and_v1 (__main__.SaveDump.test_refuses_non_saves_and_v1) ... ok
+test_tool_layout_matches_engine_version (__main__.SaveDump.test_tool_layout_matches_engine_version)
+The tool must at least understand the version the engine writes. ... ok
+test_v2_uses_item_types_and_no_map_name (__main__.SaveDump.test_v2_uses_item_types_and_no_map_name) ... ok
+test_v3_has_no_colours_or_equipment (__main__.SaveDump.test_v3_has_no_colours_or_equipment) ... ok
+test_v4_has_no_equipment_fields (__main__.SaveDump.test_v4_has_no_equipment_fields) ... ok
+test_v5_shows_no_job_block (__main__.SaveDump.test_v5_shows_no_job_block) ... ok
+test_v6_has_no_additional_slots (__main__.SaveDump.test_v6_has_no_additional_slots) ... ok
+test_v6_shows_job_and_equipment (__main__.SaveDump.test_v6_shows_job_and_equipment) ... ok
+test_v7_has_no_v8_state (__main__.SaveDump.test_v7_has_no_v8_state) ... ok
+test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) ... ok
+test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.013s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.025s
+
+OK
+
+=== standard-clang exit=0 ===
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+OK
+test_newer_version_is_flagged_not_refused (__main__.SaveDump.test_newer_version_is_flagged_not_refused) ... ok
+test_refuses_non_saves_and_v1 (__main__.SaveDump.test_refuses_non_saves_and_v1) ... ok
+test_tool_layout_matches_engine_version (__main__.SaveDump.test_tool_layout_matches_engine_version)
+The tool must at least understand the version the engine writes. ... ok
+test_v2_uses_item_types_and_no_map_name (__main__.SaveDump.test_v2_uses_item_types_and_no_map_name) ... ok
+test_v3_has_no_colours_or_equipment (__main__.SaveDump.test_v3_has_no_colours_or_equipment) ... ok
+test_v4_has_no_equipment_fields (__main__.SaveDump.test_v4_has_no_equipment_fields) ... ok
+test_v5_shows_no_job_block (__main__.SaveDump.test_v5_shows_no_job_block) ... ok
+test_v6_has_no_additional_slots (__main__.SaveDump.test_v6_has_no_additional_slots) ... ok
+test_v6_shows_job_and_equipment (__main__.SaveDump.test_v6_shows_job_and_equipment) ... ok
+test_v7_has_no_v8_state (__main__.SaveDump.test_v7_has_no_v8_state) ... ok
+test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) ... ok
+test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.013s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.019s
+
+OK
+
+=== shellcheck exit=0 ===
+
+=== assets-private-inputs exit=0 ===
+
+=== content exit=0 ===
+
+=== shops exit=0 ===
+
+=== ui exit=0 ===
+
+=== golden exit=0 ===
+missing or corrupt assets/sprites/novice_m_body.rspr
+player sprites not found in assets, using the placeholder
+missing or corrupt assets/sprites/poring.rspr
+missing or corrupt assets/sprites/lunatic.rspr
+missing or corrupt assets/sprites/fabre.rspr
+0 of 3 monster sprites found, the rest use placeholders
+no ground mesh for assets/maps/playtest.txt, drawing placeholder tiles
+missing or corrupt assets/sprites/npc_portal.rspr
+png assets/ui/sysbox_comparison_lu.png: can't fopen
+png assets/ui/sysbox_comparison_mu.png: can't fopen
+png assets/ui/sysbox_comparison_ru.png: can't fopen
+png assets/ui/sysbox_comparison_lm.png: can't fopen
+png assets/ui/sysbox_comparison_bg.png: can't fopen
+png assets/ui/sysbox_comparison_rm.png: can't fopen
+png assets/ui/sysbox_comparison_ld.png: can't fopen
+png assets/ui/sysbox_comparison_md.png: can't fopen
+png assets/ui/sysbox_comparison_rd.png: can't fopen
+png assets/ui/tab_a_l.png: can't fopen
+png assets/ui/tab_a_m.png: can't fopen
+png assets/ui/tab_a_r.png: can't fopen
+png assets/ui/menu_icon/bt_item.png: can't fopen
+png assets/ui/tab_l.png: can't fopen
+png assets/ui/tab_m.png: can't fopen
+png assets/ui/tab_r.png: can't fopen
+png assets/ui/menu_icon/bt_status.png: can't fopen
+png assets/ui/btn_close.png: can't fopen
+png assets/ui/btn_out_left.png: can't fopen
+png assets/ui/btn_out_mid.png: can't fopen
+png assets/ui/btn_out_right.png: can't fopen
+
+
+=== hostcheck-gcc exit=0 ===
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.015s
+
+OK
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.016s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.010s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.011s
+
+OK
+
+=== hostcheck-clang exit=0 ===
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.017s
+
+OK
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.015s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.014s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.012s
+
+OK

@@ -69,3 +69,9 @@ compile_commands.json
 # Raw GRF archives and backups stay local, including inside data/.
 *.grf
 *.grf.bak*
+
+# Local client inputs: do not add new extracted client files or audio.
+# Existing tracked legacy inputs are not removed by these ignore patterns.
+/data/raw/
+/data/conv/bgm/*.mp3
+/data/conv/wav/*.wav
