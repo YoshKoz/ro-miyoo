@@ -8,7 +8,8 @@ printf 'Host integration evidence: %s\n' "$out"
 cc=${CC:-gcc}
 # shellcheck disable=SC2054  # Commas belong to the single GCC sanitizer option.
 san=(-fsanitize=address,undefined,float-cast-overflow -fno-sanitize-recover=all)
-flags=(-std=c99 -O1 -g -Wall -Wextra -Iengine "${san[@]}")
+# Strict C99 on glibc needs this feature macro for the POSIX putenv declaration.
+flags=(-std=c99 -D_DEFAULT_SOURCE -O1 -g -Wall -Wextra -Iengine "${san[@]}")
 # Font install paths differ per distribution (Debian, Fedora, Arch); accept any
 # of them, then fall back to fontconfig before giving up.
 font=${FONT:-}
