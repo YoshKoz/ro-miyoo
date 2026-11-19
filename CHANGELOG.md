@@ -2,6 +2,9 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-19 — Hostcheck strict-C99/glibc fix
+- Enable `_DEFAULT_SOURCE` only in the hostcheck compile flags so `putenv` has its declaration. No engine/save/ARM logic changed. Direct GCC/Clang hostcheck runs pass without the external wrapper; see the separate fix dossier.
+
 ## 2026-11-19 — PR #81/#82 integration and verification
 - Resolved README/CHANGELOG overlap while retaining both histories and the gallery; reconciled the 14-map and class/UI descriptions.
 - Local Linux/WSL host validation is recorded in [issue #85](https://github.com/YoshKoz/ro-miyoo/issues/85), including exact candidate versions and separate raw/wrapped hostcheck outcomes. Native Windows/MSYS2 and device verification are not implied by these results.

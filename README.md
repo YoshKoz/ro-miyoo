@@ -120,9 +120,9 @@ is missing. The core suite enables ASan/UBSan when supported. Host checks and sy
 do not establish device performance, visual correctness, sound quality or how controls feel.
 
 Local validation of the combined PR #81/#82 candidate is recorded in [issue #85](https://github.com/YoshKoz/ro-miyoo/issues/85).
-The raw hostcheck currently hits a `putenv` declaration error with the newer GCC/glibc combination.
-Separate runs with an external compiler wrapper adding `-D_DEFAULT_SOURCE -Werror` pass; this does not
-turn the original command into a passed check. Native Windows/MSYS2 and current-device acceptance
+The strict-C99 `putenv` declaration issue on glibc is fixed in `tools/hostcheck.sh` by enabling
+`_DEFAULT_SOURCE`. Direct GCC and Clang hostcheck runs pass without the external wrapper;
+[the fix dossier](playtest-results/2026-11-19-hostcheck-fix/RESULTS.md) preserves the earlier failure and new proof. Native Windows/MSYS2 and current-device acceptance
 remain separate from the Linux/WSL results.
 
 There is **no complete physical playtest of current main**. Historical device evidence includes

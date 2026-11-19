@@ -1,0 +1,85 @@
+[
+  {
+    "name": "shell-syntax",
+    "argv": [
+      "bash",
+      "-n",
+      "tools/hostcheck.sh"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-19T15:54:57.201913+00:00",
+    "end": "2026-11-19T15:54:57.224128+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/hostcheck-fix/tests/shell-syntax.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/hostcheck-fix/tests/shell-syntax.stderr",
+    "environment": {
+      "PATH": "/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0"
+    }
+  },
+  {
+    "name": "hostcheck-gcc-direct",
+    "argv": [
+      "bash",
+      "tools/hostcheck.sh"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-19T15:54:57.226857+00:00",
+    "end": "2026-11-19T15:55:29.691269+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/hostcheck-fix/tests/hostcheck-gcc-direct.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/hostcheck-fix/tests/hostcheck-gcc-direct.stderr",
+    "environment": {
+      "PATH": "/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "CC": "gcc",
+      "FONT": "/work/data/raw/fonts/malgun.ttf"
+    }
+  },
+  {
+    "name": "hostcheck-clang-direct",
+    "argv": [
+      "bash",
+      "tools/hostcheck.sh"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-19T15:55:29.695231+00:00",
+    "end": "2026-11-19T15:55:59.650728+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/hostcheck-fix/tests/hostcheck-clang-direct.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/hostcheck-fix/tests/hostcheck-clang-direct.stderr",
+    "environment": {
+      "PATH": "/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "CC": "clang",
+      "FONT": "/work/data/raw/fonts/malgun.ttf"
+    }
+  }
+]

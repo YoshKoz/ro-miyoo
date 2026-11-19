@@ -1,3 +1,5 @@
+> Historical pre-fix dossier. Latest direct hostcheck proof: [hostcheck fix](../2026-11-19-hostcheck-fix/RESULTS.md). Original attempts below are unchanged.
+
 # PR #81/#82 — Linux/WSL host acceptance dossier
 
 Functional candidate: a6534743b013651868047fbac09f9dd679499120; tree aa3975e311c5a2bcd9a2ab47eb902c0efe85b232.
