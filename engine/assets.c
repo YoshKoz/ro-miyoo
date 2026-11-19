@@ -17,10 +17,10 @@ static float rdf32(const uint8_t *p) {
 
 int ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *out) {
     memset(out, 0, sizeof *out);
-    if (!b || len < 8 || memcmp(b, "RDE2", 4) != 0) return 0;
+    if (!b || len < 8 || memcmp(b, "RDE3", 4) != 0) return 0;
     int nt = rd16(b + 4), ni = rd16(b + 6);
     if (nt <= 0 || nt > RO_MAX_DECOR_TYPES || ni > RO_MAX_DECOR_INST) return 0;
-    if (len != 8 + (long)nt * 14 + (long)ni * 12) return 0;
+    if (len != 8 + (long)nt * 14 + (long)ni * 14) return 0;
     out->t = (RoDecType *)malloc((size_t)nt * sizeof *out->t);
     out->i = (RoDecInst *)malloc((size_t)(ni ? ni : 1) * sizeof *out->i);
     if (!out->t || !out->i) { ro_rdec_free(out); return 0; }
@@ -32,13 +32,16 @@ int ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *o
         if (!t->w || !t->h || t->w > 2048 || t->h > 2048 || t->ax > t->w || t->ay > t->h) { ro_rdec_free(out); return 0; }
         /* a flat type without a footprint would be drawn as nothing at all */
         if ((t->flags & RO_DEC_FLAT) && (!t->fw || !t->fd || t->fw > 2000 || t->fd > 2000)) { ro_rdec_free(out); return 0; }
-        if (t->flags & ~RO_DEC_FLAT) { ro_rdec_free(out); return 0; }
+        if (t->flags & ~(RO_DEC_FLAT | RO_DEC_WALL)) { ro_rdec_free(out); return 0; }
     }
-    for (int k = 0; k < ni; k++, q += 12) {
+    for (int k = 0; k < ni; k++, q += 14) {
         RoDecInst *d = &out->i[k];
-        d->type = rd16(q); d->x = rdf32(q + 2); d->y = rdf32(q + 6); d->scale = rd16(q + 10);
+        d->type = rd16(q); d->x = rdf32(q + 2); d->y = rdf32(q + 6); d->scale = rd16(q + 10); d->lift = rds16(q + 12);
         if (d->type >= nt || !(d->x >= 0 && d->x <= (float)max_x) || !(d->y >= 0 && d->y <= (float)max_y) ||
-            d->scale == 0 || d->scale > 1000) { ro_rdec_free(out); return 0; }
+            d->scale == 0 || d->scale > 1000 || d->lift < -RO_MAX_DECOR_LIFT || d->lift > RO_MAX_DECOR_LIFT) {
+            ro_rdec_free(out);
+            return 0;
+        }
     }
     out->n_types = nt;
     out->n_inst = ni;

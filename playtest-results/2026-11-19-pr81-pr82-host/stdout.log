@@ -1,0 +1,1944 @@
+
+===== decor-dependencies exit=1 status=FAIL =====
+
+===== standard-gcc exit=0 status=PASS =====
+ok   map parsed 16x12
+ok   3 monsters spawned
+ok   1 ground item spawned
+ok   blocked by trees (y did not pass row 2)
+ok   moved right
+ok   clamped at right wall
+ok   no vertical drift
+ok   killed poring
+ok   gained exp
+ok   picked up potion
+ok   potion restored hp
+ok   save wrote
+ok   load read
+ok   level matches
+ok   exp matches
+ok   hp matches
+ok   kills match
+ok   position matches
+ok   a new game starts as Novice JLv 1
+ok   a new game starts with the base weapon ATK
+ok   a new game starts with no armour DEF
+ok   save wrote with job state and no equipped item ids
+ok   load read with job state
+ok   weapon ATK round-trips through the save
+ok   armour DEF round-trips through the save
+ok   job_id and job_level round-trip
+ok   job_exp round-trips through the save
+ok   bash_lv is re-derived from the job level on load (Swordman JLv 15 -> SM_BASH Lv 8)
+ok   save wrote with equipped item ids
+ok   load read with equipped item ids
+ok   equipped weapon and armour item IDs round-trip
+ok   an equipped Katana replaces a stale weapon_atk in the save (60)
+ok   an equipped Chain Mail replaces a stale armor_def in the save (8)
+ok   save and load a full outfit
+ok   all five additional equipment slots survive reload
+ok   reload derives total DEF from all six defensive slots
+ok   equipped weight survives reload
+ok   v8: 12 potions and 3 berries moved into Kafra storage
+ok   save wrote with v8 state
+ok   load read with v8 state
+ok   v8: weapon and armour refinement survive the save
+ok   v8: compounded cards survive the save
+ok   v8: weapon endow and sitting survive the save
+ok   v8: status ailment timers survive the save
+ok   v8: Kafra storage contents survive the save
+ok   v8: cards are re-applied to the stats on load (MaxHP and ATK match)
+ok   save wrote for legacy conversion
+ok   legacy conversion: reopen the save
+ok   legacy conversion: save holds the v8 fields
+ok   a v7 save still loads
+ok   a v7 save defaults refinement, cards, endow, ailments, sitting and storage
+ok   a v7 save keeps its equipped weapon
+ok   a v6 save still loads
+ok   a v6 save keeps its weapon and armour
+ok   a v6 save defaults the additional slots to empty
+ok   a save with equipment in the wrong slot is rejected
+ok   a save combining a two-handed weapon and shield is rejected
+ok   a save with a shield in the armour field is rejected
+ok   a save with a shield in the weapon field is rejected
+ok   a v5 save still loads
+ok   a v5 save preserves weapon_atk and armor_def
+ok   a v5 save defaults job_id to Novice and equip IDs to 0
+ok   a v4 save still loads
+ok   a v4 save loads with the weapon ATK its hardcoded constant used to give
+ok   a v4 save loads with no armour DEF
+ALL TESTS PASSED
+ok   load without save fails cleanly on garbage world
+ok   failed load leaves world zeroed (map not leaked)
+ok   map with unwalkable spawn rejected
+ok   rejected ASCII map not leaked
+ok   all-blocked .rmap rejected
+ok   rejected .rmap not leaked
+ok   truncated .rmap rejected
+ok   small .rmap loads (little-endian header)
+ok   300-wide ASCII row parsed fully
+ok   last column of wide row kept
+ok   world for inventory tests
+ok   add two red potions
+ok   two red potions stack as 2
+ok   stacking does not create yellow potions
+ok   add one yellow potion
+ok   drinking takes exactly one red potion
+ok   then the yellow one; inventory empty
+ok   drinking with no potions is a no-op
+ok   invalid item ids refused
+ok   stack capped at RO_MAX_STACK
+ok   save v2 written
+ok   atomic save leaves no temp file
+ok   save v2 loads into garbage world
+ok   gold 70000 survives round-trip
+ok   exp and kills survive round-trip
+ok   inventory stack survives round-trip
+ok   position survives round-trip
+ok   read back save bytes
+ok   all truncated saves rejected
+ok   save with trailing bytes rejected
+ok   old v1 save rejected (new game instead)
+ok   4000 bit-flipped saves: rejected or loaded into a valid state
+ok   save to missing directory reports failure
+ok   valid .rspr parses
+ok   all truncated .rspr rejected
+ok   .rspr frame outside atlas rejected
+ok   .rspr with huge frame count rejected (no over-read)
+ok   20000 fuzzed .rspr: no over-read, frames always inside atlas
+ok   valid .rgnd parses
+ok   short .rgnd rejected
+ok   .rgnd with oversized width rejected
+ok   valid .rdec parses, lift included
+ok   .rdec lift out of range rejected
+ok   all truncated .rdec rejected
+ok   .rdec instance with unknown type rejected
+ok   .rdec NaN position rejected
+ok   .rdec position outside the map rejected
+ok   .rdec anchor outside billboard rejected
+ok   .rdec flat type without a footprint rejected
+ok   flat .rdec type carries its footprint
+ok   .rdec unknown type flag rejected
+ok   .rdec wall type accepted
+ok   4000 bit-flipped .rdec: rejected or parsed within bounds
+ok   valid game db parses (1 monster, drops resolve to items)
+ok   monster size/race/element come from the db record, not from the monster id
+ok   a Poring record carrying Large/Angel/Holy reports that data (no id switch)
+ok   an out-of-range monster size is rejected
+ok   all truncated mobs.rdb / items.rdb rejected
+ok   sprite name with a path rejected (it becomes a file name)
+ok   drop of an unknown item rejected
+ok   a failed parse keeps the previous db
+ok   4000 bit-flipped game dbs: rejected or parsed within bounds
+ok   ro_db_reset restores the built-in tables
+ok   .rinfo: 5 Porings spawned, unknown mob line skipped, 1 warp, bgm name
+ok   .rinfo: shop NPC parsed, item the db lacks left out of its list
+ok   B next to an NPC talks to it (no potion drunk)
+ok   shop: buy 2 Red Potions for 100 zeny
+ok   shop: not enough zeny, nothing bought
+ok   shop: sell 3 for half the Buy price (3 x 25)
+ok   shop: cannot sell what you do not have
+ok   .rinfo: spawned monsters stand on walkable cells
+ok   warp: standing in the warp area loads the destination map
+ok   warp: player at the destination cell
+ok   save on the second map
+ok   load returns to the saved map (not the default one)
+ok   corrupt .rinfo rejects the map (nothing leaked)
+ok   world for the v2 save
+ok   v2 save loads: level 7, 777 zeny, 3 red + 1 yellow potion, monsters respawned
+ok   world for the v3 save
+ok   v3 save loads: level 9, 888 zeny, 2 red potions, colours default
+ok   save with colours, job and equipment
+ok   round trip keeps body 3, last hair colour, Swordman JLv 12 and equipped Katana/Padded Armor
+ok   v5 save loads with weapon_atk=42, armor_def=6 and Novice defaults
+ok   world for the aggro test
+ok   ai: an Aggressive monster 4 cells away starts chasing
+ok   wp-a10 soak: initial world load
+ok   wp-a10 soak: 100 consecutive map warps + Kafra saves complete cleanly
+ok   wp-a31..35: world init
+ok   wp-a31: Katar size modifiers match pre-renewal (75/100/75)
+ok   wp-a32: Mace size modifiers match pre-renewal (75/100/100)
+ok   wp-a33: Book size modifiers match pre-renewal (100/100/50)
+ok   wp-a32: Knuckle size modifiers match pre-renewal (100/75/50)
+ok   wp-a33..34: Instrument, Whip, Bow and Rod size modifiers match pre-renewal
+ok   wp-a32: Assassin equipping Katar doubles critical rate
+ok   wp-a35: accessory stat bonus lookup matches pre-renewal (+2 per stat)
+ok   wp-a35: equipping Clip grants +10 MaxSP
+ok   wp-a36..45: world init
+ok   wp-a36: flat weapon refine ATK (+2/+3/+5/+7 per refine)
+ok   wp-a37: over-upgrade random bonus max above safe limit (+7/+6/+5/+4)
+ok   wp-a38: armor refine DEF bonus
+ok   wp-a39: pre-renewal Hollgrehenn refine success rates match db/pre-re/refine.yml
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: Full Plate refines safely to +4 at 100% rate
+ok   wp-a39: Full Plate refines safely to +4 at 100% rate
+ok   wp-a39: Full Plate refines safely to +4 at 100% rate
+ok   wp-a39: Full Plate refines safely to +4 at 100% rate
+ok   wp-a45: built-in monsters map to their pre-renewal card item IDs
+ok   wp-a42..43: compounding Pupa Card into armor grants +700 MaxHP
+ok   wp-a42..43: compounding Andre Card into weapon grants +20 ATK
+ok   wp-a46..55: world init
+ok   wp-a46: Fly Wing teleports player on current map
+ok   wp-a46: Butterfly Wing warps player back to save_map
+ok   wp-a47: Concentration Potion grants +10% ASPD
+ok   wp-a47: Awakening Potion refused below Lv 40
+ok   wp-a47: Awakening Potion grants +15% ASPD at Lv 40+
+ok   wp-a47: Berserk Potion refused below Lv 85
+ok   wp-a47: Berserk Potion grants +20% ASPD at Lv 85+
+ok   wp-a48..49: Green Potion cures Poison and Blind
+ok   wp-a48..49: Royal Jelly cures Curse and restores HP/SP
+ok   wp-a48: Yggdrasil Berry restores 100% HP and SP
+ok   wp-a50: ro_toggle_sit sits player down
+ok   wp-a50: sitting player regenerates HP in half the normal interval (120 ticks)
+ok   wp-a50: ro_toggle_sit stands player up
+ok   wp-a51: Kafra Storage stores items and excludes them from carried weight
+ok   wp-a51: Kafra Storage withdraws items back to inventory
+ok   wp-a52: Kafra teleport service deducts fee and warps player to destination map
+ok   wp-a53: Looter monster (Poring) picks up ground item into loot_item
+ok   wp-a53: killing Looter monster drops its looted item back onto the ground
+ok   wp-a54: normal field monsters are not flagged as MVP bosses
+ok   wp-a40: Hollgrehenn is recognized as a Refiner NPC
+ok   wp-a55: Inn Employee Sammy is recognized as a Healer NPC
+ok   wp-a55: Culvert Guardian is recognized as a Culvert Guard NPC
+ALL REGRESSION TESTS PASSED
+ok   fill clips at the top-left
+ok   fill with huge size clips, no overflow
+ok   fill far off-screen writes nothing
+ok   blend alpha 32 = source, 0 = destination
+ok   blend alpha 16 of white on black = mid grey
+ok   ellipse larger than the surface stays inside
+ok   idx8 index 0 is transparent
+ok   idx8 flip mirrors the row
+ok   idx8 matches the reference on 4000 random clipped blits
+ok   blit matches the reference on 2000 random clipped blits
+ok   quad with 1:1 corners reproduces the texture
+ok   clipped quad keeps the texture mapping
+ok   quad with mirrored corners mirrors
+ok   tint 0 gives black
+ok   near-white tint keeps red and green
+ok   quad fuzz: 3000 random quads and uvs stay in bounds
+ok   key blit matches the reference on 2000 random clipped blits
+ok   dithered key blit writes exactly the pixels with x and y even, 2000 random clips
+ok   key quad skips exactly the key texels
+ok   dithered key quad writes only pixels with x and y even, and skips the key
+ok   dithered key quad fuzz stays in bounds
+ok   a scaled dithered quad samples the texture and keeps the destination on odd pixels
+ok   key quad fuzz stays in bounds
+ok   mask 0 keeps the destination, 255 at alpha 32 is the colour
+ok   mask 128 is about half coverage
+ok   mask alpha 0 draws nothing
+ok   mask fuzz stays in bounds
+ok   view step 0 leaves world offsets unchanged
+ok   view step 2 turns east into south
+ok   every view step is undone by its inverse
+ok   eight view steps are a full turn for every facing
+ok   a turn moves the sprite facing by one direction
+ok   RO action directions turn with the camera
+ok   affine quad at the identity maps the texture 1:1
+ok   a turned quad fills its centre, not its corner, and stays in bounds
+ok   a degenerate quad draws nothing
+ok   affine quad fuzz stays in bounds
+ok   affine quad with out-of-range geometry converts nothing out of range and stays in bounds
+ok   affine quad on a row too wide for 16.16 does not overflow the accumulator
+ok   scale2x fills all 16 output pixels using real pitch and leaves the rest untouched
+ok   scale2x rejects an undersized destination without writing
+ok   add: white adds to full on black
+ok   add: a blue texel adds blue
+ok   add: a texel equal to the key adds nothing
+ok   add clamps at white instead of wrapping
+ok   add at half strength adds half of white
+ok   add quad: white adds, the key adds nothing
+ok   add quad stays inside the surface
+ok   add far off-screen or with scale 0 writes nothing
+ok   null and empty inputs are ignored
+
+all soft_gfx checks passed
+ok   sfx: a killing blow raises swing, hit and the Poring's death sound
+ok   sfx: the queue is bounded (extra events dropped)
+ok   stat cost: 1 + (value + 9) / 10 -> 2 at 1..10, 3 at 11, 11 at 98
+ok   status points per level match statpoint.yml (3, 4, 5 .. 22)
+ok   raise STR 10 -> 11 costs 2
+ok   raise STR 11 -> 12 costs 3
+ok   no points left: refused
+ok   stats cap at 99
+ok   unknown stat index refused
+ok   no HP regen before the interval
+ok   HP regenerates at the interval
+ok   SP not regenerated yet (longer interval)
+ok   SP regenerates
+ok   regen stops at the cap
+ok   Bash refused without enough SP (no SP spent)
+ok   Bash damages the target
+ok   Bash spends SP
+ok   Bash with a target in reach spends exactly RO_BASH_SP
+ok   cooldown starts after a Bash
+ok   second Bash inside the cooldown spends no SP
+ok   Bash with no target keeps the SP
+ok   several level-ups from one kill
+ok   level-ups grant the statpoint.yml points (unspent)
+ok   stats change only when the player spends points
+ok   level-up refills HP and SP
+ok   wp-a1: starts as Novice JLv 1
+ok   wp-a1: Novice job_exp.yml thresholds match pre-renewal (10..340, capped at JLv 10)
+ok   wp-a1: 1st/2nd class job_exp.yml thresholds match pre-renewal (30, 56)
+ok   wp-a2: Novice below JLv 10 refused Swordman advancement
+ok   wp-a2: refusal message explains JLv 10 requirement
+ok   wp-a2: Job Changer NPC offers the advancement instead of applying it
+ok   wp-a2: interacting at JLv 1 stays Novice (the offer is refused)
+ok   wp-a2: Job Changer NPC advances Novice JLv 10 -> Swordman JLv 1
+ok   wp-a2: Swordman advancement increases MaxHP/MaxSP and refills HP/SP
+ok   wp-a3: Swordman advancement starts SM_BASH at Lv 5
+ok   wp-a3: advancement never lowers the Bash a Novice already had
+ok   wp-a1: Swordman JLv 50 applies cumulative job stat bonuses to ATK, DEF, HIT, FLEE
+ok   wp-a3: Swordman JLv 50 reaches SM_RECOVERY Lv 10 and SM_SWORD +40 mastery ATK
+ok   wp-a3: SM_RECOVERY Lv 10 doubles Red Potion healing (>= 90 HP)
+ok   wp-a2: Swordman JLv 50 advances to Knight JLv 1 and keeps SM_BASH Lv 10
+ok   wp-a3: the Knight keeps SM_SWORD at its +40 cap and SM_RECOVERY Lv 10 (skills survive a job change)
+ok   wp-a3: Bash skill scaling matches pre-renewal SM_BASH Lv 1..10
+ok   wp-a4: pre-renewal weapon ATK/WLv and armor DEF lookup
+ok   wp-a4: Novice equips Sword from inventory via ro_use_item (ATK 25)
+ok   wp-a4: Novice refused 2H Katana
+ok   wp-a4: Novice refused Chain Mail
+ok   wp-a4: Novice equips Adventurer's Suit (DEF 3)
+ok   wp-a4: advance to Swordman
+ok   wp-a4: Swordman equips Katana (ATK 60) and swaps Sword back to inventory
+ok   wp-a4: Swordman equips Chain Mail (DEF 8) and swaps Adventurer's Suit back to inventory
+ok   wp-a4: Swordman refused Knight-only Flamberge
+ok   wp-a4: advance to Knight
+ok   wp-a4: Knight equips Flamberge (ATK 150) and swaps Katana to inventory
+ok   wp-a4: unequip weapon returns Flamberge to inventory and restores base weapon ATK
+ok   wp-a4: unequip armor returns Chain Mail to inventory and resets armor DEF
+ok   wp-a5 soak: Novice reached JLv 10 via combat
+ok   wp-a5 soak: advanced to Swordman JLv 1
+ok   wp-a5 soak: equipped Katana and Padded Armor as Swordman
+ok   wp-a5 soak: Swordman reached JLv 40+ and mastered Bash Lv 10
+ok   wp-a5 soak: advanced to Knight
+ok   wp-a5 soak: Knight equipped Lance (ATK 185) and Full Plate (DEF 10)
+ok   wp-a5 soak: saved Knight state
+ok   wp-a5 soak: reloaded Knight state matches 100%
+ok   wp-a6: Novice refused Magnum Break, Endure and Two-Hand Quicken
+ok   wp-a6: advance to Swordman
+ok   wp-a6: Magnum Break spends 30 SP, hits multiple AoE targets and starts 10s fire buff
+ok   wp-a6: Endure spends 10 SP and grants 7-hit buff
+ok   wp-a6: Endure expires immediately after absorbing 7 monster hits
+ok   wp-a6: advance to Knight
+ok   wp-a6: Two-Hand Quicken refused while wielding 1H Sword
+ok   wp-a6: Two-Hand Quicken activates with 2H Sword and cuts attack cooldown by 30% (40 -> 28 ticks)
+ok   wp-a6: swapping to 1H Sword cancels Two-Hand Quicken
+ok   wp-a7: Knight equips Armor, Shield, Headgear, Garment, Footgear and Accessory
+ok   wp-a7: total armor_def sums all 6 defensive equipment slots (30 DEF)
+ok   wp-a7: equipping 2H Claymore auto-unequips Shield to inventory and updates DEF
+ok   wp-a7: equipping Shield auto-unequips 2H Claymore to inventory
+ok   wp-a7: Novice STR 10 MaxWeight is 23000 (2300.0 weight)
+ok   wp-a7: 80 White Potions put Novice between 50% and 90% MaxWeight
+ok   wp-a7: >= 50% MaxWeight pauses natural HP and SP regeneration
+ok   wp-a7: 140 White Potions put Novice at >= 90% MaxWeight
+ok   wp-a7: >= 90% MaxWeight blocks melee attacks
+ok   wp-a8: bare hands / default weapon has 100% size modifier vs Small/Medium/Large
+ok   wp-a8: Dagger size modifiers match pre-renewal (100% / 75% / 50%)
+ok   wp-a8: 1H Sword size modifiers match pre-renewal (75% / 100% / 75%)
+ok   wp-a8: 2H Sword and Spear size modifiers match pre-renewal (75% / 75% / 100%)
+ok   wp-a8: Level 99 / all-99 stats across all 13 jobs compute positive HP/SP/ATK/ASPD without overflow
+ok   wp-a9: Mage JLv 40 advances to Wizard
+ok   wp-a9: Archer JLv 40 advances to Hunter
+ok   wp-a9: Acolyte JLv 40 advances to Priest
+ok   wp-a9: Merchant JLv 40 advances to Blacksmith
+ok   wp-a9: Thief JLv 40 advances to Assassin
+ok   wp-a10: Kafra NPC is recognized and not treated as a Job Changer
+ok   wp-a10: Kafra NPC saves the respawn point at the player's feet, refills HP/SP and keeps the talk open so the UI can show storage
+ok   wp-a15: Super Novice NPC targets RO_JOB_SUPERNOVICE
+ok   wp-a15: Super Novice refused below Base Level 45
+ok   wp-a15: Novice JLv 10 + Base Lv 45 advances to Super Novice (max JLv 99)
+ok   wp-a15: all 7 2-2 Job Changer NPCs advance 1st classes at JLv 40
+ok   wp-a16: pre-renewal MATK min/max (INT+(INT/7)^2 .. INT+(INT/5)^2) and soft MDEF (INT+VIT/2)
+ok   wp-a16: equipping Rod grants +15% MATK bonus
+ok   wp-a17: 10x10 Level-1 elemental modifier matrix matches db/pre-re/attr_fix.yml
+ok   wp-a18..19: built-in monsters report pre-renewal element and race
+ok   wp-a20: Fire weapon endow deals 150% elemental damage against Earth Fabre
+ok   wp-a21: Mage JLv 50 reaches MG_SRECOVERY Lv 10
+ok   wp-a21: Mage Fire Bolt Lv 5 spends 20 SP and deals 5x MATK Fire damage
+ok   wp-a22: Acolyte Heal Lv 5 restores ((Lv+INT)/8)*(4+8*lv) HP and spends 25 SP
+ok   wp-a22: Acolyte Blessing Lv 10 (+10 STR/INT/DEX) and Increase AGI Lv 10 (+12 AGI) boost ATK and FLEE
+ok   wp-a23: Archer JLv 50 Owl's Eye adds +10 DEX to HIT and ranged ATK
+ok   wp-a23: Archer Double Strafe Lv 10 spends 12 SP and deals 380% damage
+ok   wp-a24: Thief JLv 50 with Dagger has 50% Double Attack and +30 FLEE from Improve Dodge
+ok   wp-a24: Thief Envenom Lv 10 spends 12 SP and deals Poison attack + 150 flat damage
+ok   wp-a25: Merchant JLv 50 gets 24% Discount on buy and 24% Overcharge on sell
+ok   wp-a25: Merchant Mammonite Lv 10 spends 5 SP + 1000 Zeny for 600% ATK
+ok   wp-a26: Knight Bowling Bash Lv 10 hits AoE targets
+ok   wp-a26: Knight Pierce Lv 10 with Spear hits target
+ok   wp-a26: Crusader JLv 50 with Shield has 30% Auto Guard chance
+ok   wp-a26: Crusader Holy Cross Lv 10 deals Holy damage
+ok   wp-a27: Wizard Jupitel Thunder Lv 10 deals 12-hit Wind magic damage
+ok   wp-a27: Wizard Storm Gust Lv 10 deals AoE Water magic damage
+ok   wp-a28: Hunter Blitz Beat Lv 5 deals 5-hit falcon damage
+ok   wp-a29: Priest Kyrie Eleison Lv 10 creates 10-hit barrier and Magnificat Lv 5 activates
+ok   wp-a29: Monk Asura Strike Lv 5 consumes all remaining SP for massive strike
+ok   wp-a30: Blacksmith Adrenaline Rush activates with Axe equipped
+ok   wp-a30: Assassin Sonic Blow Lv 10 with Katar deals 800% damage
+ok   wp-a30: Rogue Backstab Lv 10 deals 700% damage
+ok   path: start == goal gives no step
+ok   path: open ground steps straight at the goal
+ok   path: wall in the way, first step heads for the gap
+ok   path: never steps into the wall
+ok   path: goal inside the wall gives no path
+ok   path: reaches the goal tile around the wall
+ok   path: route is short and only uses walkable tiles
+ok   path: goal outside the search window gives no path
+ok   path: goal on the window edge is still found
+ok   path: sealed-off goal gives no path
+ok   path: no diagonal squeeze between two blocked corners
+ok   ai: a passive Poring (Ai 02, no Aggressive bit) does not start a fight
+ok   chase: a monster behind a wall finds the gap and reaches the player
+ok   exp: first levels match job_exp.yml (9, 16, 36, 77)
+ok   exp: clamped to levels 1..99
+ok   stats: level 1, all 1s -> HP 40, SP 11 (35+5, 10+1, +1%)
+ok   stats: batk 1, soft DEF 1, hit 2, flee 2
+ok   stats: crit 1.3%, perfect flee 1.1%
+ok   stats: all 10s -> HP 44, SP 12
+ok   stats: batk = 10 + (10/10)^2 + 10/5 + 10/5 = 15
+ok   stats: hit/flee 11, crit 4.3%, perfect flee 2%
+ok   stats: level 50, VIT 30 -> (35+250)*1.3 = 370
+ok   combat: damage vs a Poring stays within 24..30 (no crits at LUK 10)
+ok   combat: the damage range is actually used (not a constant)
+ok   combat: ~11% misses (89% hit rate)
+ok   combat: a Poring only ever scratches a VIT 10 Novice for 1
+ok   combat: Poring hits ~76% (80 + 7 - 11, less 2% perfect flee)
+ok   trace: no path opens nothing
+ok   trace: opens the evidence file
+ok   trace: writes the file on close
+ok   trace: a ro_msg event becomes a JSON line
+ok   trace: every line carries the map
+ok   trace: the camera step is recorded
+ok   trace: quotes and backslashes are escaped
+ok   trace: one line per event, no split records
+ok   trace: closed trace drops later events
+ALL GAMEPLAY TESTS PASSED
+test_jobs: 109/109 checks passed
+ok   katana equipped for the items-tab test
+ok   START opens the menu on Items
+ok   an equipped weapon is the first row, flagged with its slot
+ok   A on an equipped row takes the item off into the inventory
+ok   taking the weapon off restores the bare-hand weapon ATK
+ok   after unequipping the first row is an inventory stack again
+ok   A on an inventory weapon equips it
+ok   B closes the menu and unpauses the world
+ok   talking to a job changer only offers the advancement (nothing is applied yet)
+ok   the offer opens the confirmation window
+ok   B declines: still a Swordman, offer cleared, message shown
+ok   A confirms: the Knight advancement applies and job level resets to 1
+ok   talking to a Kafra opens the storage window
+ok   A moves one from the inventory into storage
+ok   right switches to the storage pane
+ok   A in the storage pane takes the item back
+ok   B closes the storage window
+UI window tests: 17/17 checks passed
+test_decor: NOT RUN (needs numpy + pillow, or uv)
+
+===== standard-clang exit=0 status=PASS =====
+ok   map parsed 16x12
+ok   3 monsters spawned
+ok   1 ground item spawned
+ok   blocked by trees (y did not pass row 2)
+ok   moved right
+ok   clamped at right wall
+ok   no vertical drift
+ok   killed poring
+ok   gained exp
+ok   picked up potion
+ok   potion restored hp
+ok   save wrote
+ok   load read
+ok   level matches
+ok   exp matches
+ok   hp matches
+ok   kills match
+ok   position matches
+ok   a new game starts as Novice JLv 1
+ok   a new game starts with the base weapon ATK
+ok   a new game starts with no armour DEF
+ok   save wrote with job state and no equipped item ids
+ok   load read with job state
+ok   weapon ATK round-trips through the save
+ok   armour DEF round-trips through the save
+ok   job_id and job_level round-trip
+ok   job_exp round-trips through the save
+ok   bash_lv is re-derived from the job level on load (Swordman JLv 15 -> SM_BASH Lv 8)
+ok   save wrote with equipped item ids
+ok   load read with equipped item ids
+ok   equipped weapon and armour item IDs round-trip
+ok   an equipped Katana replaces a stale weapon_atk in the save (60)
+ok   an equipped Chain Mail replaces a stale armor_def in the save (8)
+ok   save and load a full outfit
+ok   all five additional equipment slots survive reload
+ok   reload derives total DEF from all six defensive slots
+ok   equipped weight survives reload
+ok   v8: 12 potions and 3 berries moved into Kafra storage
+ok   save wrote with v8 state
+ok   load read with v8 state
+ok   v8: weapon and armour refinement survive the save
+ok   v8: compounded cards survive the save
+ok   v8: weapon endow and sitting survive the save
+ok   v8: status ailment timers survive the save
+ok   v8: Kafra storage contents survive the save
+ok   v8: cards are re-applied to the stats on load (MaxHP and ATK match)
+ok   save wrote for legacy conversion
+ok   legacy conversion: reopen the save
+ok   legacy conversion: save holds the v8 fields
+ok   a v7 save still loads
+ok   a v7 save defaults refinement, cards, endow, ailments, sitting and storage
+ok   a v7 save keeps its equipped weapon
+ok   a v6 save still loads
+ok   a v6 save keeps its weapon and armour
+ok   a v6 save defaults the additional slots to empty
+ok   a save with equipment in the wrong slot is rejected
+ok   a save combining a two-handed weapon and shield is rejected
+ok   a save with a shield in the armour field is rejected
+ok   a save with a shield in the weapon field is rejected
+ok   a v5 save still loads
+ok   a v5 save preserves weapon_atk and armor_def
+ok   a v5 save defaults job_id to Novice and equip IDs to 0
+ok   a v4 save still loads
+ok   a v4 save loads with the weapon ATK its hardcoded constant used to give
+ok   a v4 save loads with no armour DEF
+ALL TESTS PASSED
+ok   load without save fails cleanly on garbage world
+ok   failed load leaves world zeroed (map not leaked)
+ok   map with unwalkable spawn rejected
+ok   rejected ASCII map not leaked
+ok   all-blocked .rmap rejected
+ok   rejected .rmap not leaked
+ok   truncated .rmap rejected
+ok   small .rmap loads (little-endian header)
+ok   300-wide ASCII row parsed fully
+ok   last column of wide row kept
+ok   world for inventory tests
+ok   add two red potions
+ok   two red potions stack as 2
+ok   stacking does not create yellow potions
+ok   add one yellow potion
+ok   drinking takes exactly one red potion
+ok   then the yellow one; inventory empty
+ok   drinking with no potions is a no-op
+ok   invalid item ids refused
+ok   stack capped at RO_MAX_STACK
+ok   save v2 written
+ok   atomic save leaves no temp file
+ok   save v2 loads into garbage world
+ok   gold 70000 survives round-trip
+ok   exp and kills survive round-trip
+ok   inventory stack survives round-trip
+ok   position survives round-trip
+ok   read back save bytes
+ok   all truncated saves rejected
+ok   save with trailing bytes rejected
+ok   old v1 save rejected (new game instead)
+ok   4000 bit-flipped saves: rejected or loaded into a valid state
+ok   save to missing directory reports failure
+ok   valid .rspr parses
+ok   all truncated .rspr rejected
+ok   .rspr frame outside atlas rejected
+ok   .rspr with huge frame count rejected (no over-read)
+ok   20000 fuzzed .rspr: no over-read, frames always inside atlas
+ok   valid .rgnd parses
+ok   short .rgnd rejected
+ok   .rgnd with oversized width rejected
+ok   valid .rdec parses, lift included
+ok   .rdec lift out of range rejected
+ok   all truncated .rdec rejected
+ok   .rdec instance with unknown type rejected
+ok   .rdec NaN position rejected
+ok   .rdec position outside the map rejected
+ok   .rdec anchor outside billboard rejected
+ok   .rdec flat type without a footprint rejected
+ok   flat .rdec type carries its footprint
+ok   .rdec unknown type flag rejected
+ok   .rdec wall type accepted
+ok   4000 bit-flipped .rdec: rejected or parsed within bounds
+ok   valid game db parses (1 monster, drops resolve to items)
+ok   monster size/race/element come from the db record, not from the monster id
+ok   a Poring record carrying Large/Angel/Holy reports that data (no id switch)
+ok   an out-of-range monster size is rejected
+ok   all truncated mobs.rdb / items.rdb rejected
+ok   sprite name with a path rejected (it becomes a file name)
+ok   drop of an unknown item rejected
+ok   a failed parse keeps the previous db
+ok   4000 bit-flipped game dbs: rejected or parsed within bounds
+ok   ro_db_reset restores the built-in tables
+ok   .rinfo: 5 Porings spawned, unknown mob line skipped, 1 warp, bgm name
+ok   .rinfo: shop NPC parsed, item the db lacks left out of its list
+ok   B next to an NPC talks to it (no potion drunk)
+ok   shop: buy 2 Red Potions for 100 zeny
+ok   shop: not enough zeny, nothing bought
+ok   shop: sell 3 for half the Buy price (3 x 25)
+ok   shop: cannot sell what you do not have
+ok   .rinfo: spawned monsters stand on walkable cells
+ok   warp: standing in the warp area loads the destination map
+ok   warp: player at the destination cell
+ok   save on the second map
+ok   load returns to the saved map (not the default one)
+ok   corrupt .rinfo rejects the map (nothing leaked)
+ok   world for the v2 save
+ok   v2 save loads: level 7, 777 zeny, 3 red + 1 yellow potion, monsters respawned
+ok   world for the v3 save
+ok   v3 save loads: level 9, 888 zeny, 2 red potions, colours default
+ok   save with colours, job and equipment
+ok   round trip keeps body 3, last hair colour, Swordman JLv 12 and equipped Katana/Padded Armor
+ok   v5 save loads with weapon_atk=42, armor_def=6 and Novice defaults
+ok   world for the aggro test
+ok   ai: an Aggressive monster 4 cells away starts chasing
+ok   wp-a10 soak: initial world load
+ok   wp-a10 soak: 100 consecutive map warps + Kafra saves complete cleanly
+ok   wp-a31..35: world init
+ok   wp-a31: Katar size modifiers match pre-renewal (75/100/75)
+ok   wp-a32: Mace size modifiers match pre-renewal (75/100/100)
+ok   wp-a33: Book size modifiers match pre-renewal (100/100/50)
+ok   wp-a32: Knuckle size modifiers match pre-renewal (100/75/50)
+ok   wp-a33..34: Instrument, Whip, Bow and Rod size modifiers match pre-renewal
+ok   wp-a32: Assassin equipping Katar doubles critical rate
+ok   wp-a35: accessory stat bonus lookup matches pre-renewal (+2 per stat)
+ok   wp-a35: equipping Clip grants +10 MaxSP
+ok   wp-a36..45: world init
+ok   wp-a36: flat weapon refine ATK (+2/+3/+5/+7 per refine)
+ok   wp-a37: over-upgrade random bonus max above safe limit (+7/+6/+5/+4)
+ok   wp-a38: armor refine DEF bonus
+ok   wp-a39: pre-renewal Hollgrehenn refine success rates match db/pre-re/refine.yml
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: WLv 1 Sword refines safely to +7 at 100% rate
+ok   wp-a39: Full Plate refines safely to +4 at 100% rate
+ok   wp-a39: Full Plate refines safely to +4 at 100% rate
+ok   wp-a39: Full Plate refines safely to +4 at 100% rate
+ok   wp-a39: Full Plate refines safely to +4 at 100% rate
+ok   wp-a45: built-in monsters map to their pre-renewal card item IDs
+ok   wp-a42..43: compounding Pupa Card into armor grants +700 MaxHP
+ok   wp-a42..43: compounding Andre Card into weapon grants +20 ATK
+ok   wp-a46..55: world init
+ok   wp-a46: Fly Wing teleports player on current map
+ok   wp-a46: Butterfly Wing warps player back to save_map
+ok   wp-a47: Concentration Potion grants +10% ASPD
+ok   wp-a47: Awakening Potion refused below Lv 40
+ok   wp-a47: Awakening Potion grants +15% ASPD at Lv 40+
+ok   wp-a47: Berserk Potion refused below Lv 85
+ok   wp-a47: Berserk Potion grants +20% ASPD at Lv 85+
+ok   wp-a48..49: Green Potion cures Poison and Blind
+ok   wp-a48..49: Royal Jelly cures Curse and restores HP/SP
+ok   wp-a48: Yggdrasil Berry restores 100% HP and SP
+ok   wp-a50: ro_toggle_sit sits player down
+ok   wp-a50: sitting player regenerates HP in half the normal interval (120 ticks)
+ok   wp-a50: ro_toggle_sit stands player up
+ok   wp-a51: Kafra Storage stores items and excludes them from carried weight
+ok   wp-a51: Kafra Storage withdraws items back to inventory
+ok   wp-a52: Kafra teleport service deducts fee and warps player to destination map
+ok   wp-a53: Looter monster (Poring) picks up ground item into loot_item
+ok   wp-a53: killing Looter monster drops its looted item back onto the ground
+ok   wp-a54: normal field monsters are not flagged as MVP bosses
+ok   wp-a40: Hollgrehenn is recognized as a Refiner NPC
+ok   wp-a55: Inn Employee Sammy is recognized as a Healer NPC
+ok   wp-a55: Culvert Guardian is recognized as a Culvert Guard NPC
+ALL REGRESSION TESTS PASSED
+ok   fill clips at the top-left
+ok   fill with huge size clips, no overflow
+ok   fill far off-screen writes nothing
+ok   blend alpha 32 = source, 0 = destination
+ok   blend alpha 16 of white on black = mid grey
+ok   ellipse larger than the surface stays inside
+ok   idx8 index 0 is transparent
+ok   idx8 flip mirrors the row
+ok   idx8 matches the reference on 4000 random clipped blits
+ok   blit matches the reference on 2000 random clipped blits
+ok   quad with 1:1 corners reproduces the texture
+ok   clipped quad keeps the texture mapping
+ok   quad with mirrored corners mirrors
+ok   tint 0 gives black
+ok   near-white tint keeps red and green
+ok   quad fuzz: 3000 random quads and uvs stay in bounds
+ok   key blit matches the reference on 2000 random clipped blits
+ok   dithered key blit writes exactly the pixels with x and y even, 2000 random clips
+ok   key quad skips exactly the key texels
+ok   dithered key quad writes only pixels with x and y even, and skips the key
+ok   dithered key quad fuzz stays in bounds
+ok   a scaled dithered quad samples the texture and keeps the destination on odd pixels
+ok   key quad fuzz stays in bounds
+ok   mask 0 keeps the destination, 255 at alpha 32 is the colour
+ok   mask 128 is about half coverage
+ok   mask alpha 0 draws nothing
+ok   mask fuzz stays in bounds
+ok   view step 0 leaves world offsets unchanged
+ok   view step 2 turns east into south
+ok   every view step is undone by its inverse
+ok   eight view steps are a full turn for every facing
+ok   a turn moves the sprite facing by one direction
+ok   RO action directions turn with the camera
+ok   affine quad at the identity maps the texture 1:1
+ok   a turned quad fills its centre, not its corner, and stays in bounds
+ok   a degenerate quad draws nothing
+ok   affine quad fuzz stays in bounds
+ok   affine quad with out-of-range geometry converts nothing out of range and stays in bounds
+ok   affine quad on a row too wide for 16.16 does not overflow the accumulator
+ok   scale2x fills all 16 output pixels using real pitch and leaves the rest untouched
+ok   scale2x rejects an undersized destination without writing
+ok   add: white adds to full on black
+ok   add: a blue texel adds blue
+ok   add: a texel equal to the key adds nothing
+ok   add clamps at white instead of wrapping
+ok   add at half strength adds half of white
+ok   add quad: white adds, the key adds nothing
+ok   add quad stays inside the surface
+ok   add far off-screen or with scale 0 writes nothing
+ok   null and empty inputs are ignored
+
+all soft_gfx checks passed
+ok   sfx: a killing blow raises swing, hit and the Poring's death sound
+ok   sfx: the queue is bounded (extra events dropped)
+ok   stat cost: 1 + (value + 9) / 10 -> 2 at 1..10, 3 at 11, 11 at 98
+ok   status points per level match statpoint.yml (3, 4, 5 .. 22)
+ok   raise STR 10 -> 11 costs 2
+ok   raise STR 11 -> 12 costs 3
+ok   no points left: refused
+ok   stats cap at 99
+ok   unknown stat index refused
+ok   no HP regen before the interval
+ok   HP regenerates at the interval
+ok   SP not regenerated yet (longer interval)
+ok   SP regenerates
+ok   regen stops at the cap
+ok   Bash refused without enough SP (no SP spent)
+ok   Bash damages the target
+ok   Bash spends SP
+ok   Bash with a target in reach spends exactly RO_BASH_SP
+ok   cooldown starts after a Bash
+ok   second Bash inside the cooldown spends no SP
+ok   Bash with no target keeps the SP
+ok   several level-ups from one kill
+ok   level-ups grant the statpoint.yml points (unspent)
+ok   stats change only when the player spends points
+ok   level-up refills HP and SP
+ok   wp-a1: starts as Novice JLv 1
+ok   wp-a1: Novice job_exp.yml thresholds match pre-renewal (10..340, capped at JLv 10)
+ok   wp-a1: 1st/2nd class job_exp.yml thresholds match pre-renewal (30, 56)
+ok   wp-a2: Novice below JLv 10 refused Swordman advancement
+ok   wp-a2: refusal message explains JLv 10 requirement
+ok   wp-a2: Job Changer NPC offers the advancement instead of applying it
+ok   wp-a2: interacting at JLv 1 stays Novice (the offer is refused)
+ok   wp-a2: Job Changer NPC advances Novice JLv 10 -> Swordman JLv 1
+ok   wp-a2: Swordman advancement increases MaxHP/MaxSP and refills HP/SP
+ok   wp-a3: Swordman advancement starts SM_BASH at Lv 5
+ok   wp-a3: advancement never lowers the Bash a Novice already had
+ok   wp-a1: Swordman JLv 50 applies cumulative job stat bonuses to ATK, DEF, HIT, FLEE
+ok   wp-a3: Swordman JLv 50 reaches SM_RECOVERY Lv 10 and SM_SWORD +40 mastery ATK
+ok   wp-a3: SM_RECOVERY Lv 10 doubles Red Potion healing (>= 90 HP)
+ok   wp-a2: Swordman JLv 50 advances to Knight JLv 1 and keeps SM_BASH Lv 10
+ok   wp-a3: the Knight keeps SM_SWORD at its +40 cap and SM_RECOVERY Lv 10 (skills survive a job change)
+ok   wp-a3: Bash skill scaling matches pre-renewal SM_BASH Lv 1..10
+ok   wp-a4: pre-renewal weapon ATK/WLv and armor DEF lookup
+ok   wp-a4: Novice equips Sword from inventory via ro_use_item (ATK 25)
+ok   wp-a4: Novice refused 2H Katana
+ok   wp-a4: Novice refused Chain Mail
+ok   wp-a4: Novice equips Adventurer's Suit (DEF 3)
+ok   wp-a4: advance to Swordman
+ok   wp-a4: Swordman equips Katana (ATK 60) and swaps Sword back to inventory
+ok   wp-a4: Swordman equips Chain Mail (DEF 8) and swaps Adventurer's Suit back to inventory
+ok   wp-a4: Swordman refused Knight-only Flamberge
+ok   wp-a4: advance to Knight
+ok   wp-a4: Knight equips Flamberge (ATK 150) and swaps Katana to inventory
+ok   wp-a4: unequip weapon returns Flamberge to inventory and restores base weapon ATK
+ok   wp-a4: unequip armor returns Chain Mail to inventory and resets armor DEF
+ok   wp-a5 soak: Novice reached JLv 10 via combat
+ok   wp-a5 soak: advanced to Swordman JLv 1
+ok   wp-a5 soak: equipped Katana and Padded Armor as Swordman
+ok   wp-a5 soak: Swordman reached JLv 40+ and mastered Bash Lv 10
+ok   wp-a5 soak: advanced to Knight
+ok   wp-a5 soak: Knight equipped Lance (ATK 185) and Full Plate (DEF 10)
+ok   wp-a5 soak: saved Knight state
+ok   wp-a5 soak: reloaded Knight state matches 100%
+ok   wp-a6: Novice refused Magnum Break, Endure and Two-Hand Quicken
+ok   wp-a6: advance to Swordman
+ok   wp-a6: Magnum Break spends 30 SP, hits multiple AoE targets and starts 10s fire buff
+ok   wp-a6: Endure spends 10 SP and grants 7-hit buff
+ok   wp-a6: Endure expires immediately after absorbing 7 monster hits
+ok   wp-a6: advance to Knight
+ok   wp-a6: Two-Hand Quicken refused while wielding 1H Sword
+ok   wp-a6: Two-Hand Quicken activates with 2H Sword and cuts attack cooldown by 30% (40 -> 28 ticks)
+ok   wp-a6: swapping to 1H Sword cancels Two-Hand Quicken
+ok   wp-a7: Knight equips Armor, Shield, Headgear, Garment, Footgear and Accessory
+ok   wp-a7: total armor_def sums all 6 defensive equipment slots (30 DEF)
+ok   wp-a7: equipping 2H Claymore auto-unequips Shield to inventory and updates DEF
+ok   wp-a7: equipping Shield auto-unequips 2H Claymore to inventory
+ok   wp-a7: Novice STR 10 MaxWeight is 23000 (2300.0 weight)
+ok   wp-a7: 80 White Potions put Novice between 50% and 90% MaxWeight
+ok   wp-a7: >= 50% MaxWeight pauses natural HP and SP regeneration
+ok   wp-a7: 140 White Potions put Novice at >= 90% MaxWeight
+ok   wp-a7: >= 90% MaxWeight blocks melee attacks
+ok   wp-a8: bare hands / default weapon has 100% size modifier vs Small/Medium/Large
+ok   wp-a8: Dagger size modifiers match pre-renewal (100% / 75% / 50%)
+ok   wp-a8: 1H Sword size modifiers match pre-renewal (75% / 100% / 75%)
+ok   wp-a8: 2H Sword and Spear size modifiers match pre-renewal (75% / 75% / 100%)
+ok   wp-a8: Level 99 / all-99 stats across all 13 jobs compute positive HP/SP/ATK/ASPD without overflow
+ok   wp-a9: Mage JLv 40 advances to Wizard
+ok   wp-a9: Archer JLv 40 advances to Hunter
+ok   wp-a9: Acolyte JLv 40 advances to Priest
+ok   wp-a9: Merchant JLv 40 advances to Blacksmith
+ok   wp-a9: Thief JLv 40 advances to Assassin
+ok   wp-a10: Kafra NPC is recognized and not treated as a Job Changer
+ok   wp-a10: Kafra NPC saves the respawn point at the player's feet, refills HP/SP and keeps the talk open so the UI can show storage
+ok   wp-a15: Super Novice NPC targets RO_JOB_SUPERNOVICE
+ok   wp-a15: Super Novice refused below Base Level 45
+ok   wp-a15: Novice JLv 10 + Base Lv 45 advances to Super Novice (max JLv 99)
+ok   wp-a15: all 7 2-2 Job Changer NPCs advance 1st classes at JLv 40
+ok   wp-a16: pre-renewal MATK min/max (INT+(INT/7)^2 .. INT+(INT/5)^2) and soft MDEF (INT+VIT/2)
+ok   wp-a16: equipping Rod grants +15% MATK bonus
+ok   wp-a17: 10x10 Level-1 elemental modifier matrix matches db/pre-re/attr_fix.yml
+ok   wp-a18..19: built-in monsters report pre-renewal element and race
+ok   wp-a20: Fire weapon endow deals 150% elemental damage against Earth Fabre
+ok   wp-a21: Mage JLv 50 reaches MG_SRECOVERY Lv 10
+ok   wp-a21: Mage Fire Bolt Lv 5 spends 20 SP and deals 5x MATK Fire damage
+ok   wp-a22: Acolyte Heal Lv 5 restores ((Lv+INT)/8)*(4+8*lv) HP and spends 25 SP
+ok   wp-a22: Acolyte Blessing Lv 10 (+10 STR/INT/DEX) and Increase AGI Lv 10 (+12 AGI) boost ATK and FLEE
+ok   wp-a23: Archer JLv 50 Owl's Eye adds +10 DEX to HIT and ranged ATK
+ok   wp-a23: Archer Double Strafe Lv 10 spends 12 SP and deals 380% damage
+ok   wp-a24: Thief JLv 50 with Dagger has 50% Double Attack and +30 FLEE from Improve Dodge
+ok   wp-a24: Thief Envenom Lv 10 spends 12 SP and deals Poison attack + 150 flat damage
+ok   wp-a25: Merchant JLv 50 gets 24% Discount on buy and 24% Overcharge on sell
+ok   wp-a25: Merchant Mammonite Lv 10 spends 5 SP + 1000 Zeny for 600% ATK
+ok   wp-a26: Knight Bowling Bash Lv 10 hits AoE targets
+ok   wp-a26: Knight Pierce Lv 10 with Spear hits target
+ok   wp-a26: Crusader JLv 50 with Shield has 30% Auto Guard chance
+ok   wp-a26: Crusader Holy Cross Lv 10 deals Holy damage
+ok   wp-a27: Wizard Jupitel Thunder Lv 10 deals 12-hit Wind magic damage
+ok   wp-a27: Wizard Storm Gust Lv 10 deals AoE Water magic damage
+ok   wp-a28: Hunter Blitz Beat Lv 5 deals 5-hit falcon damage
+ok   wp-a29: Priest Kyrie Eleison Lv 10 creates 10-hit barrier and Magnificat Lv 5 activates
+ok   wp-a29: Monk Asura Strike Lv 5 consumes all remaining SP for massive strike
+ok   wp-a30: Blacksmith Adrenaline Rush activates with Axe equipped
+ok   wp-a30: Assassin Sonic Blow Lv 10 with Katar deals 800% damage
+ok   wp-a30: Rogue Backstab Lv 10 deals 700% damage
+ok   path: start == goal gives no step
+ok   path: open ground steps straight at the goal
+ok   path: wall in the way, first step heads for the gap
+ok   path: never steps into the wall
+ok   path: goal inside the wall gives no path
+ok   path: reaches the goal tile around the wall
+ok   path: route is short and only uses walkable tiles
+ok   path: goal outside the search window gives no path
+ok   path: goal on the window edge is still found
+ok   path: sealed-off goal gives no path
+ok   path: no diagonal squeeze between two blocked corners
+ok   ai: a passive Poring (Ai 02, no Aggressive bit) does not start a fight
+ok   chase: a monster behind a wall finds the gap and reaches the player
+ok   exp: first levels match job_exp.yml (9, 16, 36, 77)
+ok   exp: clamped to levels 1..99
+ok   stats: level 1, all 1s -> HP 40, SP 11 (35+5, 10+1, +1%)
+ok   stats: batk 1, soft DEF 1, hit 2, flee 2
+ok   stats: crit 1.3%, perfect flee 1.1%
+ok   stats: all 10s -> HP 44, SP 12
+ok   stats: batk = 10 + (10/10)^2 + 10/5 + 10/5 = 15
+ok   stats: hit/flee 11, crit 4.3%, perfect flee 2%
+ok   stats: level 50, VIT 30 -> (35+250)*1.3 = 370
+ok   combat: damage vs a Poring stays within 24..30 (no crits at LUK 10)
+ok   combat: the damage range is actually used (not a constant)
+ok   combat: ~11% misses (89% hit rate)
+ok   combat: a Poring only ever scratches a VIT 10 Novice for 1
+ok   combat: Poring hits ~76% (80 + 7 - 11, less 2% perfect flee)
+ok   trace: no path opens nothing
+ok   trace: opens the evidence file
+ok   trace: writes the file on close
+ok   trace: a ro_msg event becomes a JSON line
+ok   trace: every line carries the map
+ok   trace: the camera step is recorded
+ok   trace: quotes and backslashes are escaped
+ok   trace: one line per event, no split records
+ok   trace: closed trace drops later events
+ALL GAMEPLAY TESTS PASSED
+test_jobs: 109/109 checks passed
+ok   katana equipped for the items-tab test
+ok   START opens the menu on Items
+ok   an equipped weapon is the first row, flagged with its slot
+ok   A on an equipped row takes the item off into the inventory
+ok   taking the weapon off restores the bare-hand weapon ATK
+ok   after unequipping the first row is an inventory stack again
+ok   A on an inventory weapon equips it
+ok   B closes the menu and unpauses the world
+ok   talking to a job changer only offers the advancement (nothing is applied yet)
+ok   the offer opens the confirmation window
+ok   B declines: still a Swordman, offer cleared, message shown
+ok   A confirms: the Knight advancement applies and job level resets to 1
+ok   talking to a Kafra opens the storage window
+ok   A moves one from the inventory into storage
+ok   right switches to the storage pane
+ok   A in the storage pane takes the item back
+ok   B closes the storage window
+UI window tests: 17/17 checks passed
+test_decor: NOT RUN (needs numpy + pillow, or uv)
+
+===== decor-explicit exit=1 status=FAIL =====
+
+===== shellcheck exit=127 status=FAIL =====
+
+===== toolchain-pins exit=0 status=PASS =====
+ok   fresh pinned inputs pass
+ok   the one allowed steward edit passes
+ok   pin_clone_jsonc clones the pinned tag
+ok   pinned json-c checkout passes
+ok   existing prefix without libraries passes
+ok   steward inside another work tree keeps its own provenance
+ok   steward at another commit
+ok   steward without git (unknown provenance)
+ok   steward without git inside another work tree
+ok   unexpected tracked edit in steward
+ok   untracked file in steward
+ok   ignored objects of an earlier build in steward
+ok   stale generated configure in steward
+ok   tarball with wrong sha256
+ok   missing tarball
+ok   extracted tree of an earlier run
+ok   json-c on the moving default branch
+ok   json-c with an old build directory
+ok   prefix with a library of an earlier build
+ok   prefix holding a foreign SDL runtime
+ok   Mini video+audio config passes
+ok   config without the Mini video driver
+ok   config without the Mini audio driver
+ok   config with a dummy fallback
+ok   config with an X11 fallback
+ok   missing SDL_config.h refused
+ok   build-wsl.sh VERIFY_ONLY passes on pinned inputs
+ok   inputs-manifest.txt written
+ok   build-wsl.sh with inherited host flags passes the input check
+ok   inherited CFLAGS/LDFLAGS cleared and recorded
+ok   clean environment records nothing cleared
+ok   build-wsl.sh refuses a reused libjson-c.a (e.g. copied from the sysroot)
+ok   refusal leaves no manifest
+ok   build-wsl.sh refuses a wrong tarball
+ok   no direct json-c clone in build-wsl.sh
+ok   json-c comes from pin_clone_jsonc
+ok   backend checked after the SDL2 install
+ok   inputs verified before step 1
+ok   inherited flags cleared before step 1
+ok   static check rejects the original unpinned clone line
+pins: 40 passed, 0 failed
+
+===== python-physical_evidence exit=0 status=PASS =====
+
+===== python-physical_evidence-O exit=0 status=PASS =====
+
+===== python-devtest_expectations exit=0 status=PASS =====
+
+===== python-devtest_expectations-O exit=0 status=PASS =====
+
+===== python-device_harness exit=0 status=PASS =====
+
+===== python-device_harness-O exit=0 status=PASS =====
+
+===== python-startup_gate exit=0 status=PASS =====
+
+===== python-startup_gate-O exit=0 status=PASS =====
+
+===== python-startgate exit=0 status=PASS =====
+
+===== python-startgate-O exit=0 status=PASS =====
+
+===== board-tests exit=0 status=PASS =====
+ERROR: ENG-001 is blocked, not ready; use --force to override
+Claimed ENG-001 for codex. Regenerated BOARD.md.
+Claimed ENG-001 for codex. Regenerated BOARD.md.
+[
+  {
+    "id": "ENG-001",
+    "title": "A card",
+    "status": "claimed",
+    "owner": "codex",
+    "lane": "engine",
+    "milestone": "M3",
+    "priority": "normal",
+    "gate": "automated",
+    "depends-on": [],
+    "pr": null,
+    "file": "ENG-001-card.md"
+  }
+]
+Released ENG-001 back to Ready.
+ENG-001 is done. Regenerated BOARD.md; open a PR with the evidence.
+ERROR: ENG-001 still has 1 unchecked acceptance box(es); tick them or leave the card in review
+Wrote BOARD.md from 3 cards.
+3 cards valid; BOARD.md is current.
+
+===== board-check exit=0 status=PASS =====
+17 cards valid; BOARD.md is current.
+
+===== assets exit=0 status=PASS =====
+assets: RO sprites from data/conv
+assets: map izlude from data/conv
+assets: map izlude_in from data/conv
+assets: map prontera from data/conv
+assets: map prt_castle from data/conv
+assets: map prt_church from data/conv
+assets: map prt_fild01 from data/conv
+assets: map prt_fild02 from data/conv
+assets: map prt_fild03 from data/conv
+assets: map prt_fild04 from data/conv
+assets: map prt_fild05 from data/conv
+assets: map prt_fild06 from data/conv
+assets: map prt_fild07 from data/conv
+assets: map prt_fild08 from data/conv
+assets: map prt_in from data/conv
+assets: 202 item icons from data/conv
+assets: 689 ui bitmaps from data/conv
+assets: 28 wav files from data/conv
+assets: 6 bgm files from data/conv
+assets: game db from data/conv
+assets/maps/playtest.txt: 96x72, 30 monsters
+assets: no uv, staging without an app icon
+163M	assets
+
+===== host exit=0 status=PASS =====
+host: build/ro_host
+
+===== host-smoke exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prontera.rmap assets=assets MemAvailable=14963852 kB
+map prontera 312x392, 0 monsters, 20 warps, bgm 08.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 249 types, 1302 placements
+init done: VmRSS=43008 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=11ms
+exit: 1 s, avg fps=3097.5, peak VmHWM=44684 kB
+saved /work/build/smoke.dat
+startup cleanup ok
+
+===== content exit=0 status=PASS =====
+ok   A01 db: assets/db/mobs.rdb + items.rdb load (20 monsters)
+ok   A02 bestiary: Poring is Water/Plant per mob_db.yml
+ok   A02 bestiary: Pupa is Earth/Insect per mob_db.yml
+ok   A02 bestiary: Drops is Fire/Plant per mob_db.yml
+ok   A01 db: Red Potion (501) is known with its client name
+ok   A01 start: the default map is prontera (real content, not playtest.txt)
+ok   A01 start: new-game cell 156,200 (ra y 191) is walkable, player at 156,200
+ok   A01 start: the start cell is not inside a warp
+ok   A01 assets: prontera has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prontera BGM assets/bgm/08.mp3 present
+ok   A01 assets: prontera every decor billboard the .rdec names is on disk
+ok   A01 assets: prontera npc 'Vendor from Milk Ranch' (npc_4_f_01) parses with 8 frames
+ok   A01 assets: prontera npc 'Fruit Gardener' (npc_8_f) parses with 8 frames
+ok   A01 assets: prontera npc 'Butcher' (npc_4_m_barber) parses with 44 frames
+ok   A01 assets: prontera npc 'Flower Girl' (npc_4w_kid) parses with 72 frames
+ok   A01 assets: prontera npc 'Flower Lady' (npc_4_f_01) parses with 8 frames
+ok   A01 assets: prontera npc 'Gift Merchant' (npc_4_f_02) parses with 8 frames
+ok   A01 assets: prontera npc 'Doll Supplier' (npc_4_m_03) parses with 8 frames
+ok   A01 assets: prontera npc 'Vegetable Gardener' (npc_4_f_02) parses with 8 frames
+ok   A01 assets: prt_fild08 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild08 BGM assets/bgm/12.mp3 present
+ok   A01 assets: prt_fild08 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_in has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_in BGM assets/bgm/08.mp3 present
+ok   A01 assets: prt_in every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_in npc 'Wedding Shop Dealer' (npc_1_f_librarygirl) parses with 8 frames
+ok   A01 assets: prt_in npc 'Tool Dealer' (npc_1_m_innkeeper) parses with 8 frames
+ok   A01 assets: prt_in npc 'Weapon Dealer' (npc_1_m_jobguider) parses with 8 frames
+ok   A01 assets: prt_in npc 'Armor Dealer' (npc_1_m_02) parses with 8 frames
+fallback icon   assets/icons/2226.png missing
+ok   A01 assets: prt_in npc 'Weapon Dealer' (npc_1_m_01) parses with 8 frames
+ok   A01 assets: prt_in npc 'Weapon Dealer' (npc_1_f_01) parses with 8 frames
+ok   A01 assets: prt_fild01 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild01 BGM assets/bgm/12.mp3 present
+ok   A01 assets: prt_fild01 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild02 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild02 BGM assets/bgm/05.mp3 present
+ok   A01 assets: prt_fild02 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild03 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild03 BGM assets/bgm/05.mp3 present
+ok   A01 assets: prt_fild03 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild04 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild04 BGM assets/bgm/05.mp3 present
+ok   A01 assets: prt_fild04 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild05 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild05 BGM assets/bgm/12.mp3 present
+ok   A01 assets: prt_fild05 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild05 npc 'Tool Dealer' (npc_4_m_01) parses with 8 frames
+ok   A01 assets: prt_fild06 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild06 BGM assets/bgm/12.mp3 present
+ok   A01 assets: prt_fild06 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild07 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild07 BGM assets/bgm/05.mp3 present
+ok   A01 assets: prt_fild07 every decor billboard the .rdec names is on disk
+ok   A01 assets: izlude has walk grid, info, ground mesh and ground texture
+ok   A01 assets: izlude BGM assets/bgm/26.mp3 present
+ok   A01 assets: izlude every decor billboard the .rdec names is on disk
+ok   A01 assets: izlude_in has walk grid, info, ground mesh and ground texture
+ok   A01 assets: izlude_in BGM assets/bgm/26.mp3 present
+ok   A01 assets: izlude_in every decor billboard the .rdec names is on disk
+ok   A01 assets: izlude_in npc 'Weapon Dealer' (npc_1_f_maria) parses with 8 frames
+ok   A01 assets: izlude_in npc 'Armor Dealer' (npc_1_m_siz) parses with 8 frames
+fallback icon   assets/icons/2226.png missing
+ok   A01 assets: prt_church has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_church BGM assets/bgm/10.mp3 present
+ok   A01 assets: prt_church every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_church npc 'Nun' (npc_1_f_priest) parses with 8 frames
+ok   A01 assets: prt_castle has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_castle BGM assets/bgm/09.mp3 present
+ok   A01 assets: prt_castle every decor billboard the .rdec names is on disk
+ok   A01 assets: player, drop and all 20 monster sprites parse (no placeholder sprites)
+fallback wav    assets/wav/pupa_attack.wav missing
+fallback wav    assets/wav/poporing_attack.wav missing
+fallback wav    assets/wav/thief_bug_egg_attack.wav missing
+fallback wav    assets/wav/thief_bug_attack.wav missing
+fallback wav    assets/wav/rocker_attack.wav missing
+fallback wav    assets/wav/smokie_attack.wav missing
+fallback wav    assets/wav/blue_plant_attack.wav missing
+fallback wav    assets/wav/green_plant_attack.wav missing
+fallback wav    assets/wav/shining_plant_attack.wav missing
+fallback wav    assets/wav/black_mushroom_attack.wav missing
+fallback wav    assets/wav/vocal_attack.wav missing
+fallback wav    assets/wav/eclipse_attack.wav missing
+fallback wav    assets/wav/drops_attack.wav missing
+fallback wav    assets/wav/choco_attack.wav missing
+fallback wav    assets/wav/pupa_damage.wav missing
+fallback wav    assets/wav/poporing_damage.wav missing
+fallback wav    assets/wav/thief_bug_egg_damage.wav missing
+fallback wav    assets/wav/rocker_damage.wav missing
+fallback wav    assets/wav/smokie_damage.wav missing
+fallback wav    assets/wav/lunatic_damage.wav missing
+fallback wav    assets/wav/blue_plant_damage.wav missing
+fallback wav    assets/wav/green_plant_damage.wav missing
+fallback wav    assets/wav/shining_plant_damage.wav missing
+fallback wav    assets/wav/black_mushroom_damage.wav missing
+fallback wav    assets/wav/vocal_damage.wav missing
+fallback wav    assets/wav/eclipse_damage.wav missing
+fallback wav    assets/wav/drops_damage.wav missing
+fallback wav    assets/wav/choco_damage.wav missing
+fallback wav    assets/wav/poporing_die.wav missing
+fallback wav    assets/wav/thief_bug_egg_die.wav missing
+fallback wav    assets/wav/thief_bug_die.wav missing
+fallback wav    assets/wav/rocker_die.wav missing
+fallback wav    assets/wav/smokie_die.wav missing
+fallback wav    assets/wav/blue_plant_die.wav missing
+fallback wav    assets/wav/green_plant_die.wav missing
+fallback wav    assets/wav/shining_plant_die.wav missing
+fallback wav    assets/wav/black_mushroom_die.wav missing
+fallback wav    assets/wav/vocal_die.wav missing
+fallback wav    assets/wav/eclipse_die.wav missing
+fallback wav    assets/wav/drops_die.wav missing
+fallback wav    assets/wav/choco_die.wav missing
+A01 assets: 12/12 UI chrome pieces staged
+A01 assets: 43 optional file(s) missing (game uses a placeholder or silence for each, named above)
+ok   B01 portal: the client warp sprite parses with at least one frame (tools/ro_convert.py --actions 0)
+ok   B01 decor: prontera.rdec parses inside the 312x392 map (placements and anchors in range)
+ok   B01 decor: prontera has 249 types / 1302 placements, 0 empty bitmaps
+ok   B01 npc: prontera draws a sprite with frames for all 8 NPCs (0 without)
+ok   B01 npc: prontera NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prontera every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prontera every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild08.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild08 has 67 types / 577 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild08 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild08 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild08 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild08 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_in.rdec parses inside the 300x200 map (placements and anchors in range)
+ok   B01 decor: prt_in has 284 types / 637 placements, 0 empty bitmaps
+ok   B01 npc: prt_in draws a sprite with frames for all 6 NPCs (0 without)
+ok   B01 npc: prt_in NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_in every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_in every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild01.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild01 has 157 types / 1244 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild01 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild01 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild01 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild01 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild02.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild02 has 277 types / 1462 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild02 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild02 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild02 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild02 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild03.rdec parses inside the 400x300 map (placements and anchors in range)
+ok   B01 decor: prt_fild03 has 222 types / 1074 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild03 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild03 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild03 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild03 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild04.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild04 has 9 types / 317 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild04 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild04 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild04 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild04 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild05.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild05 has 108 types / 934 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild05 draws a sprite with frames for all 1 NPCs (0 without)
+ok   B01 npc: prt_fild05 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild05 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild05 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild06.rdec parses inside the 380x340 map (placements and anchors in range)
+ok   B01 decor: prt_fild06 has 237 types / 986 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild06 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild06 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild06 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild06 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild07.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild07 has 53 types / 727 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild07 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild07 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild07 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild07 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: izlude.rdec parses inside the 268x300 map (placements and anchors in range)
+ok   B01 decor: izlude has 158 types / 444 placements, 0 empty bitmaps
+ok   B01 npc: izlude draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: izlude NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: izlude every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: izlude every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: izlude_in.rdec parses inside the 200x200 map (placements and anchors in range)
+ok   B01 decor: izlude_in has 113 types / 327 placements, 0 empty bitmaps
+ok   B01 npc: izlude_in draws a sprite with frames for all 2 NPCs (0 without)
+ok   B01 npc: izlude_in NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: izlude_in every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: izlude_in every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_church.rdec parses inside the 200x200 map (placements and anchors in range)
+ok   B01 decor: prt_church has 55 types / 145 placements, 0 empty bitmaps
+ok   B01 npc: prt_church draws a sprite with frames for all 1 NPCs (0 without)
+ok   B01 npc: prt_church NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_church every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_church every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_castle.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_castle has 164 types / 708 placements, 0 empty bitmaps
+ok   B01 npc: prt_castle draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_castle NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_castle every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_castle every NPC stands on a walkable foot cell (0 blocked)
+ok   A02 prontera: all 20 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild08: all 4 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_in: all 27 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild01: all 3 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild02: all 5 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild03: all 1 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild04: all 3 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild05: all 6 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild06: all 2 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild07: all 4 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 izlude: all 3 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 izlude_in: all 11 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_church: all 5 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_castle: all 25 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 stand 4 cells north of the south gate
+ok   A02 walking south enters prt_fild08 (140 monsters)
+ok   A02 level, zeny, stats and inventory unchanged by the warp
+ok   A06 save on prt_fild08
+ok   A06 reload (map path prontera: the save names its map)
+ok   A06 map, position and facing survive (prt_fild08 8160,1152)
+ok   A06 level/EXP, zeny, stats, status points, item ids/counts, HP/SP and kills survive
+ok   A06 respawn point survives (prontera 156,196)
+ok   A06 monster table matches the map (140)
+ok   A03 prontera loads for the respawn point
+ok   A03 death in prt_fild08 respawns in prontera ("You died. Respawned at prontera.")
+ok   A03 at the respawn point 156,200
+ok   A03 HP refilled; level, EXP, zeny and inventory kept (no death penalty)
+ok   A03 after respawn no target from the old map
+ok   A02 prontera -> prt_in (Tool Dealer building)
+ok   A04 Tool Dealer is in prt_in
+ok   A02 prt_in -> prontera
+ok   A04 next to the Tool Dealer
+ok   A04 Red Potion sold here, buy 50 z, sell 25 z
+ok   A04 buy 3 Red Potion: 1000 -> 850 zeny, count 0 -> 3
+ok   A04 too little zeny for 2 Yellow Potion: refused, no charge
+ok   A04 inventory filled with 24 distinct items
+ok   A04 full inventory: new item refused, no charge ("Inventory full.")
+ok   A04 full inventory: stacking buy still works
+ok   A04 stack at 999: refused, no charge, no extra item
+ok   A04 sell 2 Red Potion: +50 zeny exactly, count 3 -> 1
+ok   A04 selling more than owned: refused, nothing changes
+ok   A04 using the last Red Potion while injured: HP 1 -> 44, count 1 -> 0
+ok   A08 20 cycles prontera -> prt_fild08 -> prontera -> prt_in -> prontera (80 warps)
+ok   A08 map_gen +2 per step (placement on the warp + the warp: renderer/audio reload), 160
+ok   A08 progression unchanged after 80 warps
+ALL CONTENT CHECKS PASSED: 199/199 content checks passed
+
+===== shops exit=0 status=PASS =====
+ok   S01 B next to the Tool Dealer opens the shop (paused=1, npc=1)
+ok   S01 open+close changes nothing: zeny 1000->1000, potions 3->3, hp 44->44
+ok   S02 first A: zeny 1000->950 (-50), potions 3->4
+ok   S02 second A: zeny 950->900 (-50), potions 4->5
+ok   S02 an A release buys nothing (no key-repeat purchase)
+ok   S02 after closing: zeny 1000->900, potions 3->5, hp 44->44
+ok   S03 START opens the Items tab
+ok   S03 A uses one Red Potion while injured: potions 3->2, hp 22->44 (max 44)
+ok   S03 the heal stays inside the client's range (65..97)
+ok   S04 RIGHT switches the shop to the Sell tab
+ok   S04 A sells one: zeny 1000->1025 (+25), potions 3->2
+ok   S05 buying a 50 z potion with 10 z is refused: zeny 10->10, potions 0->0 (msg "Not enough zeny for Red Potion.")
+ok   S06 inventory filled with 24 distinct items
+ok   S06 full bag: 3 new item(s) refused, no charge (msg "Inventory full.")
+ok   S06 full bag: a stacking buy still works: zeny 100000->99950, potions 1->2
+ok   S06 stack at 999: refused, zeny 99950 stays, potions 999 stay
+ok   S07 save after the transactions
+ok   S07 reload: map prt_in, zeny 900, potions 5, pos 6048,5952, hp 44 all equal
+ok   S07 reload: every inventory slot (id and count) is unchanged
+ok   route reached the prontera door cell (134,170) next to warp 3
+ok   route the door takes the player to prt_in (prt_in)
+ok   route the Tool Dealer is on prt_in at (126,123), arrival (131,128)
+ok   route walk to the Tool Dealer and open the shop (distance 10 cells)
+ok   route walk back to prt_in warp 0 (135,128)
+ok   route prt_in warp 0 returns to prontera (prontera, 136,172)
+
+ALL SHOP CHECKS PASSED
+
+===== ui exit=0 status=PASS =====
+ok   select: a fresh UI has no slot and no window
+ok   select: opens on the requested slot (2 of 3)
+ok   select: counts as an open window, so the world gets no input
+ok   select: the slot table is copied (level 12, zeny 1234, map prontera)
+ok   select: empty and occupied slots are distinguished
+ok   select: DOWN moves to the next slot (3)
+ok   select: DOWN wraps past the last slot (1)
+ok   select: UP wraps before the first slot (3)
+ok   select: B does not leave the select screen
+ok   select: A picks the highlighted slot (3) and reports done
+ok   select: the mode stays SELECT after a pick; the caller decides what follows
+ok   select: an unread slot is neither probed nor reported as an empty character
+ok   select: a read slot with no save is an empty slot (A creates)
+ok   create: opens on the body row for the picked slot (2)
+ok   create: A cycles the body colour 0 -> 1, hair untouched
+ok   create: LEFT steps the body colour back to 0
+ok   create: LEFT from the base colour wraps to the last variant (8)
+ok   create: RIGHT wraps past the last variant back to the base
+ok   create: DOWN moves to the hair row
+ok   create: hair changes on its own row (3 of 8) and the body keeps its value
+ok   create: only the world it was given is touched (a second world keeps 5/6)
+ok   create: DOWN moves to Begin
+ok   create: A on Begin confirms the character
+ok   create: Begin changes no colour (body 0, hair 2)
+ok   create: B goes back to the slot list on the same slot (2)
+ok   create: colour presses never confirm the character
+ok   flow: an occupied slot is picked for loading, not for creation
+ok   flow: an empty slot leads to creation
+ok   flow: three presses (hair, change, begin) confirm the character, body 1 hair 2
+
+all character-select checks passed
+golden frames: SKIP (real converted maps staged)
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prontera.rmap assets=assets MemAvailable=14851068 kB
+save build/ui/save.dat not loadable, kept as build/ui/save.dat.bad-1795102738
+no valid save at build/ui/save.dat, starting a new game
+map prontera 312x392, 0 monsters, 20 warps, bgm 08.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 249 types, 1302 placements
+init done: VmRSS=134260 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=25ms
+PASS D-pad RIGHT moves + faces right    moved 120 px, facing 1
+PASS D-pad DOWN moves + faces down      moved 120 px, facing 0
+PASS D-pad LEFT moves + faces left      moved 120 px, facing 3
+PASS D-pad UP moves + faces up          moved 120 px, facing 2
+PASS START pauses                       paused=1
+PASS D-pad ignored while paused         dx=0
+PASS MENU resumes                       paused=0
+PASS A attacks nearest monster          cd=40 mon hp 5000->4970 msg="Hit Poring for 30"
+PASS holding A keeps attacking          4 attacks in 130 ticks (1 s cooldown)
+PASS A with no target                   msg="Nothing to attack nearby."
+PASS X casts Bash (-8 SP)               sp 12->4 cd=60 mon hp 5000->4960 msg="Bash hit Poring for 40"
+PASS X ignored during cooldown          sp 4->4 cd=59
+perf t=10s fps=40.0 worst_frame=25ms VmRSS=159264 kB VmHWM=159256 kB MemAvailable=14711572 kB mons=1 map=prontera yaw=0
+prof t=10s ms/frame: tick=0.00 draw=0.61 (clear=0.00 ground=0.28 shadow=0.00 sprite=0.15 hud=0.11 text=0.01) copy=0.41 present=0.14 | busy_max=25.5ms busy>16.7ms=1/400 ticks/frame=1.00 text_renders=16 cells/frame=1 sprites/frame=9.9 ground_submits/frame=234.6
+PASS X without SP                       msg="Not enough SP for Bash (7/8)."
+PASS B drinks a potion                  hp 11->44 potions 2->1 msg="Used Red Potion. +58 HP"
+PASS B with no potions                  msg="No potions left."
+PASS walking onto a drop picks it up    items left=0 yellow 0->1 msg="Picked up Yellow Potion." (no button)
+PASS START opens the menu (world paused) paused=1
+PASS menu Status: A raises STR          STR 10->11 points 10->8 msg="STR raised to 11."
+missing or corrupt assets/sprites/novice_m_body_p1.rspr
+PASS menu Look: A cycles the body colour body 0->1 msg="Body colour 2 of 8."
+PASS B closes the menu                  paused=0
+PASS menu Items: A uses the Red Potion  hp 5->44 potions 3->2
+PASS MENU closes the menu               paused=0
+PASS B next to a shop NPC opens its shop npc "Vendor from Milk Ranch" paused=1
+PASS shop Buy: A buys one               Milk x0->x1 zeny 5000->4975
+PASS shop Sell: A sells one             zeny 4975->5000
+PASS B closes the shop without drinking a potion paused=0 potions 1->1
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+decor: 67 types, 577 placements
+decor: 249 types, 1302 placements
+decor: 284 types, 637 placements
+decor: 249 types, 1302 placements
+perf t=20s fps=40.0 worst_frame=25ms VmRSS=335704 kB VmHWM=363564 kB MemAvailable=14715012 kB mons=0 map=prontera yaw=0
+prof t=20s ms/frame: tick=0.13 draw=9.54 (clear=0.00 ground=0.80 shadow=0.01 sprite=4.60 hud=0.13 text=0.01) copy=0.46 present=0.15 | busy_max=65.7ms busy>16.7ms=81/400 ticks/frame=1.00 text_renders=73 cells/frame=45 sprites/frame=40.9 ground_submits/frame=219.9
+PASS 20 travel cycles (real maps)       80 map changes rendered, map_gen +80, now prontera
+PASS warp fade                          first frame after the warp at 0.00 of the settled frame (0.00 vs 0.62)
+exit: 20 s, avg fps=40.0, peak VmHWM=363564 kB
+saved build/ui/save.dat
+startup cleanup ok
+PASS game exits cleanly                 rc=0
+PASS SELECT saves and quits             quit in phase 10 after 807 ticks
+PASS unloadable save kept, not overwritten build/ui/save.dat.bad-1795102738
+PASS restart restores the save          map prontera level 1 exp 0 zeny 1234 hp 44 sp 8 inv same stats same pos (6528,8256)
+ALL UI CHECKS PASSED: 32/32 checks passed
+
+===== golden exit=0 status=PASS =====
+/work/build/golden/assets/maps/playtest.txt: 96x72, 30 monsters
+RAW_UI_EXIT 2
+db: none in assets/db, built-in monsters and items
+ro-miyoo dev start: map=assets/maps/playtest.txt assets=assets MemAvailable=15033672 kB
+save /work/build/golden/save.dat not loadable, kept as /work/build/golden/save.dat.bad-1795102743
+no valid save at /work/build/golden/save.dat, starting a new game
+map playtest 96x72, 30 monsters, 0 warps, bgm -
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+init done: VmRSS=27024 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=25ms
+PASS D-pad RIGHT moves + faces right    moved 120 px, facing 1
+PASS golden frame                       01_walk 0/128 blocks over 8 (worst 3)
+PASS D-pad DOWN moves + faces down      moved 120 px, facing 0
+PASS D-pad LEFT moves + faces left      moved 120 px, facing 3
+PASS D-pad UP moves + faces up          moved 120 px, facing 2
+PASS START pauses                       paused=1
+PASS D-pad ignored while paused         dx=0
+PASS golden frame                       02_menu 0/128 blocks over 8 (worst 7)
+PASS MENU resumes                       paused=0
+PASS A attacks nearest monster          cd=40 mon hp 5000->4974 msg="Hit Poring for 26"
+PASS golden frame                       03_attack 0/128 blocks over 8 (worst 2)
+PASS holding A keeps attacking          4 attacks in 130 ticks (1 s cooldown)
+PASS A with no target                   msg="Nothing to attack nearby."
+PASS X casts Bash (-8 SP)               sp 12->4 cd=60 mon hp 5000->4958 msg="Bash hit Poring for 42"
+PASS golden frame                       04_bash 0/128 blocks over 8 (worst 2)
+PASS X ignored during cooldown          sp 4->4 cd=59
+perf t=10s fps=40.0 worst_frame=25ms VmRSS=35912 kB VmHWM=35912 kB MemAvailable=15042712 kB mons=30 map=playtest yaw=0
+prof t=10s ms/frame: tick=0.00 draw=1.23 (clear=0.27 ground=0.79 shadow=0.00 sprite=0.01 hud=0.10 text=0.01) copy=0.40 present=0.14 | busy_max=10.6ms busy>16.7ms=0/400 ticks/frame=1.00 text_renders=18 cells/frame=520 sprites/frame=13.3 ground_submits/frame=520.0
+PASS X without SP                       msg="Not enough SP for Bash (7/8)."
+PASS B drinks a potion                  hp 11->44 potions 2->1 msg="Used Red Potion. +59 HP"
+PASS golden frame                       05_potion 0/128 blocks over 8 (worst 2)
+PASS B with no potions                  msg="No potions left."
+PASS walking onto a drop picks it up    items left=0 yellow 0->1 msg="Picked up Yellow Potion." (no button)
+PASS golden frame                       06_pickup 0/128 blocks over 8 (worst 2)
+PASS START opens the menu (world paused) paused=1
+PASS menu Status: A raises STR          STR 10->11 points 10->8 msg="STR raised to 11."
+PASS golden frame                       07_menu_status 0/128 blocks over 8 (worst 7)
+PASS menu Look: A cycles the body colour body 0->1 msg="Body colour 2 of 8."
+PASS B closes the menu                  paused=0
+PASS golden frame                       08_menu_items 0/128 blocks over 8 (worst 7)
+PASS menu Items: A uses the Red Potion  hp 5->44 potions 3->2
+PASS MENU closes the menu               paused=0
+FAIL shop NPC on the start map          map playtest has no NPCs (assets not converted?)
+FAIL 20 travel cycles (real maps)       start map playtest is not prontera (assets not converted?)
+exit: 11 s, avg fps=40.0, peak VmHWM=37184 kB
+saved /work/build/golden/save.dat
+startup cleanup ok
+PASS game exits cleanly                 rc=0
+PASS SELECT saves and quits             quit in phase 10 after 458 ticks
+PASS unloadable save kept, not overwritten /work/build/golden/save.dat.bad-1795102743
+PASS restart restores the save          map playtest level 1 exp 0 zeny 1234 hp 44 sp 7 inv same stats same pos (2160,1872)
+UI TEST FAILED: 34/36 checks passed
+
+GOLDEN_RESULT 8 True
+
+===== hostcheck-original exit=1 status=FAIL =====
+Host integration evidence: /work/build/hostcheck-LLsleday
+
+===== hostcheck-gcc-wrapper exit=0 status=PASS =====
+Host integration evidence: /work/build/hostcheck-o71EkRV8
+PASS continuous host loop: 22 checks; six warps, combat, loot, UI economy, save
+PASS cold process reload: separate executable invocation restores saved state
+PASS negative missing-warp: failure detected, no false-green verdict
+PASS negative missing-npc: failure detected, no false-green verdict
+PASS negative skip-buy: failure detected, no false-green verdict
+PASS negative missing-save: failure detected, no false-green verdict
+PASS UI edge poor/normal: 8 checks
+PASS UI edge poor/reload-1: 5 checks
+PASS UI edge poor/reload-2: 5 checks
+PASS UI edge poor/reload-3: 5 checks
+PASS UI edge poor/reload-4: 5 checks
+PASS UI edge poor/reload-5: 5 checks
+PASS UI edge exact/normal: 11 checks
+PASS UI edge exact/reload-1: 5 checks
+PASS UI edge exact/reload-2: 5 checks
+PASS UI edge exact/reload-3: 5 checks
+PASS UI edge exact/reload-4: 5 checks
+PASS UI edge exact/reload-5: 5 checks
+PASS UI edge full/normal: 8 checks
+PASS UI edge full/reload-1: 5 checks
+PASS UI edge full/reload-2: 5 checks
+PASS UI edge full/reload-3: 5 checks
+PASS UI edge full/reload-4: 5 checks
+PASS UI edge full/reload-5: 5 checks
+PASS UI edge stack/normal: 10 checks
+PASS UI edge stack/reload-1: 5 checks
+PASS UI edge stack/reload-2: 5 checks
+PASS UI edge stack/reload-3: 5 checks
+PASS UI edge stack/reload-4: 5 checks
+PASS UI edge stack/reload-5: 5 checks
+PASS UI edge stack-cap/normal: 8 checks
+PASS UI edge stack-cap/reload-1: 5 checks
+PASS UI edge stack-cap/reload-2: 5 checks
+PASS UI edge stack-cap/reload-3: 5 checks
+PASS UI edge stack-cap/reload-4: 5 checks
+PASS UI edge stack-cap/reload-5: 5 checks
+PASS UI edge hold-buy/normal: 8 checks
+PASS UI edge hold-buy/reload-1: 5 checks
+PASS UI edge hold-buy/reload-2: 5 checks
+PASS UI edge hold-buy/reload-3: 5 checks
+PASS UI edge hold-buy/reload-4: 5 checks
+PASS UI edge hold-buy/reload-5: 5 checks
+PASS UI edge cycles/normal: 8 checks
+PASS UI edge cycles/reload-1: 5 checks
+PASS UI edge cycles/reload-2: 5 checks
+PASS UI edge cycles/reload-3: 5 checks
+PASS UI edge cycles/reload-4: 5 checks
+PASS UI edge cycles/reload-5: 5 checks
+PASS UI edge cancel/normal: 10 checks
+PASS UI edge cancel/reload-1: 5 checks
+PASS UI edge cancel/reload-2: 5 checks
+PASS UI edge cancel/reload-3: 5 checks
+PASS UI edge cancel/reload-4: 5 checks
+PASS UI edge cancel/reload-5: 5 checks
+Host integration and all negative cases passed. Evidence: /work/build/hostcheck-o71EkRV8
+
+===== hostcheck-clang-wrapper exit=0 status=PASS =====
+Host integration evidence: /work/build/hostcheck-OUlKjyfC
+PASS continuous host loop: 22 checks; six warps, combat, loot, UI economy, save
+PASS cold process reload: separate executable invocation restores saved state
+PASS negative missing-warp: failure detected, no false-green verdict
+PASS negative missing-npc: failure detected, no false-green verdict
+PASS negative skip-buy: failure detected, no false-green verdict
+PASS negative missing-save: failure detected, no false-green verdict
+PASS UI edge poor/normal: 8 checks
+PASS UI edge poor/reload-1: 5 checks
+PASS UI edge poor/reload-2: 5 checks
+PASS UI edge poor/reload-3: 5 checks
+PASS UI edge poor/reload-4: 5 checks
+PASS UI edge poor/reload-5: 5 checks
+PASS UI edge exact/normal: 11 checks
+PASS UI edge exact/reload-1: 5 checks
+PASS UI edge exact/reload-2: 5 checks
+PASS UI edge exact/reload-3: 5 checks
+PASS UI edge exact/reload-4: 5 checks
+PASS UI edge exact/reload-5: 5 checks
+PASS UI edge full/normal: 8 checks
+PASS UI edge full/reload-1: 5 checks
+PASS UI edge full/reload-2: 5 checks
+PASS UI edge full/reload-3: 5 checks
+PASS UI edge full/reload-4: 5 checks
+PASS UI edge full/reload-5: 5 checks
+PASS UI edge stack/normal: 10 checks
+PASS UI edge stack/reload-1: 5 checks
+PASS UI edge stack/reload-2: 5 checks
+PASS UI edge stack/reload-3: 5 checks
+PASS UI edge stack/reload-4: 5 checks
+PASS UI edge stack/reload-5: 5 checks
+PASS UI edge stack-cap/normal: 8 checks
+PASS UI edge stack-cap/reload-1: 5 checks
+PASS UI edge stack-cap/reload-2: 5 checks
+PASS UI edge stack-cap/reload-3: 5 checks
+PASS UI edge stack-cap/reload-4: 5 checks
+PASS UI edge stack-cap/reload-5: 5 checks
+PASS UI edge hold-buy/normal: 8 checks
+PASS UI edge hold-buy/reload-1: 5 checks
+PASS UI edge hold-buy/reload-2: 5 checks
+PASS UI edge hold-buy/reload-3: 5 checks
+PASS UI edge hold-buy/reload-4: 5 checks
+PASS UI edge hold-buy/reload-5: 5 checks
+PASS UI edge cycles/normal: 8 checks
+PASS UI edge cycles/reload-1: 5 checks
+PASS UI edge cycles/reload-2: 5 checks
+PASS UI edge cycles/reload-3: 5 checks
+PASS UI edge cycles/reload-4: 5 checks
+PASS UI edge cycles/reload-5: 5 checks
+PASS UI edge cancel/normal: 10 checks
+PASS UI edge cancel/reload-1: 5 checks
+PASS UI edge cancel/reload-2: 5 checks
+PASS UI edge cancel/reload-3: 5 checks
+PASS UI edge cancel/reload-4: 5 checks
+PASS UI edge cancel/reload-5: 5 checks
+Host integration and all negative cases passed. Evidence: /work/build/hostcheck-OUlKjyfC
+
+===== arm-qemu-existing-only exit=77 status=SKIPPED =====
+
+===== decor-dependencies-confirmed exit=0 status=PASS =====
+2.5.5 13.0.0
+
+===== decor-explicit-confirmed exit=0 status=PASS =====
+
+===== shellcheck-confirmed exit=0 status=PASS =====
+
+===== performance-host exit=0 status=PASS =====
+| map | yaw | tick ms | draw ms | copy ms | present ms | busy_max ms | RSS kB | cells/f | sprites/f |
+|---|---|---|---|---|---|---|---|---|---|
+| prontera | 0 | 0.00 | 0.18 | 0.02 | 0.13 | 9.9 | 45184 | 0 | 9.0 |
+| prontera | 1 | 0.00 | 0.44 | 0.01 | 0.12 | 11.7 | 45416 | 272 | 17.0 |
+| prontera | 2 | 0.00 | 0.44 | 0.02 | 0.12 | 12.1 | 45448 | 130 | 12.0 |
+| prontera | 3 | 0.00 | 0.44 | 0.01 | 0.12 | 7.7 | 45164 | 272 | 16.0 |
+| prontera | 4 | 0.00 | 0.39 | 0.01 | 0.12 | 6.7 | 45356 | 143 | 9.0 |
+| prontera | 5 | 0.00 | 0.45 | 0.01 | 0.12 | 8.9 | 45092 | 272 | 17.0 |
+| prontera | 6 | 0.00 | 0.42 | 0.02 | 0.12 | 11.7 | 45180 | 130 | 12.0 |
+| prontera | 7 | 0.00 | 0.42 | 0.01 | 0.12 | 13.1 | 45248 | 272 | 17.0 |
+| prt_fild08 | 0 | 0.00 | 0.11 | 0.01 | 0.12 | 6.1 | 45196 | 0 | 144.0 |
+| prt_fild08 | 1 | 0.00 | 0.36 | 0.01 | 0.12 | 4.6 | 45120 | 272 | 143.0 |
+| prt_fild08 | 2 | 0.00 | 0.31 | 0.02 | 0.12 | 4.0 | 45344 | 130 | 141.0 |
+| prt_fild08 | 3 | 0.00 | 0.35 | 0.01 | 0.12 | 4.6 | 45208 | 272 | 143.0 |
+| prt_fild08 | 4 | 0.00 | 0.34 | 0.01 | 0.12 | 5.7 | 44944 | 143 | 144.0 |
+| prt_fild08 | 5 | 0.00 | 0.39 | 0.01 | 0.12 | 4.7 | 45096 | 272 | 144.0 |
+| prt_fild08 | 6 | 0.00 | 0.36 | 0.02 | 0.12 | 4.8 | 45372 | 130 | 145.0 |
+| prt_fild08 | 7 | 0.00 | 0.39 | 0.01 | 0.12 | 4.5 | 45288 | 272 | 145.0 |
+| prt_in | 0 | 0.00 | 0.07 | 0.01 | 0.12 | 5.1 | 44860 | 0 | 2.0 |
+| prt_in | 1 | 0.00 | 0.20 | 0.01 | 0.12 | 5.5 | 45132 | 88 | 2.0 |
+| prt_in | 2 | 0.00 | 0.17 | 0.01 | 0.12 | 4.8 | 45044 | 55 | 2.0 |
+| prt_in | 3 | 0.00 | 0.19 | 0.01 | 0.12 | 4.7 | 45096 | 88 | 2.0 |
+| prt_in | 4 | 0.00 | 0.18 | 0.01 | 0.12 | 5.5 | 45108 | 77 | 2.0 |
+| prt_in | 5 | 0.00 | 0.21 | 0.02 | 0.13 | 5.3 | 45352 | 88 | 3.0 |
+| prt_in | 6 | 0.00 | 0.18 | 0.01 | 0.13 | 4.2 | 45112 | 55 | 2.0 |
+| prt_in | 7 | 0.00 | 0.19 | 0.01 | 0.12 | 4.0 | 45140 | 88 | 1.0 |
+
+worst draw=0.45 ms/frame, peak VmHWM=45448 kB (budget: 16.7 ms/frame, 48 MB on the device)
+perf_snapshot: OK (no catastrophic regression)
+
+===== map-prt_fild01 exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prt_fild01.rmap assets=assets MemAvailable=15262492 kB
+map prt_fild01 400x400, 160 monsters, 3 warps, bgm 12.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 157 types, 1244 placements
+init done: VmRSS=43372 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=16ms
+exit: 1 s, avg fps=1409.2, peak VmHWM=44956 kB
+saved /work/build/smoke-prt_fild01.dat
+startup cleanup ok
+
+===== map-prt_fild02 exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prt_fild02.rmap assets=assets MemAvailable=15239536 kB
+map prt_fild02 400x400, 160 monsters, 5 warps, bgm 05.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 277 types, 1462 placements
+init done: VmRSS=43356 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=14ms
+exit: 1 s, avg fps=1422.5, peak VmHWM=44988 kB
+saved /work/build/smoke-prt_fild02.dat
+startup cleanup ok
+
+===== map-prt_fild03 exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prt_fild03.rmap assets=assets MemAvailable=15213304 kB
+map prt_fild03 400x300, 153 monsters, 1 warps, bgm 05.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 222 types, 1074 placements
+init done: VmRSS=43372 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=12ms
+exit: 1 s, avg fps=1765.8, peak VmHWM=45112 kB
+saved /work/build/smoke-prt_fild03.dat
+startup cleanup ok
+
+===== map-prt_fild04 exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prt_fild04.rmap assets=assets MemAvailable=15218300 kB
+map prt_fild04 400x400, 156 monsters, 3 warps, bgm 05.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 9 types, 317 placements
+init done: VmRSS=43248 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=6ms
+exit: 1 s, avg fps=4556.7, peak VmHWM=44952 kB
+saved /work/build/smoke-prt_fild04.dat
+startup cleanup ok
+
+===== map-prt_fild05 exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prt_fild05.rmap assets=assets MemAvailable=15199976 kB
+map prt_fild05 400x400, 160 monsters, 6 warps, bgm 12.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 108 types, 934 placements
+init done: VmRSS=43324 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=7ms
+exit: 1 s, avg fps=2770.8, peak VmHWM=44908 kB
+saved /work/build/smoke-prt_fild05.dat
+startup cleanup ok
+
+===== map-prt_fild06 exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prt_fild06.rmap assets=assets MemAvailable=15206404 kB
+map prt_fild06 380x340, 160 monsters, 2 warps, bgm 12.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 237 types, 986 placements
+init done: VmRSS=43236 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=11ms
+exit: 1 s, avg fps=1634.2, peak VmHWM=45032 kB
+saved /work/build/smoke-prt_fild06.dat
+startup cleanup ok
+
+===== map-prt_fild07 exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prt_fild07.rmap assets=assets MemAvailable=15204868 kB
+map prt_fild07 400x400, 114 monsters, 4 warps, bgm 05.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 53 types, 727 placements
+init done: VmRSS=43200 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=7ms
+exit: 1 s, avg fps=3330.6, peak VmHWM=44840 kB
+saved /work/build/smoke-prt_fild07.dat
+startup cleanup ok
+
+===== map-izlude exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/izlude.rmap assets=assets MemAvailable=15189252 kB
+map izlude 268x300, 0 monsters, 3 warps, bgm 26.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 158 types, 444 placements
+init done: VmRSS=43484 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=7ms
+exit: 1 s, avg fps=2965.0, peak VmHWM=45112 kB
+saved /work/build/smoke-izlude.dat
+startup cleanup ok
+
+===== map-izlude_in exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/izlude_in.rmap assets=assets MemAvailable=15175300 kB
+map izlude_in 200x200, 0 monsters, 11 warps, bgm 26.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 113 types, 327 placements
+init done: VmRSS=43364 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=8ms
+exit: 1 s, avg fps=3290.0, peak VmHWM=45072 kB
+saved /work/build/smoke-izlude_in.dat
+startup cleanup ok
+
+===== map-prt_church exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prt_church.rmap assets=assets MemAvailable=15188752 kB
+map prt_church 200x200, 0 monsters, 5 warps, bgm 10.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 55 types, 145 placements
+init done: VmRSS=43304 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=7ms
+exit: 1 s, avg fps=3508.3, peak VmHWM=45124 kB
+saved /work/build/smoke-prt_church.dat
+startup cleanup ok
+
+===== map-prt_castle exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prt_castle.rmap assets=assets MemAvailable=15198408 kB
+map prt_castle 400x400, 0 monsters, 25 warps, bgm 09.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+decor: 164 types, 708 placements
+init done: VmRSS=43204 kB
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=7ms
+exit: 1 s, avg fps=3922.5, peak VmHWM=44996 kB
+saved /work/build/smoke-prt_castle.dat
+startup cleanup ok
+
+===== python-host-syntax exit=0 status=PASS =====
+PASS Python host syntax 5
+
+===== screenshot-prontera exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prontera.rmap assets=assets MemAvailable=15260616 kB
+map prontera 312x392, 0 monsters, 20 warps, bgm 08.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+decor: 249 types, 1302 placements
+init done: VmRSS=41124 kB
+shot /work/build/shot-prontera.ppm: ok
+exit: 0 s, avg fps=0.0, peak VmHWM=42348 kB
+startup cleanup ok
+
+===== screenshot-prt_fild08 exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prt_fild08.rmap assets=assets MemAvailable=15232904 kB
+map prt_fild08 400x400, 140 monsters, 4 warps, bgm 12.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+decor: 67 types, 577 placements
+init done: VmRSS=41124 kB
+shot /work/build/shot-prt_fild08.ppm: ok
+exit: 0 s, avg fps=0.0, peak VmHWM=42296 kB
+startup cleanup ok
+
+===== screenshot-prt_in exit=0 status=PASS =====
+db: 20 monsters from assets/db
+ro-miyoo dev start: map=assets/maps/prt_in.rmap assets=assets MemAvailable=15233696 kB
+map prt_in 300x200, 0 monsters, 27 warps, bgm 08.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+decor: 284 types, 637 placements
+init done: VmRSS=40916 kB
+shot /work/build/shot-prt_in.ppm: ok
+exit: 0 s, avg fps=0.0, peak VmHWM=42076 kB
+startup cleanup ok

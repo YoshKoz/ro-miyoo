@@ -1,25 +1,43 @@
-# RO Miyoo
+<h1 align="center">RO Miyoo</h1>
 
-[![host-tests](https://github.com/YoshKoz/ro-miyoo/actions/workflows/host-tests.yml/badge.svg?branch=main)](https://github.com/YoshKoz/ro-miyoo/actions/workflows/host-tests.yml)
-[![lint](https://github.com/YoshKoz/ro-miyoo/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/YoshKoz/ro-miyoo/actions/workflows/lint.yml)
-[![standalone-host](https://github.com/YoshKoz/ro-miyoo/actions/workflows/standalone-host.yml/badge.svg?branch=main)](https://github.com/YoshKoz/ro-miyoo/actions/workflows/standalone-host.yml)
-[![license: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-[![status: alpha](https://img.shields.io/badge/status-alpha-yellow.svg)](docs/progress.md)
+<p align="center"><strong>Offline Ragnarok Online for the Miyoo Mini Plus</strong><br>Pre-renewal · Single player · Onion OS</p>
 
-[Build and install](BUILD.md) · [Architecture](ARCHITECTURE.md) · [Performance budget](docs/perf-budget.md) ·
-[Task board](BOARD.md) · [Changelog](CHANGELOG.md) · [Device checklist](packaging/PLAYTEST.md)
+<p align="center">
+  <a href="https://github.com/YoshKoz/ro-miyoo/actions/workflows/host-tests.yml"><img src="https://github.com/YoshKoz/ro-miyoo/actions/workflows/host-tests.yml/badge.svg?branch=main" alt="host-tests"></a>
+  <a href="https://github.com/YoshKoz/ro-miyoo/actions/workflows/lint.yml"><img src="https://github.com/YoshKoz/ro-miyoo/actions/workflows/lint.yml/badge.svg?branch=main" alt="lint"></a>
+  <a href="https://github.com/YoshKoz/ro-miyoo/actions/workflows/standalone-host.yml"><img src="https://github.com/YoshKoz/ro-miyoo/actions/workflows/standalone-host.yml/badge.svg?branch=main" alt="standalone-host"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="license: GPL-3.0"></a>
+  <a href="docs/progress.md"><img src="https://img.shields.io/badge/status-alpha-yellow.svg" alt="status: alpha"></a>
+</p>
 
-A single-player, offline Ragnarok Online game for the **Miyoo Mini Plus running Onion OS**.
-One C99 program draws a 640×480 RGB565 framebuffer in software. No RO server, database service,
+<p align="center">
+  <a href="#what-it-looks-like">🖼️ <strong>Gallery</strong></a> ·
+  <a href="#what-works-today">⚔️ <strong>Gameplay</strong></a> ·
+  <a href="#run-on-a-pc">💻 <strong>PC build</strong></a> ·
+  <a href="#controls-and-saves">🎮 <strong>Controls</strong></a> ·
+  <a href="#build-and-install-on-miyoo">📦 <strong>Miyoo install</strong></a>
+</p>
+
+<p align="center"><a href="docs/media/prontera-building.png"><img src="docs/media/prontera-building.png" width="640" alt="A building in Prontera, captured on the Miyoo Mini Plus"></a></p>
+
+RO Miyoo’s C99 engine draws a 640×480 RGB565 framebuffer in software. No RO server, database service,
 network connection or OpenGL context is needed to play. The target is pre-renewal, pre-trans
 content, base level 99, roughly 60 fps and under 48 MB of device memory. This is an alpha;
 the complete game is still being built.
 
+## What it looks like
+
+Captured in the PC build. Click a thumbnail to open the original 640×480 frame.
+
+| Prontera | Prontera Field 08 |
+|:---:|:---:|
+| <a href="docs/media/prontera-host.png"><img src="docs/media/prontera-host.png" width="210" alt="Prontera gameplay screenshot"></a> | <a href="docs/media/prt_fild08-host.png"><img src="docs/media/prt_fild08-host.png" width="210" alt="Prontera Field 08 gameplay screenshot"></a> |
+
 ## What works today
 
-- **Playable content:** the checked-in conversion contains `prontera`, `prt_fild08` and `prt_in`,
-  with Poring, Pupa, Lunatic and Drops, shopkeepers, portals, decor, item icons and sound.
-  The converter defaults to **14 maps**, but the other 11 are not yet included in that conversion.
+- **Playable content:** the checked-in conversion contains **14 maps**: `prontera`, `prt_fild01`..`prt_fild08`,
+  `prt_in`, `izlude`, `izlude_in`, `prt_church` and `prt_castle`, so every city exit leads to a real map.
+  20 monsters (the maps' own spawns), shopkeepers, portals, decor and walls, item icons and sound.
 - **Exploration and combat:** eight camera angles, monster AI, drops, potions, Bash, buying and
   selling, base/job experience and stat points. Walk over drops to collect them.
 - **Characters:** three save slots, character creation, body/hair palette choices and Items,
@@ -29,7 +47,7 @@ the complete game is still being built.
   first (`Become a Knight? A yes / B no`). Saves use **v8** and load v2–v7; v8 keeps all seven equipment slots, refinement,
   compounded cards, the weapon endow, ailment timers, sitting and Kafra storage.
   Keep backups: earlier game versions cannot read a v8 save.
-- **Core progression:** Novice, six first jobs and six 2-1 jobs have stat/advancement definitions.
+- **Core progression:** Novice, the six first jobs, the 2-1 and 2-2 branches, and Super Novice have stat/advancement definitions.
   Job changes, seven equipment slots, carrying weight, weapon size modifiers, Magnum Break,
   Endure, Two-Hand Quicken and Kafra services exist in the core and host tests. Their player UI,
   NPC/content wiring and class artwork are still incomplete; see [remaining work](#remaining-work).
@@ -65,8 +83,8 @@ Set `FONT` to the actual TTF path on other distributions. Without that override,
 `data/raw/fonts/malgun.ttf` through uv/fonttools when present, then falls back to Liberation Sans.
 The app icon is optional and is generated when uv is available.
 
-This repository currently tracks `data/conv/` **and selected `data/raw/` files**. A fresh checkout
-can stage the existing three-map conversion; it does not need `data.grf` to run it. Rebuilding or
+This repository retains legacy tracked `data/conv/` and selected `data/raw/` files. New extracted client inputs and audio are kept local, outside Git; see [local client inputs](docs/local-client-inputs.md). A fresh checkout
+can stage the fourteen-map graphics conversion. The strict full-content/audio checks additionally require your own local client inputs; the private input manifest records what is absent from Git. This checkout alone is not proof of complete audio coverage. Rebuilding or
 expanding that conversion requires your own client GRF, the external `extract-grf.mjs`, Node,
 uv and the pinned rAthena tree. See [BUILD.md](BUILD.md#prepare-game-data) and
 [source references](docs/sources.md). `assets/` and `build/` are local output directories.
@@ -101,6 +119,12 @@ Run `assets` before the content/UI/shop checks. Exit **77 means NOT RUN** when r
 is missing. The core suite enables ASan/UBSan when supported. Host checks and synthetic routes
 do not establish device performance, visual correctness, sound quality or how controls feel.
 
+Local validation of the combined PR #81/#82 candidate is recorded in [issue #85](https://github.com/YoshKoz/ro-miyoo/issues/85).
+The strict-C99 `putenv` declaration issue on glibc is fixed in `tools/hostcheck.sh` by enabling
+`_DEFAULT_SOURCE`. Direct GCC and Clang hostcheck runs pass without the external wrapper;
+[the fix dossier](playtest-results/2026-11-19-hostcheck-fix/RESULTS.md) preserves the earlier failure and new proof. Native Windows/MSYS2 and current-device acceptance
+remain separate from the Linux/WSL results.
+
 There is **no complete physical playtest of current main**. Historical device evidence includes
 [eight field camera angles at 57.5–59.6 fps and 19.0 MiB peak memory](playtest-results/2026-11-13-expanded-harness/2ec179f/STARTUP-GATE.md).
 The [2026-11-15 device attempt](playtest-results/2026-11-15-device-route/ca4e4718/RESULTS.md)
@@ -131,25 +155,16 @@ The launcher rotates logs and event traces in the app folder. For the same event
 Follow the [physical checklist](packaging/PLAYTEST.md) for hand-play and the
 [guarded harness guide](docs/device-harness-hardening.md) for automated device work.
 
-## What it looks like
-
-Device framebuffer captures from earlier builds, using converted client artwork:
-
-![Gift Merchant stall in Prontera](docs/media/prontera-shop-stall.png)
-
-![Weapon dealers inside a Prontera shop; a wall-geometry gap remains](docs/media/prt_in-weapon-dealers.png)
-
-The black wedge in the shop is a known wall-geometry gap.
-
 ## Remaining work
 
-1. **Finish the player-facing progression.** Add job-change/Kafra NPCs to converted content and their dialogue, expose
-   jobs/Job EXP, equipment and weight in the UI, provide controls for the new skills, and add
-   job-specific body sprites. Core support is ahead of the playable interface.
-2. **Complete the content pipeline.** Convert and audit all 14 default maps, integrate the monster
-   spawn scanner into conversion, and include every required monster. The current database and
-   sprite slice still contains four monsters. Ground item sprites, headgear and more player bodies
-   remain open.
+1. **Finish progression content and controls.** Complete NPC/content wiring and dialogue,
+   controls for the remaining skills, weight feedback and job-specific body sprites. Class/job information,
+   equipment rows, job-change confirmation and Kafra storage already have player-facing UI; their
+   presence does not prove complete playable progression for every class.
+2. **Validate the expanded content pipeline.** Audit all 14 converted maps, their warp destinations,
+   NPCs and monster coverage against the exact candidate build. The expanded conversion includes 20 monsters;
+   old three-map/four-monster results do not validate this candidate. Ground item sprites, headgear and
+   more player bodies remain open.
 3. **Fix visual gaps.** Interior walls, building billboards seen from other camera angles and
    portal/decor depth need comparison against the client and device screenshots.
 4. **Validate the current package on hardware.** Recheck startup, all camera angles, shops,
@@ -162,6 +177,8 @@ The black wedge in the shop is a known wall-geometry gap.
 still need reconciliation with the later Track A merges.
 
 ## Project layout and contributing
+
+[Build and install](BUILD.md) · [Architecture](ARCHITECTURE.md) · [Performance budget](docs/perf-budget.md) · [Task board](BOARD.md) · [Changelog](CHANGELOG.md) · [Device checklist](packaging/PLAYTEST.md)
 
 `engine/` contains the game and C tests; `tools/` holds converters and test/board tooling;
 `toolchain/` builds pinned SDL dependencies; `packaging/` contains Onion launchers;
@@ -177,7 +194,7 @@ Report vulnerabilities through [SECURITY.md](SECURITY.md).
 ## Scope and license
 
 The plan covers Novice, the six original first jobs and their pre-trans second jobs.
-The current core defines the six 2-1 jobs; 2-2 jobs remain future work. Multiplayer, trading,
+The current core defines the 2-1 and 2-2 branches and Super Novice; content and class artwork remain incomplete. Multiplayer, trading,
 guilds, PvP, Renewal and third/fourth jobs are outside scope.
 
 Engine code uses **GNU GPL v3.0** because game rules and formulas derive in part from rAthena;
