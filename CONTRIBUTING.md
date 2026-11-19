@@ -1,5 +1,7 @@
 # Contributing
 
+**Verplicht vóór iedere taak:** lees de actuele [docs/SAMENWERKING.md](docs/SAMENWERKING.md) op GitHub main. Die pagina bepaalt reserveringen, exclusieve bestandsgrenzen, één integrator voor gedeelde documentatie en de gezamenlijke afronding van PR #81/#82. Claim geen werk uitsluitend in een lokale branch.
+
 ## Before you start
 
 1. Read [docs/process.md](docs/process.md), then claim a card in `board/cards/` with

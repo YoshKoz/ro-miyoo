@@ -1,17 +1,19 @@
 # Instructies & API-Contract voor Track B (Andere AI — `WP-B01` t/m `WP-B10`)
 
-Dit bestand bevat de directe instructies en het exacte C API-contract waarmee jij (**AI-2 / Track B**) jouw 10 werkpakketten (`WP-B01` t/m `WP-B10`) kunt bouwen zonder merge-conflicten met **Track A (`WP-A01` t/m `WP-A10`)**.
+**Verplicht vóór iedere taak:** lees de actuele [docs/SAMENWERKING.md](SAMENWERKING.md) op GitHub main. Die pagina bepaalt reserveringen, exclusieve bestandsgrenzen, één integrator voor gedeelde documentatie en de gezamenlijke afronding van PR #81/#82. Claim geen werk uitsluitend in een lokale branch.
+
+Dit bestand bevat de directe instructies en het exacte C API-contract waarmee jij (**AI-2 / Track B**) jouw 10 werkpakketten (`WP-B01` t/m `WP-B10`) kunt bouwen met expliciete bestandsgrenzen tegenover **Track A (`WP-A01` t/m `WP-A10`)**.
 
 ---
 
-## 1. Strikt Bestandsdomein (Zero Merge Conflicts)
+## 1. Bestandsdomein en verplichte overdracht
 
 - **Jouw exclusieve bestanden (Track B):**
   - `tools/ro_mob_scan.py`, `tools/test_mob_scan.py`, `tools/ro_assets.sh`, `tools/ro_db.py`, `tools/ro_decor.py`
   - `engine/ui.h`, `engine/ui.c`
   - `engine/render.h`, `engine/render.c`
   - `engine/test_ui.c`, `engine/test_ui_golden.h`, `engine/test_content.c`
-  - `tools/check_host_edges.py`, `BUILD.md`, `TODO.md`
+  - `tools/check_host_edges.py`, `BUILD.md`
   - `docs/worklog-track-b.md` (jouw logboek)
 - **Niet aanraken (eigendom van Track A):**
   - `engine/core.h`, `engine/core.c`, `engine/ro_jobs.h`, `engine/ro_jobs.c`, `engine/test_jobs.c`, `engine/test_headless.c`, `engine/test_gameplay.c`, `engine/test_regress.c`, `docs/sources.md`, `docs/progress.md`, `docs/worklog-track-a.md`.
