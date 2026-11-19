@@ -47,7 +47,7 @@ Captured in the PC build. Click a thumbnail to open the original 640×480 frame.
   first (`Become a Knight? A yes / B no`). Saves use **v8** and load v2–v7; v8 keeps all seven equipment slots, refinement,
   compounded cards, the weapon endow, ailment timers, sitting and Kafra storage.
   Keep backups: earlier game versions cannot read a v8 save.
-- **Core progression:** Novice, six first jobs and six 2-1 jobs have stat/advancement definitions.
+- **Core progression:** Novice, the six first jobs, the 2-1 and 2-2 branches, and Super Novice have stat/advancement definitions.
   Job changes, seven equipment slots, carrying weight, weapon size modifiers, Magnum Break,
   Endure, Two-Hand Quicken and Kafra services exist in the core and host tests. Their player UI,
   NPC/content wiring and class artwork are still incomplete; see [remaining work](#remaining-work).
@@ -119,6 +119,12 @@ Run `assets` before the content/UI/shop checks. Exit **77 means NOT RUN** when r
 is missing. The core suite enables ASan/UBSan when supported. Host checks and synthetic routes
 do not establish device performance, visual correctness, sound quality or how controls feel.
 
+Local validation of the combined PR #81/#82 candidate is recorded in [issue #85](https://github.com/YoshKoz/ro-miyoo/issues/85).
+The raw hostcheck currently hits a `putenv` declaration error with the newer GCC/glibc combination.
+Separate runs with an external compiler wrapper adding `-D_DEFAULT_SOURCE -Werror` pass; this does not
+turn the original command into a passed check. Native Windows/MSYS2 and current-device acceptance
+remain separate from the Linux/WSL results.
+
 There is **no complete physical playtest of current main**. Historical device evidence includes
 [eight field camera angles at 57.5–59.6 fps and 19.0 MiB peak memory](playtest-results/2026-11-13-expanded-harness/2ec179f/STARTUP-GATE.md).
 The [2026-11-15 device attempt](playtest-results/2026-11-15-device-route/ca4e4718/RESULTS.md)
@@ -151,9 +157,10 @@ Follow the [physical checklist](packaging/PLAYTEST.md) for hand-play and the
 
 ## Remaining work
 
-1. **Finish the player-facing progression.** Add job-change/Kafra NPCs to converted content and their dialogue, expose
-   jobs/Job EXP, equipment and weight in the UI, provide controls for the new skills, and add
-   job-specific body sprites. Core support is ahead of the playable interface.
+1. **Finish progression content and controls.** Complete NPC/content wiring and dialogue,
+   controls for the remaining skills, weight feedback and job-specific body sprites. Class/job information,
+   equipment rows, job-change confirmation and Kafra storage already have player-facing UI; their
+   presence does not prove complete playable progression for every class.
 2. **Validate the expanded content pipeline.** Audit all 14 converted maps, their warp destinations,
    NPCs and monster coverage against the exact candidate build. The expanded conversion includes 20 monsters;
    old three-map/four-monster results do not validate this candidate. Ground item sprites, headgear and
@@ -187,7 +194,7 @@ Report vulnerabilities through [SECURITY.md](SECURITY.md).
 ## Scope and license
 
 The plan covers Novice, the six original first jobs and their pre-trans second jobs.
-The current core defines the six 2-1 jobs; 2-2 jobs remain future work. Multiplayer, trading,
+The current core defines the 2-1 and 2-2 branches and Super Novice; content and class artwork remain incomplete. Multiplayer, trading,
 guilds, PvP, Renewal and third/fourth jobs are outside scope.
 
 Engine code uses **GNU GPL v3.0** because game rules and formulas derive in part from rAthena;

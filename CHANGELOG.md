@@ -2,6 +2,10 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-19 — PR #81/#82 integration and verification
+- Resolved README/CHANGELOG overlap while retaining both histories and the gallery; reconciled the 14-map and class/UI descriptions.
+- Local Linux/WSL host validation is recorded in [issue #85](https://github.com/YoshKoz/ro-miyoo/issues/85), including exact candidate versions and separate raw/wrapped hostcheck outcomes. Native Windows/MSYS2 and device verification are not implied by these results.
+
 ## 2026-11-19 — README
 - Added a Prontera cover image, a compact gallery with fresh PC captures of Prontera and Prontera Field 08 and icon links to gameplay, controls and setup.
 
@@ -20,7 +24,7 @@ Selected changes from git history and the recorded tests. No release has been pu
 - **GND walls:** the ground converter draws only top tiles, so walls built from the GND's own front tiles (all of prt_in's room walls) were missing and rooms ended in black. `ro_decor.py` now renders south-facing GND walls of at least 10 units, capped by their rim cell, as billboard runs (at most 16 cells each), only where the wall covers no walkable cell on screen. They carry the new `RO_DEC_WALL` type flag and draw see-through while the player stands behind them. `RO_MAX_DECOR_TYPES` 256 -> 1024, `MAX_VIS_DECOR` 160 -> 320.
 - **Warp portals are depth-sorted** with the entities instead of drawn with the ground: a building front standing behind a door warp painted over its portal (6 of Prontera's 16 warps, prt_fild08's, one in prt_in).
 - **`tools/test_decor.py`** (run by `build.sh test`, through uv when numpy/pillow are missing): pins the oblique projection, the column-major offset matrix, the instance yaw and the GND wall rule on synthetic inputs.
-- Yaw step 45 -> 15 degrees. Re-converted prontera (249 types), prt_fild08 (67, 11 wall runs), prt_in (284, 130 wall runs); `ro_regress` covers the lift field and wall flag, `ro_content` A01/B01 pass on the new files. README shots replaced with host captures of this build.
+- Converter instance-yaw quantization 45 -> 15 degrees; the game camera remains eight 45-degree steps. Re-converted prontera (249 types), prt_fild08 (67, 11 wall runs), prt_in (284, 130 wall runs); `ro_regress` covers the lift field and wall flag, `ro_content` A01/B01 pass on the new files. README shots replaced with host captures of this build.
 
 ## 2026-11-16 — Player UI: class/job/equipment on screen, take-off from the Items tab, Kafra storage, job-change confirmation
 - **HUD:** shows the real class name (`ro_job_name`) instead of a hardcoded "Novice", and flags `SIT`/`PSN`/`STN`/`BLD`/`CRS` next to the HP bar — the -25% HIT/ATK those states carry no longer looks like random misses.
