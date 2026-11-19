@@ -1,5 +1,7 @@
 # How work is organised: continuous Kanban inside stage gates
 
+**Verplicht vóór iedere taak:** lees de actuele [docs/SAMENWERKING.md](SAMENWERKING.md) op GitHub main. Die pagina bepaalt reserveringen, exclusieve bestandsgrenzen, één integrator voor gedeelde documentatie en de gezamenlijke afronding van PR #81/#82. Claim geen werk uitsluitend in een lokale branch.
+
 This project runs a hybrid process on purpose: day-to-day work is a continuous pull queue, and the six milestones
 are stage gates that only close on evidence. This page states that explicitly so a new agent does not re-derive it,
 and so nobody mistakes a merged pull request for a passed gate.
