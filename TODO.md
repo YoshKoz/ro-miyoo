@@ -25,9 +25,9 @@ Counts below are from that listing; "converted" means present in `data/conv/` / 
       node's own position. Both fixed; sign settled against the GAT (footprint-on-wall overlap 0.385 -> 0.445
       on Prontera's 45-degree models, 0.33 -> 0.84 in prt_in). Re-render all maps after this change —
       `tools/ro_decor.py` is part of `tools/ro_assets.sh`, so a full run is needed.
-- [ ] **Wall models are dropped, so rooms have black gaps.** `tools/ro_decor.py` skips whole model families
-      (`--exclude 이즈루드`, the prefix list) and some maps' walls are GND-less void (prt_in). Evidence shot:
-      prt_in (126,128) — the floor stops at a black wedge where the client puts wall geometry.
+- [x] **Rooms had black gaps where walls belong.** prt_in's walls are GND front tiles, which the plan-view ground
+      never drew; `tools/ro_decor.py` now renders them as wall billboards (`RO_DEC_WALL`). Evidence shot prt_in
+      (126,128) shows the wall. Still open: model families skipped by `--exclude 이즈루드` and the prefix list.
 - [x] ~~NPCs are not visible~~ — not a bug: those shots were taken at the map spawn point because the save
       helper wrote the player position as cells instead of world pixels. With a valid save the Tool Dealer
       (prt_in 126,123) and both Weapon Dealers (165,59 / 171,59) draw correctly.

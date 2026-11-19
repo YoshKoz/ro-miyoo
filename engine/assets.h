@@ -33,13 +33,16 @@ void ro_rgnd_free(RoGndMeta *g);
  *   RO_DEC_FLAT flag and, for flat types, the footprint in 1/100 cell that the ground quad covers;
  * n_inst x (u16 type, f32 x, f32 y, u16 scale_x100, i16 lift), x/y in GAT cells, lift = screen px the model
  *   sits above the ground (a wall lamp, a pot on a table). */
-#define RO_MAX_DECOR_TYPES 256
+#define RO_MAX_DECOR_TYPES 1024   /* models plus the GND wall runs (prt_in: 465) */
 #define RO_MAX_DECOR_INST 4096
 #define RO_MAX_DECOR_LIFT 2000
 /* flags bit 0 = flat model: a plan view (ro_decor.py renders it from above) that the renderer draws as a quad
  * lying on the ground instead of a billboard, the way the client draws the geometry. fw/fd are its footprint in
  * 1/100 of a cell and are only used for that. */
 #define RO_DEC_FLAT 1u
+/* flags bit 1 = a run of the GND's own wall: drawn see-through while the player stands behind it, so the far
+ * wall of the room south of the player does not hide the player's own room. */
+#define RO_DEC_WALL 2u
 typedef struct { uint16_t w, h, ax, ay, flags, fw, fd; } RoDecType;
 typedef struct { uint16_t type, scale; int16_t lift; float x, y; } RoDecInst;
 typedef struct { int n_types, n_inst; RoDecType *t; RoDecInst *i; } RoDecMeta;

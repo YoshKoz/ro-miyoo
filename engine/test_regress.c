@@ -331,8 +331,11 @@ int main(void) {
         CHECK(ro_rdec_parse(bad, p, 64, 64, &d) && d.t[0].flags == RO_DEC_FLAT && d.t[0].fw == 800 &&
                   d.t[0].fd == 800, "flat .rdec type carries its footprint");
         ro_rdec_free(&d);
-        memcpy(bad, dc, sizeof dc); bad[8 + 8] = 2;                    /* an unknown flag bit */
+        memcpy(bad, dc, sizeof dc); bad[8 + 8] = 4;                    /* an unknown flag bit */
         CHECK(!ro_rdec_parse(bad, p, 64, 64, &d), ".rdec unknown type flag rejected");
+        memcpy(bad, dc, sizeof dc); bad[8 + 8] = (unsigned char)RO_DEC_WALL;
+        CHECK(ro_rdec_parse(bad, p, 64, 64, &d) && d.t[0].flags == RO_DEC_WALL, ".rdec wall type accepted");
+        ro_rdec_free(&d);
         uint32_t seed = 0xDEC0u;
         int f_ok = 1;
         for (int it = 0; it < 4000; it++) {

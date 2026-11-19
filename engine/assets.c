@@ -32,7 +32,7 @@ int ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *o
         if (!t->w || !t->h || t->w > 2048 || t->h > 2048 || t->ax > t->w || t->ay > t->h) { ro_rdec_free(out); return 0; }
         /* a flat type without a footprint would be drawn as nothing at all */
         if ((t->flags & RO_DEC_FLAT) && (!t->fw || !t->fd || t->fw > 2000 || t->fd > 2000)) { ro_rdec_free(out); return 0; }
-        if (t->flags & ~RO_DEC_FLAT) { ro_rdec_free(out); return 0; }
+        if (t->flags & ~(RO_DEC_FLAT | RO_DEC_WALL)) { ro_rdec_free(out); return 0; }
     }
     for (int k = 0; k < ni; k++, q += 14) {
         RoDecInst *d = &out->i[k];

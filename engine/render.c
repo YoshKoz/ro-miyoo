@@ -58,7 +58,7 @@ typedef struct { char name[RO_NAME_LEN]; Spr spr; int ok; } NpcSpr;
 typedef struct { SgSurf s; int cx, cy; long used; int valid, cells; } Chunk;
 
 /* Map decor (trees, bushes, props) from tools/ro_decor.py: billboards at screen scale, Y-sorted with entities. */
-#define MAX_VIS_DECOR 160
+#define MAX_VIS_DECOR 320
 /* Warp portals drawn per frame. A map such as prt_in carries 27 warps; each one blits or blends a sprite, so the
  * frame budget caps them at the 8 nearest the player. A city interior rarely shows more than a handful at once, and
  * the cap keeps a warp-heavy map from dropping frames when the player stands in the middle of it. */
@@ -1109,7 +1109,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             int pcx = (int)cam_x(&cam, p->pos.x + 24, p->pos.y + 40);
             int pcy = (int)cam_y(&cam, p->pos.x + 24, p->pos.y + 40);
             int px0 = pcx - 16, px1 = pcx + 16, py1 = pcy, py0 = py1 - 60;
-            int cover = player_drawn && x0 < px1 && x1 > px0 && y0 < py1 && y1 > py0;
+            int cover = player_drawn && (((t->flags & RO_DEC_WALL) && x0 < px1 && x1 > px0) ||
+                                         (x0 < px1 && x1 > px0 && y0 < py1 && y1 > py0));
             for (int k = 0; k < npc_drawn && !cover; k++)
                 cover = x0 < npc_box[k][2] && x1 > npc_box[k][0] && y0 < npc_box[k][3] && y1 > npc_box[k][1];
             if (d->scale == 100 && cover) {

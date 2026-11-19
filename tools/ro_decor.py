@@ -60,8 +60,14 @@ ROUND_PREFIXES = ("나무잡초꽃/",)
 FLAT_MAX_HEIGHT = 1.2
 # .rdec type flag: the image is a plan view that lies on the ground
 DEC_FLAT = 1
+# .rdec type flag: a GND wall run, drawn see-through while the player stands behind it
+DEC_WALL = 2
 # screen px of height per px of ground depth: the view looks down at 60 degrees, as the billboards always did
 HEIGHT_K = math.cos(math.radians(30))
+# a GND front tile rising at least this many world units is a wall; lower ones (steps, a dais) stay flat ground
+WALL_MIN = 10.0
+# GND cells per wall billboard: keeps a field's long cliff under ro_rdec_parse's 2048 px width limit
+MAX_WALL_RUN = 16
 
 
 class Reader:
@@ -230,7 +236,13 @@ def render_model(model, tex_path, ppu, rot=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0
                 p = tex_path(name)
                 cache[name] = np.array(Image.open(p).convert("RGBA")) if p else None
             uv = np.array([n["tv"][t] for t in ti]) if n["tv"] else np.zeros((3, 2))
-            tris.append((w[list(vi)], uv, cache[name]))
+            tris.append((w[list(vi)], uv, cache[name], None))
+    return render_tris(tris, ppu, flat, pad)
+
+
+def render_tris(tris, ppu, flat=False, pad=2):
+    """Rasterise [(3x3 east/north/up verts relative to the anchor, 3x2 uv, RGBA texture, rgb tint or None)] the way
+    render_model describes."""
     if not tris:
         return None
     allv = np.vstack([t[0] for t in tris])
@@ -253,7 +265,7 @@ def render_model(model, tex_path, ppu, rot=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0
         H = math.ceil(max(p[1].max() for p in pts) + pad - miny)
     img = np.zeros((H, W, 4), np.uint8)
     zbuf = np.full((H, W), -1e9)
-    for (_, uv, tex), (sx, sy, dp) in zip(tris, pts):
+    for (_, uv, tex, tint), (sx, sy, dp) in zip(tris, pts):
         if tex is None:
             continue
         sx, sy = sx - minx, sy - miny
@@ -275,6 +287,9 @@ def render_model(model, tex_path, ppu, rot=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0
         th, tw = tex.shape[:2]
         c = tex[np.clip((v * th).astype(int), 0, th - 1), np.clip((u * tw).astype(int), 0, tw - 1)]
         win = inside & (c[..., 3] > 128) & (z > zbuf[ya:yb + 1, xa:xb + 1])
+        if tint is not None:
+            c = c.copy()
+            c[..., :3] = (c[..., :3].astype(np.uint32) * tint // 255).astype(np.uint8)
         zbuf[ya:yb + 1, xa:xb + 1][win] = z[win]
         img[ya:yb + 1, xa:xb + 1][win] = c[win]
     # the anchor is the position in image px; W/H are ceil'd and minx/miny rounded, so it can land a pixel
@@ -321,6 +336,122 @@ def gnd_heights(path):
         alt[i // w, i % w] = sum(r.take("4f")) / 4
         r.raw(12)
     return w, h, alt
+
+
+def gat_blocked(path):
+    """blocked[y][x] for a GAT (cell type != walkable), row 0 = south like the GND."""
+    d = Path(path).read_bytes()
+    if d[:4] != b"GRAT":
+        raise ValueError("not a GAT file")
+    w, h = struct.unpack_from("<II", d, 6)
+    t = np.frombuffer(d, dtype="<u4", count=w * h * 5, offset=14).reshape(h, w, 5)[..., 4]
+    return t != 0
+
+
+def gnd_walls(path, tex_path, blocked):
+    """The GND's own walls as billboard runs: [(east, north, foot_up, tris)], east/north in world units from the map's
+    south-west corner, tris as render_tris takes them relative to (east, north, foot_up). The ground converter only
+    draws the top tiles in plan view, so a room's walls (vertical front tiles between a floor cell and a raised rim)
+    were never drawn and rooms showed black where the client shows a wall. Only south-facing front walls are drawn,
+    capped by their rim cell: a right wall is edge-on in this view and a north-facing wall is turned away, and their
+    rims are already on the plan-view ground. Quads follow roBrowser src/Loaders/Ground.js."""
+    r = Reader(Path(path).read_bytes())
+    if r.raw(4) != b"GRGN":
+        raise ValueError("not a GND file")
+    r.raw(2)
+    w, h = r.take("II")
+    r.raw(4)
+    n_tex, name_len = r.take("II")
+    names = [r.raw(name_len).split(b"\0")[0].decode("cp949", "replace").replace("\\", "/") for _ in range(n_tex)]
+    n_lm, lx, ly, lc = r.take("Iiii")
+    per = lx * ly * lc
+    lm = r.raw(n_lm * per * 4)
+    tiles = []
+    for _ in range(r.take("I")):
+        u, v = r.take("4f"), r.take("4f")
+        tex, light = r.take("Hh")
+        b, g, rr, _a = r.take("4B")
+        shade = 255
+        if 0 <= light < n_lm:
+            sh = lm[light * per * 4: light * per * 4 + lx * ly]
+            shade = 128 + sum(sh) // max(1, len(sh)) // 2   # as tools/ro_convert.py lights the floor
+        tiles.append((u, v, names[tex] if tex < n_tex else None,
+                      np.array([rr, g, b], dtype=np.uint32) * shade // 255))
+    hgt = np.zeros((h, w, 4))
+    tid = np.zeros((h, w, 3), dtype=np.int64)
+    for i in range(w * h):
+        hgt[i // w, i % w] = r.take("4f")
+        tid[i // w, i % w] = r.take("3i")
+
+    texcache = {}
+
+    def texture(name):
+        if name not in texcache:
+            p = tex_path(name) if name else None
+            t = np.array(Image.open(p).convert("RGBA")) if p else None
+            if t is not None:   # the client's 24-bit BMPs key out pure magenta
+                t[(t[..., 0] > 250) & (t[..., 1] < 5) & (t[..., 2] > 250), 3] = 0
+            texcache[name] = t
+        return texcache[name]
+
+    def quad(pts, uvs, tile):
+        """two triangles of a quad given as [p0, p1, p2, p3] (east, north, RO y) with matching uvs"""
+        u, v, name, tint = tiles[tile]
+        tex = texture(name)
+        if tex is None:
+            return []
+        p = [np.array([e, n, -yy]) for e, n, yy in pts]
+        uv = [(u[k], v[k]) for k in uvs]
+        return [(np.array([p[0], p[1], p[2]]), np.array([uv[0], uv[1], uv[2]]), tex, tint),
+                (np.array([p[0], p[2], p[3]]), np.array([uv[0], uv[2], uv[3]]), tex, tint)]
+
+    def top(x, y):
+        a = hgt[y, x]
+        return quad([(x * 10, y * 10, a[0]), ((x + 1) * 10, y * 10, a[1]), ((x + 1) * 10, (y + 1) * 10, a[3]),
+                     (x * 10, (y + 1) * 10, a[2])], [0, 1, 3, 2], tid[y, x, 0])
+
+    # RO y points down: higher ground has the smaller y. A step lower than a wall stays part of the flat ground.
+    raised = lambda hi, lo: hi.mean() < lo.mean() - WALL_MIN
+    # line (GND row of the wall's foot line) -> x -> (foot RO y, tris)
+    lines: dict[int, dict[int, list]] = {}
+
+    def add(line, x, foot, tris):
+        slot = lines.setdefault(line, {}).setdefault(x, [foot, []])
+        slot[0] = max(slot[0], foot)
+        slot[1] += tris
+
+    for y in range(h):
+        for x in range(w):
+            a = hgt[y, x]
+            if tid[y, x, 1] >= 0 and y + 1 < h:
+                b = hgt[y + 1, x]
+                # a rise to another walkable floor is not drawn: both floors lie flat on the plan-view ground, so its
+                # face would cover the lower room's neighbour instead of standing behind it
+                # and only where the face covers nothing walkable on screen: a wall between two rooms would bury the far
+                # room's floor (it rises HEIGHT_K * its height up the screen), and that floor never showed black
+                rise = (a[[2, 3]].mean() - b[[0, 1]].mean()) * HEIGHT_K
+                g0, g1 = 2 * y + 2, min(2 * y + 2 + math.ceil(rise / 5.0), blocked.shape[0])
+                if raised(b[[0, 1]], a[[2, 3]]) and blocked[g0:g1, 2 * x:2 * x + 2].all():
+                    face = quad([(x * 10, (y + 1) * 10, a[2]), ((x + 1) * 10, (y + 1) * 10, a[3]),
+                                 ((x + 1) * 10, (y + 1) * 10, b[1]), (x * 10, (y + 1) * 10, b[0])],
+                                [0, 1, 3, 2], tid[y, x, 1])
+                    cap = top(x, y + 1) if tid[y + 1, x, 0] >= 0 else []
+                    add(y + 1, x, max(a[2], a[3]), face + cap)
+
+    runs = []
+    for line, cells in sorted(lines.items()):
+        xs = sorted(cells)
+        start = 0
+        for i in range(1, len(xs) + 1):
+            if i == len(xs) or xs[i] != xs[i - 1] + 1 or i - start == MAX_WALL_RUN:
+                run = xs[start:i]
+                foot = max(cells[x][0] for x in run)
+                e, n = (run[0] + run[-1] + 1) * 5.0, line * 10.0
+                tris = [(t[0] - np.array([e, n, -foot]), t[1], t[2], t[3]) for x in run for t in cells[x][1]]
+                if tris:
+                    runs.append((e, n, -foot, tris))
+                start = i
+    return runs
 
 
 def main():
@@ -390,6 +521,20 @@ def main():
         lift = (alt[cy, cx] - pos[1]) * HEIGHT_K * a.ppu   # RO y points down: a higher model has a smaller y
         placed.append((types[key], gw + pos[0] / 5.0, gh - pos[2] / 5.0, max(1, round(u * 100)),
                        max(-32768, min(32767, round(lift)))))
+
+    walls, same = 0, {}
+    for e, n, _foot, tris in gnd_walls(root / man["files"]["gnd"], tex_path, gat_blocked(root / man["files"]["gat"])):
+        res = render_tris(tris, a.ppu)
+        if res is None:
+            continue
+        im, anchor, _ = res
+        key = (im.size, anchor, im.tobytes())   # identical rooms repeat the same wall run
+        if key not in same:
+            same[key] = len(sprites)
+            sprites.append(("(gnd wall)", res, DEC_WALL))
+        placed.append((same[key], e / 5.0, (gh * 10 - n) / 5.0, 100, 0))
+        walls += 1
+    print(f"gnd walls: {walls} runs, {len(same)} types", file=sys.stderr)
 
     out = Path(a.out)
     ddir = out / "decor" / man["map"]
