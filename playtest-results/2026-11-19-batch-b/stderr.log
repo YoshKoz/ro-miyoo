@@ -1,0 +1,180 @@
+
+=== test_local_client_inputs exit=0 ===
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.040s
+
+OK
+
+=== test_local_client_inputs-O exit=0 ===
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.103s
+
+OK
+
+=== test_stage_local_client_inputs exit=0 ===
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.005s
+
+OK
+
+=== test_stage_local_client_inputs-O exit=0 ===
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.006s
+
+OK
+
+=== test_board exit=0 ===
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.023s
+
+OK
+
+=== test_board-O exit=0 ===
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.022s
+
+OK
+
+=== test_mob_scan exit=0 ===
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.011s
+
+OK
+
+=== test_mob_scan-O exit=0 ===
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.011s
+
+OK
+
+=== standard-gcc exit=0 ===
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.010s
+
+OK
+test_newer_version_is_flagged_not_refused (__main__.SaveDump.test_newer_version_is_flagged_not_refused) ... ok
+test_refuses_non_saves_and_v1 (__main__.SaveDump.test_refuses_non_saves_and_v1) ... ok
+test_tool_layout_matches_engine_version (__main__.SaveDump.test_tool_layout_matches_engine_version)
+The tool must at least understand the version the engine writes. ... ok
+test_v2_uses_item_types_and_no_map_name (__main__.SaveDump.test_v2_uses_item_types_and_no_map_name) ... ok
+test_v3_has_no_colours_or_equipment (__main__.SaveDump.test_v3_has_no_colours_or_equipment) ... ok
+test_v4_has_no_equipment_fields (__main__.SaveDump.test_v4_has_no_equipment_fields) ... ok
+test_v5_shows_no_job_block (__main__.SaveDump.test_v5_shows_no_job_block) ... ok
+test_v6_has_no_additional_slots (__main__.SaveDump.test_v6_has_no_additional_slots) ... ok
+test_v6_shows_job_and_equipment (__main__.SaveDump.test_v6_shows_job_and_equipment) ... ok
+test_v7_has_no_v8_state (__main__.SaveDump.test_v7_has_no_v8_state) ... ok
+test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) ... ok
+test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.015s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.034s
+
+OK
+
+=== hostcheck-gcc exit=0 ===
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.016s
+
+OK
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.016s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.011s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.011s
+
+OK
+
+=== standard-clang exit=0 ===
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.011s
+
+OK
+test_newer_version_is_flagged_not_refused (__main__.SaveDump.test_newer_version_is_flagged_not_refused) ... ok
+test_refuses_non_saves_and_v1 (__main__.SaveDump.test_refuses_non_saves_and_v1) ... ok
+test_tool_layout_matches_engine_version (__main__.SaveDump.test_tool_layout_matches_engine_version)
+The tool must at least understand the version the engine writes. ... ok
+test_v2_uses_item_types_and_no_map_name (__main__.SaveDump.test_v2_uses_item_types_and_no_map_name) ... ok
+test_v3_has_no_colours_or_equipment (__main__.SaveDump.test_v3_has_no_colours_or_equipment) ... ok
+test_v4_has_no_equipment_fields (__main__.SaveDump.test_v4_has_no_equipment_fields) ... ok
+test_v5_shows_no_job_block (__main__.SaveDump.test_v5_shows_no_job_block) ... ok
+test_v6_has_no_additional_slots (__main__.SaveDump.test_v6_has_no_additional_slots) ... ok
+test_v6_shows_job_and_equipment (__main__.SaveDump.test_v6_shows_job_and_equipment) ... ok
+test_v7_has_no_v8_state (__main__.SaveDump.test_v7_has_no_v8_state) ... ok
+test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) ... ok
+test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.014s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.024s
+
+OK
+
+=== hostcheck-clang exit=0 ===
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.017s
+
+OK
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.016s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.011s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.011s
+
+OK
+
+=== board exit=0 ===
+
+=== stager-missing-source exit=0 ===
+
+=== test_stage_local_client_inputs-review exit=0 ===
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.052s
+
+OK
+
+=== test_stage_local_client_inputs-O-review exit=0 ===
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.108s
+
+OK
+
+=== runtime-stage-plan exit=0 ===
