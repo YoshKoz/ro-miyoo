@@ -35,7 +35,9 @@ Rules that keep this honest:
 3. Tick an acceptance box only with something you can point at. Where the box
    is about physical play, only the owner can tick it.
 4. `finish` refuses an unchecked box and refuses a card whose gate needs
-   evidence. That refusal is the point, not an obstacle.
+   evidence. On success it moves the card to `review`, never directly to `done`.
+   After the approved PR is merged, the integrator records the merge link in the
+   card, marks it `done`, and regenerates BOARD.md. An already-done card is not reopened.
 5. Do not renumber, rename or delete cards to make a board look tidy. A card
    that no longer matters moves to `done` with a note, or stays in `backlog`.
 6. Releases and cards marked `physical` move only when the owner reports them.

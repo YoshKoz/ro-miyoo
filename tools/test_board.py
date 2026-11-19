@@ -184,8 +184,14 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(self.main("release", "ENG-001"), 0)
         self.assertEqual(self.main("finish", "ENG-001", "--evidence", "evidence.txt"), 0)
         data = board.parse_card(next(self.cards.glob("*.md")))[0]
-        self.assertEqual(data["status"], "done")
+        self.assertEqual(data["status"], "review")
         self.assertEqual(data["evidence"], ["evidence.txt"])
+
+    def test_finish_preserves_already_done_card(self):
+        path = self.write(card_text(status="done", evidence="[evidence.txt]"))
+        before = path.read_bytes()
+        self.assertEqual(self.main("finish", "ENG-001", "--evidence", "evidence.txt"), 1)
+        self.assertEqual(path.read_bytes(), before)
 
     def test_claim_refuses_blocked_or_held_card(self):
         self.write(card_text(status="blocked", owner="YoshKoz",

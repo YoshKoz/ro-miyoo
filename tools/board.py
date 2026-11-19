@@ -426,6 +426,8 @@ def cmd_release(args):
 def cmd_finish(args):
     cards = load_cards(args.cards_dir)
     card = _find(cards, args.id)
+    if card.get("status") == "done":
+        raise CardError(f"{args.id} is already done; finish cannot reopen it")
     if card.get("owner") not in (None, "", UNCLAIMED) and args.owner \
             and card.get("owner") != args.owner:
         raise CardError(f"{args.id} is held by {card.get('owner')}, not {args.owner}")
@@ -441,10 +443,10 @@ def cmd_finish(args):
             evidence.append(item)
     if not evidence and card.get("gate") != "none":
         raise CardError(f"{args.id} needs --evidence for a {card.get('gate')} gate")
-    card.update({"status": "done", "evidence": evidence,
+    card.update({"status": "review", "evidence": evidence,
                  "updated": datetime.date.today().isoformat()})
     _save(card, args.root)
-    print(f"{args.id} is done. Regenerated BOARD.md; open a PR with the evidence.")
+    print(f"{args.id} is in review. Regenerated BOARD.md; open a PR with the evidence.")
     return 0
 
 
@@ -467,7 +469,7 @@ def build_parser():
     release = sub.add_parser("release", help="put a card back to Ready")
     release.add_argument("id")
     release.add_argument("--owner")
-    finish = sub.add_parser("finish", help="mark a card done")
+    finish = sub.add_parser("finish", help="submit a card for review")
     finish.add_argument("id")
     finish.add_argument("--owner")
     finish.add_argument("--evidence", action="append", default=[])

@@ -1,0 +1,134 @@
+[
+  {
+    "id": "RED-QA024",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "test_local_client_inputs.BatchBManifestGuards.test_QA024_manifest_schema_and_size_are_validated"
+    ],
+    "exitcode": 1,
+    "expected_exit": 1
+  },
+  {
+    "id": "RED-QA025",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "test_local_client_inputs.BatchBManifestGuards.test_QA025_paths_and_internal_symlink_parents_are_rejected"
+    ],
+    "exitcode": 1,
+    "expected_exit": 1
+  },
+  {
+    "id": "RED-QA026",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "test_local_client_inputs.BatchBManifestGuards.test_QA026_large_input_is_streamed_not_read_into_memory"
+    ],
+    "exitcode": 1,
+    "expected_exit": 1
+  },
+  {
+    "id": "GREEN-QA024",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "test_local_client_inputs.BatchBManifestGuards.test_QA024_manifest_schema_and_size_are_validated"
+    ],
+    "exitcode": 0,
+    "expected_exit": 0
+  },
+  {
+    "id": "GREEN-QA025",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "test_local_client_inputs.BatchBManifestGuards.test_QA025_paths_and_internal_symlink_parents_are_rejected"
+    ],
+    "exitcode": 0,
+    "expected_exit": 0
+  },
+  {
+    "id": "GREEN-QA026",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "test_local_client_inputs.BatchBManifestGuards.test_QA026_large_input_is_streamed_not_read_into_memory"
+    ],
+    "exitcode": 0,
+    "expected_exit": 0
+  },
+  {
+    "id": "GREEN-checker-all",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "test_local_client_inputs"
+    ],
+    "exitcode": 0,
+    "expected_exit": 0
+  },
+  {
+    "id": "RED-QA027-missing-capability",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "test_stage_local_client_inputs"
+    ],
+    "exitcode": 1,
+    "expected_exit": 1
+  },
+  {
+    "id": "GREEN-QA027",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "test_stage_local_client_inputs"
+    ],
+    "exitcode": 0,
+    "expected_exit": 0
+  },
+  {
+    "id": "RED-QA028",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "test_board.BoardTest.test_claim_release_and_finish"
+    ],
+    "exitcode": 1,
+    "expected_exit": 1
+  },
+  {
+    "id": "RED-QA028-done",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "test_board.BoardTest.test_finish_preserves_already_done_card"
+    ],
+    "exitcode": 1,
+    "expected_exit": 1
+  },
+  {
+    "id": "GREEN-QA028",
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "test_board"
+    ],
+    "exitcode": 0,
+    "expected_exit": 0
+  }
+]
