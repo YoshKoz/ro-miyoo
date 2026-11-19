@@ -949,19 +949,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         warp_d2[j] = d2;
         warp_i[j] = i;
     }
-    for (int k = 0; k < warp_n; k++) {
-        const RoWarp *wp = &w->map.warps[warp_i[k]];
-        int fx = (int)floorf(cam_x(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
-        int fy = (int)floorf(cam_y(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
-        if (pa) {   /* the sprite carries its glow; the cell centre is its foot */
-            const SprFrame *pf = &pa->f[((w->tick * RO_TICK_MS) / (pa->delay ? pa->delay : 100)) % pa->n];
-            draw_frame_add(r, portal, pf, (float)fx, (float)fy, PORTAL_ADD);
-            continue;
-        }
-        int pulse = (w->tick / 4) % 8;
-        sg_ellipse_blend(scr, fx, fy, 16 + pulse / 2, 7 + pulse / 4, sg_rgb(90, 160, 255), 12);
-        sg_ellipse_blend(scr, fx, fy, 8, 3, sg_rgb(220, 240, 255), 18);
-    }
+    /* drawn in the depth-sorted pass below (kind 5): drawn with the ground, a billboard standing behind the warp
+     * painted over it (test_content B01 portal) */
     prof_mark(r, RP_GROUND, &prof_t);
 
     /* animation state from movement since last frame */
@@ -974,9 +963,14 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     r->last_pos_ok = 1;
     int t_ms = w->tick * RO_TICK_MS;
 
-    typedef struct { float y; int kind; int idx; } Ent;   /* kind 0 monster, 1 item, 2 player, 3 decor, 4 NPC */
-    Ent ents[RO_MAX_MONSTERS + RO_MAX_GROUND_ITEMS + 1 + MAX_VIS_DECOR + RO_MAX_NPCS];
+    /* kind 0 monster, 1 item, 2 player, 3 decor, 4 NPC, 5 warp portal */
+    typedef struct { float y; int kind; int idx; } Ent;
+    Ent ents[RO_MAX_MONSTERS + RO_MAX_GROUND_ITEMS + 1 + MAX_VIS_DECOR + RO_MAX_NPCS + MAX_VIS_WARPS];
     int n = 0;
+    for (int k = 0; k < warp_n; k++) {
+        const RoWarp *wp = &w->map.warps[warp_i[k]];
+        ents[n++] = (Ent){ cam_depth(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24), 5, warp_i[k] };
+    }
     for (int i = 0; i < w->map.n_npcs; i++) {
         const RoNpc *np = &w->map.npcs[i];
         float wx = np->x * RO_TILE + 24, wy = np->y * RO_TILE + 40;
@@ -1016,7 +1010,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
 
     /* shadows first so no sprite is covered by another's shadow */
     for (int i = 0; i < n; i++) {
-        if (ents[i].kind == 1 || ents[i].kind == 3) continue;
+        if (ents[i].kind == 1 || ents[i].kind == 3 || ents[i].kind == 5) continue;
         RVec2 pos = ents[i].kind == 0 ? w->mons[ents[i].idx].pos : p->pos;
         sg_ellipse_blend(scr, (int)floorf(cam_x(&cam, pos.x + 24, pos.y + 40)),
                          (int)floorf(cam_y(&cam, pos.x + 24, pos.y + 40)), 9, 3, sg_rgb(0, 0, 0), 8);
@@ -1121,6 +1115,18 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
                 const int32_t uv[8] = { 0, 0, t->w << 16, 0, 0, t->h << 16, t->w << 16, t->h << 16 };
                 if (cover) sg_quad_key_dither(scr, x0, y0, x1, y1, tex, uv, (uint16_t)KEY);
                 else sg_quad_key(scr, x0, y0, x1, y1, tex, uv, (uint16_t)KEY);
+            }
+        } else if (ents[i].kind == 5) {
+            const RoWarp *wp = &w->map.warps[ents[i].idx];
+            int fx = (int)floorf(cam_x(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
+            int fy = (int)floorf(cam_y(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
+            if (pa) {   /* the sprite carries its glow; the cell centre is its foot */
+                const SprFrame *pf = &pa->f[((w->tick * RO_TICK_MS) / (pa->delay ? pa->delay : 100)) % pa->n];
+                draw_frame_add(r, portal, pf, (float)fx, (float)fy, PORTAL_ADD);
+            } else {
+                int pulse = (w->tick / 4) % 8;
+                sg_ellipse_blend(scr, fx, fy, 16 + pulse / 2, 7 + pulse / 4, sg_rgb(90, 160, 255), 12);
+                sg_ellipse_blend(scr, fx, fy, 8, 3, sg_rgb(220, 240, 255), 18);
             }
         } else {
             int attacking = p->attack_cd > 28;

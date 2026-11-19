@@ -45,7 +45,8 @@ Counts below are from that listing; "converted" means present in `data/conv/` / 
       NOT RUN).
 - [ ] **Big building billboards still read wrong from the east/west camera.** `--exclude 이즈루드` and the
       prefix list drop whole model families (castle walls, Izlude); a south-facing billboard is only correct
-      for the default camera.
+      for the default camera. Fix needs one billboard per camera direction (4x the types and disk: Prontera
+      ~1,000 types, ~115 MB) and the renderer picking the variant by `cam.yaw`.
 
 ## 2. Assets still missing from data.grf
 
@@ -69,13 +70,19 @@ Concrete next steps, in the order that unblocks the most content:
 
 - [x] **Neighbouring maps** so the city exits work: `tools/ro_assets.sh` defaults to 14 maps (`prontera`,
       `prt_fild01`..`08`, `prt_in`, `izlude`, `izlude_in`, `prt_church`, `prt_castle`) (TASK-04).
-- [ ] **All monsters the current maps spawn**, not a fixed list of four.
+- [x] **All monsters the current maps spawn**, not a fixed list of four: `tools/ro_db.py` writes
+      `db/sprites.txt` from the maps' rAthena spawns and `tools/ro_assets.sh` converts exactly that list. For the
+      three converted maps that is all of them: prt_fild08 spawns Lunatic, Pupa, Poring and Drops at the pinned
+      `1ca3e77009` (`npc/pre-re/mobs/fields/prontera.txt`); prontera and prt_in spawn none. More monsters come
+      with more converted maps.
 - [ ] **Item ground sprites** (`data\sprite\아이템`) so drops look like RO drops instead of icons.
 - [x] ~~Dye palettes for the player sprite~~ — staged as `_p<n>` by `tools/ro_assets.sh`, selected in the Look tab
       (save v4). Only the Novice male body and head 1 are covered: a job or head change still needs its own sheet.
 - [ ] **Headgear** for the player sprite (`.spr` layer above the body, `data\sprite\악세사리`).
 - [ ] **Female and non-novice bodies** for character variety.
-- [ ] **The rest of the combat SFX** (`data\wav\effect`), at least the hits and skill sounds we play.
+- [x] **The combat SFX we play**: every `RO_SFX_*` event the engine raises (swing, hit, Bash, monster
+      attack/damage/die, heal, level up, warp) has its client wav converted. Skills other than Bash raise no sound
+      event yet; adding one is engine work, the wav is then one more `--match` entry.
 
 ## 3. Warp effects
 
@@ -86,11 +93,13 @@ fallback when the sprite is missing, plus `ef_portal.wav` on entry.
 - [x] Extract `portal.spr`/`.act` in `tools/ro_assets.sh` and convert it (`--scale 0.5 --actions 0`: only the
       first of its 8 near-identical swirls, at 83x105 px, a 0.5 MiB RGB565 atlas instead of 4 MiB).
 - [x] Draw it at every warp cell in `engine/render.c`.
-- [ ] Fade-out/fade-in on entry (`check_warps` in `engine/core.c`) instead of an instant cut.
+- [x] ~~Fade-out/fade-in on entry~~: the renderer cuts to black on a map change and fades the new map in over
+      `FADE_MS` (280 ms, `engine/render.c`), which is what the client does; a fade-out would delay the warp itself.
 - [x] `prt_in` has 27 warps in a small map; check the portal count on device does not cost frames
       (TASK-01: capped at 8 nearest on-screen portals via `MAX_VIS_WARPS`).
-- [ ] The portal is drawn on the ground pass, so the player/NPCs correctly cover it, but it is not clipped by
-      decor drawn later — check a warp that sits in front of a billboard.
+- [x] Portals were drawn with the ground, so a billboard standing behind a warp painted over it: 6 of
+      Prontera's 16 door warps (e.g. 120,124 under its house front), prt_fild08's and one in prt_in. They are now
+      depth-sorted with the entities (kind 5), so the facade is behind the portal and the player still covers it.
 
 ## 4. Menu UI from data.grf, and the RO font
 
@@ -118,7 +127,8 @@ loads them lazily (`ro_draw_ui3` three-slice row, `ro_draw_ui_icon`).
 
 ## 5. Testing that is still owed
 
-- [ ] Device run of the current build — **blocked 2026-11-13 19:5x: the Miyoo is not on the network**
+- [ ] Device run of the current build — **still blocked 2026-11-19 (ping and `ssh miyoo` time out); first
+      blocked 2026-11-13 19:5x: the Miyoo is not on the network**
       (`ssh miyoo` -> no route to host, 192.168.178.41 absent from the ARP table; `nmap -sn` sweep finds
       nothing). Binary ready: sha256 `de33b2039e4ad17dffc217b745fd2556cf2eb7d71ca1f9f202f78d9575ccffe3`.
       This run matters more than the last one: Prontera now actually draws its 165 decor types, which the
@@ -128,5 +138,7 @@ loads them lazily (`ro_draw_ui3` three-slice row, `ro_draw_ui_icon`).
 - [ ] Re-run `tools/devtest.sh all` after the decor re-render; the S0x scenarios only cover the shop route.
 - [ ] Physical checklist M03 (travel), M04 (combat feel), M06 (packaging) are still open; M01/M02/M05 are
       partial. See `docs/integration-playtest.md`.
-- [ ] No automated check covers decor placement or NPC visibility — that is how both bugs survived. A
-      headless assertion ("every NPC's sprite has >= 1 frame and its foot cell is walkable") would pin them.
+- [x] No automated check covered decor placement or NPC visibility. NPCs: `placement()` in
+      `engine/test_content.c` (sprite frames, feet origin, walkable foot cell). Decor: `tools/test_decor.py` (run by
+      `build.sh test`) pins the oblique projection (a footprint keeps its depth, height goes straight up), the
+      column-major RSM offset matrix, the instance yaw direction and the GND wall rule.

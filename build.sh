@@ -133,6 +133,10 @@ test_() {
     (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_jobs && ./ro_uiwin)
     python3 tools/test_mob_scan.py
     python3 tools/test_save_dump.py
+    # the decor tests need numpy/pillow, which the CI's system python lacks
+    if python3 -c 'import numpy, PIL' 2>/dev/null; then python3 tools/test_decor.py
+    elif command -v uv >/dev/null 2>&1; then uv run --quiet --with numpy --with pillow python tools/test_decor.py
+    else echo "test_decor: NOT RUN (needs numpy + pillow, or uv)"; fi
 }
 
 # Packaged-content tests: the real maps and db staged in assets/ (run `assets` first). Exit 77 = NOT RUN.
