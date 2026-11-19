@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 0 | 3 | 3 | 6 | 5 |
+| 0 | 0 | 4 | 3 | 6 | 5 |
 
 ## Ready - unclaimed (0)
 
@@ -16,12 +16,13 @@ _Nothing here._
 
 _Nothing here._
 
-## In review (3)
+## In review (4)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
 | ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(#42)_ | rendering | M6 | normal | PR-42 | - |
 | QA-013 | Shared host test basis, evidence and S05 parser fix _(#44)_ | evidence | M5 | normal | Perplexity | - |
+| QA-018 | WP-B01a fourteen-map scanner regression coverage | evidence | M2 | normal | codex | - |
 | PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |
 
 ## Blocked (3)
