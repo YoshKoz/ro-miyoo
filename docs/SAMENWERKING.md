@@ -32,7 +32,7 @@ link naar reserveringsbevestiging; overdracht/bewijs
 4. Is Ready leeg, kies geen willekeurige roadmaptaak. Een expliciete eigenaaropdracht mag als afzonderlijke analyse/herstelkaart worden geregistreerd; geef afhankelijkheden eerlijk aan.
 5. Eén actieve implementatietaak en één eigen branch/werkdirectory per AI. Geen gelijktijdige bewerking van dezelfde checkout. Bewaar bestaande lokale wijzigingen.
 
-Yoshi wijst de coördinator aan. Voor dit voorstel voert Codex alleen de opgedragen coördinatiedocumentatie uit; dit claimt niet automatisch PR #81, #82 of gameplaywerk. Zolang geen coördinator/reservering bevestigd is, start geen overlappend werk.
+Yoshi wijst de coördinator aan. Voor de expliciet opgedragen afronding is Codex integrator/testcoördinator volgens issue #85; de andere AI doet review/merge van deze samenwerkings-PR. Andere gameplaytaken blijven afzonderlijk te reserveren. Zolang geen coördinator/reservering bevestigd is, start geen overlappend werk.
 
 ## 3. Gedeelde bestanden: uitsluitend één integrator schrijft
 
@@ -85,6 +85,6 @@ Volgorde:
 3. Maak een integratiekandidaat van #81+#82. Behoud één galerij, beide changelogbijdragen en consistente informatie over veertien kaarten. Leg base/head-SHA's en treehash vast.
 4. Voer één volledige hostronde uit: GCC/Clang -Werror, decor-tests expliciet, Python/lint/bord, verse assets, host/smoke, content alle kaarten, shops, echte UI en synthetische goldens. Bewaar de oorspronkelijke hostcheck-uitkomst; de externe _DEFAULT_SOURCE-wrapper is een afzonderlijke terugvalrun. Ontbrekende dependencies of exit 77 mogen verplichte dekking niet groen maken. Geen stilzwijgende downloads.
 5. Houd fysiek bewijs afzonderlijk en uitgesteld. Vermeld resterende apparaatrisico's; geen device-PASS uit hosttests.
-6. Na eigenaarreview: eerst #81 afronden; daarna #82 zonder force bijwerken tegen nieuwe main met de door de integrator beheerde documenten. Vergelijk de uiteindelijke tree met de geteste kandidaat en herhaal relevante controles bij verschillen. Geen van beide PR's als volledig getest aanvinken zolang verplichte poorten ontbreken.
+6. Na eigenaarreview de schone vervangende integratie-PR aftekenen; #81/#82 niet alsnog afzonderlijk mergen. Vergelijk uiteindelijke bronboom en expliciete private-inputvoorwaarden met het testbewijs. Geen fysieke/Windows/CI-goedkeuring claimen die niet is uitgevoerd.
 
-De eerder gemaakte lokale conflictoplossing is alleen een voorstel; na vaststelling van eigenaars en nieuwe heads opnieuw vergelijken. Tot publicatie ervan zijn de PR-branches niet gewijzigd.
+Actuele uitvoerstand: zie issue #85 en de vervangende integratie-PR #86. #81/#82 zijn bewaard als vervangen voorstellen; hun conflicten waren opgelost, maar hun oude historie bevat uitgesloten clientinputs. De nieuwe integratiecommit is rechtstreeks op main gebaseerd, zonder die historie als ouder. Geen main-merge uitgevoerd. Lees de actuele taakregistratie/heads in plaats van op deze momentopname te vertrouwen.
