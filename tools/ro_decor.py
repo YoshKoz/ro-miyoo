@@ -68,6 +68,8 @@ HEIGHT_K = math.cos(math.radians(30))
 WALL_MIN = 10.0
 # GND cells per wall billboard: keeps a field's long cliff under ro_rdec_parse's 2048 px width limit
 MAX_WALL_RUN = 16
+# largest bitmap side ro_rdec_parse accepts
+MAX_BITMAP = 2048
 
 
 class Reader:
@@ -479,6 +481,7 @@ def main():
     inst = rsw_models((root / man["files"]["rsw"]).read_bytes())
 
     types, sprites, placed = {}, [], []
+    shrunk = {}   # type key -> the factor its bitmap was rendered smaller by
     skipped = {}
     parsed = {}   # model path -> (model, is_flat) or None
     for name, pos, rot, sc in inst:
@@ -511,15 +514,23 @@ def main():
             except (ValueError, struct.error, IndexError) as e:
                 print(f"skip {name}: {e}", file=sys.stderr)
                 res = None
+            # ro_rdec_parse takes bitmaps up to MAX_BITMAP px: Prontera castle's keep is 2318 px tall at full size.
+            # Render it smaller and let the instance scale draw it at full size again (flat quads are drawn at
+            # their footprint, which does not depend on the bitmap size).
+            shrink = 1.0
+            if res is not None and max(res[0].size) > MAX_BITMAP:
+                shrink = MAX_BITMAP / max(res[0].size) * 0.98
+                res = render_model(model, tex_path, a.ppu * shrink, tilt, rel, flat)
             if res is None:
                 skipped[name] = skipped.get(name, 0) + 1
                 continue
             types[key] = len(sprites)
             sprites.append((name, res, DEC_FLAT if flat else 0))
+            shrunk[key] = 1.0 if flat else shrink
         cx = min(max(int((pos[0] + gw * 5) / 10), 0), gw - 1)
         cy = min(max(int((pos[2] + gh * 5) / 10), 0), gh - 1)
         lift = (alt[cy, cx] - pos[1]) * HEIGHT_K * a.ppu   # RO y points down: a higher model has a smaller y
-        placed.append((types[key], gw + pos[0] / 5.0, gh - pos[2] / 5.0, max(1, round(u * 100)),
+        placed.append((types[key], gw + pos[0] / 5.0, gh - pos[2] / 5.0, max(1, round(u * 100 / shrunk[key])),
                        max(-32768, min(32767, round(lift)))))
 
     walls, same = 0, {}

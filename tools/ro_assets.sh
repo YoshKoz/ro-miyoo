@@ -35,9 +35,11 @@ uv run --quiet tools/ro_db.py --rathena "$ra" --mp3table data/raw/data/mp3nameta
 mobs=$(paste -sd'|' data/conv/db/sprites.txt)
 node "$ex" --extract data/raw --grf "$grf" \
     --match "^data\\\\sprite\\\\(몬스터\\\\($mobs)|인간족\\\\몸통\\\\남\\\\초보자_남|인간족\\\\머리통\\\\남\\\\1_남)\\.(spr|act)\$" > /dev/null
+# only the idle, walk and attack groups (8 directions each) that engine/render.c draws for a monster: the hit and
+# death groups do not fit a 2048 px atlas for big sprites like Rocker, and cost memory for frames never shown
 while read -r s; do
     uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/몬스터/$s.spr" "data/raw/data/sprite/몬스터/$s.act" \
-        "data/conv/sprites/$s"
+        "data/conv/sprites/$s" --actions "$(seq -s, 0 23)"
 done < data/conv/db/sprites.txt
 npcs=$(paste -sd'|' data/conv/db/npc_sprites.txt)
 if [ -n "$npcs" ]; then

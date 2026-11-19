@@ -52,8 +52,8 @@ Counts below are from that listing; "converted" means present in `data/conv/` / 
 
 | Category | In `data.grf` | Converted | Notes |
 | --- | --- | --- | --- |
-| Maps | ~1,100 `.rsw`+`.gat`+`.gnd` | 3 (`prontera`, `prt_in`, `prt_fild08`) | Warps to other maps are pruned by `tools/ro_db.py`, so the city's exits are dead ends. |
-| Monster sprites | 3,820 `.spr`/`.act` | 4 (Poring, Pupa, Lunatic, Drops) | Only what `prt_fild08` spawns. |
+| Maps | ~1,100 `.rsw`+`.gat`+`.gnd` | 14 (Prontera, its 8 fields, `prt_in`, Izlude + `izlude_in`, `prt_church`, `prt_castle`) | Warps out of this slice (22) are pruned by `tools/ro_db.py`. |
+| Monster sprites | 3,820 `.spr`/`.act` | 20 | Every monster the 14 maps spawn; idle/walk/attack groups only. |
 | NPC sprites | 2,828 | 12 | Only the shop NPCs of the two city maps. |
 | Player body | 536 male + 543 female | 1 (`초보자_남`) | No other job, no female. |
 | Player head | 90 male + 90 female | 1 (`1_남`) | |

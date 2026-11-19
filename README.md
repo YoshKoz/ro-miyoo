@@ -17,9 +17,9 @@ the complete game is still being built.
 
 ## What works today
 
-- **Playable content:** the checked-in conversion contains `prontera`, `prt_fild08` and `prt_in`,
-  with Poring, Pupa, Lunatic and Drops, shopkeepers, portals, decor, item icons and sound.
-  The converter defaults to **14 maps**, but the other 11 are not yet included in that conversion.
+- **Playable content:** the checked-in conversion contains **14 maps**: `prontera`, `prt_fild01`..`prt_fild08`,
+  `prt_in`, `izlude`, `izlude_in`, `prt_church` and `prt_castle`, so every city exit leads to a real map.
+  20 monsters (the maps' own spawns), shopkeepers, portals, decor and walls, item icons and sound.
 - **Exploration and combat:** eight camera angles, monster AI, drops, potions, Bash, buying and
   selling, base/job experience and stat points. Walk over drops to collect them.
 - **Characters:** three save slots, character creation, body/hair palette choices and Items,

@@ -2,6 +2,14 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-19 — All 14 maps of the Prontera slice converted
+- `tools/ro_assets.sh` run for its default 14 maps: Prontera, `prt_fild01`..`08`, `prt_in`, Izlude, `izlude_in`, `prt_church`, `prt_castle`. 20 monsters, 28 sound effects, 6 BGM tracks; `ro_content` now covers all 14 maps (199 checks, 0 FAIL, host).
+- **Izlude warps:** a current client ships the rebuilt Izlude, so pre-renewal warps landed in its walls (prt_fild08 -> izlude 35,78). Warps to or from `RENEWAL_LAYOUT` maps now come from `npc/re/warps/cities/izlude.txt`; game rules stay pre-renewal.
+- **Castle and church reachable:** their warps live in `npc/pre-re/warps/cities/prontera.txt`, which the pipeline inputs did not list (BUILD.md updated).
+- `tools/ro_db.py`: NPC sprites given by constant name (`4_F_ALCHE_A`) instead of number; `.txt` outputs written with LF so the shell loops work on Windows.
+- Monster sprites keep only the idle/walk/attack groups the engine draws: Rocker's full set did not fit a 2048 px atlas.
+- `tools/ro_decor.py`: a model too big for a 2048 px bitmap (Prontera castle's keep) is rendered smaller and drawn at full size through the instance scale.
+
 ## 2026-11-19 — Map decor sits on its real cells (`.rdec` v3)
 - **Projection:** `tools/ro_decor.py` rendered billboards at a 30-degree pitch while the ground is a plan view, so every model's footprint was squashed to half its depth and walls, stalls, benches and shelves drifted off the cells the GAT blocks. Billboards now use the matching oblique view: a ground point lands on its cell, height goes straight up.
 - **Transform as the client does it** (roBrowser `Model.js`): the node offset matrix is read column-major (it was transposed, which turned some models 90 degrees: Prontera's benches now run north-south like their blocked cells), the first rotation keyframe is the rest pose, single-node models skip the offset, and the instance X/Z tilt and non-uniform scale are baked in. Mirrored castle walls (negative x scale) were drawn at 1 % size; they now draw full size.
