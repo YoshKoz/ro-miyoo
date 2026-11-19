@@ -1,0 +1,231 @@
+
+=== GREEN-QA024 ===
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+
+=== GREEN-QA025 ===
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+
+=== GREEN-QA026 ===
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.021s
+
+OK
+
+=== GREEN-QA027 ===
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+
+=== GREEN-QA028 ===
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.011s
+
+OK
+
+=== GREEN-checker-all ===
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.022s
+
+OK
+
+=== RED-QA024 ===
+EEEFEF
+======================================================================
+ERROR: test_QA024_manifest_schema_and_size_are_validated (test_local_client_inputs.BatchBManifestGuards.test_QA024_manifest_schema_and_size_are_validated) (value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/g14-user1/batch-b-validation/tools/test_local_client_inputs.py", line 17, in test_QA024_manifest_schema_and_size_are_validated
+    with self.assertRaises(ValueError):m.check(Path('/tmp'),value)
+                                       ~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/g14-user1/batch-b-validation/tools/check_local_client_inputs.py", line 8, in check
+    for item in manifest['files']:
+                ~~~~~~~~^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_QA024_manifest_schema_and_size_are_validated (test_local_client_inputs.BatchBManifestGuards.test_QA024_manifest_schema_and_size_are_validated) (value=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/g14-user1/batch-b-validation/tools/test_local_client_inputs.py", line 17, in test_QA024_manifest_schema_and_size_are_validated
+    with self.assertRaises(ValueError):m.check(Path('/tmp'),value)
+                                       ~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/g14-user1/batch-b-validation/tools/check_local_client_inputs.py", line 8, in check
+    for item in manifest['files']:
+                ~~~~~~~~^^^^^^^^^
+TypeError: list indices must be integers or slices, not str
+
+======================================================================
+ERROR: test_QA024_manifest_schema_and_size_are_validated (test_local_client_inputs.BatchBManifestGuards.test_QA024_manifest_schema_and_size_are_validated) (value={'files': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/g14-user1/batch-b-validation/tools/test_local_client_inputs.py", line 17, in test_QA024_manifest_schema_and_size_are_validated
+    with self.assertRaises(ValueError):m.check(Path('/tmp'),value)
+                                       ~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/g14-user1/batch-b-validation/tools/check_local_client_inputs.py", line 8, in check
+    for item in manifest['files']:
+                ~~~~~~~~^^^^^^^^^
+TypeError: 'NoneType' object is not iterable
+
+======================================================================
+ERROR: test_QA024_manifest_schema_and_size_are_validated (test_local_client_inputs.BatchBManifestGuards.test_QA024_manifest_schema_and_size_are_validated) (value={'files': [{'path': 7, 'sha256': '0000000000000000000000000000000000000000000000000000000000000000'}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/g14-user1/batch-b-validation/tools/test_local_client_inputs.py", line 17, in test_QA024_manifest_schema_and_size_are_validated
+    with self.assertRaises(ValueError):m.check(Path('/tmp'),value)
+                                       ~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/g14-user1/batch-b-validation/tools/check_local_client_inputs.py", line 9, in check
+    name=item['path'];p=PurePosixPath(name)
+                        ~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 149, in __init__
+    raise TypeError(
+    ...<2 lines>...
+        f"not {type(path).__name__!r}")
+TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'int'
+
+======================================================================
+FAIL: test_QA024_manifest_schema_and_size_are_validated (test_local_client_inputs.BatchBManifestGuards.test_QA024_manifest_schema_and_size_are_validated) (value={'files': [{'path': 'data/conv/a.mp3', 'sha256': 'not-a-hash'}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/g14-user1/batch-b-validation/tools/test_local_client_inputs.py", line 17, in test_QA024_manifest_schema_and_size_are_validated
+    with self.assertRaises(ValueError):m.check(Path('/tmp'),value)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_QA024_manifest_schema_and_size_are_validated (test_local_client_inputs.BatchBManifestGuards.test_QA024_manifest_schema_and_size_are_validated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/g14-user1/batch-b-validation/tools/test_local_client_inputs.py", line 21, in test_QA024_manifest_schema_and_size_are_validated
+    self.assertEqual(m.check(r,v)['status'],'FAIL')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'PASS' != 'FAIL'
+- PASS
++ FAIL
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=2, errors=4)
+
+=== RED-QA025 ===
+FF
+======================================================================
+FAIL: test_QA025_paths_and_internal_symlink_parents_are_rejected (test_local_client_inputs.BatchBManifestGuards.test_QA025_paths_and_internal_symlink_parents_are_rejected) (name='README.md')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/g14-user1/batch-b-validation/tools/test_local_client_inputs.py", line 26, in test_QA025_paths_and_internal_symlink_parents_are_rejected
+    with self.assertRaises(ValueError):m.check(Path('/tmp'),{'files':[{'path':name,'sha256':'0'*64}]},True)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_QA025_paths_and_internal_symlink_parents_are_rejected (test_local_client_inputs.BatchBManifestGuards.test_QA025_paths_and_internal_symlink_parents_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/g14-user1/batch-b-validation/tools/test_local_client_inputs.py", line 30, in test_QA025_paths_and_internal_symlink_parents_are_rejected
+    self.assertEqual(m.check(r,v)['status'],'FAIL')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'PASS' != 'FAIL'
+- PASS
++ FAIL
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=2)
+
+=== RED-QA026 ===
+F
+======================================================================
+FAIL: test_QA026_large_input_is_streamed_not_read_into_memory (test_local_client_inputs.BatchBManifestGuards.test_QA026_large_input_is_streamed_not_read_into_memory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/g14-user1/batch-b-validation/tools/test_local_client_inputs.py", line 38, in test_QA026_large_input_is_streamed_not_read_into_memory
+    self.assertEqual(m.check(r,v)['status'],'PASS')
+                     ~~~~~~~^^^^^
+  File "/home/g14-user1/batch-b-validation/tools/check_local_client_inputs.py", line 16, in check
+    if hashlib.sha256(target.read_bytes()).hexdigest()!=item['sha256']:invalid.append(name)
+                      ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/mock.py", line 1241, in _execute_mock_call
+    raise effect
+AssertionError: whole-file read forbidden
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (failures=1)
+
+=== RED-QA027-missing-capability ===
+E
+======================================================================
+ERROR: test_stage_local_client_inputs (unittest.loader._FailedTest.test_stage_local_client_inputs)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_stage_local_client_inputs
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "/home/g14-user1/batch-b-validation/tools/test_stage_local_client_inputs.py", line 3, in <module>
+    from stage_local_client_inputs import stage
+ModuleNotFoundError: No module named 'stage_local_client_inputs'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+
+=== RED-QA028-done ===
+F
+======================================================================
+FAIL: test_finish_preserves_already_done_card (test_board.BoardTest.test_finish_preserves_already_done_card)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/g14-user1/batch-b-validation/tools/test_board.py", line 193, in test_finish_preserves_already_done_card
+    self.assertEqual(self.main("finish", "ENG-001", "--evidence", "evidence.txt"), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)
+
+=== RED-QA028 ===
+F
+======================================================================
+FAIL: test_claim_release_and_finish (test_board.BoardTest.test_claim_release_and_finish)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/g14-user1/batch-b-validation/tools/test_board.py", line 187, in test_claim_release_and_finish
+    self.assertEqual(data["status"], "review")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'done' != 'review'
+- done
++ review
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+FAILED (failures=1)

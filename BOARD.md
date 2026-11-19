@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 0 | 9 | 3 | 6 | 5 |
+| 0 | 0 | 14 | 3 | 6 | 5 |
 
 ## Ready - unclaimed (0)
 
@@ -16,7 +16,7 @@ _Nothing here._
 
 _Nothing here._
 
-## In review (9)
+## In review (14)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
@@ -28,6 +28,11 @@ _Nothing here._
 | QA-021 | Reject conflicting or empty map selectors | evidence | M2 | normal | codex | - |
 | QA-022 | Preserve hashes in quoted database names | evidence | M2 | normal | codex | - |
 | QA-023 | Missing explicit mob database returns BLOCKED | evidence | M2 | normal | codex | - |
+| QA-024 | Validate private-input manifest schema and byte sizes | evidence | M2 | normal | codex | - |
+| QA-025 | Reject unsafe input paths and internal symlink parents | evidence | M2 | normal | codex | - |
+| QA-026 | Stream SHA-256 checks with bounded memory | evidence | M2 | normal | codex | - |
+| QA-027 | Plan and stage verified local inputs without overwrites | evidence | M2 | normal | codex | - |
+| QA-028 | Submit finished cards for review before done | evidence | M2 | normal | codex | - |
 | PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |
 
 ## Blocked (3)
