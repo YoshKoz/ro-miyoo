@@ -4,7 +4,8 @@
 # the device.
 #
 #   tools/arm_qemu_test.sh
-#   MIYOO_TOOLCHAIN=~/miyoomini-toolchain tools/arm_qemu_test.sh
+#   source /path/to/SDK/env.sh; ARM_CORE_ONLY=1 tools/arm_qemu_test.sh
+#   MIYOO_TOOLCHAIN=~/miyoomini-toolchain tools/arm_qemu_test.sh  # legacy layout
 #
 # What it proves: the simulation, save format, fuzzer and job tables are correct on the target ISA
 # (32-bit int/long, ARM alignment rules, VFP/NEON floats, hard-float ABI) and run to completion.
@@ -16,7 +17,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 TC=${MIYOO_TOOLCHAIN:-$HOME/miyoomini-toolchain}
-CROSS=$TC/bin/arm-linux-gnueabihf-gcc
+CROSS="${MIYOO_CROSS:-$TC/bin/arm-linux-gnueabihf-}gcc"
 QEMU=${QEMU_ARM:-qemu-arm}
 OUT=${ARM_OUT:-build/arm}
 mkdir -p "$OUT"
@@ -25,7 +26,7 @@ FLAGS=(-std=c99 -O2 -Wall -Wextra -Werror -Iengine
        -march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard)
 LINK=(-static -lm)
 
-[ -x "$CROSS" ] || { echo "arm: no cross compiler at $CROSS (set MIYOO_TOOLCHAIN)" >&2; exit 77; }
+[ -x "$CROSS" ] || { echo "arm: no cross compiler at $CROSS (set MIYOO_CROSS, or legacy MIYOO_TOOLCHAIN)" >&2; exit 77; }
 command -v "$QEMU" >/dev/null || { echo "arm: $QEMU not installed (qemu-user)" >&2; exit 77; }
 
 build() { # name sources...
@@ -61,11 +62,13 @@ printf 'ARM (qemu-arm -cpu cortex-a7): %s checks across 5 suites\n' "$checks"
 # The renderer cannot run here (SDL's Mini driver needs /dev/mi/*), so only --headless completes.
 # An ARM build still needs a link-time libEGL name: the vendor tree ships an x86-64 stub, so build an
 # inert ARM one (20 bytes of data, never called — the engine draws in software).
-if [ -x build/ro_miyoo ] && [ -d assets/maps ]; then
+if [ "${ARM_CORE_ONLY:-0}" = 1 ]; then
+    printf 'NOT RUN ro_miyoo SDL/backend (explicit ARM_CORE_ONLY=1; core ISA proof only, no device claim)\n'
+elif [ -x build/ro_miyoo ] && [ -d assets/maps ]; then
     map=assets/maps/prt_fild08.rmap
     [ -f "$map" ] || map=$(find assets/maps -maxdepth 1 -name '*.rmap' 2>/dev/null | sort | head -1 || true)
     if [ -n "${map:-}" ]; then
-        libs=$TC/arm-linux-gnueabihf/libc
+        libs=${MIYOO_SYSROOT:-$TC/arm-linux-gnueabihf/libc}
         mkdir -p "$OUT/armlibs"
         if [ ! -f "$OUT/armlibs/libEGL.so" ]; then
             printf 'int egl_stub_unused;\n' > "$OUT/armlibs/stub.c"

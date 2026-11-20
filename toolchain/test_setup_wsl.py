@@ -122,6 +122,17 @@ class SetupTests(unittest.TestCase):
             bad=bytearray(b);struct.pack_into("<"+fmt,bad,offset,value);p.write_bytes(bad)
             with self.assertRaises(ValueError):s.elf(p)
 
+    def test_arm_runner_uses_scoped_cross_prefix(self):
+        env={**os.environ,"MIYOO_CROSS":str(self.root/"scoped-prefix-"),"MIYOO_TOOLCHAIN":str(self.root/"legacy"),"ARM_OUT":str(self.root/"out"),"ARM_CORE_ONLY":"1"}
+        r=subprocess.run(["bash",str(s.REPO/"tools/arm_qemu_test.sh")],env=env,capture_output=True,text=True)
+        self.assertEqual(r.returncode,77);self.assertIn(str(self.root/"scoped-prefix-gcc"),r.stderr)
+
+    def test_arm_runner_missing_emulator_is_not_run(self):
+        prefix=self.root/"arm-";compiler=Path(str(prefix)+"gcc");compiler.write_text("#!/bin/sh\nexit 99\n");compiler.chmod(0o755)
+        env={**os.environ,"MIYOO_CROSS":str(prefix),"QEMU_ARM":str(self.root/"missing-qemu"),"ARM_OUT":str(self.root/"out"),"ARM_CORE_ONLY":"1"}
+        r=subprocess.run(["bash",str(s.REPO/"tools/arm_qemu_test.sh")],env=env,capture_output=True,text=True)
+        self.assertEqual(r.returncode,77);self.assertIn("not installed",r.stderr)
+
     def test_cli_missing_environment_is_failure_without_install(self):
         root=self.root/"missing";self.assertEqual(s.main(["verify","--root",str(root)]),1);self.assertFalse(root.exists())
 
