@@ -2,10 +2,11 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
-## 2026-11-20 — PKG-034 WSL SDK setup (in progress)
+## 2026-11-20 — PKG-034 WSL SDK setup (merged #102)
 - Install the owner-authorized user-local official GCC8.2.1 SDK and pinned Mini SDL family, with archive/source identities, safe internal link relocation and explicit compiler/sysroot/BFD wrappers.
 - Add read-only plan/verify and new-directory-only bootstrap, offline fault tests, scoped activation and target-build review instructions. Host packages: five build tools plus three ARM-emulation dependencies, zero upgrades/removals; no Docker, global /opt/profile/model changes or device deployment.
 - Fix a real package interoperability failure: Python ZIP writing preserves Korean asset names with UTF-8 flags; original failing comparison retained, no asset renaming or weakened checker.
+- Accept and merge SDK/ARM host scope via #102, release implementation claim; device/physical gates remain open.
 - Final 23-group integration passes, including 16 SDK/five ZIP cases normally/-O, 522 actual ARM-ISA checks, strict game/package and genuine 3429-asset kit binding. Original stopped extraction/build diagnostics retained; physical gates remain separate.
 
 ## 2026-11-20 — QA-035 physical playtest preparation (merged #100)

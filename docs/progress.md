@@ -278,10 +278,15 @@ PKG-034/actuele reservering, dan aparte device- en Yoshi-sessies.
 De eerdere ontbrekende effectieve SDK wordt nu op expliciet verzoek geïnstalleerd.
 Vijf nieuwe Ubuntu-bouwpakketten plus drie QEMU-user/basisafhankelijkheden, officiële GCC8.2.1 en gepinde SDL-inputs.
 Werkende ARM-compilerproef, beide M0-SDL-linkgates en initiële gamebuild met -Werror.
-Finale package/hosttests/evidence in uitvoering; geen device- of fysieke claim.
+Finale package/hosttests/evidence geaccepteerd via #102; geen device- of fysieke claim.
 Zie BUILD.md, de PKG-034-kaart en de actuele gereserveerde bestandslijst in #92.
 
-PKG-034 reviewstand: volledige lokale SDK en actuele ARM-package bewezen;
+PKG-034 geaccepteerd via #102: volledige lokale SDK en actuele ARM-package bewezen;
 23 finale groepen PASS incl. 522 ARM-ISA-checks. Zie eigen PKG-034-dossier.
-Nog geen Done vóór werkelijke merge, geen device-/fysieke acceptatie. De
+Werkelijke merge bevestigd; kaart Done voor hostbouw, geen device-/fysieke acceptatie. De
 SDK is nu hier aanwezig; oude afwezigheidsmetingen zijn uitsluitend historisch.
+
+PKG-034 is na de werkelijke #102-merge Done. Lokale SDK+echte ARM-package werken;
+27 Done, 7 Blocked, 1 Backlog. Geen actieve bronclaim; volgende eigenaar is de
+afzonderlijk gereserveerde device-/Yoshi-uitvoerder. SDK niet opnieuw opbouwen
+als verify slaagt. Host/QEMU bewijzen geen fysieke graphics/audio/prestaties.

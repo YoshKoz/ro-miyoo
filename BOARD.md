@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 0 | 1 | 7 | 1 | 26 |
+| 0 | 0 | 0 | 7 | 1 | 27 |
 
 ## Ready - unclaimed (0)
 
@@ -16,11 +16,9 @@ _Nothing here._
 
 _Nothing here._
 
-## In review (1)
+## In review (0)
 
-| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
-|---|---|---|---|---|---|---|
-| PKG-034 | Build current accepted main with the existing pinned Miyoo SDK | packaging | M0 | high | codex-pkg034-wsl-20261120 | PIPE-032 |
+_Nothing here._
 
 ## Blocked (7)
 
@@ -40,12 +38,13 @@ _Nothing here._
 |---|---|---|---|---|---|---|
 | VIS-033 | Resolve rotated large-building billboard limitations | evidence | M2 | normal | unclaimed | - |
 
-## Done (26)
+## Done (27)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
 | DOC-015 | Agree acceptance criteria for issue #31 before closing anything | docs | M5 | high | YoshKoz | - |
 | PKG-007 | Restore and reproduce the pinned Miyoo SDK before any gameplay test | packaging | M0 | high | pi-local-01a1d92a | - |
+| PKG-034 | Build current accepted main with the existing pinned Miyoo SDK _(#102)_ | packaging | M0 | high | codex-pkg034-wsl-20261120 | PIPE-032 |
 | QA-016 | Review guarded harness and combined expanded-test candidate _(#44)_ | evidence | M5 | high | Perplexity | - |
 | QA-017 | Prove the real Miyoo video backend before any gameplay run | evidence | M0 | high | YoshKoz-appointed-local-pi | PKG-007 |
 | QA-035 | Prepare reproducible physical playtest kit and AI evidence handoff _(#100)_ | evidence | M6 | high | codex-playtest-20261120 | - |
