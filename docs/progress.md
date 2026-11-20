@@ -276,7 +276,12 @@ PKG-034/actuele reservering, dan aparte device- en Yoshi-sessies.
 ## PKG-034 lokale WSL-opbouw — nieuwe eigenaaropdracht
 
 De eerdere ontbrekende effectieve SDK wordt nu op expliciet verzoek geïnstalleerd.
-Alleen vijf nieuwe Ubuntu-bouwpakketten, officiële GCC8.2.1 en gepinde SDL-inputs.
+Vijf nieuwe Ubuntu-bouwpakketten plus drie QEMU-user/basisafhankelijkheden, officiële GCC8.2.1 en gepinde SDL-inputs.
 Werkende ARM-compilerproef, beide M0-SDL-linkgates en initiële gamebuild met -Werror.
 Finale package/hosttests/evidence in uitvoering; geen device- of fysieke claim.
 Zie BUILD.md, de PKG-034-kaart en de actuele gereserveerde bestandslijst in #92.
+
+PKG-034 reviewstand: volledige lokale SDK en actuele ARM-package bewezen;
+23 finale groepen PASS incl. 522 ARM-ISA-checks. Zie eigen PKG-034-dossier.
+Nog geen Done vóór werkelijke merge, geen device-/fysieke acceptatie. De
+SDK is nu hier aanwezig; oude afwezigheidsmetingen zijn uitsluitend historisch.
