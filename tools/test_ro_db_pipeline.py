@@ -1,0 +1,155 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml>=6"]
+# ///
+"""PIPE-032: synthetic CLI/selection regressions. Run with the converter's PyYAML interpreter."""
+import json
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import ro_db
+from ro_mob_scan import DEFAULT_MAPS
+
+ROOT = Path(__file__).resolve().parent.parent
+FALLBACK = (1002, 1008, 1063, 1113)  # Poring, Pupa, Lunatic, Drops
+
+
+class Pipeline(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.ra = self.root / "rathena"
+        self.conv = self.root / "conv"
+        self.maps = ["prontera", "prt_fild08"]
+        (self.ra / "db/pre-re").mkdir(parents=True)
+        (self.conv / "maps").mkdir(parents=True)
+        for name in DEFAULT_MAPS:
+            (self.conv / "maps" / (name + ".rmap")).write_bytes(b"RMAP" + struct.pack("<HH", 4, 4) + bytes(16))
+        self.mp3 = self.root / "mp3.txt"
+        self.mp3.write_text("")
+        self.catalog(FALLBACK)
+        for name in ["item_db_usable.yml", "item_db_etc.yml", "item_db_equip.yml"]:
+            (self.ra / "db/pre-re" / name).write_text(json.dumps({"Body": []}))
+
+    def catalog(self, ids):
+        entries = [{"Id": n, "Name": "FixtureMob" + str(n), "AegisName": "FIXTURE_" + str(n)} for n in ids]
+        (self.ra / "db/pre-re/mob_db.yml").write_text(json.dumps({"Body": entries}))
+
+    def scripts(self, text):
+        path = self.ra / "npc/pre-re/mobs/fixture.txt"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        return path
+
+    def cli(self):
+        args = [sys.executable, *(["-O"] if sys.flags.optimize else []), str(ROOT / "tools/ro_db.py"),
+                "--rathena", str(self.ra), "--mp3table", str(self.mp3), "--conv", str(self.conv), *self.maps]
+        result = subprocess.run(args, cwd=self.root, capture_output=True, text=True,
+                                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        print("CLI", json.dumps(args), "exit", result.returncode, flush=True)
+        return result
+
+    def mob_count(self):
+        data = (self.conv / "db/mobs.rdb").read_bytes()
+        self.assertEqual(data[:4], b"RMOB")
+        return struct.unpack_from("<H", data, 4)[0]
+
+    def preserve_marker(self):
+        path = self.conv / "db/mobs.rdb"
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(b"existing output must survive a refused conversion")
+        return path, path.read_bytes()
+
+    def test_four_mob_catalogue_without_scripts_has_no_invented_spawns(self):
+        result = self.cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.mob_count(), 4)
+        self.assertEqual((self.conv / "db/sprites.txt").read_text().splitlines(), ["fixture_" + str(n) for n in FALLBACK])
+        self.assertIn("fallback", result.stderr.lower())
+        for name in self.maps:
+            self.assertEqual(struct.unpack_from("<H", (self.conv / "maps" / (name + ".rinfo")).read_bytes(), 20)[0], 0)
+
+    def test_present_but_empty_npc_tree_is_refused_before_overwrite(self):
+        (self.ra / "npc").mkdir()
+        path, before = self.preserve_marker()
+        result = self.cli()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_scanner_parser_disagreement_is_refused_before_overwrite(self):
+        # Accepted by the standalone scanner, unsupported by the converter's tab-only records.
+        self.scripts("prontera,1,1 monster Fixture 1002,3\n")
+        path, before = self.preserve_marker()
+        result = self.cli()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("disagree", result.stderr)
+        self.assertEqual(path.read_bytes(), before)
+        self.assertFalse((self.conv / "maps/prontera.rinfo").exists())
+
+    def test_unknown_selected_mob_is_not_hidden_by_fallback(self):
+        self.scripts("prontera,1,1\tmonster\tFixture\t1999,2\n")
+        result = self.cli()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("1999", result.stderr)
+        self.assertNotIn("fallback", result.stderr.lower())
+
+    def test_filtering_and_repeated_id_amounts(self):
+        self.scripts("prontera,1,1\tmonster\tOne\t1002,2\nprontera,2,1\tmonster\tTwo\t1002,3\n"
+                     "prt_fild08,1,1\tboss_monster\tThree\t1063,4\noutside,1,1\tmonster\tIgnore\t1999,5\n")
+        result = self.cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.mob_count(), 2)
+        self.assertEqual((self.conv / "db/sprites.txt").read_text().splitlines(), ["fixture_1002", "fixture_1063"])
+        data = (self.conv / "maps/prontera.rinfo").read_bytes()
+        self.assertEqual(struct.unpack_from("<H", data, 20)[0], 2)
+        self.assertEqual(sum(struct.unpack_from("<H", data, 22 + n * 20 + 2)[0] for n in range(2)), 5)
+
+    def test_existing_scripts_without_target_spawns_stay_empty(self):
+        self.scripts("outside,1,1\tmonster\tIgnore\t1999,5\n")
+        result = self.cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.mob_count(), 0)
+        self.assertNotIn("fallback", result.stderr.lower())
+
+    def test_quantity_disagreement_is_checked_even_when_id_matches(self):
+        path = self.scripts("prontera,1,1\tmonster\tFixture\t1002,3\n")
+        with self.assertRaisesRegex(SystemExit, "disagree"):
+            ro_db.select_mob_ids([path], ["prontera"], {"prontera": [(1002, 2, 1, 2, 0, 0, 0, 0)]}, True)
+
+    def test_binary_range_failure_preserves_existing_outputs(self):
+        self.scripts("prontera,1,1\tmonster\tFixture\t1002,65536\n")
+        path, before = self.preserve_marker()
+        result = self.cli()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_flat_script_layout_uses_real_selection_without_fallback(self):
+        (self.ra / "spawns.txt").write_text("prontera,1,1\tmonster\tFixture\t1002,2\n")
+        self.assertFalse((self.ra / "npc").exists())
+        result = self.cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.mob_count(), 1)
+        self.assertNotIn("fallback", result.stderr.lower())
+
+    def test_fourteen_maps_have_deterministic_catalogue_and_amounts(self):
+        self.maps = list(DEFAULT_MAPS)
+        self.catalog(range(2000, 2014))
+        self.scripts("".join(f"{name},1,1\tmonster\tFixture\t{2000+i},{i+1}\n" for i, name in enumerate(self.maps)))
+        result = self.cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.mob_count(), 14)
+        self.assertEqual((self.conv / "db/sprites.txt").read_text().splitlines(), [f"fixture_{n}" for n in range(2000, 2014)])
+        for i, name in enumerate(self.maps):
+            data = (self.conv / "maps" / (name + ".rinfo")).read_bytes()
+            self.assertEqual(struct.unpack_from("<H", data, 20)[0], 1)
+            self.assertEqual(struct.unpack_from("<HH", data, 22), (2000+i, i+1))
+
+
+if __name__ == "__main__":
+    unittest.main()

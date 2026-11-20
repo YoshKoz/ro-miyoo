@@ -194,6 +194,8 @@ Alle 50 werkpakketten (`WP-A11` t/m `WP-A60`) blijven strikt binnen de bestandsg
   3. Voeg extra tests toe aan `tools/test_mob_scan.py` voor multi-map filtering over alle 14 Prontera/Izlude-maps.
 - **Bestanden:** `tools/ro_assets.sh`, `tools/ro_db.py`, `tools/ro_mob_scan.py`, `tools/test_mob_scan.py`.
 
+- **Huidige oplevering:** PIPE-032 is geïmplementeerd en in review; zie de actuele kaart en het dossier `playtest-results/2026-11-20-pipe032/`. Koppeling zit in ro_db.py, dat al door ro_assets.sh wordt aangeroepen. Vier-mob-fallback is uitsluitend catalogusmetadata zonder fictieve spawns. De tien normale/-O conversietests en twintig byte-identieke synthetische uitvoerbestanden zijn afzonderlijk van echte bestaande content199/199 getoetst.
+
 #### `WP-B02` — `TASK-04` Verificatie: 14-Map Content & Warp-Graph Audit (`test_content.c`)
 - **Doel:** Breid `engine/test_content.c` uit zodat alle geconverteerde kaarten, hun onderlinge warp-verbindingen, NPC-voetposities en monster-spawns automatisch worden gevalideerd.
 - **Taken:**
@@ -207,7 +209,7 @@ Alle 50 werkpakketten (`WP-A11` t/m `WP-A60`) blijven strikt binnen de bestandsg
 - **Taken:**
   1. Toon in de HUD en/of het Status-venster (`engine/ui.c`, `engine/render.c`) de huidige klassenaam via `ro_job_name((RoJobId)p->job_id)` (bijv. `Novice`, `Swordman`, `Knight`), het `Job Lv` + Job EXP-voortgang en de gedragen wapen/pantser-namen (`ro_item_def(p->equip_weapon)->name`).
   2. Toon de job-level stat-bonussen (`+x` achter `STR`, `AGI`, `VIT`, `INT`, `DEX`, `LUK`) via `ro_job_bonus_stats`.
-- **Opgeleverd (PR #80, engine + UI):** de HUD toont de klassenaam (`ro_job_name`) in plaats van een hardcoded `Novice`, en het Status-tabblad toont klasse, `Job Lv` + Job EXP-percentage, de zeven uitrustingsslots met hun refine-niveau, de gecompounde kaarten, de wapen-endow en de actieve status-effecten/sitting. De job-level stat-bonussen zaten al in de stats zelf (`ro_recalc_stats`); de statusregel `+x` per stat blijft Track B-werk (het paneel heeft geen ruimte voor twee kolommen bonussen).
+- **Opgeleverd (PR #80, engine + UI):** de HUD toont de klassenaam (`ro_job_name`) in plaats van een hardcoded `Novice`, en het Status-tabblad toont klasse, `Job Lv` + Job EXP-percentage, de zeven uitrustingsslots met hun refine-niveau, de gecompounde kaarten, de wapen-endow en de actieve status-effecten/sitting. De job-level stat-bonussen zaten al in de stats zelf (`ro_recalc_stats`); PR #94 heeft nu ook de zichtbare basiswaarde `(+jobbonus)` toegevoegd, met ruimte voor de statkosten en behoud van de Novice-opmaak. Dat bonusweergavepunt is afgerond, niet opnieuw implementeren.
 
 - **Bestanden:** `engine/ui.h`, `engine/ui.c`, `engine/render.h`, `engine/render.c`.
 

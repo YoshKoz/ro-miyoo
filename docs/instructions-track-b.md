@@ -4,6 +4,8 @@
 
 Dit bestand bevat de directe instructies en het exacte C API-contract waarmee jij (**AI-2 / Track B**) jouw 10 werkpakketten (`WP-B01` t/m `WP-B10`) kunt bouwen met expliciete bestandsgrenzen tegenover **Track A (`WP-A01` t/m `WP-A10`)**.
 
+**Actuele status:** dit is de technische pakketspecificatie, niet de live taakclaim. PR #94 heeft de resterende job-statbonusweergave afgerond. PIPE-032/ro_db.py-scannerkoppeling staat nu in review; volg kaart/actuele main-startpagina, niet oude chatvoorstellen. Andere AI bewerkt de actieve PIPE-032-bestanden of gedeelde docs niet gelijktijdig. API-voorbeelden hieronder zijn historisch; huidige core.h/ro_jobs.h zijn leidend (alle 21 jobs, Super Novice tot JLv99).
+
 ---
 
 ## 1. Bestandsdomein en verplichte overdracht
@@ -27,7 +29,7 @@ Track A heeft in `engine/core.h` en `engine/ro_jobs.h` de volgende velden en fun
 ### 2.1 `RoPlayer` velden (`w->player`)
 ```c
 int job_id;            /* RoJobId (RO_JOB_NOVICE=0, RO_JOB_SWORDMAN=1, ..., RO_JOB_KNIGHT=7, etc.) */
-int job_level;         /* 1..10 voor Novice, 1..50 voor 1st/2nd jobs */
+int job_level;         /* 1..10 voor Novice, 1..50 voor 1st/2nd jobs; Super Novice 1..99 */
 int job_exp;           /* huidige Job EXP */
 int job_exp_next;      /* benodigde Job EXP voor volgend Job Level */
 int bash_lv;           /* geleerd SM_BASH level (0..10) */
