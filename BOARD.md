@@ -6,42 +6,41 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 1 | 0 | 8 | 4 | 27 |
+| 0 | 0 | 0 | 12 | 1 | 27 |
 
 ## Ready - unclaimed (0)
 
 _Nothing here._
 
-## Claimed (1)
+## Claimed (0)
 
-| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
-|---|---|---|---|---|---|---|
-| QA-036 | Gezamenlijke kandidaat van Windows-save, HUD en camerafix | evidence | M6 | high | codex-five-execution-20261120 | - |
+_Nothing here._
 
 ## In review (0)
 
 _Nothing here._
 
-## Blocked (8)
+## Blocked (12)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
 | DEV-004 | P03 physical - confirm field combat by hand _(waits on: owner hand-play on the device)_ | device | M4 | high | YoshKoz | - |
 | DEV-005 | P05 physical - complete the save and reload comparison _(waits on: owner hand-play on the device)_ | device | M3 | high | YoshKoz | - |
 | QA-001 | Measure shop transactions S01-S07 and record the result _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M5 | high | unclaimed | PKG-007, QA-017 |
+| QA-036 | Gezamenlijke kandidaat van Windows-save, HUD en camerafix _(waits on: Owner requested pause pending physical playtest feedback; joint verification is incomplete)_ | evidence | M6 | high | codex-five-execution-20261120 | - |
+| ART-037 | Zichtbare job-sprites met stabiele hoofdankers en paletten _(waits on: Required SPR/ACT client sources are with Yoshi; owner deferred this work pending physical feedback)_ | rendering | M2 | normal | codex-five-execution-20261120 | QA-036 |
+| ART-038 | Echte grond-sprites voor drops met veilige itemfallback _(waits on: Required SPR/ACT client sources are with Yoshi; owner deferred this work pending physical feedback)_ | rendering | M2 | normal | codex-five-execution-20261120 | ART-037 |
+| ART-039 | Headgear zichtbaar op de speler met correcte laagankers _(waits on: Required SPR/ACT client sources are with Yoshi; owner deferred this work pending physical feedback)_ | rendering | M2 | normal | codex-five-execution-20261120 | ART-038 |
 | DEV-006 | P06 physical - repeated launch and quit through Onion _(waits on: owner hand-play on the device)_ | device | M6 | normal | YoshKoz | - |
 | ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(waits on: current Miyoo memory and camera acceptance for the new scenery build)_ | rendering | M6 | normal | PR-42 | - |
 | QA-002 | Record all eight camera-angle device timings _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M1 | normal | unclaimed | PKG-007, QA-017 |
 | VIS-033 | Resolve rotated large-building billboard limitations _(waits on: Miyoo hardware measurements and Yoshi visual acceptance of the new VIS-033 candidate)_ | evidence | M2 | normal | codex-vis033-20261120 | - |
 | CNT-011 | Add a second map region beyond the three-map slice _(waits on: verified owned second-region inputs and a declared region selection)_ | content | M5 | low | unclaimed | CNT-010 |
 
-## Backlog (4)
+## Backlog (1)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
-| ART-037 | Zichtbare job-sprites met stabiele hoofdankers en paletten | rendering | M2 | normal | codex-five-execution-20261120 | QA-036 |
-| ART-038 | Echte grond-sprites voor drops met veilige itemfallback | rendering | M2 | normal | codex-five-execution-20261120 | ART-037 |
-| ART-039 | Headgear zichtbaar op de speler met correcte laagankers | rendering | M2 | normal | codex-five-execution-20261120 | ART-038 |
 | QA-040 | Veertien-kaarten-eindronde en één herleidbare overdrachtskandidaat | evidence | M6 | normal | codex-five-execution-20261120 | ART-039 |
 
 ## Done (27)
