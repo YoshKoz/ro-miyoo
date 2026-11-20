@@ -6,15 +6,17 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 0 | 0 | 8 | 1 | 25 |
+| 0 | 1 | 0 | 8 | 1 | 25 |
 
 ## Ready - unclaimed (0)
 
 _Nothing here._
 
-## Claimed (0)
+## Claimed (1)
 
-_Nothing here._
+| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+|---|---|---|---|---|---|---|
+| QA-035 | Prepare reproducible physical playtest kit and AI evidence handoff | evidence | M6 | high | codex-playtest-20261120 | - |
 
 ## In review (0)
 

@@ -2,6 +2,11 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-20 — QA-035 physical playtest preparation
+- Add a host-only game-API fixture/route inspector, per-launch candidate/runtime identity checks, immutable raw capture, numeric state comparisons and allowlisted evidence export with independent checksum validation.
+- Preserve FAIL/BLOCKED/NOT RUN and require actual Yoshi observations; retained legacy checker is structural only. No gameplay/runtime changes or device/ARM acceptance inferred.
+- Give Yoshi and his AI one current runbook, corrected prices/SP/log-rotation guidance, extended coverage checklist and a scoped GitHub results/review handoff. SDK-host build and physical/device gates remain separate.
+
 ## 2026-11-20 — PIPE-032 scanner integration (merged #98)
 - Cross-check converter spawn IDs/amounts through the standalone scanner and reject inconsistent or out-of-range records before output writes; absent scripts get a labelled four-mob catalogue only.
 - Preserve valid conversion bytes: 20 outputs across 14 synthetic maps match the previous converter. Ten converter tests pass normally/-O; existing 14-map content and strict GCC/Clang host checks pass. Fresh full client/rAthena conversion is not claimed.
