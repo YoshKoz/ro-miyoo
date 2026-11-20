@@ -33,11 +33,17 @@ VERSION="${RO_VERSION:-$(git -c safe.directory='*' describe --always --dirty 2>/
 find_font() {
     if [ -n "${FONT:-}" ]; then echo "$FONT"; return; fi
     for f in /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf \
+             /usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf \
              /usr/share/fonts/liberation/LiberationSans-Regular.ttf \
              /usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf; do
         [ -f "$f" ] && { echo "$f"; return; }
     done
-    echo "no Liberation Sans font found; set FONT=" >&2
+    # fontconfig may supply a compatible installed face on distributions without Liberation.
+    if command -v fc-match >/dev/null 2>&1; then
+        f=$(fc-match -f '%{file}' 'Liberation Sans' 2>/dev/null || true)
+        [ -f "$f" ] && { echo "$f"; return; }
+    fi
+    echo "no usable system font found; set FONT=" >&2
     return 1
 }
 
@@ -97,11 +103,15 @@ assets() {
     # the game prints; FONT= overrides with any TTF, and without either source Liberation Sans is used.
     if [ -n "${FONT:-}" ]; then
         cp "$FONT" assets/fonts/ro_font.ttf
-    elif [ -f data/raw/fonts/malgun.ttf ]; then
+    elif [ -f data/raw/fonts/malgun.ttf ] && python3 -c "import fontTools" 2>/dev/null; then
+        python3 tools/ro_font.py data/raw/fonts/malgun.ttf assets/fonts/ro_font.ttf
+    elif [ -f data/raw/fonts/malgun.ttf ] && command -v uv >/dev/null 2>&1; then
         uv run --quiet --with fonttools python tools/ro_font.py data/raw/fonts/malgun.ttf assets/fonts/ro_font.ttf
     else
-        cp "$(find_font)" assets/fonts/ro_font.ttf
-        echo "assets: no data/raw/fonts/malgun.ttf, using Liberation Sans"
+        local fallback_font
+        fallback_font=$(find_font)
+        cp "$fallback_font" assets/fonts/ro_font.ttf
+        printf 'assets: no usable Malgun subsetter/source; using %s (override with FONT=)\n' "$fallback_font"
     fi
     rm -f assets/fonts/LiberationSans-Regular.ttf   # the name the font had before tools/ro_font.py
     # The Onion app icon is cosmetic: without uv or Pillow, stage without one instead of failing the
@@ -130,7 +140,8 @@ test_() {
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_gameplay engine/core.c engine/ro_jobs.c engine/test_gameplay.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_jobs engine/ro_jobs.c engine/test_jobs.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_uiwin engine/core.c engine/ro_jobs.c engine/ui.c engine/test_ui_windows.c -lm
-    (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_jobs && ./ro_uiwin)
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_rule_bounds engine/core.c engine/ro_jobs.c engine/test_rule_bounds.c -lm
+    (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_jobs && ./ro_uiwin && ./ro_rule_bounds)
     python3 tools/test_mob_scan.py
     python3 tools/test_save_dump.py
     # the decor tests need numpy/pillow, which the CI's system python lacks

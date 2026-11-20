@@ -1,0 +1,62 @@
+[
+  {
+    "name": "standard-after-UI031-gcc",
+    "argv": [
+      "bash",
+      "build.sh",
+      "test"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T00:54:55.232901+00:00",
+    "end": "2026-11-20T00:55:10.298915+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/remaining-work/handoff-tests/standard-after-UI031-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/remaining-work/handoff-tests/standard-after-UI031-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "gcc",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "standard-after-UI031-clang",
+    "argv": [
+      "bash",
+      "build.sh",
+      "test"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T00:55:10.302816+00:00",
+    "end": "2026-11-20T00:55:23.514694+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/remaining-work/handoff-tests/standard-after-UI031-clang.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/remaining-work/handoff-tests/standard-after-UI031-clang.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "clang",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  }
+]

@@ -1,0 +1,321 @@
+
+=== private-runtime-inputs exit=0 status=PASS ===
+
+=== assets-default-offline exit=0 status=PASS ===
+
+=== assets-FONT-override exit=0 status=PASS ===
+
+=== standard-gcc exit=0 status=PASS ===
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.010s
+
+OK
+test_newer_version_is_flagged_not_refused (__main__.SaveDump.test_newer_version_is_flagged_not_refused) ... ok
+test_refuses_non_saves_and_v1 (__main__.SaveDump.test_refuses_non_saves_and_v1) ... ok
+test_tool_layout_matches_engine_version (__main__.SaveDump.test_tool_layout_matches_engine_version)
+The tool must at least understand the version the engine writes. ... ok
+test_v2_uses_item_types_and_no_map_name (__main__.SaveDump.test_v2_uses_item_types_and_no_map_name) ... ok
+test_v3_has_no_colours_or_equipment (__main__.SaveDump.test_v3_has_no_colours_or_equipment) ... ok
+test_v4_has_no_equipment_fields (__main__.SaveDump.test_v4_has_no_equipment_fields) ... ok
+test_v5_shows_no_job_block (__main__.SaveDump.test_v5_shows_no_job_block) ... ok
+test_v6_has_no_additional_slots (__main__.SaveDump.test_v6_has_no_additional_slots) ... ok
+test_v6_shows_job_and_equipment (__main__.SaveDump.test_v6_shows_job_and_equipment) ... ok
+test_v7_has_no_v8_state (__main__.SaveDump.test_v7_has_no_v8_state) ... ok
+test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) ... ok
+test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.013s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.032s
+
+OK
+
+=== content-gcc exit=0 status=PASS ===
+
+=== shops-gcc exit=0 status=PASS ===
+
+=== hostcheck-gcc exit=0 status=PASS ===
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.016s
+
+OK
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.019s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.010s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.010s
+
+OK
+missing or corrupt /work/build/shot-test-7c2opxsg/assets/sprites/novice_m_body.rspr
+player sprites not found in /work/build/shot-test-7c2opxsg/assets, using the placeholder
+missing or corrupt /work/build/shot-test-7c2opxsg/assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for /work/build/shot-test-7c2opxsg/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /work/build/shot-test-7c2opxsg/assets/sprites/npc_portal.rspr
+missing or corrupt /work/build/shot-test-7c2opxsg/assets/sprites/novice_m_body.rspr
+player sprites not found in /work/build/shot-test-7c2opxsg/assets, using the placeholder
+missing or corrupt /work/build/shot-test-7c2opxsg/assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for /work/build/shot-test-7c2opxsg/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /work/build/shot-test-7c2opxsg/assets/sprites/npc_portal.rspr
+.missing or corrupt /work/build/shot-test-7c2opxsg/assets/sprites/novice_m_body.rspr
+player sprites not found in /work/build/shot-test-7c2opxsg/assets, using the placeholder
+missing or corrupt /work/build/shot-test-7c2opxsg/assets/sprites/poring.rspr
+missing or corrupt /work/build/shot-test-7c2opxsg/assets/sprites/lunatic.rspr
+missing or corrupt /work/build/shot-test-7c2opxsg/assets/sprites/fabre.rspr
+0 of 3 monster sprites found, the rest use placeholders
+no ground mesh for /work/build/shot-test-7c2opxsg/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /work/build/shot-test-7c2opxsg/assets/sprites/npc_portal.rspr
+.
+----------------------------------------------------------------------
+Ran 2 tests in 8.627s
+
+OK
+
+=== standard-clang exit=0 status=PASS ===
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.012s
+
+OK
+test_newer_version_is_flagged_not_refused (__main__.SaveDump.test_newer_version_is_flagged_not_refused) ... ok
+test_refuses_non_saves_and_v1 (__main__.SaveDump.test_refuses_non_saves_and_v1) ... ok
+test_tool_layout_matches_engine_version (__main__.SaveDump.test_tool_layout_matches_engine_version)
+The tool must at least understand the version the engine writes. ... ok
+test_v2_uses_item_types_and_no_map_name (__main__.SaveDump.test_v2_uses_item_types_and_no_map_name) ... ok
+test_v3_has_no_colours_or_equipment (__main__.SaveDump.test_v3_has_no_colours_or_equipment) ... ok
+test_v4_has_no_equipment_fields (__main__.SaveDump.test_v4_has_no_equipment_fields) ... ok
+test_v5_shows_no_job_block (__main__.SaveDump.test_v5_shows_no_job_block) ... ok
+test_v6_has_no_additional_slots (__main__.SaveDump.test_v6_has_no_additional_slots) ... ok
+test_v6_shows_job_and_equipment (__main__.SaveDump.test_v6_shows_job_and_equipment) ... ok
+test_v7_has_no_v8_state (__main__.SaveDump.test_v7_has_no_v8_state) ... ok
+test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) ... ok
+test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.017s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.022s
+
+OK
+
+=== content-clang exit=0 status=PASS ===
+
+=== shops-clang exit=0 status=PASS ===
+
+=== hostcheck-clang exit=0 status=PASS ===
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.019s
+
+OK
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.018s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.012s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.014s
+
+OK
+missing or corrupt /work/build/shot-test-5bha44ri/assets/sprites/novice_m_body.rspr
+player sprites not found in /work/build/shot-test-5bha44ri/assets, using the placeholder
+missing or corrupt /work/build/shot-test-5bha44ri/assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for /work/build/shot-test-5bha44ri/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /work/build/shot-test-5bha44ri/assets/sprites/npc_portal.rspr
+missing or corrupt /work/build/shot-test-5bha44ri/assets/sprites/novice_m_body.rspr
+player sprites not found in /work/build/shot-test-5bha44ri/assets, using the placeholder
+missing or corrupt /work/build/shot-test-5bha44ri/assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for /work/build/shot-test-5bha44ri/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /work/build/shot-test-5bha44ri/assets/sprites/npc_portal.rspr
+.missing or corrupt /work/build/shot-test-5bha44ri/assets/sprites/novice_m_body.rspr
+player sprites not found in /work/build/shot-test-5bha44ri/assets, using the placeholder
+missing or corrupt /work/build/shot-test-5bha44ri/assets/sprites/poring.rspr
+missing or corrupt /work/build/shot-test-5bha44ri/assets/sprites/lunatic.rspr
+missing or corrupt /work/build/shot-test-5bha44ri/assets/sprites/fabre.rspr
+0 of 3 monster sprites found, the rest use placeholders
+no ground mesh for /work/build/shot-test-5bha44ri/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /work/build/shot-test-5bha44ri/assets/sprites/npc_portal.rspr
+.
+----------------------------------------------------------------------
+Ran 2 tests in 7.982s
+
+OK
+
+=== test_devtest_expectations exit=0 status=PASS ===
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+OK
+
+=== test_devtest_expectations-O exit=0 status=PASS ===
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK
+
+=== test_device_harness exit=0 status=PASS ===
+....................................................
+----------------------------------------------------------------------
+Ran 52 tests in 12.023s
+
+OK
+
+=== test_device_harness-O exit=0 status=PASS ===
+....................................................
+----------------------------------------------------------------------
+Ran 52 tests in 11.980s
+
+OK
+
+=== test_board exit=0 status=PASS ===
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.026s
+
+OK
+
+=== test_board-O exit=0 status=PASS ===
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.025s
+
+OK
+
+=== test_physical_evidence exit=0 status=PASS ===
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.006s
+
+OK
+
+=== test_physical_evidence-O exit=0 status=PASS ===
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.007s
+
+OK
+
+=== test_local_client_inputs exit=0 status=PASS ===
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.023s
+
+OK
+
+=== test_local_client_inputs-O exit=0 status=PASS ===
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.091s
+
+OK
+
+=== test_stage_local_client_inputs exit=0 status=PASS ===
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.027s
+
+OK
+
+=== test_stage_local_client_inputs-O exit=0 status=PASS ===
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.091s
+
+OK
+
+=== shot-transition-O exit=0 status=PASS ===
+missing or corrupt /work/build/shot-test-r_ugty5y/assets/sprites/novice_m_body.rspr
+player sprites not found in /work/build/shot-test-r_ugty5y/assets, using the placeholder
+missing or corrupt /work/build/shot-test-r_ugty5y/assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for /work/build/shot-test-r_ugty5y/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /work/build/shot-test-r_ugty5y/assets/sprites/npc_portal.rspr
+missing or corrupt /work/build/shot-test-r_ugty5y/assets/sprites/novice_m_body.rspr
+player sprites not found in /work/build/shot-test-r_ugty5y/assets, using the placeholder
+missing or corrupt /work/build/shot-test-r_ugty5y/assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for /work/build/shot-test-r_ugty5y/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /work/build/shot-test-r_ugty5y/assets/sprites/npc_portal.rspr
+.missing or corrupt /work/build/shot-test-r_ugty5y/assets/sprites/novice_m_body.rspr
+player sprites not found in /work/build/shot-test-r_ugty5y/assets, using the placeholder
+missing or corrupt /work/build/shot-test-r_ugty5y/assets/sprites/poring.rspr
+missing or corrupt /work/build/shot-test-r_ugty5y/assets/sprites/lunatic.rspr
+missing or corrupt /work/build/shot-test-r_ugty5y/assets/sprites/fabre.rspr
+0 of 3 monster sprites found, the rest use placeholders
+no ground mesh for /work/build/shot-test-r_ugty5y/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /work/build/shot-test-r_ugty5y/assets/sprites/npc_portal.rspr
+.
+----------------------------------------------------------------------
+Ran 2 tests in 8.307s
+
+OK
+
+=== shellcheck exit=0 status=PASS ===
+
+=== host-build exit=0 status=PASS ===
+
+=== viewpoint-helper exit=0 status=PASS ===
+
+=== prepare-settled-prontera-1 exit=0 status=PASS ===
+
+=== shot-settled-prontera-1 exit=0 status=PASS ===
+
+=== prepare-settled-prontera-2 exit=0 status=PASS ===
+
+=== shot-settled-prontera-2 exit=0 status=PASS ===
+
+=== prepare-settled-prontera-3 exit=0 status=PASS ===
+
+=== shot-settled-prontera-3 exit=0 status=PASS ===
+
+=== prepare-settled-prt_fild08-1 exit=0 status=PASS ===
+
+=== shot-settled-prt_fild08-1 exit=0 status=PASS ===
+
+=== prepare-settled-prt_fild08-2 exit=0 status=PASS ===
+
+=== shot-settled-prt_fild08-2 exit=0 status=PASS ===
+
+=== prepare-settled-prt_fild08-3 exit=0 status=PASS ===
+
+=== shot-settled-prt_fild08-3 exit=0 status=PASS ===
+
+=== prepare-settled-prt_in-1 exit=0 status=PASS ===
+
+=== shot-settled-prt_in-1 exit=0 status=PASS ===
+
+=== prepare-settled-prt_in-2 exit=0 status=PASS ===
+
+=== shot-settled-prt_in-2 exit=0 status=PASS ===
+
+=== prepare-settled-prt_in-3 exit=0 status=PASS ===
+
+=== shot-settled-prt_in-3 exit=0 status=PASS ===

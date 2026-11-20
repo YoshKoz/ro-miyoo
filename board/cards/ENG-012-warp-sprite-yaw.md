@@ -4,13 +4,14 @@ title: RSW yaw for decor, warp portal sprite and menu chrome
 milestone: M6
 lane: rendering
 priority: normal
-status: review
+status: blocked
 owner: PR-42
 gate: automated
 depends-on: []
 pr: 42
-evidence: []
-updated: 2026-11-14
+evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
+blocked-by: current Miyoo memory and camera acceptance for the new scenery build
+updated: 2026-11-20
 ---
 
 ## Goal
@@ -32,3 +33,7 @@ the client menu chrome and font.
 ## Notes
 
 - This card tracks an open PR; it does not gate the physical release checklist.
+
+## Overdracht 20 november 2026
+
+PR #42 is al gemerged; niet opnieuw implementeren/mergen. Actuele host/scenerylogs beschikbaar. Kaart blijft open omdat de huidige apparaat-RAM/cameraacceptatie niet bewezen is.
