@@ -294,3 +294,14 @@ Elke AI rapporteert bij het afronden van een werkpakket exact volgens dit format
 > - **Wat jij hiervan merkt in het spel:** (wat er merkbaar verandert voor de speler)
 > - **Hoe je het kunt testen:** (concrete stappen op de PC)
 > - **Volgende stap:** (welke `WP-Axx` / `WP-Bxx` hierna aan de beurt is)
+
+
+## Concrete vervolgart-uitwerking — 20 november 2026
+
+De [vijf nieuwe kaarten/plannen](VIJF-WERKPAKKETTEN.md) maken de resterende
+WP-B06/WP-B07- en bestaande-slice-acceptatie uitvoerbaar: QA-036 integreert eerst
+de open voorstellen, ART-037 levert jobbodies, ART-038 gronddrops, ART-039
+headgear, QA-040 de gecombineerde veertien-kaarten-/stress-/kandidaatcontrole.
+Dit vervangt geen kaartstatus en markeert oude roadmapcriteria niet automatisch
+als voltooid. Eén actief bronpakket; renderer/staging uitsluitend na elkaar.
+WP-B10/tweede regio blijft buiten deze serie. Downloads pas na latere opdracht.
