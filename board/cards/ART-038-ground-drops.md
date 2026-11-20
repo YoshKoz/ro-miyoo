@@ -4,8 +4,9 @@ title: Echte grond-sprites voor drops met veilige itemfallback
 milestone: M2
 lane: rendering
 priority: normal
-status: backlog
+status: blocked
 owner: codex-five-execution-20261120
+blocked-by: Required SPR/ACT client sources are with Yoshi; owner deferred this work pending physical feedback
 gate: automated
 depends-on: [ART-037]
 evidence: []

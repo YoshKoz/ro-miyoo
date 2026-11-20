@@ -4,8 +4,9 @@ title: Gezamenlijke kandidaat van Windows-save, HUD en camerafix
 milestone: M6
 lane: evidence
 priority: high
-status: claimed
+status: blocked
 owner: codex-five-execution-20261120
+blocked-by: Owner requested pause pending physical playtest feedback; joint verification is incomplete
 gate: automated
 claimed-at: 2026-11-20
 depends-on: []
@@ -43,3 +44,5 @@ basis worden pas bij daadwerkelijke start geclaimd en zichtbaar bevestigd.
 Gedeelde docs/BOARD uitsluitend door de integrator. Geen nieuwe testdownloads
 uploaden tijdens deze vijfpakkettenopdracht; latere publicatie apart besluiten.
 Hostcriteria hierboven sluiten geen fysieke kaart automatisch.
+
+Pauze op eigenaarverzoek. PR105/106 in eigen branch ongewijzigd gecombineerd. GCC standaard/hostcheck/content/shops en de echte UI32/32 uitgevoerd; de buitenste UI-shellrun faalde tijdens gelijktijdige testscriptbewerking. bash -n slaagt nu, maar de bevroren volledige eindronde is NIET voltooid. Nieuwe eigen integratietest heeft drie falende savefixturechecks en blijft ongeaccepteerd lokaal WIP. Geen merge/code-PASS geclaimd. Ruwe logs blijven privé onder /home/g14-user1/five-private/qa036.
