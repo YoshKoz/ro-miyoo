@@ -5,7 +5,7 @@ Stand 20 november 2026. Gelezen basis-main `7d5e55a9eb1a1ca56359bdc327f181a7234b
 ## Waar staan we richting een stabiele eerste Miyoo-versie?
 
 1. **Hostbasis van de veertien-kaartenslice: geaccepteerd.** PR #86, #88, #90, #91 en nu [#94](https://github.com/YoshKoz/ro-miyoo/pull/94) zijn gemerged. Game/core/jobroute/save/content/UI zijn op Linux getest. De tien QA-pakketten en aanvullende hostreparaties zijn af; dit is geen volledige RO-port of apparaatacceptatie.
-2. **Nu actief: PIPE-032.** De bestaande spawn-afhankelijke monsterselectie koppelen aan de standalone scanner, hoeveelheden controleren en alleen bij volledig ontbrekende scripts een gelabelde catalogusfallback gebruiken. Geen fictieve wereldspawns. Codex is eigenaar.
+2. **PIPE-032: implementatie klaar, in review.** De bestaande spawn-afhankelijke monsterselectie is nu gekoppeld aan de standalone scanner, met hoeveelheids-/bereikcontrole en een gelabelde catalogusfallback bij volledig ontbrekende scripts. Geen fictieve wereldspawns. Codex is eigenaar.
 3. **Daarna: resterende assets/camerapresentatie.** VIS-033/WP-B09 betreft grote gebouwbillboards bij gedraaide camera. WP-B06/WP-B07 betreft class-/headgear-/drop-art. Voor een tweede regio geldt CNT-011/WP-B10. Begin elk nieuw pakket met een concrete kaart/bestandsreservering en verifieer eigen broninputs; geen nieuwe Gravity-bestanden committen.
 4. **Actuele targetbuild en installatiepakket.** Gebruik de vastgepinde bestaande Miyoo-toolchain en juiste SDL-backend op de daarvoor geschikte host. Deze WSL-sessie heeft geen aangetroffen crosscompiler; er is niets geïnstalleerd. Geen ARM- of package-PASS claimen uit een hostbuild.
 5. **Apparaatproeven.** QA-001 echte shops, QA-002/ENG-012 drie kaarten × acht hoeken en geheugen; daarna Yoshi's DEV-004/005/006 voor vechten, save/reload en vijf Onion-cycli. Apparaatwerk blijft uitgesteld totdat de aangewezen apparaatfase hervat en het doel bereikbaar is.
@@ -58,3 +58,9 @@ De bekende eigen font is via `FONT="$PWD/data/raw/fonts/malgun.ttf" bash build.s
 - **Actions:** beschikbaar runnerbudget, daarna actuele workflows laten uitvoeren. Geen billingwijziging/checkbypass; lokale PASS en ontbrekende CI apart melden. Actions-budget is geen AI-tokenteller.
 
 Na elk pakket: actueel head/mergebewijs, wat veranderde, daadwerkelijke tests, resterende punten en volgende eigenaar opnemen in kaart, changelog en deze overdracht. Status Review vóór merge, Done ná acceptatie/merge. De andere AI leest altijd eerst SAMENWERKING.md op main en de actuele reserveringen in #92.
+
+## PIPE-032 reviewbewijs en vervolg
+
+Zie [PIPE-032-dossier](../playtest-results/2026-11-20-pipe032/RESULTS.md). Tien tests normaal/-O, twintig byte-identieke oude/nieuwe outputs voor veertien synthetische kaarten en bestaande content199/199 plus strikte hostchecks zijn PASS. De volledige oorspronkelijke client/rAthena-herconversie is niet uitgevoerd; dat niet verwarren met de echte preconverted-contentrecheck. Regressiecommando's: `/usr/bin/python3 tools/test_ro_db_pipeline.py` en dezelfde met `-O`, met reeds aanwezige PyYAML. Geen nieuwe venv/modelconfig of dependencyinstallatie.
+
+PIPE-032 blijft review tot merge. Daarna volgt PKG-034: bouw actuele main op een host met bestaande vastgepinde Miyoo-SDK/SDL; de effectieve lokale compiler/sysroot/SDL zijn hier niet beschikbaar (zie preflight in dit dossier). De SDK niet opnieuw herstellen op een host waar PKG-007 hem al heeft bewezen; wel de huidige bronbuild en packagehash opnieuw vastleggen. Geen deployment/release of fysieke waarneming uit een hostbuild afleiden. VIS-033 en verdere class-/drop-art/regio blijven apart te reserveren.
