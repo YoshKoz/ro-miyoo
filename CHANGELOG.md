@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-20 — VIS-033 cameragericht decor (PR107)
+
+- Nieuwe RDE4-camera-aanzichten voor gebouwen en GND-wanden met behouden wereldanker, gedeelde schaal en per-view culling; RDE3 blijft ondersteund. Eén resident view per type en harde 6MiB RDE4-cache.
+- Vijf gerichte checkpoints×acht hoeken vóór/na; 40 legacyframes bytegelijk; 14 kaarten/9202 PNGs geverifieerd. GCC/Clang, 540 ARM/QEMU-checks en nieuwe package/kitbinding bewezen. Geen golden-baselines, core/save/jobs/main/UI gewijzigd.
+- Fysieke beeldkwaliteit/FPS/totale RAM blijven NOT RUN; aparte kandidaat circa 534MiB. Oude testrelease intact. Nieuwe uitgebreide private upload wacht op afzonderlijke toestemming; zie VIS-dossier.
+
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
 ## 2026-11-20 — VIS-033 execution package and baseline

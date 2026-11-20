@@ -1,0 +1,234 @@
+{
+  "commands": [
+    {
+      "name": "board-check",
+      "argv": [
+        "python3",
+        "tools/board.py",
+        "check"
+      ],
+      "cwd": "/home/g14-user1/vis033-camera-decor",
+      "start": "2026-11-20T17:22:37.990780+00:00",
+      "end": "2026-11-20T17:22:38.059365+00:00",
+      "exit": 0,
+      "environment": {}
+    },
+    {
+      "name": "board-tests",
+      "argv": [
+        "python3",
+        "tools/test_board.py"
+      ],
+      "cwd": "/home/g14-user1/vis033-camera-decor",
+      "start": "2026-11-20T17:22:38.059380+00:00",
+      "end": "2026-11-20T17:22:38.115539+00:00",
+      "exit": 0,
+      "environment": {}
+    },
+    {
+      "name": "board-tests-O",
+      "argv": [
+        "python3",
+        "-O",
+        "tools/test_board.py"
+      ],
+      "cwd": "/home/g14-user1/vis033-camera-decor",
+      "start": "2026-11-20T17:22:38.115554+00:00",
+      "end": "2026-11-20T17:22:38.308750+00:00",
+      "exit": 0,
+      "environment": {}
+    },
+    {
+      "name": "shellcheck",
+      "argv": [
+        "/home/g14-user1/pr81-pr82-test-tools/shellcheck-package/root/usr/bin/shellcheck",
+        "build.sh"
+      ],
+      "cwd": "/home/g14-user1/vis033-camera-decor",
+      "start": "2026-11-20T17:22:38.308762+00:00",
+      "end": "2026-11-20T17:22:38.485003+00:00",
+      "exit": 0,
+      "environment": {
+        "LD_LIBRARY_PATH": "/home/g14-user1/pr81-pr82-test-tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+      }
+    },
+    {
+      "name": "diff-check",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/home/g14-user1/vis033-camera-decor",
+      "start": "2026-11-20T17:22:38.485019+00:00",
+      "end": "2026-11-20T17:22:38.522780+00:00",
+      "exit": 0,
+      "environment": {}
+    }
+  ],
+  "relative_links": [
+    [
+      "docs/SAMENWERKING.md",
+      "../playtest-results/2026-11-20-pr94-final/RESULTS.md"
+    ],
+    [
+      "docs/SAMENWERKING.md",
+      "../playtest-results/2026-11-20-pipe032/RESULTS.md"
+    ],
+    [
+      "docs/SAMENWERKING.md",
+      "../playtest-results/2026-11-20-qa035/RESULTS.md"
+    ],
+    [
+      "docs/SAMENWERKING.md",
+      "../playtest-results/2026-11-20-pkg034/RESULTS.md"
+    ],
+    [
+      "docs/SAMENWERKING.md",
+      "vis033-decision.md"
+    ],
+    [
+      "docs/SAMENWERKING.md",
+      "VIS-033-WERKPAKKET.md"
+    ],
+    [
+      "docs/SAMENWERKING.md",
+      "../playtest-results/2026-11-20-vis033/implementation/RESULTS.md"
+    ],
+    [
+      "docs/SAMENWERKING.md",
+      "../BUILD.md"
+    ],
+    [
+      "docs/SAMENWERKING.md",
+      "PLAYTEST-AI.md"
+    ],
+    [
+      "docs/SAMENWERKING.md",
+      "OPENSTAAND.md"
+    ],
+    [
+      "docs/OPENSTAAND.md",
+      "SAMENWERKING.md"
+    ],
+    [
+      "docs/OPENSTAAND.md",
+      "../BOARD.md"
+    ],
+    [
+      "docs/OPENSTAAND.md",
+      "../playtest-results/2026-11-20-vis033/implementation/RESULTS.md"
+    ],
+    [
+      "docs/OPENSTAAND.md",
+      "../playtest-results/2026-11-20-pr94-final/RESULTS.md"
+    ],
+    [
+      "docs/OPENSTAAND.md",
+      "PLAYTEST-AI.md"
+    ],
+    [
+      "docs/OPENSTAAND.md",
+      "../playtest-results/2026-11-20-qa035/RESULTS.md"
+    ],
+    [
+      "docs/OPENSTAAND.md",
+      "PLAYTEST-AI.md"
+    ],
+    [
+      "docs/OPENSTAAND.md",
+      "VIS-033-WERKPAKKET.md"
+    ],
+    [
+      "docs/progress.md",
+      "../playtest-results/2026-11-20-pr94-final/RESULTS.md"
+    ],
+    [
+      "docs/progress.md",
+      "../playtest-results/2026-11-20-vis033/implementation/RESULTS.md"
+    ],
+    [
+      "docs/progress.md",
+      "SAMENWERKING.md"
+    ],
+    [
+      "docs/progress.md",
+      "OPENSTAAND.md"
+    ],
+    [
+      "docs/progress.md",
+      "../playtest-results/2026-11-12-integration/3caeda0/RESULTS.md"
+    ],
+    [
+      "docs/progress.md",
+      "integration-playtest.md"
+    ],
+    [
+      "docs/progress.md",
+      "standalone-host.md"
+    ],
+    [
+      "docs/progress.md",
+      "../playtest-results/2026-11-13-expanded-harness/2537e74/RESULTS.md"
+    ],
+    [
+      "docs/progress.md",
+      "shared-host-reconciliation.md"
+    ],
+    [
+      "docs/progress.md",
+      "pull-requests.md"
+    ],
+    [
+      "docs/progress.md",
+      "../BUILD.md"
+    ],
+    [
+      "docs/progress.md",
+      "../TODO.md"
+    ],
+    [
+      "docs/progress.md",
+      "../BUILD.md"
+    ],
+    [
+      "docs/progress.md",
+      "../playtest-results/2026-11-20-qa035/RESULTS.md"
+    ],
+    [
+      "docs/progress.md",
+      "PLAYTEST-AI.md"
+    ],
+    [
+      "docs/progress.md",
+      "VIS-033-WERKPAKKET.md"
+    ],
+    [
+      "docs/VIS-033-WERKPAKKET.md",
+      "../board/cards/VIS-033-host-closeout.md"
+    ],
+    [
+      "docs/VIS-033-WERKPAKKET.md",
+      "vis033-decision.md"
+    ],
+    [
+      "docs/VIS-033-WERKPAKKET.md",
+      "../playtest-results/2026-11-20-vis033/implementation/RESULTS.md"
+    ],
+    [
+      "board/cards/VIS-033-host-closeout.md",
+      "../../docs/VIS-033-WERKPAKKET.md"
+    ],
+    [
+      "playtest-results/2026-11-20-vis033/implementation/RESULTS.md",
+      "../../../docs/vis033-decision.md"
+    ],
+    [
+      "playtest-results/2026-11-20-vis033/implementation/RESULTS.md",
+      "../../../docs/VIS-033-WERKPAKKET.md"
+    ]
+  ],
+  "tested_source_blobs_unchanged": true,
+  "code_commit": "3fc6955fd3ca1158ede10d8b7dc0d8693ba35eb6",
+  "read_main": "d14090ab0b700e4ace33267959113bb5ae8f7a5a"
+}

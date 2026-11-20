@@ -1,0 +1,226 @@
+[
+  {
+    "map": "izlude",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/izlude/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:01:55.273495+00:00",
+    "end": "2026-11-20T17:02:14.085137+00:00",
+    "exit": 0
+  },
+  {
+    "map": "izlude_in",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/izlude_in/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:02:14.085230+00:00",
+    "end": "2026-11-20T17:02:18.267674+00:00",
+    "exit": 0
+  },
+  {
+    "map": "prontera",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/prontera/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:02:18.267803+00:00",
+    "end": "2026-11-20T17:03:40.611671+00:00",
+    "exit": 0
+  },
+  {
+    "map": "prt_castle",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/prt_castle/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:03:40.611819+00:00",
+    "end": "2026-11-20T17:04:09.894583+00:00",
+    "exit": 0
+  },
+  {
+    "map": "prt_church",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/prt_church/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:04:09.894722+00:00",
+    "end": "2026-11-20T17:04:12.512677+00:00",
+    "exit": 0
+  },
+  {
+    "map": "prt_fild01",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/prt_fild01/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:04:12.512820+00:00",
+    "end": "2026-11-20T17:04:21.954987+00:00",
+    "exit": 0
+  },
+  {
+    "map": "prt_fild02",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/prt_fild02/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:04:21.955130+00:00",
+    "end": "2026-11-20T17:04:32.601285+00:00",
+    "exit": 0
+  },
+  {
+    "map": "prt_fild03",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/prt_fild03/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:04:32.601418+00:00",
+    "end": "2026-11-20T17:04:39.935799+00:00",
+    "exit": 0
+  },
+  {
+    "map": "prt_fild04",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/prt_fild04/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:04:39.935947+00:00",
+    "end": "2026-11-20T17:04:42.796955+00:00",
+    "exit": 0
+  },
+  {
+    "map": "prt_fild05",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/prt_fild05/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:04:42.797095+00:00",
+    "end": "2026-11-20T17:04:51.471269+00:00",
+    "exit": 0
+  },
+  {
+    "map": "prt_fild06",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/prt_fild06/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:04:51.471415+00:00",
+    "end": "2026-11-20T17:04:59.119669+00:00",
+    "exit": 0
+  },
+  {
+    "map": "prt_fild07",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/prt_fild07/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:04:59.119845+00:00",
+    "end": "2026-11-20T17:05:02.744014+00:00",
+    "exit": 0
+  },
+  {
+    "map": "prt_fild08",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/prt_fild08/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:05:02.744178+00:00",
+    "end": "2026-11-20T17:05:10.496820+00:00",
+    "exit": 0
+  },
+  {
+    "map": "prt_in",
+    "argv": [
+      "/home/g14-user1/pr81-pr82-test-tools/venv/bin/python",
+      "/home/g14-user1/vis033-camera-decor/tools/ro_decor.py",
+      "/home/g14-user1/vis033-camera-decor/data/rawmaps/prt_in/manifest.json",
+      "--out",
+      "/home/g14-user1/vis033-private/20261120/candidate-assets",
+      "--views",
+      "8"
+    ],
+    "cwd": "/home/g14-user1/vis033-camera-decor",
+    "start": "2026-11-20T17:05:10.496963+00:00",
+    "end": "2026-11-20T17:05:21.308882+00:00",
+    "exit": 0
+  }
+]

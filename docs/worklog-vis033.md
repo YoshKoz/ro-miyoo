@@ -44,3 +44,19 @@ de expliciete eindronde gebruikt zoals eerder detect_leaks=0, met ASan/UBSan
 actief. Ruwe testuitvoer/foutcontext wordt in het eigen dossier behouden.
 Volledige bevroren-bron-eindronde, ARM/package en nieuwe kitbinding volgen.
 Fysieke acceptatie blijft NOT RUN, VIS-033 blijft Claimed.
+
+
+## Bevroren-bron-eindronde en review
+
+Bron 3fc6955: 20 commandogroepen, 18 exit0 en twee expliciete raw-golden-exit2
+met 8/8 goldenchecks per compiler; echte UI apart 32/32. 540 ARM-enginechecks,
+SDKverify, strikte ARM-build/package en aanvullende echte kitbinding PASS.
+Metadata en alle 9202 verwezen PNGs van 14 kaarten geverifieerd, ook de echte
+RMAP-grenzen via de C-parser. Ruwe uitvoer en bronhashes in implementation/.
+Zelfreview: geen productiecodewijzigingen na deze bevroren bron; geen baseline-
+updates, core/save/main/UI- of andere PR-bestanden gewijzigd. VIS blijft BLOCKED
+op echt apparaatbewijs. PR107 draagt de geteste hostfix plus tekstbewijs/docs.
+Automatische review weigerde uitsluitend de nieuwe uitgebreide release-upload
+(referentiebeelden/checkpoint-saves niet afzonderlijk geautoriseerd); lokale
+ZIP/kit/bundel worden behouden, geen uploadomweg of bestaande releasewijziging.
+Na merge107 wordt de bronclaim vrijgegeven; device-AI reserveert eigen bewijs.

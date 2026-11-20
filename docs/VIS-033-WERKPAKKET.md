@@ -18,6 +18,10 @@ Grote gebouwen, decor en relevante binnenmuren moeten bij 0,45,90,135,180,225,27
 
 Een enkel zuidaanzicht als vrij naar de camera gericht plaatje is onvoldoende voor een asymmetrisch gebouw. De richtingafhankelijke representatie wordt pas definitief gekozen na de pilot en budgetanalyse. Acht vooraf gerenderde aanzichten zijn een kandidaat, geen al bewezen oplossing; vlakke gronddecoratie en geschikte ronde modellen hoeven geen acht kopieën te krijgen. Een volledige 3D-engine/OpenGL-port valt buiten deze taak.
 
+## Actuele uitvoeringsstand — PR107
+
+Hostimplementatie en gecontroleerde eigen kandidaat gereed. Zie [besluit](vis033-decision.md) en [volledig bewijs](../playtest-results/2026-11-20-vis033/implementation/RESULTS.md). Vijf gerichte checkpoints×acht hoeken, 40/40 legacyframes gelijk; veertien kaarten/9202 verwezen PNGs; GCC/Clang/core/content/shops/UI/goldens; 540 ARMchecks, package en echte kitbinding. Deel I/apparaatacceptatie blijft open, kaart BLOCKED. Nieuwe uitgebreide downloadupload wacht op aparte expliciete toestemming na automatische afwijzing; oude kandidaat blijft apart.
+
 ## Wat bij de start daadwerkelijk is uitgevoerd
 
 Broninventaris van alle **14** manifesten: **274 verschillende modelbestanden**, alle verwezen bronmodellen/textures/mapbestanden aanwezig, nul ontbrekende verwijzingen. De bestaande RSM-parser kan de geïnventariseerde modelverwijzingen inlezen. Dit bewijst beschikbaarheid en parseerbaarheid, geen perfecte visuele interpretatie/alle texture-resolutie.
@@ -38,7 +42,7 @@ Een echte native hostbuild met -Werror en **24 defaultspawnbeelden** (3 kaarten�
 
 ### A — bronbasis en probleemcatalogus
 
-**Status: broninventaris uitgevoerd; catalogus verfijnen.**
+**Status: inventaris en vijf concrete probleem-/negatieve controlelocaties uitgevoerd; geen volledige visuele catalogus van alle 14 kaarten geclaimd.**
 
 1. Hash bronmanifesten, RSW/GND/GAT, gebruikte modellen/textures en bestaande RDE3-output privé; leg bronsha vast.
 2. Per kaart: bestaande type-/plaatsingsaantallen, prefix-/exclude-redenen, unsupported modellen, ontbrekende textures en begrensde uitzonderingen.
@@ -49,7 +53,7 @@ Een echte native hostbuild met -Werror en **24 defaultspawnbeelden** (3 kaarten�
 
 ### B — vaste nulmeting en controleerbare beeldmatrix
 
-**Status: 24 defaultspawncaptures gereed; probleemgerichte cases nog open.**
+**Status: 24 oorspronkelijke captures plus 40 benoemde vóór-/40 na-/40 legacycontrolebeelden gereed; contactbladen van de gerichte gevallen beoordeeld.**
 
 1. Maak veilige wegwerpfixtures/checkpoints bij gebouwen, een deuropening en binnenmuren. Geen persoonlijke save gebruiken of bewerken; waar nodig via echte game-API.
 2. Minimaal drie kernkaarten×acht hoeken, aangevuld met de benoemde probleemlocaties; gelijk source/assets/font/positie/ticks/seed per A/B-paar.
@@ -60,7 +64,7 @@ Een echte native hostbuild met -Werror en **24 defaultspawnbeelden** (3 kaarten�
 
 ### C — representatiekeuze en begroting vóór implementatie
 
-**Status: NOT RUN; nog geen definitieve formaat-/rendererkeuze.**
+**Status: besluit en gemeten viermodellenpilot gereed; zie vis033-decision.md.**
 
 1. Vergelijk richtingafhankelijke sprites met begrensde vlak-/muurrepresentaties en selectieve varianten. Gebruik originele asymmetrische synthetische geometrie én de eigen echte modellen.
 2. Bereken PNG/diskkosten, grootste bitmap/anker, resident RGB565-bytes, metadata, zichtbare set, rotatiebelasting en cold/warm-cachegedrag.
@@ -72,7 +76,7 @@ Een echte native hostbuild met -Werror en **24 defaultspawnbeelden** (3 kaarten�
 
 ### D — converter en deterministische aanzichtgeneratie
 
-**Status: NOT RUN.**
+**Status: converter geïmplementeerd; tien synthetische tests normaal/-O; alle 14 kaarten geconverteerd.**
 
 1. Implementeer de gekozen viewgeneratie in tools/ro_decor.py met expliciet cameracontract. Een view moet om hetzelfde wereldanker draaien; geen onbedoelde nieuwe recentering.
 2. Behoud correcte RSM-node/parent/offsetmatrix/restpose en RSW-rotatie/scale/lift; voorkom spiegel- of 45°-richtingfouten.
@@ -84,7 +88,7 @@ Een echte native hostbuild met -Werror en **24 defaultspawnbeelden** (3 kaarten�
 
 ### E — versiegebonden decorformaat en veilige loader
 
-**Status: NOT RUN; nieuw formaat alleen als C dat vereist.**
+**Status: RDE4 geïmplementeerd en gevalideerd, RDE3 behouden; malformed-/truncatie-/wrap-/ankertests native en ARM.**
 
 1. Houd bestaande RDE3-bestanden ondersteund; voer een nieuwe magic/version in voor onverenigbare viewmetadata. Geen ongeversioneerde betekeniswijziging.
 2. Valideer aantallen, viewindex, afmetingen/ankers, flags, exacte lengtes, finite posities, schalen/lift en index-/allocatie-overflow.
@@ -96,7 +100,7 @@ Een echte native hostbuild met -Werror en **24 defaultspawnbeelden** (3 kaarten�
 
 ### F — renderer, camera, ankers en begrensde cache
 
-**Status: NOT RUN.**
+**Status: geïmplementeerd; 784 cachechecks en 120 echte rotatiestanden met warme tweede frame, geen extra PNG-loads; apparaat-RAM/FPS nog NOT RUN.**
 
 1. Selecteer het juiste aanzicht voor alle acht cam.yaw-waarden, inclusief wrap 7→0 en beide draairichtingen.
 2. Gebruik dezelfde view voor textuur, screenbounds, voetanker, lift, schaal, zichtbaarheid, dithering en diepte. Geen viewafhankelijke verschuiving van het wereldanker.
@@ -108,7 +112,7 @@ Een echte native hostbuild met -Werror en **24 defaultspawnbeelden** (3 kaarten�
 
 ### G — interieurs, filterbeleid en volledige bestaande slice
 
-**Status: NOT RUN.**
+**Status: 14 kaarten technisch geconverteerd/gevalideerd; historische filters behouden. Volledige visuele beoordeling van alle kaarten en eventuele filteruitbreiding niet geclaimd.**
 
 1. Onderzoek prt_in-muren en gnd-wallruns bij alle hoeken, inclusief voor-/achterzijde, kamergrens en deur. Leg bedoelde buitenruimte vast als negatieve controle.
 2. Herstel alleen onderbouwde ontbrekende modelgroepen. Izlude/kerk/kasteel krijgen een expliciet dekkingsrapport; niet onbeperkt alle families inschakelen.
@@ -119,7 +123,7 @@ Een echte native hostbuild met -Werror en **24 defaultspawnbeelden** (3 kaarten�
 
 ### H — brede eindronde, doelbuild en aparte kandidaat
 
-**Status: NOT RUN.**
+**Status: native/ARM/package/kit-eindronde gereed; 20 commandogroepen met expliciete raw-golden-exit2, aanvullende kitbinding PASS.**
 
 - Converter-/matrix-/fouttests normaal en -O; bestaande regressies passend herhalen.
 - GCC en Clang -Werror standaardtests, directe hostcheck, echte content/shops/UI, afzonderlijk alle acht oorspronkelijke synthetische goldens per compiler. Geen blinde baselineupdates; extra synthetische cases gebruiken oorspronkelijke eigen testbeelden.
@@ -131,7 +135,7 @@ Een echte native hostbuild met -Werror en **24 defaultspawnbeelden** (3 kaarten�
 
 ### I — review, hardwareoverdracht en echte afsluiting
 
-**Status: NOT RUN.**
+**Status: bronreview/PR107 en overdracht; fysiek bewijs NOT RUN, nieuwe uitgebreide upload wacht op toestemming.**
 
 1. Integreer per afgerond samenhangend deel met duidelijke eigen PR-scope; behoud één actieve claim en schrijf gedeelde docs alleen als integrator.
 2. Geef Yoshi/device-AI een **nieuwe benoemde kandidaat**, verwachte visuele verschillen en precieze hertestgevallen. Het bestaande 4d9a5a1d-pakket blijft geldig voor zijn eigen oude ronde.
@@ -166,4 +170,4 @@ Bij ontbrekende input: preciseer model/texture/kaart en invloed, ga door met ona
 
 ## Eerstvolgende concrete handeling
 
-Vul de defaultspawn-nulmeting aan met werkelijk zichtbare grote gebouwen, deuropening en interieurhoek. Leg daarna met diezelfde checkpoints het besluit in deel C vast. De huidige broninventaris en 24 uitvoeringssuccesjes zijn een startpunt, **geen afgeronde rendererfix**.
+Rond bronreview/PR107 af en geef de benoemde nieuwe kandidaat aan de afzonderlijk geclaimde device-AI zodra de uitgebreide private upload is toegestaan. Meet alle vijf checkpoints×acht hoeken, rotatie/reload en echte apparaat-RAM/framekosten; Yoshi bevestigt zichtbaarheid en kwaliteit. Behoud het oudere fysieke pakket en zijn resultaten apart. De hostfix maakt VIS-033 niet automatisch Done.
