@@ -6,11 +6,13 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 0 | 0 | 8 | 0 | 27 |
+| 1 | 0 | 0 | 8 | 4 | 27 |
 
-## Ready - unclaimed (0)
+## Ready - unclaimed (1)
 
-_Nothing here._
+| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+|---|---|---|---|---|---|---|
+| QA-036 | Gezamenlijke kandidaat van Windows-save, HUD en camerafix | evidence | M6 | high | unclaimed | - |
 
 ## Claimed (0)
 
@@ -33,9 +35,14 @@ _Nothing here._
 | VIS-033 | Resolve rotated large-building billboard limitations _(waits on: Miyoo hardware measurements and Yoshi visual acceptance of the new VIS-033 candidate)_ | evidence | M2 | normal | codex-vis033-20261120 | - |
 | CNT-011 | Add a second map region beyond the three-map slice _(waits on: verified owned second-region inputs and a declared region selection)_ | content | M5 | low | unclaimed | CNT-010 |
 
-## Backlog (0)
+## Backlog (4)
 
-_Nothing here._
+| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+|---|---|---|---|---|---|---|
+| ART-037 | Zichtbare job-sprites met stabiele hoofdankers en paletten | rendering | M2 | normal | unclaimed | QA-036 |
+| ART-038 | Echte grond-sprites voor drops met veilige itemfallback | rendering | M2 | normal | unclaimed | ART-037 |
+| ART-039 | Headgear zichtbaar op de speler met correcte laagankers | rendering | M2 | normal | unclaimed | ART-038 |
+| QA-040 | Veertien-kaarten-eindronde en één herleidbare overdrachtskandidaat | evidence | M6 | normal | unclaimed | ART-039 |
 
 ## Done (27)
 

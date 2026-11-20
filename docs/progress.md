@@ -6,6 +6,10 @@ De veertien-kaartenslice is hostgetest en PR #94 is na de volledige aanvullende 
 
 PIPE-032 en PKG-034 zijn afgerond: de lokale WSL-SDK werkt en de eerdere ARM-kandidaat staat met kit op de geautoriseerde private release. VIS-033 is nu hostgeïmplementeerd en getest via PR107: cameravarianten, ankers, RDE4/legacyloader en harde 6MiB-decorcache; 540 ARMchecks, 14 kaarten/9202 views, eigen nieuwe package/kit. [Bewijs](../playtest-results/2026-11-20-vis033/implementation/RESULTS.md). De VIS-kaart blijft BLOCKED op daadwerkelijke apparaat-/fysieke acceptatie. Nieuwe uitgebreide downloadupload wacht op aparte toestemming; oude Yoshi-kandidaat blijft intact. PR105/106 zijn afzonderlijk en nog niet in deze testclaim opgenomen. Volg actuele [SAMENWERKING](SAMENWERKING.md) en [OPENSTAAND](OPENSTAAND.md); onderstaande standen zijn historische context.
 
+## Geplande volgende vijf pakketten
+
+Zie [het concrete plan](VIJF-WERKPAKKETTEN.md) en de vijf kaarten QA-036/ART-037/ART-038/ART-039/QA-040. Volgorde: gezamenlijke integratie, jobbodies, gronddrops, headgear, brede veertien-kaarten-/stress-/kitronde. Nog geen implementatie of nieuwe test-PASS geclaimd. Nieuwe downloadpublicatie uitgesteld op eigenaarverzoek; huidige fysieke kandidaat ongewijzigd.
+
 ## Historische stand — 2026-11-13
 
 The game has a working Prontera and field slice with combat, drops, shops, stats, saving, menus and audio support. Full job progression and broader content are unfinished.
