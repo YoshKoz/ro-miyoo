@@ -5,7 +5,7 @@ milestone: M2
 lane: rendering
 priority: normal
 status: backlog
-owner: unclaimed
+owner: codex-five-execution-20261120
 gate: automated
 depends-on: [ART-038]
 evidence: []
@@ -49,3 +49,5 @@ basis worden pas bij daadwerkelijke start geclaimd en zichtbaar bevestigd.
 Gedeelde docs/BOARD uitsluitend door de integrator. Geen nieuwe testdownloads
 uploaden tijdens deze vijfpakkettenopdracht; latere publicatie apart besluiten.
 Hostcriteria hierboven sluiten geen fysieke kaart automatisch.
+
+Exclusief aan Codex toegewezen op expliciete eigenaaropdracht; andere AI voert dit pakket niet uit. Status Backlog blijft tot de voorganger Done is.
