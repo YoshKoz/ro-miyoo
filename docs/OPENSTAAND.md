@@ -2,6 +2,10 @@
 
 Stand 20 november 2026. Gelezen basis-main voor PKG-034 `9951140e532387350f3b1ad7bd9716ca7f2a64ab`. Vaste startpagina: [SAMENWERKING.md](SAMENWERKING.md). Taakstatus leeft in de [kaarten/BOARD](../BOARD.md); dit document geeft uitvoerroute en grenzen, geen tweede onafhankelijke takenlijst.
 
+## Eerstvolgende actie: fysieke feedback van Yoshi
+
+Op eigenaarverzoek verdere uitvoering gepauzeerd. QA-036 deels getest, geen volledige gezamenlijke acceptatie; lokale WIP en fouten behouden. ART-037/038/039 missen de echte clientbronparen die Yoshi heeft. Eerst resultaten-PR volgens PLAYTEST-AI; daarna feedback en bestaand werk combineren tot een nieuwe kandidaat. Downloads blijven lokaal. Vijf pakketten blijven exclusief Codex, geen overlap door de andere AI.
+
 ## Nieuwe uitvoeringsserie vóór de volgende downloadoverdracht
 
 [Vijf grote pakketten](VIJF-WERKPAKKETTEN.md): QA-036 gezamenlijke PRintegratie -> ART-037 jobbodies -> ART-038 gronddrops -> ART-039 headgear -> QA-040 volledige slice-/stress-/pakketronde. Kaarten/BOARD zijn de statusbron; de vijf pakketten zijn exclusief aan Codex toegewezen; alleen QA-036 is actief, de overige vier wachten op hun voorganger. Planning is geen gebouwde feature of geslaagde test. Gedeelde render-/stagingbestanden worden na elkaar geclaimd. Nieuwe testbundels blijven lokaal tot een latere uploadopdracht; oude fysieke test blijft apart.
