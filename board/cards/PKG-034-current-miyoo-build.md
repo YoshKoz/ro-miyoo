@@ -8,7 +8,7 @@ status: blocked
 owner: unclaimed
 gate: automated
 depends-on: [PIPE-032]
-evidence: [playtest-results/2026-11-20-pipe032/target-build-preflight.json]
+evidence: [playtest-results/2026-11-20-pipe032/target-build-preflight.json, playtest-results/2026-11-20-pipe032/existing-wsl-build-hosts.json]
 blocked-by: effective WSL crosscompiler, sysroot and SDL archive absent; requires an existing pinned-SDK build host
 updated: 2026-11-20
 ---
@@ -32,3 +32,7 @@ Build the current accepted source, not an old installed binary, on the designate
 ## Next executor
 
 An AI on the existing SDK host first records its own preflight. If prerequisites exist, coordinator moves this card Ready and executor claims it; do not force a claim or reinstall to hide this WSL-local blocker. Device work remains subject to the agreed phase; no SSH/deployment/release from this card alone.
+
+## Lokale preflight en startpunt opvolger
+
+De huidige main is hostgeaccepteerd. In deze Ubuntu-WSL ontbreken de effectieve MIYOO_CROSS-compiler, MIYOO_SYSROOT en SDLC/install/lib/libSDL2.a; Windows wsl --list vond alleen Ubuntu. Dit is geen afwezigheidsclaim over andere hosts. Gebruik de al werkende SDK-host en de bestaande BUILD.md-procedure; deze sessie installeert geen SDK en start geen apparaatwerk. PIPE-032 is daadwerkelijk gemerged, dus die afhankelijkheid is voldaan. Claim na succesvolle eigen preflight en zichtbare coördinatorbevestiging.

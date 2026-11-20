@@ -6,11 +6,13 @@ Dit is het enige startpunt voor samenwerking op YoshKoz/ro-miyoo. Lees het bij e
 
 ## Actuele uitvoering — 20 november 2026
 
-Yoshi heeft Codex expliciet opdracht gegeven de eerdere overdracht te hervatten, na eindcontrole naar main te mergen en door te gaan. **PR #94 is nu gemerged en hostgeaccepteerd.** De ontbrekende ronde na UI-031 is uitgevoerd: GCC/Clang, echte UI32/32, afzonderlijk 8/8 synthetische goldens per compiler en de overige gerichte hostchecks PASS zonder baselinewijzigingen. Bewijs: [definitieve PR94-acceptatie](../playtest-results/2026-11-20-pr94-final/RESULTS.md). Geen device-/Windows-/Actions-PASS uit die cijfers afleiden.
+Yoshi heeft hervatting en merge na review toegestaan. **PR #94 is na zijn definitieve eindronde gemerged; PIPE-032 is eveneens getest en gemerged via PR #98.** De zes PR94-kaarten en PIPE-032 staan Done. Bewijs: [PR94](../playtest-results/2026-11-20-pr94-final/RESULTS.md) en [PIPE-032](../playtest-results/2026-11-20-pipe032/RESULTS.md). De ruwe historische mislukkingen/NOT RUN-standen zijn behouden, niet omgeschreven als PASS.
 
-**PIPE-032: implementatie getest, in review; eigenaar codex-resume-20261120 tot merge.** Branch `feat/pipe032-scanner-db`, eigen werkmap `/home/g14-user1/pipe032-validation`. Reservering en actuele voortgang: [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92), kaart in `board/cards/`. Exclusief `tools/ro_db.py`, nieuw `tools/test_ro_db_pipeline.py` en eigen kaart/bewijs; gedeelde documentatie schrijft alleen Codex als integrator achtereenvolgens. Andere AI start dit pakket of deze bestanden niet opnieuw.
+**Geen volgende implementatieclaim van deze Codex-sessie.** De concrete volgende bouwactie is **PKG-034**, op een host met bestaande vastgepinde Miyoo-SDK/SDL. Deze Ubuntu-WSL heeft geen effectieve compiler/sysroot/SDL en er is geen tweede WSL-distro gevonden; hier is niets geïnstalleerd of op het apparaat gestart. De opvolger met die bestaande bouwomgeving kan na preflight en zichtbare reservering de kaart Ready/Claimed maken. VIS-033/asset-/regiowerk en Windows #84 blijven afzonderlijke, expliciet te reserveren taken; niet doen alsof die zijn opgelost.
 
-Lees [OPENSTAAND.md](OPENSTAAND.md) voor het actuele stappenplan. Een andere AI kan afzonderlijk de Windowsmelding in #84/#93 op raw bewijs toetsen na een zichtbare, niet-overlappende reservering. De voorstellen in #93 om QA-019 of PR #86 opnieuw te starten zijn achterhaald. Eerdere "Codex stopt"-overdrachtsinstructies zijn door Yoshi's hervattingsopdracht vervangen.
+Lees [OPENSTAAND.md](OPENSTAAND.md) voor commando's, eigenaren en restpunten. Meld eerst een concrete AI/sessie, branch/head, werkmap en exacte bestanden in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92). Gedeelde instructies/changelog/BOARD hebben één benoemde integrator, geen gelijktijdige onafhankelijke schrijvers. Codex heeft zijn afgeronde bronclaim vrijgegeven; dat heft geen eventuele apart geregistreerde claim van een andere AI op.
+
+De historische Qwen-voorstellen uit #93 om QA-019 of PR #86 opnieuw te starten zijn achterhaald. De Windowsmeting daar is alleen een nieuw gemelde claim totdat de raw logs zijn gevalideerd; dat vervolg leeft in #84. Raadpleeg actuele main/kaarten/claims vóór een oude overdracht.
 
 ## 1. Eén expliciete eigenaar per taak én bestand
 
