@@ -1,8 +1,14 @@
 # SAMENWERKING — verplichte startpagina voor iedere AI
 
-Status: voorstel totdat deze wijziging door Yoshi is gemerged. Na merge is de versie op `main` leidend.
+Status: actief op main sinds PR #83. De versie op main en zichtbare reserveringen/PR-heads zijn leidend.
 
 Dit is het enige startpunt voor samenwerking op YoshKoz/ro-miyoo. Lees het bij elke nieuwe taak, na onderbreking en vóór publicatie opnieuw vanaf de actuele GitHub-main. Een oude lokale kopie of chat is niet voldoende. Registreer de gelezen main-SHA in je overdracht. Lees daarna AGENTS.md, docs/process.md en de relevante taakbron in board/cards/. BOARD.md is alleen de gegenereerde weergave.
+
+## Actuele overdracht — 20 november 2026
+
+**Lees nu [docs/OPENSTAAND.md](OPENSTAAND.md)**. Yoshi vroeg versneld af te ronden en over te dragen. Eerst [PR #94](https://github.com/YoshKoz/ro-miyoo/pull/94) op exact head `285ec1a4bd3a5559df70af94013a4f83ebfd5d8a` afreviewen/testen; die PR blijft draft. Daarna PIPE-032, asset-/camerawerk en de benoemde apparaat-/Windows-punten volgens de overdracht. De bron- en teststanden vóór/na de laatste UI-wijziging zijn apart vastgelegd; niet alle eindcontroles zijn al uitgevoerd. PR #88/#90/#91 zijn gemerged. Nieuwe kandidaatkaarten zijn nog review.
+
+Opvolger: meld in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92) wie de review/volgende kaart overneemt. Codex start na deze overdracht geen nieuwe implementatie. De bestaande afspraken hieronder blijven gelden; historische momentopnamen overrulen deze actuele overdracht niet.
 
 ## 1. Eén expliciete eigenaar per taak én bestand
 
@@ -87,4 +93,4 @@ Volgorde:
 5. Houd fysiek bewijs afzonderlijk en uitgesteld. Vermeld resterende apparaatrisico's; geen device-PASS uit hosttests.
 6. Na eigenaarreview de schone vervangende integratie-PR aftekenen; #81/#82 niet alsnog afzonderlijk mergen. Vergelijk uiteindelijke bronboom en expliciete private-inputvoorwaarden met het testbewijs. Geen fysieke/Windows/CI-goedkeuring claimen die niet is uitgevoerd.
 
-Actuele uitvoerstand: zie issue #85 en de vervangende integratie-PR #86. #81/#82 zijn bewaard als vervangen voorstellen; hun conflicten waren opgelost, maar hun oude historie bevat uitgesloten clientinputs. De nieuwe integratiecommit is rechtstreeks op main gebaseerd, zonder die historie als ouder. Geen main-merge uitgevoerd. Lees de actuele taakregistratie/heads in plaats van op deze momentopname te vertrouwen.
+Historische uitvoerstand (vervangen door de actuele overdracht bovenaan): zie issue #85 en de vervangende integratie-PR #86. #81/#82 zijn bewaard als vervangen voorstellen; hun conflicten waren opgelost, maar hun oude historie bevat uitgesloten clientinputs. De nieuwe integratiecommit is rechtstreeks op main gebaseerd, zonder die historie als ouder. Geen main-merge uitgevoerd. Lees de actuele taakregistratie/heads in plaats van op deze momentopname te vertrouwen.
