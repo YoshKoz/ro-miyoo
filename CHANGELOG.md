@@ -2,6 +2,11 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-20 — PKG-034 WSL SDK setup (in progress)
+- Install the owner-authorized user-local official GCC8.2.1 SDK and pinned Mini SDL family, with archive/source identities, safe internal link relocation and explicit compiler/sysroot/BFD wrappers.
+- Add read-only plan/verify and new-directory-only bootstrap, offline fault tests, scoped activation and target-build review instructions. Host packages: five new, zero upgrades/removals; no Docker, global /opt/profile/model changes or device deployment.
+- Initial strict ARM gamebuild succeeds; final package/evidence acceptance follows. Original stopped extraction/build diagnostics retained; physical gates remain separate.
+
 ## 2026-11-20 — QA-035 physical playtest preparation (merged #100)
 - Add a host-only game-API fixture/route inspector, per-launch candidate/runtime identity checks, immutable raw capture, numeric state comparisons and allowlisted evidence export with independent checksum validation.
 - Preserve FAIL/BLOCKED/NOT RUN and require actual Yoshi observations; retained legacy checker is structural only. No gameplay/runtime changes or device/ARM acceptance inferred.

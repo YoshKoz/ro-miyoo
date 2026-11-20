@@ -104,3 +104,19 @@ automatisch gegenereerde build-record.template.json met werkelijke metingen.
 Binden -> afzonderlijke device-preflight -> Yoshi één fysieke opdracht tegelijk.
 Publiceer ook mislukkingen/onvolledige resultaten in een eigen bewijs-PR;
 verify-public exit 0 is mechanische consistentie, geen fysieke waarheid.
+
+## Nieuwe opdracht: PKG-034 op deze WSL opbouwen
+
+De eigenaar heeft nu alle benodigde lokale SDK-installatie toegestaan. De eerdere
+beperking tot een andere bestaande SDK-host is voor deze nieuwe opdracht opgeheven.
+Codex reserveert PKG-034/bootstrap/gedeelde docs volgens actuele SAMENWERKING/#92.
+SDK-prefix: /home/g14-user1/toolchains/ro-miyoo/20261120; activeer env.sh en lees
+BUILD.md. Officiële GCC8.2.1, volledige gepinde Mini-SDL en initiële strikte
+ARM-gamebuild zijn daadwerkelijk gebouwd. Package/eindcontrole/review volgen;
+kaart nog niet Done. Oude preflight-fouten blijven historisch bewijs.
+
+Geen SDK opnieuw downloaden als verify op deze geïnstalleerde omgeving slaagt.
+De normale compiler/PATH/startupbestanden en AI-config zijn niet vervangen.
+Na acceptatie kan de aangewezen device-AI de benoemde actuele package gebruiken,
+gevolgd door Yoshi's fysieke P01–P06. Geen apparaat-/audio-/FPS-/RAM-PASS uit
+alleen compileren afleiden; geen deployment of device-start in deze SDK-taak.
