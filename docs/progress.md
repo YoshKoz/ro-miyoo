@@ -2,11 +2,9 @@
 
 ## Actuele stand — 20 november 2026
 
-De huidige 14-map-slice is op Linux/WSL getest. PR #88/#90/#91 zijn gemerged. De hostafrondingskandidaat bij issue #92 bevat aanvullende grens-, offline-font- en screenshotreparaties plus Status-jobbonussen. Die kandidaat blijft **in review**: na de laatste UI-wijziging zijn beide strikte standaardsuites PASS; de volledige SDL/golden ronde moet op die eindhead worden herhaald.
+De veertien-kaartenslice is hostgetest en PR #94 is na de volledige aanvullende eindronde gemerged. GCC/Clang standaard/hostcheck/content/shops/echte UI en de afzonderlijke acht synthetische goldenbeelden per compiler slagen. De baanbonussen, offline-fontterugval en schermafdrukreparatie zijn daarmee hostgeaccepteerd. Zie [het definitieve dossier](../playtest-results/2026-11-20-pr94-final/RESULTS.md) voor bronhashes, ruwe exits en precieze scopes.
 
-Novice → Swordman (JLv10) → Knight (JLv40+) en save/load zijn hostgetest. De huidige skills volgen automatisch job/joblevel; een vrije skillboom en complete class-art/wereldinrichting zijn aparte backlog. Realtime mapfades blijven actief; alleen still captures slaan de presentatieovergang over. Zie de actuele GitHub-PR bij issue #92 en [OPENSTAAND.md](OPENSTAAND.md) voor de opvolger.
-
-Huidige Miyoo-, Windows/MSYS2- en GitHub-Actions-acceptatie zijn niet uit deze hostresultaten afgeleid. De onderstaande stand uit 2026-11-13 is historische context.
+Actief is nu PIPE-032 (scanner → databasepijplijn), eigenaar codex-resume-20261120. Vervolgens blijven asset-/camerawerk en de actuele package/apparaatacceptatie over. Novice→Swordman→Knight en save/load zijn hostbewezen; een vrije skillboom/alle class-art/volledige wereldinrichting zijn daarmee niet af. Windows-, CI- en fysieke acceptatie blijven afzonderlijk. Volg [SAMENWERKING](SAMENWERKING.md) en [OPENSTAAND](OPENSTAAND.md); de onderstaande oude standen zijn historische context.
 
 ## Historische stand — 2026-11-13
 
