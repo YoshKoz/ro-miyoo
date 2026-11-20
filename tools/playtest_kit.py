@@ -28,6 +28,10 @@ SHA = re.compile(r"[a-f0-9]{64}")
 ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}")
 
 
+class Blocked(ValueError):
+    """Required existing content/tool capability is unavailable, not a successful test."""
+
+
 def require(ok, why):
     if not ok:
         raise ValueError(why)
@@ -116,6 +120,8 @@ def git(repo, *args):
 def helper(exe, *args):
     argv = [str(Path(exe).resolve()), *map(str, args)]
     run = subprocess.run(argv, check=False, capture_output=True, text=True)
+    if run.returncode == 77:
+        raise Blocked(f"helper exit 77: {run.stderr} {run.stdout[-500:]}")
     require(run.returncode == 0, f"helper exit {run.returncode}: {run.stderr} {run.stdout[-500:]}")
     rows = [loads(line[len("PLAYTEST_JSON "):]) for line in run.stdout.splitlines() if line.startswith("PLAYTEST_JSON ")]
     require(rows, "helper returned no snapshot")
@@ -255,8 +261,11 @@ def init(args):
         paths = [leg["path"] for leg in route["legs"] if leg["map"] == m["name"]]
         paths += [leg["arrival_path"] for leg in route["legs"] if leg["warp"]["dest"] == m["name"] and leg["arrival_path"]]
         svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {m["width"]} {m["height"]}"><rect width="100%" height="100%" fill="#eee"/>'
+        for y,line in enumerate(m["walk"]):
+            for segment in re.finditer(r"\.+",line):
+                svg += f'<path d="M{segment.start()},{y}h{segment.end()-segment.start()}" stroke="#aaa" stroke-width="1"/>'
         for points in paths:
-            svg += '<polyline fill="none" stroke="red" stroke-width="1" points="'+' '.join(f'{x},{y}' for x,y in points)+'"/>'
+            svg +=  '<polyline fill="none" stroke="red" stroke-width="1" points="'+' '.join(f'{x},{y}' for x,y in points)+'"/>'
         if m["name"] == "prt_in":
             x,y = route["npc"]["cell"]; svg += f'<circle cx="{x}" cy="{y}" r="2" fill="blue"/>'
         svg += '</svg>'; (out/f'private-route-{m["name"]}.svg').write_text(svg)
@@ -697,6 +706,8 @@ def main(argv=None):
             r = validate(a.kit); print(json.dumps(r,indent=2)); return 1 if r["status"] == "FAIL" else (77 if r["status"] == "BLOCKED" else 0)
         return {"init":init,"bind":bind,"begin":begin,"capture":capture,"snapshot":inspect_save,
                 "compare":compare,"attach":attach,"export":export,"verify-public":verify_public}[a.command](a) or 0
+    except Blocked as error:
+        print(f"BLOCKED: {error}. Partial output retained; use a new output directory after resolving prerequisites.",file=sys.stderr); return 77
     except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
         print(f"FAIL: {error}. Existing files retained; use a new output directory/session after fixing the cause.",file=sys.stderr); return 1
 

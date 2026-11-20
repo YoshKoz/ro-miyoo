@@ -324,6 +324,12 @@ class KitTests(unittest.TestCase):
         bad.write_bytes(b"not PNG")
         with self.assertRaises(ValueError):k.png_check(bad)
 
+    def test_helper_missing_content_retains_not_run_exit(self):
+        from unittest.mock import patch
+        import subprocess
+        with patch.object(k.subprocess,"run",return_value=subprocess.CompletedProcess(["helper"],77,"","real DB required")):
+            with self.assertRaises(k.Blocked): k.helper(self.binary,"maps",self.app/"assets")
+
     def test_cli_validation_keeps_failure_exit(self):
         self.result["checks"][0]["status"]="FAIL";replace(self.kit/"result.json",self.result)
         self.assertEqual(k.main(["validate","--kit",str(self.kit)]),1)
