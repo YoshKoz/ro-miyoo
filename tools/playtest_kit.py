@@ -243,7 +243,11 @@ def init(args):
     bad = out / "fixtures" / "truncated.dat"
     with bad.open("xb") as stream:
         stream.write((out / "fixtures/fresh.dat").read_bytes()[:40])
+    fixtures["truncated.dat"] = {**digest(bad), "expected": "load rejection/quarantine on a separate disposable app; never a playable fixture"}
     write(out / "fixtures.json", fixtures)
+    write(out/"build-record.template.json", {"commit":source["commit"],"tree":source["tree"],"clean":True,
+          "asset_inventory_sha256":identity(before),"ro_version":source["commit"],
+          "compiler":"","sdk_pins":"","commands":"","readelf":"","library_closure":""})
     rows, run = helper(args.helper, "maps", assets)
     route = routes(rows[0]); write(out / "private-maps.json", rows[0]); write(out / "routes.json", route)
     route_text = ["# Private route aid — not an in-game screenshot", "", route["coordinates"], "",
@@ -303,7 +307,7 @@ def bind(args):
         require(isinstance(record.get(key), str) and record[key].strip() and "TODO" not in record[key], f"missing build record {key}")
     require(record["ro_version"] == meta["source"]["commit"], "stamp RO_VERSION with the full source commit")
     elf = arm_elf(args.binary)
-    expected = digest(args.binary); assets = read(kit / "private-assets.json")
+    expected = digest(args.binary); package_identity = digest(args.package); assets = read(kit / "private-assets.json")
     with zipfile.ZipFile(args.package) as archive:
         names = archive.namelist(); require(len(names) == len(set(names)), "duplicate package paths")
         for name in names:
@@ -321,7 +325,8 @@ def bind(args):
         require(not any(re.fullmatch(r"(?:log.*\.txt|trace.*\.jsonl|save\.dat.*)",n) for n in runtime), "package contains old logs/saves")
         # build.sh removes assets/icon.png when it becomes app/icon.png.
         require(packaged == {k:v for k,v in assets.items() if k != "icon.png"}, "ZIP assets differ from prepared fixture/route assets")
-    write(kit / "binding.json", {"schema": SCHEMA, "bound_at": utc(), "binary": expected, "package": digest(args.package),
+    require(digest(args.binary) == expected and digest(args.package) == package_identity, "binary/package changed during binding")
+    write(kit / "binding.json", {"schema": SCHEMA, "bound_at": utc(), "binary": expected, "package": package_identity,
                                 "asset_inventory_sha256": meta["asset_inventory_sha256"], "build_record": record, "elf": elf,
                                 "installed_identity":{"binary":expected,"assets_sha256":identity(packaged),"runtime_sha256":identity(runtime)}})
     print("BOUND — build provenance still needs reviewer confirmation; no device PASS")
@@ -391,9 +396,24 @@ def capture(args):
         if name in rows and rows[name]["bytes"] == 0:
             warnings.append(f"empty {name}")
     write(session / "capture.json", {"schema": SCHEMA, "id": args.session, "captured_at": utc(), "begin_sha256": digest(session / "begin.json"),
-                                      "identity": actual, "files": rows, "warnings": warnings})
+                                      "identity": actual, "files": rows, "warnings": warnings,
+                                      "save_inventory_after":{p.name:digest(p) for p in sorted(app.glob("save.dat*")) if p.is_file()}})
     print(json.dumps({"session": args.session, "warnings": warnings, "captured": list(rows)}))
     return 1 if warnings else 0
+
+
+def known_save(kit, row, public=False, valid_session=False):
+    fixtures = read(Path(kit)/"fixtures.json")
+    if any(row == {k:v[k] for k in ("sha256","bytes")} for v in fixtures.values()): return True
+    for folder in (Path(kit)/"sessions").iterdir():
+        if not (folder/"capture.json").is_file(): continue
+        captures = read(folder/"capture.json")["files"]
+        if not any(re.fullmatch(r"save\.dat(?:\.s[1-3])?",name) and value == row for name,value in captures.items()): continue
+        if valid_session:
+            try: session_check(kit,folder.name,public)
+            except (ValueError,KeyError,TypeError,OSError): continue
+        return True
+    return False
 
 
 def inspect_save(args):
@@ -402,10 +422,7 @@ def inspect_save(args):
     require(identity(inventory(args.assets)) == meta["asset_inventory_sha256"], "different snapshot assets")
     src = Path(args.save)
     before = digest(src)
-    known = [v for session in (kit/"sessions").iterdir() if (session/"capture.json").is_file()
-             for name,v in read(session/"capture.json")["files"].items() if name.startswith("save.dat")]
-    known += [{k:v[k] for k in ("sha256","bytes")} for v in read(kit/"fixtures.json").values()]
-    require(before in known, "snapshot must refer to a fixture or captured disposable save")
+    require(known_save(kit,before), "snapshot must refer to a fixture or captured disposable save")
     rows, execution = helper(args.helper, "inspect", args.assets, src)
     require(len(rows) == 1 and digest(src) == before, "single unchanged save snapshot required")
     write(args.out, {"schema": SCHEMA, "save": before, "snapshot": rows[0],
@@ -467,13 +484,18 @@ def session_check(kit, name, public=False):
     require(start["id"] == cap["id"] == name and cap["begin_sha256"] == digest(root/"begin.json"), "session identity/begin changed")
     require(not cap["warnings"] and start["identity"] == cap["identity"], "capture warnings/build changed")
     for file, row in cap["files"].items():
+        require(file in ("log.txt","trace.jsonl") or re.fullmatch(r"save\.dat(?:\.s[1-3])?",file), "unexpected captured filename")
+        if file in ("log.txt","trace.jsonl"):
+            require(row != start["previous_logs"].get(file), "stale raw log/trace despite cleared warning list")
         if public and file.startswith("save.dat"):
             continue  # Raw save hashes retained; bytes stay private.
         require(digest(safe(root/"raw", file)) == row, f"capture hash mismatch: {file}")
     require(set(("log.txt", "trace.jsonl")).issubset(cap["files"]), "missing raw log/trace")
     text = (root/"raw/log.txt").read_text(encoding="utf-8")
     require("\0" not in text and re.findall(r"^exit code: (\d+)$", text, re.M) == ["0"], "missing/failed/duplicate exit code")
-    require(not re.search(r"Segmentation|AddressSanitizer|runtime error:|no valid save|not loadable", text), "crash/rejected save in log")
+    bad_pattern = r"Segmentation|AddressSanitizer|runtime error:"
+    if start["fixture"] != "truncated.dat": bad_pattern += r"|no valid save|not loadable"
+    require(not re.search(bad_pattern,text), "crash/unexpected rejected save in log")
     commit = read(Path(kit)/"kit.json")["source"]["commit"]
     versions = re.findall(r"^ro-miyoo (\S+) start:", text, re.M)
     require(versions == [commit], "wrong/missing/multiple logged source versions")
@@ -504,6 +526,17 @@ def validate(kit, public=False):
         pending.append("ARM candidate not bound")
     for key in ("tester", "device", "onion", "cpu_policy", "volume"):
         if not isinstance(result.get(key), str) or not result[key].strip(): pending.append(f"missing {key}")
+    session_diagnostics = []
+    for folder in sorted((kit/"sessions").glob("*")):
+        if not folder.is_dir(): continue
+        if not (folder/"capture.json").is_file():
+            pending.append(f"unfinished session {folder.name}"); continue
+        try:
+            session_check(kit,folder.name,public)
+            session_diagnostics.append({"session":folder.name,"status":"consistent capture (not physical PASS)"})
+        except (ValueError,KeyError,TypeError,OSError) as error:
+            errors.append(f"session {folder.name}: {error}")
+            session_diagnostics.append({"session":folder.name,"status":"FAIL","reason":str(error)})
     checks = result.get("checks", [])
     require(isinstance(checks, list) and len(checks) == 6 and {c.get("id") for c in checks} == set(PHASES), "exactly P01..P06 required")
     for check in checks:
@@ -555,10 +588,7 @@ def validate(kit, public=False):
             for file in (before, after):
                 snap = read(file)
                 require(SHA.fullmatch(snap["save"]["sha256"]) and snap["save"]["bytes"] > 0, "snapshot has no save identity")
-                known = [row for session in (kit/"sessions").iterdir() if (session/"capture.json").is_file()
-                         for name,row in read(session/"capture.json")["files"].items() if name.startswith("save.dat")]
-                known += [{k:v[k] for k in ("sha256","bytes")} for v in read(kit/"fixtures.json").values()]
-                require(snap["save"] in known, "snapshot save is not a fixture/captured test save")
+                require(known_save(kit,snap["save"],public,valid_session=True), "snapshot save has no valid candidate session/fixture")
                 meta = read(kit/"kit.json")
                 require(snap["execution"]["exit"] == 0 and snap["execution"]["helper"] == meta["helper"]
                         and snap["execution"]["assets_sha256"] == meta["asset_inventory_sha256"], "unbound snapshot inspector/assets")
@@ -566,11 +596,12 @@ def validate(kit, public=False):
         except (ValueError, KeyError, TypeError, OSError) as error: errors.append(f"{action}: {error}")
     if result.get("owner_signoff") != "ACCEPT": pending.append("Yoshi signoff pending")
     return {"status": "FAIL" if errors or failed else ("BLOCKED" if pending else "READY FOR HUMAN REVIEW"),
-            "errors": errors, "failed_checks": failed, "pending": pending,
+            "errors": errors, "failed_checks": failed, "pending": pending, "session_diagnostics":session_diagnostics,
             "limits": "Mechanical consistency only; observations, snapshot provenance and build record need independent human review. Camera matrix/additional device gates remain separate."}
 
 
 def png_check(path):
+    require(Path(path).stat().st_size <= 4*1024*1024, "PNG file exceeds size limit")
     data = Path(path).read_bytes()
     require(0 < len(data) <= 4*1024*1024 and data[:8] == b"\x89PNG\r\n\x1a\n", "bounded PNG required")
     pos = 8; kinds = []; width = height = None; compressed = bytearray(); channels = 0
@@ -692,7 +723,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__); sub = p.add_subparsers(dest="command",required=True)
     s = sub.add_parser("init"); s.add_argument("--repo",required=True); s.add_argument("--assets",required=True); s.add_argument("--helper",required=True); s.add_argument("--out",required=True)
     s = sub.add_parser("bind"); s.add_argument("--kit",required=True); s.add_argument("--binary",required=True); s.add_argument("--package",required=True); s.add_argument("--build-record",required=True)
-    s = sub.add_parser("begin"); s.add_argument("--kit",required=True); s.add_argument("--app",required=True); s.add_argument("--session",required=True); s.add_argument("--fixture",required=True,choices=("new-character","resume",*FIXTURES))
+    s = sub.add_parser("begin"); s.add_argument("--kit",required=True); s.add_argument("--app",required=True); s.add_argument("--session",required=True); s.add_argument("--fixture",required=True,choices=("new-character","resume",*FIXTURES,"truncated.dat"))
     s = sub.add_parser("capture"); s.add_argument("--kit",required=True); s.add_argument("--session",required=True); s.add_argument("--save",action="append",default=[])
     s = sub.add_parser("snapshot"); s.add_argument("--kit",required=True); s.add_argument("--helper",required=True); s.add_argument("--assets",required=True); s.add_argument("--save",required=True); s.add_argument("--out",required=True)
     s = sub.add_parser("compare"); s.add_argument("--before",required=True); s.add_argument("--after",required=True); s.add_argument("--out",required=True); s.add_argument("--action",required=True,choices=("buy2","use1","sell1","str1","reload"))

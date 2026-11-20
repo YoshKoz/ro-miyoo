@@ -250,9 +250,12 @@ class KitTests(unittest.TestCase):
             refs={}
             for j,(label,body) in enumerate((("before",before),("after",after))):
                 # Native-inspector provenance is mocked ONLY in this explicitly synthetic transport test.
-                raw=self.kit/"sessions/s1/raw"/f"synthetic-{i}-{j}.dat";raw.write_text(json.dumps(body))
-                sha=k.digest(raw);cap["files"]["save.dat.synthetic-"+str(i)+"-"+str(j)]=sha
-                raw.rename(raw.parent/("save.dat.synthetic-"+str(i)+"-"+str(j)))
+                sid=f"checkpoint-{i}-{j}";folder=self.kit/"sessions"/sid;(folder/"raw").mkdir(parents=True)
+                begin=k.read(self.kit/"sessions/s1/begin.json");begin["id"]=sid;k.write(folder/"begin.json",begin)
+                checkpoint=copy.deepcopy(cap);checkpoint["id"]=sid;checkpoint["begin_sha256"]=k.digest(folder/"begin.json")
+                for name in ("log.txt","trace.jsonl"):shutil.copyfile(self.kit/"sessions/s1/raw"/name,folder/"raw"/name)
+                raw=folder/"raw/save.dat";raw.write_text(json.dumps(body));sha=k.digest(raw)
+                checkpoint["files"]["save.dat"]=sha;k.write(folder/"capture.json",checkpoint)
                 doc=self.state(body);doc["save"]=sha
                 name=f"states/{action}-{label}.json";k.write(self.kit/name,doc);refs[label]=name
             self.result["state_checks"][action]=refs
@@ -323,6 +326,51 @@ class KitTests(unittest.TestCase):
         with self.assertRaises(ValueError):k.png_check(bad)
         bad.write_bytes(b"not PNG")
         with self.assertRaises(ValueError):k.png_check(bad)
+
+    def test_unreferenced_failed_capture_cannot_be_cherry_picked_away(self):
+        self.bind();self.session(body=log(self.commit)+"Segmentation fault\n")
+        self.assertEqual(k.validate(self.kit)["status"],"FAIL")
+
+    def test_planned_corrupt_fixture_refusal_is_distinct_from_crash(self):
+        self.bind();self.session(body=log(self.commit)+"no valid save; isolated fixture rejected\n")
+        root=self.kit/"sessions/s1";begin=k.read(root/"begin.json");begin["fixture"]="truncated.dat";replace(root/"begin.json",begin)
+        cap=k.read(root/"capture.json");cap["begin_sha256"]=k.digest(root/"begin.json");replace(root/"capture.json",cap)
+        k.session_check(self.kit,"s1")
+        raw=root/"raw/log.txt";raw.write_text(raw.read_text()+"Segmentation fault\n")
+        cap["files"]["log.txt"]=k.digest(raw);replace(root/"capture.json",cap)
+        with self.assertRaises(ValueError):k.session_check(self.kit,"s1")
+
+    def test_binding_checks_for_a_concurrently_changed_artifact(self):
+        from unittest.mock import patch
+        original=k.digest;seen=0
+        def mutate(path):
+            nonlocal seen
+            if Path(path)==self.binary:
+                seen+=1
+                if seen==2:self.binary.write_bytes(b"changed during binding")
+            return original(path)
+        with patch.object(k,"digest",side_effect=mutate):
+            with self.assertRaises(ValueError):self.bind()
+        self.assertFalse((self.kit/"binding.json").exists())
+
+    def test_edited_warning_list_cannot_hide_stale_raw_capture(self):
+        self.bind();self.session()
+        k.begin(argparse.Namespace(kit=self.kit,app=self.app,session="s2",fixture="new-character"))
+        k.capture(argparse.Namespace(kit=self.kit,session="s2",save=[]))
+        path=self.kit/"sessions/s2/capture.json";bad=k.read(path);bad["warnings"]=[];replace(path,bad)
+        with self.assertRaises(ValueError):k.session_check(self.kit,"s2")
+
+    def test_wrong_candidate_save_is_not_valid_numeric_evidence(self):
+        self.bind();self.session(body=log("e"*40))
+        raw=self.kit/"sessions/s1/raw/save.dat";raw.write_text("synthetic checkpoint")
+        path=self.kit/"sessions/s1/capture.json";cap=k.read(path);row=k.digest(raw);cap["files"]["save.dat"]=row;replace(path,cap)
+        self.assertTrue(k.known_save(self.kit,row))
+        self.assertFalse(k.known_save(self.kit,row,valid_session=True))
+
+    def test_capture_manifest_cannot_name_arbitrary_private_files(self):
+        self.bind();self.session();path=self.kit/"sessions/s1/capture.json";bad=k.read(path)
+        bad["files"]["save.dat.secret"]={"sha256":"f"*64,"bytes":100};replace(path,bad)
+        with self.assertRaises(ValueError):k.session_check(self.kit,"s1",public=True)
 
     def test_helper_missing_content_retains_not_run_exit(self):
         from unittest.mock import patch
