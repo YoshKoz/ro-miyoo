@@ -214,3 +214,12 @@ qemu-user`. `ARM_CORE_ONLY=1 bash build.sh armtest` now honors MIYOO_CROSS from
 env.sh and runs five static Cortex-A7 engine suites. Missing compiler/emulator
 returns 77, not PASS. Core-only explicitly does not run the legacy SDL shim:
 no renderer/audio, timing, device-start or physical acceptance follows from QEMU.
+
+Private packages are now written with tools/package_zip.py (Python standard
+library) so Korean asset names carry the real ZIP UTF-8 flag. Info-ZIP on this
+host omitted that flag even with -UN=UTF8; the real playtest binding detected
+37 misdecoded names despite byte-identical files. No asset renaming/checker
+loosening. Required regressions: tools/test_package_zip.py normally and -O;
+writer preserves executable mode/empty directories and refuses existing outputs,
+symlink inputs and save files. The package step still uses its own fresh build
+staging area; never point it at a personal app directory.
