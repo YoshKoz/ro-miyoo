@@ -1,0 +1,12 @@
+db: 20 monsters from /home/g14-user1/vis033-private/20261120/candidate-assets/db
+ro-miyoo dev start: map=/home/g14-user1/vis033-private/20261120/candidate-assets/maps/prt_in.rmap assets=/home/g14-user1/vis033-private/20261120/candidate-assets MemAvailable=15001556 kB
+loaded save /home/g14-user1/vis033-private/20261120/targeted-after/interior-tool/4/disposable.dat
+map prt_in 300x200, 0 monsters, 27 warps, bgm 08.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+decor: 284 types, 637 placements
+init done: VmRSS=40488 kB
+shot /home/g14-user1/vis033-private/20261120/targeted-after/interior-tool/4/frame.ppm: ok
+exit: 0 s, avg fps=0.0, peak VmHWM=41872 kB
+startup cleanup ok

@@ -13,7 +13,13 @@ Stand 20 november 2026. Gelezen basis-main voor PKG-034 `9951140e532387350f3b1ad
 
 De eerdere 8–12-pakkettenraming was een schatting voor deze eerste stabiele slice, geen actuele resttelling of garantie voor alle RO-inhoud. Windows-savevraag en GitHub-Actions-budget blijven afzonderlijke restpunten.
 
-## Laatste bewezen resultaat
+## VIS-033 — nieuw hostresultaat en overdracht
+
+[PR107](https://github.com/YoshKoz/ro-miyoo/pull/107) implementeert cameragerichte gebouwen/muren en een begrensde RDE4-cache; RDE3 blijft werken. [Eigen bewijs](../playtest-results/2026-11-20-vis033/implementation/RESULTS.md): GCC/Clang standaard/hostcheck/content/shops/UI32, afzonderlijk acht goldens per compiler, 540 ARMchecks, echte package/kitbinding en alle 14 kaarten/9202 view-PNGs. Vijf vaste checkpoints×acht hoeken voor/na; 40/40 legacyframes bytegelijk. Hoogste gemeten host-decorcache 2984626 bytes, geen totale Miyoo-RAM-claim. Nieuw pakket circa 534MiB, fysiek NOT RUN. VIS blijft BLOCKED op apparaatacceptatie.
+
+Oud testpakket/kit: [private release](https://github.com/YoshKoz/ro-miyoo/releases/tag/playtest-20261120-4d9a5a1d), ongewijzigd. Nieuwe kandidaat/kit/checkpoint-/beeldbundel is lokaal gereed; extra private upload wacht op afzonderlijke expliciete toestemming na automatische afwijzing. Rond oude en nieuwe apparaatproeven apart af. Na merge107 is Codex' bronclaim vrij; device-AI claimt eigen bewijs, geen gedeelde bron/docs tegelijk wijzigen.
+
+## Eerder bewezen resultaat
 
 [Definitief PR94-dossier](../playtest-results/2026-11-20-pr94-final/RESULTS.md): 35 gerichte uitvoeringen PASS op de uiteindelijke code. GCC/Clang -Werror standaard, 199/199 contentchecks, echte shops, directe hostcheck, echte UI32/32, normale/-O tooling/bord/inputtests, screenshotregressies en ShellCheck. De echte UI slaat goldens met echte maps bewust over; daarom zijn per compiler **apart alle acht synthetische goldens PASS**. Geen baselinewijziging.
 
@@ -28,7 +34,7 @@ Host/dummy-SDL- en sanitizer-RAM zijn geen Miyoo-meting. Leakdetectie stond uit,
 | PIPE-032 | **Done, PR #98**; bronclaim vrijgegeven | Geen actieve implementatie; regressies blijven verplicht bij wijzigingen |
 | Gedeelde instructies/status | PKG-034 afgerond; volgende integrator/uitvoerder reserveert expliciet eigen bestanden | SAMENWERKING.md, OPENSTAAND.md, progress.md, CHANGELOG.md, gegenereerd BOARD.md |
 | Windows #84/#93 | Andere AI kan raw bewijs onderzoeken na zichtbare claim; eerst scope bevestigen | eigen bewijs/issue; eventuele core/savefix apart reserveren |
-| VIS-033 / assets / regio | Nog geen implementatieclaim; na PIPE-032 expliciet reserveren | alleen de betreffende kaart/Track B-touchpoints |
+| VIS-033 | Hostfix getest via PR107; bronclaim bij Codex tot merge, daarna apparaatbewijs met Yoshi/device-AI | zie VIS-033-WERKPAKKET; geen overlap met PR105/106 |
 | Apparaat-/fysiek werk | Aangewezen LAN/Miyoo-AI voor metingen; Yoshi voor hand-play | bestaande device-/playtestprocedures; geen overlap met actieve converterbestanden |
 
 Claim één taak tegelijk. Meld concrete AI/sessie, basis/head, eigen branch/werkmap, exacte bestanden, tests en bewijs in kaart/issue. Nieuwe naam is niet automatisch vrij; gedeelde docs niet onafhankelijk op twee branches aanpassen. Na mainwijziging eerst herlezen/verschil beoordelen, nooit blind pull/reset in een vuile checkout.
@@ -74,7 +80,7 @@ Gebruik de reeds geïnstalleerde SDK, niet opnieuw het historische herstelplan.
 3. Voor een nieuwe geclaimde bronwijziging: native GCC/Clang tests/hostcheck,
    waar relevant ARM_CORE_ONLY-tests, strikte ARM-build en private package;
    bron/tree/versie, ELF/closure en hashes vastleggen. Hergebruik geen oud
-   kandidaatbewijs voor een andere binary; geen assets/ZIP in GitHub-release.
+   kandidaatbewijs voor een andere binary; geen clientassets/ZIP in Git-bronhistorie; private release-overdracht uitsluitend met expliciete eigenaarstoestemming.
 4. De aangewezen device-AI reserveert eigen bewijs en volgt PLAYTEST-AI en
    device-harness-hardening: benoemde kandidaat -> preflight -> shops/camera.
    Yoshi doet daarna de fysieke P01–P06, corrupt-save-geval en vijf Onion-cycli.

@@ -1,0 +1,25 @@
+decor: 249 types, 1302 placements
+{"cycle":0,"yaw":0,"cold_ms":24.3573,"warm_ms":0.4716,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":0,"yaw":1,"cold_ms":0.8250,"warm_ms":0.7000,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":0,"yaw":2,"cold_ms":0.6293,"warm_ms":0.6114,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":0,"yaw":3,"cold_ms":0.6323,"warm_ms":0.6329,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":0,"yaw":4,"cold_ms":0.6098,"warm_ms":0.6150,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":0,"yaw":5,"cold_ms":0.7294,"warm_ms":0.6499,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":0,"yaw":6,"cold_ms":0.6115,"warm_ms":0.5901,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":0,"yaw":7,"cold_ms":0.6660,"warm_ms":0.6630,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":1,"yaw":0,"cold_ms":0.4278,"warm_ms":0.4482,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":1,"yaw":7,"cold_ms":0.6682,"warm_ms":0.6500,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":1,"yaw":6,"cold_ms":0.6020,"warm_ms":0.5631,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":1,"yaw":5,"cold_ms":0.6173,"warm_ms":0.6064,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":1,"yaw":4,"cold_ms":0.6736,"warm_ms":0.6322,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":1,"yaw":3,"cold_ms":0.6970,"warm_ms":0.6293,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":1,"yaw":2,"cold_ms":0.6343,"warm_ms":0.6487,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":1,"yaw":1,"cold_ms":0.6923,"warm_ms":0.7060,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":2,"yaw":0,"cold_ms":0.4220,"warm_ms":0.4194,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":2,"yaw":1,"cold_ms":0.7342,"warm_ms":0.7025,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":2,"yaw":2,"cold_ms":0.6636,"warm_ms":0.6631,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":2,"yaw":3,"cold_ms":0.6491,"warm_ms":0.6389,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":2,"yaw":4,"cold_ms":0.6176,"warm_ms":0.6250,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":2,"yaw":5,"cold_ms":0.6636,"warm_ms":0.6275,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":2,"yaw":6,"cold_ms":0.5768,"warm_ms":0.5969,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}
+{"cycle":2,"yaw":7,"cold_ms":0.6631,"warm_ms":0.6900,"warm_loads":0,"resident_rgb565":3559450,"peak_rgb565":3559450,"loads":6,"evictions":0}

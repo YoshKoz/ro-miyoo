@@ -1,0 +1,45 @@
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.004s
+
+OK
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.004s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.003s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.003s
+
+OK
+missing or corrupt /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/sprites/novice_m_body.rspr
+player sprites not found in /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets, using the placeholder
+missing or corrupt /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/sprites/npc_portal.rspr
+missing or corrupt /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/sprites/novice_m_body.rspr
+player sprites not found in /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets, using the placeholder
+missing or corrupt /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/sprites/npc_portal.rspr
+.missing or corrupt /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/sprites/novice_m_body.rspr
+player sprites not found in /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets, using the placeholder
+missing or corrupt /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/sprites/poring.rspr
+missing or corrupt /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/sprites/lunatic.rspr
+missing or corrupt /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/sprites/fabre.rspr
+0 of 3 monster sprites found, the rest use placeholders
+no ground mesh for /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /home/g14-user1/vis033-camera-decor/build/shot-test-5fnicx2i/assets/sprites/npc_portal.rspr
+.
+----------------------------------------------------------------------
+Ran 2 tests in 8.447s
+
+OK
