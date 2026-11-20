@@ -5,6 +5,7 @@ Selected changes from git history and the recorded tests. No release has been pu
 ## 2026-11-20 — QA-035 physical playtest preparation
 - Add a host-only game-API fixture/route inspector, per-launch candidate/runtime identity checks, immutable raw capture, numeric state comparisons and allowlisted evidence export with independent checksum validation.
 - Preserve FAIL/BLOCKED/NOT RUN and require actual Yoshi observations; retained legacy checker is structural only. No gameplay/runtime changes or device/ARM acceptance inferred.
+- Verify 35 broad host command groups and 11 final targeted groups; all 36 kit tests pass normally/-O. Full raw logs and retained review regression: playtest-results/2026-11-20-qa035/.
 - Give Yoshi and his AI one current runbook, corrected prices/SP/log-rotation guidance, extended coverage checklist and a scoped GitHub results/review handoff. SDK-host build and physical/device gates remain separate.
 
 ## 2026-11-20 — PIPE-032 scanner integration (merged #98)
