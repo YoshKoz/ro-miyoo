@@ -143,3 +143,13 @@ bewijsbestanden en volgt PLAYTEST-AI. Daarna Yoshi's fysieke hand-play.
 VIS-033/art/regio en Windows #84 blijven aparte taken; geen nieuwe stage gate
 of fysieke kaart gesloten. Een uitvoerder wijzigt gedeelde docs alleen als
 opnieuw benoemde integrator, anders voorstel in eigen bewijs-PR.
+
+## Actief groot VIS-033-pakket
+
+Expliciete eigenaaropdracht: [VIS-033-WERKPAKKET.md](VIS-033-WERKPAKKET.md),
+negen delen A–I, eigenaar/integrator codex-vis033-20261120. Eén branch/kaart,
+geen gelijktijdige edits met de apparaat-AI. Broninventaris14/274/geen ontbrekende
+verwijzingen en eerste 24 defaultspawncaptures uitgevoerd. Gerichte landmarks,
+representatiekeuze en implementatie blijven open; geen fictieve renderer-PASS.
+Bestaande SDK en Yoshi's oude kandidaat behouden; nieuwe code/assets/pakket
+krijgen later een eigen identiteit en bewijs. Actuele claim staat in #92.
