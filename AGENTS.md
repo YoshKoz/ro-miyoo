@@ -5,6 +5,8 @@
 You are working on **RO Miyoo**, an offline single-player C99 Ragnarok Online game for the **Miyoo Mini Plus (Onion OS)**.
 Keep your workflow simple, clean, and strictly scoped.
 
+**Current task queue:** follow the coordinated cards/claims in BOARD.md and SAMENWERKING.md. The checked feature roadmap below records the implemented baseline; do not restart completed work from an old handoff.
+
 ## 1. Core Technical Constraints (Never Break These)
 - **Language & Rendering:** Pure C99, software rendering (640x480 RGB565), no OpenGL, no external server or database.
 - **Hardware Budget:** Target ~60 FPS and keep peak memory well below **48 MB** on the Miyoo Mini Plus (ARMv7 Cortex-A7).
@@ -19,7 +21,8 @@ Keep your workflow simple, clean, and strictly scoped.
 4. **Verify your work** before finishing:
    - Always run: `bash build.sh test` (must pass with 0 errors and 0 compiler warnings).
    - If SDL2 dev libraries are installed on the host, also run: `bash tools/hostcheck.sh`.
-   - Update `CHANGELOG.md` with a short, factual bullet point of what changed.
+   - For changes to `tools/ro_db.py` or `tools/ro_mob_scan.py`, also run `tools/test_ro_db_pipeline.py` normally and with `-O`, using the existing converter interpreter with PyYAML (`/usr/bin/python3` on the validated WSL host). Missing coverage/dependencies are BLOCKED, not PASS; do not install automatically without existing owner authorization.
+   - Update `CHANGELOG.md` with a short, factual bullet point of what changed. Only the assigned integrator edits shared instructions/changelog/BOARD; another agent supplies a proposal. After every package record actual tests, remaining work, exact file ownership and next step in the current collaboration handoff. Mark review before merge and Done only after accepted merge.
 5. **Report to Yoshi in plain language** (see Section 4).
 
 ## 3. Active Roadmap (Work Top-to-Bottom)

@@ -43,6 +43,8 @@ from pathlib import Path
 
 import yaml
 
+from ro_mob_scan import collect_spawns
+
 # src/map/mob.hpp @ 1ca3e77009
 AI_MODE = {
     "01": 0x81, "02": 0x83, "03": 0x1089, "04": 0x3885, "05": 0x2085, "06": 0, "07": 0x108B, "08": 0x7085,
@@ -113,6 +115,35 @@ def parse_heal(script: str) -> tuple[int, int, int, int]:
     return hp[0], hp[1], sp[0], sp[1]
 
 
+# Legacy CI sprite catalogue, never fabricated map spawns: Poring/Pupa/Lunatic/Drops.
+FALLBACK_MOB_IDS = (1002, 1008, 1063, 1113)
+
+
+def select_mob_ids(npc_files, maps, spawns, npc_tree_present):
+    """Cross-check scanner IDs/amounts against the converter before touching outputs."""
+    parsed = {}
+    for map_name in set(maps):
+        for row in spawns[map_name]:
+            if len(row) != 8 or any(type(v) is not int or not 0 <= v <= limit
+                                     for v, limit in zip(row, (65535,) * 6 + (4294967295,) * 2)):
+                raise SystemExit(f"invalid binary spawn fields for {map_name}")
+            key = (map_name, row[0])
+            parsed[key] = parsed.get(key, 0) + row[1]
+    if not npc_files:
+        if npc_tree_present or parsed:
+            raise SystemExit("NPC tree is empty or inconsistent; refusing catalogue fallback")
+        print("NPC scripts absent: four-mob catalogue fallback only; no map spawns invented", file=sys.stderr)
+        return list(FALLBACK_MOB_IDS)
+    if any(not path.is_file() for path in npc_files):
+        raise SystemExit("spawn input disappeared; refusing catalogue fallback")
+    report = collect_spawns(npc_files, set(maps), {})
+    scanned = {(m, mob_id): int(info["count"])
+               for m, mobs in report["maps"].items() for mob_id, info in mobs.items()}
+    if scanned != parsed:
+        raise SystemExit("scanner and converter spawn amounts disagree; refusing inconsistent output")
+    return [entry["id"] for entry in report["unique_mobs"]]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rathena", required=True, type=Path)
@@ -175,7 +206,7 @@ def main():
 
     # monsters used by the spawns
     mob_db = {e["Id"]: e for f in find(a.rathena, "mob_db.yml") for e in load_yaml_body(f)}
-    used_ids = sorted({s[0] for m in maps for s in spawns[m]})
+    used_ids = select_mob_ids(npc_files, maps, spawns, (a.rathena / "npc").exists())
     mobs = []
     for i in used_ids:
         e = mob_db.get(i)
