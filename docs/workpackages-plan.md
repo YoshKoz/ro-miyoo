@@ -255,6 +255,7 @@ Alle 50 werkpakketten (`WP-A11` t/m `WP-A60`) blijven strikt binnen de bestandsg
 - **Bestanden:** `engine/render.c`, `engine/test_ui.c`.
 
 #### `WP-B09` — `TODO §1`: Interieur-Muren (`prt_in`) & Grote Gebouw-Billboards bij Camera-Rotatie
+- **Actuele uitvoering:** VIS-033 volgens [VIS-033-WERKPAKKET.md](VIS-033-WERKPAKKET.md), negen delen met expliciete bron-, budget-, compatibiliteits- en hardwarecriteria. De oude korte omschrijving hieronder bepaalt geen automatische oorzaak voor ieder zwart vlak.
 - **Doel:** Pak de zwarte wiggen in `prt_in` (`TODO §1`: gedropte muur-modellen) en de camera-oriëntatie van grote gebouwen aan in de decor-converter.
 - **Taken:**
   1. Onderzoek en verfijn de `--exclude` filterlijst en muur-geometrie in `tools/ro_decor.py` zodat interieurs zoals `prt_in` geen zwarte gaten tonen waar muur-modellen horen.
