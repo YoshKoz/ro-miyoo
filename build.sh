@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|arm|armtest|bench|package|all]
+# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|playtest-fixtures|arm|armtest|bench|package|all]
 #
 # Paths are configurable through the environment (defaults in brackets):
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
@@ -144,6 +144,9 @@ test_() {
     (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_jobs && ./ro_uiwin && ./ro_rule_bounds)
     python3 tools/test_mob_scan.py
     python3 tools/test_save_dump.py
+    playtest_fixtures
+    python3 tools/test_physical_evidence.py
+    python3 tools/test_playtest_kit.py
     # the decor tests need numpy/pillow, which the CI's system python lacks
     if python3 -c 'import numpy, PIL' 2>/dev/null; then python3 tools/test_decor.py
     elif command -v uv >/dev/null 2>&1; then uv run --quiet --with numpy --with pillow python tools/test_decor.py
@@ -172,6 +175,12 @@ shops() {
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_shop engine/core.c engine/ro_jobs.c engine/assets.c engine/ui.c engine/render.c \
         engine/soft_gfx.c engine/atlas.c engine/test_shop.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
     ./build/ro_shop "$@"
+}
+
+# Native helper only: creates disposable saves and reads route/state data through the real core API.
+playtest_fixtures() {
+    mkdir -p build
+    "$CC" "${CFLAGS[@]}" -o build/playtest_fixture engine/core.c engine/ro_jobs.c engine/tool_playtest_fixture.c -lm
 }
 
 host() {
@@ -340,6 +349,7 @@ case "${1:-all}" in
     content) content ;;
     shops) shift; shops "$@" ;;
     host) host ;;
+    playtest-fixtures) playtest_fixtures ;;
     ui) ui ;;
     arm) arm ;;
     armtest) bash tools/arm_qemu_test.sh ;;
