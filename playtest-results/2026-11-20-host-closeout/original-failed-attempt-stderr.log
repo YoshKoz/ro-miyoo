@@ -5,34 +5,10 @@
 build.sh: line 101: uv: command not found
 
 === standard-gcc exit=1 status=FAIL ===
-............
-----------------------------------------------------------------------
-Ran 12 tests in 0.012s
-
-OK
-test_newer_version_is_flagged_not_refused (__main__.SaveDump.test_newer_version_is_flagged_not_refused) ... ok
-test_refuses_non_saves_and_v1 (__main__.SaveDump.test_refuses_non_saves_and_v1) ... ok
-test_tool_layout_matches_engine_version (__main__.SaveDump.test_tool_layout_matches_engine_version)
-The tool must at least understand the version the engine writes. ... ok
-test_v2_uses_item_types_and_no_map_name (__main__.SaveDump.test_v2_uses_item_types_and_no_map_name) ... ok
-test_v3_has_no_colours_or_equipment (__main__.SaveDump.test_v3_has_no_colours_or_equipment) ... ok
-test_v4_has_no_equipment_fields (__main__.SaveDump.test_v4_has_no_equipment_fields) ... ok
-test_v5_shows_no_job_block (__main__.SaveDump.test_v5_shows_no_job_block) ... ok
-test_v6_has_no_additional_slots (__main__.SaveDump.test_v6_has_no_additional_slots) ... ok
-test_v6_shows_job_and_equipment (__main__.SaveDump.test_v6_shows_job_and_equipment) ... ok
-test_v7_has_no_v8_state (__main__.SaveDump.test_v7_has_no_v8_state) ... ok
-test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) ... ok
-test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
-
-----------------------------------------------------------------------
-Ran 12 tests in 0.014s
-
-OK
-......
-----------------------------------------------------------------------
-Ran 6 tests in 0.017s
-
-OK
+engine/test_rule_bounds.c: In function ‘job_bounds’:
+engine/test_rule_bounds.c:42:13: error: non-floating-point argument in call to function ‘__builtin_isfinite’
+   42 |             CHECK(isfinite(ro_player_atk_cd(&p)) && ro_player_atk_cd(&p) > 0,
+      |             ^~~~~
 
 === content-gcc exit=0 status=PASS ===
 
@@ -41,54 +17,36 @@ OK
 === hostcheck-gcc exit=0 status=PASS ===
 .......................
 ----------------------------------------------------------------------
-Ran 23 tests in 0.018s
+Ran 23 tests in 0.019s
 
 OK
 .......................
 ----------------------------------------------------------------------
-Ran 23 tests in 0.018s
+Ran 23 tests in 0.023s
 
 OK
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 0.046s
+Ran 15 tests in 0.026s
 
 OK
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 0.013s
+Ran 15 tests in 0.016s
 
 OK
 
 === standard-clang exit=1 status=FAIL ===
-............
-----------------------------------------------------------------------
-Ran 12 tests in 0.011s
-
-OK
-test_newer_version_is_flagged_not_refused (__main__.SaveDump.test_newer_version_is_flagged_not_refused) ... ok
-test_refuses_non_saves_and_v1 (__main__.SaveDump.test_refuses_non_saves_and_v1) ... ok
-test_tool_layout_matches_engine_version (__main__.SaveDump.test_tool_layout_matches_engine_version)
-The tool must at least understand the version the engine writes. ... ok
-test_v2_uses_item_types_and_no_map_name (__main__.SaveDump.test_v2_uses_item_types_and_no_map_name) ... ok
-test_v3_has_no_colours_or_equipment (__main__.SaveDump.test_v3_has_no_colours_or_equipment) ... ok
-test_v4_has_no_equipment_fields (__main__.SaveDump.test_v4_has_no_equipment_fields) ... ok
-test_v5_shows_no_job_block (__main__.SaveDump.test_v5_shows_no_job_block) ... ok
-test_v6_has_no_additional_slots (__main__.SaveDump.test_v6_has_no_additional_slots) ... ok
-test_v6_shows_job_and_equipment (__main__.SaveDump.test_v6_shows_job_and_equipment) ... ok
-test_v7_has_no_v8_state (__main__.SaveDump.test_v7_has_no_v8_state) ... ok
-test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) ... ok
-test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
-
-----------------------------------------------------------------------
-Ran 12 tests in 0.013s
-
-OK
-......
-----------------------------------------------------------------------
-Ran 6 tests in 0.027s
-
-OK
+engine/test_rule_bounds.c:42:28: error: floating point classification requires argument of floating point type (passed in 'int')
+   42 |             CHECK(isfinite(ro_player_atk_cd(&p)) && ro_player_atk_cd(&p) > 0,
+      |                            ^~~~~~~~~~~~~~~~~~~~
+/usr/include/math.h:1131:43: note: expanded from macro 'isfinite'
+ 1131 | #  define isfinite(x) __builtin_isfinite (x)
+      |                                           ^
+engine/test_rule_bounds.c:9:44: note: expanded from macro 'CHECK'
+    9 | #define CHECK(c, msg) do { checks++; if (!(c)) { \
+      |                                            ^
+1 error generated.
 
 === content-clang exit=0 status=PASS ===
 
@@ -97,7 +55,7 @@ OK
 === hostcheck-clang exit=0 status=PASS ===
 .......................
 ----------------------------------------------------------------------
-Ran 23 tests in 0.020s
+Ran 23 tests in 0.023s
 
 OK
 .......................
@@ -107,12 +65,12 @@ Ran 23 tests in 0.019s
 OK
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 0.027s
+Ran 15 tests in 0.017s
 
 OK
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 0.012s
+Ran 15 tests in 0.013s
 
 OK
 
@@ -133,35 +91,35 @@ OK
 === test_device_harness exit=0 status=PASS ===
 ....................................................
 ----------------------------------------------------------------------
-Ran 52 tests in 12.356s
+Ran 52 tests in 12.250s
 
 OK
 
 === test_device_harness-O exit=0 status=PASS ===
 ....................................................
 ----------------------------------------------------------------------
-Ran 52 tests in 10.039s
+Ran 52 tests in 13.254s
 
 OK
 
 === test_board exit=0 status=PASS ===
 ....................
 ----------------------------------------------------------------------
-Ran 20 tests in 0.024s
+Ran 20 tests in 0.030s
 
 OK
 
 === test_board-O exit=0 status=PASS ===
 ....................
 ----------------------------------------------------------------------
-Ran 20 tests in 0.024s
+Ran 20 tests in 0.031s
 
 OK
 
 === test_physical_evidence exit=0 status=PASS ===
 .....
 ----------------------------------------------------------------------
-Ran 5 tests in 0.008s
+Ran 5 tests in 0.006s
 
 OK
 
@@ -175,28 +133,28 @@ OK
 === test_local_client_inputs exit=0 status=PASS ===
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.022s
+Ran 6 tests in 0.024s
 
 OK
 
 === test_local_client_inputs-O exit=0 status=PASS ===
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.095s
+Ran 6 tests in 0.094s
 
 OK
 
 === test_stage_local_client_inputs exit=0 status=PASS ===
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.023s
+Ran 8 tests in 0.024s
 
 OK
 
 === test_stage_local_client_inputs-O exit=0 status=PASS ===
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.095s
+Ran 8 tests in 0.101s
 
 OK
 

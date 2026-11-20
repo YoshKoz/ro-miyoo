@@ -24,6 +24,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/private-runtime-inputs.stdout",
+        "sha256": "53ca92ace851807146c878383c271d2a3e245868207d0ef26a5f9a799992105d"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/private-runtime-inputs.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
     }
   },
   {
@@ -52,6 +62,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/assets.stdout",
+        "sha256": "3027b19f3eead2d7d91f5b76f472a36b168af56c55cae1269cef3a880ac66a35"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/assets.stderr",
+        "sha256": "500c357331ef49fb945fd36d61211815012713fa053bf7ad2cd7621d7bf14772"
+      }
     }
   },
   {
@@ -82,6 +102,16 @@
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
       "CC": "gcc",
       "EXTRA_CFLAGS": "-Werror"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/standard-gcc.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/standard-gcc.stderr",
+        "sha256": "c4bad656aa15050677e179816aa2b0bd863aeed2754f1de2b322094c8971de7a"
+      }
     }
   },
   {
@@ -112,6 +142,16 @@
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
       "CC": "gcc",
       "EXTRA_CFLAGS": "-Werror"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/content-gcc.stdout",
+        "sha256": "6ca2c5785ee53a6aa36b3b2a26f1b9a5fe6f8778f37407be645438c4bb31e5ae"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/content-gcc.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
     }
   },
   {
@@ -142,6 +182,16 @@
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
       "CC": "gcc",
       "EXTRA_CFLAGS": "-Werror"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/shops-gcc.stdout",
+        "sha256": "274584c8aced5ab5a07d27a786726069e874a715f55c953e26005a36f30d939a"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/shops-gcc.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
     }
   },
   {
@@ -170,6 +220,16 @@
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
       "CC": "gcc"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/hostcheck-gcc.stdout",
+        "sha256": "09436abdded108e63e17b9939ea19cbd76712bf05139f95afa203d501155dc3e"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/hostcheck-gcc.stderr",
+        "sha256": "53d843f4387dde956753c008bf63492d2d25a851bd177af8c438c4845c3d2a08"
+      }
     }
   },
   {
@@ -200,6 +260,16 @@
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
       "CC": "clang",
       "EXTRA_CFLAGS": "-Werror"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/standard-clang.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/standard-clang.stderr",
+        "sha256": "ee525df6009f055ba1ac1d0535433c9181fefd75101126deb88c507b0607c1e1"
+      }
     }
   },
   {
@@ -230,6 +300,16 @@
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
       "CC": "clang",
       "EXTRA_CFLAGS": "-Werror"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/content-clang.stdout",
+        "sha256": "6ca2c5785ee53a6aa36b3b2a26f1b9a5fe6f8778f37407be645438c4bb31e5ae"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/content-clang.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
     }
   },
   {
@@ -260,6 +340,16 @@
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
       "CC": "clang",
       "EXTRA_CFLAGS": "-Werror"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/shops-clang.stdout",
+        "sha256": "274584c8aced5ab5a07d27a786726069e874a715f55c953e26005a36f30d939a"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/shops-clang.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
     }
   },
   {
@@ -288,6 +378,16 @@
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
       "CC": "clang"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/hostcheck-clang.stdout",
+        "sha256": "774b7e48dd6e61df5334a21f8497c75a37c7a44c7ed6c23636a57dc3d527a937"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/hostcheck-clang.stderr",
+        "sha256": "92775d71fef168c73587b68e0c9e15c09ecc07404bb3ee4ec974c014fdb91127"
+      }
     }
   },
   {
@@ -315,6 +415,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/test_devtest_expectations.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/test_devtest_expectations.stderr",
+        "sha256": "2c37d50a88147ca2ebd5197d74ee37d462dab650d793512e849814c28d5a38f0"
+      }
     }
   },
   {
@@ -343,6 +453,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/test_devtest_expectations-O.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/test_devtest_expectations-O.stderr",
+        "sha256": "edb4e2159c923ea45a32656078835cdf531c3d7b414c670dd786978875cb0678"
+      }
     }
   },
   {
@@ -370,6 +490,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/test_device_harness.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/test_device_harness.stderr",
+        "sha256": "8d5d8b3377c61e3b60e40628d71851428260b76fa10304ef293a58deef718cfd"
+      }
     }
   },
   {
@@ -398,6 +528,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/test_device_harness-O.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/test_device_harness-O.stderr",
+        "sha256": "4c0e7a21a4694ed912aec26366eac952ba3d361dedb3d8a4b3d4bd7355d4adf5"
+      }
     }
   },
   {
@@ -425,6 +565,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/test_board.stdout",
+        "sha256": "894e9e777d415518ad8c98af3a96a1df4d31d522b357fbbb2cbd4106b8f3c3bb"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/test_board.stderr",
+        "sha256": "cec8806e24af4311cc4923143096493c92c663a9bb9d416a56143bce4abb75bb"
+      }
     }
   },
   {
@@ -453,6 +603,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/test_board-O.stdout",
+        "sha256": "894e9e777d415518ad8c98af3a96a1df4d31d522b357fbbb2cbd4106b8f3c3bb"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/test_board-O.stderr",
+        "sha256": "6c23fbb5662dbdc5c2e2d849e3bad26f758f6678e9d1d9cb5cfee9bd61a2e42c"
+      }
     }
   },
   {
@@ -480,6 +640,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/test_physical_evidence.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/test_physical_evidence.stderr",
+        "sha256": "1f11b6e880045ee35de832b81b45d06257342e13b5c79bbf0034379d4ca220b9"
+      }
     }
   },
   {
@@ -508,6 +678,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/test_physical_evidence-O.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/test_physical_evidence-O.stderr",
+        "sha256": "9f169aa04896ef0203477ff61d8d57406ec0dab00b71ec15cf38cdae22509147"
+      }
     }
   },
   {
@@ -535,6 +715,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/test_local_client_inputs.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/test_local_client_inputs.stderr",
+        "sha256": "c57bdec5f19166a93690118c71d5c3ee68b3bfc2827da2e950a0cdc421d4bd4f"
+      }
     }
   },
   {
@@ -563,6 +753,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/test_local_client_inputs-O.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/test_local_client_inputs-O.stderr",
+        "sha256": "6046464914a5f03cbd2b8b3ff7085e6c53dd1065f0dffca2ea04abcc5009ee61"
+      }
     }
   },
   {
@@ -590,6 +790,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/test_stage_local_client_inputs.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/test_stage_local_client_inputs.stderr",
+        "sha256": "2e7e95d82618f1ea08b0a24d61f374c3b161fb04ee47113d6baab1ebd15ac0a2"
+      }
     }
   },
   {
@@ -618,6 +828,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/test_stage_local_client_inputs-O.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/test_stage_local_client_inputs-O.stderr",
+        "sha256": "5b11223e5320c27a0dbfee6778278074da9130497ec6ae666ce278356b5c7e68"
+      }
     }
   },
   {
@@ -645,6 +865,16 @@
       "SDL_AUDIODRIVER": "dummy",
       "ASAN_OPTIONS": "detect_leaks=0",
       "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    },
+    "archived_streams": {
+      "stdout": {
+        "file": "outputs/remaining-work/first-attempt/shellcheck.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "file": "outputs/remaining-work/first-attempt/shellcheck.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
     }
   }
 ]

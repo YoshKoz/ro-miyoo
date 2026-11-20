@@ -29,9 +29,6 @@ assets: 28 wav files from data/conv
 assets: 6 bgm files from data/conv
 assets: game db from data/conv
 assets/maps/playtest.txt: 96x72, 30 monsters
-assets: no usable Malgun subsetter/source; using /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf (override with FONT=)
-assets: no uv, staging without an app icon
-151M	assets
 
 === assets-FONT-override exit=1 status=FAIL ===
 assets: RO sprites from data/conv
@@ -55,8 +52,6 @@ assets: 28 wav files from data/conv
 assets: 6 bgm files from data/conv
 assets: game db from data/conv
 assets/maps/playtest.txt: 96x72, 30 monsters
-assets: no uv, staging without an app icon
-151M	assets
 
 === standard-gcc exit=0 status=PASS ===
 ok   map parsed 16x12
@@ -776,7 +771,7 @@ ok   route prt_in warp 0 returns to prontera (prontera, 136,172)
 ALL SHOP CHECKS PASSED
 
 === hostcheck-gcc exit=0 status=PASS ===
-Host integration evidence: /work/build/hostcheck-QpKoCB3m
+Host integration evidence: /work/build/hostcheck-uDSAbA0G
 PASS continuous host loop: 22 checks; six warps, combat, loot, UI economy, save
 PASS cold process reload: separate executable invocation restores saved state
 PASS negative missing-warp: failure detected, no false-green verdict
@@ -831,7 +826,7 @@ PASS UI edge cancel/reload-2: 5 checks
 PASS UI edge cancel/reload-3: 5 checks
 PASS UI edge cancel/reload-4: 5 checks
 PASS UI edge cancel/reload-5: 5 checks
-Host integration and all negative cases passed. Evidence: /work/build/hostcheck-QpKoCB3m
+Host integration and all negative cases passed. Evidence: /work/build/hostcheck-uDSAbA0G
 
 === standard-clang exit=0 status=PASS ===
 ok   map parsed 16x12
@@ -1551,7 +1546,7 @@ ok   route prt_in warp 0 returns to prontera (prontera, 136,172)
 ALL SHOP CHECKS PASSED
 
 === hostcheck-clang exit=0 status=PASS ===
-Host integration evidence: /work/build/hostcheck-B2DpR0lA
+Host integration evidence: /work/build/hostcheck-GuXO4LXF
 PASS continuous host loop: 22 checks; six warps, combat, loot, UI economy, save
 PASS cold process reload: separate executable invocation restores saved state
 PASS negative missing-warp: failure detected, no false-green verdict
@@ -1606,7 +1601,7 @@ PASS UI edge cancel/reload-2: 5 checks
 PASS UI edge cancel/reload-3: 5 checks
 PASS UI edge cancel/reload-4: 5 checks
 PASS UI edge cancel/reload-5: 5 checks
-Host integration and all negative cases passed. Evidence: /work/build/hostcheck-B2DpR0lA
+Host integration and all negative cases passed. Evidence: /work/build/hostcheck-GuXO4LXF
 
 === test_devtest_expectations exit=0 status=PASS ===
 

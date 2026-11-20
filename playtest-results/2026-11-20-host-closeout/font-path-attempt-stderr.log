@@ -2,8 +2,11 @@
 === private-runtime-inputs exit=0 status=PASS ===
 
 === assets-default-offline exit=1 status=FAIL ===
+no Liberation Sans font found; set FONT=
+cp: cannot stat '': No such file or directory
 
 === assets-FONT-override exit=1 status=FAIL ===
+cp: cannot stat '/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf': No such file or directory
 
 === standard-gcc exit=0 status=PASS ===
 ............
@@ -31,7 +34,7 @@ Ran 12 tests in 0.014s
 OK
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.017s
+Ran 6 tests in 0.029s
 
 OK
 
@@ -42,17 +45,17 @@ OK
 === hostcheck-gcc exit=0 status=PASS ===
 .......................
 ----------------------------------------------------------------------
-Ran 23 tests in 0.018s
+Ran 23 tests in 0.021s
 
 OK
 .......................
 ----------------------------------------------------------------------
-Ran 23 tests in 0.018s
+Ran 23 tests in 0.019s
 
 OK
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 0.046s
+Ran 15 tests in 0.011s
 
 OK
 ...............
@@ -82,12 +85,12 @@ test_v7_shows_all_seven_slots (__main__.SaveDump.test_v7_shows_all_seven_slots) 
 test_v8_shows_refine_cards_and_storage (__main__.SaveDump.test_v8_shows_refine_cards_and_storage) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.013s
+Ran 12 tests in 0.014s
 
 OK
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.027s
+Ran 6 tests in 0.017s
 
 OK
 
@@ -103,24 +106,24 @@ Ran 23 tests in 0.020s
 OK
 .......................
 ----------------------------------------------------------------------
-Ran 23 tests in 0.019s
+Ran 23 tests in 0.021s
 
 OK
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 0.027s
+Ran 15 tests in 0.014s
 
 OK
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 0.012s
+Ran 15 tests in 0.015s
 
 OK
 
 === test_devtest_expectations exit=0 status=PASS ===
 ...
 ----------------------------------------------------------------------
-Ran 3 tests in 0.004s
+Ran 3 tests in 0.003s
 
 OK
 
@@ -134,49 +137,49 @@ OK
 === test_device_harness exit=0 status=PASS ===
 ....................................................
 ----------------------------------------------------------------------
-Ran 52 tests in 12.356s
+Ran 52 tests in 12.248s
 
 OK
 
 === test_device_harness-O exit=0 status=PASS ===
 ....................................................
 ----------------------------------------------------------------------
-Ran 52 tests in 10.039s
+Ran 52 tests in 12.188s
 
 OK
 
 === test_board exit=0 status=PASS ===
 ....................
 ----------------------------------------------------------------------
-Ran 20 tests in 0.024s
+Ran 20 tests in 0.028s
 
 OK
 
 === test_board-O exit=0 status=PASS ===
 ....................
 ----------------------------------------------------------------------
-Ran 20 tests in 0.024s
+Ran 20 tests in 0.030s
 
 OK
 
 === test_physical_evidence exit=0 status=PASS ===
 .....
 ----------------------------------------------------------------------
-Ran 5 tests in 0.008s
+Ran 5 tests in 0.007s
 
 OK
 
 === test_physical_evidence-O exit=0 status=PASS ===
 .....
 ----------------------------------------------------------------------
-Ran 5 tests in 0.008s
+Ran 5 tests in 0.007s
 
 OK
 
 === test_local_client_inputs exit=0 status=PASS ===
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.022s
+Ran 6 tests in 0.024s
 
 OK
 
@@ -197,7 +200,7 @@ OK
 === test_stage_local_client_inputs-O exit=0 status=PASS ===
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.095s
+Ran 8 tests in 0.089s
 
 OK
 
