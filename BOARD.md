@@ -6,17 +6,17 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 8 | 4 | 27 |
+| 0 | 1 | 0 | 8 | 4 | 27 |
 
-## Ready - unclaimed (1)
+## Ready - unclaimed (0)
+
+_Nothing here._
+
+## Claimed (1)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
-| QA-036 | Gezamenlijke kandidaat van Windows-save, HUD en camerafix | evidence | M6 | high | unclaimed | - |
-
-## Claimed (0)
-
-_Nothing here._
+| QA-036 | Gezamenlijke kandidaat van Windows-save, HUD en camerafix | evidence | M6 | high | codex-five-execution-20261120 | - |
 
 ## In review (0)
 
@@ -39,10 +39,10 @@ _Nothing here._
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
-| ART-037 | Zichtbare job-sprites met stabiele hoofdankers en paletten | rendering | M2 | normal | unclaimed | QA-036 |
-| ART-038 | Echte grond-sprites voor drops met veilige itemfallback | rendering | M2 | normal | unclaimed | ART-037 |
-| ART-039 | Headgear zichtbaar op de speler met correcte laagankers | rendering | M2 | normal | unclaimed | ART-038 |
-| QA-040 | Veertien-kaarten-eindronde en één herleidbare overdrachtskandidaat | evidence | M6 | normal | unclaimed | ART-039 |
+| ART-037 | Zichtbare job-sprites met stabiele hoofdankers en paletten | rendering | M2 | normal | codex-five-execution-20261120 | QA-036 |
+| ART-038 | Echte grond-sprites voor drops met veilige itemfallback | rendering | M2 | normal | codex-five-execution-20261120 | ART-037 |
+| ART-039 | Headgear zichtbaar op de speler met correcte laagankers | rendering | M2 | normal | codex-five-execution-20261120 | ART-038 |
+| QA-040 | Veertien-kaarten-eindronde en één herleidbare overdrachtskandidaat | evidence | M6 | normal | codex-five-execution-20261120 | ART-039 |
 
 ## Done (27)
 

@@ -4,9 +4,10 @@ title: Gezamenlijke kandidaat van Windows-save, HUD en camerafix
 milestone: M6
 lane: evidence
 priority: high
-status: ready
-owner: unclaimed
+status: claimed
+owner: codex-five-execution-20261120
 gate: automated
+claimed-at: 2026-11-20
 depends-on: []
 evidence: []
 updated: 2026-11-20
