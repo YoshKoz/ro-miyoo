@@ -7,3 +7,10 @@ Tested together on main `aee5021`: [Windows save #105](https://github.com/YoshKo
 - Device #b48be28: the shipped assets contain only the base male Novice body and head. Both preview and world rendering fall back to those sprites when the selected palette asset is absent. This accounts for the visible colour selectors doing nothing in this build. Record any hairstyle issue independently when actual alternate styles are staged.
 - Device #b48be28: the package contains item icon `512.png`. The reported brown ground drop still needs a screenshot comparison with the actual icon, ground sprite and renderer fallback. The existence of an inventory icon alone cannot establish which image was drawn.
 - Resume position, short-step movement and Bash feedback remain device observations. Check restore coordinates under a controlled exit and the event-to-render path for damage numbers and Bash before changing save or combat rules.
+
+## Candidate checks
+
+- Clang headless suite, strict GCC host integration including synthetic screenshot fixtures, UI (32/32), and shop routes passed.
+- Cortex-A7 QEMU passed 545 checks across five suites. The full ARM game smoke test was skipped because the Miyoo SDL cross-build was unavailable.
+- Content suite passed 191/199 checks with the b48be28 asset package. The eight failures are missing BGM files (05, 09, 10 and 26), also observed with the device build's content check.
+- The host UI suite restored the exact save position after restart. Recheck the physical-device exit and relaunch sequence with the same slot before treating the reported spawn reset as resolved.
