@@ -10,13 +10,15 @@ Yoshi heeft hervatting en merge na review toegestaan. **PR #94 is na zijn defini
 
 **QA-035 is hostgeaccepteerd en gemerged via [PR #100](https://github.com/YoshKoz/ro-miyoo/pull/100)**; de kaart staat Done. Bewijs: [QA-035](../playtest-results/2026-11-20-qa035/RESULTS.md). Vijf echte game-API-fixtures, corrupt-save-testkopie, routehulpen, kandidaat-/runtimebinding en controleerbare bewijsworkflow zijn voorbereid en hostgetest. Dit levert geen ARM-build of fysieke PASS op.
 
-**Nieuwe expliciete eigenaaropdracht: PKG-034, lokale SDK-opbouw en actuele ARM-package.** Codex `codex-pkg034-wsl-20261120` is integrator/uitvoerder, branch `feat/pkg034-wsl-sdk`, werkmap `/home/g14-user1/pkg034-wsl-build`. Exacte reserveringen in #92: comments 7034780444, 7035004447 en 7035244347. Dit heft voor deze taak de oude beperking tot een andere bestaande SDK-host op: de eigenaar heeft de noodzakelijke downloads/installatie nu uitdrukkelijk gevraagd. Geen andere AI wijzigt de gereserveerde bootstrap-/build-/gedeelde-docsbestanden tegelijk.
+**PKG-034 is afgerond en gemerged via [PR #102](https://github.com/YoshKoz/ro-miyoo/pull/102). De Miyoo-bouwomgeving werkt nu op deze WSL Ubuntu.** Officiële GCC8.2.1, gepinde Mini-SDL-keten, strikte ARM-gamebuild/package, 522 echte ARM-enginechecks onder QEMU en de echte playtestkitbinding zijn bewezen. De ZIP-UTF-8-fout is bij de schrijver hersteld; er zijn geen assets hernoemd of controles versoepeld. [Bewijs](../playtest-results/2026-11-20-pkg034/RESULTS.md).
 
-De SDK en gepinde SDL-keten zijn nu daadwerkelijk lokaal gebouwd; de initiële strikte ARM-gamebuild slaagt. De definitieve package/eindcontrole en review volgen vóór Done. Lees [BUILD.md](../BUILD.md) voor de nieuwe gebruikersmap/activatie; geen oude /tmp- of /opt-default als effectief geïnstalleerde omgeving aannemen. **Yoshi's AI leest daarna [PLAYTEST-AI.md](PLAYTEST-AI.md)**; targetbouw is geen fysieke of apparaat-PASS.
+**Geen actieve Codex-bronclaim meer.** SDK: `/home/g14-user1/toolchains/ro-miyoo/20261120/env.sh`; bron dit in **dezelfde terminalopdracht/sessie** als de bouwstap. [BUILD.md](../BUILD.md) beschrijft plan/install/verify en herhaalbare controles. Geen Docker, globale CC/PATH/startupwijziging of modelconfig nodig. De oude meldingen “SDK ontbreekt / eerst andere bouwmachine” zijn historisch; niet opnieuw installeren wanneer verify slaagt.
+
+**Volgende eigenaar: aangewezen device-AI en Yoshi**, met eigen zichtbare reservering. Lees [PLAYTEST-AI.md](PLAYTEST-AI.md): benoemde actuele package/kit -> device-preflight/shops/24 camera's -> Yoshi's hand-play/save/corrupt-save/vijf Onion-cycli. Geen gelijktijdige executors op dezelfde app. Host-/ARM-ISA-PASS is geen apparaat-/audio-/FPS-/RAM-/fysieke PASS.
 
 De opvolger reserveert vóór uitvoering zijn eigen kaart/branch/werkmap en exacte bewijsbestanden in #92. Daarna afzonderlijke apparaat-AI voor preflight/shops/24 camera's en Yoshi voor hand-play, save/corrupt-save en vijf Onion-cycli. **Niet gelijktijdig op dezelfde test-app werken.** Gedeelde docs/changelog/BOARD blijven bij één opnieuw benoemde integrator; een uitvoerder levert daarvoor een voorstel in zijn eigen PR. VIS-033/class-/drop-art/regio en Windows #84 blijven aparte taken.
 
-Lees [OPENSTAAND.md](OPENSTAAND.md) voor commando's, eigenaren en restpunten. Meld eerst een concrete AI/sessie, branch/head, werkmap en exacte bestanden in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92). Gedeelde instructies/changelog/BOARD hebben één benoemde integrator, geen gelijktijdige onafhankelijke schrijvers. De PIPE-032- en QA-035-bronclaims zijn afgerond; PKG-034 is de nieuwe exclusieve claim hierboven. Dat heft geen eventuele apart geregistreerde claim van een andere AI op.
+Lees [OPENSTAAND.md](OPENSTAAND.md) voor commando's, eigenaren en restpunten. Meld eerst een concrete AI/sessie, branch/head, werkmap en exacte bestanden in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92). Gedeelde instructies/changelog/BOARD hebben één benoemde integrator, geen gelijktijdige onafhankelijke schrijvers. De PIPE-032-, QA-035- en PKG-034-bronclaims zijn afgerond en vrijgegeven. Dat heft geen eventuele apart geregistreerde claim van een andere AI op.
 
 De historische Qwen-voorstellen uit #93 om QA-019 of PR #86 opnieuw te starten zijn achterhaald. De Windowsmeting daar is alleen een nieuw gemelde claim totdat de raw logs zijn gevalideerd; dat vervolg leeft in #84. Raadpleeg actuele main/kaarten/claims vóór een oude overdracht.
 
@@ -89,7 +91,7 @@ PR #81/#82 zijn gesloten als vervangen voorstellen; hun conflicten zijn opgelost
 
 Actuele taken en claims komen uit de kaarten/BOARD, issue #92 en OPENSTAAND.md. Een merkbare main- of afhankelijkheidswijziging vereist herlezing en relevante hercontrole vóór publicatie. Het bord en de changelog worden na elk pakket bijgewerkt; alleen een werkelijk gemergede, geaccepteerde kaart gaat Done.
 
-PKG-034 reviewstand: volledige lokale SDK en actuele ARM-package bewezen;
+PKG-034 geaccepteerd via #102: volledige lokale SDK en actuele ARM-package bewezen;
 23 finale groepen PASS incl. 522 ARM-ISA-checks. Zie eigen PKG-034-dossier.
-Nog geen Done vóór werkelijke merge, geen device-/fysieke acceptatie. De
+Werkelijke merge bevestigd; kaart Done voor hostbouw, geen device-/fysieke acceptatie. De
 SDK is nu hier aanwezig; oude afwezigheidsmetingen zijn uitsluitend historisch.

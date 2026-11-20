@@ -1,0 +1,19 @@
+{
+  "scope": "local SDK, host/cross builds and ARM core ISA execution only",
+  "pr": 102,
+  "merge": "51449bfb6a57ff56a03128a76c9b15a425d9c3c6",
+  "publication_head": "4441da409f3ea9abdc6c232fb967eff07105a109",
+  "review": "https://github.com/YoshKoz/ro-miyoo/pull/102#issuecomment-7036016716",
+  "final_groups_pass": 23,
+  "sdk_tests_methods": 16,
+  "zip_test_methods": 5,
+  "python_optimized_tests": true,
+  "ARM_QEMU_checks": 522,
+  "ARM_suites": 5,
+  "asset_count_real_binding": 3429,
+  "published_blobs_verified": 203,
+  "device": "NOT RUN",
+  "physical": "NOT RUN",
+  "current_CI_PASS_claimed": false,
+  "next": "named current package/kit to separately reserved device AI and Yoshi; current SDK already installed"
+}
