@@ -4,12 +4,12 @@ title: Prepare reproducible physical playtest kit and AI evidence handoff
 milestone: M6
 lane: evidence
 priority: high
-status: claimed
+status: review
 owner: codex-playtest-20261120
 gate: automated
 claimed-at: 2026-11-20
 depends-on: []
-evidence: []
+evidence: [playtest-results/2026-11-20-qa035/RESULTS.md]
 updated: 2026-11-20
 ---
 
@@ -21,10 +21,10 @@ Base main a74446a87f67b81d822926e55db1bced78d5d25d; branch feat/qa035-physical-p
 
 ## Acceptance criteria
 
-- [ ] Native game-API fixtures roundtrip, reject corrupt input and derive reachable actual-content routes/prices.
-- [ ] Session/build/runtime identities, immutable raw capture and failure-preserving public export have positive and negative tests, normally and under Python -O.
-- [ ] GCC/Clang strict standard/hostcheck and relevant content/shops/real UI + isolated goldens pass; raw failures/limits retained.
-- [ ] Yoshi/AI instructions explain safe separate app, six physical phases, extended cases, exact GitHub review procedure and remaining device/build dependencies.
+- [x] Native game-API fixtures roundtrip, reject corrupt input and derive reachable actual-content routes/prices.
+- [x] Session/build/runtime identities, immutable raw capture and failure-preserving public export have positive and negative tests, normally and under Python -O.
+- [x] GCC/Clang strict standard/hostcheck and relevant content/shops/real UI + isolated goldens pass; raw failures/limits retained.
+- [x] Yoshi/AI instructions explain safe separate app, six physical phases, extended cases, exact GitHub review procedure and remaining device/build dependencies.
 
 ## Touch points
 

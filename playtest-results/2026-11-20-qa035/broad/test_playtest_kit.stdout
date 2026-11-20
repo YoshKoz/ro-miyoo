@@ -1,0 +1,167 @@
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s1", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s1", "warnings": ["installed build/assets changed"], "captured": ["log.txt", "trace.jsonl"]}
+{
+  "status": "FAIL",
+  "errors": [],
+  "failed_checks": [
+    "P01"
+  ],
+  "pending": [
+    "ARM candidate not bound",
+    "P01 FAIL",
+    "P02 NOT RUN",
+    "P03 NOT RUN",
+    "P04 NOT RUN",
+    "P05 NOT RUN",
+    "P06 NOT RUN",
+    "five distinct launch/exit sessions not supplied",
+    "state comparison missing: buy2",
+    "state comparison missing: use1",
+    "state comparison missing: sell1",
+    "state comparison missing: str1",
+    "state comparison missing: reload",
+    "Yoshi signoff pending"
+  ],
+  "limits": "Mechanical consistency only; observations, snapshot provenance and build record need independent human review. Camera matrix/additional device gates remain separate."
+}
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s1", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s2", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s3", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s4", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s5", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Export /tmp/tmpl7fgnvn2/public-complete: READY FOR HUMAN REVIEW; inspect privacy, then publish only this allowlisted directory
+{
+  "status": "READY FOR HUMAN REVIEW",
+  "errors": [],
+  "failed_checks": [],
+  "pending": [],
+  "limits": "Mechanical consistency only; observations, snapshot provenance and build record need independent human review. Camera matrix/additional device gates remain separate."
+}
+Export /tmp/tmp_z2tb3_6/public: FAIL; inspect privacy, then publish only this allowlisted directory
+{
+  "status": "FAIL",
+  "errors": [],
+  "failed_checks": [
+    "P01"
+  ],
+  "pending": [
+    "ARM candidate not bound",
+    "P01 FAIL",
+    "P02 NOT RUN",
+    "P03 NOT RUN",
+    "P04 NOT RUN",
+    "P05 NOT RUN",
+    "P06 NOT RUN",
+    "five distinct launch/exit sessions not supplied",
+    "state comparison missing: buy2",
+    "state comparison missing: use1",
+    "state comparison missing: sell1",
+    "state comparison missing: str1",
+    "state comparison missing: reload",
+    "Yoshi signoff pending"
+  ],
+  "limits": "Mechanical consistency only; observations, snapshot provenance and build record need independent human review. Camera matrix/additional device gates remain separate."
+}
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s1", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Add media/hud.json to result.json media only after Yoshi approves this exact frame for GitHub.
+Export /tmp/tmpiv0q3mrd/public: BLOCKED; inspect privacy, then publish only this allowlisted directory
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s1", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s2", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s3", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s4", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s1", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Export /tmp/tmpgv8ji58e/public: BLOCKED; inspect privacy, then publish only this allowlisted directory
+{
+  "status": "BLOCKED",
+  "errors": [],
+  "failed_checks": [],
+  "pending": [
+    "P01 NOT RUN",
+    "P02 NOT RUN",
+    "P03 NOT RUN",
+    "P04 NOT RUN",
+    "P05 NOT RUN",
+    "P06 NOT RUN",
+    "five distinct launch/exit sessions not supplied",
+    "state comparison missing: buy2",
+    "state comparison missing: use1",
+    "state comparison missing: sell1",
+    "state comparison missing: str1",
+    "state comparison missing: reload",
+    "Yoshi signoff pending"
+  ],
+  "limits": "Mechanical consistency only; observations, snapshot provenance and build record need independent human review. Camera matrix/additional device gates remain separate."
+}
+Export /tmp/tmplz7y_7z6/public: BLOCKED; inspect privacy, then publish only this allowlisted directory
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s1", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s2", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s3", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s4", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s1", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s2", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s3", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s4", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s5", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s1", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s2", "warnings": ["unchanged old log.txt", "unchanged old trace.jsonl"], "captured": ["log.txt", "trace.jsonl"]}
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{"session": "s1", "warnings": [], "captured": ["log.txt", "trace.jsonl"]}
+Export /tmp/tmpw8pkd6k_/public: BLOCKED; inspect privacy, then publish only this allowlisted directory
+{
+  "status": "BLOCKED",
+  "errors": [],
+  "failed_checks": [],
+  "pending": [
+    "ARM candidate not bound",
+    "P01 NOT RUN",
+    "P02 NOT RUN",
+    "P03 NOT RUN",
+    "P04 NOT RUN",
+    "P05 NOT RUN",
+    "P06 NOT RUN",
+    "five distinct launch/exit sessions not supplied",
+    "state comparison missing: buy2",
+    "state comparison missing: use1",
+    "state comparison missing: sell1",
+    "state comparison missing: str1",
+    "state comparison missing: reload",
+    "Yoshi signoff pending"
+  ],
+  "limits": "Mechanical consistency only; observations, snapshot provenance and build record need independent human review. Camera matrix/additional device gates remain separate."
+}
