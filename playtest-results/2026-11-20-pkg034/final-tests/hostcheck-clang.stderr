@@ -1,0 +1,45 @@
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.021s
+
+OK
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.018s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.027s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.012s
+
+OK
+missing or corrupt /work/build/shot-test-kei1aer5/assets/sprites/novice_m_body.rspr
+player sprites not found in /work/build/shot-test-kei1aer5/assets, using the placeholder
+missing or corrupt /work/build/shot-test-kei1aer5/assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for /work/build/shot-test-kei1aer5/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /work/build/shot-test-kei1aer5/assets/sprites/npc_portal.rspr
+missing or corrupt /work/build/shot-test-kei1aer5/assets/sprites/novice_m_body.rspr
+player sprites not found in /work/build/shot-test-kei1aer5/assets, using the placeholder
+missing or corrupt /work/build/shot-test-kei1aer5/assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for /work/build/shot-test-kei1aer5/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /work/build/shot-test-kei1aer5/assets/sprites/npc_portal.rspr
+.missing or corrupt /work/build/shot-test-kei1aer5/assets/sprites/novice_m_body.rspr
+player sprites not found in /work/build/shot-test-kei1aer5/assets, using the placeholder
+missing or corrupt /work/build/shot-test-kei1aer5/assets/sprites/poring.rspr
+missing or corrupt /work/build/shot-test-kei1aer5/assets/sprites/lunatic.rspr
+missing or corrupt /work/build/shot-test-kei1aer5/assets/sprites/fabre.rspr
+0 of 3 monster sprites found, the rest use placeholders
+no ground mesh for /work/build/shot-test-kei1aer5/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /work/build/shot-test-kei1aer5/assets/sprites/npc_portal.rspr
+.
+----------------------------------------------------------------------
+Ran 2 tests in 8.922s
+
+OK

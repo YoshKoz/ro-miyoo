@@ -1,0 +1,19 @@
+# build-wsl.sh inputs, 2026-11-20T09:05:13Z
+input steward-fu/sdl2 0631abc8e8916db6f9bc7e2afd0c22913d092a29
+input json-c 9021cdcdd01fc9dbcbe1f06391848c2ac915212f (json-c-0.15-20200726)
+input SDL2_image-2.8.1.tar.gz e4cab9a58c347a490c46723c17553b4e12233cd821d3b993a8475a50497f5a3e
+input SDL2_mixer-2.6.3.tar.gz 7a6ba86a478648ce617e3a5e9277181bc67f7ce9876605eea6affd4a0d6eea8f
+input SDL2_ttf-2.20.2.tar.gz 9dc71ed93487521b107a2c4a9ca6bf43fb62f6bddd5c26b055e6b91418a22053
+input prefix /home/g14-user1/toolchains/ro-miyoo/20261120/sdlc-final/install (empty)
+tool cc arm-linux-gnueabihf-gcc (GNU Toolchain for the A-profile Architecture 8.2-2018-08 (arm-rel-8.23)) 8.2.1 20180802
+tool sysroot /home/g14-user1/toolchains/ro-miyoo/20261120/sdk/mini/arm-buildroot-linux-gnueabihf/sysroot
+tool cmake cmake version 3.16.9
+env cleared: none
+# outputs
+da37b7a8522eddc8600753d9f32c032c086a5f327e56961c9f239b45ac0b43ef  libSDL2.a
+d75cf60f2099efe46569da05c65d59cbec099ce04b5d6b8115ef22e543c7399b  libSDL2_image.a
+6d433b48f209187c64b3c9b30311365390440ea5ae108df00b858e8e4ddd1d04  libSDL2_mixer.a
+2eaf050fa72cf7bc59b5f70b16aa6bfbba259d80af602ff6fd534a93387d7f06  libSDL2_ttf.a
+6176f71fd6a872a7eda353b8c0e794431c17c3f998189218b06f6c9d5ffa5a63  libjson-c.a
+2d39134cc8e2e51345ca856ea81f399d14899a48a1021030fd7a89d238142245  hello
+22e905392f045169f4a9325e6b671ce460745195d38a50a399ea895865696eb9  fulltest
