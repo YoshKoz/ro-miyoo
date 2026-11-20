@@ -4,11 +4,13 @@ Status: actief op main sinds PR #83. De versie op main en zichtbare reserveringe
 
 Dit is het enige startpunt voor samenwerking op YoshKoz/ro-miyoo. Lees het bij elke nieuwe taak, na onderbreking en vóór publicatie opnieuw vanaf de actuele GitHub-main. Een oude lokale kopie of chat is niet voldoende. Registreer de gelezen main-SHA in je overdracht. Lees daarna AGENTS.md, docs/process.md en de relevante taakbron in board/cards/. BOARD.md is alleen de gegenereerde weergave.
 
-## Actuele overdracht — 20 november 2026
+## Actuele uitvoering — 20 november 2026
 
-**Lees nu [docs/OPENSTAAND.md](OPENSTAAND.md)**. Yoshi vroeg versneld af te ronden en over te dragen. Eerst [PR #94](https://github.com/YoshKoz/ro-miyoo/pull/94) op exact head `96b9e937a86812e4ba1ea3a92c721f7c06b2ebf2` afreviewen/testen; die PR blijft draft. Daarna PIPE-032, asset-/camerawerk en de benoemde apparaat-/Windows-punten volgens de overdracht. De bron- en teststanden vóór/na de laatste UI-wijziging zijn apart vastgelegd; niet alle eindcontroles zijn al uitgevoerd. PR #88/#90/#91 zijn gemerged. Nieuwe kandidaatkaarten zijn nog review.
+Yoshi heeft Codex expliciet opdracht gegeven de eerdere overdracht te hervatten, na eindcontrole naar main te mergen en door te gaan. **PR #94 is nu gemerged en hostgeaccepteerd.** De ontbrekende ronde na UI-031 is uitgevoerd: GCC/Clang, echte UI32/32, afzonderlijk 8/8 synthetische goldens per compiler en de overige gerichte hostchecks PASS zonder baselinewijzigingen. Bewijs: [definitieve PR94-acceptatie](../playtest-results/2026-11-20-pr94-final/RESULTS.md). Geen device-/Windows-/Actions-PASS uit die cijfers afleiden.
 
-Opvolger: meld in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92) wie de review/volgende kaart overneemt. Codex start na deze overdracht geen nieuwe implementatie. De bestaande afspraken hieronder blijven gelden; historische momentopnamen overrulen deze actuele overdracht niet.
+**Actief: PIPE-032, eigenaar codex-resume-20261120.** Branch `feat/pipe032-scanner-db`, eigen werkmap `/home/g14-user1/pipe032-validation`. Reservering en actuele voortgang: [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92), kaart in `board/cards/`. Exclusief `tools/ro_db.py`, nieuw `tools/test_ro_db_pipeline.py` en eigen kaart/bewijs; gedeelde documentatie schrijft alleen Codex als integrator achtereenvolgens. Andere AI start dit pakket of deze bestanden niet opnieuw.
+
+Lees [OPENSTAAND.md](OPENSTAAND.md) voor het actuele stappenplan. Een andere AI kan afzonderlijk de Windowsmelding in #84/#93 op raw bewijs toetsen na een zichtbare, niet-overlappende reservering. De voorstellen in #93 om QA-019 of PR #86 opnieuw te starten zijn achterhaald. Eerdere "Codex stopt"-overdrachtsinstructies zijn door Yoshi's hervattingsopdracht vervangen.
 
 ## 1. Eén expliciete eigenaar per taak én bestand
 
@@ -73,24 +75,8 @@ Bestaande afspraak: fysieke Miyoo-tests worden uitgesteld tot de grote softwarem
 
 Deze afspraken verminderen overlap, maar garanderen technisch geen nul conflicten. Ze worden nu door reservering, review en één integrator gehandhaafd, niet door een automatische filesystem-lock of CI-enforcer. Overtreding/overlap ontdekt: stop alleen het betrokken werk, behoud wijzigingen en laat de coördinator een overdracht vastleggen.
 
-## 6. PR #81 en #82 — één gezamenlijke afronding
+## 6. Afgeronde integratiehistorie
 
-Beide PR's missen volledig testbewijs. #81 is de functionele basis; #82 levert documentatie/beelden. Ze zijn niet vrij om door twee AI's tegelijk opnieuw te worden geïmplementeerd.
+PR #81/#82 zijn gesloten als vervangen voorstellen; hun conflicten zijn opgelost via de schone integratie-PR #86, die is gemerged. Niet alsnog de oude PR-historie met uitgesloten clientinputs mergen. PR #88/#90/#91 zijn eveneens gemerged: QA-018..028 niet opnieuw uitvoeren als implementatietaken. PR #94 is nu na aanvullende exacte-head hostcontrole gemerged. De oude dossiers bewaren hun historische PASS/FAIL/NOT RUN-stand; actuele acceptatie staat in het nieuwere dossier, niet in een overschreven oud resultaat.
 
-| Werk | Verantwoordelijkheid | Parallel toegestaan? |
-|---|---|---|
-| #81 converter/render/content en decor-tests | Bevestigde Track B-eigenaar/PR-auteur; respecteer bestaande uitzonderingen voor o.a. assets-parser en regressietest via expliciete overdracht | Alleen naast aantoonbaar disjunct werk |
-| Windows-savefouten vergelijken op main/#81 | Bevestigde Track A-eigenaar; eerst analyse, geen onbewezen rename-fix | Ja, in eigen checkout, zonder #81-bestanden te wijzigen |
-| #82 README/galerij en gedeelde conflicten | Eén aangewezen integrator; andere AI levert alleen voorstellen | Niet parallel met andere gedeelde documentatiewijzigingen |
-| Gecombineerde kandidaat, FULL-bewijs en afrondadvies | Dezelfde integrator | Eén kandidaat tegelijk; mergebesluit bij Yoshi |
-
-Volgorde:
-
-1. Bevestig concrete eigenaars, reserveringen en actuele PR-heads op GitHub. Geen impliciete claim door deze tabel.
-2. Vergelijk Windows-savefouten in schone main/#81-checkouts; label baselinefout en regressie afzonderlijk. Geen oude saves verwijderen om een test groen te krijgen.
-3. Maak een integratiekandidaat van #81+#82. Behoud één galerij, beide changelogbijdragen en consistente informatie over veertien kaarten. Leg base/head-SHA's en treehash vast.
-4. Voer één volledige hostronde uit: GCC/Clang -Werror, decor-tests expliciet, Python/lint/bord, verse assets, host/smoke, content alle kaarten, shops, echte UI en synthetische goldens. Bewaar de oorspronkelijke hostcheck-uitkomst; de externe _DEFAULT_SOURCE-wrapper is een afzonderlijke terugvalrun. Ontbrekende dependencies of exit 77 mogen verplichte dekking niet groen maken. Geen stilzwijgende downloads.
-5. Houd fysiek bewijs afzonderlijk en uitgesteld. Vermeld resterende apparaatrisico's; geen device-PASS uit hosttests.
-6. Na eigenaarreview de schone vervangende integratie-PR aftekenen; #81/#82 niet alsnog afzonderlijk mergen. Vergelijk uiteindelijke bronboom en expliciete private-inputvoorwaarden met het testbewijs. Geen fysieke/Windows/CI-goedkeuring claimen die niet is uitgevoerd.
-
-Historische uitvoerstand (vervangen door de actuele overdracht bovenaan): zie issue #85 en de vervangende integratie-PR #86. #81/#82 zijn bewaard als vervangen voorstellen; hun conflicten waren opgelost, maar hun oude historie bevat uitgesloten clientinputs. De nieuwe integratiecommit is rechtstreeks op main gebaseerd, zonder die historie als ouder. Geen main-merge uitgevoerd. Lees de actuele taakregistratie/heads in plaats van op deze momentopname te vertrouwen.
+Actuele taken en claims komen uit de kaarten/BOARD, issue #92 en OPENSTAAND.md. Een merkbare main- of afhankelijkheidswijziging vereist herlezing en relevante hercontrole vóór publicatie. Het bord en de changelog worden na elk pakket bijgewerkt; alleen een werkelijk gemergede, geaccepteerde kaart gaat Done.
