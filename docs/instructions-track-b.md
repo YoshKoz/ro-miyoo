@@ -4,7 +4,7 @@
 
 Dit bestand bevat de directe instructies en het exacte C API-contract waarmee jij (**AI-2 / Track B**) jouw 10 werkpakketten (`WP-B01` t/m `WP-B10`) kunt bouwen met expliciete bestandsgrenzen tegenover **Track A (`WP-A01` t/m `WP-A10`)**.
 
-**Actuele status:** dit is de technische pakketspecificatie, niet de live taakclaim. PR #94 heeft de resterende job-statbonusweergave afgerond. PIPE-032/ro_db.py-scannerkoppeling staat nu in review; volg kaart/actuele main-startpagina, niet oude chatvoorstellen. Andere AI bewerkt de actieve PIPE-032-bestanden of gedeelde docs niet gelijktijdig. API-voorbeelden hieronder zijn historisch; huidige core.h/ro_jobs.h zijn leidend (alle 21 jobs, Super Novice tot JLv99).
+**Actuele status:** dit is de technische pakketspecificatie, niet de live taakclaim. PR #94 heeft de resterende job-statbonusweergave afgerond. PIPE-032/ro_db.py-scannerkoppeling is gemerged in PR #98; volg kaart/actuele main-startpagina, niet oude chatvoorstellen. PIPE-032 is geen actieve claim meer. De opvolger reserveert een volgende kaart/exacte bestanden; gedeelde docs blijven bij één bevestigde integrator. API-voorbeelden hieronder zijn historisch; huidige core.h/ro_jobs.h zijn leidend (alle 21 jobs, Super Novice tot JLv99).
 
 ---
 

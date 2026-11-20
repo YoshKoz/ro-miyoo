@@ -2,10 +2,11 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
-## 2026-11-20 — PIPE-032 scanner integration (review)
+## 2026-11-20 — PIPE-032 scanner integration (merged #98)
 - Cross-check converter spawn IDs/amounts through the standalone scanner and reject inconsistent or out-of-range records before output writes; absent scripts get a labelled four-mob catalogue only.
 - Preserve valid conversion bytes: 20 outputs across 14 synthetic maps match the previous converter. Ten converter tests pass normally/-O; existing 14-map content and strict GCC/Clang host checks pass. Fresh full client/rAthena conversion is not claimed.
 - Require converter regressions for future converter/scanner changes and keep task/overlap instructions current; no new build dependency installation.
+- Record accepted merge and release the completed claim. Next: PKG-034 on an existing Miyoo SDK host; effective local crosscompiler/sysroot/SDL are absent, so no target/device/release result is claimed.
 
 ## 2026-11-20 — Host tooling, screenshot and Status follow-up (merged #94)
 - Scanner/input safety work QA-019..028 merged in #90/#91; review status now precedes Done.

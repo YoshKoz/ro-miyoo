@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 0 | 1 | 8 | 1 | 24 |
+| 0 | 0 | 0 | 8 | 1 | 25 |
 
 ## Ready - unclaimed (0)
 
@@ -16,11 +16,9 @@ _Nothing here._
 
 _Nothing here._
 
-## In review (1)
+## In review (0)
 
-| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
-|---|---|---|---|---|---|---|
-| PIPE-032 | Integrate the scanner with the database conversion pipeline | evidence | M2 | normal | codex-resume-20261120 | UI-031 |
+_Nothing here._
 
 ## Blocked (8)
 
@@ -41,7 +39,7 @@ _Nothing here._
 |---|---|---|---|---|---|---|
 | VIS-033 | Resolve rotated large-building billboard limitations | evidence | M2 | normal | unclaimed | - |
 
-## Done (24)
+## Done (25)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
@@ -50,6 +48,7 @@ _Nothing here._
 | QA-016 | Review guarded harness and combined expanded-test candidate _(#44)_ | evidence | M5 | high | Perplexity | - |
 | QA-017 | Prove the real Miyoo video backend before any gameplay run | evidence | M0 | high | YoshKoz-appointed-local-pi | PKG-007 |
 | ENG-008 | Reproduce the sticky input seen during external input injection | input | M3 | normal | pi-local | - |
+| PIPE-032 | Integrate the scanner with the database conversion pipeline | evidence | M2 | normal | codex-resume-20261120 | UI-031 |
 | QA-003 | Audit map objects for missing benches, trees and buildings | evidence | M2 | normal | unclaimed | PKG-007, QA-017 |
 | QA-013 | Shared host test basis, evidence and S05 parser fix _(#44)_ | evidence | M5 | normal | Perplexity | - |
 | QA-018 | WP-B01a fourteen-map scanner regression coverage | evidence | M2 | normal | codex | - |
