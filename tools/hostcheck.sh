@@ -102,4 +102,5 @@ python3 tools/gen_host_fixtures.py "$hold_dir/assets"
 hold_rc=0
 (cd "$hold_dir" && timeout 60 "$out/ro_input_hold") > "$hold_dir/run.log" 2>&1 || hold_rc=$?
 python3 tools/check_input_hold.py "$hold_dir" "$hold_rc"
+python3 tools/test_shot_transition.py
 printf 'Host integration and all negative cases passed. Evidence: %s\n' "$out"

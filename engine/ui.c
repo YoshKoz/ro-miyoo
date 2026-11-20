@@ -355,6 +355,8 @@ static void status_effects_line(const RoWorld *w, char *out, size_t n) {
 
 static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     const RoPlayer *p = &w->player;
+    RoJobStatBonus jb=ro_job_bonus_stats((RoJobId)p->job_id,p->job_level);
+    const int job_bonus[6]={jb.str,jb.agi,jb.vit,jb.intel,jb.dex,jb.luk};
     char line[128];
     for (int i = 0; i < 6; i++) {
         int y = PY + 56 + i * ROW_H;
@@ -362,12 +364,13 @@ static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
         int v = ro_stat(p, i);
         snprintf(line, sizeof line, "%s", STAT_NAMES[i]);
         ro_draw_text(r, line, PX + 20, y + 4, 30, 34, 50);
-        snprintf(line, sizeof line, "%d", v);
+        if (job_bonus[i]) snprintf(line, sizeof line, "%d (+%d)", v, job_bonus[i]);
+        else snprintf(line, sizeof line, "%d", v);
         ro_draw_text(r, line, PX + 80, y + 4, 30, 34, 50);
         if (v < RO_MAX_STAT) {
             int cost = ro_stat_cost(v), ok = p->status_points >= cost;
             snprintf(line, sizeof line, "+  (%d)", cost);
-            ro_draw_text(r, line, PX + 120, y + 4, ok ? 30 : 150, ok ? 110 : 150, ok ? 40 : 160);
+            ro_draw_text(r, line, PX + (job_bonus[i] ? 180 : 120), y + 4, ok ? 30 : 150, ok ? 110 : 150, ok ? 40 : 160);
         }
     }
     int x = PX + 260, y = PY + 60;

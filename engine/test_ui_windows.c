@@ -1,6 +1,6 @@
 /* SDL-free tests for the in-game windows: the Items tab's equipped rows (equip / take off), the job-change
  * confirmation, and the Kafra storage window. ui.c's drawing goes through the render API, so this file provides
- * no-op drawing stubs and only exercises ro_ui_update(); the pixels are covered by build.sh ui (golden frames) and
+ * captured drawing stubs and exercises ro_ui_update() plus Status text; the pixels are covered by build.sh ui (golden frames) and
  * tools/hostcheck.sh.
  *
  * Run as part of build.sh test. */
@@ -10,9 +10,17 @@
 #include "core.h"
 #include "ui.h"
 
-/* ---- drawing stubs (the window logic never draws) ---- */
+/* ---- captured drawing calls, without SDL ---- */
+static char drawn[128][128];
+static int drawn_count;
+static int text_count(const char *text) {
+    int count=0;
+    for(int i=0;i<drawn_count;i++) if(strcmp(drawn[i],text)==0) count++;
+    return count;
+}
 void ro_draw_text(RoRenderer *r, const char *s, int x, int y, int cr, int cg, int cb) {
-    (void)r; (void)s; (void)x; (void)y; (void)cr; (void)cg; (void)cb;
+    (void)r; (void)x; (void)y; (void)cr; (void)cg; (void)cb;
+    if(drawn_count<128) snprintf(drawn[drawn_count++],sizeof drawn[0],"%s",s);
 }
 int ro_text_width(RoRenderer *r, const char *s) { (void)r; return s ? (int)strlen(s) * 6 : 0; }
 void ro_draw_rect(RoRenderer *r, int x, int y, int w, int h, int cr, int cg, int cb, int alpha32) {
@@ -152,6 +160,23 @@ int main(void) {
     ro_ui_update(&ui, &w, &k);
     CHECK(ui.mode == RO_UI_NONE, "B closes the storage window");
     (void)potions;
+
+    /* WP-B03: raw base stats plus the pinned Swordman JLv50 bonuses. */
+    w.player.job_id=RO_JOB_SWORDMAN; w.player.job_level=50;
+    w.player.str=w.player.agi=w.player.vit=w.player.int_=w.player.dex=w.player.luk=10;
+    ro_recalc_stats(&w.player);
+    ui.mode=RO_UI_MENU; ui.tab=RO_TAB_STATUS; ui.sel=0;
+    RoPlayer before_draw=w.player;
+    drawn_count=0; ro_ui_draw(&ui,&w,(RoRenderer *)&ui);
+    CHECK(text_count("10 (+7)")==1,"status shows Swordman STR job bonus +7");
+    CHECK(text_count("10 (+2)")==2,"status shows AGI and LUK job bonus +2");
+    CHECK(text_count("10 (+4)")==1,"status shows VIT job bonus +4");
+    CHECK(text_count("10 (+3)")==1,"status shows DEX job bonus +3");
+    CHECK(text_count("10")==1,"zero INT bonus keeps the plain base value");
+    CHECK(memcmp(&before_draw,&w.player,sizeof before_draw)==0,"drawing bonuses never reapplies them to player stats");
+    w.player.job_id=RO_JOB_NOVICE; w.player.job_level=10; ro_recalc_stats(&w.player);
+    drawn_count=0; ro_ui_draw(&ui,&w,(RoRenderer *)&ui);
+    CHECK(text_count("10")==6,"Novice keeps all six original plain stat values");
 
     ro_world_free(&w);
     remove(MAP);

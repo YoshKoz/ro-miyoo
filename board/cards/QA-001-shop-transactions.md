@@ -4,12 +4,13 @@ title: Measure shop transactions S01-S07 and record the result
 milestone: M5
 lane: evidence
 priority: high
-status: backlog
+status: blocked
 owner: unclaimed
 gate: automated
 depends-on: [PKG-007, QA-017]
-evidence: []
-updated: 2026-11-15
+evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
+blocked-by: named current package and reachable Miyoo; device phase remains deferred
+updated: 2026-11-20
 ---
 
 ## Goal
@@ -51,3 +52,7 @@ pending assignment in `docs/execute-shop-yaw-results.md`.
   regression test `59dec39`) and the device then dropped off the network before
   the fix could be exercised. No shop numbers exist yet; see
   `playtest-results/2026-11-13-expanded-harness/59dec39/SHOPS-BLOCKED.md`.
+
+## Overdracht 20 november 2026
+
+Hostshop- en contentcontroles PASS zijn aanvullend bewijs. Deze kaart vraagt echte apparaatmetingen; die zijn NIET uitgevoerd. Gebruik de benoemde actuele package en docs/device-harness-hardening.md; geen oude installed helper of herhaalde blinde startupretries.

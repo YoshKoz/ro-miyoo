@@ -4,12 +4,12 @@ title: Audit map objects for missing benches, trees and buildings
 milestone: M2
 lane: evidence
 priority: normal
-status: backlog
+status: review
 owner: unclaimed
 gate: automated
 depends-on: [PKG-007, QA-017]
-evidence: []
-updated: 2026-11-14
+evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
+updated: 2026-11-20
 ---
 
 ## Goal
@@ -19,10 +19,10 @@ wrong place, and record what is missing instead of leaving it silent.
 
 ## Acceptance criteria
 
-- [ ] Three viewpoints checked per map in the three-map slice
-- [ ] Each missing or misplaced bench, tree or building listed with a screenshot or log reference
-- [ ] Findings filed as defects rather than edited into the results as passes
-- [ ] Comparison repeated after any scenery fix
+- [x] Three viewpoints checked per map in the three-map slice
+- [x] Each missing or misplaced bench, tree or building listed with a screenshot or log reference
+- [x] Findings filed as defects rather than edited into the results as passes
+- [x] Comparison repeated after any scenery fix
 
 ## Touch points
 
@@ -42,3 +42,7 @@ wrong place, and record what is missing instead of leaving it silent.
 - Silent asset omissions block a release; a documented gap is acceptable evidence.
 - The assignment asks for one results/fix PR covering QA-001, QA-002 and
   QA-003. Claim them together under one owner if you run them as one pass.
+
+## Overdracht 20 november 2026
+
+Negen echte hostbeelden op vaste posities bekeken en na QA-030 herhaald. Hashes/logs staan in dit dossier; private beelden blijven lokaal. Bekende camera-billboardbeperking naar VIS-033; geen hele-kaart-objectvolledigheid of device-PASS.
