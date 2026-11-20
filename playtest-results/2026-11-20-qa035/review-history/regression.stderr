@@ -1,0 +1,40 @@
+......FAIL: [Errno 2] No such file or directory: '/tmp/tmpyzo4hqfn/missing/public-manifest.json'. Existing files retained; use a new output directory/session after fixing the cause.
+......E...................E...
+======================================================================
+ERROR: test_functional_failure_is_never_acceptance_and_can_be_exported (__main__.KitTests.test_functional_failure_is_never_acceptance_and_can_be_exported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/work/playtest-kit/files/tools/test_playtest_kit.py", line 215, in test_functional_failure_is_never_acceptance_and_can_be_exported
+    self.assertEqual(k.verify_public(argparse.Namespace(out=out)),1)
+                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/work/playtest-kit/files/tools/playtest_kit.py", line 716, in verify_public
+    report = validate(root,public=True)
+  File "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/work/playtest-kit/files/tools/playtest_kit.py", line 530, in validate
+    for folder in sorted((kit/"sessions").iterdir()):
+                         ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 837, in iterdir
+    with os.scandir(root_dir) as scandir_it:
+         ~~~~~~~~~~^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpdxtw3mes/public/sessions'
+
+======================================================================
+ERROR: test_unbound_draft_not_pass_and_export_reproducible (__main__.KitTests.test_unbound_draft_not_pass_and_export_reproducible)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/work/playtest-kit/files/tools/test_playtest_kit.py", line 98, in test_unbound_draft_not_pass_and_export_reproducible
+    self.assertEqual(k.verify_public(argparse.Namespace(out=out)),77)
+                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/work/playtest-kit/files/tools/playtest_kit.py", line 716, in verify_public
+    report = validate(root,public=True)
+  File "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/work/playtest-kit/files/tools/playtest_kit.py", line 530, in validate
+    for folder in sorted((kit/"sessions").iterdir()):
+                         ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 837, in iterdir
+    with os.scandir(root_dir) as scandir_it:
+         ~~~~~~~~~~^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpp6a88d4c/public/sessions'
+
+----------------------------------------------------------------------
+Ran 36 tests in 0.255s
+
+FAILED (errors=2)

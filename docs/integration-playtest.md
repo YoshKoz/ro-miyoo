@@ -1,6 +1,14 @@
 # Integration playtest plan
 
-## Results so far
+## Current execution entry point
+
+For a new candidate use [PLAYTEST-AI.md](PLAYTEST-AI.md): the private fixture/route/session kit,
+current ARM binding and verifiable results export. Start with SAMENWERKING.md on current main.
+Use P01–P06 consistently; older M labels remain historical (DEV-005 save/reload is P05).
+The old structural checker is retained for old dossiers only, not new kit acceptance.
+No current ARM package is implied by host preparation. PKG-034 remains the SDK-host dependency.
+
+## Historical results so far
 
 The first run used build `3caeda0`. Its [results and device logs](../playtest-results/2026-11-12-integration/3caeda0/RESULTS.md)
 cover the automated checks and the later interactive session. That session
@@ -16,10 +24,10 @@ new build's full commit ID and keep its results separate.
 - **Automated gate, per change:** `./build.sh test`, `./build.sh content`
   (exit 77 means not run, not passed) and `./build.sh ui` where the SDL
   development libraries are available. A failing check blocks the change.
-- **Physical gate, per release candidate:** the M01–M06 observations in
+- **Physical gate, per release candidate:** the P01–P06 observations in
   [the playtest checklist](../packaging/PLAYTEST.md) and the P01–P06 dossier in
   [physical-closeout.md](physical-closeout.md), checked with
-  `tools/check_physical_evidence.py`. This gates a release or a hand-off to
+  the new `tools/playtest_kit.py` workflow (legacy checker only for old dossiers). This gates a release or a hand-off to
   testers. It does not block content work, which merges behind the automated
   gate.
 

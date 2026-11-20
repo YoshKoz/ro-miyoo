@@ -25,6 +25,14 @@ Keep your workflow simple, clean, and strictly scoped.
    - Update `CHANGELOG.md` with a short, factual bullet point of what changed. Only the assigned integrator edits shared instructions/changelog/BOARD; another agent supplies a proposal. After every package record actual tests, remaining work, exact file ownership and next step in the current collaboration handoff. Mark review before merge and Done only after accepted merge.
 5. **Report to Yoshi in plain language** (see Section 4).
 
+## Physical playtest handoff
+
+For physical-test preparation/execution read `docs/PLAYTEST-AI.md` after current-main
+SAMENWERKING and your assigned card. New runs use `tools/playtest_kit.py`; preserve raw
+failed logs and explicit NOT RUN/BLOCKED. The legacy physical checker is structural only.
+Yoshi confirms physical observations; no host result or AI inference closes a device gate.
+Only the designated integrator updates shared instructions/cards/BOARD after review.
+
 ## 3. Active Roadmap (Work Top-to-Bottom)
 
 ### Phase A: Polish & Bugfixes (Current Focus)

@@ -1,0 +1,27 @@
+COMMAND ["python3", "/work/tools/gen_host_fixtures.py", "/work/build/shot-test-lpovv7ua/assets"]
+COMMAND ["gcc", "-std=c99", "-D_DEFAULT_SOURCE", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Iengine", "/work/engine/core.c", "/work/engine/ro_jobs.c", "/work/engine/assets.c", "/work/engine/atlas.c", "/work/engine/soft_gfx.c", "/work/engine/render.c", "/work/engine/ui.c", "/work/engine/audio.c", "/work/engine/main.c", "/work/build/shot-test-lpovv7ua/frozen.c", "-I/usr/include/SDL2", "-I/usr/include/harfbuzz", "-I/usr/include/glib-2.0", "-I/usr/lib/x86_64-linux-gnu/glib-2.0/include", "-I/usr/include/sysprof-6", "-pthread", "-I/usr/include/freetype2", "-I/usr/include/libpng16", "-D_REENTRANT", "-I/usr/include/x86_64-linux-gnu", "-I/usr/include/opus", "-lSDL2_ttf", "-lSDL2_mixer", "-lSDL2", "-Wl,--wrap=SDL_GetTicks64", "-lm", "-o", "/work/build/shot-test-lpovv7ua/frozen"]
+COMMAND ["gcc", "-std=c99", "-D_DEFAULT_SOURCE", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Iengine", "/work/engine/core.c", "/work/engine/ro_jobs.c", "/work/engine/assets.c", "/work/engine/atlas.c", "/work/engine/soft_gfx.c", "/work/engine/render.c", "/work/engine/ui.c", "/work/engine/audio.c", "/work/engine/main.c", "/work/build/shot-test-lpovv7ua/elapsed.c", "-I/usr/include/SDL2", "-I/usr/include/harfbuzz", "-I/usr/include/glib-2.0", "-I/usr/lib/x86_64-linux-gnu/glib-2.0/include", "-I/usr/include/sysprof-6", "-pthread", "-I/usr/include/freetype2", "-I/usr/include/libpng16", "-D_REENTRANT", "-I/usr/include/x86_64-linux-gnu", "-I/usr/include/opus", "-lSDL2_ttf", "-lSDL2_mixer", "-lSDL2", "-Wl,--wrap=SDL_GetTicks64", "-lm", "-o", "/work/build/shot-test-lpovv7ua/elapsed"]
+COMMAND ["/work/build/shot-test-lpovv7ua/frozen", "--new", "--slot", "0", "--map", "/work/build/shot-test-lpovv7ua/assets/maps/town.rmap", "--assets", "/work/build/shot-test-lpovv7ua/assets", "--font", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "--save-path", "/work/build/shot-test-lpovv7ua/frozen.dat", "--shot", "/work/build/shot-test-lpovv7ua/frozen.ppm", "--shot-ticks", "0"]
+db: 1 monsters from /work/build/shot-test-lpovv7ua/assets/db
+ro-miyoo dev start: map=/work/build/shot-test-lpovv7ua/assets/maps/town.rmap assets=/work/build/shot-test-lpovv7ua/assets MemAvailable=14926264 kB
+map town 20x14, 0 monsters, 2 warps, bgm -
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+init done: VmRSS=12008 kB
+shot /work/build/shot-test-lpovv7ua/frozen.ppm: ok
+exit: 0 s, avg fps=0.0, peak VmHWM=13368 kB
+startup cleanup ok
+COMMAND ["/work/build/shot-test-lpovv7ua/elapsed", "--new", "--slot", "0", "--map", "/work/build/shot-test-lpovv7ua/assets/maps/town.rmap", "--assets", "/work/build/shot-test-lpovv7ua/assets", "--font", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "--save-path", "/work/build/shot-test-lpovv7ua/elapsed.dat", "--shot", "/work/build/shot-test-lpovv7ua/elapsed.ppm", "--shot-ticks", "0"]
+db: 1 monsters from /work/build/shot-test-lpovv7ua/assets/db
+ro-miyoo dev start: map=/work/build/shot-test-lpovv7ua/assets/maps/town.rmap assets=/work/build/shot-test-lpovv7ua/assets MemAvailable=14926912 kB
+map town 20x14, 0 monsters, 2 warps, bgm -
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+init done: VmRSS=12128 kB
+shot /work/build/shot-test-lpovv7ua/elapsed.ppm: ok
+exit: 4 s, avg fps=0.0, peak VmHWM=13468 kB
+startup cleanup ok
+COMMAND ["gcc", "-std=c99", "-D_DEFAULT_SOURCE", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Iengine", "/work/engine/core.c", "/work/engine/ro_jobs.c", "/work/engine/assets.c", "/work/engine/atlas.c", "/work/engine/soft_gfx.c", "/work/engine/render.c", "/work/engine/ui.c", "/work/engine/audio.c", "/work/build/shot-test-lpovv7ua/normal-frame.c", "/work/build/shot-test-lpovv7ua/frozen.c", "-I/usr/include/SDL2", "-I/usr/include/harfbuzz", "-I/usr/include/glib-2.0", "-I/usr/lib/x86_64-linux-gnu/glib-2.0/include", "-I/usr/include/sysprof-6", "-pthread", "-I/usr/include/freetype2", "-I/usr/include/libpng16", "-D_REENTRANT", "-I/usr/include/x86_64-linux-gnu", "-I/usr/include/opus", "-lSDL2_ttf", "-lSDL2_mixer", "-lSDL2", "-Wl,--wrap=SDL_GetTicks64", "-lm", "-o", "/work/build/shot-test-lpovv7ua/normal-frame"]
+COMMAND ["/work/build/shot-test-lpovv7ua/normal-frame", "/work/build/shot-test-lpovv7ua/assets/maps/town.rmap", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/work/build/shot-test-lpovv7ua/assets"]

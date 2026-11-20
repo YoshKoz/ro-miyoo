@@ -1,6 +1,6 @@
 # Actueel stappenplan en samenwerking
 
-Stand 20 november 2026. Gelezen basis-main `7d5e55a9eb1a1ca56359bdc327f181a7234b5867`. Vaste startpagina: [SAMENWERKING.md](SAMENWERKING.md). Taakstatus leeft in de [kaarten/BOARD](../BOARD.md); dit document geeft uitvoerroute en grenzen, geen tweede onafhankelijke takenlijst.
+Stand 20 november 2026. Gelezen basis-main voor QA-035 `a74446a87f67b81d822926e55db1bced78d5d25d`. Vaste startpagina: [SAMENWERKING.md](SAMENWERKING.md). Taakstatus leeft in de [kaarten/BOARD](../BOARD.md); dit document geeft uitvoerroute en grenzen, geen tweede onafhankelijke takenlijst.
 
 ## Waar staan we richting een stabiele eerste Miyoo-versie?
 
@@ -26,7 +26,7 @@ Host/dummy-SDL- en sanitizer-RAM zijn geen Miyoo-meting. Leakdetectie stond uit,
 | Werk | Eigenaar / volgende actie | Exclusieve bestanden |
 |---|---|---|
 | PIPE-032 | **Done, PR #98**; bronclaim vrijgegeven | Geen actieve implementatie; regressies blijven verplicht bij wijzigingen |
-| Gedeelde instructies/status | Eén expliciet bevestigde integrator per vervolg; Codex heeft deze afronding voltooid | SAMENWERKING.md, OPENSTAAND.md, progress.md, CHANGELOG.md, gegenereerd BOARD.md |
+| Gedeelde instructies/status | Codex is integrator voor de actieve QA-035-claim; na merge expliciete overdracht | SAMENWERKING.md, OPENSTAAND.md, progress.md, CHANGELOG.md, gegenereerd BOARD.md |
 | Windows #84/#93 | Andere AI kan raw bewijs onderzoeken na zichtbare claim; eerst scope bevestigen | eigen bewijs/issue; eventuele core/savefix apart reserveren |
 | VIS-033 / assets / regio | Nog geen implementatieclaim; na PIPE-032 expliciet reserveren | alleen de betreffende kaart/Track B-touchpoints |
 | Apparaat-/fysiek werk | Aangewezen LAN/Miyoo-AI voor metingen; Yoshi voor hand-play | bestaande device-/playtestprocedures; geen overlap met actieve converterbestanden |
@@ -76,3 +76,24 @@ Er staat nu een grote hostgeteste build. De volgende validatiestap is de actuele
 5. Na iedere vervolgtaak: echte resultaten en resterende fouten noteren, één integrator werkt kaart/BOARD/changelog/startinstructies bij. Alleen na daadwerkelijke review/merge Done. Geen gelijktijdige wijzigingen in dezelfde gedeelde bestanden.
 
 De huidige Codex-sessie heeft geen volgende implementatie geclaimd. PKG-034 is hier BLOCKED door de genoemde ontbrekende buildprerequisites; VIS-033 blijft backlog, class-/headgear-/drop-art en tweede regio zijn niet voltooid. Windows raw-bewijsvalidatie kan apart zonder overlap met renderer/converter, na zichtbare reservering.
+
+## QA-035 — huidige playtestvoorbereiding
+
+Nieuwe expliciete opdracht: Codex bereidt een private kit met native wegwerpsaves,
+actuele routes/prijzen, sessie-/build-/launcher/lib-identiteiten, onveranderde captures,
+statevergelijkingen en beperkte GitHub-export voor. Uitvoering en grenzen staan in
+[PLAYTEST-AI.md](PLAYTEST-AI.md); status/testbewijs in de QA-035-kaart. Dit verandert
+geen spelgedrag en levert hier geen ARM-build of fysieke PASS op.
+
+Volgende AI: lees altijd eerst actuele SAMENWERKING en #92, dan PLAYTEST-AI.
+PKG-034 bouwen op de bestaande SDK-host; eigen bewijsclaim, geen overlap met
+Codex' kit-/gedeelde-docsclaim. Daarna aangewezen device-AI voor preflight/shops/24
+camera's en Yoshi voor P01–P06, corrupt-save-geval en vijf Onion-cycli. Een
+basistest of mechanisch consistent dossier sluit niet alle overige kaarten.
+
+QA-035-reviewstand: 35 brede + 11 gerichte hostuitvoeringen PASS, waaronder
+36 nieuwe bewijstests normaal/-O en vijf native fixture-roundtrips per compiler.
+Bewijs: [QA-035](../playtest-results/2026-11-20-qa035/RESULTS.md). Nieuwe fysieke
+uitvoerhandleiding: [PLAYTEST-AI.md](PLAYTEST-AI.md). Kitvoorbereiding is hostwerk;
+PKG-034 en apparaat-/fysieke kaarten blijven open. Bronclaim gaat pas na de
+werkelijke acceptatie/merge vrij; geen andere AI wijzigt deze bestanden tegelijk.
