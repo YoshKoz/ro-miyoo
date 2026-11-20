@@ -2,10 +2,11 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
-## 2026-11-20 — Host tooling, screenshot and Status follow-up (in review)
+## 2026-11-20 — Host tooling, screenshot and Status follow-up (merged #94)
 - Scanner/input safety work QA-019..028 merged in #90/#91; review status now precedes Done.
 - Add 21-job boundary coverage, offline font fallback and still-capture transition regression tests; normal realtime fade remains.
-- Show job-stat bonuses in Status. GCC/Clang standard tests pass; final SDL/golden review remains with the successor (issue #92).
+- Show job-stat bonuses in Status. Final GCC/Clang host/content/shops/real UI and isolated eight-frame golden checks passed without baseline changes; exact source/log evidence in playtest-results/2026-11-20-pr94-final/.
+- Resume the owner-authorized plan with exclusive PIPE-032 claim and current collaboration/progress instructions; physical, Windows and Actions acceptance remain separate.
 
 ## 2026-11-19 — Hostcheck strict-C99/glibc fix
 - Enable `_DEFAULT_SOURCE` only in the hostcheck compile flags so `putenv` has its declaration. No engine/save/ARM logic changed. Direct GCC/Clang hostcheck runs pass without the external wrapper; see the separate fix dossier.
