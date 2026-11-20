@@ -147,6 +147,7 @@ CC=gcc EXTRA_CFLAGS=-Werror bash build.sh test
 CC=clang EXTRA_CFLAGS=-Werror bash build.sh test
 CC=gcc bash tools/hostcheck.sh
 CC=clang bash tools/hostcheck.sh
+ARM_CORE_ONLY=1 bash build.sh armtest
 EXTRA_CFLAGS=-Werror RO_VERSION="$(git rev-parse HEAD)" bash build.sh arm
 RO_VERSION="$(git rev-parse HEAD)" bash build.sh package
 ```
@@ -205,3 +206,11 @@ closure, record full source/tree/version and binary/ZIP/asset hashes, then bind
 the candidate with tools/playtest_kit.py. ARM cross-compilation/linking is host
 proof only; it does not establish device startup, audio, FPS, memory or physical
 controls. Follow docs/PLAYTEST-AI.md and the distinct device/Yoshi gates.
+
+For SDL-free engine execution on the ARM ISA, this host also installs qemu-user
+and its two Ubuntu base dependencies with no upgrades/removals; qemu-user-binfmt
+is not installed. On another host: `sudo apt-get install --no-install-recommends
+qemu-user`. `ARM_CORE_ONLY=1 bash build.sh armtest` now honors MIYOO_CROSS from
+env.sh and runs five static Cortex-A7 engine suites. Missing compiler/emulator
+returns 77, not PASS. Core-only explicitly does not run the legacy SDL shim:
+no renderer/audio, timing, device-start or physical acceptance follows from QEMU.

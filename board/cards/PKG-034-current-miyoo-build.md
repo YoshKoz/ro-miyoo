@@ -53,3 +53,8 @@ BUILD.md, docs/sources.md, SAMENWERKING/OPENSTAAND/progress, CHANGELOG, eigen
 bewijsdossier en integrator-bord/cardstatus. De bestaande compilerproef, M0
 SDL-gates en initiële strikte game-ARM-build zijn daadwerkelijk geslaagd.
 Een schone finale bibliotheekbuild en volledige eindcontrole volgen.
+
+ARM-testconfiguratie aanvullend gereserveerd in #92: tools/arm_qemu_test.sh
+herkent MIYOO_CROSS en biedt expliciet ARM_CORE_ONLY, met negatieve tests in de
+nieuwe SDK-testmodule. QEMU-user gebruikt drie extra Ubuntu-pakketten zonder
+upgrades/removals of binfmt-aanbeveling; geen systeem-VM of device-start.
