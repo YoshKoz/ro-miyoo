@@ -130,3 +130,78 @@ Keep a copy of `save.dat` before replacing an existing installation. The game wr
 ## Local client inputs (not distributed)
 
 New extracted client files and audio are not committed. See [local-client-inputs.md](docs/local-client-inputs.md) before full content/audio verification. Missing local inputs must be reported explicitly, not as complete test success. Existing legacy tracked data is not a permission to add more raw client material.
+
+## Reproducible user-local WSL Ubuntu SDK (PKG-034)
+
+The owner authorized local SDK installation on 20 November 2026. This WSL now
+has an isolated official steward-fu GCC 8.2.1 toolchain and pinned Mini SDL family;
+no Docker, global `/opt` links, shell-profile changes or AI configuration required.
+The older GCC 8.3 archive mentioned in sources.md is a different historical input.
+
+Current installed environment:
+
+```sh
+source /home/g14-user1/toolchains/ro-miyoo/20261120/env.sh
+python3 toolchain/setup_wsl.py verify --root "$RO_MIYOO_SDK_ROOT" --sdlc "$SDLC"
+CC=gcc EXTRA_CFLAGS=-Werror bash build.sh test
+CC=clang EXTRA_CFLAGS=-Werror bash build.sh test
+CC=gcc bash tools/hostcheck.sh
+CC=clang bash tools/hostcheck.sh
+EXTRA_CFLAGS=-Werror RO_VERSION="$(git rev-parse HEAD)" bash build.sh arm
+RO_VERSION="$(git rev-parse HEAD)" bash build.sh package
+```
+
+Use a named clean candidate for the package. Preserve a dirty primary checkout;
+create your own worktree instead of resetting/cleaning it. Host tests continue
+using native CC: env.sh exports only SDK-specific variables, not global CC/PATH.
+The current SDLC is `.../20261120/sdlc-final`; always read env.sh rather than
+assuming the historical `/tmp/sdlc` path. The first build and stopped partial
+extraction are retained privately as diagnostics, not selected as the final SDK.
+
+Bootstrap on another Linux/WSL host (Python >=3.12):
+
+```sh
+# Install missing Ubuntu host tools through the normal administrator route.
+# On this PC only these five new packages were needed, with zero upgrades/removals:
+# autoconf, automake, libtool, autotools-dev, m4.
+sudo apt-get install --no-install-recommends autoconf automake libtool
+bash toolchain/setup-wsl.sh plan --root "$HOME/toolchains/ro-miyoo/NEW-VERSION"
+# Explicit install downloads software and requires a new destination; plan never writes.
+bash toolchain/setup-wsl.sh install --root "$HOME/toolchains/ro-miyoo/NEW-VERSION"
+source "$HOME/toolchains/ro-miyoo/NEW-VERSION/env.sh"
+bash toolchain/setup-wsl.sh verify --root "$RO_MIYOO_SDK_ROOT" --sdlc "$SDLC"
+```
+
+Already installed host tools include GCC/G++, Make, CMake, Git, pkg-config,
+file, tar and patch. The installer stops and names missing tools; it does not
+run sudo or modify system packages itself. Existing destinations and partial
+downloads are never overwritten/cleaned. If interrupted, keep logs and choose
+a new version directory after fixing the cause. Do not rerun build-wsl.sh into
+a dirty source or nonempty library prefix; its input guard correctly refuses.
+
+`toolchain/miyoo-sdk-lock.json` pins the SDK release asset ID/size/observed SHA-256,
+compiler backend hash and existing SDL/json-c pins. The SDK publisher supplies
+no independent digest for this old asset; the lock records the bytes retrieved
+from its official HTTPS URL, not a publisher signature. Later downloads must
+match exactly. Unknown SDK archive roots, traversal, special files and escaping
+links are refused; known absolute `/opt` and target-sysroot links are rebased
+inside the new private SDK. The original download stays unchanged.
+
+Vendor Buildroot wrappers hardcode `/opt/prebuilt`. Our auditable local wrappers
+call the actual official compiler with the explicit sysroot and BFD linker.
+They default to ARMv7/Cortex-A7/NEON/hard-float and respect explicit -march/-mcpu
+choices so the vendor SDL build does not get conflicting CPU switches. The
+bundled CMake 3.16.9 is scoped to cross builds; host CMake is not replaced.
+
+Required bootstrap regressions: `python3 toolchain/test_setup_wsl.py` and the
+same with `-O`, plus `bash toolchain/test-pins.sh`. SDK verification checks source
+commits, input/archive/compiler/wrapper identities, the positive/negative Mini
+backend set, all five static libraries and real ARM hard-float gate ELFs.
+Archive mtimes may vary: `.a` hashes identify one installation, not bitwise
+reproducibility across builds. Keep raw upstream warnings in build logs.
+
+After building: inspect ARMv7 attributes, interpreter/NEEDED and package library
+closure, record full source/tree/version and binary/ZIP/asset hashes, then bind
+the candidate with tools/playtest_kit.py. ARM cross-compilation/linking is host
+proof only; it does not establish device startup, audio, FPS, memory or physical
+controls. Follow docs/PLAYTEST-AI.md and the distinct device/Yoshi gates.

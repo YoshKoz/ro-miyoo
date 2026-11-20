@@ -272,3 +272,11 @@ QA-035 staat Done als **hostvoorbereiding**: 26 Done, 8 Blocked, 1 Backlog
 op deze bordstand. De fysieke en SDK-afhankelijkheden blijven zichtbaar; geen
 nieuwe milestone gesloten. Start andere AI: SAMENWERKING -> PLAYTEST-AI ->
 PKG-034/actuele reservering, dan aparte device- en Yoshi-sessies.
+
+## PKG-034 lokale WSL-opbouw — nieuwe eigenaaropdracht
+
+De eerdere ontbrekende effectieve SDK wordt nu op expliciet verzoek geïnstalleerd.
+Alleen vijf nieuwe Ubuntu-bouwpakketten, officiële GCC8.2.1 en gepinde SDL-inputs.
+Werkende ARM-compilerproef, beide M0-SDL-linkgates en initiële gamebuild met -Werror.
+Finale package/hosttests/evidence in uitvoering; geen device- of fysieke claim.
+Zie BUILD.md, de PKG-034-kaart en de actuele gereserveerde bestandslijst in #92.

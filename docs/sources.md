@@ -35,6 +35,28 @@ See [BUILD.md](../BUILD.md) for current setup instructions.
   `.a` archive sha256 is **not** a reproducibility test for this family (per-member mtimes): compare the extracted
   members or the linked ELF. Evidence: [the PKG-007 host build](../playtest-results/2026-11-14-host-build/c1e5423/RESULTS.md).
 
+## Current WSL SDK installation (20 November 2026)
+
+- Official upstream instructions at steward-fu/sdl2 commit
+  `0631abc8e8916db6f9bc7e2afd0c22913d092a29` name
+  https://github.com/steward-fu/website/releases/download/miyoo-mini/mini_toolchain-v1.0.tar.gz.
+  GitHub asset ID 213339579, 750803758 bytes, observed SHA-256
+  `8addff71be4b015a4e1aef51e43635e50978d558a1675f5b1664124e8437d071`.
+  No publisher digest/signature exists in this asset's metadata; this is a
+  project pin of the officially retrieved bytes, not independent authentication.
+- Actual compiler: GCC **8.2.1 20180802**, arm-rel-8.23. Backend SHA-256
+  `e88f7befa1849b8636281fd986eb472365bc7af863f01154f30b2e75c16dd25b`.
+  This is the compiler family from the accepted PKG-007 Linux build, not the
+  separate historical GCC8.3/278MB archive above.
+- User prefix `/home/g14-user1/toolchains/ro-miyoo/20261120`; active paths are
+  exported by its env.sh, with final SDL build in sdlc-final. Known absolute SDK
+  links are relocated internally; explicit compiler/sysroot/BFD wrappers avoid
+  vendor /opt assumptions. Original SDK download and diagnostic variants retained.
+- SDL source/json-c commits and three tarball hashes remain unchanged from
+  toolchain/pins.sh. Full lock, deterministic bootstrap and offline refusal tests
+  are toolchain/miyoo-sdk-lock.json, setup-wsl.sh/setup_wsl.py and test_setup_wsl.py.
+  Build-specific manifest and raw logs belong in the PKG-034 evidence dossier.
+
 ## Game rules / formulas (pre-renewal, ported 2026-11-12)
 rAthena (GPL-3) @ `1ca3e77009` (master, 2026-11-10), pre-renewal paths. Each row is implemented in `engine/core.c`
 and pinned by `engine/test_gameplay.c` (`rules_tests`, expected values computed by hand from these sources).
