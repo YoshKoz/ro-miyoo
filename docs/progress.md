@@ -252,3 +252,18 @@ events: 28 checks.
 ## M4 — Combat / stats  [pending]
 ## M5 — Content slice  [pending]
 ## M6 — Polish  [pending]
+
+## 20 november — QA-035 voorbereiding fysieke playtest
+
+Expliciet opgedragen hostvoorbereiding, afzonderlijk van apparaatacceptatie.
+Zie kaart QA-035 en docs/PLAYTEST-AI.md. Native fixtures/routes en bewijsworkflow
+worden gecontroleerd; nog geen actuele ARM-package op deze WSL en geen fysieke
+waarnemingen. PKG-034 en de bestaande device-/fysieke kaarten blijven hun eigen
+afhankelijkheden houden. Geen stage gate gesloten door deze voorbereiding.
+
+QA-035-reviewstand: 35 brede + 11 gerichte hostuitvoeringen PASS, waaronder
+36 nieuwe bewijstests normaal/-O en vijf native fixture-roundtrips per compiler.
+Bewijs: [QA-035](../playtest-results/2026-11-20-qa035/RESULTS.md). Nieuwe fysieke
+uitvoerhandleiding: [PLAYTEST-AI.md](PLAYTEST-AI.md). Kitvoorbereiding is hostwerk;
+PKG-034 en apparaat-/fysieke kaarten blijven open. Bronclaim gaat pas na de
+werkelijke acceptatie/merge vrij; geen andere AI wijzigt deze bestanden tegelijk.

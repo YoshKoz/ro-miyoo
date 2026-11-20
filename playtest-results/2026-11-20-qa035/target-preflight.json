@@ -1,0 +1,19 @@
+{
+  "time_utc": "2026-11-20T03:05:40.700643+00:00",
+  "scope": "effective current Ubuntu WSL only; no software installed or device execution",
+  "status": "BLOCKED",
+  "prerequisites": {
+    "crosscompiler": {
+      "path": "/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-gcc",
+      "exists": false
+    },
+    "sysroot": {
+      "path": "/opt/miyoomini-toolchain/usr/arm-linux-gnueabihf/sysroot",
+      "exists": false
+    },
+    "sdl_archive": {
+      "path": "/tmp/sdlc/install/lib/libSDL2.a",
+      "exists": false
+    }
+  }
+}

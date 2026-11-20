@@ -1,76 +1,56 @@
-# RO Miyoo integratietest (build @VERSION@)
+# RO Miyoo — kaart voor Yoshi (build @VERSION@)
 
-Eén testronde van ongeveer 20 minuten voor de gecombineerde build: content
-(prontera, prt_fild08, prt_in), menu en winkel, bomen/gebouwen en geluid.
-Volledig plan: `docs/integration-playtest.md`. Resultaten: kopie van
-`docs/integration-results-template.md`.
+Je AI leest eerst de actuele `docs/SAMENWERKING.md` en `docs/PLAYTEST-AI.md` op
+GitHub. Zij maakt een **aparte test-app met wegwerpspeler**, controleert de
+build en geeft je één stap tegelijk. Je gewone spel en saves blijven bewaard.
+Zonder huidige gecontroleerde ARM-package: nog niet starten.
 
-Markeer elk punt als PASS, FAIL of NIET GEDAAN. Alleen wat je zelf op het
-scherm ziet, hoort of met de knoppen doet telt hier. Een automatische test
-of een via ssh ingespoten knop is geen vervanging.
+Zeg wat je werkelijk ziet/hoort/doet. Als iets niet getest is, blijft het
+NIET GEDAAN. Bij een fout: zeg welke handeling, plek en ongeveer welk moment.
+De AI bewaart na iedere afsluiting de oorspronkelijke logs, ook bij fouten.
 
-## Vooraf
-
-- Bewaar de vorige `save.dat` buiten de app-map voordat je hem uit de app-map
-  verwijdert. Deze ronde start met een **nieuwe speler** (geen `save.dat`).
-- Noteer: volumeknop-stand, batterij %, en de buildnaam in `log.txt`
-- De app start met `--trace trace.jsonl`: elke zichtbare gebeurtenis (loot, schade, level-up, winkel, warp,
-  camerastap, save) staat er als één JSON-regel met tick, map, positie, level, HP/SP en zeny. Een eerdere sessie
-  blijft als `trace.<n>.jsonl` naast `log.<n>.txt` bewaard, dus je hoeft niets met de hand te noteren.
-  (eerste regel na `ro-miyoo`). Die moet `@VERSION@` zijn.
-- Start altijd via **Apps > RO Miyoo**, met geluid aan. Niet overklokken.
-- Noteer bij elke fase ongeveer de **begintijd in seconden** sinds de start
-  (stopwatch op je telefoon). Het log schrijft elke 10 s een `perf`-regel;
-  zo zijn die aan een fase te koppelen.
-
-## Besturing
+## Knoppen
 
 | Knop | Actie |
 |---|---|
-| D-pad | lopen |
-| A | dichtstbijzijnde monster aanvallen (vasthouden = blijven aanvallen) |
-| X | Bash (kost 8 SP) |
-| B | naast een NPC: winkel openen; anders potion drinken |
-| L / R | camera draaien in stappen van 45° |
-| START of MENU | menu (spel staat stil): Items en Status, links/rechts = tab, A = kiezen, B = sluiten |
-| SELECT | opslaan en afsluiten |
+| D-pad | Lopen |
+| A | Dichtstbijzijnde monster aanvallen; vasthouden blijft aanvallen |
+| X | Class-skill/Bash; kosten verschillen per skill/niveau, de AI geeft de huidige verwachting |
+| B | Bij een NPC: interactie/winkel; anders potion drinken |
+| L/R | Camera één stap draaien (45 graden) |
+| START/MENU | Menu; links/rechts tussen tabs, A kiezen, B sluiten |
+| SELECT | Opslaan en afsluiten naar Onion |
 
-Winkel: links/rechts = Kopen/Verkopen, op/neer = artikel, A = 1 stuk, B = sluiten.
+Winkel: links/rechts Kopen/Verkopen, op/neer artikel, A één stuk, B sluiten.
+In menu/winkel staat het spel stil. Openen/sluiten mag niet per ongeluk een
+item kopen, opdrinken of een baanwissel bevestigen.
 
-## Route vanaf een nieuwe speler
+## Eerste ronde, ongeveer 15–20 minuten
 
-- **Start:** midden in Prontera.
-- **Naar het veld:** volg de straten naar de zuidpoort. Die leidt naar
-  prt_fild08. Muziek moet wisselen.
-- **Terug naar de stad:** ga terug door de noordelijke ingang van het veld.
-- **Naar de Tool Dealer:** de winkel ligt ten noordwesten van de startplek.
-  Zoek binnen (prt_in) de Tool Dealer. Andere deuren in de stad leiden ook
-  naar prt_in; alleen die kaartnaam bevestigt dus niet dat je goed zit.
+| Stap | Wat jij doet | Wat de AI noteert |
+|---|---|---|
+| P01 | Maak een speler; loop alle richtingen en probeer de knoppen in de juiste situatie. | Werkt alles direct? Echt beeld, leesbare HUD, goede oriëntatie? |
+| P02 | Volg samen de route naar het veld, terug, naar de Tool Dealer en terug. | Juiste deur/plek, geen vastlopen of heen-en-weerflitsen, muziek/decor/zichtbaarheid. |
+| P03 | Vecht en loop in het veld met de gevechtstestspeler, circa 150 seconden. Houd A vast, gebruik X, pak drops. | Hoeveel monsters werkelijk in beeld? Haperingen met tijdstip, gemeten snelheid/geheugen, ontbrekende geluiden. |
+| P04 | Gewonde winkeltestspeler: koop 2 Red Potions, drink 1, verkoop 1, verhoog STR één keer. | Geld/items/HP/stats vóór en na **elke** actie. Gebruik de huidige prijzen en puntkosten, geen vaste bedragen. |
+| P05 | Sta veilig stil, sla op met SELECT, start opnieuw en vergelijk vóór je loopt. | Zelfde plek, voortgang, geld, items, stats en uitrusting? Onion goed terug? |
+| P06 | Loop, vecht en open menu na herladen; sluit weer met SELECT. Samen minstens vijf start/afsluitcycli. | Iedere keer terug naar Onion of precieze fout. Bestaande luisterbevestiging niet onnodig herhalen. |
 
-Na het laden van een save begin je op je opgeslagen plek. Loop in korte
-stukken en kijk waar je staat: muren en hoeken maken vaste looptijden
-onbetrouwbaar.
+De AI gebruikt de route van **deze** kandidaat; ga niet op vaste looptijden
+of “alle deuren naar prt_in zijn hetzelfde” af. Vertel als een gebouw of boom
+je speler verbergt. Een gemaakte testspeler bewijst niet dat normale
+levelvoortgang/balans al getest is.
 
-## Fasen
+Daarna, met aparte wegwerpspelers: baanwissel bevestigen/annuleren,
+uitrusting uit/aan, opslag, dood/respawn, fout savebestand en een duurtest.
+De camera-/geheugenmeting over drie kaarten en acht hoeken doet de aangewezen
+apparaat-AI apart. De eerste ronde bewijst die tests niet.
 
-| ID | Duur | Wat doen | Wat controleren |
-|---|---|---|---|
-| M01 | 2 min | Start. Loop alle vier de richtingen, druk elke knop één keer. | Echte RO-speler en monsters (geen gekleurde blokjes of namen als vervanging). Kleuren goed, beeld niet op z'n kop. HUD leesbaar. Elke knop doet wat in de tabel staat. |
-| M02 | 4 min | Stad → veld → stad → binnen (Tool Dealer) → stad. Herhaal als er tijd over is. | Elke in- en uitgang werkt. Nergens vast komen te zitten. Geen heen-en-weer flitsen tussen twee kaarten. Muziek wisselt mee. Bomen en gebouwen zichtbaar; speler zichtbaar ervoor/erachter. |
-| M03 | 5 min | In het veld: vecht met **zoveel mogelijk monsters tegelijk** in beeld. Loop door dichte bomen. Bash (X) vaak. Raap drops op. | Vloeiend of haperend? A ingedrukt houden blijft aanvallen? Geluid bij slaan, raken, Bash, monster dood. Noteer momenten van haperen (tijd). |
-| M04 | 4 min | Ga naar de Tool Dealer. Noteer zeny en aantal Red Potions. Koop **2 Red Potion** (50 z per stuk). Laat je raken, drink er één via het menu. Verkoop **1 Red Potion** (25 z). Zet 1 statuspunt in STR. | Zeny eerst **−100**, daarna **+25**. Aantal potions klopt na elke stap. HP stijgt na drinken. STR +1, statuspunten omlaag. Spel staat echt stil in menu en winkel (monsters bewegen niet). Menu openen/sluiten koopt of gebruikt niets per ongeluk. |
-| M05 | 2 min | Schrijf op: kaart, plek, level, EXP-balk, zeny, potions, STR. Druk **SELECT**. | Onion-menu komt terug, mét geluid. Start RO Miyoo opnieuw: alles wat je opschreef is gelijk, je staat op dezelfde plek. |
-| M06 | 3 min | Kort: lopen, vechten, menu openen. Druk dan SELECT. | Werkt zoals voor het opslaan. Onion-menu en geluid komen weer terug. |
+## Als iets misgaat
 
-## Als het misgaat
-
-- Crash, vastlopen of zwart scherm: noteer de tijd en laat het weten.
-  Bij een nieuwe start bewaart `launch.sh` maximaal drie vorige logs als
-  `log.1.txt` tot en met `log.3.txt`. Bewaar die voordat je vaker herstart.
-- Bij elke fout: wat deed je, waar was je, welke tijd, gebeurt het opnieuw?
-
-## Terugsturen
-
-Na de test worden `App/ROMiyoo/log.txt` en de `log.<n>.txt` van eerdere starts
-via ssh opgehaald.
-Geef per fase PASS/FAIL/NIET GEDAAN, de begintijden en wat opviel.
+Stop, noteer handeling/plek/tijd; geen persoonlijke save verwijderen of
+herstellen, geen eindeloos herstarten. De launcher bewaart genummerde
+log/tracebestanden; je AI kopieert ze **na iedere exit vóór de volgende start**.
+Na afloop leest zij jouw uitslagen terug en publiceert een controleerbare
+GitHub-resultaten-PR, inclusief fouten en wat nog openstaat. Foto/clip alleen
+van het spel en alleen publiceren met jouw toestemming.
