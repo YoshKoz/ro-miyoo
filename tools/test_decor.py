@@ -12,6 +12,10 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+import contextlib
+import io
+import json
 from pathlib import Path
 
 import numpy as np
@@ -87,6 +91,63 @@ class Decor(unittest.TestCase):
         model = {"textures": ["t"], "nodes": [node(v, [(0, 1, 2)])]}
         east = ro_decor.instance_vertices(model, (0, 90, 0))[0][1]
         np.testing.assert_allclose(east[:2], [0, -10], atol=1e-6)
+
+    def test_view_cardinals_keep_world_anchor_and_screen_rotation(self):
+        # An off-centre floor triangle: east/north/south cannot be confused.
+        verts = np.array([[3., 1., 0.], [9., 1., 0.], [3., 3., 0.]])
+        tex = np.array(Image.open(self.tex))
+        for step, expected in [(0, (5., -1.7)), (2, (1.7, 5.)),
+                               (4, (-5., 1.7)), (6, (-1.7, -5.))]:
+            im, (ax, ay), _ = ro_decor.render_tris([(verts, np.zeros((3, 2)), tex, None)], 10, view_step=step)
+            ys, xs = np.nonzero(np.array(im)[..., 3])
+            # Off-centre geometry must keep an external anchor, not be recentered.
+            self.assertAlmostEqual((xs.mean() - ax) / 10, expected[0], delta=.25)
+            self.assertAlmostEqual((ys.mean() - ay) / 10, expected[1], delta=.25)
+
+    def test_camera_changes_do_not_rotate_height(self):
+        verts = np.array([[-2., 0., 0.], [2., 0., 0.], [0., 0., 10.]])
+        tex = np.array(Image.open(self.tex))
+        for step in (0, 1, 3, 4, 5, 7):
+            im, (_ax, ay), _ = ro_decor.render_tris([(verts, np.zeros((3, 2)), tex, None)], 10, view_step=step)
+            ys, _ = np.nonzero(np.array(im)[..., 3])
+            self.assertGreater(ay - ys.min(), 10 * ro_decor.HEIGHT_K * 8)
+
+    def test_reject_double_rotated_flat_and_invalid_steps(self):
+        with self.assertRaises(ValueError): ro_decor.render_tris([], 5, flat=True, view_step=1)
+        for step in (-1, 8, True, .5):
+            with self.assertRaises(ValueError): ro_decor.render_tris([], 5, view_step=step)
+
+    def test_cli_versions_views_files_and_shared_world_scale(self):
+        # Exercise the actual serialization/main loop with original tiny geometry;
+        # mock only the legacy client parsers, not rendering or view serialization.
+        model = {"textures": ["t"], "nodes": [node([[-20, 0, -5], [20, 0, -5], [0, -20, 8]], [(0, 1, 2)])]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); manifest = root / "manifest.json"
+            (root / "model").write_bytes(b"original synthetic parser input")
+            (root / "map.rsw").write_bytes(b"original synthetic parser input")
+            manifest.write_text(json.dumps({"map": "synthetic", "models": {"프론테라/test.rsm": "model"},
+                "textures": {"t": str(self.tex)}, "files": {"gnd": "unused", "rsw": "map.rsw", "gat": "unused"}}))
+            for views in (1, 8):
+                out = root / str(views)
+                with patch.object(sys, "argv", ["ro_decor", str(manifest), "--out", str(out), "--views", str(views), "--ppu", "40"]), \
+                     patch.object(ro_decor, "parse_rsm", return_value=model), \
+                     patch.object(ro_decor, "gnd_heights", return_value=(40, 40, np.zeros((40, 40)))), \
+                     patch.object(ro_decor, "rsw_models", return_value=[("프론테라/test.rsm", (0, 0, 0), (0, 0, 0), (1, 1, 1))]), \
+                     patch.object(ro_decor, "gnd_walls", return_value=[]), \
+                     patch.object(ro_decor, "gat_blocked", return_value=None), \
+                     contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(ro_decor.main(), 0)
+                blob = (out / "maps/synthetic.rdec").read_bytes()
+                self.assertEqual(blob[:4], b"RDE3" if views == 1 else b"RDE4")
+                self.assertEqual(struct.unpack_from("<HH", blob, 4), (1, 1))
+                self.assertEqual(len(list((out / "decor/synthetic").glob("*.png"))), views)
+                off = 8 if views == 1 else 10
+                if views == 8: self.assertEqual(struct.unpack_from("<H", blob, 8)[0], 8)
+                for v in range(views):
+                    w, h, ax, ay, *_ = struct.unpack_from("<7H", blob, off + v * 14)
+                    self.assertLessEqual(max(w, h), 2048 if views == 1 else 1024)
+                    self.assertTrue(0 <= ax <= w and 0 <= ay <= h)
+                self.assertEqual(len(blob), off + views * 14 + 14)
 
 
 def gnd_bytes(heights, front):
