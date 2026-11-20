@@ -34,3 +34,12 @@ Fixtures: fresh, shop-ready (injured, funds/points), Novice job10, Swordman job4
 5. Export/review/verify a results PR even if FAIL/BLOCKED; never commit raw saves/assets or silently omit failing sessions. Human reviews raw data/build receipt and actually confirms observations before acceptance.
 
 See docs/PLAYTEST-AI.md for every command and the reusable AI prompt. The legacy checker is for historical dossiers only. All reference counts above are actual host execution; no new current CI PASS is claimed.
+
+## Accepted integration
+
+PR #100 is actually merged: `2468b0de1ad6228ed6156dc91438db8153a7cae4`.
+The final publication head received seven extra checks; all 133 changed remote
+blobs matched the reviewed local bytes. ACCEPTED.json records the review link
+and scope. QA-035 is Done for host preparation; SDK/device/physical cards and
+milestones are not closed. The implementation claim is released; the next AI
+uses current-main SAMENWERKING -> PLAYTEST-AI and reserves PKG-034/evidence.

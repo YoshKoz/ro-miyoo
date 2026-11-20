@@ -1,0 +1,19 @@
+{
+  "scope": "host playtest preparation only",
+  "pr": 100,
+  "merge": "2468b0de1ad6228ed6156dc91438db8153a7cae4",
+  "publication_head": "b6f83774b3abaf9a2ead42e8084783671238979e",
+  "review": "https://github.com/YoshKoz/ro-miyoo/pull/100#issuecomment-7029188475",
+  "broad_groups_pass": 35,
+  "final_groups_pass": 11,
+  "exact_publication_checks_pass": 7,
+  "remote_blob_matches": 133,
+  "kit_test_methods": 36,
+  "python_optimized_run": true,
+  "production_runtime_unchanged": true,
+  "current_CI_PASS_claimed": false,
+  "ARM": "BLOCKED on effective current WSL SDK prerequisites",
+  "device": "NOT RUN",
+  "physical": "NOT RUN",
+  "next": "Existing SDK host claims PKG-034; then appointed device AI and Yoshi follow docs/PLAYTEST-AI.md"
+}
