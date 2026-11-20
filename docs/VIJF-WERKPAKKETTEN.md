@@ -20,7 +20,7 @@ Yoshi/device-AI blijft op zijn oorspronkelijke benoemde 4d9a-kandidaat testen. D
 | 4 | [ART-039](../board/cards/ART-039-headgear.md) | Headgear zichtbaar op de speler met correcte laagankers | ART-038 |
 | 5 | [QA-040](../board/cards/QA-040-full-slice-closeout.md) | Veertien-kaarten-eindronde en één herleidbare overdrachtskandidaat | ART-039 |
 
-Er is één actief implementatiepakket per AI. QA-036 is startbaar als read-only review/testvoorbereiding; de vier volgende kaarten staan Backlog met de voorganger als afhankelijkheid. Ze zijn **niet allemaal tegelijk geclaimd**. Voorkeursuitvoerder voor deze serie is Codex; de concrete nieuwe sessie claimt pas bij start. Een andere AI neemt geen pakket over zonder zichtbare overdracht.
+Er is één actief implementatiepakket per AI. QA-036 is startbaar als read-only review/testvoorbereiding; de vier volgende kaarten staan Backlog met de voorganger als afhankelijkheid. Ze zijn **niet allemaal tegelijk geclaimd**. Exclusieve uitvoerder is nu codex-five-execution-20261120 op expliciete eigenaaroverdracht; andere AI start deze vijf pakketten niet. Alleen QA-036 is actief geclaimd. Een andere AI neemt geen pakket over zonder zichtbare overdracht.
 
 ART-037/038/039 delen renderer, assetparser en staging: **strikt na elkaar**, elk vanaf de geaccepteerde voorganger. QA-040 volgt daarna. De fysieke AI werkt onafhankelijk aan eigen apparaatbewijs op een benoemde oude app; zij schrijft niet aan de bron-/shared docs van het actieve pakket. Codex verwerkt als integrator gedeelde instructies/changelog/BOARD achtereenvolgens. Geen gelijktijdige golden-/renderer-/changelogwijzigingen door twee AI's.
 
