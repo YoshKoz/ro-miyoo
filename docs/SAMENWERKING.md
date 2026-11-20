@@ -6,7 +6,7 @@ Dit is het enige startpunt voor samenwerking op YoshKoz/ro-miyoo. Lees het bij e
 
 ## Actuele overdracht — 20 november 2026
 
-**Lees nu [docs/OPENSTAAND.md](OPENSTAAND.md)**. Yoshi vroeg versneld af te ronden en over te dragen. Eerst [PR #94](https://github.com/YoshKoz/ro-miyoo/pull/94) op exact head `285ec1a4bd3a5559df70af94013a4f83ebfd5d8a` afreviewen/testen; die PR blijft draft. Daarna PIPE-032, asset-/camerawerk en de benoemde apparaat-/Windows-punten volgens de overdracht. De bron- en teststanden vóór/na de laatste UI-wijziging zijn apart vastgelegd; niet alle eindcontroles zijn al uitgevoerd. PR #88/#90/#91 zijn gemerged. Nieuwe kandidaatkaarten zijn nog review.
+**Lees nu [docs/OPENSTAAND.md](OPENSTAAND.md)**. Yoshi vroeg versneld af te ronden en over te dragen. Eerst [PR #94](https://github.com/YoshKoz/ro-miyoo/pull/94) op exact head `96b9e937a86812e4ba1ea3a92c721f7c06b2ebf2` afreviewen/testen; die PR blijft draft. Daarna PIPE-032, asset-/camerawerk en de benoemde apparaat-/Windows-punten volgens de overdracht. De bron- en teststanden vóór/na de laatste UI-wijziging zijn apart vastgelegd; niet alle eindcontroles zijn al uitgevoerd. PR #88/#90/#91 zijn gemerged. Nieuwe kandidaatkaarten zijn nog review.
 
 Opvolger: meld in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92) wie de review/volgende kaart overneemt. Codex start na deze overdracht geen nieuwe implementatie. De bestaande afspraken hieronder blijven gelden; historische momentopnamen overrulen deze actuele overdracht niet.
 

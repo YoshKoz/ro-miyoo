@@ -1,6 +1,6 @@
 # Openstaand — concrete overdracht aan de andere AI
 
-Stand 20 november 2026. **Eerst afronden: [hostafrondings-PR #94](https://github.com/YoshKoz/ro-miyoo/pull/94)**, head `285ec1a4bd3a5559df70af94013a4f83ebfd5d8a`. Deze is bewust draft/review; niet ongecontroleerd mergen. Kaarten/BOARD in die PR beschrijven de nieuwe kandidaat en worden na merge leidend. Main bij de start: `e1c4611898fe90002f11e29f245d39fa434d8376`. Reservering en aanvullingen: [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92).
+Stand 20 november 2026. **Eerst afronden: [hostafrondings-PR #94](https://github.com/YoshKoz/ro-miyoo/pull/94)**, head `96b9e937a86812e4ba1ea3a92c721f7c06b2ebf2`. Deze is bewust draft/review; niet ongecontroleerd mergen. Kaarten/BOARD in die PR beschrijven de nieuwe kandidaat en worden na merge leidend. Main bij de start: `e1c4611898fe90002f11e29f245d39fa434d8376`. Reservering en aanvullingen: [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92).
 
 ## Startprocedure
 
@@ -54,3 +54,7 @@ Apparaatwerk was uitgesteld tot de grote softwarematig geteste build. Deze sessi
 ## Samenwerken zonder overlap
 
 Codex start na deze versnelde overdracht geen vervolgimplementatie. De opvolger neemt de PR-review zichtbaar over in #92. Claim daarna één kaart tegelijk met concrete AI/sessie, basis/head, eigen branch/werkmap, exacte bestanden en tests. Gedeelde docs/BOARD/CHANGELOG hebben één integrator; een andere AI levert voorstellen. Laat apparaatwerk en niet-overlappende software alleen parallel lopen na zichtbare reservering. Publiceer per pakket PASS/FAIL/BLOCKED/NOT RUN met werkelijke logs; werk deze overdracht bij na een relevante merge.
+
+## Nieuwe maar nog ongevalideerde Windowsmelding in issue #93
+
+[Issue #93](https://github.com/YoshKoz/ro-miyoo/issues/93) meldt een latere MSYS2 UCRT64 GCC16.2-reproductie met 26 identieke fouten en errno17. Deze sessie heeft de onderliggende raw logs daarvan niet gecontroleerd. De Windows-opvolger moet eerst dat nieuwe bewijs opvragen/opzoeken en commit/CRT/testaantallen/errno controleren; herhaal geen al voldoende gedocumenteerde proef onnodig. Een Qwen-samenvatting alleen is geen bewezen rootcause van alle 26 fouten. Leg na validatie de actuele conclusie vast in #84 en reserveer een eventuele veilige Track A-fix. De voorstellen in #93 om QA-019 opnieuw te starten en PR #86 opnieuw te reviewen zijn achterhaald: #86/#88/#90/#91 zijn al gemerged. Deze overdracht en PR #94 zijn actueler.
