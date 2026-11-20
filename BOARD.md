@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 0 | 14 | 3 | 6 | 5 |
+| 0 | 0 | 6 | 7 | 2 | 18 |
 
 ## Ready - unclaimed (0)
 
@@ -16,11 +16,45 @@ _Nothing here._
 
 _Nothing here._
 
-## In review (14)
+## In review (6)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
-| ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(#42)_ | rendering | M6 | normal | PR-42 | - |
+| QA-003 | Audit map objects for missing benches, trees and buildings | evidence | M2 | normal | unclaimed | PKG-007, QA-017 |
+| QA-029 | Offline host font fallback without installing packages | evidence | M2 | normal | codex | - |
+| QA-030 | Capture completed screenshots without removing realtime fade | evidence | M2 | normal | codex | - |
+| UI-031 | Show job-stat bonuses in the Status window | evidence | M2 | normal | codex | - |
+| CBT-009 | Balance and rule coverage pass against the pinned rAthena formulas | combat | M4 | low | unclaimed | - |
+| CNT-010 | Novice-to-Knight job progression and change-job rules | content | M5 | low | unclaimed | - |
+
+## Blocked (7)
+
+| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+|---|---|---|---|---|---|---|
+| DEV-004 | M03 physical - confirm field combat by hand _(waits on: owner hand-play on the device)_ | device | M4 | high | YoshKoz | - |
+| DEV-005 | M04 physical - complete the save and reload comparison _(waits on: owner hand-play on the device)_ | device | M3 | high | YoshKoz | - |
+| QA-001 | Measure shop transactions S01-S07 and record the result _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M5 | high | unclaimed | PKG-007, QA-017 |
+| DEV-006 | M06 physical - repeated launch and quit through Onion _(waits on: owner hand-play on the device)_ | device | M6 | normal | YoshKoz | - |
+| ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(waits on: current Miyoo memory and camera acceptance for the new scenery build)_ | rendering | M6 | normal | PR-42 | - |
+| QA-002 | Record all eight camera-angle device timings _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M1 | normal | unclaimed | PKG-007, QA-017 |
+| CNT-011 | Add a second map region beyond the three-map slice _(waits on: verified owned second-region inputs and a declared region selection)_ | content | M5 | low | unclaimed | CNT-010 |
+
+## Backlog (2)
+
+| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+|---|---|---|---|---|---|---|
+| PIPE-032 | Integrate the scanner with the database conversion pipeline | evidence | M2 | normal | unclaimed | UI-031 |
+| VIS-033 | Resolve rotated large-building billboard limitations | evidence | M2 | normal | unclaimed | - |
+
+## Done (18)
+
+| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+|---|---|---|---|---|---|---|
+| DOC-015 | Agree acceptance criteria for issue #31 before closing anything | docs | M5 | high | YoshKoz | - |
+| PKG-007 | Restore and reproduce the pinned Miyoo SDK before any gameplay test | packaging | M0 | high | pi-local-01a1d92a | - |
+| QA-016 | Review guarded harness and combined expanded-test candidate _(#44)_ | evidence | M5 | high | Perplexity | - |
+| QA-017 | Prove the real Miyoo video backend before any gameplay run | evidence | M0 | high | YoshKoz-appointed-local-pi | PKG-007 |
+| ENG-008 | Reproduce the sticky input seen during external input injection | input | M3 | normal | pi-local | - |
 | QA-013 | Shared host test basis, evidence and S05 parser fix _(#44)_ | evidence | M5 | normal | Perplexity | - |
 | QA-018 | WP-B01a fourteen-map scanner regression coverage | evidence | M2 | normal | codex | - |
 | QA-019 | Deduplicate overlapping spawn paths | evidence | M2 | normal | codex | - |
@@ -34,32 +68,3 @@ _Nothing here._
 | QA-027 | Plan and stage verified local inputs without overwrites | evidence | M2 | normal | codex | - |
 | QA-028 | Submit finished cards for review before done | evidence | M2 | normal | codex | - |
 | PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |
-
-## Blocked (3)
-
-| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
-|---|---|---|---|---|---|---|
-| DEV-004 | M03 physical - confirm field combat by hand _(waits on: owner hand-play on the device)_ | device | M4 | high | YoshKoz | - |
-| DEV-005 | M04 physical - complete the save and reload comparison _(waits on: owner hand-play on the device)_ | device | M3 | high | YoshKoz | - |
-| DEV-006 | M06 physical - repeated launch and quit through Onion _(waits on: owner hand-play on the device)_ | device | M6 | normal | YoshKoz | - |
-
-## Backlog (6)
-
-| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
-|---|---|---|---|---|---|---|
-| QA-001 | Measure shop transactions S01-S07 and record the result | evidence | M5 | high | unclaimed | PKG-007, QA-017 |
-| QA-002 | Record all eight camera-angle device timings | evidence | M1 | normal | unclaimed | PKG-007, QA-017 |
-| QA-003 | Audit map objects for missing benches, trees and buildings | evidence | M2 | normal | unclaimed | PKG-007, QA-017 |
-| CBT-009 | Balance and rule coverage pass against the pinned rAthena formulas | combat | M4 | low | unclaimed | - |
-| CNT-010 | Novice-to-Knight job progression and change-job rules | content | M5 | low | unclaimed | - |
-| CNT-011 | Add a second map region beyond the three-map slice | content | M5 | low | unclaimed | CNT-010 |
-
-## Done (5)
-
-| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
-|---|---|---|---|---|---|---|
-| DOC-015 | Agree acceptance criteria for issue #31 before closing anything | docs | M5 | high | YoshKoz | - |
-| PKG-007 | Restore and reproduce the pinned Miyoo SDK before any gameplay test | packaging | M0 | high | pi-local-01a1d92a | - |
-| QA-016 | Review guarded harness and combined expanded-test candidate _(#44)_ | evidence | M5 | high | Perplexity | - |
-| QA-017 | Prove the real Miyoo video backend before any gameplay run | evidence | M0 | high | YoshKoz-appointed-local-pi | PKG-007 |
-| ENG-008 | Reproduce the sticky input seen during external input injection | input | M3 | normal | pi-local | - |

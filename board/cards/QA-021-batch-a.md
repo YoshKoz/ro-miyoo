@@ -4,12 +4,12 @@ title: Reject conflicting or empty map selectors
 milestone: M2
 lane: evidence
 priority: normal
-status: review
+status: done
 owner: codex
 gate: automated
 depends-on: []
-evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md]
-updated: 2026-11-19
+evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
+updated: 2026-11-20
 ---
 
 ## Goal
@@ -27,3 +27,7 @@ Explicit batch assignment from Yoshi, package QA-021: Reject conflicting or empt
 - tools/ro_mob_scan.py
 - tools/test_mob_scan.py
 - This card, generated BOARD.md and playtest-results/2026-11-19-batch-a/
+
+## Overdracht 20 november 2026
+
+Werkelijk gemerged in PR #90; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.

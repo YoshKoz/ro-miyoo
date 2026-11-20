@@ -438,6 +438,7 @@ int main(int argc, char **argv) {
                 }
             }
             ro_render_frame(r, &world);
+            ro_render_finish_transition(r);
             ro_render_frame(r, &world);
             ro_ui_draw(&ui, &world, r);   /* a screenshot shows what the player sees, an open panel included */
             int ok = write_shot(shot_path, ro_render_pixels(r));

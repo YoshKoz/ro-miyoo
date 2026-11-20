@@ -845,6 +845,10 @@ static void tiles_rotated(RoRenderer *r, const RoWorld *w, const Cam *c, SgSurf 
         }
 }
 
+void ro_render_finish_transition(RoRenderer *r) {
+    if (r) r->fade_start = (double)SDL_GetTicks64() - FADE_MS;
+}
+
 void ro_render_frame(RoRenderer *r, const RoWorld *w)
 {
     if (w->map_gen != r->map_gen || strcmp(w->map.name, r->map_name) != 0) {

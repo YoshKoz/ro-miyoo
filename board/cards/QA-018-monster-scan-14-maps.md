@@ -4,13 +4,13 @@ title: WP-B01a fourteen-map scanner regression coverage
 milestone: M2
 lane: evidence
 priority: normal
-status: review
+status: done
 owner: codex
 gate: automated
 claimed-at: 2026-11-19
 depends-on: []
-evidence: [playtest-results/2026-11-19-qa-018/RESULTS.md]
-updated: 2026-11-19
+evidence: [playtest-results/2026-11-19-qa-018/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
+updated: 2026-11-20
 ---
 
 ## Goal
@@ -35,3 +35,7 @@ Validate the existing 14-map monster scanner with synthetic stdlib-only fixtures
 ## Notes
 
 Owner dispatch/reservation: GitHub issue #87. Codex coordinates; no other active reservation for these paths found. New instructions read from main d48bb6969f89b4825537411124081ddfebc84938. No changes in the primary WSL/Windows repositories. A local model may propose tests; independent execution decides results. Full asset conversion and physical acceptance are NOT RUN in this test-only task.
+
+## Overdracht 20 november 2026
+
+Werkelijk gemerged in PR #88; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.

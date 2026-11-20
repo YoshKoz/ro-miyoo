@@ -94,3 +94,9 @@ comments refer to roBrowser. Exact source links and revisions still need to be a
   Found by dumping a record; 570 models parse and match the manifest. Not independently confirmed beyond this map.
 - RSW -> GAT cell: `gat_x = gnd_w + x/5`, `gat_y = gnd_h - z/5`. Verified: of the 8 sign/axis-order variants only this
   one puts tree centres on dark lightmap cells (mean luminance 165 vs 226 map-wide).
+
+## Host closure scope — 20 November 2026 (CBT-009)
+
+The pinned references above remain the source ledger; this pass does not claim a fresh independent upstream audit. Current coverage: EXP/HP/SP/ATK/HIT/FLEE/DEF/crit and damage in `test_gameplay.c:rules_tests`; class HP/SP/bonuses in `test_jobs.c`; skill/equipment/size/ASPD/weight and 2-2 paths in gameplay/regression suites; leveling and Novice→Knight/save soak in gameplay; death/respawn and travel in `test_content.c`; caps and 21-job endpoint/buff matrix in new `test_rule_bounds.c` (504 states, 3,087 checks). Zero/maximum legal gameplay inputs are covered, not arbitrary hostile INT_MAX attributes outside the validated save domain.
+
+Explicit deviations/deferred scope: no death EXP penalty in this offline game (content A03 tests preservation); only level-1 elemental table; no monster active-cast/assist system; starting stats and pathfinding are this game's; current skills auto-scale rather than a player-allocated skill tree. These are not silently described as full rAthena parity. Physical balance/feel remains owner testing.

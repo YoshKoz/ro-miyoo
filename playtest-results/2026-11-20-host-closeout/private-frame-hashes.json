@@ -1,0 +1,92 @@
+[
+  {
+    "view": "prontera-1",
+    "size": [
+      640,
+      480
+    ],
+    "ppm_sha256": "058a138adebba3194497ddd24615a5d53519d263d70357c204db4c08f6607f22",
+    "png_sha256": "bc792424ba30b629acba783d6c0d287bddd0d77bc2a82a73737aaba1d2c6e171",
+    "ticks": 120
+  },
+  {
+    "view": "prontera-2",
+    "size": [
+      640,
+      480
+    ],
+    "ppm_sha256": "e2360b645fcd4bd2e2d5540bd4d420726aea6846b1a57b7882b2b73a871940b3",
+    "png_sha256": "e0cc8f63c84f19bfaf77347210c0810092997a1887f919af77d6ed0f966262ef",
+    "ticks": 120
+  },
+  {
+    "view": "prontera-3",
+    "size": [
+      640,
+      480
+    ],
+    "ppm_sha256": "a10784874c1a04884298462200d374140d8c752601b70eed4a984807a85ff47d",
+    "png_sha256": "daa5e83b5ff4a72b4b7f45e6145b11d942313a38ae77dbaabc0b3ed8098cc9f8",
+    "ticks": 120
+  },
+  {
+    "view": "prt_fild08-1",
+    "size": [
+      640,
+      480
+    ],
+    "ppm_sha256": "2aa1e0ca70acb344466ef9467b7837573eaabb4494a65188439d62f0a88a0008",
+    "png_sha256": "3c43795e3babbc75463689776187211264aaa3be2eb9d964e11310ff0a3798f9",
+    "ticks": 120
+  },
+  {
+    "view": "prt_fild08-2",
+    "size": [
+      640,
+      480
+    ],
+    "ppm_sha256": "28188276d1c1909af298eef08b14fb1a2a125f8006e74364ad309ecd5302f546",
+    "png_sha256": "3b2350948f03dd3727845a3ea5ed8294c2273e9ee17306f1fff3434989991448",
+    "ticks": 120
+  },
+  {
+    "view": "prt_fild08-3",
+    "size": [
+      640,
+      480
+    ],
+    "ppm_sha256": "6cc9d0b5133c6812596e637100880e2a175064d9f60700874d687193e737c15c",
+    "png_sha256": "315203e76f5db932c96a2477e8c54581afebca2810e2feb02f73c6ed3de226f6",
+    "ticks": 120
+  },
+  {
+    "view": "prt_in-1",
+    "size": [
+      640,
+      480
+    ],
+    "ppm_sha256": "9be7ae50cbd3af0dbe423fc170aa9c87f176944f7c02e81d0a8f4b87428e5032",
+    "png_sha256": "35cfdee91d90fbc3dfeb33d254e913874b7f76f86965c0c184948cab5b4dc178",
+    "ticks": 120
+  },
+  {
+    "view": "prt_in-2",
+    "size": [
+      640,
+      480
+    ],
+    "ppm_sha256": "6cd1e85fdf63da1777a067c65ae3aeee355bc9498b475a7f7cdb70f7e8461865",
+    "png_sha256": "d3870bdc1912683b273522ad538a98d3e2958cbb0fec52bba2993d95e8c427d5",
+    "ticks": 120
+  },
+  {
+    "view": "prt_in-3",
+    "size": [
+      640,
+      480
+    ],
+    "ppm_sha256": "247b1120cee0d70a6cc98aa0947def37352c8be06ea0ac47cf15f65515b64a2c",
+    "png_sha256": "0a177fb3bf8ec60e35503af06397e1554a793ef3fded467a89bcc7389ce325f5",
+    "ticks": 120
+  }
+]
