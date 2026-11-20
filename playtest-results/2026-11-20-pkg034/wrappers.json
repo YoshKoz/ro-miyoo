@@ -1,0 +1,88 @@
+{
+  "reason": "vendor Buildroot wrapper hardcodes /opt/prebuilt; real official GCC is used with explicit sysroot/ARMv7/Cortex-A7/NEON/hard-float and BFD in user prefix",
+  "wrappers": [
+    {
+      "file": "arm-linux-gnueabihf-gcc",
+      "kind": "compiler wrapper",
+      "sha256": "29b47c09c033604bd8d3b82d0cfb94098d77b8157e4ed5dd8ec51361102c26ee"
+    },
+    {
+      "file": "arm-linux-gnueabihf-g++",
+      "kind": "compiler wrapper",
+      "sha256": "074299cb9e0e49074c535daf5c3b4e27a89e80e3fe432f5024053570c1f0d5a9"
+    },
+    {
+      "file": "arm-linux-gnueabihf-cpp",
+      "kind": "compiler wrapper",
+      "sha256": "ad453cc00b5930f42cd07ec497c2343d32cedb64e57b138f7ad697592c7d3df9"
+    },
+    {
+      "file": "arm-linux-gnueabihf-ar",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-ar"
+    },
+    {
+      "file": "arm-linux-gnueabihf-as",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-as"
+    },
+    {
+      "file": "arm-linux-gnueabihf-addr2line",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-addr2line"
+    },
+    {
+      "file": "arm-linux-gnueabihf-elfedit",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-elfedit"
+    },
+    {
+      "file": "arm-linux-gnueabihf-gprof",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-gprof"
+    },
+    {
+      "file": "arm-linux-gnueabihf-nm",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-nm"
+    },
+    {
+      "file": "arm-linux-gnueabihf-objcopy",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-objcopy"
+    },
+    {
+      "file": "arm-linux-gnueabihf-objdump",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-objdump"
+    },
+    {
+      "file": "arm-linux-gnueabihf-ranlib",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-ranlib"
+    },
+    {
+      "file": "arm-linux-gnueabihf-readelf",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-readelf"
+    },
+    {
+      "file": "arm-linux-gnueabihf-size",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-size"
+    },
+    {
+      "file": "arm-linux-gnueabihf-strings",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-strings"
+    },
+    {
+      "file": "arm-linux-gnueabihf-strip",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-strip"
+    },
+    {
+      "file": "arm-linux-gnueabihf-c++filt",
+      "target": "../sdk/prebuilt/bin/arm-linux-gnueabihf-c++filt"
+    },
+    {
+      "file": "arm-linux-gnueabihf-ld",
+      "target": "../sdk/prebuilt/arm-linux-gnueabihf/bin/ld.bfd"
+    },
+    {
+      "file": "arm-linux-gnueabihf-ld.bfd",
+      "target": "../sdk/prebuilt/arm-linux-gnueabihf/bin/ld.bfd"
+    },
+    {
+      "file": "ld",
+      "target": "../sdk/prebuilt/arm-linux-gnueabihf/bin/ld.bfd"
+    }
+  ]
+}

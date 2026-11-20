@@ -88,3 +88,8 @@ Deze afspraken verminderen overlap, maar garanderen technisch geen nul conflicte
 PR #81/#82 zijn gesloten als vervangen voorstellen; hun conflicten zijn opgelost via de schone integratie-PR #86, die is gemerged. Niet alsnog de oude PR-historie met uitgesloten clientinputs mergen. PR #88/#90/#91 zijn eveneens gemerged: QA-018..028 niet opnieuw uitvoeren als implementatietaken. PR #94 is nu na aanvullende exacte-head hostcontrole gemerged. De oude dossiers bewaren hun historische PASS/FAIL/NOT RUN-stand; actuele acceptatie staat in het nieuwere dossier, niet in een overschreven oud resultaat.
 
 Actuele taken en claims komen uit de kaarten/BOARD, issue #92 en OPENSTAAND.md. Een merkbare main- of afhankelijkheidswijziging vereist herlezing en relevante hercontrole vóór publicatie. Het bord en de changelog worden na elk pakket bijgewerkt; alleen een werkelijk gemergede, geaccepteerde kaart gaat Done.
+
+PKG-034 reviewstand: volledige lokale SDK en actuele ARM-package bewezen;
+23 finale groepen PASS incl. 522 ARM-ISA-checks. Zie eigen PKG-034-dossier.
+Nog geen Done vóór werkelijke merge, geen device-/fysieke acceptatie. De
+SDK is nu hier aanwezig; oude afwezigheidsmetingen zijn uitsluitend historisch.

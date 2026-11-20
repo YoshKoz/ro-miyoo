@@ -5,7 +5,7 @@ Some format references are still missing; those gaps are listed below.
 See [BUILD.md](../BUILD.md) for current setup instructions.
 
 ## Toolchain / SDL2 family (M0)
-- Miyoo Mini Plus cross toolchain (GCC 8.3, armv7-a hard-float, EABI5):
+- Historical Miyoo Mini Plus cross toolchain (GCC 8.3, different archive; current WSL GCC8.2.1 input below):
   prebuilt at `/opt/miyoomini-toolchain/` (tarball
   `C:\Development\Miyoo\toolchain\miyoomini-toolchain.tar.xz`, 278,961,424
   bytes). Compiler: `arm-linux-gnueabihf-gcc (GNU Toolchain for the A-profile

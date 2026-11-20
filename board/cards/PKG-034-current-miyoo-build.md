@@ -4,12 +4,12 @@ title: Build current accepted main with the existing pinned Miyoo SDK
 milestone: M0
 lane: packaging
 priority: high
-status: claimed
+status: review
 owner: codex-pkg034-wsl-20261120
 gate: automated
 claimed-at: 2026-11-20
 depends-on: [PIPE-032]
-evidence: [playtest-results/2026-11-20-pipe032/target-build-preflight.json, playtest-results/2026-11-20-pipe032/existing-wsl-build-hosts.json]
+evidence: [playtest-results/2026-11-20-pipe032/target-build-preflight.json, playtest-results/2026-11-20-pipe032/existing-wsl-build-hosts.json, playtest-results/2026-11-20-pkg034/RESULTS.md]
 updated: 2026-11-20
 ---
 
@@ -19,10 +19,10 @@ Build current accepted source with the pinned Miyoo SDK/SDL. New explicit owner 
 
 ## Acceptance criteria
 
-- [ ] Named source commit/tree and effective MIYOO_CROSS/MIYOO_SYSROOT/SDLC verified against existing pins.
-- [ ] Current ARM build succeeds; ELF ARMv7 hard-float, interpreter/library requirements and binary SHA-256 recorded.
-- [ ] Package and asset/font manifest recorded; private owned assets remain local, no Gravity files/public release added.
-- [ ] Handoff to device preflight/shops/camera/physical cards with exact package/binary and no claimed device PASS.
+- [x] Named source commit/tree and effective MIYOO_CROSS/MIYOO_SYSROOT/SDLC verified against existing pins.
+- [x] Current ARM build succeeds; ELF ARMv7 hard-float, interpreter/library requirements and binary SHA-256 recorded.
+- [x] Package and asset/font manifest recorded; private owned assets remain local, no Gravity files/public release added.
+- [x] Handoff to device preflight/shops/camera/physical cards with exact package/binary and no claimed device PASS.
 
 ## Touch points
 
@@ -58,3 +58,11 @@ ARM-testconfiguratie aanvullend gereserveerd in #92: tools/arm_qemu_test.sh
 herkent MIYOO_CROSS en biedt expliciet ARM_CORE_ONLY, met negatieve tests in de
 nieuwe SDK-testmodule. QEMU-user gebruikt drie extra Ubuntu-pakketten zonder
 upgrades/removals of binfmt-aanbeveling; geen systeem-VM of device-start.
+
+## Uitgevoerde acceptatie
+
+Finale 23 groepen PASS; 16 SDK- en 5 ZIP-tests normaal/-O; 522 echte ARM-checks
+onder Cortex-A7 QEMU; strikte game-ARM-build/package/closure en echte kitbinding.
+Bewijs: playtest-results/2026-11-20-pkg034/RESULTS.md. SDK/scriptbeperkingen en
+oude mislukkingen blijven expliciet zichtbaar. Alleen host-/ARM-ISA-acceptatie,
+geen apparaat- of fysieke PASS; kaart nu review, Done pas na echte merge.

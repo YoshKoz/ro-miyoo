@@ -1,0 +1,57 @@
+[
+  {
+    "argv": [
+      "git",
+      "init",
+      "-q",
+      "/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc/steward"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc/steward",
+      "remote",
+      "add",
+      "origin",
+      "https://github.com/steward-fu/sdl2"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc/steward",
+      "fetch",
+      "--depth",
+      "1",
+      "origin",
+      "0631abc8e8916db6f9bc7e2afd0c22913d092a29"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "From https://github.com/steward-fu/sdl2\n * branch              0631abc8e8916db6f9bc7e2afd0c22913d092a29 -> FETCH_HEAD\n"
+  },
+  {
+    "argv": [
+      "git",
+      "-C",
+      "/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc/steward",
+      "-c",
+      "advice.detachedHead=false",
+      "switch",
+      "--detach",
+      "FETCH_HEAD"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "HEAD is now at 0631abc8 Merge pull request #11 from tslmy/codex/docker-build-docs\n"
+  }
+]

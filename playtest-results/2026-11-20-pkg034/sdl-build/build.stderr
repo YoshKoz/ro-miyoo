@@ -1,0 +1,185 @@
+Warning: doxygen not found, the 'doc' target will not be included
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    CMAKE_POLICY_VERSION_MINIMUM
+
+
+configure.ac:328: warning: The macro 'AC_HEADER_STDC' is obsolete.
+configure.ac:328: You should run autoupdate.
+./lib/autoconf/headers.m4:663: AC_HEADER_STDC is expanded from...
+configure.ac:328: the top level
+configure: WARNING: using cross tools not prefixed with host triplet
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+In file included from /home/g14-user1/toolchains/ro-miyoo/20261120/sdlc/steward/sdl2/src/audio/mini/SDL_audio_mini.c:30:
+/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc/steward/sdl2/src/audio/mini/SDL_audio_mini.h:10: warning: "_THIS" redefined
+ #define _THIS SDL_AudioDevice *this
+ 
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+In file included from /home/g14-user1/toolchains/ro-miyoo/20261120/sdlc/steward/sdl2/src/audio/mini/../../video/mini/SDL_video_mini.h:8,
+                 from /home/g14-user1/toolchains/ro-miyoo/20261120/sdlc/steward/sdl2/src/audio/mini/SDL_audio_mini.c:29:
+/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc/steward/sdl2/src/audio/mini/../../video/mini/../SDL_sysvideo.h:145: note: this is the location of the previous definition
+ #define _THIS   SDL_VideoDevice *_this
+ 
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+cc1: warning: switch -mcpu=cortex-a7 conflicts with -march=armv7-a switch
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    SDL2IMAGE_JPEG
+
+

@@ -6,21 +6,21 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 1 | 0 | 7 | 1 | 26 |
+| 0 | 0 | 1 | 7 | 1 | 26 |
 
 ## Ready - unclaimed (0)
 
 _Nothing here._
 
-## Claimed (1)
+## Claimed (0)
+
+_Nothing here._
+
+## In review (1)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
 | PKG-034 | Build current accepted main with the existing pinned Miyoo SDK | packaging | M0 | high | codex-pkg034-wsl-20261120 | PIPE-032 |
-
-## In review (0)
-
-_Nothing here._
 
 ## Blocked (7)
 
