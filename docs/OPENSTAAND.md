@@ -1,13 +1,13 @@
 # Actueel stappenplan en samenwerking
 
-Stand 20 november 2026. Gelezen basis-main voor QA-035 `a74446a87f67b81d822926e55db1bced78d5d25d`. Vaste startpagina: [SAMENWERKING.md](SAMENWERKING.md). Taakstatus leeft in de [kaarten/BOARD](../BOARD.md); dit document geeft uitvoerroute en grenzen, geen tweede onafhankelijke takenlijst.
+Stand 20 november 2026. Gelezen basis-main voor PKG-034 `9951140e532387350f3b1ad7bd9716ca7f2a64ab`. Vaste startpagina: [SAMENWERKING.md](SAMENWERKING.md). Taakstatus leeft in de [kaarten/BOARD](../BOARD.md); dit document geeft uitvoerroute en grenzen, geen tweede onafhankelijke takenlijst.
 
 ## Waar staan we richting een stabiele eerste Miyoo-versie?
 
 1. **Hostbasis van de veertien-kaartenslice: geaccepteerd.** PR #86, #88, #90, #91 en nu [#94](https://github.com/YoshKoz/ro-miyoo/pull/94) zijn gemerged. Game/core/jobroute/save/content/UI zijn op Linux getest. De tien QA-pakketten en aanvullende hostreparaties zijn af; dit is geen volledige RO-port of apparaatacceptatie.
 2. **PIPE-032: afgerond en gemerged in PR #98.** De bestaande spawn-afhankelijke monsterselectie is nu gekoppeld aan de standalone scanner, met hoeveelheids-/bereikcontrole en een gelabelde catalogusfallback bij volledig ontbrekende scripts. Geen fictieve wereldspawns. De Codex-bronclaim is afgerond; niet opnieuw implementeren.
 3. **Daarna: resterende assets/camerapresentatie.** VIS-033/WP-B09 betreft grote gebouwbillboards bij gedraaide camera. WP-B06/WP-B07 betreft class-/headgear-/drop-art. Voor een tweede regio geldt CNT-011/WP-B10. Begin elk nieuw pakket met een concrete kaart/bestandsreservering en verifieer eigen broninputs; geen nieuwe Gravity-bestanden committen.
-4. **Actuele targetbuild en installatiepakket.** Gebruik de vastgepinde bestaande Miyoo-toolchain en juiste SDL-backend op de daarvoor geschikte host. Deze WSL-sessie heeft geen aangetroffen crosscompiler; er is niets geïnstalleerd. Geen ARM- of package-PASS claimen uit een hostbuild.
+4. **Actuele targetbuild en installatiepakket.** Gebruik de vastgepinde bestaande Miyoo-toolchain en juiste SDL-backend op de daarvoor geschikte host. Deze WSL heeft nu de expliciet gevraagde lokale SDK; de echte ARM-build/package en kitbinding zijn getest. Gebruik env.sh/BUILD.md; dit is geen apparaat-PASS.
 5. **Apparaatproeven.** QA-001 echte shops, QA-002/ENG-012 drie kaarten × acht hoeken en geheugen; daarna Yoshi's DEV-004/005/006 voor vechten, save/reload en vijf Onion-cycli. Apparaatwerk blijft uitgesteld totdat de aangewezen apparaatfase hervat en het doel bereikbaar is.
 6. **Gevonden fouten herstellen en eindkandidaat accepteren.** Herhaal de getroffen routes op dezelfde benoemde build; behoud de ruwe mislukkingen. Voltooien op basis van bewijs, niet op pakket- of checkboxaantallen.
 
@@ -26,7 +26,7 @@ Host/dummy-SDL- en sanitizer-RAM zijn geen Miyoo-meting. Leakdetectie stond uit,
 | Werk | Eigenaar / volgende actie | Exclusieve bestanden |
 |---|---|---|
 | PIPE-032 | **Done, PR #98**; bronclaim vrijgegeven | Geen actieve implementatie; regressies blijven verplicht bij wijzigingen |
-| Gedeelde instructies/status | QA-035 afgerond; volgende integrator vóór gedeelde edits expliciet bevestigen | SAMENWERKING.md, OPENSTAAND.md, progress.md, CHANGELOG.md, gegenereerd BOARD.md |
+| Gedeelde instructies/status | Codex is de bevestigde integrator voor actieve PKG-034; volgende uitvoerder reserveert eigen scope | SAMENWERKING.md, OPENSTAAND.md, progress.md, CHANGELOG.md, gegenereerd BOARD.md |
 | Windows #84/#93 | Andere AI kan raw bewijs onderzoeken na zichtbare claim; eerst scope bevestigen | eigen bewijs/issue; eventuele core/savefix apart reserveren |
 | VIS-033 / assets / regio | Nog geen implementatieclaim; na PIPE-032 expliciet reserveren | alleen de betreffende kaart/Track B-touchpoints |
 | Apparaat-/fysiek werk | Aangewezen LAN/Miyoo-AI voor metingen; Yoshi voor hand-play | bestaande device-/playtestprocedures; geen overlap met actieve converterbestanden |
@@ -63,7 +63,7 @@ Na elk pakket: actueel head/mergebewijs, wat veranderde, daadwerkelijke tests, r
 
 Zie [PIPE-032-dossier](../playtest-results/2026-11-20-pipe032/RESULTS.md). Tien tests normaal/-O, twintig byte-identieke oude/nieuwe outputs voor veertien synthetische kaarten en bestaande content199/199 plus strikte hostchecks zijn PASS. De volledige oorspronkelijke client/rAthena-herconversie is niet uitgevoerd; dat niet verwarren met de echte preconverted-contentrecheck. Regressiecommando's: `/usr/bin/python3 tools/test_ro_db_pipeline.py` en dezelfde met `-O`, met reeds aanwezige PyYAML. Geen nieuwe venv/modelconfig of dependencyinstallatie.
 
-PIPE-032 is gemerged in PR #98. **Volgende hoofdactie: PKG-034**: bouw actuele main op een host met bestaande vastgepinde Miyoo-SDK/SDL; de effectieve lokale compiler/sysroot/SDL zijn hier niet beschikbaar (zie preflight in dit dossier). De SDK niet opnieuw herstellen op een host waar PKG-007 hem al heeft bewezen; wel de huidige bronbuild en packagehash opnieuw vastleggen. Geen deployment/release of fysieke waarneming uit een hostbuild afleiden. VIS-033 en verdere class-/drop-art/regio blijven apart te reserveren.
+PIPE-032 is gemerged in PR #98. **Volgende hoofdactie: PKG-034**: bouw actuele main op een host met bestaande vastgepinde Miyoo-SDK/SDL; de oude preflight zonder SDK is historisch: op nieuw eigenaarverzoek is de omgeving nu hier geïnstalleerd en getest (zie PKG-034-dossier). De SDK niet opnieuw herstellen op een host waar PKG-007 hem al heeft bewezen; wel de huidige bronbuild en packagehash opnieuw vastleggen. Geen deployment/release of fysieke waarneming uit een hostbuild afleiden. VIS-033 en verdere class-/drop-art/regio blijven apart te reserveren.
 
 ## PKG-034: exacte overdracht aan de bestaande SDK-bouwmachine
 
@@ -75,7 +75,7 @@ Er staat nu een grote hostgeteste build. De volgende validatiestap is de actuele
 4. Lever de benoemde package en manifest aan de aangewezen device-uitvoerder. Die doet in de hervatte apparaatfase preflight → shops → expanded volgens docs/device-harness-hardening.md. Yoshi doet de fysieke DEV-004/005/006-checks. Geen host-/QEMU-/ELF-PASS als apparaat-PASS presenteren.
 5. Na iedere vervolgtaak: echte resultaten en resterende fouten noteren, één integrator werkt kaart/BOARD/changelog/startinstructies bij. Alleen na daadwerkelijke review/merge Done. Geen gelijktijdige wijzigingen in dezelfde gedeelde bestanden.
 
-De huidige Codex-sessie heeft geen volgende implementatie geclaimd. PKG-034 is hier BLOCKED door de genoemde ontbrekende buildprerequisites; VIS-033 blijft backlog, class-/headgear-/drop-art en tweede regio zijn niet voltooid. Windows raw-bewijsvalidatie kan apart zonder overlap met renderer/converter, na zichtbare reservering.
+Codex voert de expliciet geclaimde PKG-034-opdracht uit; de lokale SDK werkt en de finale controle is geslaagd, nu review vóór Done; VIS-033 blijft backlog, class-/headgear-/drop-art en tweede regio zijn niet voltooid. Windows raw-bewijsvalidatie kan apart zonder overlap met renderer/converter, na zichtbare reservering.
 
 ## QA-035 — huidige playtestvoorbereiding
 
@@ -98,9 +98,30 @@ uitvoerhandleiding: [PLAYTEST-AI.md](PLAYTEST-AI.md). Kitvoorbereiding is hostwe
 PKG-034 en apparaat-/fysieke kaarten blijven open. De werkelijke merge is bevestigd; de bronclaim is vrij. Een nieuwe integrator
 wordt vóór gedeelde documentwijzigingen zichtbaar benoemd.
 
-**Eerstvolgende uitvoerder:** AI op de al werkende SDK-host claimt PKG-034;
+**Actuele bouwactie:** Codex rondt PKG-034 hier af; de volgende apparaat-AI
 leest PLAYTEST-AI, bouwt actuele schone bron, maakt private kit en vult de
 automatisch gegenereerde build-record.template.json met werkelijke metingen.
 Binden -> afzonderlijke device-preflight -> Yoshi één fysieke opdracht tegelijk.
 Publiceer ook mislukkingen/onvolledige resultaten in een eigen bewijs-PR;
 verify-public exit 0 is mechanische consistentie, geen fysieke waarheid.
+
+## Nieuwe opdracht: PKG-034 op deze WSL opbouwen
+
+De eigenaar heeft nu alle benodigde lokale SDK-installatie toegestaan. De eerdere
+beperking tot een andere bestaande SDK-host is voor deze nieuwe opdracht opgeheven.
+Codex reserveert PKG-034/bootstrap/gedeelde docs volgens actuele SAMENWERKING/#92.
+SDK-prefix: /home/g14-user1/toolchains/ro-miyoo/20261120; activeer env.sh en lees
+BUILD.md. Officiële GCC8.2.1, volledige gepinde Mini-SDL en initiële strikte
+ARM-gamebuild zijn daadwerkelijk gebouwd. Package/eindcontrole/review volgen;
+kaart nog niet Done. Oude preflight-fouten blijven historisch bewijs.
+
+Geen SDK opnieuw downloaden als verify op deze geïnstalleerde omgeving slaagt.
+De normale compiler/PATH/startupbestanden en AI-config zijn niet vervangen.
+Na acceptatie kan de aangewezen device-AI de benoemde actuele package gebruiken,
+gevolgd door Yoshi's fysieke P01–P06. Geen apparaat-/audio-/FPS-/RAM-PASS uit
+alleen compileren afleiden; geen deployment of device-start in deze SDK-taak.
+
+PKG-034 reviewstand: volledige lokale SDK en actuele ARM-package bewezen;
+23 finale groepen PASS incl. 522 ARM-ISA-checks. Zie eigen PKG-034-dossier.
+Nog geen Done vóór werkelijke merge, geen device-/fysieke acceptatie. De
+SDK is nu hier aanwezig; oude afwezigheidsmetingen zijn uitsluitend historisch.

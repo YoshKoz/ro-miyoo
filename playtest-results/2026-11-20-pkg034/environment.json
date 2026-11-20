@@ -1,0 +1,22 @@
+{
+  "host": "WSL2 Ubuntu 26.04.1 x86_64",
+  "SDK": "/home/g14-user1/toolchains/ro-miyoo/20261120",
+  "env_file": "/home/g14-user1/toolchains/ro-miyoo/20261120/env.sh",
+  "SDLC": "/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc-final",
+  "packages_new": {
+    "autoconf": "2.72-3.1ubuntu2",
+    "automake": "1:1.18.1-3build1",
+    "autotools-dev": "20240727.1build1",
+    "libtool": "2.5.4-9",
+    "m4": "1.4.21-1",
+    "qemu-user": "1:10.2.1+ds-1ubuntu3.3",
+    "ubuntu-virt": "1:10.2.1+ds-1ubuntu3.3",
+    "ubuntu-helper-virt-hwe": "1:10.2.1+ds-1ubuntu4.4"
+  },
+  "packages_upgraded": 0,
+  "packages_removed": 0,
+  "docker_installed": false,
+  "binfmt_recommendation_installed": false,
+  "model_config_changed": false,
+  "primary_repositories_changed": false
+}

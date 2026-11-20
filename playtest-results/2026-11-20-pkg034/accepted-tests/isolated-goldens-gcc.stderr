@@ -1,0 +1,30 @@
+missing or corrupt assets/sprites/novice_m_body.rspr
+player sprites not found in assets, using the placeholder
+missing or corrupt assets/sprites/poring.rspr
+missing or corrupt assets/sprites/lunatic.rspr
+missing or corrupt assets/sprites/fabre.rspr
+0 of 3 monster sprites found, the rest use placeholders
+no ground mesh for assets/maps/playtest.txt, drawing placeholder tiles
+missing or corrupt assets/sprites/npc_portal.rspr
+png assets/ui/sysbox_comparison_lu.png: can't fopen
+png assets/ui/sysbox_comparison_mu.png: can't fopen
+png assets/ui/sysbox_comparison_ru.png: can't fopen
+png assets/ui/sysbox_comparison_lm.png: can't fopen
+png assets/ui/sysbox_comparison_bg.png: can't fopen
+png assets/ui/sysbox_comparison_rm.png: can't fopen
+png assets/ui/sysbox_comparison_ld.png: can't fopen
+png assets/ui/sysbox_comparison_md.png: can't fopen
+png assets/ui/sysbox_comparison_rd.png: can't fopen
+png assets/ui/tab_a_l.png: can't fopen
+png assets/ui/tab_a_m.png: can't fopen
+png assets/ui/tab_a_r.png: can't fopen
+png assets/ui/menu_icon/bt_item.png: can't fopen
+png assets/ui/tab_l.png: can't fopen
+png assets/ui/tab_m.png: can't fopen
+png assets/ui/tab_r.png: can't fopen
+png assets/ui/menu_icon/bt_status.png: can't fopen
+png assets/ui/btn_close.png: can't fopen
+png assets/ui/btn_out_left.png: can't fopen
+png assets/ui/btn_out_mid.png: can't fopen
+png assets/ui/btn_out_right.png: can't fopen
+

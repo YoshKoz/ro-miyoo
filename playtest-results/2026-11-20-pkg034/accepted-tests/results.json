@@ -1,0 +1,684 @@
+[
+  {
+    "name": "sdk-verify",
+    "argv": [
+      "python3",
+      "toolchain/setup_wsl.py",
+      "verify",
+      "--root",
+      "/home/g14-user1/toolchains/ro-miyoo/20261120",
+      "--sdlc",
+      "/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc-final"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:25:19.753258+00:00",
+    "end": "2026-11-20T09:25:20.429232+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/sdk-verify.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/sdk-verify.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "sdk-tests",
+    "argv": [
+      "python3",
+      "toolchain/test_setup_wsl.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:25:20.433269+00:00",
+    "end": "2026-11-20T09:25:20.657197+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/sdk-tests.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/sdk-tests.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "sdk-tests-O",
+    "argv": [
+      "python3",
+      "-O",
+      "toolchain/test_setup_wsl.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:25:20.661749+00:00",
+    "end": "2026-11-20T09:25:21.135962+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/sdk-tests-O.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/sdk-tests-O.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "package-tests",
+    "argv": [
+      "python3",
+      "tools/test_package_zip.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:25:21.140128+00:00",
+    "end": "2026-11-20T09:25:21.212080+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/package-tests.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/package-tests.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "package-tests-O",
+    "argv": [
+      "python3",
+      "-O",
+      "tools/test_package_zip.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:25:21.215096+00:00",
+    "end": "2026-11-20T09:25:21.435927+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/package-tests-O.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/package-tests-O.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "sdk-pin-tests",
+    "argv": [
+      "bash",
+      "toolchain/test-pins.sh"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:25:21.439278+00:00",
+    "end": "2026-11-20T09:25:23.415287+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/sdk-pin-tests.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/sdk-pin-tests.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "private-runtime-inputs",
+    "argv": [
+      "python3",
+      "tools/check_local_client_inputs.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:25:23.417893+00:00",
+    "end": "2026-11-20T09:25:23.491522+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/private-runtime-inputs.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/private-runtime-inputs.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "assets-canonical-font",
+    "argv": [
+      "bash",
+      "build.sh",
+      "assets"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:25:23.494592+00:00",
+    "end": "2026-11-20T09:25:24.718236+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/assets-canonical-font.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/assets-canonical-font.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "FONT": "/work/data/raw/fonts/malgun.ttf"
+    }
+  },
+  {
+    "name": "standard-gcc",
+    "argv": [
+      "bash",
+      "build.sh",
+      "test"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:25:24.721699+00:00",
+    "end": "2026-11-20T09:25:41.599213+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/standard-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/standard-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "gcc",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "hostcheck-gcc",
+    "argv": [
+      "bash",
+      "tools/hostcheck.sh"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:25:41.604149+00:00",
+    "end": "2026-11-20T09:26:21.949887+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/hostcheck-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/hostcheck-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "gcc"
+    }
+  },
+  {
+    "name": "standard-clang",
+    "argv": [
+      "bash",
+      "build.sh",
+      "test"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:26:21.959853+00:00",
+    "end": "2026-11-20T09:26:36.889245+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/standard-clang.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/standard-clang.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "clang",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "hostcheck-clang",
+    "argv": [
+      "bash",
+      "tools/hostcheck.sh"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:26:36.892917+00:00",
+    "end": "2026-11-20T09:27:14.528055+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/hostcheck-clang.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/hostcheck-clang.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "clang"
+    }
+  },
+  {
+    "name": "content-gcc",
+    "argv": [
+      "bash",
+      "build.sh",
+      "content"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:27:14.532678+00:00",
+    "end": "2026-11-20T09:27:17.815009+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/content-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/content-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "gcc",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "shops-gcc",
+    "argv": [
+      "bash",
+      "build.sh",
+      "shops"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:27:17.818367+00:00",
+    "end": "2026-11-20T09:27:23.254523+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/shops-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/shops-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "gcc",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "real-ui-gcc",
+    "argv": [
+      "bash",
+      "build.sh",
+      "ui"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:27:23.257720+00:00",
+    "end": "2026-11-20T09:27:39.529916+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/real-ui-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/real-ui-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "gcc",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "isolated-goldens-gcc",
+    "argv": [
+      "python3",
+      "/checks/golden.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:27:39.533330+00:00",
+    "end": "2026-11-20T09:27:40.558799+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/isolated-goldens-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/isolated-goldens-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "arm-core-qemu",
+    "argv": [
+      "bash",
+      "build.sh",
+      "armtest"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:27:40.563254+00:00",
+    "end": "2026-11-20T09:27:47.557596+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/arm-core-qemu.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/arm-core-qemu.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "MIYOO_CROSS": "/home/g14-user1/toolchains/ro-miyoo/20261120/bin/arm-linux-gnueabihf-",
+      "MIYOO_SYSROOT": "/home/g14-user1/toolchains/ro-miyoo/20261120/sdk/mini/arm-buildroot-linux-gnueabihf/sysroot",
+      "SDLC": "/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc-final",
+      "RO_VERSION": "905d5701029b89a36954010582487ecfd454a7ee",
+      "EXTRA_CFLAGS": "-Werror",
+      "ARM_CORE_ONLY": "1"
+    }
+  },
+  {
+    "name": "arm-strict",
+    "argv": [
+      "bash",
+      "build.sh",
+      "arm"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:27:47.560558+00:00",
+    "end": "2026-11-20T09:27:50.189867+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/arm-strict.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/arm-strict.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "MIYOO_CROSS": "/home/g14-user1/toolchains/ro-miyoo/20261120/bin/arm-linux-gnueabihf-",
+      "MIYOO_SYSROOT": "/home/g14-user1/toolchains/ro-miyoo/20261120/sdk/mini/arm-buildroot-linux-gnueabihf/sysroot",
+      "SDLC": "/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc-final",
+      "RO_VERSION": "905d5701029b89a36954010582487ecfd454a7ee",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "package",
+    "argv": [
+      "bash",
+      "build.sh",
+      "package"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:27:50.192974+00:00",
+    "end": "2026-11-20T09:27:53.522586+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/package.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/package.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "MIYOO_CROSS": "/home/g14-user1/toolchains/ro-miyoo/20261120/bin/arm-linux-gnueabihf-",
+      "MIYOO_SYSROOT": "/home/g14-user1/toolchains/ro-miyoo/20261120/sdk/mini/arm-buildroot-linux-gnueabihf/sysroot",
+      "SDLC": "/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc-final",
+      "RO_VERSION": "905d5701029b89a36954010582487ecfd454a7ee",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "real-kit-binding",
+    "argv": [
+      "python3",
+      "/checks/real-kit-check.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:27:53.525732+00:00",
+    "end": "2026-11-20T09:27:55.555799+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/real-kit-binding.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/real-kit-binding.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "MIYOO_CROSS": "/home/g14-user1/toolchains/ro-miyoo/20261120/bin/arm-linux-gnueabihf-",
+      "MIYOO_SYSROOT": "/home/g14-user1/toolchains/ro-miyoo/20261120/sdk/mini/arm-buildroot-linux-gnueabihf/sysroot",
+      "SDLC": "/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc-final",
+      "RO_VERSION": "905d5701029b89a36954010582487ecfd454a7ee",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "arm-elf",
+    "argv": [
+      "python3",
+      "-c",
+      "import os,subprocess; p=os.environ[\"MIYOO_CROSS\"]+\"readelf\"; [subprocess.run([p,a,\"build/ro_miyoo\"],check=True) for a in (\"-h\",\"-A\",\"-l\",\"-d\")]"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:27:55.558766+00:00",
+    "end": "2026-11-20T09:27:55.628297+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/arm-elf.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/arm-elf.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "MIYOO_CROSS": "/home/g14-user1/toolchains/ro-miyoo/20261120/bin/arm-linux-gnueabihf-",
+      "MIYOO_SYSROOT": "/home/g14-user1/toolchains/ro-miyoo/20261120/sdk/mini/arm-buildroot-linux-gnueabihf/sysroot",
+      "SDLC": "/home/g14-user1/toolchains/ro-miyoo/20261120/sdlc-final",
+      "RO_VERSION": "905d5701029b89a36954010582487ecfd454a7ee",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "board-check",
+    "argv": [
+      "python3",
+      "tools/board.py",
+      "check"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:27:55.631471+00:00",
+    "end": "2026-11-20T09:27:55.702026+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/board-check.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/board-check.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "shellcheck",
+    "argv": [
+      "shellcheck",
+      "toolchain/setup-wsl.sh",
+      "toolchain/build-wsl.sh",
+      "toolchain/pins.sh",
+      "tools/arm_qemu_test.sh",
+      "build.sh"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T09:27:55.704806+00:00",
+    "end": "2026-11-20T09:27:56.125281+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/shellcheck.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/miyoo-sdk/accepted-tests/shellcheck.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  }
+]

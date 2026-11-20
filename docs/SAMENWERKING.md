@@ -10,11 +10,13 @@ Yoshi heeft hervatting en merge na review toegestaan. **PR #94 is na zijn defini
 
 **QA-035 is hostgeaccepteerd en gemerged via [PR #100](https://github.com/YoshKoz/ro-miyoo/pull/100)**; de kaart staat Done. Bewijs: [QA-035](../playtest-results/2026-11-20-qa035/RESULTS.md). Vijf echte game-API-fixtures, corrupt-save-testkopie, routehulpen, kandidaat-/runtimebinding en controleerbare bewijsworkflow zijn voorbereid en hostgetest. Dit levert geen ARM-build of fysieke PASS op.
 
-**Geen actieve Codex-bronclaim meer. Yoshi's AI leest hierna [PLAYTEST-AI.md](PLAYTEST-AI.md)** voor de startprocedure, één-voor-éénbegeleiding, fysieke gevallen, captures en GitHub-resultaten-PR. Volgende concrete actie: **PKG-034 op de bestaande gepinde SDK-host**; in deze WSL ontbreken effectieve compiler/sysroot/SDL. Geen SDK opnieuw installeren of oude binary als actuele kandidaat gebruiken.
+**Nieuwe expliciete eigenaaropdracht: PKG-034, lokale SDK-opbouw en actuele ARM-package.** Codex `codex-pkg034-wsl-20261120` is integrator/uitvoerder, branch `feat/pkg034-wsl-sdk`, werkmap `/home/g14-user1/pkg034-wsl-build`. Exacte reserveringen in #92: comments 7034780444, 7035004447 en 7035244347. Dit heft voor deze taak de oude beperking tot een andere bestaande SDK-host op: de eigenaar heeft de noodzakelijke downloads/installatie nu uitdrukkelijk gevraagd. Geen andere AI wijzigt de gereserveerde bootstrap-/build-/gedeelde-docsbestanden tegelijk.
+
+De SDK en gepinde SDL-keten zijn nu daadwerkelijk lokaal gebouwd; de initiële strikte ARM-gamebuild slaagt. De definitieve package/eindcontrole en review volgen vóór Done. Lees [BUILD.md](../BUILD.md) voor de nieuwe gebruikersmap/activatie; geen oude /tmp- of /opt-default als effectief geïnstalleerde omgeving aannemen. **Yoshi's AI leest daarna [PLAYTEST-AI.md](PLAYTEST-AI.md)**; targetbouw is geen fysieke of apparaat-PASS.
 
 De opvolger reserveert vóór uitvoering zijn eigen kaart/branch/werkmap en exacte bewijsbestanden in #92. Daarna afzonderlijke apparaat-AI voor preflight/shops/24 camera's en Yoshi voor hand-play, save/corrupt-save en vijf Onion-cycli. **Niet gelijktijdig op dezelfde test-app werken.** Gedeelde docs/changelog/BOARD blijven bij één opnieuw benoemde integrator; een uitvoerder levert daarvoor een voorstel in zijn eigen PR. VIS-033/class-/drop-art/regio en Windows #84 blijven aparte taken.
 
-Lees [OPENSTAAND.md](OPENSTAAND.md) voor commando's, eigenaren en restpunten. Meld eerst een concrete AI/sessie, branch/head, werkmap en exacte bestanden in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92). Gedeelde instructies/changelog/BOARD hebben één benoemde integrator, geen gelijktijdige onafhankelijke schrijvers. De PIPE-032- en QA-035-bronclaims zijn afgerond en vrijgegeven. Dat heft geen eventuele apart geregistreerde claim van een andere AI op.
+Lees [OPENSTAAND.md](OPENSTAAND.md) voor commando's, eigenaren en restpunten. Meld eerst een concrete AI/sessie, branch/head, werkmap en exacte bestanden in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92). Gedeelde instructies/changelog/BOARD hebben één benoemde integrator, geen gelijktijdige onafhankelijke schrijvers. De PIPE-032- en QA-035-bronclaims zijn afgerond; PKG-034 is de nieuwe exclusieve claim hierboven. Dat heft geen eventuele apart geregistreerde claim van een andere AI op.
 
 De historische Qwen-voorstellen uit #93 om QA-019 of PR #86 opnieuw te starten zijn achterhaald. De Windowsmeting daar is alleen een nieuw gemelde claim totdat de raw logs zijn gevalideerd; dat vervolg leeft in #84. Raadpleeg actuele main/kaarten/claims vóór een oude overdracht.
 
@@ -86,3 +88,8 @@ Deze afspraken verminderen overlap, maar garanderen technisch geen nul conflicte
 PR #81/#82 zijn gesloten als vervangen voorstellen; hun conflicten zijn opgelost via de schone integratie-PR #86, die is gemerged. Niet alsnog de oude PR-historie met uitgesloten clientinputs mergen. PR #88/#90/#91 zijn eveneens gemerged: QA-018..028 niet opnieuw uitvoeren als implementatietaken. PR #94 is nu na aanvullende exacte-head hostcontrole gemerged. De oude dossiers bewaren hun historische PASS/FAIL/NOT RUN-stand; actuele acceptatie staat in het nieuwere dossier, niet in een overschreven oud resultaat.
 
 Actuele taken en claims komen uit de kaarten/BOARD, issue #92 en OPENSTAAND.md. Een merkbare main- of afhankelijkheidswijziging vereist herlezing en relevante hercontrole vóór publicatie. Het bord en de changelog worden na elk pakket bijgewerkt; alleen een werkelijk gemergede, geaccepteerde kaart gaat Done.
+
+PKG-034 reviewstand: volledige lokale SDK en actuele ARM-package bewezen;
+23 finale groepen PASS incl. 522 ARM-ISA-checks. Zie eigen PKG-034-dossier.
+Nog geen Done vóór werkelijke merge, geen device-/fysieke acceptatie. De
+SDK is nu hier aanwezig; oude afwezigheidsmetingen zijn uitsluitend historisch.

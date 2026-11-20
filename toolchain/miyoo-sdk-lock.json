@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "sdk": {
+    "url": "https://github.com/steward-fu/website/releases/download/miyoo-mini/mini_toolchain-v1.0.tar.gz",
+    "file": "mini_toolchain-v1.0.tar.gz",
+    "asset_id": 213339579,
+    "bytes": 750803758,
+    "sha256": "8addff71be4b015a4e1aef51e43635e50978d558a1675f5b1664124e8437d071",
+    "digest_provenance": "Observed from official GitHub asset over HTTPS on 2026-11-20; upstream asset metadata has no publisher digest. This repository pins those observed bytes, not an independent publisher signature.",
+    "compiler_sha256": "e88f7befa1849b8636281fd986eb472365bc7af863f01154f30b2e75c16dd25b"
+  },
+  "steward": {"url": "https://github.com/steward-fu/sdl2", "commit": "0631abc8e8916db6f9bc7e2afd0c22913d092a29"},
+  "jsonc": {"url": "https://github.com/json-c/json-c", "commit": "9021cdcdd01fc9dbcbe1f06391848c2ac915212f"},
+  "archives": [
+    {"file": "SDL2_image-2.8.1.tar.gz", "bytes": 11362305, "url": "https://github.com/libsdl-org/SDL_image/releases/download/release-2.8.1/SDL2_image-2.8.1.tar.gz", "sha256": "e4cab9a58c347a490c46723c17553b4e12233cd821d3b993a8475a50497f5a3e"},
+    {"file": "SDL2_mixer-2.6.3.tar.gz", "bytes": 9935069, "url": "https://github.com/libsdl-org/SDL_mixer/releases/download/release-2.6.3/SDL2_mixer-2.6.3.tar.gz", "sha256": "7a6ba86a478648ce617e3a5e9277181bc67f7ce9876605eea6affd4a0d6eea8f"},
+    {"file": "SDL2_ttf-2.20.2.tar.gz", "bytes": 13161592, "url": "https://github.com/libsdl-org/SDL_ttf/releases/download/release-2.20.2/SDL2_ttf-2.20.2.tar.gz", "sha256": "9dc71ed93487521b107a2c4a9ca6bf43fb62f6bddd5c26b055e6b91418a22053"}
+  ]
+}

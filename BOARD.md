@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 0 | 0 | 8 | 1 | 26 |
+| 0 | 0 | 1 | 7 | 1 | 26 |
 
 ## Ready - unclaimed (0)
 
@@ -16,17 +16,18 @@ _Nothing here._
 
 _Nothing here._
 
-## In review (0)
+## In review (1)
 
-_Nothing here._
+| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+|---|---|---|---|---|---|---|
+| PKG-034 | Build current accepted main with the existing pinned Miyoo SDK | packaging | M0 | high | codex-pkg034-wsl-20261120 | PIPE-032 |
 
-## Blocked (8)
+## Blocked (7)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
 | DEV-004 | P03 physical - confirm field combat by hand _(waits on: owner hand-play on the device)_ | device | M4 | high | YoshKoz | - |
 | DEV-005 | P05 physical - complete the save and reload comparison _(waits on: owner hand-play on the device)_ | device | M3 | high | YoshKoz | - |
-| PKG-034 | Build current accepted main with the existing pinned Miyoo SDK _(waits on: effective WSL crosscompiler, sysroot and SDL archive absent; requires an existing pinned-SDK build host)_ | packaging | M0 | high | unclaimed | PIPE-032 |
 | QA-001 | Measure shop transactions S01-S07 and record the result _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M5 | high | unclaimed | PKG-007, QA-017 |
 | DEV-006 | P06 physical - repeated launch and quit through Onion _(waits on: owner hand-play on the device)_ | device | M6 | normal | YoshKoz | - |
 | ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(waits on: current Miyoo memory and camera acceptance for the new scenery build)_ | rendering | M6 | normal | PR-42 | - |
