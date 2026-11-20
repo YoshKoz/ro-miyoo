@@ -4,7 +4,7 @@
 
 De veertien-kaartenslice is hostgetest en PR #94 is na de volledige aanvullende eindronde gemerged. GCC/Clang standaard/hostcheck/content/shops/echte UI en de afzonderlijke acht synthetische goldenbeelden per compiler slagen. De baanbonussen, offline-fontterugval en schermafdrukreparatie zijn daarmee hostgeaccepteerd. Zie [het definitieve dossier](../playtest-results/2026-11-20-pr94-final/RESULTS.md) voor bronhashes, ruwe exits en precieze scopes.
 
-PIPE-032 (scanner → databasepijplijn) is nu geïmplementeerd en getest, in review bij codex-resume-20261120 tot merge. Vervolgens blijven asset-/camerawerk en de actuele package/apparaatacceptatie over. Novice→Swordman→Knight en save/load zijn hostbewezen; een vrije skillboom/alle class-art/volledige wereldinrichting zijn daarmee niet af. Windows-, CI- en fysieke acceptatie blijven afzonderlijk. Volg [SAMENWERKING](SAMENWERKING.md) en [OPENSTAAND](OPENSTAAND.md); de onderstaande oude standen zijn historische context.
+PIPE-032 (scanner → databasepijplijn) is getest en gemerged in PR #98. De volgende hoofdactie is PKG-034, de huidige ARM-build op een bestaande SDK-host; de effectieve compiler/sysroot/SDL ontbreken in deze Ubuntu-WSL. Geen volgende Codex-implementatieclaim; andere AI kan een passend vervolg zichtbaar reserveren. Vervolgens blijven asset-/camerawerk en de actuele package/apparaatacceptatie over. Novice→Swordman→Knight en save/load zijn hostbewezen; een vrije skillboom/alle class-art/volledige wereldinrichting zijn daarmee niet af. Windows-, CI- en fysieke acceptatie blijven afzonderlijk. Volg [SAMENWERKING](SAMENWERKING.md) en [OPENSTAAND](OPENSTAAND.md); de onderstaande oude standen zijn historische context.
 
 ## Historische stand — 2026-11-13
 

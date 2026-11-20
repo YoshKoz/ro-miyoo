@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "wsl.exe",
+    "--list",
+    "--quiet"
+  ],
+  "exitcode": 0,
+  "stdout": "Ubuntu\r\n",
+  "stderr": ""
+}

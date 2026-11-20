@@ -194,7 +194,7 @@ Alle 50 werkpakketten (`WP-A11` t/m `WP-A60`) blijven strikt binnen de bestandsg
   3. Voeg extra tests toe aan `tools/test_mob_scan.py` voor multi-map filtering over alle 14 Prontera/Izlude-maps.
 - **Bestanden:** `tools/ro_assets.sh`, `tools/ro_db.py`, `tools/ro_mob_scan.py`, `tools/test_mob_scan.py`.
 
-- **Huidige oplevering:** PIPE-032 is geïmplementeerd en in review; zie de actuele kaart en het dossier `playtest-results/2026-11-20-pipe032/`. Koppeling zit in ro_db.py, dat al door ro_assets.sh wordt aangeroepen. Vier-mob-fallback is uitsluitend catalogusmetadata zonder fictieve spawns. De tien normale/-O conversietests en twintig byte-identieke synthetische uitvoerbestanden zijn afzonderlijk van echte bestaande content199/199 getoetst.
+- **Huidige oplevering:** PIPE-032 is afgerond en gemerged in PR #98; zie de actuele kaart en het dossier `playtest-results/2026-11-20-pipe032/`. Koppeling zit in ro_db.py, dat al door ro_assets.sh wordt aangeroepen. Vier-mob-fallback is uitsluitend catalogusmetadata zonder fictieve spawns. De tien normale/-O conversietests en twintig byte-identieke synthetische uitvoerbestanden zijn afzonderlijk van echte bestaande content199/199 getoetst.
 
 #### `WP-B02` — `TASK-04` Verificatie: 14-Map Content & Warp-Graph Audit (`test_content.c`)
 - **Doel:** Breid `engine/test_content.c` uit zodat alle geconverteerde kaarten, hun onderlinge warp-verbindingen, NPC-voetposities en monster-spawns automatisch worden gevalideerd.
