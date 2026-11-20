@@ -17,23 +17,40 @@ static float rdf32(const uint8_t *p) {
 
 int ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *out) {
     memset(out, 0, sizeof *out);
-    if (!b || len < 8 || memcmp(b, "RDE3", 4) != 0) return 0;
+    if (!b || len < 8 || len > RO_MAX_ASSET_BYTES || (memcmp(b, "RDE3", 4) && memcmp(b, "RDE4", 4))) return 0;
+    int directional = b[3] == '4';
     int nt = rd16(b + 4), ni = rd16(b + 6);
     if (nt <= 0 || nt > RO_MAX_DECOR_TYPES || ni > RO_MAX_DECOR_INST) return 0;
-    if (len != 8 + (long)nt * 14 + (long)ni * 14) return 0;
+    if (!directional && len != 8 + (long)nt * 14 + (long)ni * 14) return 0;
     out->t = (RoDecType *)malloc((size_t)nt * sizeof *out->t);
     out->i = (RoDecInst *)malloc((size_t)(ni ? ni : 1) * sizeof *out->i);
-    if (!out->t || !out->i) { ro_rdec_free(out); return 0; }
+    if (directional) out->v = (RoDecType *)calloc((size_t)nt * 7, sizeof *out->v);
+    if (!out->t || !out->i || (directional && !out->v)) { ro_rdec_free(out); return 0; }
     const uint8_t *q = b + 8;
-    for (int k = 0; k < nt; k++, q += 14) {
-        RoDecType *t = &out->t[k];
+    const uint8_t *end = b + len;
+    for (int k = 0; k < nt; k++) {
+        int views = 1;
+        if (directional) {
+            if (end - q < 2) { ro_rdec_free(out); return 0; }
+            views = rd16(q); q += 2;
+            if (views != 1 && views != 8) { ro_rdec_free(out); return 0; }
+        }
+        for (int v = 0; v < views; v++, q += 14) {
+        if (end - q < 14) { ro_rdec_free(out); return 0; }
+        RoDecType *t = v ? &out->v[k * 7 + v - 1] : &out->t[k];
+        t->views = (uint16_t)views;
         t->w = rd16(q); t->h = rd16(q + 2); t->ax = rd16(q + 4); t->ay = rd16(q + 6);
         t->flags = rd16(q + 8); t->fw = rd16(q + 10); t->fd = rd16(q + 12);
         if (!t->w || !t->h || t->w > 2048 || t->h > 2048 || t->ax > t->w || t->ay > t->h) { ro_rdec_free(out); return 0; }
         /* a flat type without a footprint would be drawn as nothing at all */
         if ((t->flags & RO_DEC_FLAT) && (!t->fw || !t->fd || t->fw > 2000 || t->fd > 2000)) { ro_rdec_free(out); return 0; }
         if (t->flags & ~(RO_DEC_FLAT | RO_DEC_WALL)) { ro_rdec_free(out); return 0; }
+        if ((views == 8 && (t->flags & RO_DEC_FLAT)) ||
+            (directional && (t->w > 1024 || t->h > 1024)) ||
+            (v && t->flags != out->t[k].flags)) { ro_rdec_free(out); return 0; }
+        }
     }
+    if (end - q != (long)ni * 14) { ro_rdec_free(out); return 0; }
     for (int k = 0; k < ni; k++, q += 14) {
         RoDecInst *d = &out->i[k];
         d->type = rd16(q); d->x = rdf32(q + 2); d->y = rdf32(q + 6); d->scale = rd16(q + 10); d->lift = rds16(q + 12);
@@ -45,11 +62,19 @@ int ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *o
     }
     out->n_types = nt;
     out->n_inst = ni;
+    out->directional = directional;
     return 1;
+}
+
+const RoDecType *ro_rdec_view(const RoDecMeta *d, int type, int yaw) {
+    if (!d || type < 0 || type >= d->n_types) return NULL;
+    int v = (unsigned)yaw & 7;
+    return v && d->t[type].views == 8 ? &d->v[type * 7 + v - 1] : &d->t[type];
 }
 
 void ro_rdec_free(RoDecMeta *d) {
     free(d->t);
+    free(d->v);
     free(d->i);
     memset(d, 0, sizeof *d);
 }

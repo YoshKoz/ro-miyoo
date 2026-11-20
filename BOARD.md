@@ -6,23 +6,21 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 1 | 0 | 7 | 0 | 27 |
+| 0 | 0 | 0 | 8 | 0 | 27 |
 
 ## Ready - unclaimed (0)
 
 _Nothing here._
 
-## Claimed (1)
+## Claimed (0)
 
-| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
-|---|---|---|---|---|---|---|
-| VIS-033 | Resolve rotated large-building billboard limitations | evidence | M2 | normal | codex-vis033-20261120 | - |
+_Nothing here._
 
 ## In review (0)
 
 _Nothing here._
 
-## Blocked (7)
+## Blocked (8)
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
@@ -32,6 +30,7 @@ _Nothing here._
 | DEV-006 | P06 physical - repeated launch and quit through Onion _(waits on: owner hand-play on the device)_ | device | M6 | normal | YoshKoz | - |
 | ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(waits on: current Miyoo memory and camera acceptance for the new scenery build)_ | rendering | M6 | normal | PR-42 | - |
 | QA-002 | Record all eight camera-angle device timings _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M1 | normal | unclaimed | PKG-007, QA-017 |
+| VIS-033 | Resolve rotated large-building billboard limitations _(waits on: Miyoo hardware measurements and Yoshi visual acceptance of the new VIS-033 candidate)_ | evidence | M2 | normal | codex-vis033-20261120 | - |
 | CNT-011 | Add a second map region beyond the three-map slice _(waits on: verified owned second-region inputs and a declared region selection)_ | content | M5 | low | unclaimed | CNT-010 |
 
 ## Backlog (0)

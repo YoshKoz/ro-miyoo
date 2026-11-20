@@ -1,0 +1,114 @@
+[
+  {
+    "map": "izlude",
+    "w": 268,
+    "h": 300,
+    "parse": true,
+    "types": 158,
+    "instances": 444
+  },
+  {
+    "map": "izlude_in",
+    "w": 200,
+    "h": 200,
+    "parse": true,
+    "types": 113,
+    "instances": 327
+  },
+  {
+    "map": "prontera",
+    "w": 312,
+    "h": 392,
+    "parse": true,
+    "types": 249,
+    "instances": 1302
+  },
+  {
+    "map": "prt_castle",
+    "w": 400,
+    "h": 400,
+    "parse": true,
+    "types": 164,
+    "instances": 708
+  },
+  {
+    "map": "prt_church",
+    "w": 200,
+    "h": 200,
+    "parse": true,
+    "types": 55,
+    "instances": 145
+  },
+  {
+    "map": "prt_fild01",
+    "w": 400,
+    "h": 400,
+    "parse": true,
+    "types": 157,
+    "instances": 1244
+  },
+  {
+    "map": "prt_fild02",
+    "w": 400,
+    "h": 400,
+    "parse": true,
+    "types": 277,
+    "instances": 1462
+  },
+  {
+    "map": "prt_fild03",
+    "w": 400,
+    "h": 300,
+    "parse": true,
+    "types": 222,
+    "instances": 1074
+  },
+  {
+    "map": "prt_fild04",
+    "w": 400,
+    "h": 400,
+    "parse": true,
+    "types": 9,
+    "instances": 317
+  },
+  {
+    "map": "prt_fild05",
+    "w": 400,
+    "h": 400,
+    "parse": true,
+    "types": 108,
+    "instances": 934
+  },
+  {
+    "map": "prt_fild06",
+    "w": 380,
+    "h": 340,
+    "parse": true,
+    "types": 237,
+    "instances": 986
+  },
+  {
+    "map": "prt_fild07",
+    "w": 400,
+    "h": 400,
+    "parse": true,
+    "types": 53,
+    "instances": 727
+  },
+  {
+    "map": "prt_fild08",
+    "w": 400,
+    "h": 400,
+    "parse": true,
+    "types": 67,
+    "instances": 577
+  },
+  {
+    "map": "prt_in",
+    "w": 300,
+    "h": 200,
+    "parse": true,
+    "types": 284,
+    "instances": 637
+  }
+]

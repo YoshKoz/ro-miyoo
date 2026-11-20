@@ -1,0 +1,31 @@
+decor/prt_fild04/0.png 224x275 anchor (112, 229)  나무잡초꽃/나무01.rsm
+decor/prt_fild04/1.png 265x253 anchor (132, 133)  나무잡초꽃/덤불01.rsm
+decor/prt_fild04/2.png 268x372 anchor (134, 347)  나무잡초꽃/나무02.rsm
+decor/prt_fild04/3.png 248x238 anchor (133, 126)  나무잡초꽃/덤불01.rsm
+decor/prt_fild04/4.png 265x271 anchor (132, 146)  나무잡초꽃/덤불02.rsm
+decor/prt_fild04/5.png 197x285 anchor (98, 261)  나무잡초꽃/나무07.rsm
+decor/prt_fild04/6-0.png 836x237 anchor (418, 234)  (gnd wall)
+decor/prt_fild04/6-1.png 630x810 anchor (296, 513)  (gnd wall)
+decor/prt_fild04/6-2.png 56x1017 anchor (2, 598)  (gnd wall)
+decor/prt_fild04/6-3.png 630x773 anchor (296, 476)  (gnd wall)
+decor/prt_fild04/6-4.png 836x185 anchor (418, 182)  (gnd wall)
+decor/prt_fild04/6-5.png 630x773 anchor (333, 476)  (gnd wall)
+decor/prt_fild04/6-6.png 56x1017 anchor (54, 598)  (gnd wall)
+decor/prt_fild04/6-7.png 630x810 anchor (333, 513)  (gnd wall)
+decor/prt_fild04/7-0.png 702x350 anchor (351, 348)  (gnd wall)
+decor/prt_fild04/7-1.png 529x680 anchor (249, 430)  (gnd wall)
+decor/prt_fild04/7-2.png 48x853 anchor (2, 502)  (gnd wall)
+decor/prt_fild04/7-3.png 529x649 anchor (249, 400)  (gnd wall)
+decor/prt_fild04/7-4.png 702x307 anchor (351, 304)  (gnd wall)
+decor/prt_fild04/7-5.png 529x800 anchor (279, 551)  (gnd wall)
+decor/prt_fild04/7-6.png 48x1004 anchor (46, 653)  (gnd wall)
+decor/prt_fild04/7-7.png 529x831 anchor (279, 581)  (gnd wall)
+decor/prt_fild04/8-0.png 316x417 anchor (158, 414)  (gnd wall)
+decor/prt_fild04/8-1.png 262x622 anchor (112, 509)  (gnd wall)
+decor/prt_fild04/8-2.png 56x677 anchor (2, 518)  (gnd wall)
+decor/prt_fild04/8-3.png 262x585 anchor (112, 473)  (gnd wall)
+decor/prt_fild04/8-4.png 316x365 anchor (158, 362)  (gnd wall)
+decor/prt_fild04/8-5.png 262x585 anchor (149, 473)  (gnd wall)
+decor/prt_fild04/8-6.png 56x677 anchor (54, 518)  (gnd wall)
+decor/prt_fild04/8-7.png 262x622 anchor (149, 509)  (gnd wall)
+/home/g14-user1/vis033-private/20261120/candidate-assets/maps/prt_fild04.rdec: 9 types (0 flat), 317 instances; skipped 0 ()
