@@ -2,6 +2,11 @@
 
 Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
 
+## 2026-11-20 — VIS-033 execution package and baseline
+- Record an explicitly owned nine-part camera/decor work package with source audit, fixed visual cases, representation/budget decision, converter/loader/renderer/cache work, regressions, ARM verification and separate hardware handoff.
+- Inventory all 14 manifests/274 unique source models without missing source references; execute 24 real defaultspawn host captures. These are a starting baseline, not a visual fix or device PASS.
+- Keep Yoshi's frozen package separate and all new client geometry/frames private; no production renderer changes in the planning/baseline integration.
+
 ## 2026-11-20 — PKG-034 WSL SDK setup (merged #102)
 - Install the owner-authorized user-local official GCC8.2.1 SDK and pinned Mini SDL family, with archive/source identities, safe internal link relocation and explicit compiler/sysroot/BFD wrappers.
 - Add read-only plan/verify and new-directory-only bootstrap, offline fault tests, scoped activation and target-build review instructions. Host packages: five build tools plus three ARM-emulation dependencies, zero upgrades/removals; no Docker, global /opt/profile/model changes or device deployment.

@@ -6,15 +6,17 @@ How to claim and finish work: [board/README.md](board/README.md).
 
 | Ready | Claimed | In review | Blocked | Backlog | Done |
 |---|---|---|---|---|---|
-| 0 | 0 | 0 | 7 | 1 | 27 |
+| 0 | 1 | 0 | 7 | 0 | 27 |
 
 ## Ready - unclaimed (0)
 
 _Nothing here._
 
-## Claimed (0)
+## Claimed (1)
 
-_Nothing here._
+| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+|---|---|---|---|---|---|---|
+| VIS-033 | Resolve rotated large-building billboard limitations | evidence | M2 | normal | codex-vis033-20261120 | - |
 
 ## In review (0)
 
@@ -32,11 +34,9 @@ _Nothing here._
 | QA-002 | Record all eight camera-angle device timings _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M1 | normal | unclaimed | PKG-007, QA-017 |
 | CNT-011 | Add a second map region beyond the three-map slice _(waits on: verified owned second-region inputs and a declared region selection)_ | content | M5 | low | unclaimed | CNT-010 |
 
-## Backlog (1)
+## Backlog (0)
 
-| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
-|---|---|---|---|---|---|---|
-| VIS-033 | Resolve rotated large-building billboard limitations | evidence | M2 | normal | unclaimed | - |
+_Nothing here._
 
 ## Done (27)
 

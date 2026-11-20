@@ -1,0 +1,220 @@
+{
+  "source": "4d9a5a1da3f732d01ca74cbbbff5c4befd469603",
+  "at_utc": "2026-11-20T09:55:05.139467+00:00",
+  "maps": [
+    {
+      "map": "izlude",
+      "models": 90,
+      "textures": 204,
+      "source_missing": 0,
+      "supported_rsm": 90,
+      "unsupported_rsm": 0,
+      "source_instances": 552,
+      "default_prefix_candidates": 443,
+      "default_filtered": {
+        "default_exclude": 6,
+        "outside_default_prefix": 103
+      },
+      "current_decor_types": 158,
+      "current_decor_instances": 444,
+      "manifest_sha256": "05ac965b85c0fde84f90ead8bf5be1887bbc1657fdea0728ad35bc981c6bc794"
+    },
+    {
+      "map": "izlude_in",
+      "models": 21,
+      "textures": 54,
+      "source_missing": 0,
+      "supported_rsm": 21,
+      "unsupported_rsm": 0,
+      "source_instances": 296,
+      "default_prefix_candidates": 296,
+      "default_filtered": {},
+      "current_decor_types": 113,
+      "current_decor_instances": 327,
+      "manifest_sha256": "9cf64cbe7aa81f347bc057158ad725be7fa4b377c45f8efd43b022c8837892cc"
+    },
+    {
+      "map": "prontera",
+      "models": 63,
+      "textures": 218,
+      "source_missing": 0,
+      "supported_rsm": 63,
+      "unsupported_rsm": 0,
+      "source_instances": 1304,
+      "default_prefix_candidates": 1302,
+      "default_filtered": {
+        "default_exclude": 1,
+        "outside_default_prefix": 1
+      },
+      "current_decor_types": 249,
+      "current_decor_instances": 1302,
+      "manifest_sha256": "cd09242c516af397670d1ad27ee960b856c8b34b29f6dcbad3feb7e1f21aa49e"
+    },
+    {
+      "map": "prt_castle",
+      "models": 65,
+      "textures": 118,
+      "source_missing": 0,
+      "supported_rsm": 65,
+      "unsupported_rsm": 0,
+      "source_instances": 650,
+      "default_prefix_candidates": 643,
+      "default_filtered": {
+        "outside_default_prefix": 7
+      },
+      "current_decor_types": 164,
+      "current_decor_instances": 708,
+      "manifest_sha256": "1e44ddf0bc742ab97e8d5fa0e0462585866459063da6dc201e00db3ac9fc4cfb"
+    },
+    {
+      "map": "prt_church",
+      "models": 24,
+      "textures": 58,
+      "source_missing": 0,
+      "supported_rsm": 24,
+      "unsupported_rsm": 0,
+      "source_instances": 138,
+      "default_prefix_candidates": 117,
+      "default_filtered": {
+        "outside_default_prefix": 21
+      },
+      "current_decor_types": 55,
+      "current_decor_instances": 145,
+      "manifest_sha256": "941e05781d44c919771ebe8c3d219e183ba9b055d76763fd076219cb542b4c0d"
+    },
+    {
+      "map": "prt_fild01",
+      "models": 22,
+      "textures": 49,
+      "source_missing": 0,
+      "supported_rsm": 22,
+      "unsupported_rsm": 0,
+      "source_instances": 1244,
+      "default_prefix_candidates": 1244,
+      "default_filtered": {},
+      "current_decor_types": 157,
+      "current_decor_instances": 1244,
+      "manifest_sha256": "8f3da4036ff9a7eedd43bb8fdf8795408e38431605f9f554376a48e551e8f991"
+    },
+    {
+      "map": "prt_fild02",
+      "models": 13,
+      "textures": 31,
+      "source_missing": 0,
+      "supported_rsm": 13,
+      "unsupported_rsm": 0,
+      "source_instances": 1449,
+      "default_prefix_candidates": 1449,
+      "default_filtered": {},
+      "current_decor_types": 277,
+      "current_decor_instances": 1462,
+      "manifest_sha256": "a096ec8557793d6c644a04acba34e91608b85a4c54b8b199c7731aa07d6a98f1"
+    },
+    {
+      "map": "prt_fild03",
+      "models": 17,
+      "textures": 40,
+      "source_missing": 0,
+      "supported_rsm": 17,
+      "unsupported_rsm": 0,
+      "source_instances": 1068,
+      "default_prefix_candidates": 1068,
+      "default_filtered": {},
+      "current_decor_types": 222,
+      "current_decor_instances": 1074,
+      "manifest_sha256": "9e0bc4855b452a8e4e8375af5eeb5f154af5f6cb412e65dc52e29c0696101799"
+    },
+    {
+      "map": "prt_fild04",
+      "models": 5,
+      "textures": 20,
+      "source_missing": 0,
+      "supported_rsm": 5,
+      "unsupported_rsm": 0,
+      "source_instances": 304,
+      "default_prefix_candidates": 304,
+      "default_filtered": {},
+      "current_decor_types": 9,
+      "current_decor_instances": 317,
+      "manifest_sha256": "164bff7e426a0774a653699aaa601168acdc380627e0a4aa7777aec1e84ca54c"
+    },
+    {
+      "map": "prt_fild05",
+      "models": 21,
+      "textures": 56,
+      "source_missing": 0,
+      "supported_rsm": 21,
+      "unsupported_rsm": 0,
+      "source_instances": 923,
+      "default_prefix_candidates": 923,
+      "default_filtered": {},
+      "current_decor_types": 108,
+      "current_decor_instances": 934,
+      "manifest_sha256": "c582666dd031de76de235e39a6bfd27ac750ec4384225e96c2ee681e98f727db"
+    },
+    {
+      "map": "prt_fild06",
+      "models": 17,
+      "textures": 52,
+      "source_missing": 0,
+      "supported_rsm": 17,
+      "unsupported_rsm": 0,
+      "source_instances": 986,
+      "default_prefix_candidates": 986,
+      "default_filtered": {},
+      "current_decor_types": 237,
+      "current_decor_instances": 986,
+      "manifest_sha256": "eb1a31c23180f449bc30a25e39a41322c6b50a9c9318d84a12c61bc196d6317a"
+    },
+    {
+      "map": "prt_fild07",
+      "models": 19,
+      "textures": 35,
+      "source_missing": 0,
+      "supported_rsm": 19,
+      "unsupported_rsm": 0,
+      "source_instances": 715,
+      "default_prefix_candidates": 715,
+      "default_filtered": {},
+      "current_decor_types": 53,
+      "current_decor_instances": 727,
+      "manifest_sha256": "f1d318227c85538ef92c5b38a02b9d026f7861750e3a723929e7cf34c03480d4"
+    },
+    {
+      "map": "prt_fild08",
+      "models": 23,
+      "textures": 65,
+      "source_missing": 0,
+      "supported_rsm": 23,
+      "unsupported_rsm": 0,
+      "source_instances": 570,
+      "default_prefix_candidates": 565,
+      "default_filtered": {
+        "default_exclude": 5
+      },
+      "current_decor_types": 67,
+      "current_decor_instances": 577,
+      "manifest_sha256": "8fd5e1967eb32bd7d694575dda7c27575bddbde0effac18088a8f1d7adbf379a"
+    },
+    {
+      "map": "prt_in",
+      "models": 85,
+      "textures": 203,
+      "source_missing": 0,
+      "supported_rsm": 85,
+      "unsupported_rsm": 0,
+      "source_instances": 528,
+      "default_prefix_candidates": 507,
+      "default_filtered": {
+        "outside_default_prefix": 21
+      },
+      "current_decor_types": 284,
+      "current_decor_instances": 637,
+      "manifest_sha256": "eed96ba56b835c444d2bc52089e491db4f472fd5bc1ae4fff98b1f2b12661c8e"
+    }
+  ],
+  "map_count": 14,
+  "distinct_model_files": 274,
+  "missing_sources_total": 0,
+  "limits": "inventory/parse only; filtering is historical behavior, not proof every model should be restored or physically correct"
+}
