@@ -1,0 +1,884 @@
+decor/izlude_in/0-0.png 67x83 anchor (33, 72)  내부소품/대기실무기장.rsm
+decor/izlude_in/0-1.png 61x121 anchor (30, 90)  내부소품/대기실무기장.rsm
+decor/izlude_in/0-2.png 23x128 anchor (11, 94)  내부소품/대기실무기장.rsm
+decor/izlude_in/0-3.png 61x112 anchor (30, 81)  내부소품/대기실무기장.rsm
+decor/izlude_in/0-4.png 67x71 anchor (33, 59)  내부소품/대기실무기장.rsm
+decor/izlude_in/0-5.png 61x112 anchor (30, 81)  내부소품/대기실무기장.rsm
+decor/izlude_in/0-6.png 23x128 anchor (11, 94)  내부소품/대기실무기장.rsm
+decor/izlude_in/0-7.png 61x121 anchor (30, 90)  내부소품/대기실무기장.rsm
+decor/izlude_in/1-0.png 67x71 anchor (33, 59)  내부소품/대기실무기장.rsm
+decor/izlude_in/1-1.png 61x112 anchor (30, 81)  내부소품/대기실무기장.rsm
+decor/izlude_in/1-2.png 23x128 anchor (11, 94)  내부소품/대기실무기장.rsm
+decor/izlude_in/1-3.png 61x121 anchor (30, 90)  내부소품/대기실무기장.rsm
+decor/izlude_in/1-4.png 67x83 anchor (33, 72)  내부소품/대기실무기장.rsm
+decor/izlude_in/1-5.png 61x121 anchor (30, 90)  내부소품/대기실무기장.rsm
+decor/izlude_in/1-6.png 23x128 anchor (11, 94)  내부소품/대기실무기장.rsm
+decor/izlude_in/1-7.png 61x112 anchor (30, 81)  내부소품/대기실무기장.rsm
+decor/izlude_in/2.png 93x70 anchor (46, 35)  내부소품/프론테라침대01.rsm
+decor/izlude_in/3-0.png 5x382 anchor (2, 276)  내부소품/철창살.rsm
+decor/izlude_in/3-1.png 152x321 anchor (76, 245)  내부소품/철창살.rsm
+decor/izlude_in/3-2.png 213x174 anchor (106, 172)  내부소품/철창살.rsm
+decor/izlude_in/3-3.png 152x321 anchor (76, 245)  내부소품/철창살.rsm
+decor/izlude_in/3-4.png 5x382 anchor (2, 276)  내부소품/철창살.rsm
+decor/izlude_in/3-5.png 152x321 anchor (76, 245)  내부소품/철창살.rsm
+decor/izlude_in/3-6.png 213x174 anchor (106, 172)  내부소품/철창살.rsm
+decor/izlude_in/3-7.png 152x321 anchor (76, 245)  내부소품/철창살.rsm
+decor/izlude_in/4-0.png 14x207 anchor (7, 6)  내부소품/나무기둥1.rsm
+decor/izlude_in/4-1.png 149x156 anchor (143, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/4-2.png 200x21 anchor (197, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/4-3.png 149x156 anchor (143, 147)  내부소품/나무기둥1.rsm
+decor/izlude_in/4-4.png 14x207 anchor (7, 201)  내부소품/나무기둥1.rsm
+decor/izlude_in/4-5.png 149x156 anchor (5, 147)  내부소품/나무기둥1.rsm
+decor/izlude_in/4-6.png 200x21 anchor (2, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/4-7.png 149x156 anchor (5, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/5-0.png 14x182 anchor (7, 175)  내부소품/나무기둥1.rsm
+decor/izlude_in/5-1.png 17x186 anchor (8, 177)  내부소품/나무기둥1.rsm
+decor/izlude_in/5-2.png 13x183 anchor (6, 176)  내부소품/나무기둥1.rsm
+decor/izlude_in/5-3.png 17x186 anchor (8, 177)  내부소품/나무기둥1.rsm
+decor/izlude_in/5-4.png 14x182 anchor (7, 175)  내부소품/나무기둥1.rsm
+decor/izlude_in/5-5.png 17x186 anchor (8, 177)  내부소품/나무기둥1.rsm
+decor/izlude_in/5-6.png 13x183 anchor (6, 176)  내부소품/나무기둥1.rsm
+decor/izlude_in/5-7.png 17x186 anchor (8, 177)  내부소품/나무기둥1.rsm
+decor/izlude_in/6-0.png 212x20 anchor (210, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/6-1.png 157x165 anchor (152, 156)  내부소품/나무기둥1.rsm
+decor/izlude_in/6-2.png 13x220 anchor (6, 214)  내부소품/나무기둥1.rsm
+decor/izlude_in/6-3.png 157x165 anchor (5, 156)  내부소품/나무기둥1.rsm
+decor/izlude_in/6-4.png 212x20 anchor (2, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/6-5.png 157x165 anchor (5, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/6-6.png 13x220 anchor (6, 6)  내부소품/나무기둥1.rsm
+decor/izlude_in/6-7.png 157x165 anchor (152, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/7-0.png 30x123 anchor (15, 93)  내부소품/무기장1.rsm
+decor/izlude_in/7-1.png 62x125 anchor (31, 93)  내부소품/무기장1.rsm
+decor/izlude_in/7-2.png 60x93 anchor (30, 77)  내부소품/무기장1.rsm
+decor/izlude_in/7-3.png 62x125 anchor (31, 93)  내부소품/무기장1.rsm
+decor/izlude_in/7-4.png 30x123 anchor (15, 93)  내부소품/무기장1.rsm
+decor/izlude_in/7-5.png 62x125 anchor (31, 93)  내부소품/무기장1.rsm
+decor/izlude_in/7-6.png 60x93 anchor (30, 77)  내부소품/무기장1.rsm
+decor/izlude_in/7-7.png 62x125 anchor (31, 93)  내부소품/무기장1.rsm
+decor/izlude_in/8-0.png 24x121 anchor (12, 94)  내부소품/무기장2.rsm
+decor/izlude_in/8-1.png 53x121 anchor (26, 94)  내부소품/무기장2.rsm
+decor/izlude_in/8-2.png 54x92 anchor (27, 80)  내부소품/무기장2.rsm
+decor/izlude_in/8-3.png 53x121 anchor (26, 94)  내부소품/무기장2.rsm
+decor/izlude_in/8-4.png 24x121 anchor (12, 94)  내부소품/무기장2.rsm
+decor/izlude_in/8-5.png 53x121 anchor (26, 94)  내부소품/무기장2.rsm
+decor/izlude_in/8-6.png 54x92 anchor (27, 80)  내부소품/무기장2.rsm
+decor/izlude_in/8-7.png 53x121 anchor (26, 94)  내부소품/무기장2.rsm
+decor/izlude_in/9-0.png 59x51 anchor (29, 39)  내부소품/탁상3.rsm
+decor/izlude_in/9-1.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/9-2.png 24x86 anchor (12, 56)  내부소품/탁상3.rsm
+decor/izlude_in/9-3.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/9-4.png 59x51 anchor (29, 39)  내부소품/탁상3.rsm
+decor/izlude_in/9-5.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/9-6.png 24x86 anchor (12, 56)  내부소품/탁상3.rsm
+decor/izlude_in/9-7.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/10-0.png 59x51 anchor (29, 39)  내부소품/탁상3.rsm
+decor/izlude_in/10-1.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/10-2.png 24x86 anchor (12, 56)  내부소품/탁상3.rsm
+decor/izlude_in/10-3.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/10-4.png 59x51 anchor (29, 39)  내부소품/탁상3.rsm
+decor/izlude_in/10-5.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/10-6.png 24x86 anchor (12, 56)  내부소품/탁상3.rsm
+decor/izlude_in/10-7.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/11-0.png 36x92 anchor (18, 60)  내부소품/소파01.rsm
+decor/izlude_in/11-1.png 69x97 anchor (33, 64)  내부소품/소파01.rsm
+decor/izlude_in/11-2.png 66x68 anchor (33, 51)  내부소품/소파01.rsm
+decor/izlude_in/11-3.png 69x97 anchor (35, 63)  내부소품/소파01.rsm
+decor/izlude_in/11-4.png 36x92 anchor (18, 60)  내부소품/소파01.rsm
+decor/izlude_in/11-5.png 69x87 anchor (35, 55)  내부소품/소파01.rsm
+decor/izlude_in/11-6.png 66x54 anchor (33, 39)  내부소품/소파01.rsm
+decor/izlude_in/11-7.png 69x87 anchor (33, 55)  내부소품/소파01.rsm
+decor/izlude_in/12-0.png 44x77 anchor (22, 60)  내부소품/드럼통2.rsm
+decor/izlude_in/12-1.png 43x80 anchor (21, 62)  내부소품/드럼통2.rsm
+decor/izlude_in/12-2.png 39x81 anchor (19, 62)  내부소품/드럼통2.rsm
+decor/izlude_in/12-3.png 43x80 anchor (21, 62)  내부소품/드럼통2.rsm
+decor/izlude_in/12-4.png 44x77 anchor (22, 60)  내부소품/드럼통2.rsm
+decor/izlude_in/12-5.png 43x80 anchor (21, 62)  내부소품/드럼통2.rsm
+decor/izlude_in/12-6.png 39x81 anchor (19, 62)  내부소품/드럼통2.rsm
+decor/izlude_in/12-7.png 43x80 anchor (21, 62)  내부소품/드럼통2.rsm
+decor/izlude_in/13-0.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/13-1.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/13-2.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/13-3.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/13-4.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/13-5.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/13-6.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/13-7.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/14-0.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/14-1.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/14-2.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/14-3.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/14-4.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/14-5.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/14-6.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/14-7.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/15-0.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/15-1.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/15-2.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/15-3.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/15-4.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/15-5.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/15-6.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/15-7.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/16-0.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/16-1.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/16-2.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/16-3.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/16-4.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/16-5.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/16-6.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/16-7.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/17-0.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/17-1.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/17-2.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/17-3.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/17-4.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/17-5.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/17-6.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/17-7.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/18-0.png 26x61 anchor (13, 48)  내부소품/모로코_의자.rsm
+decor/izlude_in/18-1.png 31x61 anchor (15, 48)  내부소품/모로코_의자.rsm
+decor/izlude_in/18-2.png 29x53 anchor (14, 42)  내부소품/모로코_의자.rsm
+decor/izlude_in/18-3.png 29x44 anchor (14, 34)  내부소품/모로코_의자.rsm
+decor/izlude_in/18-4.png 26x40 anchor (13, 31)  내부소품/모로코_의자.rsm
+decor/izlude_in/18-5.png 31x51 anchor (15, 39)  내부소품/모로코_의자.rsm
+decor/izlude_in/18-6.png 29x58 anchor (14, 46)  내부소품/모로코_의자.rsm
+decor/izlude_in/18-7.png 29x62 anchor (14, 49)  내부소품/모로코_의자.rsm
+decor/izlude_in/19-0.png 13x25 anchor (6, 18)  내부소품/실내등3.rsm
+decor/izlude_in/19-1.png 14x25 anchor (6, 18)  내부소품/실내등3.rsm
+decor/izlude_in/19-2.png 14x25 anchor (7, 18)  내부소품/실내등3.rsm
+decor/izlude_in/19-3.png 14x25 anchor (7, 18)  내부소품/실내등3.rsm
+decor/izlude_in/19-4.png 13x25 anchor (6, 18)  내부소품/실내등3.rsm
+decor/izlude_in/19-5.png 14x25 anchor (7, 19)  내부소품/실내등3.rsm
+decor/izlude_in/19-6.png 14x25 anchor (7, 18)  내부소품/실내등3.rsm
+decor/izlude_in/19-7.png 14x25 anchor (6, 19)  내부소품/실내등3.rsm
+decor/izlude_in/20-0.png 24x86 anchor (12, 56)  내부소품/탁상3.rsm
+decor/izlude_in/20-1.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/20-2.png 59x51 anchor (29, 39)  내부소품/탁상3.rsm
+decor/izlude_in/20-3.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/20-4.png 24x86 anchor (12, 56)  내부소품/탁상3.rsm
+decor/izlude_in/20-5.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/20-6.png 59x51 anchor (29, 39)  내부소품/탁상3.rsm
+decor/izlude_in/20-7.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/21-0.png 24x86 anchor (12, 56)  내부소품/탁상3.rsm
+decor/izlude_in/21-1.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/21-2.png 59x51 anchor (29, 39)  내부소품/탁상3.rsm
+decor/izlude_in/21-3.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/21-4.png 24x86 anchor (12, 56)  내부소품/탁상3.rsm
+decor/izlude_in/21-5.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/21-6.png 59x51 anchor (29, 39)  내부소품/탁상3.rsm
+decor/izlude_in/21-7.png 57x84 anchor (28, 55)  내부소품/탁상3.rsm
+decor/izlude_in/22-0.png 24x93 anchor (12, 63)  내부소품/탁상3.rsm
+decor/izlude_in/22-1.png 57x91 anchor (28, 62)  내부소품/탁상3.rsm
+decor/izlude_in/22-2.png 59x58 anchor (29, 46)  내부소품/탁상3.rsm
+decor/izlude_in/22-3.png 57x91 anchor (28, 62)  내부소품/탁상3.rsm
+decor/izlude_in/22-4.png 24x93 anchor (12, 63)  내부소품/탁상3.rsm
+decor/izlude_in/22-5.png 57x91 anchor (28, 62)  내부소품/탁상3.rsm
+decor/izlude_in/22-6.png 59x58 anchor (29, 46)  내부소품/탁상3.rsm
+decor/izlude_in/22-7.png 57x91 anchor (28, 62)  내부소품/탁상3.rsm
+decor/izlude_in/23-0.png 59x58 anchor (29, 46)  내부소품/탁상3.rsm
+decor/izlude_in/23-1.png 57x91 anchor (28, 62)  내부소품/탁상3.rsm
+decor/izlude_in/23-2.png 24x93 anchor (12, 63)  내부소품/탁상3.rsm
+decor/izlude_in/23-3.png 57x91 anchor (28, 62)  내부소품/탁상3.rsm
+decor/izlude_in/23-4.png 59x58 anchor (29, 46)  내부소품/탁상3.rsm
+decor/izlude_in/23-5.png 57x91 anchor (28, 62)  내부소품/탁상3.rsm
+decor/izlude_in/23-6.png 24x93 anchor (12, 63)  내부소품/탁상3.rsm
+decor/izlude_in/23-7.png 57x91 anchor (28, 62)  내부소품/탁상3.rsm
+decor/izlude_in/24-0.png 24x93 anchor (12, 63)  내부소품/탁상3.rsm
+decor/izlude_in/24-1.png 57x91 anchor (28, 62)  내부소품/탁상3.rsm
+decor/izlude_in/24-2.png 59x58 anchor (29, 46)  내부소품/탁상3.rsm
+decor/izlude_in/24-3.png 57x91 anchor (28, 62)  내부소품/탁상3.rsm
+decor/izlude_in/24-4.png 24x93 anchor (12, 63)  내부소품/탁상3.rsm
+decor/izlude_in/24-5.png 57x91 anchor (28, 62)  내부소품/탁상3.rsm
+decor/izlude_in/24-6.png 59x58 anchor (29, 46)  내부소품/탁상3.rsm
+decor/izlude_in/24-7.png 57x91 anchor (28, 62)  내부소품/탁상3.rsm
+decor/izlude_in/25-0.png 54x92 anchor (27, 80)  내부소품/무기장2.rsm
+decor/izlude_in/25-1.png 53x121 anchor (26, 94)  내부소품/무기장2.rsm
+decor/izlude_in/25-2.png 24x121 anchor (12, 94)  내부소품/무기장2.rsm
+decor/izlude_in/25-3.png 53x121 anchor (26, 94)  내부소품/무기장2.rsm
+decor/izlude_in/25-4.png 54x92 anchor (27, 80)  내부소품/무기장2.rsm
+decor/izlude_in/25-5.png 53x121 anchor (26, 94)  내부소품/무기장2.rsm
+decor/izlude_in/25-6.png 24x121 anchor (12, 94)  내부소품/무기장2.rsm
+decor/izlude_in/25-7.png 53x121 anchor (26, 94)  내부소품/무기장2.rsm
+decor/izlude_in/26-0.png 23x128 anchor (11, 94)  내부소품/대기실무기장.rsm
+decor/izlude_in/26-1.png 61x112 anchor (30, 81)  내부소품/대기실무기장.rsm
+decor/izlude_in/26-2.png 67x71 anchor (33, 59)  내부소품/대기실무기장.rsm
+decor/izlude_in/26-3.png 61x112 anchor (30, 81)  내부소품/대기실무기장.rsm
+decor/izlude_in/26-4.png 23x128 anchor (11, 94)  내부소품/대기실무기장.rsm
+decor/izlude_in/26-5.png 61x121 anchor (30, 90)  내부소품/대기실무기장.rsm
+decor/izlude_in/26-6.png 67x83 anchor (33, 72)  내부소품/대기실무기장.rsm
+decor/izlude_in/26-7.png 61x121 anchor (30, 90)  내부소품/대기실무기장.rsm
+decor/izlude_in/27-0.png 60x93 anchor (30, 77)  내부소품/무기장1.rsm
+decor/izlude_in/27-1.png 62x125 anchor (31, 93)  내부소품/무기장1.rsm
+decor/izlude_in/27-2.png 30x123 anchor (15, 93)  내부소품/무기장1.rsm
+decor/izlude_in/27-3.png 62x125 anchor (31, 93)  내부소품/무기장1.rsm
+decor/izlude_in/27-4.png 60x93 anchor (30, 77)  내부소품/무기장1.rsm
+decor/izlude_in/27-5.png 62x125 anchor (31, 93)  내부소품/무기장1.rsm
+decor/izlude_in/27-6.png 30x123 anchor (15, 93)  내부소품/무기장1.rsm
+decor/izlude_in/27-7.png 62x125 anchor (31, 93)  내부소품/무기장1.rsm
+decor/izlude_in/28-0.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/28-1.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/28-2.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/28-3.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/28-4.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/28-5.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/28-6.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/28-7.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/29-0.png 33x58 anchor (16, 41)  내부소품/나무상자01.rsm
+decor/izlude_in/29-1.png 45x70 anchor (22, 47)  내부소품/나무상자01.rsm
+decor/izlude_in/29-2.png 33x58 anchor (16, 41)  내부소품/나무상자01.rsm
+decor/izlude_in/29-3.png 45x70 anchor (22, 47)  내부소품/나무상자01.rsm
+decor/izlude_in/29-4.png 33x58 anchor (16, 41)  내부소품/나무상자01.rsm
+decor/izlude_in/29-5.png 45x70 anchor (22, 47)  내부소품/나무상자01.rsm
+decor/izlude_in/29-6.png 33x58 anchor (16, 41)  내부소품/나무상자01.rsm
+decor/izlude_in/29-7.png 45x70 anchor (22, 47)  내부소품/나무상자01.rsm
+decor/izlude_in/30-0.png 45x70 anchor (22, 47)  내부소품/나무상자01.rsm
+decor/izlude_in/30-1.png 33x58 anchor (16, 41)  내부소품/나무상자01.rsm
+decor/izlude_in/30-2.png 45x70 anchor (22, 47)  내부소품/나무상자01.rsm
+decor/izlude_in/30-3.png 33x58 anchor (16, 41)  내부소품/나무상자01.rsm
+decor/izlude_in/30-4.png 45x70 anchor (22, 47)  내부소품/나무상자01.rsm
+decor/izlude_in/30-5.png 33x58 anchor (16, 41)  내부소품/나무상자01.rsm
+decor/izlude_in/30-6.png 45x70 anchor (22, 47)  내부소품/나무상자01.rsm
+decor/izlude_in/30-7.png 33x58 anchor (16, 41)  내부소품/나무상자01.rsm
+decor/izlude_in/31-0.png 21x36 anchor (10, 29)  내부소품/모로코_의자.rsm
+decor/izlude_in/31-1.png 31x48 anchor (15, 36)  내부소품/모로코_의자.rsm
+decor/izlude_in/31-2.png 25x54 anchor (12, 44)  내부소품/모로코_의자.rsm
+decor/izlude_in/31-3.png 31x63 anchor (15, 49)  내부소품/모로코_의자.rsm
+decor/izlude_in/31-4.png 21x57 anchor (10, 46)  내부소품/모로코_의자.rsm
+decor/izlude_in/31-5.png 31x63 anchor (15, 49)  내부소품/모로코_의자.rsm
+decor/izlude_in/31-6.png 25x54 anchor (12, 44)  내부소품/모로코_의자.rsm
+decor/izlude_in/31-7.png 31x48 anchor (15, 37)  내부소품/모로코_의자.rsm
+decor/izlude_in/32-0.png 21x57 anchor (10, 46)  내부소품/모로코_의자.rsm
+decor/izlude_in/32-1.png 31x63 anchor (15, 49)  내부소품/모로코_의자.rsm
+decor/izlude_in/32-2.png 25x54 anchor (12, 44)  내부소품/모로코_의자.rsm
+decor/izlude_in/32-3.png 31x48 anchor (15, 37)  내부소품/모로코_의자.rsm
+decor/izlude_in/32-4.png 21x36 anchor (10, 29)  내부소품/모로코_의자.rsm
+decor/izlude_in/32-5.png 31x48 anchor (15, 36)  내부소품/모로코_의자.rsm
+decor/izlude_in/32-6.png 25x54 anchor (12, 44)  내부소품/모로코_의자.rsm
+decor/izlude_in/32-7.png 31x63 anchor (15, 49)  내부소품/모로코_의자.rsm
+decor/izlude_in/33-0.png 36x92 anchor (18, 60)  내부소품/소파01.rsm
+decor/izlude_in/33-1.png 69x87 anchor (35, 55)  내부소품/소파01.rsm
+decor/izlude_in/33-2.png 66x54 anchor (33, 39)  내부소품/소파01.rsm
+decor/izlude_in/33-3.png 69x87 anchor (33, 55)  내부소품/소파01.rsm
+decor/izlude_in/33-4.png 36x92 anchor (18, 60)  내부소품/소파01.rsm
+decor/izlude_in/33-5.png 69x97 anchor (33, 64)  내부소품/소파01.rsm
+decor/izlude_in/33-6.png 66x68 anchor (33, 51)  내부소품/소파01.rsm
+decor/izlude_in/33-7.png 69x97 anchor (35, 63)  내부소품/소파01.rsm
+decor/izlude_in/34-0.png 60x137 anchor (38, 134)  프론테라/목각인형.rsm
+decor/izlude_in/34-1.png 48x132 anchor (4, 128)  프론테라/목각인형.rsm
+decor/izlude_in/34-2.png 79x93 anchor (4, 87)  프론테라/목각인형.rsm
+decor/izlude_in/34-3.png 78x54 anchor (4, 46)  프론테라/목각인형.rsm
+decor/izlude_in/34-4.png 60x89 anchor (21, 45)  프론테라/목각인형.rsm
+decor/izlude_in/34-5.png 48x103 anchor (44, 58)  프론테라/목각인형.rsm
+decor/izlude_in/34-6.png 79x98 anchor (74, 84)  프론테라/목각인형.rsm
+decor/izlude_in/34-7.png 78x117 anchor (73, 112)  프론테라/목각인형.rsm
+decor/izlude_in/35-0.png 61x102 anchor (4, 96)  프론테라/목각인형.rsm
+decor/izlude_in/35-1.png 67x73 anchor (10, 62)  프론테라/목각인형.rsm
+decor/izlude_in/35-2.png 77x39 anchor (38, 34)  프론테라/목각인형.rsm
+decor/izlude_in/35-3.png 67x73 anchor (57, 62)  프론테라/목각인형.rsm
+decor/izlude_in/35-4.png 61x102 anchor (57, 96)  프론테라/목각인형.rsm
+decor/izlude_in/35-5.png 67x124 anchor (57, 120)  프론테라/목각인형.rsm
+decor/izlude_in/35-6.png 77x133 anchor (38, 130)  프론테라/목각인형.rsm
+decor/izlude_in/35-7.png 67x124 anchor (10, 120)  프론테라/목각인형.rsm
+decor/izlude_in/36-0.png 69x104 anchor (37, 77)  내부소품/보따리.rsm
+decor/izlude_in/36-1.png 61x101 anchor (30, 74)  내부소품/보따리.rsm
+decor/izlude_in/36-2.png 70x91 anchor (35, 64)  내부소품/보따리.rsm
+decor/izlude_in/36-3.png 70x85 anchor (35, 60)  내부소품/보따리.rsm
+decor/izlude_in/36-4.png 69x91 anchor (32, 63)  내부소품/보따리.rsm
+decor/izlude_in/36-5.png 61x100 anchor (30, 72)  내부소품/보따리.rsm
+decor/izlude_in/36-6.png 70x105 anchor (34, 77)  내부소품/보따리.rsm
+decor/izlude_in/36-7.png 70x99 anchor (35, 73)  내부소품/보따리.rsm
+decor/izlude_in/37-0.png 73x85 anchor (36, 61)  내부소품/보따리.rsm
+decor/izlude_in/37-1.png 73x84 anchor (36, 60)  내부소품/보따리.rsm
+decor/izlude_in/37-2.png 61x96 anchor (27, 66)  내부소품/보따리.rsm
+decor/izlude_in/37-3.png 60x104 anchor (30, 74)  내부소품/보따리.rsm
+decor/izlude_in/37-4.png 73x101 anchor (37, 77)  내부소품/보따리.rsm
+decor/izlude_in/37-5.png 73x101 anchor (36, 75)  내부소품/보따리.rsm
+decor/izlude_in/37-6.png 61x106 anchor (33, 77)  내부소품/보따리.rsm
+decor/izlude_in/37-7.png 60x100 anchor (29, 71)  내부소품/보따리.rsm
+decor/izlude_in/38-0.png 29x53 anchor (14, 42)  내부소품/모로코_의자.rsm
+decor/izlude_in/38-1.png 29x44 anchor (14, 34)  내부소품/모로코_의자.rsm
+decor/izlude_in/38-2.png 26x40 anchor (13, 31)  내부소품/모로코_의자.rsm
+decor/izlude_in/38-3.png 31x51 anchor (15, 39)  내부소품/모로코_의자.rsm
+decor/izlude_in/38-4.png 29x58 anchor (14, 46)  내부소품/모로코_의자.rsm
+decor/izlude_in/38-5.png 29x62 anchor (14, 49)  내부소품/모로코_의자.rsm
+decor/izlude_in/38-6.png 26x61 anchor (13, 48)  내부소품/모로코_의자.rsm
+decor/izlude_in/38-7.png 31x61 anchor (15, 48)  내부소품/모로코_의자.rsm
+decor/izlude_in/39-0.png 65x87 anchor (38, 76)  내부소품/거미줄.rsm
+decor/izlude_in/39-1.png 59x87 anchor (19, 75)  내부소품/거미줄.rsm
+decor/izlude_in/39-2.png 44x76 anchor (2, 57)  내부소품/거미줄.rsm
+decor/izlude_in/39-3.png 75x31 anchor (19, 19)  내부소품/거미줄.rsm
+decor/izlude_in/39-4.png 65x32 anchor (26, 10)  내부소품/거미줄.rsm
+decor/izlude_in/39-5.png 59x63 anchor (39, 27)  내부소품/거미줄.rsm
+decor/izlude_in/39-6.png 44x84 anchor (42, 50)  내부소품/거미줄.rsm
+decor/izlude_in/39-7.png 75x101 anchor (55, 74)  내부소품/거미줄.rsm
+decor/izlude_in/40-0.png 57x63 anchor (25, 51)  내부소품/거미줄.rsm
+decor/izlude_in/40-1.png 77x40 anchor (19, 30)  내부소품/거미줄.rsm
+decor/izlude_in/40-2.png 55x49 anchor (2, 16)  내부소품/거미줄.rsm
+decor/izlude_in/40-3.png 69x69 anchor (19, 9)  내부소품/거미줄.rsm
+decor/izlude_in/40-4.png 57x84 anchor (31, 11)  내부소품/거미줄.rsm
+decor/izlude_in/40-5.png 77x99 anchor (58, 28)  내부소품/거미줄.rsm
+decor/izlude_in/40-6.png 55x75 anchor (52, 35)  내부소품/거미줄.rsm
+decor/izlude_in/40-7.png 69x86 anchor (50, 57)  내부소품/거미줄.rsm
+decor/izlude_in/41-0.png 52x99 anchor (35, 78)  내부소품/거미줄.rsm
+decor/izlude_in/41-1.png 46x77 anchor (13, 67)  내부소품/거미줄.rsm
+decor/izlude_in/41-2.png 51x40 anchor (2, 34)  내부소품/거미줄.rsm
+decor/izlude_in/41-3.png 71x30 anchor (13, 10)  내부소품/거미줄.rsm
+decor/izlude_in/41-4.png 52x77 anchor (17, 20)  내부소품/거미줄.rsm
+decor/izlude_in/41-5.png 46x97 anchor (33, 31)  내부소품/거미줄.rsm
+decor/izlude_in/41-6.png 51x78 anchor (49, 35)  내부소품/거미줄.rsm
+decor/izlude_in/41-7.png 71x94 anchor (58, 62)  내부소품/거미줄.rsm
+decor/izlude_in/42.png 42x64 anchor (21, 52)  나무잡초꽃/화분03.rsm
+decor/izlude_in/43.png 49x67 anchor (24, 54)  나무잡초꽃/화분04.rsm
+decor/izlude_in/44-0.png 70x99 anchor (35, 73)  내부소품/보따리.rsm
+decor/izlude_in/44-1.png 69x104 anchor (37, 77)  내부소품/보따리.rsm
+decor/izlude_in/44-2.png 61x101 anchor (30, 74)  내부소품/보따리.rsm
+decor/izlude_in/44-3.png 70x91 anchor (35, 64)  내부소품/보따리.rsm
+decor/izlude_in/44-4.png 70x85 anchor (35, 60)  내부소품/보따리.rsm
+decor/izlude_in/44-5.png 69x91 anchor (32, 63)  내부소품/보따리.rsm
+decor/izlude_in/44-6.png 61x100 anchor (30, 72)  내부소품/보따리.rsm
+decor/izlude_in/44-7.png 70x105 anchor (34, 77)  내부소품/보따리.rsm
+decor/izlude_in/45-0.png 70x91 anchor (35, 64)  내부소품/보따리.rsm
+decor/izlude_in/45-1.png 70x85 anchor (35, 60)  내부소품/보따리.rsm
+decor/izlude_in/45-2.png 69x91 anchor (32, 63)  내부소품/보따리.rsm
+decor/izlude_in/45-3.png 61x100 anchor (30, 72)  내부소품/보따리.rsm
+decor/izlude_in/45-4.png 70x105 anchor (34, 77)  내부소품/보따리.rsm
+decor/izlude_in/45-5.png 70x99 anchor (35, 73)  내부소품/보따리.rsm
+decor/izlude_in/45-6.png 69x104 anchor (37, 77)  내부소품/보따리.rsm
+decor/izlude_in/45-7.png 61x101 anchor (30, 74)  내부소품/보따리.rsm
+decor/izlude_in/46-0.png 66x68 anchor (33, 51)  내부소품/소파01.rsm
+decor/izlude_in/46-1.png 69x97 anchor (35, 63)  내부소품/소파01.rsm
+decor/izlude_in/46-2.png 36x92 anchor (18, 60)  내부소품/소파01.rsm
+decor/izlude_in/46-3.png 69x87 anchor (35, 55)  내부소품/소파01.rsm
+decor/izlude_in/46-4.png 66x54 anchor (33, 39)  내부소품/소파01.rsm
+decor/izlude_in/46-5.png 69x87 anchor (33, 55)  내부소품/소파01.rsm
+decor/izlude_in/46-6.png 36x92 anchor (18, 60)  내부소품/소파01.rsm
+decor/izlude_in/46-7.png 69x97 anchor (33, 64)  내부소품/소파01.rsm
+decor/izlude_in/47-0.png 29x53 anchor (14, 42)  내부소품/모로코_의자.rsm
+decor/izlude_in/47-1.png 31x61 anchor (15, 48)  내부소품/모로코_의자.rsm
+decor/izlude_in/47-2.png 26x61 anchor (13, 48)  내부소품/모로코_의자.rsm
+decor/izlude_in/47-3.png 29x62 anchor (14, 49)  내부소품/모로코_의자.rsm
+decor/izlude_in/47-4.png 29x58 anchor (14, 46)  내부소품/모로코_의자.rsm
+decor/izlude_in/47-5.png 31x51 anchor (15, 39)  내부소품/모로코_의자.rsm
+decor/izlude_in/47-6.png 26x40 anchor (13, 31)  내부소품/모로코_의자.rsm
+decor/izlude_in/47-7.png 29x44 anchor (14, 34)  내부소품/모로코_의자.rsm
+decor/izlude_in/48-0.png 66x54 anchor (33, 39)  내부소품/소파01.rsm
+decor/izlude_in/48-1.png 69x87 anchor (33, 55)  내부소품/소파01.rsm
+decor/izlude_in/48-2.png 36x92 anchor (18, 60)  내부소품/소파01.rsm
+decor/izlude_in/48-3.png 69x97 anchor (33, 64)  내부소품/소파01.rsm
+decor/izlude_in/48-4.png 66x68 anchor (33, 51)  내부소품/소파01.rsm
+decor/izlude_in/48-5.png 69x97 anchor (35, 63)  내부소품/소파01.rsm
+decor/izlude_in/48-6.png 36x92 anchor (18, 60)  내부소품/소파01.rsm
+decor/izlude_in/48-7.png 69x87 anchor (35, 55)  내부소품/소파01.rsm
+decor/izlude_in/49-0.png 31x48 anchor (15, 36)  내부소품/모로코_의자.rsm
+decor/izlude_in/49-1.png 25x54 anchor (12, 44)  내부소품/모로코_의자.rsm
+decor/izlude_in/49-2.png 31x63 anchor (15, 49)  내부소품/모로코_의자.rsm
+decor/izlude_in/49-3.png 21x57 anchor (10, 46)  내부소품/모로코_의자.rsm
+decor/izlude_in/49-4.png 31x63 anchor (15, 49)  내부소품/모로코_의자.rsm
+decor/izlude_in/49-5.png 25x54 anchor (12, 44)  내부소품/모로코_의자.rsm
+decor/izlude_in/49-6.png 31x48 anchor (15, 37)  내부소품/모로코_의자.rsm
+decor/izlude_in/49-7.png 21x36 anchor (10, 29)  내부소품/모로코_의자.rsm
+decor/izlude_in/50-0.png 14x148 anchor (7, 141)  내부소품/나무기둥1.rsm
+decor/izlude_in/50-1.png 17x152 anchor (8, 143)  내부소품/나무기둥1.rsm
+decor/izlude_in/50-2.png 13x149 anchor (6, 142)  내부소품/나무기둥1.rsm
+decor/izlude_in/50-3.png 17x152 anchor (8, 143)  내부소품/나무기둥1.rsm
+decor/izlude_in/50-4.png 14x148 anchor (7, 141)  내부소품/나무기둥1.rsm
+decor/izlude_in/50-5.png 17x152 anchor (8, 143)  내부소품/나무기둥1.rsm
+decor/izlude_in/50-6.png 13x149 anchor (6, 142)  내부소품/나무기둥1.rsm
+decor/izlude_in/50-7.png 17x152 anchor (8, 143)  내부소품/나무기둥1.rsm
+decor/izlude_in/51-0.png 14x168 anchor (7, 6)  내부소품/나무기둥1.rsm
+decor/izlude_in/51-1.png 121x128 anchor (116, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/51-2.png 161x21 anchor (158, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/51-3.png 121x128 anchor (116, 119)  내부소품/나무기둥1.rsm
+decor/izlude_in/51-4.png 14x168 anchor (7, 162)  내부소품/나무기둥1.rsm
+decor/izlude_in/51-5.png 121x128 anchor (5, 119)  내부소품/나무기둥1.rsm
+decor/izlude_in/51-6.png 161x21 anchor (2, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/51-7.png 121x128 anchor (5, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/52-0.png 98x20 anchor (96, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/52-1.png 77x84 anchor (71, 75)  내부소품/나무기둥1.rsm
+decor/izlude_in/52-2.png 13x106 anchor (6, 100)  내부소품/나무기둥1.rsm
+decor/izlude_in/52-3.png 77x84 anchor (5, 75)  내부소품/나무기둥1.rsm
+decor/izlude_in/52-4.png 98x20 anchor (2, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/52-5.png 77x84 anchor (5, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/52-6.png 13x106 anchor (6, 6)  내부소품/나무기둥1.rsm
+decor/izlude_in/52-7.png 77x84 anchor (71, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/53-0.png 5x402 anchor (2, 292)  내부소품/철조망.rsm
+decor/izlude_in/53-1.png 156x339 anchor (78, 261)  내부소품/철조망.rsm
+decor/izlude_in/53-2.png 218x188 anchor (109, 185)  내부소품/철조망.rsm
+decor/izlude_in/53-3.png 156x339 anchor (78, 261)  내부소품/철조망.rsm
+decor/izlude_in/53-4.png 5x402 anchor (2, 292)  내부소품/철조망.rsm
+decor/izlude_in/53-5.png 156x339 anchor (78, 261)  내부소품/철조망.rsm
+decor/izlude_in/53-6.png 218x188 anchor (109, 185)  내부소품/철조망.rsm
+decor/izlude_in/53-7.png 156x339 anchor (78, 261)  내부소품/철조망.rsm
+decor/izlude_in/54-0.png 13x106 anchor (6, 100)  내부소품/나무기둥1.rsm
+decor/izlude_in/54-1.png 77x84 anchor (5, 75)  내부소품/나무기둥1.rsm
+decor/izlude_in/54-2.png 98x20 anchor (2, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/54-3.png 77x84 anchor (5, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/54-4.png 13x106 anchor (6, 6)  내부소품/나무기둥1.rsm
+decor/izlude_in/54-5.png 77x84 anchor (71, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/54-6.png 98x20 anchor (96, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/54-7.png 77x84 anchor (71, 75)  내부소품/나무기둥1.rsm
+decor/izlude_in/55-0.png 26x61 anchor (13, 48)  내부소품/모로코_의자.rsm
+decor/izlude_in/55-1.png 29x62 anchor (14, 49)  내부소품/모로코_의자.rsm
+decor/izlude_in/55-2.png 29x58 anchor (14, 46)  내부소품/모로코_의자.rsm
+decor/izlude_in/55-3.png 31x51 anchor (15, 39)  내부소품/모로코_의자.rsm
+decor/izlude_in/55-4.png 26x40 anchor (13, 31)  내부소품/모로코_의자.rsm
+decor/izlude_in/55-5.png 29x44 anchor (14, 34)  내부소품/모로코_의자.rsm
+decor/izlude_in/55-6.png 29x53 anchor (14, 42)  내부소품/모로코_의자.rsm
+decor/izlude_in/55-7.png 31x61 anchor (15, 48)  내부소품/모로코_의자.rsm
+decor/izlude_in/56-0.png 14x71 anchor (7, 6)  내부소품/나무기둥1.rsm
+decor/izlude_in/56-1.png 53x60 anchor (47, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/56-2.png 64x21 anchor (61, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/56-3.png 53x60 anchor (47, 51)  내부소품/나무기둥1.rsm
+decor/izlude_in/56-4.png 14x71 anchor (7, 65)  내부소품/나무기둥1.rsm
+decor/izlude_in/56-5.png 53x60 anchor (5, 51)  내부소품/나무기둥1.rsm
+decor/izlude_in/56-6.png 64x21 anchor (2, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/56-7.png 53x60 anchor (5, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/57-0.png 200x20 anchor (2, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/57-1.png 148x156 anchor (5, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/57-2.png 13x208 anchor (6, 6)  내부소품/나무기둥1.rsm
+decor/izlude_in/57-3.png 148x156 anchor (143, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/57-4.png 200x20 anchor (197, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/57-5.png 148x156 anchor (143, 147)  내부소품/나무기둥1.rsm
+decor/izlude_in/57-6.png 13x208 anchor (6, 201)  내부소품/나무기둥1.rsm
+decor/izlude_in/57-7.png 148x156 anchor (5, 147)  내부소품/나무기둥1.rsm
+decor/izlude_in/58-0.png 5x389 anchor (2, 279)  내부소품/철조망.rsm
+decor/izlude_in/58-1.png 156x326 anchor (78, 248)  내부소품/철조망.rsm
+decor/izlude_in/58-2.png 218x175 anchor (109, 173)  내부소품/철조망.rsm
+decor/izlude_in/58-3.png 156x326 anchor (78, 248)  내부소품/철조망.rsm
+decor/izlude_in/58-4.png 5x389 anchor (2, 279)  내부소품/철조망.rsm
+decor/izlude_in/58-5.png 156x326 anchor (78, 248)  내부소품/철조망.rsm
+decor/izlude_in/58-6.png 218x175 anchor (109, 173)  내부소품/철조망.rsm
+decor/izlude_in/58-7.png 156x326 anchor (78, 248)  내부소품/철조망.rsm
+decor/izlude_in/59-0.png 218x175 anchor (109, 173)  내부소품/철조망.rsm
+decor/izlude_in/59-1.png 156x326 anchor (78, 248)  내부소품/철조망.rsm
+decor/izlude_in/59-2.png 5x389 anchor (2, 279)  내부소품/철조망.rsm
+decor/izlude_in/59-3.png 156x326 anchor (78, 248)  내부소품/철조망.rsm
+decor/izlude_in/59-4.png 218x175 anchor (109, 173)  내부소품/철조망.rsm
+decor/izlude_in/59-5.png 156x326 anchor (78, 248)  내부소품/철조망.rsm
+decor/izlude_in/59-6.png 5x389 anchor (2, 279)  내부소품/철조망.rsm
+decor/izlude_in/59-7.png 156x326 anchor (78, 248)  내부소품/철조망.rsm
+decor/izlude_in/60-0.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/60-1.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/60-2.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/60-3.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/60-4.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/60-5.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/60-6.png 44x69 anchor (22, 46)  내부소품/나무상자01.rsm
+decor/izlude_in/60-7.png 40x64 anchor (20, 44)  내부소품/나무상자01.rsm
+decor/izlude_in/61-0.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/61-1.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/61-2.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/61-3.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/61-4.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/61-5.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/61-6.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/61-7.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/62-0.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/62-1.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/62-2.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/62-3.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/62-4.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/62-5.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/62-6.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/62-7.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/63-0.png 5x391 anchor (2, 281)  내부소품/철조망.rsm
+decor/izlude_in/63-1.png 156x328 anchor (78, 250)  내부소품/철조망.rsm
+decor/izlude_in/63-2.png 218x177 anchor (109, 174)  내부소품/철조망.rsm
+decor/izlude_in/63-3.png 156x328 anchor (78, 250)  내부소품/철조망.rsm
+decor/izlude_in/63-4.png 5x391 anchor (2, 281)  내부소품/철조망.rsm
+decor/izlude_in/63-5.png 156x328 anchor (78, 250)  내부소품/철조망.rsm
+decor/izlude_in/63-6.png 218x177 anchor (109, 174)  내부소품/철조망.rsm
+decor/izlude_in/63-7.png 156x328 anchor (78, 250)  내부소품/철조망.rsm
+decor/izlude_in/64-0.png 63x133 anchor (31, 115)  내부소품/가구1.rsm
+decor/izlude_in/64-1.png 67x166 anchor (33, 132)  내부소품/가구1.rsm
+decor/izlude_in/64-2.png 35x161 anchor (17, 129)  내부소품/가구1.rsm
+decor/izlude_in/64-3.png 67x166 anchor (33, 132)  내부소품/가구1.rsm
+decor/izlude_in/64-4.png 63x133 anchor (31, 115)  내부소품/가구1.rsm
+decor/izlude_in/64-5.png 67x166 anchor (33, 132)  내부소품/가구1.rsm
+decor/izlude_in/64-6.png 35x161 anchor (17, 129)  내부소품/가구1.rsm
+decor/izlude_in/64-7.png 67x166 anchor (33, 132)  내부소품/가구1.rsm
+decor/izlude_in/65-0.png 29x58 anchor (14, 46)  내부소품/모로코_의자.rsm
+decor/izlude_in/65-1.png 31x51 anchor (15, 39)  내부소품/모로코_의자.rsm
+decor/izlude_in/65-2.png 26x40 anchor (13, 31)  내부소품/모로코_의자.rsm
+decor/izlude_in/65-3.png 29x44 anchor (14, 34)  내부소품/모로코_의자.rsm
+decor/izlude_in/65-4.png 29x53 anchor (14, 42)  내부소품/모로코_의자.rsm
+decor/izlude_in/65-5.png 31x61 anchor (15, 48)  내부소품/모로코_의자.rsm
+decor/izlude_in/65-6.png 26x61 anchor (13, 48)  내부소품/모로코_의자.rsm
+decor/izlude_in/65-7.png 29x62 anchor (14, 49)  내부소품/모로코_의자.rsm
+decor/izlude_in/66-0.png 35x161 anchor (17, 129)  내부소품/가구1.rsm
+decor/izlude_in/66-1.png 67x166 anchor (33, 132)  내부소품/가구1.rsm
+decor/izlude_in/66-2.png 63x133 anchor (31, 115)  내부소품/가구1.rsm
+decor/izlude_in/66-3.png 67x166 anchor (33, 132)  내부소품/가구1.rsm
+decor/izlude_in/66-4.png 35x161 anchor (17, 129)  내부소품/가구1.rsm
+decor/izlude_in/66-5.png 67x166 anchor (33, 132)  내부소품/가구1.rsm
+decor/izlude_in/66-6.png 63x133 anchor (31, 115)  내부소품/가구1.rsm
+decor/izlude_in/66-7.png 67x166 anchor (33, 132)  내부소품/가구1.rsm
+decor/izlude_in/67-0.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/67-1.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/67-2.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/67-3.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/67-4.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/67-5.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/67-6.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/67-7.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/68-0.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/68-1.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/68-2.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/68-3.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/68-4.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/68-5.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/68-6.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/68-7.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/69-0.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/69-1.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/69-2.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/69-3.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/69-4.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/69-5.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/69-6.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/69-7.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/70-0.png 29x62 anchor (14, 49)  내부소품/모로코_의자.rsm
+decor/izlude_in/70-1.png 29x58 anchor (14, 46)  내부소품/모로코_의자.rsm
+decor/izlude_in/70-2.png 31x51 anchor (15, 39)  내부소품/모로코_의자.rsm
+decor/izlude_in/70-3.png 26x40 anchor (13, 31)  내부소품/모로코_의자.rsm
+decor/izlude_in/70-4.png 29x44 anchor (14, 34)  내부소품/모로코_의자.rsm
+decor/izlude_in/70-5.png 29x53 anchor (14, 42)  내부소품/모로코_의자.rsm
+decor/izlude_in/70-6.png 31x61 anchor (15, 48)  내부소품/모로코_의자.rsm
+decor/izlude_in/70-7.png 26x61 anchor (13, 48)  내부소품/모로코_의자.rsm
+decor/izlude_in/71-0.png 153x20 anchor (150, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/71-1.png 115x123 anchor (110, 114)  내부소품/나무기둥1.rsm
+decor/izlude_in/71-2.png 13x161 anchor (6, 154)  내부소품/나무기둥1.rsm
+decor/izlude_in/71-3.png 115x123 anchor (5, 114)  내부소품/나무기둥1.rsm
+decor/izlude_in/71-4.png 153x20 anchor (2, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/71-5.png 115x123 anchor (5, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/71-6.png 13x161 anchor (6, 6)  내부소품/나무기둥1.rsm
+decor/izlude_in/71-7.png 115x123 anchor (110, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/72-0.png 13x122 anchor (6, 115)  내부소품/나무기둥1.rsm
+decor/izlude_in/72-1.png 88x95 anchor (5, 86)  내부소품/나무기둥1.rsm
+decor/izlude_in/72-2.png 114x20 anchor (2, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/72-3.png 88x95 anchor (5, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/72-4.png 13x122 anchor (6, 6)  내부소품/나무기둥1.rsm
+decor/izlude_in/72-5.png 88x95 anchor (82, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/72-6.png 114x20 anchor (111, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/72-7.png 88x95 anchor (82, 86)  내부소품/나무기둥1.rsm
+decor/izlude_in/73-0.png 167x218 anchor (165, 109)  내부소품/철조망.rsm
+decor/izlude_in/73-1.png 271x271 anchor (193, 193)  내부소품/철조망.rsm
+decor/izlude_in/73-2.png 218x167 anchor (109, 165)  내부소품/철조망.rsm
+decor/izlude_in/73-3.png 271x271 anchor (78, 193)  내부소품/철조망.rsm
+decor/izlude_in/73-4.png 167x218 anchor (2, 109)  내부소품/철조망.rsm
+decor/izlude_in/73-5.png 271x271 anchor (78, 78)  내부소품/철조망.rsm
+decor/izlude_in/73-6.png 218x167 anchor (109, 2)  내부소품/철조망.rsm
+decor/izlude_in/73-7.png 271x271 anchor (193, 78)  내부소품/철조망.rsm
+decor/izlude_in/74-0.png 5x359 anchor (2, 250)  내부소품/철조망.rsm
+decor/izlude_in/74-1.png 156x297 anchor (78, 218)  내부소품/철조망.rsm
+decor/izlude_in/74-2.png 218x145 anchor (109, 143)  내부소품/철조망.rsm
+decor/izlude_in/74-3.png 156x297 anchor (78, 218)  내부소품/철조망.rsm
+decor/izlude_in/74-4.png 5x359 anchor (2, 250)  내부소품/철조망.rsm
+decor/izlude_in/74-5.png 156x297 anchor (78, 218)  내부소품/철조망.rsm
+decor/izlude_in/74-6.png 218x145 anchor (109, 143)  내부소품/철조망.rsm
+decor/izlude_in/74-7.png 156x297 anchor (78, 218)  내부소품/철조망.rsm
+decor/izlude_in/75-0.png 133x211 anchor (66, 139)  내부소품/도구점펌프01.rsm
+decor/izlude_in/75-1.png 120x241 anchor (90, 157)  내부소품/도구점펌프01.rsm
+decor/izlude_in/75-2.png 146x199 anchor (73, 133)  내부소품/도구점펌프01.rsm
+decor/izlude_in/75-3.png 175x173 anchor (84, 144)  내부소품/도구점펌프01.rsm
+decor/izlude_in/75-4.png 133x251 anchor (66, 179)  내부소품/도구점펌프01.rsm
+decor/izlude_in/75-5.png 120x281 anchor (29, 191)  내부소품/도구점펌프01.rsm
+decor/izlude_in/75-6.png 146x239 anchor (73, 173)  내부소품/도구점펌프01.rsm
+decor/izlude_in/75-7.png 175x227 anchor (91, 136)  내부소품/도구점펌프01.rsm
+decor/izlude_in/76-0.png 14x138 anchor (7, 132)  내부소품/나무기둥1.rsm
+decor/izlude_in/76-1.png 100x107 anchor (5, 98)  내부소품/나무기둥1.rsm
+decor/izlude_in/76-2.png 131x21 anchor (2, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/76-3.png 100x107 anchor (5, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/76-4.png 14x138 anchor (7, 6)  내부소품/나무기둥1.rsm
+decor/izlude_in/76-5.png 100x107 anchor (95, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/76-6.png 131x21 anchor (129, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/76-7.png 100x107 anchor (95, 98)  내부소품/나무기둥1.rsm
+decor/izlude_in/77-0.png 131x20 anchor (129, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/77-1.png 100x108 anchor (94, 98)  내부소품/나무기둥1.rsm
+decor/izlude_in/77-2.png 13x139 anchor (6, 132)  내부소품/나무기둥1.rsm
+decor/izlude_in/77-3.png 100x108 anchor (5, 98)  내부소품/나무기둥1.rsm
+decor/izlude_in/77-4.png 131x20 anchor (2, 10)  내부소품/나무기둥1.rsm
+decor/izlude_in/77-5.png 100x108 anchor (5, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/77-6.png 13x139 anchor (6, 6)  내부소품/나무기둥1.rsm
+decor/izlude_in/77-7.png 100x108 anchor (94, 9)  내부소품/나무기둥1.rsm
+decor/izlude_in/78-0.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/78-1.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/78-2.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/78-3.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/78-4.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/78-5.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/78-6.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/78-7.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/79-0.png 61x106 anchor (33, 77)  내부소품/보따리.rsm
+decor/izlude_in/79-1.png 60x100 anchor (29, 71)  내부소품/보따리.rsm
+decor/izlude_in/79-2.png 73x85 anchor (36, 61)  내부소품/보따리.rsm
+decor/izlude_in/79-3.png 73x84 anchor (36, 60)  내부소품/보따리.rsm
+decor/izlude_in/79-4.png 61x96 anchor (27, 66)  내부소품/보따리.rsm
+decor/izlude_in/79-5.png 60x104 anchor (30, 74)  내부소품/보따리.rsm
+decor/izlude_in/79-6.png 73x101 anchor (37, 77)  내부소품/보따리.rsm
+decor/izlude_in/79-7.png 73x101 anchor (36, 75)  내부소품/보따리.rsm
+decor/izlude_in/80-0.png 61x101 anchor (30, 74)  내부소품/보따리.rsm
+decor/izlude_in/80-1.png 70x91 anchor (35, 64)  내부소품/보따리.rsm
+decor/izlude_in/80-2.png 70x85 anchor (35, 60)  내부소품/보따리.rsm
+decor/izlude_in/80-3.png 69x91 anchor (32, 63)  내부소품/보따리.rsm
+decor/izlude_in/80-4.png 61x100 anchor (30, 72)  내부소품/보따리.rsm
+decor/izlude_in/80-5.png 70x105 anchor (34, 77)  내부소품/보따리.rsm
+decor/izlude_in/80-6.png 70x99 anchor (35, 73)  내부소품/보따리.rsm
+decor/izlude_in/80-7.png 69x104 anchor (37, 77)  내부소품/보따리.rsm
+decor/izlude_in/81-0.png 68x84 anchor (41, 74)  내부소품/거미줄.rsm
+decor/izlude_in/81-1.png 50x89 anchor (19, 77)  내부소품/거미줄.rsm
+decor/izlude_in/81-2.png 34x87 anchor (2, 68)  내부소품/거미줄.rsm
+decor/izlude_in/81-3.png 70x47 anchor (19, 35)  내부소품/거미줄.rsm
+decor/izlude_in/81-4.png 68x25 anchor (26, 14)  내부소품/거미줄.rsm
+decor/izlude_in/81-5.png 50x58 anchor (30, 30)  내부소품/거미줄.rsm
+decor/izlude_in/81-6.png 34x89 anchor (32, 54)  내부소품/거미줄.rsm
+decor/izlude_in/81-7.png 70x100 anchor (50, 72)  내부소품/거미줄.rsm
+decor/izlude_in/82-0.png 67x89 anchor (41, 77)  내부소품/거미줄.rsm
+decor/izlude_in/82-1.png 53x84 anchor (19, 75)  내부소품/거미줄.rsm
+decor/izlude_in/82-2.png 41x77 anchor (2, 60)  내부소품/거미줄.rsm
+decor/izlude_in/82-3.png 75x33 anchor (19, 23)  내부소품/거미줄.rsm
+decor/izlude_in/82-4.png 67x31 anchor (25, 11)  내부소품/거미줄.rsm
+decor/izlude_in/82-5.png 53x65 anchor (34, 28)  내부소품/거미줄.rsm
+decor/izlude_in/82-6.png 41x84 anchor (39, 48)  내부소품/거미줄.rsm
+decor/izlude_in/82-7.png 75x100 anchor (55, 72)  내부소품/거미줄.rsm
+decor/izlude_in/83-0.png 13x25 anchor (6, 18)  내부소품/실내등3.rsm
+decor/izlude_in/83-1.png 14x25 anchor (7, 19)  내부소품/실내등3.rsm
+decor/izlude_in/83-2.png 14x25 anchor (7, 18)  내부소품/실내등3.rsm
+decor/izlude_in/83-3.png 14x25 anchor (6, 19)  내부소품/실내등3.rsm
+decor/izlude_in/83-4.png 13x25 anchor (6, 18)  내부소품/실내등3.rsm
+decor/izlude_in/83-5.png 14x25 anchor (6, 18)  내부소품/실내등3.rsm
+decor/izlude_in/83-6.png 14x25 anchor (7, 18)  내부소품/실내등3.rsm
+decor/izlude_in/83-7.png 14x25 anchor (7, 18)  내부소품/실내등3.rsm
+decor/izlude_in/84-0.png 14x25 anchor (7, 18)  내부소품/실내등3.rsm
+decor/izlude_in/84-1.png 14x25 anchor (6, 19)  내부소품/실내등3.rsm
+decor/izlude_in/84-2.png 13x25 anchor (6, 18)  내부소품/실내등3.rsm
+decor/izlude_in/84-3.png 14x25 anchor (6, 18)  내부소품/실내등3.rsm
+decor/izlude_in/84-4.png 14x25 anchor (7, 18)  내부소품/실내등3.rsm
+decor/izlude_in/84-5.png 14x25 anchor (7, 18)  내부소품/실내등3.rsm
+decor/izlude_in/84-6.png 13x25 anchor (6, 18)  내부소품/실내등3.rsm
+decor/izlude_in/84-7.png 14x25 anchor (7, 19)  내부소품/실내등3.rsm
+decor/izlude_in/85-0.png 33x58 anchor (16, 41)  내부소품/나무상자01.rsm
+decor/izlude_in/85-1.png 45x70 anchor (22, 47)  내부소품/나무상자01.rsm
+decor/izlude_in/85-2.png 33x58 anchor (16, 41)  내부소품/나무상자01.rsm
+decor/izlude_in/85-3.png 45x70 anchor (22, 47)  내부소품/나무상자01.rsm
+decor/izlude_in/85-4.png 33x58 anchor (16, 41)  내부소품/나무상자01.rsm
+decor/izlude_in/85-5.png 45x70 anchor (22, 47)  내부소품/나무상자01.rsm
+decor/izlude_in/85-6.png 33x58 anchor (16, 41)  내부소품/나무상자01.rsm
+decor/izlude_in/85-7.png 45x70 anchor (22, 47)  내부소품/나무상자01.rsm
+decor/izlude_in/86-0.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/86-1.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/86-2.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/86-3.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/86-4.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/86-5.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/86-6.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/86-7.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/87-0.png 39x81 anchor (19, 62)  내부소품/드럼통2.rsm
+decor/izlude_in/87-1.png 43x80 anchor (21, 62)  내부소품/드럼통2.rsm
+decor/izlude_in/87-2.png 44x77 anchor (22, 60)  내부소품/드럼통2.rsm
+decor/izlude_in/87-3.png 43x80 anchor (21, 62)  내부소품/드럼통2.rsm
+decor/izlude_in/87-4.png 39x81 anchor (19, 62)  내부소품/드럼통2.rsm
+decor/izlude_in/87-5.png 43x80 anchor (21, 62)  내부소품/드럼통2.rsm
+decor/izlude_in/87-6.png 44x77 anchor (22, 60)  내부소품/드럼통2.rsm
+decor/izlude_in/87-7.png 43x80 anchor (21, 62)  내부소품/드럼통2.rsm
+decor/izlude_in/88-0.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/88-1.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/88-2.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/88-3.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/88-4.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/88-5.png 45x78 anchor (22, 61)  내부소품/드럼통1.rsm
+decor/izlude_in/88-6.png 43x81 anchor (21, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/88-7.png 39x83 anchor (19, 63)  내부소품/드럼통1.rsm
+decor/izlude_in/89-0.png 23x128 anchor (11, 94)  내부소품/대기실무기장.rsm
+decor/izlude_in/89-1.png 61x121 anchor (30, 90)  내부소품/대기실무기장.rsm
+decor/izlude_in/89-2.png 67x83 anchor (33, 72)  내부소품/대기실무기장.rsm
+decor/izlude_in/89-3.png 61x121 anchor (30, 90)  내부소품/대기실무기장.rsm
+decor/izlude_in/89-4.png 23x128 anchor (11, 94)  내부소품/대기실무기장.rsm
+decor/izlude_in/89-5.png 61x112 anchor (30, 81)  내부소품/대기실무기장.rsm
+decor/izlude_in/89-6.png 67x71 anchor (33, 59)  내부소품/대기실무기장.rsm
+decor/izlude_in/89-7.png 61x112 anchor (30, 81)  내부소품/대기실무기장.rsm
+decor/izlude_in/90-0.png 218x284 anchor (109, 282)  내부소품/철조망.rsm
+decor/izlude_in/90-1.png 156x436 anchor (78, 357)  내부소품/철조망.rsm
+decor/izlude_in/90-2.png 5x498 anchor (2, 389)  내부소품/철조망.rsm
+decor/izlude_in/90-3.png 156x436 anchor (78, 357)  내부소품/철조망.rsm
+decor/izlude_in/90-4.png 218x284 anchor (109, 282)  내부소품/철조망.rsm
+decor/izlude_in/90-5.png 156x436 anchor (78, 357)  내부소품/철조망.rsm
+decor/izlude_in/90-6.png 5x498 anchor (2, 389)  내부소품/철조망.rsm
+decor/izlude_in/90-7.png 156x436 anchor (78, 357)  내부소품/철조망.rsm
+decor/izlude_in/91-0.png 5x498 anchor (2, 389)  내부소품/철조망.rsm
+decor/izlude_in/91-1.png 156x436 anchor (78, 357)  내부소품/철조망.rsm
+decor/izlude_in/91-2.png 218x284 anchor (109, 282)  내부소품/철조망.rsm
+decor/izlude_in/91-3.png 156x436 anchor (78, 357)  내부소품/철조망.rsm
+decor/izlude_in/91-4.png 5x498 anchor (2, 389)  내부소품/철조망.rsm
+decor/izlude_in/91-5.png 156x436 anchor (78, 357)  내부소품/철조망.rsm
+decor/izlude_in/91-6.png 218x284 anchor (109, 282)  내부소품/철조망.rsm
+decor/izlude_in/91-7.png 156x436 anchor (78, 357)  내부소품/철조망.rsm
+decor/izlude_in/92-0.png 56x237 anchor (28, 234)  (gnd wall)
+decor/izlude_in/92-1.png 78x258 anchor (20, 237)  (gnd wall)
+decor/izlude_in/92-2.png 56x237 anchor (2, 208)  (gnd wall)
+decor/izlude_in/92-3.png 78x221 anchor (20, 201)  (gnd wall)
+decor/izlude_in/92-4.png 56x185 anchor (28, 182)  (gnd wall)
+decor/izlude_in/92-5.png 78x221 anchor (57, 201)  (gnd wall)
+decor/izlude_in/92-6.png 56x237 anchor (54, 208)  (gnd wall)
+decor/izlude_in/92-7.png 78x258 anchor (57, 237)  (gnd wall)
+decor/izlude_in/93-0.png 56x192 anchor (28, 189)  (gnd wall)
+decor/izlude_in/93-1.png 78x213 anchor (20, 192)  (gnd wall)
+decor/izlude_in/93-2.png 56x192 anchor (2, 163)  (gnd wall)
+decor/izlude_in/93-3.png 78x176 anchor (20, 155)  (gnd wall)
+decor/izlude_in/93-4.png 56x140 anchor (28, 137)  (gnd wall)
+decor/izlude_in/93-5.png 78x176 anchor (57, 155)  (gnd wall)
+decor/izlude_in/93-6.png 56x192 anchor (54, 163)  (gnd wall)
+decor/izlude_in/93-7.png 78x213 anchor (57, 192)  (gnd wall)
+decor/izlude_in/94-0.png 56x192 anchor (28, 189)  (gnd wall)
+decor/izlude_in/94-1.png 78x213 anchor (20, 192)  (gnd wall)
+decor/izlude_in/94-2.png 56x192 anchor (2, 163)  (gnd wall)
+decor/izlude_in/94-3.png 78x176 anchor (20, 155)  (gnd wall)
+decor/izlude_in/94-4.png 56x140 anchor (28, 137)  (gnd wall)
+decor/izlude_in/94-5.png 78x176 anchor (57, 155)  (gnd wall)
+decor/izlude_in/94-6.png 56x192 anchor (54, 163)  (gnd wall)
+decor/izlude_in/94-7.png 78x213 anchor (57, 192)  (gnd wall)
+decor/izlude_in/95-0.png 56x192 anchor (28, 189)  (gnd wall)
+decor/izlude_in/95-1.png 78x213 anchor (20, 192)  (gnd wall)
+decor/izlude_in/95-2.png 56x192 anchor (2, 163)  (gnd wall)
+decor/izlude_in/95-3.png 78x176 anchor (20, 155)  (gnd wall)
+decor/izlude_in/95-4.png 56x140 anchor (28, 137)  (gnd wall)
+decor/izlude_in/95-5.png 78x176 anchor (57, 155)  (gnd wall)
+decor/izlude_in/95-6.png 56x192 anchor (54, 163)  (gnd wall)
+decor/izlude_in/95-7.png 78x213 anchor (57, 192)  (gnd wall)
+decor/izlude_in/96-0.png 472x192 anchor (236, 189)  (gnd wall)
+decor/izlude_in/96-1.png 372x507 anchor (167, 339)  (gnd wall)
+decor/izlude_in/96-2.png 56x608 anchor (2, 371)  (gnd wall)
+decor/izlude_in/96-3.png 372x471 anchor (167, 303)  (gnd wall)
+decor/izlude_in/96-4.png 472x140 anchor (236, 137)  (gnd wall)
+decor/izlude_in/96-5.png 372x471 anchor (204, 303)  (gnd wall)
+decor/izlude_in/96-6.png 56x608 anchor (54, 371)  (gnd wall)
+decor/izlude_in/96-7.png 372x507 anchor (204, 339)  (gnd wall)
+decor/izlude_in/97-0.png 56x192 anchor (28, 189)  (gnd wall)
+decor/izlude_in/97-1.png 78x213 anchor (20, 192)  (gnd wall)
+decor/izlude_in/97-2.png 56x192 anchor (2, 163)  (gnd wall)
+decor/izlude_in/97-3.png 78x176 anchor (20, 155)  (gnd wall)
+decor/izlude_in/97-4.png 56x140 anchor (28, 137)  (gnd wall)
+decor/izlude_in/97-5.png 78x176 anchor (57, 155)  (gnd wall)
+decor/izlude_in/97-6.png 56x192 anchor (54, 163)  (gnd wall)
+decor/izlude_in/97-7.png 78x213 anchor (57, 192)  (gnd wall)
+decor/izlude_in/98-0.png 108x192 anchor (54, 189)  (gnd wall)
+decor/izlude_in/98-1.png 115x250 anchor (39, 211)  (gnd wall)
+decor/izlude_in/98-2.png 56x244 anchor (2, 189)  (gnd wall)
+decor/izlude_in/98-3.png 115x213 anchor (39, 174)  (gnd wall)
+decor/izlude_in/98-4.png 108x140 anchor (54, 137)  (gnd wall)
+decor/izlude_in/98-5.png 115x213 anchor (76, 174)  (gnd wall)
+decor/izlude_in/98-6.png 56x244 anchor (54, 189)  (gnd wall)
+decor/izlude_in/98-7.png 115x250 anchor (76, 211)  (gnd wall)
+decor/izlude_in/99-0.png 56x192 anchor (28, 189)  (gnd wall)
+decor/izlude_in/99-1.png 78x213 anchor (20, 192)  (gnd wall)
+decor/izlude_in/99-2.png 56x192 anchor (2, 163)  (gnd wall)
+decor/izlude_in/99-3.png 78x176 anchor (20, 155)  (gnd wall)
+decor/izlude_in/99-4.png 56x140 anchor (28, 137)  (gnd wall)
+decor/izlude_in/99-5.png 78x176 anchor (57, 155)  (gnd wall)
+decor/izlude_in/99-6.png 56x192 anchor (54, 163)  (gnd wall)
+decor/izlude_in/99-7.png 78x213 anchor (57, 192)  (gnd wall)
+decor/izlude_in/100-0.png 576x192 anchor (288, 189)  (gnd wall)
+decor/izlude_in/100-1.png 446x581 anchor (204, 376)  (gnd wall)
+decor/izlude_in/100-2.png 56x712 anchor (2, 423)  (gnd wall)
+decor/izlude_in/100-3.png 446x544 anchor (204, 339)  (gnd wall)
+decor/izlude_in/100-4.png 576x140 anchor (288, 137)  (gnd wall)
+decor/izlude_in/100-5.png 446x544 anchor (241, 339)  (gnd wall)
+decor/izlude_in/100-6.png 56x712 anchor (54, 423)  (gnd wall)
+decor/izlude_in/100-7.png 446x581 anchor (241, 376)  (gnd wall)
+decor/izlude_in/101-0.png 56x192 anchor (28, 189)  (gnd wall)
+decor/izlude_in/101-1.png 78x213 anchor (20, 192)  (gnd wall)
+decor/izlude_in/101-2.png 56x192 anchor (2, 163)  (gnd wall)
+decor/izlude_in/101-3.png 78x176 anchor (20, 155)  (gnd wall)
+decor/izlude_in/101-4.png 56x140 anchor (28, 137)  (gnd wall)
+decor/izlude_in/101-5.png 78x176 anchor (57, 155)  (gnd wall)
+decor/izlude_in/101-6.png 56x192 anchor (54, 163)  (gnd wall)
+decor/izlude_in/101-7.png 78x213 anchor (57, 192)  (gnd wall)
+decor/izlude_in/102-0.png 160x192 anchor (80, 189)  (gnd wall)
+decor/izlude_in/102-1.png 152x287 anchor (57, 229)  (gnd wall)
+decor/izlude_in/102-2.png 56x296 anchor (2, 215)  (gnd wall)
+decor/izlude_in/102-3.png 152x250 anchor (57, 192)  (gnd wall)
+decor/izlude_in/102-4.png 160x140 anchor (80, 137)  (gnd wall)
+decor/izlude_in/102-5.png 152x250 anchor (94, 192)  (gnd wall)
+decor/izlude_in/102-6.png 56x296 anchor (54, 215)  (gnd wall)
+decor/izlude_in/102-7.png 152x287 anchor (94, 229)  (gnd wall)
+decor/izlude_in/103-0.png 316x192 anchor (158, 189)  (gnd wall)
+decor/izlude_in/103-1.png 262x397 anchor (112, 284)  (gnd wall)
+decor/izlude_in/103-2.png 56x452 anchor (2, 293)  (gnd wall)
+decor/izlude_in/103-3.png 262x360 anchor (112, 247)  (gnd wall)
+decor/izlude_in/103-4.png 316x140 anchor (158, 137)  (gnd wall)
+decor/izlude_in/103-5.png 262x360 anchor (149, 247)  (gnd wall)
+decor/izlude_in/103-6.png 56x452 anchor (54, 293)  (gnd wall)
+decor/izlude_in/103-7.png 262x397 anchor (149, 284)  (gnd wall)
+decor/izlude_in/104-0.png 108x192 anchor (54, 189)  (gnd wall)
+decor/izlude_in/104-1.png 115x250 anchor (39, 211)  (gnd wall)
+decor/izlude_in/104-2.png 56x244 anchor (2, 189)  (gnd wall)
+decor/izlude_in/104-3.png 115x213 anchor (39, 174)  (gnd wall)
+decor/izlude_in/104-4.png 108x140 anchor (54, 137)  (gnd wall)
+decor/izlude_in/104-5.png 115x213 anchor (76, 174)  (gnd wall)
+decor/izlude_in/104-6.png 56x244 anchor (54, 189)  (gnd wall)
+decor/izlude_in/104-7.png 115x250 anchor (76, 211)  (gnd wall)
+decor/izlude_in/105-0.png 264x192 anchor (132, 189)  (gnd wall)
+decor/izlude_in/105-1.png 225x360 anchor (94, 266)  (gnd wall)
+decor/izlude_in/105-2.png 56x400 anchor (2, 267)  (gnd wall)
+decor/izlude_in/105-3.png 225x323 anchor (94, 229)  (gnd wall)
+decor/izlude_in/105-4.png 264x140 anchor (132, 137)  (gnd wall)
+decor/izlude_in/105-5.png 225x323 anchor (131, 229)  (gnd wall)
+decor/izlude_in/105-6.png 56x400 anchor (54, 267)  (gnd wall)
+decor/izlude_in/105-7.png 225x360 anchor (131, 266)  (gnd wall)
+decor/izlude_in/106-0.png 56x192 anchor (28, 189)  (gnd wall)
+decor/izlude_in/106-1.png 78x213 anchor (20, 192)  (gnd wall)
+decor/izlude_in/106-2.png 56x192 anchor (2, 163)  (gnd wall)
+decor/izlude_in/106-3.png 78x176 anchor (20, 155)  (gnd wall)
+decor/izlude_in/106-4.png 56x140 anchor (28, 137)  (gnd wall)
+decor/izlude_in/106-5.png 78x176 anchor (57, 155)  (gnd wall)
+decor/izlude_in/106-6.png 56x192 anchor (54, 163)  (gnd wall)
+decor/izlude_in/106-7.png 78x213 anchor (57, 192)  (gnd wall)
+decor/izlude_in/107-0.png 56x192 anchor (28, 189)  (gnd wall)
+decor/izlude_in/107-1.png 78x213 anchor (20, 192)  (gnd wall)
+decor/izlude_in/107-2.png 56x192 anchor (2, 163)  (gnd wall)
+decor/izlude_in/107-3.png 78x176 anchor (20, 155)  (gnd wall)
+decor/izlude_in/107-4.png 56x140 anchor (28, 137)  (gnd wall)
+decor/izlude_in/107-5.png 78x176 anchor (57, 155)  (gnd wall)
+decor/izlude_in/107-6.png 56x192 anchor (54, 163)  (gnd wall)
+decor/izlude_in/107-7.png 78x213 anchor (57, 192)  (gnd wall)
+decor/izlude_in/108-0.png 56x192 anchor (28, 189)  (gnd wall)
+decor/izlude_in/108-1.png 78x213 anchor (20, 192)  (gnd wall)
+decor/izlude_in/108-2.png 56x192 anchor (2, 163)  (gnd wall)
+decor/izlude_in/108-3.png 78x176 anchor (20, 155)  (gnd wall)
+decor/izlude_in/108-4.png 56x140 anchor (28, 137)  (gnd wall)
+decor/izlude_in/108-5.png 78x176 anchor (57, 155)  (gnd wall)
+decor/izlude_in/108-6.png 56x192 anchor (54, 163)  (gnd wall)
+decor/izlude_in/108-7.png 78x213 anchor (57, 192)  (gnd wall)
+decor/izlude_in/109-0.png 56x192 anchor (28, 189)  (gnd wall)
+decor/izlude_in/109-1.png 78x213 anchor (20, 192)  (gnd wall)
+decor/izlude_in/109-2.png 56x192 anchor (2, 163)  (gnd wall)
+decor/izlude_in/109-3.png 78x176 anchor (20, 155)  (gnd wall)
+decor/izlude_in/109-4.png 56x140 anchor (28, 137)  (gnd wall)
+decor/izlude_in/109-5.png 78x176 anchor (57, 155)  (gnd wall)
+decor/izlude_in/109-6.png 56x192 anchor (54, 163)  (gnd wall)
+decor/izlude_in/109-7.png 78x213 anchor (57, 192)  (gnd wall)
+decor/izlude_in/110-0.png 368x192 anchor (184, 189)  (gnd wall)
+decor/izlude_in/110-1.png 299x434 anchor (131, 303)  (gnd wall)
+decor/izlude_in/110-2.png 56x504 anchor (2, 319)  (gnd wall)
+decor/izlude_in/110-3.png 299x397 anchor (131, 266)  (gnd wall)
+decor/izlude_in/110-4.png 368x140 anchor (184, 137)  (gnd wall)
+decor/izlude_in/110-5.png 299x397 anchor (167, 266)  (gnd wall)
+decor/izlude_in/110-6.png 56x504 anchor (54, 319)  (gnd wall)
+decor/izlude_in/110-7.png 299x434 anchor (167, 303)  (gnd wall)
+decor/izlude_in/111-0.png 524x192 anchor (262, 189)  (gnd wall)
+decor/izlude_in/111-1.png 409x544 anchor (186, 358)  (gnd wall)
+decor/izlude_in/111-2.png 56x660 anchor (2, 397)  (gnd wall)
+decor/izlude_in/111-3.png 409x507 anchor (186, 321)  (gnd wall)
+decor/izlude_in/111-4.png 524x140 anchor (262, 137)  (gnd wall)
+decor/izlude_in/111-5.png 409x507 anchor (223, 321)  (gnd wall)
+decor/izlude_in/111-6.png 56x660 anchor (54, 397)  (gnd wall)
+decor/izlude_in/111-7.png 409x544 anchor (223, 358)  (gnd wall)
+decor/izlude_in/112-0.png 368x192 anchor (184, 189)  (gnd wall)
+decor/izlude_in/112-1.png 299x434 anchor (131, 303)  (gnd wall)
+decor/izlude_in/112-2.png 56x504 anchor (2, 319)  (gnd wall)
+decor/izlude_in/112-3.png 299x397 anchor (131, 266)  (gnd wall)
+decor/izlude_in/112-4.png 368x140 anchor (184, 137)  (gnd wall)
+decor/izlude_in/112-5.png 299x397 anchor (167, 266)  (gnd wall)
+decor/izlude_in/112-6.png 56x504 anchor (54, 319)  (gnd wall)
+decor/izlude_in/112-7.png 299x434 anchor (167, 303)  (gnd wall)
+/home/g14-user1/vis033-private/20261120/candidate-assets/maps/izlude_in.rdec: 113 types (1 flat), 327 instances; skipped 0 ()

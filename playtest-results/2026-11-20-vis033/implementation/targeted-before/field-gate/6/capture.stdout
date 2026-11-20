@@ -1,0 +1,12 @@
+db: 20 monsters from /home/g14-user1/pkg034-miyoo-ready/assets/db
+ro-miyoo 4d9a5a1da3f732d01ca74cbbbff5c4befd469603 start: map=/home/g14-user1/pkg034-miyoo-ready/assets/maps/prt_fild08.rmap assets=/home/g14-user1/pkg034-miyoo-ready/assets MemAvailable=15025552 kB
+loaded save /home/g14-user1/vis033-private/20261120/targeted-before/field-gate/6/disposable.dat
+map prt_fild08 400x400, 140 monsters, 4 warps, bgm 12.mp3
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+decor: 67 types, 577 placements
+init done: VmRSS=41180 kB
+shot /home/g14-user1/vis033-private/20261120/targeted-before/field-gate/6/frame.ppm: ok
+exit: 0 s, avg fps=0.0, peak VmHWM=42428 kB
+startup cleanup ok

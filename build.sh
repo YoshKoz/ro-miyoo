@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|playtest-fixtures|arm|armtest|bench|package|all]
+# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|decor-check|playtest-fixtures|arm|armtest|bench|package|all]
 #
 # Paths are configurable through the environment (defaults in brackets):
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
@@ -151,6 +151,12 @@ test_() {
     if python3 -c 'import numpy, PIL' 2>/dev/null; then python3 tools/test_decor.py
     elif command -v uv >/dev/null 2>&1; then uv run --quiet --with numpy --with pillow python tools/test_decor.py
     else echo "test_decor: NOT RUN (needs numpy + pillow, or uv)"; fi
+    python3 tools/test_decor_view_matrix.py
+    if pkg-config --exists sdl2 SDL2_ttf && python3 -c 'import PIL' 2>/dev/null; then
+        decor_check
+    else
+        echo "decor cache: NOT RUN (needs host SDL2/TTF and Pillow)"
+    fi
 }
 
 # Packaged-content tests: the real maps and db staged in assets/ (run `assets` first). Exit 77 = NOT RUN.
@@ -188,6 +194,17 @@ host() {
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
     "$CC" "${CFLAGS[@]}" -o build/ro_host "${SRC[@]}" $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm
     echo "host: build/ro_host"
+}
+
+# Original synthetic PNGs exercise camera reload, byte bound and malformed-view paths.
+decor_check() {
+    mkdir -p build
+    local san; sanitizers
+    # shellcheck disable=SC2046  # pkg-config emits separate compiler/linker arguments
+    "$CC" "${CFLAGS[@]}" "${san[@]}" -DVIS033_CACHE_TEST -o build/decor_cache \
+        engine/test_decor_views.c engine/core.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c \
+        $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
+    VIS033_CACHE_HELPER="$PWD/build/decor_cache" python3 tools/test_decor_view_matrix.py
 }
 
 arm() {
@@ -350,6 +367,7 @@ case "${1:-all}" in
     shops) shift; shops "$@" ;;
     host) host ;;
     playtest-fixtures) playtest_fixtures ;;
+    decor-check) decor_check ;;
     ui) ui ;;
     arm) arm ;;
     armtest) bash tools/arm_qemu_test.sh ;;

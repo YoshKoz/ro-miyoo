@@ -1,0 +1,104 @@
+DRAFT /home/g14-user1/vis033-private/20261120/candidate-handoff-final/playtest-kit; fixtures/routes prepared, ARM binding and all physical tests NOT RUN
+BOUND — build provenance still needs reviewer confirmation; no device PASS
+Session opened. Yoshi starts manually via Onion; capture immediately after exit, before another launch.
+{
+  "source": {
+    "commit": "3fc6955fd3ca1158ede10d8b7dc0d8693ba35eb6",
+    "tree": "403a725995f51405c07888bc735de64046030d5d",
+    "status": "",
+    "prepared_at": "2026-11-20T17:18:11.830633+00:00"
+  },
+  "binary": {
+    "sha256": "14fc718ce2a5471aca4248eba587c7c44419301411ca7c00f4f8b27a1e7da6fe",
+    "bytes": 1428740
+  },
+  "package": {
+    "sha256": "e57fee06a4b386aea3ecefb34ab4cd862e837e8470ff5b4e81d3153ed3d54d8f",
+    "bytes": 559756141
+  },
+  "closure": [
+    {
+      "file": "ro_miyoo",
+      "NEEDED": [
+        "libmi_gfx.so",
+        "libmi_sys.so",
+        "libmi_common.so",
+        "libmi_ao.so",
+        "libshmvar.so",
+        "libEGL.so",
+        "libfreetype.so.6",
+        "libm.so.6",
+        "libpthread.so.0",
+        "libdl.so.2",
+        "librt.so.1",
+        "libc.so.6",
+        "ld-linux-armhf.so.3"
+      ]
+    },
+    {
+      "file": "libbz2.so.1.0",
+      "NEEDED": [
+        "libc.so.6",
+        "ld-linux-armhf.so.3"
+      ]
+    },
+    {
+      "file": "libfreetype.so.6",
+      "NEEDED": [
+        "libbz2.so.1.0",
+        "libpng16.so.16",
+        "libm.so.6",
+        "libz.so.1",
+        "libc.so.6",
+        "ld-linux-armhf.so.3"
+      ]
+    },
+    {
+      "file": "libpng16.so.16",
+      "NEEDED": [
+        "libz.so.1",
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-armhf.so.3"
+      ]
+    },
+    {
+      "file": "libz.so.1",
+      "NEEDED": [
+        "libc.so.6",
+        "ld-linux-armhf.so.3"
+      ]
+    }
+  ],
+  "actual_binding": "PASS",
+  "physical": "NOT RUN",
+  "validator": {
+    "status": "BLOCKED",
+    "errors": [],
+    "failed_checks": [],
+    "pending": [
+      "missing tester",
+      "missing device",
+      "missing onion",
+      "missing cpu_policy",
+      "missing volume",
+      "unfinished session prepared-not-played",
+      "P01 NOT RUN",
+      "P02 NOT RUN",
+      "P03 NOT RUN",
+      "P04 NOT RUN",
+      "P05 NOT RUN",
+      "P06 NOT RUN",
+      "five distinct launch/exit sessions not supplied",
+      "state comparison missing: buy2",
+      "state comparison missing: use1",
+      "state comparison missing: sell1",
+      "state comparison missing: str1",
+      "state comparison missing: reload",
+      "Yoshi signoff pending"
+    ],
+    "session_diagnostics": [],
+    "limits": "Mechanical consistency only; observations, snapshot provenance and build record need independent human review. Camera matrix/additional device gates remain separate."
+  }
+}
+REAL_ARM_PACKAGE_AND_PLAYTEST_KIT PASS; no device execution

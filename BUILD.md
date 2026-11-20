@@ -223,3 +223,25 @@ loosening. Required regressions: tools/test_package_zip.py normally and -O;
 writer preserves executable mode/empty directories and refuses existing outputs,
 symlink inputs and save files. The package step still uses its own fresh build
 staging area; never point it at a personal app directory.
+
+
+## VIS-033: cameraviews en eigen fysieke kandidaat
+
+`tools/ro_decor.py ... --views 8 --out <nieuwe-private-map>` is de nieuwe standaard:
+RDE4, acht views voor niet-vlak/niet-rond decor en GND-wanden, één view voor
+vlak/ronde types. `--views 1` schrijft legacy RDE3; bestaande RDE3-assets blijven
+leesbaar. Alle RDE4-bitmaps hebben maximaal 1024px per zijde; per-typeviews delen
+hun schaal en wereldanker. De RDE4-cache begrenst resident RGB565 op 6MiB; totale
+RSS/PNGdecode vallen daarbuiten. Geen apparaatbudget-PASS uit hostmetingen afleiden.
+
+Met bestaande NumPy/Pillow en SDL2/TTF: `bash build.sh decor-check`,
+`python3 tools/test_decor.py` en `python3 -O tools/test_decor.py`.
+Voor checkpointbeelden: compileer engine/test_decor_views.c met core.c/ro_jobs.c
+als native helper en gebruik `python3 tools/decor_view_matrix.py --help`.
+Cases/ruwe commando's staan in het VIS-dossier. Gebruik nieuwe outputmappen;
+raak bestaande bronassets/persoonlijke saves/het oude pakket niet aan.
+
+Nieuwe geteste bron: 3fc6955fd3ca1158ede10d8b7dc0d8693ba35eb6 (PR107), eigen
+package/gebonden kit gereed. Fysiek nog NOT RUN. Afzonderlijke nieuwe uitgebreide
+private upload wacht op expliciete toestemming. Het oude pakket blijft via de
+geautoriseerde private release beschikbaar; zie SAMENWERKING.
