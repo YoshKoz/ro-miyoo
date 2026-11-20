@@ -1,0 +1,14 @@
+{
+  "card": "PIPE-032",
+  "code_pr": 98,
+  "code_head": "df4da44917d252671df6e54dffeb4af262bc0389",
+  "merge": "b5058555bb6ff748848978e37bcc6a56cd6f0f1b",
+  "accepted_scope": "host converter integration and declared regressions",
+  "not_claimed": [
+    "complete original client/rAthena regeneration",
+    "ARM target build",
+    "Windows original suite",
+    "device or physical acceptance",
+    "GitHub Actions completion"
+  ]
+}

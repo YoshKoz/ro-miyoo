@@ -4,7 +4,7 @@ title: Integrate the scanner with the database conversion pipeline
 milestone: M2
 lane: evidence
 priority: normal
-status: review
+status: done
 owner: codex-resume-20261120
 gate: automated
 depends-on: [UI-031]
@@ -35,4 +35,8 @@ Codex-sessie codex-resume-20261120; bevestiging issue #92. Basis gelezen main 7d
 
 ## Implementatie en bewijs
 
-Scanner is via ro_db.py gekoppeld (ro_assets.sh riep die converter al aan). Tien tests normaal/-O PASS, 20 geldige synthetische outputs byte-identiek, bestaande echte content199/199 en strikte GCC/Clang/hostcheck PASS. Volledige GRF/rAthena-herconversie niet uitgevoerd; geen nieuwe clientdata toegevoegd. Nog review tot daadwerkelijke merge.
+Scanner is via ro_db.py gekoppeld (ro_assets.sh riep die converter al aan). Tien tests normaal/-O PASS, 20 geldige synthetische outputs byte-identiek, bestaande echte content199/199 en strikte GCC/Clang/hostcheck PASS. Volledige GRF/rAthena-herconversie niet uitgevoerd; geen nieuwe clientdata toegevoegd. Definitief geaccepteerd en gemerged in PR #98.
+
+## Werkelijke afronding
+
+PR #98 gemerged, merge b5058555bb6ff748848978e37bcc6a56cd6f0f1b. Code- en bewijsblobs gecontroleerd; vier oorspronkelijke CLI-foutpaden gereproduceerd; finale tien tests normaal/-O en twintig byte-identieke synthetische uitvoerbestanden. Strikte GCC/Clang/hostcheck en bestaande content199/199 PASS. Geen oorspronkelijke-clientherconversie of apparaatacceptatie geclaimd. Deze claim is afgerond; volgende taken apart reserveren.
