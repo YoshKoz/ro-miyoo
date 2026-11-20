@@ -299,7 +299,7 @@ package() {
         chmod +x "$app/launch.sh" "$app/robench" "$app/robench_gl"
     fi
     sed "s/@VERSION@/$VERSION/" packaging/PLAYTEST.md > "$root/PLAYTEST.md"
-    (cd "$root" && zip -qr ../ROMiyoo-playtest.zip .)
+    python3 tools/package_zip.py "$root" build/ROMiyoo-playtest.zip
     du -sh "$root" build/ROMiyoo-playtest.zip
 }
 
