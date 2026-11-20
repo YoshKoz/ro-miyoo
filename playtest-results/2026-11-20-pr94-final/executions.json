@@ -1,0 +1,988 @@
+[
+  {
+    "name": "private-runtime-inputs",
+    "argv": [
+      "python3",
+      "tools/check_local_client_inputs.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:24:24.398758+00:00",
+    "end": "2026-11-20T01:24:24.471642+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/private-runtime-inputs.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/private-runtime-inputs.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "assets-canonical-font",
+    "argv": [
+      "bash",
+      "build.sh",
+      "assets"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:24:24.475624+00:00",
+    "end": "2026-11-20T01:24:25.398876+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/assets-canonical-font.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/assets-canonical-font.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "FONT": "/work/data/raw/fonts/malgun.ttf"
+    }
+  },
+  {
+    "name": "standard-gcc",
+    "argv": [
+      "bash",
+      "build.sh",
+      "test"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:24:25.402637+00:00",
+    "end": "2026-11-20T01:24:40.164992+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/standard-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/standard-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "gcc",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "content-gcc",
+    "argv": [
+      "bash",
+      "build.sh",
+      "content"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:24:40.168800+00:00",
+    "end": "2026-11-20T01:24:43.900787+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/content-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/content-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "gcc",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "shops-gcc",
+    "argv": [
+      "bash",
+      "build.sh",
+      "shops"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:24:43.904240+00:00",
+    "end": "2026-11-20T01:24:49.643370+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/shops-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/shops-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "gcc",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "hostcheck-gcc",
+    "argv": [
+      "bash",
+      "tools/hostcheck.sh"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:24:49.647047+00:00",
+    "end": "2026-11-20T01:25:28.378656+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/hostcheck-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/hostcheck-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "gcc"
+    }
+  },
+  {
+    "name": "ui-goldens-gcc",
+    "argv": [
+      "bash",
+      "build.sh",
+      "ui"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:25:28.382624+00:00",
+    "end": "2026-11-20T01:25:44.154899+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/ui-goldens-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/ui-goldens-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "gcc",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "standard-clang",
+    "argv": [
+      "bash",
+      "build.sh",
+      "test"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:25:44.159205+00:00",
+    "end": "2026-11-20T01:25:57.465693+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/standard-clang.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/standard-clang.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "clang",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "content-clang",
+    "argv": [
+      "bash",
+      "build.sh",
+      "content"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:25:57.470063+00:00",
+    "end": "2026-11-20T01:26:00.902946+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/content-clang.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/content-clang.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "clang",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "shops-clang",
+    "argv": [
+      "bash",
+      "build.sh",
+      "shops"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:26:00.906657+00:00",
+    "end": "2026-11-20T01:26:06.242451+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/shops-clang.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/shops-clang.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "clang",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "hostcheck-clang",
+    "argv": [
+      "bash",
+      "tools/hostcheck.sh"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:26:06.245806+00:00",
+    "end": "2026-11-20T01:26:42.477416+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/hostcheck-clang.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/hostcheck-clang.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "clang"
+    }
+  },
+  {
+    "name": "ui-goldens-clang",
+    "argv": [
+      "bash",
+      "build.sh",
+      "ui"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:26:42.480982+00:00",
+    "end": "2026-11-20T01:26:56.990104+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/ui-goldens-clang.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/ui-goldens-clang.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu",
+      "CC": "clang",
+      "EXTRA_CFLAGS": "-Werror"
+    }
+  },
+  {
+    "name": "test_mob_scan",
+    "argv": [
+      "python3",
+      "tools/test_mob_scan.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:26:56.993702+00:00",
+    "end": "2026-11-20T01:26:57.064685+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_mob_scan.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_mob_scan.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_mob_scan-O",
+    "argv": [
+      "python3",
+      "-O",
+      "tools/test_mob_scan.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:26:57.068226+00:00",
+    "end": "2026-11-20T01:26:57.292577+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_mob_scan-O.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_mob_scan-O.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_save_dump",
+    "argv": [
+      "python3",
+      "tools/test_save_dump.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:26:57.296178+00:00",
+    "end": "2026-11-20T01:26:57.367012+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_save_dump.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_save_dump.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_save_dump-O",
+    "argv": [
+      "python3",
+      "-O",
+      "tools/test_save_dump.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:26:57.371093+00:00",
+    "end": "2026-11-20T01:26:57.591935+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_save_dump-O.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_save_dump-O.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_devtest_expectations",
+    "argv": [
+      "python3",
+      "tools/test_devtest_expectations.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:26:57.595915+00:00",
+    "end": "2026-11-20T01:26:57.666688+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_devtest_expectations.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_devtest_expectations.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_devtest_expectations-O",
+    "argv": [
+      "python3",
+      "-O",
+      "tools/test_devtest_expectations.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:26:57.669711+00:00",
+    "end": "2026-11-20T01:26:57.841828+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_devtest_expectations-O.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_devtest_expectations-O.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_device_harness",
+    "argv": [
+      "python3",
+      "tools/test_device_harness.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:26:57.845124+00:00",
+    "end": "2026-11-20T01:27:09.956085+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_device_harness.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_device_harness.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_device_harness-O",
+    "argv": [
+      "python3",
+      "-O",
+      "tools/test_device_harness.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:27:09.960158+00:00",
+    "end": "2026-11-20T01:27:22.272077+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_device_harness-O.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_device_harness-O.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_board",
+    "argv": [
+      "python3",
+      "tools/test_board.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:27:22.275674+00:00",
+    "end": "2026-11-20T01:27:22.397612+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_board.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_board.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_board-O",
+    "argv": [
+      "python3",
+      "-O",
+      "tools/test_board.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:27:22.401956+00:00",
+    "end": "2026-11-20T01:27:22.625792+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_board-O.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_board-O.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_physical_evidence",
+    "argv": [
+      "python3",
+      "tools/test_physical_evidence.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:27:22.629537+00:00",
+    "end": "2026-11-20T01:27:22.700282+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_physical_evidence.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_physical_evidence.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_physical_evidence-O",
+    "argv": [
+      "python3",
+      "-O",
+      "tools/test_physical_evidence.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:27:22.703752+00:00",
+    "end": "2026-11-20T01:27:22.924865+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_physical_evidence-O.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_physical_evidence-O.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_local_client_inputs",
+    "argv": [
+      "python3",
+      "tools/test_local_client_inputs.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:27:22.928292+00:00",
+    "end": "2026-11-20T01:27:23.049241+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_local_client_inputs.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_local_client_inputs.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_local_client_inputs-O",
+    "argv": [
+      "python3",
+      "-O",
+      "tools/test_local_client_inputs.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:27:23.054746+00:00",
+    "end": "2026-11-20T01:27:23.325329+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_local_client_inputs-O.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_local_client_inputs-O.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_stage_local_client_inputs",
+    "argv": [
+      "python3",
+      "tools/test_stage_local_client_inputs.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:27:23.328560+00:00",
+    "end": "2026-11-20T01:27:23.449833+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_stage_local_client_inputs.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_stage_local_client_inputs.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "test_stage_local_client_inputs-O",
+    "argv": [
+      "python3",
+      "-O",
+      "tools/test_stage_local_client_inputs.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:27:23.453214+00:00",
+    "end": "2026-11-20T01:27:23.723738+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_stage_local_client_inputs-O.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/test_stage_local_client_inputs-O.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "shot-transition-O",
+    "argv": [
+      "python3",
+      "-O",
+      "tools/test_shot_transition.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:27:23.727404+00:00",
+    "end": "2026-11-20T01:27:32.321882+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/shot-transition-O.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/shot-transition-O.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "shellcheck",
+    "argv": [
+      "shellcheck",
+      "build.sh",
+      "tools/hostcheck.sh"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:27:32.325339+00:00",
+    "end": "2026-11-20T01:27:32.597646+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/shellcheck.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/shellcheck.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "board-check",
+    "argv": [
+      "python3",
+      "tools/board.py",
+      "check"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:27:32.601361+00:00",
+    "end": "2026-11-20T01:27:32.671699+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/board-check.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/board-check.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "golden-only-build-gcc",
+    "argv": [
+      "bash",
+      "-c",
+      "gcc -std=c99 -D_DEFAULT_SOURCE -O1 -g -Wall -Wextra -Werror -Iengine -fsanitize=address,undefined,float-cast-overflow -fno-sanitize-recover=all -Dmain=ro_game_main -c engine/main.c -o build/ui/main.o $(pkg-config --cflags sdl2) && gcc -std=c99 -O1 -g -Wall -Wextra -Werror -Iengine -fsanitize=address,undefined,float-cast-overflow -fno-sanitize-recover=all -o build/ro_ui build/ui/main.o engine/core.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/test_ui.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=SDL_UpdateTexture,--wrap=ro_tick"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:28:44.505563+00:00",
+    "end": "2026-11-20T01:28:50.491984+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/golden-only-build-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/golden-only-build-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "golden-only-gcc",
+    "argv": [
+      "python3",
+      "/checks/golden.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:28:50.496154+00:00",
+    "end": "2026-11-20T01:28:51.522846+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/golden-only-gcc.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/golden-only-gcc.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "golden-only-build-clang",
+    "argv": [
+      "bash",
+      "-c",
+      "clang -std=c99 -D_DEFAULT_SOURCE -O1 -g -Wall -Wextra -Werror -Iengine -fsanitize=address,undefined,float-cast-overflow -fno-sanitize-recover=all -Dmain=ro_game_main -c engine/main.c -o build/ui/main.o $(pkg-config --cflags sdl2) && clang -std=c99 -O1 -g -Wall -Wextra -Werror -Iengine -fsanitize=address,undefined,float-cast-overflow -fno-sanitize-recover=all -o build/ro_ui build/ui/main.o engine/core.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/test_ui.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=SDL_UpdateTexture,--wrap=ro_tick"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:28:51.526686+00:00",
+    "end": "2026-11-20T01:28:56.913036+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/golden-only-build-clang.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/golden-only-build-clang.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  },
+  {
+    "name": "golden-only-clang",
+    "argv": [
+      "python3",
+      "/checks/golden.py"
+    ],
+    "cwd": "/work",
+    "required": true,
+    "start": "2026-11-20T01:28:56.917317+00:00",
+    "end": "2026-11-20T01:28:57.790175+00:00",
+    "exitcode": 0,
+    "timeout": false,
+    "status": "PASS",
+    "stdout": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/golden-only-clang.stdout",
+    "stderr": "/mnt/c/users/g14-user1/documents/codex/2026-11-16/bereid-een-veilige-migratie-voor-van/outputs/resume-main/pr94-tests/golden-only-clang.stderr",
+    "environment": {
+      "PATH": "/tools/venv/bin:/tools/shellcheck-package/root/usr/bin:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "/tmp",
+      "LANG": "C.UTF-8",
+      "GIT_OPTIONAL_LOCKS": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "SDL_VIDEODRIVER": "dummy",
+      "SDL_AUDIODRIVER": "dummy",
+      "ASAN_OPTIONS": "detect_leaks=0",
+      "LD_LIBRARY_PATH": "/tools/shellcheck-package/root/usr/lib/x86_64-linux-gnu"
+    }
+  }
+]

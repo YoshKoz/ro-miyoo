@@ -1,0 +1,54 @@
+
+=== RED-before-bonus-display exit=1 status=FAIL ===
+ok   katana equipped for the items-tab test
+ok   START opens the menu on Items
+ok   an equipped weapon is the first row, flagged with its slot
+ok   A on an equipped row takes the item off into the inventory
+ok   taking the weapon off restores the bare-hand weapon ATK
+ok   after unequipping the first row is an inventory stack again
+ok   A on an inventory weapon equips it
+ok   B closes the menu and unpauses the world
+ok   talking to a job changer only offers the advancement (nothing is applied yet)
+ok   the offer opens the confirmation window
+ok   B declines: still a Swordman, offer cleared, message shown
+ok   A confirms: the Knight advancement applies and job level resets to 1
+ok   talking to a Kafra opens the storage window
+ok   A moves one from the inventory into storage
+ok   right switches to the storage pane
+ok   A in the storage pane takes the item back
+ok   B closes the storage window
+FAIL status shows Swordman STR job bonus +7
+FAIL status shows AGI and LUK job bonus +2
+FAIL status shows VIT job bonus +4
+FAIL status shows DEX job bonus +3
+FAIL zero INT bonus keeps the plain base value
+ok   drawing bonuses never reapplies them to player stats
+ok   Novice keeps all six original plain stat values
+5 FAILURES
+
+=== GREEN-after-bonus-display exit=0 status=PASS ===
+ok   katana equipped for the items-tab test
+ok   START opens the menu on Items
+ok   an equipped weapon is the first row, flagged with its slot
+ok   A on an equipped row takes the item off into the inventory
+ok   taking the weapon off restores the bare-hand weapon ATK
+ok   after unequipping the first row is an inventory stack again
+ok   A on an inventory weapon equips it
+ok   B closes the menu and unpauses the world
+ok   talking to a job changer only offers the advancement (nothing is applied yet)
+ok   the offer opens the confirmation window
+ok   B declines: still a Swordman, offer cleared, message shown
+ok   A confirms: the Knight advancement applies and job level resets to 1
+ok   talking to a Kafra opens the storage window
+ok   A moves one from the inventory into storage
+ok   right switches to the storage pane
+ok   A in the storage pane takes the item back
+ok   B closes the storage window
+ok   status shows Swordman STR job bonus +7
+ok   status shows AGI and LUK job bonus +2
+ok   status shows VIT job bonus +4
+ok   status shows DEX job bonus +3
+ok   zero INT bonus keeps the plain base value
+ok   drawing bonuses never reapplies them to player stats
+ok   Novice keeps all six original plain stat values
+UI window tests: 24/24 checks passed

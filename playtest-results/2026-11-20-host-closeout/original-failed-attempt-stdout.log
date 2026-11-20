@@ -1,0 +1,777 @@
+
+=== private-runtime-inputs exit=0 status=PASS ===
+{
+  "status": "PASS",
+  "checked": 19,
+  "missing": [],
+  "invalid": []
+}
+
+=== assets exit=127 status=FAIL ===
+assets: RO sprites from data/conv
+assets: map izlude from data/conv
+assets: map izlude_in from data/conv
+assets: map prontera from data/conv
+assets: map prt_castle from data/conv
+assets: map prt_church from data/conv
+assets: map prt_fild01 from data/conv
+assets: map prt_fild02 from data/conv
+assets: map prt_fild03 from data/conv
+assets: map prt_fild04 from data/conv
+assets: map prt_fild05 from data/conv
+assets: map prt_fild06 from data/conv
+assets: map prt_fild07 from data/conv
+assets: map prt_fild08 from data/conv
+assets: map prt_in from data/conv
+assets: 202 item icons from data/conv
+assets: 689 ui bitmaps from data/conv
+assets: 28 wav files from data/conv
+assets: 6 bgm files from data/conv
+assets: game db from data/conv
+assets/maps/playtest.txt: 96x72, 30 monsters
+
+=== standard-gcc exit=1 status=FAIL ===
+
+=== content-gcc exit=0 status=PASS ===
+ok   A01 db: assets/db/mobs.rdb + items.rdb load (20 monsters)
+ok   A02 bestiary: Poring is Water/Plant per mob_db.yml
+ok   A02 bestiary: Pupa is Earth/Insect per mob_db.yml
+ok   A02 bestiary: Drops is Fire/Plant per mob_db.yml
+ok   A01 db: Red Potion (501) is known with its client name
+ok   A01 start: the default map is prontera (real content, not playtest.txt)
+ok   A01 start: new-game cell 156,200 (ra y 191) is walkable, player at 156,200
+ok   A01 start: the start cell is not inside a warp
+ok   A01 assets: prontera has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prontera BGM assets/bgm/08.mp3 present
+ok   A01 assets: prontera every decor billboard the .rdec names is on disk
+ok   A01 assets: prontera npc 'Vendor from Milk Ranch' (npc_4_f_01) parses with 8 frames
+ok   A01 assets: prontera npc 'Fruit Gardener' (npc_8_f) parses with 8 frames
+ok   A01 assets: prontera npc 'Butcher' (npc_4_m_barber) parses with 44 frames
+ok   A01 assets: prontera npc 'Flower Girl' (npc_4w_kid) parses with 72 frames
+ok   A01 assets: prontera npc 'Flower Lady' (npc_4_f_01) parses with 8 frames
+ok   A01 assets: prontera npc 'Gift Merchant' (npc_4_f_02) parses with 8 frames
+ok   A01 assets: prontera npc 'Doll Supplier' (npc_4_m_03) parses with 8 frames
+ok   A01 assets: prontera npc 'Vegetable Gardener' (npc_4_f_02) parses with 8 frames
+ok   A01 assets: prt_fild08 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild08 BGM assets/bgm/12.mp3 present
+ok   A01 assets: prt_fild08 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_in has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_in BGM assets/bgm/08.mp3 present
+ok   A01 assets: prt_in every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_in npc 'Wedding Shop Dealer' (npc_1_f_librarygirl) parses with 8 frames
+ok   A01 assets: prt_in npc 'Tool Dealer' (npc_1_m_innkeeper) parses with 8 frames
+ok   A01 assets: prt_in npc 'Weapon Dealer' (npc_1_m_jobguider) parses with 8 frames
+ok   A01 assets: prt_in npc 'Armor Dealer' (npc_1_m_02) parses with 8 frames
+fallback icon   assets/icons/2226.png missing
+ok   A01 assets: prt_in npc 'Weapon Dealer' (npc_1_m_01) parses with 8 frames
+ok   A01 assets: prt_in npc 'Weapon Dealer' (npc_1_f_01) parses with 8 frames
+ok   A01 assets: prt_fild01 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild01 BGM assets/bgm/12.mp3 present
+ok   A01 assets: prt_fild01 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild02 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild02 BGM assets/bgm/05.mp3 present
+ok   A01 assets: prt_fild02 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild03 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild03 BGM assets/bgm/05.mp3 present
+ok   A01 assets: prt_fild03 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild04 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild04 BGM assets/bgm/05.mp3 present
+ok   A01 assets: prt_fild04 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild05 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild05 BGM assets/bgm/12.mp3 present
+ok   A01 assets: prt_fild05 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild05 npc 'Tool Dealer' (npc_4_m_01) parses with 8 frames
+ok   A01 assets: prt_fild06 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild06 BGM assets/bgm/12.mp3 present
+ok   A01 assets: prt_fild06 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild07 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild07 BGM assets/bgm/05.mp3 present
+ok   A01 assets: prt_fild07 every decor billboard the .rdec names is on disk
+ok   A01 assets: izlude has walk grid, info, ground mesh and ground texture
+ok   A01 assets: izlude BGM assets/bgm/26.mp3 present
+ok   A01 assets: izlude every decor billboard the .rdec names is on disk
+ok   A01 assets: izlude_in has walk grid, info, ground mesh and ground texture
+ok   A01 assets: izlude_in BGM assets/bgm/26.mp3 present
+ok   A01 assets: izlude_in every decor billboard the .rdec names is on disk
+ok   A01 assets: izlude_in npc 'Weapon Dealer' (npc_1_f_maria) parses with 8 frames
+ok   A01 assets: izlude_in npc 'Armor Dealer' (npc_1_m_siz) parses with 8 frames
+fallback icon   assets/icons/2226.png missing
+ok   A01 assets: prt_church has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_church BGM assets/bgm/10.mp3 present
+ok   A01 assets: prt_church every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_church npc 'Nun' (npc_1_f_priest) parses with 8 frames
+ok   A01 assets: prt_castle has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_castle BGM assets/bgm/09.mp3 present
+ok   A01 assets: prt_castle every decor billboard the .rdec names is on disk
+ok   A01 assets: player, drop and all 20 monster sprites parse (no placeholder sprites)
+fallback wav    assets/wav/pupa_attack.wav missing
+fallback wav    assets/wav/poporing_attack.wav missing
+fallback wav    assets/wav/thief_bug_egg_attack.wav missing
+fallback wav    assets/wav/thief_bug_attack.wav missing
+fallback wav    assets/wav/rocker_attack.wav missing
+fallback wav    assets/wav/smokie_attack.wav missing
+fallback wav    assets/wav/blue_plant_attack.wav missing
+fallback wav    assets/wav/green_plant_attack.wav missing
+fallback wav    assets/wav/shining_plant_attack.wav missing
+fallback wav    assets/wav/black_mushroom_attack.wav missing
+fallback wav    assets/wav/vocal_attack.wav missing
+fallback wav    assets/wav/eclipse_attack.wav missing
+fallback wav    assets/wav/drops_attack.wav missing
+fallback wav    assets/wav/choco_attack.wav missing
+fallback wav    assets/wav/pupa_damage.wav missing
+fallback wav    assets/wav/poporing_damage.wav missing
+fallback wav    assets/wav/thief_bug_egg_damage.wav missing
+fallback wav    assets/wav/rocker_damage.wav missing
+fallback wav    assets/wav/smokie_damage.wav missing
+fallback wav    assets/wav/lunatic_damage.wav missing
+fallback wav    assets/wav/blue_plant_damage.wav missing
+fallback wav    assets/wav/green_plant_damage.wav missing
+fallback wav    assets/wav/shining_plant_damage.wav missing
+fallback wav    assets/wav/black_mushroom_damage.wav missing
+fallback wav    assets/wav/vocal_damage.wav missing
+fallback wav    assets/wav/eclipse_damage.wav missing
+fallback wav    assets/wav/drops_damage.wav missing
+fallback wav    assets/wav/choco_damage.wav missing
+fallback wav    assets/wav/poporing_die.wav missing
+fallback wav    assets/wav/thief_bug_egg_die.wav missing
+fallback wav    assets/wav/thief_bug_die.wav missing
+fallback wav    assets/wav/rocker_die.wav missing
+fallback wav    assets/wav/smokie_die.wav missing
+fallback wav    assets/wav/blue_plant_die.wav missing
+fallback wav    assets/wav/green_plant_die.wav missing
+fallback wav    assets/wav/shining_plant_die.wav missing
+fallback wav    assets/wav/black_mushroom_die.wav missing
+fallback wav    assets/wav/vocal_die.wav missing
+fallback wav    assets/wav/eclipse_die.wav missing
+fallback wav    assets/wav/drops_die.wav missing
+fallback wav    assets/wav/choco_die.wav missing
+A01 assets: 12/12 UI chrome pieces staged
+A01 assets: 43 optional file(s) missing (game uses a placeholder or silence for each, named above)
+ok   B01 portal: the client warp sprite parses with at least one frame (tools/ro_convert.py --actions 0)
+ok   B01 decor: prontera.rdec parses inside the 312x392 map (placements and anchors in range)
+ok   B01 decor: prontera has 249 types / 1302 placements, 0 empty bitmaps
+ok   B01 npc: prontera draws a sprite with frames for all 8 NPCs (0 without)
+ok   B01 npc: prontera NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prontera every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prontera every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild08.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild08 has 67 types / 577 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild08 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild08 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild08 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild08 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_in.rdec parses inside the 300x200 map (placements and anchors in range)
+ok   B01 decor: prt_in has 284 types / 637 placements, 0 empty bitmaps
+ok   B01 npc: prt_in draws a sprite with frames for all 6 NPCs (0 without)
+ok   B01 npc: prt_in NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_in every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_in every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild01.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild01 has 157 types / 1244 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild01 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild01 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild01 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild01 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild02.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild02 has 277 types / 1462 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild02 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild02 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild02 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild02 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild03.rdec parses inside the 400x300 map (placements and anchors in range)
+ok   B01 decor: prt_fild03 has 222 types / 1074 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild03 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild03 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild03 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild03 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild04.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild04 has 9 types / 317 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild04 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild04 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild04 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild04 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild05.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild05 has 108 types / 934 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild05 draws a sprite with frames for all 1 NPCs (0 without)
+ok   B01 npc: prt_fild05 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild05 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild05 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild06.rdec parses inside the 380x340 map (placements and anchors in range)
+ok   B01 decor: prt_fild06 has 237 types / 986 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild06 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild06 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild06 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild06 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild07.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild07 has 53 types / 727 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild07 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild07 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild07 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild07 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: izlude.rdec parses inside the 268x300 map (placements and anchors in range)
+ok   B01 decor: izlude has 158 types / 444 placements, 0 empty bitmaps
+ok   B01 npc: izlude draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: izlude NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: izlude every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: izlude every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: izlude_in.rdec parses inside the 200x200 map (placements and anchors in range)
+ok   B01 decor: izlude_in has 113 types / 327 placements, 0 empty bitmaps
+ok   B01 npc: izlude_in draws a sprite with frames for all 2 NPCs (0 without)
+ok   B01 npc: izlude_in NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: izlude_in every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: izlude_in every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_church.rdec parses inside the 200x200 map (placements and anchors in range)
+ok   B01 decor: prt_church has 55 types / 145 placements, 0 empty bitmaps
+ok   B01 npc: prt_church draws a sprite with frames for all 1 NPCs (0 without)
+ok   B01 npc: prt_church NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_church every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_church every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_castle.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_castle has 164 types / 708 placements, 0 empty bitmaps
+ok   B01 npc: prt_castle draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_castle NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_castle every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_castle every NPC stands on a walkable foot cell (0 blocked)
+ok   A02 prontera: all 20 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild08: all 4 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_in: all 27 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild01: all 3 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild02: all 5 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild03: all 1 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild04: all 3 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild05: all 6 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild06: all 2 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild07: all 4 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 izlude: all 3 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 izlude_in: all 11 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_church: all 5 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_castle: all 25 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 stand 4 cells north of the south gate
+ok   A02 walking south enters prt_fild08 (140 monsters)
+ok   A02 level, zeny, stats and inventory unchanged by the warp
+ok   A06 save on prt_fild08
+ok   A06 reload (map path prontera: the save names its map)
+ok   A06 map, position and facing survive (prt_fild08 8160,1152)
+ok   A06 level/EXP, zeny, stats, status points, item ids/counts, HP/SP and kills survive
+ok   A06 respawn point survives (prontera 156,196)
+ok   A06 monster table matches the map (140)
+ok   A03 prontera loads for the respawn point
+ok   A03 death in prt_fild08 respawns in prontera ("You died. Respawned at prontera.")
+ok   A03 at the respawn point 156,200
+ok   A03 HP refilled; level, EXP, zeny and inventory kept (no death penalty)
+ok   A03 after respawn no target from the old map
+ok   A02 prontera -> prt_in (Tool Dealer building)
+ok   A04 Tool Dealer is in prt_in
+ok   A02 prt_in -> prontera
+ok   A04 next to the Tool Dealer
+ok   A04 Red Potion sold here, buy 50 z, sell 25 z
+ok   A04 buy 3 Red Potion: 1000 -> 850 zeny, count 0 -> 3
+ok   A04 too little zeny for 2 Yellow Potion: refused, no charge
+ok   A04 inventory filled with 24 distinct items
+ok   A04 full inventory: new item refused, no charge ("Inventory full.")
+ok   A04 full inventory: stacking buy still works
+ok   A04 stack at 999: refused, no charge, no extra item
+ok   A04 sell 2 Red Potion: +50 zeny exactly, count 3 -> 1
+ok   A04 selling more than owned: refused, nothing changes
+ok   A04 using the last Red Potion while injured: HP 1 -> 44, count 1 -> 0
+ok   A08 20 cycles prontera -> prt_fild08 -> prontera -> prt_in -> prontera (80 warps)
+ok   A08 map_gen +2 per step (placement on the warp + the warp: renderer/audio reload), 160
+ok   A08 progression unchanged after 80 warps
+ALL CONTENT CHECKS PASSED: 199/199 content checks passed
+
+=== shops-gcc exit=0 status=PASS ===
+ok   S01 B next to the Tool Dealer opens the shop (paused=1, npc=1)
+ok   S01 open+close changes nothing: zeny 1000->1000, potions 3->3, hp 44->44
+ok   S02 first A: zeny 1000->950 (-50), potions 3->4
+ok   S02 second A: zeny 950->900 (-50), potions 4->5
+ok   S02 an A release buys nothing (no key-repeat purchase)
+ok   S02 after closing: zeny 1000->900, potions 3->5, hp 44->44
+ok   S03 START opens the Items tab
+ok   S03 A uses one Red Potion while injured: potions 3->2, hp 22->44 (max 44)
+ok   S03 the heal stays inside the client's range (65..97)
+ok   S04 RIGHT switches the shop to the Sell tab
+ok   S04 A sells one: zeny 1000->1025 (+25), potions 3->2
+ok   S05 buying a 50 z potion with 10 z is refused: zeny 10->10, potions 0->0 (msg "Not enough zeny for Red Potion.")
+ok   S06 inventory filled with 24 distinct items
+ok   S06 full bag: 3 new item(s) refused, no charge (msg "Inventory full.")
+ok   S06 full bag: a stacking buy still works: zeny 100000->99950, potions 1->2
+ok   S06 stack at 999: refused, zeny 99950 stays, potions 999 stay
+ok   S07 save after the transactions
+ok   S07 reload: map prt_in, zeny 900, potions 5, pos 6048,5952, hp 44 all equal
+ok   S07 reload: every inventory slot (id and count) is unchanged
+ok   route reached the prontera door cell (134,170) next to warp 3
+ok   route the door takes the player to prt_in (prt_in)
+ok   route the Tool Dealer is on prt_in at (126,123), arrival (131,128)
+ok   route walk to the Tool Dealer and open the shop (distance 10 cells)
+ok   route walk back to prt_in warp 0 (135,128)
+ok   route prt_in warp 0 returns to prontera (prontera, 136,172)
+
+ALL SHOP CHECKS PASSED
+
+=== hostcheck-gcc exit=0 status=PASS ===
+Host integration evidence: /work/build/hostcheck-pfXerfpE
+PASS continuous host loop: 22 checks; six warps, combat, loot, UI economy, save
+PASS cold process reload: separate executable invocation restores saved state
+PASS negative missing-warp: failure detected, no false-green verdict
+PASS negative missing-npc: failure detected, no false-green verdict
+PASS negative skip-buy: failure detected, no false-green verdict
+PASS negative missing-save: failure detected, no false-green verdict
+PASS UI edge poor/normal: 8 checks
+PASS UI edge poor/reload-1: 5 checks
+PASS UI edge poor/reload-2: 5 checks
+PASS UI edge poor/reload-3: 5 checks
+PASS UI edge poor/reload-4: 5 checks
+PASS UI edge poor/reload-5: 5 checks
+PASS UI edge exact/normal: 11 checks
+PASS UI edge exact/reload-1: 5 checks
+PASS UI edge exact/reload-2: 5 checks
+PASS UI edge exact/reload-3: 5 checks
+PASS UI edge exact/reload-4: 5 checks
+PASS UI edge exact/reload-5: 5 checks
+PASS UI edge full/normal: 8 checks
+PASS UI edge full/reload-1: 5 checks
+PASS UI edge full/reload-2: 5 checks
+PASS UI edge full/reload-3: 5 checks
+PASS UI edge full/reload-4: 5 checks
+PASS UI edge full/reload-5: 5 checks
+PASS UI edge stack/normal: 10 checks
+PASS UI edge stack/reload-1: 5 checks
+PASS UI edge stack/reload-2: 5 checks
+PASS UI edge stack/reload-3: 5 checks
+PASS UI edge stack/reload-4: 5 checks
+PASS UI edge stack/reload-5: 5 checks
+PASS UI edge stack-cap/normal: 8 checks
+PASS UI edge stack-cap/reload-1: 5 checks
+PASS UI edge stack-cap/reload-2: 5 checks
+PASS UI edge stack-cap/reload-3: 5 checks
+PASS UI edge stack-cap/reload-4: 5 checks
+PASS UI edge stack-cap/reload-5: 5 checks
+PASS UI edge hold-buy/normal: 8 checks
+PASS UI edge hold-buy/reload-1: 5 checks
+PASS UI edge hold-buy/reload-2: 5 checks
+PASS UI edge hold-buy/reload-3: 5 checks
+PASS UI edge hold-buy/reload-4: 5 checks
+PASS UI edge hold-buy/reload-5: 5 checks
+PASS UI edge cycles/normal: 8 checks
+PASS UI edge cycles/reload-1: 5 checks
+PASS UI edge cycles/reload-2: 5 checks
+PASS UI edge cycles/reload-3: 5 checks
+PASS UI edge cycles/reload-4: 5 checks
+PASS UI edge cycles/reload-5: 5 checks
+PASS UI edge cancel/normal: 10 checks
+PASS UI edge cancel/reload-1: 5 checks
+PASS UI edge cancel/reload-2: 5 checks
+PASS UI edge cancel/reload-3: 5 checks
+PASS UI edge cancel/reload-4: 5 checks
+PASS UI edge cancel/reload-5: 5 checks
+Host integration and all negative cases passed. Evidence: /work/build/hostcheck-pfXerfpE
+
+=== standard-clang exit=1 status=FAIL ===
+
+=== content-clang exit=0 status=PASS ===
+ok   A01 db: assets/db/mobs.rdb + items.rdb load (20 monsters)
+ok   A02 bestiary: Poring is Water/Plant per mob_db.yml
+ok   A02 bestiary: Pupa is Earth/Insect per mob_db.yml
+ok   A02 bestiary: Drops is Fire/Plant per mob_db.yml
+ok   A01 db: Red Potion (501) is known with its client name
+ok   A01 start: the default map is prontera (real content, not playtest.txt)
+ok   A01 start: new-game cell 156,200 (ra y 191) is walkable, player at 156,200
+ok   A01 start: the start cell is not inside a warp
+ok   A01 assets: prontera has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prontera BGM assets/bgm/08.mp3 present
+ok   A01 assets: prontera every decor billboard the .rdec names is on disk
+ok   A01 assets: prontera npc 'Vendor from Milk Ranch' (npc_4_f_01) parses with 8 frames
+ok   A01 assets: prontera npc 'Fruit Gardener' (npc_8_f) parses with 8 frames
+ok   A01 assets: prontera npc 'Butcher' (npc_4_m_barber) parses with 44 frames
+ok   A01 assets: prontera npc 'Flower Girl' (npc_4w_kid) parses with 72 frames
+ok   A01 assets: prontera npc 'Flower Lady' (npc_4_f_01) parses with 8 frames
+ok   A01 assets: prontera npc 'Gift Merchant' (npc_4_f_02) parses with 8 frames
+ok   A01 assets: prontera npc 'Doll Supplier' (npc_4_m_03) parses with 8 frames
+ok   A01 assets: prontera npc 'Vegetable Gardener' (npc_4_f_02) parses with 8 frames
+ok   A01 assets: prt_fild08 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild08 BGM assets/bgm/12.mp3 present
+ok   A01 assets: prt_fild08 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_in has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_in BGM assets/bgm/08.mp3 present
+ok   A01 assets: prt_in every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_in npc 'Wedding Shop Dealer' (npc_1_f_librarygirl) parses with 8 frames
+ok   A01 assets: prt_in npc 'Tool Dealer' (npc_1_m_innkeeper) parses with 8 frames
+ok   A01 assets: prt_in npc 'Weapon Dealer' (npc_1_m_jobguider) parses with 8 frames
+ok   A01 assets: prt_in npc 'Armor Dealer' (npc_1_m_02) parses with 8 frames
+fallback icon   assets/icons/2226.png missing
+ok   A01 assets: prt_in npc 'Weapon Dealer' (npc_1_m_01) parses with 8 frames
+ok   A01 assets: prt_in npc 'Weapon Dealer' (npc_1_f_01) parses with 8 frames
+ok   A01 assets: prt_fild01 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild01 BGM assets/bgm/12.mp3 present
+ok   A01 assets: prt_fild01 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild02 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild02 BGM assets/bgm/05.mp3 present
+ok   A01 assets: prt_fild02 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild03 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild03 BGM assets/bgm/05.mp3 present
+ok   A01 assets: prt_fild03 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild04 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild04 BGM assets/bgm/05.mp3 present
+ok   A01 assets: prt_fild04 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild05 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild05 BGM assets/bgm/12.mp3 present
+ok   A01 assets: prt_fild05 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild05 npc 'Tool Dealer' (npc_4_m_01) parses with 8 frames
+ok   A01 assets: prt_fild06 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild06 BGM assets/bgm/12.mp3 present
+ok   A01 assets: prt_fild06 every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_fild07 has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_fild07 BGM assets/bgm/05.mp3 present
+ok   A01 assets: prt_fild07 every decor billboard the .rdec names is on disk
+ok   A01 assets: izlude has walk grid, info, ground mesh and ground texture
+ok   A01 assets: izlude BGM assets/bgm/26.mp3 present
+ok   A01 assets: izlude every decor billboard the .rdec names is on disk
+ok   A01 assets: izlude_in has walk grid, info, ground mesh and ground texture
+ok   A01 assets: izlude_in BGM assets/bgm/26.mp3 present
+ok   A01 assets: izlude_in every decor billboard the .rdec names is on disk
+ok   A01 assets: izlude_in npc 'Weapon Dealer' (npc_1_f_maria) parses with 8 frames
+ok   A01 assets: izlude_in npc 'Armor Dealer' (npc_1_m_siz) parses with 8 frames
+fallback icon   assets/icons/2226.png missing
+ok   A01 assets: prt_church has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_church BGM assets/bgm/10.mp3 present
+ok   A01 assets: prt_church every decor billboard the .rdec names is on disk
+ok   A01 assets: prt_church npc 'Nun' (npc_1_f_priest) parses with 8 frames
+ok   A01 assets: prt_castle has walk grid, info, ground mesh and ground texture
+ok   A01 assets: prt_castle BGM assets/bgm/09.mp3 present
+ok   A01 assets: prt_castle every decor billboard the .rdec names is on disk
+ok   A01 assets: player, drop and all 20 monster sprites parse (no placeholder sprites)
+fallback wav    assets/wav/pupa_attack.wav missing
+fallback wav    assets/wav/poporing_attack.wav missing
+fallback wav    assets/wav/thief_bug_egg_attack.wav missing
+fallback wav    assets/wav/thief_bug_attack.wav missing
+fallback wav    assets/wav/rocker_attack.wav missing
+fallback wav    assets/wav/smokie_attack.wav missing
+fallback wav    assets/wav/blue_plant_attack.wav missing
+fallback wav    assets/wav/green_plant_attack.wav missing
+fallback wav    assets/wav/shining_plant_attack.wav missing
+fallback wav    assets/wav/black_mushroom_attack.wav missing
+fallback wav    assets/wav/vocal_attack.wav missing
+fallback wav    assets/wav/eclipse_attack.wav missing
+fallback wav    assets/wav/drops_attack.wav missing
+fallback wav    assets/wav/choco_attack.wav missing
+fallback wav    assets/wav/pupa_damage.wav missing
+fallback wav    assets/wav/poporing_damage.wav missing
+fallback wav    assets/wav/thief_bug_egg_damage.wav missing
+fallback wav    assets/wav/rocker_damage.wav missing
+fallback wav    assets/wav/smokie_damage.wav missing
+fallback wav    assets/wav/lunatic_damage.wav missing
+fallback wav    assets/wav/blue_plant_damage.wav missing
+fallback wav    assets/wav/green_plant_damage.wav missing
+fallback wav    assets/wav/shining_plant_damage.wav missing
+fallback wav    assets/wav/black_mushroom_damage.wav missing
+fallback wav    assets/wav/vocal_damage.wav missing
+fallback wav    assets/wav/eclipse_damage.wav missing
+fallback wav    assets/wav/drops_damage.wav missing
+fallback wav    assets/wav/choco_damage.wav missing
+fallback wav    assets/wav/poporing_die.wav missing
+fallback wav    assets/wav/thief_bug_egg_die.wav missing
+fallback wav    assets/wav/thief_bug_die.wav missing
+fallback wav    assets/wav/rocker_die.wav missing
+fallback wav    assets/wav/smokie_die.wav missing
+fallback wav    assets/wav/blue_plant_die.wav missing
+fallback wav    assets/wav/green_plant_die.wav missing
+fallback wav    assets/wav/shining_plant_die.wav missing
+fallback wav    assets/wav/black_mushroom_die.wav missing
+fallback wav    assets/wav/vocal_die.wav missing
+fallback wav    assets/wav/eclipse_die.wav missing
+fallback wav    assets/wav/drops_die.wav missing
+fallback wav    assets/wav/choco_die.wav missing
+A01 assets: 12/12 UI chrome pieces staged
+A01 assets: 43 optional file(s) missing (game uses a placeholder or silence for each, named above)
+ok   B01 portal: the client warp sprite parses with at least one frame (tools/ro_convert.py --actions 0)
+ok   B01 decor: prontera.rdec parses inside the 312x392 map (placements and anchors in range)
+ok   B01 decor: prontera has 249 types / 1302 placements, 0 empty bitmaps
+ok   B01 npc: prontera draws a sprite with frames for all 8 NPCs (0 without)
+ok   B01 npc: prontera NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prontera every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prontera every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild08.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild08 has 67 types / 577 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild08 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild08 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild08 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild08 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_in.rdec parses inside the 300x200 map (placements and anchors in range)
+ok   B01 decor: prt_in has 284 types / 637 placements, 0 empty bitmaps
+ok   B01 npc: prt_in draws a sprite with frames for all 6 NPCs (0 without)
+ok   B01 npc: prt_in NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_in every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_in every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild01.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild01 has 157 types / 1244 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild01 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild01 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild01 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild01 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild02.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild02 has 277 types / 1462 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild02 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild02 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild02 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild02 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild03.rdec parses inside the 400x300 map (placements and anchors in range)
+ok   B01 decor: prt_fild03 has 222 types / 1074 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild03 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild03 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild03 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild03 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild04.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild04 has 9 types / 317 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild04 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild04 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild04 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild04 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild05.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild05 has 108 types / 934 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild05 draws a sprite with frames for all 1 NPCs (0 without)
+ok   B01 npc: prt_fild05 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild05 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild05 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild06.rdec parses inside the 380x340 map (placements and anchors in range)
+ok   B01 decor: prt_fild06 has 237 types / 986 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild06 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild06 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild06 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild06 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_fild07.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_fild07 has 53 types / 727 placements, 0 empty bitmaps
+ok   B01 npc: prt_fild07 draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_fild07 NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_fild07 every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_fild07 every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: izlude.rdec parses inside the 268x300 map (placements and anchors in range)
+ok   B01 decor: izlude has 158 types / 444 placements, 0 empty bitmaps
+ok   B01 npc: izlude draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: izlude NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: izlude every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: izlude every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: izlude_in.rdec parses inside the 200x200 map (placements and anchors in range)
+ok   B01 decor: izlude_in has 113 types / 327 placements, 0 empty bitmaps
+ok   B01 npc: izlude_in draws a sprite with frames for all 2 NPCs (0 without)
+ok   B01 npc: izlude_in NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: izlude_in every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: izlude_in every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_church.rdec parses inside the 200x200 map (placements and anchors in range)
+ok   B01 decor: prt_church has 55 types / 145 placements, 0 empty bitmaps
+ok   B01 npc: prt_church draws a sprite with frames for all 1 NPCs (0 without)
+ok   B01 npc: prt_church NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_church every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_church every NPC stands on a walkable foot cell (0 blocked)
+ok   B01 decor: prt_castle.rdec parses inside the 400x400 map (placements and anchors in range)
+ok   B01 decor: prt_castle has 164 types / 708 placements, 0 empty bitmaps
+ok   B01 npc: prt_castle draws a sprite with frames for all 0 NPCs (0 without)
+ok   B01 npc: prt_castle NPC cells inside the map and reachable (0 outside, 0 stranded)
+ok   B01 npc: prt_castle every .act frame puts its feet origin inside the frame (0 out of range)
+ok   B01 npc: prt_castle every NPC stands on a walkable foot cell (0 blocked)
+ok   A02 prontera: all 20 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild08: all 4 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_in: all 27 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild01: all 3 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild02: all 5 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild03: all 1 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild04: all 3 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild05: all 6 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild06: all 2 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_fild07: all 4 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 izlude: all 3 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 izlude_in: all 11 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_church: all 5 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 prt_castle: all 25 warps lead to a walkable cell near their target, no loop while standing 3 s
+ok   A02 stand 4 cells north of the south gate
+ok   A02 walking south enters prt_fild08 (140 monsters)
+ok   A02 level, zeny, stats and inventory unchanged by the warp
+ok   A06 save on prt_fild08
+ok   A06 reload (map path prontera: the save names its map)
+ok   A06 map, position and facing survive (prt_fild08 8160,1152)
+ok   A06 level/EXP, zeny, stats, status points, item ids/counts, HP/SP and kills survive
+ok   A06 respawn point survives (prontera 156,196)
+ok   A06 monster table matches the map (140)
+ok   A03 prontera loads for the respawn point
+ok   A03 death in prt_fild08 respawns in prontera ("You died. Respawned at prontera.")
+ok   A03 at the respawn point 156,200
+ok   A03 HP refilled; level, EXP, zeny and inventory kept (no death penalty)
+ok   A03 after respawn no target from the old map
+ok   A02 prontera -> prt_in (Tool Dealer building)
+ok   A04 Tool Dealer is in prt_in
+ok   A02 prt_in -> prontera
+ok   A04 next to the Tool Dealer
+ok   A04 Red Potion sold here, buy 50 z, sell 25 z
+ok   A04 buy 3 Red Potion: 1000 -> 850 zeny, count 0 -> 3
+ok   A04 too little zeny for 2 Yellow Potion: refused, no charge
+ok   A04 inventory filled with 24 distinct items
+ok   A04 full inventory: new item refused, no charge ("Inventory full.")
+ok   A04 full inventory: stacking buy still works
+ok   A04 stack at 999: refused, no charge, no extra item
+ok   A04 sell 2 Red Potion: +50 zeny exactly, count 3 -> 1
+ok   A04 selling more than owned: refused, nothing changes
+ok   A04 using the last Red Potion while injured: HP 1 -> 44, count 1 -> 0
+ok   A08 20 cycles prontera -> prt_fild08 -> prontera -> prt_in -> prontera (80 warps)
+ok   A08 map_gen +2 per step (placement on the warp + the warp: renderer/audio reload), 160
+ok   A08 progression unchanged after 80 warps
+ALL CONTENT CHECKS PASSED: 199/199 content checks passed
+
+=== shops-clang exit=0 status=PASS ===
+ok   S01 B next to the Tool Dealer opens the shop (paused=1, npc=1)
+ok   S01 open+close changes nothing: zeny 1000->1000, potions 3->3, hp 44->44
+ok   S02 first A: zeny 1000->950 (-50), potions 3->4
+ok   S02 second A: zeny 950->900 (-50), potions 4->5
+ok   S02 an A release buys nothing (no key-repeat purchase)
+ok   S02 after closing: zeny 1000->900, potions 3->5, hp 44->44
+ok   S03 START opens the Items tab
+ok   S03 A uses one Red Potion while injured: potions 3->2, hp 22->44 (max 44)
+ok   S03 the heal stays inside the client's range (65..97)
+ok   S04 RIGHT switches the shop to the Sell tab
+ok   S04 A sells one: zeny 1000->1025 (+25), potions 3->2
+ok   S05 buying a 50 z potion with 10 z is refused: zeny 10->10, potions 0->0 (msg "Not enough zeny for Red Potion.")
+ok   S06 inventory filled with 24 distinct items
+ok   S06 full bag: 3 new item(s) refused, no charge (msg "Inventory full.")
+ok   S06 full bag: a stacking buy still works: zeny 100000->99950, potions 1->2
+ok   S06 stack at 999: refused, zeny 99950 stays, potions 999 stay
+ok   S07 save after the transactions
+ok   S07 reload: map prt_in, zeny 900, potions 5, pos 6048,5952, hp 44 all equal
+ok   S07 reload: every inventory slot (id and count) is unchanged
+ok   route reached the prontera door cell (134,170) next to warp 3
+ok   route the door takes the player to prt_in (prt_in)
+ok   route the Tool Dealer is on prt_in at (126,123), arrival (131,128)
+ok   route walk to the Tool Dealer and open the shop (distance 10 cells)
+ok   route walk back to prt_in warp 0 (135,128)
+ok   route prt_in warp 0 returns to prontera (prontera, 136,172)
+
+ALL SHOP CHECKS PASSED
+
+=== hostcheck-clang exit=0 status=PASS ===
+Host integration evidence: /work/build/hostcheck-CZeJ3G6a
+PASS continuous host loop: 22 checks; six warps, combat, loot, UI economy, save
+PASS cold process reload: separate executable invocation restores saved state
+PASS negative missing-warp: failure detected, no false-green verdict
+PASS negative missing-npc: failure detected, no false-green verdict
+PASS negative skip-buy: failure detected, no false-green verdict
+PASS negative missing-save: failure detected, no false-green verdict
+PASS UI edge poor/normal: 8 checks
+PASS UI edge poor/reload-1: 5 checks
+PASS UI edge poor/reload-2: 5 checks
+PASS UI edge poor/reload-3: 5 checks
+PASS UI edge poor/reload-4: 5 checks
+PASS UI edge poor/reload-5: 5 checks
+PASS UI edge exact/normal: 11 checks
+PASS UI edge exact/reload-1: 5 checks
+PASS UI edge exact/reload-2: 5 checks
+PASS UI edge exact/reload-3: 5 checks
+PASS UI edge exact/reload-4: 5 checks
+PASS UI edge exact/reload-5: 5 checks
+PASS UI edge full/normal: 8 checks
+PASS UI edge full/reload-1: 5 checks
+PASS UI edge full/reload-2: 5 checks
+PASS UI edge full/reload-3: 5 checks
+PASS UI edge full/reload-4: 5 checks
+PASS UI edge full/reload-5: 5 checks
+PASS UI edge stack/normal: 10 checks
+PASS UI edge stack/reload-1: 5 checks
+PASS UI edge stack/reload-2: 5 checks
+PASS UI edge stack/reload-3: 5 checks
+PASS UI edge stack/reload-4: 5 checks
+PASS UI edge stack/reload-5: 5 checks
+PASS UI edge stack-cap/normal: 8 checks
+PASS UI edge stack-cap/reload-1: 5 checks
+PASS UI edge stack-cap/reload-2: 5 checks
+PASS UI edge stack-cap/reload-3: 5 checks
+PASS UI edge stack-cap/reload-4: 5 checks
+PASS UI edge stack-cap/reload-5: 5 checks
+PASS UI edge hold-buy/normal: 8 checks
+PASS UI edge hold-buy/reload-1: 5 checks
+PASS UI edge hold-buy/reload-2: 5 checks
+PASS UI edge hold-buy/reload-3: 5 checks
+PASS UI edge hold-buy/reload-4: 5 checks
+PASS UI edge hold-buy/reload-5: 5 checks
+PASS UI edge cycles/normal: 8 checks
+PASS UI edge cycles/reload-1: 5 checks
+PASS UI edge cycles/reload-2: 5 checks
+PASS UI edge cycles/reload-3: 5 checks
+PASS UI edge cycles/reload-4: 5 checks
+PASS UI edge cycles/reload-5: 5 checks
+PASS UI edge cancel/normal: 10 checks
+PASS UI edge cancel/reload-1: 5 checks
+PASS UI edge cancel/reload-2: 5 checks
+PASS UI edge cancel/reload-3: 5 checks
+PASS UI edge cancel/reload-4: 5 checks
+PASS UI edge cancel/reload-5: 5 checks
+Host integration and all negative cases passed. Evidence: /work/build/hostcheck-CZeJ3G6a
+
+=== test_devtest_expectations exit=0 status=PASS ===
+
+=== test_devtest_expectations-O exit=0 status=PASS ===
+
+=== test_device_harness exit=0 status=PASS ===
+
+=== test_device_harness-O exit=0 status=PASS ===
+
+=== test_board exit=0 status=PASS ===
+ERROR: ENG-001 is blocked, not ready; use --force to override
+Claimed ENG-001 for codex. Regenerated BOARD.md.
+Claimed ENG-001 for codex. Regenerated BOARD.md.
+[
+  {
+    "id": "ENG-001",
+    "title": "A card",
+    "status": "claimed",
+    "owner": "codex",
+    "lane": "engine",
+    "milestone": "M3",
+    "priority": "normal",
+    "gate": "automated",
+    "depends-on": [],
+    "pr": null,
+    "file": "ENG-001-card.md"
+  }
+]
+Released ENG-001 back to Ready.
+ENG-001 is in review. Regenerated BOARD.md; open a PR with the evidence.
+ERROR: ENG-001 is already done; finish cannot reopen it
+ERROR: ENG-001 still has 1 unchecked acceptance box(es); tick them or leave the card in review
+Wrote BOARD.md from 3 cards.
+3 cards valid; BOARD.md is current.
+
+=== test_board-O exit=0 status=PASS ===
+ERROR: ENG-001 is blocked, not ready; use --force to override
+Claimed ENG-001 for codex. Regenerated BOARD.md.
+Claimed ENG-001 for codex. Regenerated BOARD.md.
+[
+  {
+    "id": "ENG-001",
+    "title": "A card",
+    "status": "claimed",
+    "owner": "codex",
+    "lane": "engine",
+    "milestone": "M3",
+    "priority": "normal",
+    "gate": "automated",
+    "depends-on": [],
+    "pr": null,
+    "file": "ENG-001-card.md"
+  }
+]
+Released ENG-001 back to Ready.
+ENG-001 is in review. Regenerated BOARD.md; open a PR with the evidence.
+ERROR: ENG-001 is already done; finish cannot reopen it
+ERROR: ENG-001 still has 1 unchecked acceptance box(es); tick them or leave the card in review
+Wrote BOARD.md from 3 cards.
+3 cards valid; BOARD.md is current.
+
+=== test_physical_evidence exit=0 status=PASS ===
+
+=== test_physical_evidence-O exit=0 status=PASS ===
+
+=== test_local_client_inputs exit=0 status=PASS ===
+
+=== test_local_client_inputs-O exit=0 status=PASS ===
+
+=== test_stage_local_client_inputs exit=0 status=PASS ===
+
+=== test_stage_local_client_inputs-O exit=0 status=PASS ===
+
+=== shellcheck exit=0 status=PASS ===

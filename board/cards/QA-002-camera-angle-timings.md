@@ -4,12 +4,13 @@ title: Record all eight camera-angle device timings
 milestone: M1
 lane: evidence
 priority: normal
-status: backlog
+status: blocked
 owner: unclaimed
 gate: automated
 depends-on: [PKG-007, QA-017]
-evidence: []
-updated: 2026-11-15
+evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
+blocked-by: named current package and reachable Miyoo; device phase remains deferred
+updated: 2026-11-20
 ---
 
 ## Goal
@@ -49,3 +50,7 @@ measured number instead of an assumption.
   correctly reports the copied cache chunk. Data:
   `playtest-results/2026-11-13-expanded-harness/2ec179f/`. The `prontera` and
   `prt_in` angles are still **NOT RUN**, so the card stays open.
+
+## Overdracht 20 november 2026
+
+Hostshop- en contentcontroles PASS zijn aanvullend bewijs. Deze kaart vraagt echte apparaatmetingen; die zijn NIET uitgevoerd. Gebruik de benoemde actuele package en docs/device-harness-hardening.md; geen oude installed helper of herhaalde blinde startupretries.

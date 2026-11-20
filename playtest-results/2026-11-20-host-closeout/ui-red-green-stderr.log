@@ -1,0 +1,4 @@
+
+=== RED-before-bonus-display exit=1 status=FAIL ===
+
+=== GREEN-after-bonus-display exit=0 status=PASS ===

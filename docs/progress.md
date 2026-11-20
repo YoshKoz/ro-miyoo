@@ -1,6 +1,14 @@
 # Progress
 
-## Current status — 2026-11-13
+## Actuele stand — 20 november 2026
+
+De huidige 14-map-slice is op Linux/WSL getest. PR #88/#90/#91 zijn gemerged. De hostafrondingskandidaat bij issue #92 bevat aanvullende grens-, offline-font- en screenshotreparaties plus Status-jobbonussen. Die kandidaat blijft **in review**: na de laatste UI-wijziging zijn beide strikte standaardsuites PASS; de volledige SDL/golden ronde moet op die eindhead worden herhaald.
+
+Novice → Swordman (JLv10) → Knight (JLv40+) en save/load zijn hostgetest. De huidige skills volgen automatisch job/joblevel; een vrije skillboom en complete class-art/wereldinrichting zijn aparte backlog. Realtime mapfades blijven actief; alleen still captures slaan de presentatieovergang over. Zie de actuele GitHub-PR bij issue #92 en [OPENSTAAND.md](OPENSTAAND.md) voor de opvolger.
+
+Huidige Miyoo-, Windows/MSYS2- en GitHub-Actions-acceptatie zijn niet uit deze hostresultaten afgeleid. De onderstaande stand uit 2026-11-13 is historische context.
+
+## Historische stand — 2026-11-13
 
 The game has a working Prontera and field slice with combat, drops, shops, stats, saving, menus and audio support. Full job progression and broader content are unfinished.
 
