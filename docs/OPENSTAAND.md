@@ -26,7 +26,7 @@ Host/dummy-SDL- en sanitizer-RAM zijn geen Miyoo-meting. Leakdetectie stond uit,
 | Werk | Eigenaar / volgende actie | Exclusieve bestanden |
 |---|---|---|
 | PIPE-032 | **Done, PR #98**; bronclaim vrijgegeven | Geen actieve implementatie; regressies blijven verplicht bij wijzigingen |
-| Gedeelde instructies/status | Codex is integrator voor de actieve QA-035-claim; na merge expliciete overdracht | SAMENWERKING.md, OPENSTAAND.md, progress.md, CHANGELOG.md, gegenereerd BOARD.md |
+| Gedeelde instructies/status | QA-035 afgerond; volgende integrator vóór gedeelde edits expliciet bevestigen | SAMENWERKING.md, OPENSTAAND.md, progress.md, CHANGELOG.md, gegenereerd BOARD.md |
 | Windows #84/#93 | Andere AI kan raw bewijs onderzoeken na zichtbare claim; eerst scope bevestigen | eigen bewijs/issue; eventuele core/savefix apart reserveren |
 | VIS-033 / assets / regio | Nog geen implementatieclaim; na PIPE-032 expliciet reserveren | alleen de betreffende kaart/Track B-touchpoints |
 | Apparaat-/fysiek werk | Aangewezen LAN/Miyoo-AI voor metingen; Yoshi voor hand-play | bestaande device-/playtestprocedures; geen overlap met actieve converterbestanden |
@@ -79,21 +79,28 @@ De huidige Codex-sessie heeft geen volgende implementatie geclaimd. PKG-034 is h
 
 ## QA-035 — huidige playtestvoorbereiding
 
-Nieuwe expliciete opdracht: Codex bereidt een private kit met native wegwerpsaves,
+Afgerond via PR #100: Codex heeft een private-kitworkflow geleverd met native wegwerpsaves,
 actuele routes/prijzen, sessie-/build-/launcher/lib-identiteiten, onveranderde captures,
-statevergelijkingen en beperkte GitHub-export voor. Uitvoering en grenzen staan in
-[PLAYTEST-AI.md](PLAYTEST-AI.md); status/testbewijs in de QA-035-kaart. Dit verandert
+statevergelijkingen en beperkte GitHub-export. Uitvoering en grenzen staan in
+[PLAYTEST-AI.md](PLAYTEST-AI.md); status Done en testbewijs in de QA-035-kaart. Dit verandert
 geen spelgedrag en levert hier geen ARM-build of fysieke PASS op.
 
 Volgende AI: lees altijd eerst actuele SAMENWERKING en #92, dan PLAYTEST-AI.
 PKG-034 bouwen op de bestaande SDK-host; eigen bewijsclaim, geen overlap met
-Codex' kit-/gedeelde-docsclaim. Daarna aangewezen device-AI voor preflight/shops/24
+andere actuele claims. Codex' bronclaim is afgerond. Daarna aangewezen device-AI voor preflight/shops/24
 camera's en Yoshi voor P01–P06, corrupt-save-geval en vijf Onion-cycli. Een
 basistest of mechanisch consistent dossier sluit niet alle overige kaarten.
 
-QA-035-reviewstand: 35 brede + 11 gerichte hostuitvoeringen PASS, waaronder
+QA-035-geaccepteerd via [PR #100](https://github.com/YoshKoz/ro-miyoo/pull/100): 35 brede + 11 gerichte hostuitvoeringen PASS, waaronder
 36 nieuwe bewijstests normaal/-O en vijf native fixture-roundtrips per compiler.
 Bewijs: [QA-035](../playtest-results/2026-11-20-qa035/RESULTS.md). Nieuwe fysieke
 uitvoerhandleiding: [PLAYTEST-AI.md](PLAYTEST-AI.md). Kitvoorbereiding is hostwerk;
-PKG-034 en apparaat-/fysieke kaarten blijven open. Bronclaim gaat pas na de
-werkelijke acceptatie/merge vrij; geen andere AI wijzigt deze bestanden tegelijk.
+PKG-034 en apparaat-/fysieke kaarten blijven open. De werkelijke merge is bevestigd; de bronclaim is vrij. Een nieuwe integrator
+wordt vóór gedeelde documentwijzigingen zichtbaar benoemd.
+
+**Eerstvolgende uitvoerder:** AI op de al werkende SDK-host claimt PKG-034;
+leest PLAYTEST-AI, bouwt actuele schone bron, maakt private kit en vult de
+automatisch gegenereerde build-record.template.json met werkelijke metingen.
+Binden -> afzonderlijke device-preflight -> Yoshi één fysieke opdracht tegelijk.
+Publiceer ook mislukkingen/onvolledige resultaten in een eigen bewijs-PR;
+verify-public exit 0 is mechanische consistentie, geen fysieke waarheid.
