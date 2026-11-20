@@ -4,7 +4,7 @@ Stand 20 november 2026. Gelezen basis-main voor PKG-034 `9951140e532387350f3b1ad
 
 ## Nieuwe uitvoeringsserie vóór de volgende downloadoverdracht
 
-[Vijf grote pakketten](VIJF-WERKPAKKETTEN.md): QA-036 gezamenlijke PRintegratie -> ART-037 jobbodies -> ART-038 gronddrops -> ART-039 headgear -> QA-040 volledige slice-/stress-/pakketronde. Kaarten/BOARD zijn de statusbron; alleen QA-036 is startbaar, de overige vier wachten op hun voorganger. Planning is geen gebouwde feature of geslaagde test. Gedeelde render-/stagingbestanden worden na elkaar geclaimd. Nieuwe testbundels blijven lokaal tot een latere uploadopdracht; oude fysieke test blijft apart.
+[Vijf grote pakketten](VIJF-WERKPAKKETTEN.md): QA-036 gezamenlijke PRintegratie -> ART-037 jobbodies -> ART-038 gronddrops -> ART-039 headgear -> QA-040 volledige slice-/stress-/pakketronde. Kaarten/BOARD zijn de statusbron; de vijf pakketten zijn exclusief aan Codex toegewezen; alleen QA-036 is actief, de overige vier wachten op hun voorganger. Planning is geen gebouwde feature of geslaagde test. Gedeelde render-/stagingbestanden worden na elkaar geclaimd. Nieuwe testbundels blijven lokaal tot een latere uploadopdracht; oude fysieke test blijft apart.
 
 ## Waar staan we richting een stabiele eerste Miyoo-versie?
 

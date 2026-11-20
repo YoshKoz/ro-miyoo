@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-20 — exclusieve uitvoering vijf pakketten bij Codex
+
+- Op eigenaarverzoek de vijf geplande pakketten aan codex-five-execution-20261120 toegewezen; alleen QA-036 actief. Andere AI behoudt oude fysieke test, geen overlappende bronuitvoering. Nieuwe downloads blijven lokaal.
+
 ## 2026-11-20 — vijf concrete vervolgpakketten gepland
 
 - Vijf gekoppelde kaarten met scope, broninvoer, afhankelijkheden, tests en acceptatie: gezamenlijke PRintegratie, jobbodies, gronddrops, headgear en de veertien-kaarten-/stress-/kandidaatronde.
