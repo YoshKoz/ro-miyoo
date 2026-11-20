@@ -261,9 +261,14 @@ worden gecontroleerd; nog geen actuele ARM-package op deze WSL en geen fysieke
 waarnemingen. PKG-034 en de bestaande device-/fysieke kaarten blijven hun eigen
 afhankelijkheden houden. Geen stage gate gesloten door deze voorbereiding.
 
-QA-035-reviewstand: 35 brede + 11 gerichte hostuitvoeringen PASS, waaronder
+QA-035-geaccepteerd en gemerged via PR #100: 35 brede + 11 gerichte hostuitvoeringen PASS, waaronder
 36 nieuwe bewijstests normaal/-O en vijf native fixture-roundtrips per compiler.
 Bewijs: [QA-035](../playtest-results/2026-11-20-qa035/RESULTS.md). Nieuwe fysieke
 uitvoerhandleiding: [PLAYTEST-AI.md](PLAYTEST-AI.md). Kitvoorbereiding is hostwerk;
-PKG-034 en apparaat-/fysieke kaarten blijven open. Bronclaim gaat pas na de
-werkelijke acceptatie/merge vrij; geen andere AI wijzigt deze bestanden tegelijk.
+PKG-034 en apparaat-/fysieke kaarten blijven open. Bronclaim is na de bevestigde merge vrijgegeven. Volgende eigenaar reserveert
+PKG-034 op de bestaande SDK-host; fysiek werk blijft afzonderlijk.
+
+QA-035 staat Done als **hostvoorbereiding**: 26 Done, 8 Blocked, 1 Backlog
+op deze bordstand. De fysieke en SDK-afhankelijkheden blijven zichtbaar; geen
+nieuwe milestone gesloten. Start andere AI: SAMENWERKING -> PLAYTEST-AI ->
+PKG-034/actuele reservering, dan aparte device- en Yoshi-sessies.

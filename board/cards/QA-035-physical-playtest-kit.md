@@ -4,11 +4,12 @@ title: Prepare reproducible physical playtest kit and AI evidence handoff
 milestone: M6
 lane: evidence
 priority: high
-status: review
+status: done
 owner: codex-playtest-20261120
 gate: automated
 claimed-at: 2026-11-20
 depends-on: []
+pr: 100
 evidence: [playtest-results/2026-11-20-qa035/RESULTS.md]
 updated: 2026-11-20
 ---
@@ -36,3 +37,11 @@ Base main a74446a87f67b81d822926e55db1bced78d5d25d; branch feat/qa035-physical-p
 ## Boundaries and next executor
 
 No engine runtime/game logic, existing saves/primary repositories, model configuration or SDK installation changes. Private assets/saves/ZIP/routes remain outside Git. PKG-034 requires the existing SDK host, then the appointed device AI and Yoshi execute their distinct gates. Host proof cannot mark those cards Done. Results/fixes use separate visible claims; shared docs have one integrator.
+
+## Accepted merge
+
+Host preparation accepted and merged via PR #100, merge 2468b0de1ad6228ed6156dc91438db8153a7cae4.
+35 broad + 11 final host groups PASS; 7 additional exact-publication checks PASS;
+all 133 published changed blobs match local evidence/source. See own ACCEPTED.json.
+Done applies only to this host-preparation card. No SDK/device/physical gate closed.
+Source claim released after status integration; next executor follows docs/PLAYTEST-AI.md.
