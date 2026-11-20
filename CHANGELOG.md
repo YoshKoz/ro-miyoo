@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-20 — vijf concrete vervolgpakketten gepland
+
+- Vijf gekoppelde kaarten met scope, broninvoer, afhankelijkheden, tests en acceptatie: gezamenlijke PRintegratie, jobbodies, gronddrops, headgear en de veertien-kaarten-/stress-/kandidaatronde.
+- Eén WIP en expliciete opeenvolging voor gedeelde renderer/staging; bestaande PRauteurs en Yoshi's oude fysieke kandidaat blijven apart. Geen runtimewijziging of implementatie-PASS met deze planning; nieuwe downloads worden nog niet geüpload.
+
 ## 2026-11-20 — VIS-033 cameragericht decor (PR107)
 
 - Nieuwe RDE4-camera-aanzichten voor gebouwen en GND-wanden met behouden wereldanker, gedeelde schaal en per-view culling; RDE3 blijft ondersteund. Eén resident view per type en harde 6MiB RDE4-cache.
