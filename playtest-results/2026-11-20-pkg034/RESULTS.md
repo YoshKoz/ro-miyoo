@@ -39,3 +39,13 @@ Host package changes: five necessary autotools packages plus three qemu-user/bas
 The ~142MiB ZIP, complete assets/font inventory, accelerated saves and route geometry remain **private**, not in Git. CANDIDATE.json exposes only source/package/binary/runtime identities and code/build logs. Original staged assets are preserved. The SDK bootstrap is repeatable; `.a` mtimes mean archive hashes identify an installation, not bitwise reproducibility of independent builds.
 
 After accepted merge, regenerate the current-main package/kit and record that exact receipt in the final handoff; no old binary silently becomes current. Yoshi's AI reads current main SAMENWERKING -> PLAYTEST-AI and reserves its own evidence. Use the named binary/ZIP and private kit, run designated device preflight/shops/24 camera cases, then Yoshi's six physical phases, corrupt-save case and five Onion cycles. SDK readiness does not close QA-001/002/003, ENG-012 or DEV-004/005/006. No device operation in this task.
+
+## Accepted integration
+
+PR #102 is actually merged: `51449bfb6a57ff56a03128a76c9b15a425d9c3c6`.
+All 203 changed remote blobs match reviewed local files. ACCEPTED.json links the
+exact review and records scope. PKG-034 is Done for SDK/host/ARM-ISA preparation;
+no physical/device card or milestone closed. The source claim is released.
+After status integration, a private current-main package/kit with its exact new
+source identity is generated and linked in issue #92; do not silently mix it
+with this earlier named candidate. Installed SDK inputs remain the same.

@@ -4,11 +4,12 @@ title: Build current accepted main with the existing pinned Miyoo SDK
 milestone: M0
 lane: packaging
 priority: high
-status: review
+status: done
 owner: codex-pkg034-wsl-20261120
 gate: automated
 claimed-at: 2026-11-20
 depends-on: [PIPE-032]
+pr: 102
 evidence: [playtest-results/2026-11-20-pipe032/target-build-preflight.json, playtest-results/2026-11-20-pipe032/existing-wsl-build-hosts.json, playtest-results/2026-11-20-pkg034/RESULTS.md]
 updated: 2026-11-20
 ---
@@ -31,11 +32,17 @@ Build current accepted source with the pinned Miyoo SDK/SDL. New explicit owner 
 
 ## Next executor
 
-An AI on the existing SDK host first records its own preflight. If prerequisites exist, coordinator moves this card Ready and executor claims it; do not force a claim or reinstall to hide this WSL-local blocker. Device work remains subject to the agreed phase; no SSH/deployment/release from this card alone.
+SDK setup/current candidate host acceptance is Done via PR #102. Use the existing
+local env.sh and verify; do not reinstall working tools. The designated device AI
+reserves its own preflight/shops/camera evidence, then Yoshi performs physical
+checks according to docs/PLAYTEST-AI.md. No device card was closed here.
 
-## Lokale preflight en startpunt opvolger
+## Historical preflight before the newly authorized installation
 
-De huidige main is hostgeaccepteerd. In deze Ubuntu-WSL ontbreken de effectieve MIYOO_CROSS-compiler, MIYOO_SYSROOT en SDLC/install/lib/libSDL2.a; Windows wsl --list vond alleen Ubuntu. Dit is geen afwezigheidsclaim over andere hosts. Gebruik de al werkende SDK-host en de bestaande BUILD.md-procedure; deze sessie installeert geen SDK en start geen apparaatwerk. PIPE-032 is daadwerkelijk gemerged, dus die afhankelijkheid is voldaan. Claim na succesvolle eigen preflight en zichtbare coördinatorbevestiging.
+The original effective compiler/sysroot/SDL paths were absent. The owner then
+explicitly authorized local setup on this WSL Ubuntu; the previous existing-host
+restriction was superseded for this task. Full raw failure/success logs remain
+in the evidence dossier. Current paths and usage are in BUILD.md/env.sh.
 
 ## Nieuwe expliciete opdracht en reservering
 
@@ -66,3 +73,11 @@ onder Cortex-A7 QEMU; strikte game-ARM-build/package/closure en echte kitbinding
 Bewijs: playtest-results/2026-11-20-pkg034/RESULTS.md. SDK/scriptbeperkingen en
 oude mislukkingen blijven expliciet zichtbaar. Alleen host-/ARM-ISA-acceptatie,
 geen apparaat- of fysieke PASS; kaart nu review, Done pas na echte merge.
+
+## Accepted merge
+
+Actually merged PR #102: 51449bfb6a57ff56a03128a76c9b15a425d9c3c6.
+23 final groups PASS, 16 SDK/five ZIP tests normally/-O, 522 actual ARM core
+checks, strict ARM game/package/closure and real playtest binding. All 203
+published changed blobs verified against local files. Only host/ARM-ISA scope;
+physical/device NOT RUN. Completed source claim released after status integration.
