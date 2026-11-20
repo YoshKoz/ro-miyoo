@@ -1,6 +1,6 @@
 ---
 id: DEV-006
-title: M06 physical - repeated launch and quit through Onion
+title: P06 physical - repeated launch and quit through Onion
 milestone: M6
 lane: device
 priority: normal
@@ -10,7 +10,7 @@ gate: physical
 depends-on: []
 blocked-by: owner hand-play on the device
 evidence: []
-updated: 2026-11-14
+updated: 2026-11-20
 ---
 
 ## Goal
@@ -33,3 +33,12 @@ time, with no leftover process, black screen or lost save.
 ## Notes
 
 - Sound was already confirmed by listening at PR #22; do not ask for that test again.
+
+## Huidige uitvoerprocedure
+
+Lees actuele main docs/SAMENWERKING.md en daarna docs/PLAYTEST-AI.md. Nieuwe
+rondes gebruiken de kit met volledige kandidaatidentiteit, unieke sessies,
+ongewijzigde ruwe captures en allowlisted GitHub-export. De oude losse
+structurele checker is alleen voor historische dossiers. Mechanische exit 0
+is geen fysieke PASS; Yoshi en reviewer bevestigen de inhoud. Deze kaart
+blijft blocked: QA-035-hostvoorbereiding levert geen apparaatwaarneming.

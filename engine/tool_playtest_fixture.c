@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <direct.h>
+#endif
 
 static void quoted(const char *s) {
     putchar('"');
@@ -69,7 +72,12 @@ static int shop(RoWorld *w) {
 }
 static int make(const char *assets, const char *out, const char *map) {
     (void)assets;
-    if (mkdir(out, 0700) != 0) { perror("new fixture directory required"); return 1; }
+#ifdef _WIN32
+    int made = _mkdir(out);
+#else
+    int made = mkdir(out, 0700);
+#endif
+    if (made != 0) { perror("new fixture directory required"); return 1; }
     const char *names[] = {"fresh.dat", "shop-ready.dat", "novice-job10.dat", "swordman-job40.dat", "knight.dat"};
     for (int i = 0; i < 5; ++i) {
         RoWorld w, loaded;

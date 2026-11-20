@@ -57,7 +57,7 @@ Elke geldige fixture wordt vóór en na save/load vergeleken. `fixtures.json` be
 
 ## 3. De echte ARM-package binden
 
-Maak privé `build-record.json` met deze velden, werkelijk ingevuld door de SDK-uitvoerder:
+De kit maakt `build-record.template.json` met de echte bron/tree/assetidentiteit. Maak daarvan privé een nieuwe `build-record.json` en vul de lege meetvelden werkelijk in op de SDK-host; `bind` weigert lege waarden:
 
 ```json
 {
@@ -94,7 +94,7 @@ python3 tools/playtest_kit.py capture --kit "$KIT" --session yoshi-01 --save sav
 
 `begin` is read-only voor de app. Het legt de oude logidentiteit en apphashes vast. Voor een fixture moet de reeds gecontroleerd geplaatste save exact matchen; andere slots/tmp/bad saves worden geweigerd. `resume` accepteert alleen een save uit een eerder vastgelegde wegwerpsessie. `begin` kopieert geen fixture en schrijft geen save. Gebruik voor iedere fixture een nieuwe test-app; overschrijf geen bestaande save om te wisselen.
 
-`capture` schrijft alleen nieuwe kitbestanden, kopieert **ongewijzigde ruwe** log/trace en expliciet opgegeven save, en vergelijkt SHA vóór/na. Ook foutlogs blijven behouden. Bij waarschuwing: geen succesclaim; oorzaak/FAIL registreren, nieuwe sessie voor een herhaling. Een gedeeltelijke capture blijft staan, geen automatische cleanup. Bevestig eerst dat het spel echt is afgesloten; kopieer vóór iedere volgende start. De launcher bewaart oplopend genummerde logs/traces; er is **geen actuele limiet van drie**. Vertrouw niet op rotatie als vervanging voor capture.
+`capture` schrijft alleen nieuwe kitbestanden, kopieert **ongewijzigde ruwe** log/trace en expliciet opgegeven save, en vergelijkt SHA vóór/na. Ook foutlogs blijven behouden. Bij waarschuwing: geen succesclaim; oorzaak/FAIL registreren, nieuwe sessie voor een herhaling. Een gedeeltelijke capture blijft staan, geen automatische cleanup. De validator bekijkt ook niet-aangehaalde captures: een mislukte sessie kan niet worden verstopt door alleen een latere PASS te citeren. Bewaar bij een nieuwe kandidaat of formele hertest ook het oude foutdossier en verwijs ernaar. Bevestig eerst dat het spel echt is afgesloten; kopieer vóór iedere volgende start. De launcher bewaart oplopend genummerde logs/traces; er is **geen actuele limiet van drie**. Vertrouw niet op rotatie als vervanging voor capture.
 
 De AI houdt tijdens elke fase een tabel bij: sessie, begin/eindseconden, exacte opdracht aan Yoshi, zijn waarneming, kaart/plek, gebruikte fixture, defecttijdstip. Tijd begint bij gamestart; koppel aan de ruwe perf/prof-vensters. Niets “PASS” maken omdat het commando exit 0 gaf.
 
@@ -122,7 +122,7 @@ Verdieping: registreer ieder geval apart als PASS/FAIL/BLOCKED/NOT RUN; dit is *
 | V03 equipment | Knight: Katana zichtbaar in Status; via Items uitdoen/aandoen, voor/na ATK/equipment en slotinhoud, save/reload; ontbrekende class/weapon-art expliciet als fallback noteren. |
 | V04 opslag/respawn | Echte Kafra: item heen/terug, exacte aantallen/geld, savepoint en heal. Dood/respawn alleen wegwerpspeler, controleer plek/voortgang/inventaris. |
 | V05 weigeringen | Onvoldoende zeny / volle inventaris / onvoldoende statpunten: geen halve transactie, duplicatie of verlies. Bereid elk geval met een afzonderlijk toegestane fixture/API-route; ontbrekende fixture = NOT RUN, geen savebytes editen. |
-| V06 slecht savebestand | Alleen truncated-fixture in een aparte nieuwe app: fallback/waarschuwing/quarantaine, origineel hash en alle nieuwe bad/tmp-bestanden privé bewaren. Geen persoonlijke save herstellen/weggooien; eventuele crash afzonderlijk dossier. De ro_load-helperweigering is slechts hostbewijs. |
+| V06 slecht savebestand | Alleen truncated-fixture in een aparte nieuwe app: fallback/waarschuwing/quarantaine, origineel hash en alle nieuwe bad/tmp-bestanden privé bewaren. Geen persoonlijke save herstellen/weggooien; eventuele crash afzonderlijk dossier. Start dit geval met `begin --fixture truncated.dat`; capture na exit ook de nieuwe save. De kit bewaart de na-exit-hashes van bad/tmp/slots, maar hun bytes blijven op het apparaat/privé. Verwachte loadweigering is alleen voor dit benoemde foutgeval toegestaan; een crash/ongeldige exit blijft FAIL. De ro_load-helperweigering is slechts hostbewijs. |
 | V07 overige services/skills | Alleen werkelijk aanwezige NPC's/gear/materialen: refinement/cards/ailments/storage/flee/andere jobs. Per mechaniek voorwaarde/verwachting bepalen uit huidige code/tests; zonder die kennis BLOCKED, niet ter plekke waarden verzinnen. |
 | V08 kaartgrenzen | 14 kaarten, alle gekoppelde uitgangen, kerk/kasteel/Izlude; actuele route-assets vereist. Nieuw veld/mobs/audio/art versus placeholders apart. Basisronde met drie kaarten bewijst niet alle 14. |
 | V09 camera | **3 kaarten × 8 hoeken = 24 gevallen** via bestaande aangewezen executor; juiste hash, ≥60 s actief na warm-up, originele perf/prof, fps/HWM/framekosten. Volg QA-002/ENG-012; niet uit basisronde afleiden. |
