@@ -290,3 +290,13 @@ PKG-034 is na de werkelijke #102-merge Done. Lokale SDK+echte ARM-package werken
 27 Done, 7 Blocked, 1 Backlog. Geen actieve bronclaim; volgende eigenaar is de
 afzonderlijk gereserveerde device-/Yoshi-uitvoerder. SDK niet opnieuw opbouwen
 als verify slaagt. Host/QEMU bewijzen geen fysieke graphics/audio/prestaties.
+
+## Actief groot VIS-033-pakket
+
+Expliciete eigenaaropdracht: [VIS-033-WERKPAKKET.md](VIS-033-WERKPAKKET.md),
+negen delen A–I, eigenaar/integrator codex-vis033-20261120. Eén branch/kaart,
+geen gelijktijdige edits met de apparaat-AI. Broninventaris14/274/geen ontbrekende
+verwijzingen en eerste 24 defaultspawncaptures uitgevoerd. Gerichte landmarks,
+representatiekeuze en implementatie blijven open; geen fictieve renderer-PASS.
+Bestaande SDK en Yoshi's oude kandidaat behouden; nieuwe code/assets/pakket
+krijgen later een eigen identiteit en bewijs. Actuele claim staat in #92.
