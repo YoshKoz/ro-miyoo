@@ -342,7 +342,9 @@ int main(int argc, char **argv) {
      * through the list never pays for a map parse. -1 = nothing hovered yet. */
     int hover_slot = -1;
     Uint64 hover_since = 0;
-    ro_render_set_hud(r, playing);      /* the select/create screens keep the world as a bare backdrop */
+    /* The HUD is ro_ui_draw's Basic Info window; the renderer's own text HUD stays off. */
+    ro_render_set_hud(r, 0);
+    char perf_line[96] = "";
     int running = 1, quit_save = 0, startup_ok = 1, startup_frame = 0;
     Uint64 last = SDL_GetTicks64();
     Uint64 t_start = last, perf_t0 = last, ui_t0 = last;
@@ -403,7 +405,6 @@ int main(int argc, char **argv) {
                 snprintf(slot_save, sizeof slot_save, "%s", slots[s].path);
                 ui.mode = RO_UI_NONE;
                 playing = 1;
-                ro_render_set_hud(r, 1);
                 printf("slot %d: loaded %s\n", s + 1, slot_save);
             } else {
                 ro_world_free(&world);
@@ -416,7 +417,6 @@ int main(int argc, char **argv) {
             ui.mode = RO_UI_NONE;
             ui.done = 0;
             playing = 1;
-            ro_render_set_hud(r, 1);
             printf("slot %d: created, body colour %d hair colour %d of %d\n", ui.slot + 1,
                    world.player.body_pal + 1, world.player.head_pal + 1, RO_MAX_PAL);
         }
@@ -467,6 +467,7 @@ int main(int argc, char **argv) {
         if (playing) ro_audio_events(&world);
         ro_render_frame(r, &world);
         ro_ui_draw(&ui, &world, r);
+        if (perf_line[0]) ro_draw_text(r, perf_line, 470, 40, 180, 255, 180);
         Uint64 c2 = SDL_GetPerformanceCounter();
         int up = SDL_UpdateTexture(tex, NULL, ro_render_pixels(r), RO_SCREEN_W * 2);
         int cp = SDL_RenderCopy(ren, tex, NULL, NULL);
@@ -509,7 +510,7 @@ int main(int argc, char **argv) {
             char dbg[96];
             snprintf(dbg, sizeof dbg, "%.0f fps  %ld MB", ui_frames * 1000.0 / (double)(t_end - ui_t0),
                      proc_kb("VmRSS:") / 1024);
-            ro_render_set_debug(r, show_perf ? dbg : "");
+            snprintf(perf_line, sizeof perf_line, "%s", show_perf ? dbg : "");
             ui_frames = 0;
             ui_t0 = t_end;
         }
