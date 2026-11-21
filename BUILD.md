@@ -6,6 +6,10 @@ The checkout contains a three-map conversion in `data/conv/` and selected client
 
 When building under WSL, clone into the Linux filesystem (for example `~/src/ro-miyoo`) rather than `/mnt/c/`. This keeps compiler, test and asset I/O on the same filesystem as the Linux tools. Open that checkout from Windows through `\\wsl$\<distribution>\home\<user>\src\ro-miyoo` or run `explorer.exe .` from its WSL shell.
 
+## First build on a PC
+
+Run `bash build.sh test` with GCC from a clean checkout. Follow [Run on a PC](#run-on-a-pc) to build a playable preview. For a synthetic SDL integration run, follow [the test instructions](#run-the-tests). Agent contributors should also read [AGENTS.md](AGENTS.md) before taking a task.
+
 ## Run the tests
 
 ```sh

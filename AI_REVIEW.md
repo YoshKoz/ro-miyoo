@@ -2,10 +2,9 @@
 
 This guide defines how code, pull requests, and test results are reviewed for **RO Miyoo** (offline single-player C99 game for the Miyoo Mini Plus on Onion OS).
 
-## 1. Current Status & Focus
-- **Active Workflow:** Follow the **Active Roadmap** in `AGENTS.md` (`Phase A` polish/bugfixes first, then `Phase B` equipment and job progression).
-- **Primary Repository:** All development and PR reviews happen in branches on `YoshKoz/ro-miyoo` (`fix/...`, `feat/...`). Never push directly to `main`.
-- **Latest Verified Baseline:** Commit `5694ee0` (PR #44) verified the host suite and device startup/camera gates. Treat newer changes as unverified until tested.
+## Review the current candidate
+
+Read [AGENTS.md](AGENTS.md) and the [task board](BOARD.md) for scope and acceptance criteria. Review the exact PR head against current `main` and record the commit tested, commands, results and any skipped checks. For a device claim, tie the evidence to the actual binary and assets as described in the [physical playtest guide](docs/PLAYTEST-AI.md).
 
 ## 2. Technical Review Checklist
 When reviewing code or pull requests (from Qwen or any contributor), check these six areas:
@@ -26,3 +25,4 @@ Every code change must pass these host checks before a PR is marked ready:
 ```sh
 bash build.sh test          # Core rules, saves, parsers, software rasteriser, gameplay (0 warnings)
 bash tools/hostcheck.sh     # Real SDL/main/UI/render loop with synthetic fixtures (requires SDL2 dev libs)
+```
