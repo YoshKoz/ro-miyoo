@@ -4,6 +4,16 @@
 #include <string.h>
 
 #include "core.h"
+#ifdef _WIN32
+#include <direct.h>
+#define MKDIR(p) _mkdir(p)
+#define RMDIR(p) _rmdir(p)
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+#define MKDIR(p) mkdir((p), 0700)
+#define RMDIR(p) rmdir(p)
+#endif
 
 static int fails = 0;
 #define CHECK(cond, msg) do { \
@@ -119,6 +129,26 @@ int main(void) {
           "position matches");
 
     ro_world_free(&w2);
+
+    /* Issue #84: a save over an existing save replaces it (the Windows CRT rename() refused an existing
+     * target), and a save that cannot be written leaves the previous valid save in place. */
+    {
+        int exp_old = w.player.exp;
+        w.player.exp = exp_old + 7;
+        CHECK(ro_save(&w, save_path) && ro_load(&w2, save_path, map_path) && w2.player.exp == exp_old + 7,
+              "a second save replaces the existing save");
+        ro_world_free(&w2);
+        char tmp[300];
+        snprintf(tmp, sizeof tmp, "%s.tmp", save_path);
+        CHECK(MKDIR(tmp) == 0, "block the temp file with a directory");
+        w.player.exp = exp_old + 9;
+        CHECK(!ro_save(&w, save_path), "a save that cannot write its temp file reports failure");
+        CHECK(ro_load(&w2, save_path, map_path) && w2.player.exp == exp_old + 7,
+              "a failed save keeps the previous valid save");
+        ro_world_free(&w2);
+        CHECK(RMDIR(tmp) == 0, "the blocking directory is untouched");
+        w.player.exp = exp_old;
+    }
 
     /* TASK-05 + WP-A1..A4: equipped weapon/armour and job fields travel in the save, and a fresh world
      * starts as Novice Lv 1 / JLv 1 with the starter weapon ATK. */

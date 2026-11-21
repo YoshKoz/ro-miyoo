@@ -1,16 +1,36 @@
-# Candidate review for the Yoshi-01 follow-up
+# QA-036 — Testbewijs gezamenlijke kandidaat
 
-Tested together on main `aee5021`: [Windows save #105](https://github.com/YoshKoz/ro-miyoo/pull/105) at `041195e07b710f0ccd9bd3bb1c145ba57c854827` and [Basic Info HUD #106](https://github.com/YoshKoz/ro-miyoo/pull/106) at `d0840fcb6c8a727a3aeb46f4a2afac2f7a42ff53`. The candidate tree is `2108fc0ccfacf6ce06d88b13280b0902f60241f3`. Main already includes the camera/decor fix from #107.
+Status: gedeeltelijk uitgevoerd, open. Geautomatiseerde tests op Linux en ARM/QEMU.
 
-- Save review: #105 uses Windows replacement semantics and covers repeated saves and a failed temp write. The Windows-targeted headless suite passed under Wine. Native Windows validation is pending.
-- HUD review: #106 introduces Basic Info, shortcut and chat displays and moves zeny into the shop footer. Check readability on the Miyoo before closing device acceptance.
-- Device #b48be28: the shipped assets contain only the base male Novice body and head. Both preview and world rendering fall back to those sprites when the selected palette asset is absent. This accounts for the visible colour selectors doing nothing in this build. Record any hairstyle issue independently when actual alternate styles are staged.
-- Device #b48be28: the package contains item icon `512.png`. The reported brown ground drop still needs a screenshot comparison with the actual icon, ground sprite and renderer fallback. The existence of an inventory icon alone cannot establish which image was drawn.
-- Resume position, short-step movement and Bash feedback remain device observations. Check restore coordinates under a controlled exit and the event-to-render path for damage numbers and Bash before changing save or combat rules.
+| Onderdeel | Git-identiteit |
+| --- | --- |
+| Basis main | `aee5021550eb31a5b0a98a07f78a97950a676fd4` |
+| PR #105, Windows-save | `041195e07b710f0ccd9bd3bb1c145ba57c854827` |
+| PR #106, HUD en vensters | `d0840fcb6c8a727a3aeb46f4a2afac2f7a42ff53` |
+| Geteste lokale samenvoeging | `8d01cd7a708fb9aecb2a1a440961164bef30ff47` |
+| Geteste tree | `2108fc0ccfacf6ce06d88b13280b0902f60241f3` |
 
-## Candidate checks
+| Proef | Uitkomst |
+| --- | --- |
+| `EXTRA_CFLAGS=-Werror bash build.sh test`, GCC en Clang | Geslaagd. UI-vensters 24/24. Jobs 109/109. Eén Python-test overgeslagen. |
+| `bash tools/hostcheck.sh`, GCC en Clang | Geslaagd, inclusief negatieve integratiegevallen. |
+| `bash build.sh ui`, GCC en Clang, echte kaarten | Geslaagd, 32/32. Inclusief behoud van een onleesbare save, herstel na herstart en reizen tussen de betrokken kaarten. |
+| `bash build.sh shops`, GCC en Clang, echte kaarten | Geslaagd. |
+| `bash build.sh content`, GCC en Clang, echte kaarten | 191/199. Acht kaartcontroles falen door vier ontbrekende BGM-bestanden. |
+| Synthetische UI-proef, GCC en Clang | 34/36 rechtstreeks via `ro_ui`. Acht referentieframes passeren per compiler, elk met 0/128 blokken boven tolerantie 8. De twee overige checks vragen een winkel-NPC op de startkaart en twintig reiscycli op echte kaarten, die de synthetische fixture bewust mist. |
+| `ARM_CORE_ONLY=1 bash build.sh armtest` | 545/545 in vijf suites onder QEMU. |
+| Pinned SDK-verificatie en strikte ARM/SDL-build | Geblokkeerd. De verwachte SDK-tarball ontbreekt. De alternatieve installatie onder `/opt/mini` heeft de vereiste statische SDL-bibliotheken niet op het ingestelde pad. |
+| Windows/CRT | Geblokkeerd, geen Windows-run. Zie #84. |
+| Miyoo via SSH | Server bereikt. De bestaande SSH-configuratie leverde geen geaccepteerde authenticatie op (`Permission denied (password)`, exit 255). Geen apparaattest en geen deploy. |
 
-- Clang headless suite, strict GCC host integration including synthetic screenshot fixtures, UI (32/32), and shop routes passed.
-- Cortex-A7 QEMU passed 545 checks across five suites. The full ARM game smoke test was skipped because the Miyoo SDL cross-build was unavailable.
-- Content suite passed 191/199 checks with the b48be28 asset package. The eight failures are missing BGM files (05, 09, 10 and 26), also observed with the device build's content check.
-- The host UI suite restored the exact save position after restart. Recheck the physical-device exit and relaunch sequence with the same slot before treating the reported spawn reset as resolved.
+De BGM-fouten betreffen `05.mp3` op `prt_fild02`, `prt_fild03`, `prt_fild04` en `prt_fild07`; `26.mp3` op `izlude` en `izlude_in`; `10.mp3` op `prt_church`; en `09.mp3` op `prt_castle`. De routeproef van tachtig warps slaagde met deze assetset.
+
+De renderer- en savecontroles hierboven geven testdekking op de genoemde kandidaat. De strikte ARM/SDL-build, de volledige contentproef, Windows/CRT en de apparaattest blijven open. Deze werkronde heeft PR #105 en PR #106 niet samengevoegd en geen download gepubliceerd.
+
+De opvolgende artpakketten blijven open. In de gecontroleerde lokale assetset zijn de vereiste Swordman/Knight-bodyparen, grondsprites en headgear-bronparen niet aangetroffen. QA-040 heeft een gezamenlijke kandidaat met de geïntegreerde pakketten nodig voor de eindronde over veertien kaarten.
+
+Op dezelfde synthetische fixture haalde main met GCC alle acht referentieframes met een maximale afwijking van 0. De kandidaat haalde voor dezelfde frames maximaal 7 op zowel GCC als Clang. De bestaande referentiebeelden zijn gebruikt zonder ze opnieuw te genereren. Het script op main rapporteerde de twee ontbrekende echte-kaartproeven als NOT RUN (77).
+
+## Afzonderlijke fysieke sessie
+
+De [observaties van yoshi-01](../playtest-results/2026-11-20-device/b48be28/RESULTS.md) horen bij build `b48be28`. De gecombineerde kandidaat hierboven heeft alleen het hier beschreven automatische bewijs.
