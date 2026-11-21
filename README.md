@@ -185,7 +185,7 @@ still need reconciliation with the later Track A merges.
 `bench/` holds device benchmarks. `data/` is the tracked client-data staging/conversion tree.
 `docs/` contains design notes and references; `playtest-results/` preserves historical evidence.
 
-Use a branch and pull request, run the checks, and update [CHANGELOG.md](CHANGELOG.md).
+For agent onboarding, start with [AGENTS.md](AGENTS.md). Use a branch and pull request, run the checks, and coordinate [CHANGELOG.md](CHANGELOG.md) updates with the integrator.
 Read [CONTRIBUTING.md](CONTRIBUTING.md), [the work process](docs/process.md) and
 [AI_REVIEW.md](AI_REVIEW.md) before changing code or making evidence claims.
 Reviews and PRs are project convention; do not assume GitHub branch protection is enforced.
