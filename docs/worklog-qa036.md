@@ -30,3 +30,7 @@ De renderer- en savecontroles hierboven geven testdekking op de genoemde kandida
 De opvolgende artpakketten blijven open. In de gecontroleerde lokale assetset zijn de vereiste Swordman/Knight-bodyparen, grondsprites en headgear-bronparen niet aangetroffen. QA-040 heeft een gezamenlijke kandidaat met de geïntegreerde pakketten nodig voor de eindronde over veertien kaarten.
 
 Op dezelfde synthetische fixture haalde main met GCC alle acht referentieframes met een maximale afwijking van 0. De kandidaat haalde voor dezelfde frames maximaal 7 op zowel GCC als Clang. De bestaande referentiebeelden zijn gebruikt zonder ze opnieuw te genereren. Het script op main rapporteerde de twee ontbrekende echte-kaartproeven als NOT RUN (77).
+
+## Afzonderlijke fysieke sessie
+
+De [observaties van yoshi-01](../playtest-results/2026-11-20-device/b48be28/RESULTS.md) horen bij build `b48be28`. De gecombineerde kandidaat hierboven heeft alleen het hier beschreven automatische bewijs.
