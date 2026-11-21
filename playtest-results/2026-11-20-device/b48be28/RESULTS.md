@@ -14,3 +14,7 @@
 - Contenttest 191/199. Acht controles melden ontbrekende lokale muziekbestanden voor andere kaarten (05, 09, 10 en 26).
 
 De fysieke winkeltest, vijf afzonderlijke start- en afsluitcycli en een gemeten Knight-veldtest zijn niet volledig uitgevoerd.
+
+## Bewijsstatus
+
+Dit verslag legt gerapporteerde waarnemingen vast voor `b48be28`. Bij dit verslag zijn geen ruwe logs, traces, `result.json`, validatie-uitvoer of checksums geleverd. Fysieke winkeltest (P04), gemeten saveherstel (P05) en de volledige cyclusproef (P06) blijven NOT RUN. Er is geen fysieke acceptatie voor deze build geregistreerd.
