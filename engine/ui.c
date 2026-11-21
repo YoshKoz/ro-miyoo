@@ -466,11 +466,146 @@ static void draw_storage(const RoUi *ui, const RoWorld *w, RoRenderer *r, const 
     draw_close_button(r, PX + PW - 56, PY + PH - 30);
 }
 
+/* ---- the gameplay HUD: the client's Basic Info window, its item shortcut bar and a chat box ----
+ * basic_interface\basewin_bg (280x120) is the Basic Info window with its slots baked in: two gauge troughs at
+ * x 110..194 (HP y 22..30, SP y 43..51), a grey level box at x 6..196 y 72..96, the weight/zeny strip under the
+ * rule at y 99, and a button column from x 200. shortitem_bg (280x34) is the F1 shortcut bar: nine 24x24 wells on
+ * a 29 px pitch starting at (5, 5). Offsets are measured from the bitmaps. Without them the same layout is drawn
+ * from rectangles, so an asset-free build keeps every number. The renderer caches at most 32 UI bitmaps and never
+ * evicts, so the HUD adds six (window, bar, four buttons) and leaves headroom. */
+#define BW_X 2
+#define BW_Y 2
+#define BW_W 280
+#define BW_H 120
+#define SC_X (RO_SCREEN_W - 282)
+#define SC_Y 2
+#define SC_W 280
+#define SC_H 34
+
+/* A gauge in one of basewin's troughs: the client's blue fill, red once HP drops under a quarter. */
+static void draw_gauge(RoRenderer *r, int x, int y, int w, int h, int cur, int max, int low_red) {
+    if (max <= 0) max = 1;
+    if (cur < 0) cur = 0;
+    if (cur > max) cur = max;
+    int fw = (int)((long)(w - 2) * cur / max);
+    int red = low_red && cur * 4 < max;
+    if (fw > 0) {
+        ro_draw_rect(r, x + 1, y + 1, fw, h - 2, red ? 0xE0 : 0x5A, red ? 0x30 : 0x86, red ? 0x30 : 0xE8, 32);
+        ro_draw_rect(r, x + 1, y + 1, fw, 2, red ? 0xFF : 0xB4, red ? 0x9C : 0xCE, red ? 0x9C : 0xFF, 32);  /* gloss */
+    }
+}
+
+static void draw_basic_info(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+    const RoPlayer *p = &w->player;
+    const int x = BW_X, y = BW_Y;
+    char line[64];
+    if (!ro_draw_ui_icon(r, "basewin_bg", x, y, BW_W, BW_H)) {
+        ro_draw_panel(r, x, y, BW_W, BW_H, NULL);
+        ro_draw_rect(r, x + 110, y + 22, 85, 9, 0xA2, 0xA6, 0xAA, 32);
+        ro_draw_rect(r, x + 110, y + 43, 85, 9, 0xA2, 0xA6, 0xAA, 32);
+        ro_draw_rect(r, x + 6, y + 72, 191, 25, 0xE5, 0xE7, 0xEA, 32);
+        ro_draw_rect(r, x + 2, y + 99, 198, 1, 0xC0, 0xC0, 0xC0, 32);
+        ro_draw_rect(r, x + 200, y + 17, 1, BW_H - 18, 0xC0, 0xC0, 0xC0, 32);
+    }
+    /* Title bar: the job, white on the gloss with the client's one-pixel shadow. */
+    const char *job = ro_job_name((RoJobId)p->job_id);
+    ro_draw_text(r, job, x + 7, y + 1, 0x1E, 0x28, 0x3C);
+    ro_draw_text(r, job, x + 6, y + 0, 255, 255, 255);
+    /* Status tags under the gauges (the -25% HIT/ATK of an ailment must be visible without a window). */
+    char tags[32] = "";
+    if (p->sitting) strncat(tags, "Sit ", sizeof tags - strlen(tags) - 1);
+    if (p->status_poison_t > 0) strncat(tags, "Psn ", sizeof tags - strlen(tags) - 1);
+    if (p->status_stun_t > 0) strncat(tags, "Stn ", sizeof tags - strlen(tags) - 1);
+    if (p->status_blind_t > 0) strncat(tags, "Bld ", sizeof tags - strlen(tags) - 1);
+    if (p->status_curse_t > 0) strncat(tags, "Crs ", sizeof tags - strlen(tags) - 1);
+    if (tags[0]) ro_draw_text(r, tags, x + 8, y + 56, 0xC0, 0x20, 0x20);
+    /* HP / SP: "HP cur / max" right-aligned against the trough. The client prints the numbers under the gauge in a
+     * 9 px face; the 12 px TTF here does not fit between the two troughs, so they sit on the gauge's own line. */
+    snprintf(line, sizeof line, "HP %d / %d", p->hp, p->max_hp);
+    ro_draw_text(r, line, x + 105 - ro_text_width(r, line), y + 20, 0, 0, 0);
+    draw_gauge(r, x + 110, y + 22, 85, 9, p->hp, p->max_hp, 1);
+    snprintf(line, sizeof line, "SP %d / %d", p->sp, p->max_sp);
+    ro_draw_text(r, line, x + 105 - ro_text_width(r, line), y + 41, 0, 0, 0);
+    draw_gauge(r, x + 110, y + 43, 85, 9, p->sp, p->max_sp, 0);
+    /* Grey box: Base Lv and Job Lv side by side, each over its EXP bar (two stacked lines do not fit in 25 px). */
+    snprintf(line, sizeof line, "Base Lv. %d", p->level);
+    ro_draw_text(r, line, x + 12, y + 72, 0, 0, 0);
+    ro_draw_rect(r, x + 12, y + 88, 84, 5, 0xB6, 0xB6, 0xB6, 32);
+    draw_gauge(r, x + 12, y + 88, 84, 5, p->exp, p->exp_next, 0);
+    snprintf(line, sizeof line, "Job Lv. %d", p->job_level);
+    ro_draw_text(r, line, x + 106, y + 72, 0, 0, 0);
+    ro_draw_rect(r, x + 106, y + 88, 84, 5, 0xB6, 0xB6, 0xB6, 32);
+    draw_gauge(r, x + 106, y + 88, 84, 5, p->job_exp, p->job_exp_next, 0);
+    /* Strip: weight (red from half capacity, where natural regeneration stops) and zeny. */
+    int wt = ro_player_weight(p) / 10, wmax = ro_player_max_weight(p) / 10;
+    snprintf(line, sizeof line, "Weight : %d / %d", wt, wmax);
+    int heavy = wmax > 0 && wt * 2 >= wmax;
+    ro_draw_text(r, line, x + 8, y + 102, heavy ? 0xC0 : 0, heavy ? 0x20 : 0, heavy ? 0x20 : 0);
+    snprintf(line, sizeof line, "Zeny : %d", p->gold);
+    ro_draw_text(r, line, x + 196 - ro_text_width(r, line), y + 102, 0, 0, 0);
+    /* Button column: the client's own keys, the one for the open menu tab drawn pressed. START opens the menu. */
+    static const char *const btn[4][2] = { { "btn_status_off", "btn_status_on" }, { "btn_items_off", "btn_items_on" },
+                                           { "btn_equip_off", "btn_equip_on" }, { "btn_option_off", "btn_option_on" } };
+    int open_btn = ui->mode != RO_UI_MENU ? -1 : ui->tab == RO_TAB_STATUS ? 0 : ui->tab == RO_TAB_ITEMS ? 1 : -1;
+    for (int i = 0; i < 4; i++) {
+        int bx = x + 207 + (i % 2) * 34, by = y + 22 + (i / 2) * 24;
+        ro_draw_ui_icon(r, btn[i][i == open_btn], bx, by, 30, 20);   /* no bitmap, no key: the labels are baked in */
+    }
+    if (p->status_points > 0) {   /* the client shows the points only in its Status window: point at it */
+        snprintf(line, sizeof line, "Pts %d", p->status_points);
+        ro_draw_text(r, line, x + 207, y + 72, 0xC0, 0x60, 0x10);
+        ro_draw_text(r, "START", x + 207, y + 84, 0xC0, 0x60, 0x10);
+    }
+}
+
+/* The shortcut bar: the potions the player carries, in the first wells, with the stack count in the corner. */
+static void draw_shortcut_bar(const RoWorld *w, RoRenderer *r) {
+    static const int item[2] = { ITEM_POTION, ITEM_POTION_HIGH };
+    if (!ro_draw_ui_icon(r, "shortitem_bg", SC_X, SC_Y, SC_W, SC_H)) {
+        ro_draw_rect(r, SC_X, SC_Y, SC_W, SC_H, 0xC2, 0xC2, 0xC2, 32);
+        ro_draw_rect(r, SC_X + 1, SC_Y + 1, SC_W - 2, SC_H - 2, 255, 255, 255, 32);
+        for (int i = 0; i < 9; i++) ro_draw_rect(r, SC_X + 4 + 29 * i, SC_Y + 4, 26, 26, 0xC2, 0xC2, 0xC2, 32);
+    }
+    char line[16];
+    for (int i = 0; i < 2; i++) {
+        int n = ro_inv_count(&w->player, item[i]);
+        int sx = SC_X + 5 + 29 * i, sy = SC_Y + 5;
+        if (n <= 0) continue;
+        ro_draw_icon(r, item[i], sx, sy);
+        snprintf(line, sizeof line, "%d", n);
+        int tx = sx + 24 - ro_text_width(r, line);
+        ro_draw_text(r, line, tx + 1, sy + 12, 255, 255, 255);   /* white halo so the count reads on any icon */
+        ro_draw_text(r, line, tx, sy + 11, 0, 0, 0);
+    }
+}
+
+/* The chat box: the client's translucent dark pane, bottom left, with the last game message and the NPC prompt. */
+static void draw_chat_box(const RoWorld *w, RoRenderer *r) {
+    int near = ro_npc_near(w);
+    int talk = near >= 0 && !w->paused;
+    if (w->player.msg_t <= 0 && !talk) return;
+    const int x = 2, h = 46, y = RO_SCREEN_H - h - 2, cw = 380;
+    ro_draw_rect(r, x, y, cw, h, 0, 0, 0, 14);
+    ro_draw_rect(r, x, y, cw, 1, 0x80, 0x80, 0x80, 20);
+    if (w->player.msg_t > 0) ro_draw_text(r, w->player.msg, x + 6, y + 6, 255, 255, 255);
+    if (talk) {
+        char line[96];
+        snprintf(line, sizeof line, "B: talk to %s", w->map.npcs[near].name);
+        ro_draw_text(r, line, x + 6, y + 26, 0xA0, 0xD8, 0xFF);
+    }
+}
+
 void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+    int game = ui->mode != RO_UI_SELECT && ui->mode != RO_UI_CREATE;   /* the pre-game screens have no HUD */
+    if (ui->mode != RO_UI_NONE) ro_draw_rect(r, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0, 0, 0, 12);
+    if (game) {   /* the HUD windows stay undimmed under an open window, as in the client */
+        draw_basic_info(ui, w, r);
+        draw_shortcut_bar(w, r);
+        if (ui->mode == RO_UI_NONE) draw_chat_box(w, r);
+    }
     if (ui->mode == RO_UI_NONE) return;
     int ids[64], rows[64];
     int n = ro_ui_rows(ui, w, ids, 64);
-    ro_draw_rect(r, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0, 0, 0, 12);
     if (ui->mode == RO_UI_SELECT) {
         char line[96];
         ro_draw_panel(r, PX, PY, PW, PH, "Character select");
@@ -547,9 +682,12 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
         draw_tabs(r, shop_tabs, SHOP_TAB_ICONS, 2, ui->tab);
         draw_list_bg(r, PX + 8, LIST_Y, PW - 16, LIST_H);
         draw_item_rows(ui, w, r, ids, NULL, n, ui->tab == RO_SHOP_BUY ? 1 : 2);
-        /* no Zeny line here: the HUD already carries it, and the row would sit on the list panel's edge */
         ro_draw_text(r, ui->tab == RO_SHOP_BUY ? "A buy 1   </> sell   B close" : "A sell 1   </> buy   B close",
                      PX + 12, PY + PH - 24, 40, 52, 80);
+        /* The window covers the Basic Info window's Zeny line, so the footer carries the purse, as the client's does. */
+        char zeny[32];
+        snprintf(zeny, sizeof zeny, "Zeny : %d", w->player.gold);
+        ro_draw_text(r, zeny, PX + PW - 70 - ro_text_width(r, zeny), PY + PH - 24, 30, 34, 50);
         draw_close_button(r, PX + PW - 56, PY + PH - 30);
     }
 }
