@@ -6,6 +6,10 @@
 #include <string.h>
 #include <math.h>
 #include <stdarg.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>   /* MoveFileExA: replace an existing save */
+#endif
 
 /* ro_jobs.c is its own translation unit: build.sh (and tools/hostcheck.sh, tools/devtest.py,
  * tools/test_device_harness.py) link it next to this file. Never #include it here — a target that
@@ -3378,6 +3382,17 @@ static int get_map_name(Io *io, char *dst) {
 
 static uint32_t clamp_u32(int v) { return v < 0 ? 0u : (uint32_t)v; }
 
+/* Move the finished temp file over the save. POSIX rename() replaces the target atomically. The Windows CRT
+ * rename() refuses an existing target (EEXIST, issue #84), so every save after the first one failed there;
+ * MoveFileExA with MOVEFILE_REPLACE_EXISTING replaces it in one step. On failure the old save is untouched. */
+static int replace_file(const char *tmp, const char *path) {
+#ifdef _WIN32
+    return MoveFileExA(tmp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+#else
+    return rename(tmp, path) == 0;
+#endif
+}
+
 int ro_save(const RoWorld *w, const char *path) {
     char tmp[512];
     if (snprintf(tmp, sizeof tmp, "%s.tmp", path) >= (int)sizeof tmp) return 0;
@@ -3450,7 +3465,7 @@ int ro_save(const RoWorld *w, const char *path) {
     }
     if (fflush(f) != 0) io.ok = 0;
     if (fclose(f) != 0) io.ok = 0;
-    if (!io.ok || rename(tmp, path) != 0) { remove(tmp); return 0; }
+    if (!io.ok || !replace_file(tmp, path)) { remove(tmp); return 0; }
     return 1;
 }
 
