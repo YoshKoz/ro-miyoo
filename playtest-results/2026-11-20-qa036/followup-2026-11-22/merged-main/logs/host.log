@@ -1,0 +1,163 @@
+2026-11-21T18:28:32+01:00
+/tmp/ro-0634a05-tests
+bash tools/hostcheck.sh 
+Host integration evidence: /tmp/ro-0634a05-tests/build/hostcheck-DxVLeoFl
+PASS continuous host loop: 22 checks; six warps, combat, loot, UI economy, save
+PASS cold process reload: separate executable invocation restores saved state
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.021s
+
+OK
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.023s
+
+OK
+PASS negative missing-warp: failure detected, no false-green verdict
+PASS negative missing-npc: failure detected, no false-green verdict
+PASS negative skip-buy: failure detected, no false-green verdict
+PASS negative missing-save: failure detected, no false-green verdict
+PASS UI edge poor/normal: 8 checks
+PASS UI edge poor/reload-1: 5 checks
+PASS UI edge poor/reload-2: 5 checks
+PASS UI edge poor/reload-3: 5 checks
+PASS UI edge poor/reload-4: 5 checks
+PASS UI edge poor/reload-5: 5 checks
+PASS UI edge exact/normal: 11 checks
+PASS UI edge exact/reload-1: 5 checks
+PASS UI edge exact/reload-2: 5 checks
+PASS UI edge exact/reload-3: 5 checks
+PASS UI edge exact/reload-4: 5 checks
+PASS UI edge exact/reload-5: 5 checks
+PASS UI edge full/normal: 8 checks
+PASS UI edge full/reload-1: 5 checks
+PASS UI edge full/reload-2: 5 checks
+PASS UI edge full/reload-3: 5 checks
+PASS UI edge full/reload-4: 5 checks
+PASS UI edge full/reload-5: 5 checks
+PASS UI edge stack/normal: 10 checks
+PASS UI edge stack/reload-1: 5 checks
+PASS UI edge stack/reload-2: 5 checks
+PASS UI edge stack/reload-3: 5 checks
+PASS UI edge stack/reload-4: 5 checks
+PASS UI edge stack/reload-5: 5 checks
+PASS UI edge stack-cap/normal: 8 checks
+PASS UI edge stack-cap/reload-1: 5 checks
+PASS UI edge stack-cap/reload-2: 5 checks
+PASS UI edge stack-cap/reload-3: 5 checks
+PASS UI edge stack-cap/reload-4: 5 checks
+PASS UI edge stack-cap/reload-5: 5 checks
+PASS UI edge hold-buy/normal: 8 checks
+PASS UI edge hold-buy/reload-1: 5 checks
+PASS UI edge hold-buy/reload-2: 5 checks
+PASS UI edge hold-buy/reload-3: 5 checks
+PASS UI edge hold-buy/reload-4: 5 checks
+PASS UI edge hold-buy/reload-5: 5 checks
+PASS UI edge cycles/normal: 8 checks
+PASS UI edge cycles/reload-1: 5 checks
+PASS UI edge cycles/reload-2: 5 checks
+PASS UI edge cycles/reload-3: 5 checks
+PASS UI edge cycles/reload-4: 5 checks
+PASS UI edge cycles/reload-5: 5 checks
+PASS UI edge cancel/normal: 10 checks
+PASS UI edge cancel/reload-1: 5 checks
+PASS UI edge cancel/reload-2: 5 checks
+PASS UI edge cancel/reload-3: 5 checks
+PASS UI edge cancel/reload-4: 5 checks
+PASS UI edge cancel/reload-5: 5 checks
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.025s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.010s
+
+OK
+COMMAND ["python3", "/tmp/ro-0634a05-tests/tools/gen_host_fixtures.py", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets"]
+COMMAND ["gcc", "-std=c99", "-D_DEFAULT_SOURCE", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Iengine", "/tmp/ro-0634a05-tests/engine/core.c", "/tmp/ro-0634a05-tests/engine/ro_jobs.c", "/tmp/ro-0634a05-tests/engine/assets.c", "/tmp/ro-0634a05-tests/engine/atlas.c", "/tmp/ro-0634a05-tests/engine/soft_gfx.c", "/tmp/ro-0634a05-tests/engine/render.c", "/tmp/ro-0634a05-tests/engine/ui.c", "/tmp/ro-0634a05-tests/engine/audio.c", "/tmp/ro-0634a05-tests/engine/main.c", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/frozen.c", "-I/usr/include/SDL2", "-I/usr/include/harfbuzz", "-I/usr/include/glib-2.0", "-I/usr/lib/x86_64-linux-gnu/glib-2.0/include", "-I/usr/include/sysprof-6", "-pthread", "-I/usr/include/freetype2", "-I/usr/include/libpng16", "-D_REENTRANT", "-I/usr/include/x86_64-linux-gnu", "-I/usr/include/opus", "-lSDL2_ttf", "-lSDL2_mixer", "-lSDL2", "-Wl,--wrap=SDL_GetTicks64", "-lm", "-o", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/frozen"]
+COMMAND ["gcc", "-std=c99", "-D_DEFAULT_SOURCE", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Iengine", "/tmp/ro-0634a05-tests/engine/core.c", "/tmp/ro-0634a05-tests/engine/ro_jobs.c", "/tmp/ro-0634a05-tests/engine/assets.c", "/tmp/ro-0634a05-tests/engine/atlas.c", "/tmp/ro-0634a05-tests/engine/soft_gfx.c", "/tmp/ro-0634a05-tests/engine/render.c", "/tmp/ro-0634a05-tests/engine/ui.c", "/tmp/ro-0634a05-tests/engine/audio.c", "/tmp/ro-0634a05-tests/engine/main.c", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/elapsed.c", "-I/usr/include/SDL2", "-I/usr/include/harfbuzz", "-I/usr/include/glib-2.0", "-I/usr/lib/x86_64-linux-gnu/glib-2.0/include", "-I/usr/include/sysprof-6", "-pthread", "-I/usr/include/freetype2", "-I/usr/include/libpng16", "-D_REENTRANT", "-I/usr/include/x86_64-linux-gnu", "-I/usr/include/opus", "-lSDL2_ttf", "-lSDL2_mixer", "-lSDL2", "-Wl,--wrap=SDL_GetTicks64", "-lm", "-o", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/elapsed"]
+COMMAND ["/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/frozen", "--new", "--slot", "0", "--map", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/maps/town.rmap", "--assets", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets", "--font", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "--save-path", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/frozen.dat", "--shot", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/frozen.ppm", "--shot-ticks", "0"]
+missing or corrupt /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/sprites/novice_m_body.rspr
+player sprites not found in /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets, using the placeholder
+missing or corrupt /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/sprites/npc_portal.rspr
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/basewin_bg.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_lu.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_mu.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_ru.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_lm.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_bg.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_rm.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_ld.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_md.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_rd.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/btn_status_off.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/btn_items_off.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/btn_equip_off.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/btn_option_off.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/shortitem_bg.png: can't fopen
+db: 1 monsters from /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/db
+ro-miyoo dev start: map=/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/maps/town.rmap assets=/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets MemAvailable=11061144 kB
+map town 20x14, 0 monsters, 2 warps, bgm -
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+init done: VmRSS=11664 kB
+shot /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/frozen.ppm: ok
+exit: 0 s, avg fps=0.0, peak VmHWM=13012 kB
+startup cleanup ok
+COMMAND ["/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/elapsed", "--new", "--slot", "0", "--map", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/maps/town.rmap", "--assets", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets", "--font", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "--save-path", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/elapsed.dat", "--shot", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/elapsed.ppm", "--shot-ticks", "0"]
+missing or corrupt /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/sprites/novice_m_body.rspr
+player sprites not found in /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets, using the placeholder
+missing or corrupt /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/sprites/fixture_creature.rspr
+0 of 1 monster sprites found, the rest use placeholders
+no ground mesh for /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/sprites/npc_portal.rspr
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/basewin_bg.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_lu.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_mu.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_ru.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_lm.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_bg.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_rm.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_ld.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_md.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/sysbox_comparison_rd.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/btn_status_off.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/btn_items_off.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/btn_equip_off.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/btn_option_off.png: can't fopen
+png /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/ui/shortitem_bg.png: can't fopen
+db: 1 monsters from /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/db
+ro-miyoo dev start: map=/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/maps/town.rmap assets=/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets MemAvailable=11061784 kB
+map town 20x14, 0 monsters, 2 warps, bgm -
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+init done: VmRSS=11652 kB
+shot /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/elapsed.ppm: ok
+exit: 4 s, avg fps=0.0, peak VmHWM=12988 kB
+startup cleanup ok
+.COMMAND ["gcc", "-std=c99", "-D_DEFAULT_SOURCE", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Iengine", "/tmp/ro-0634a05-tests/engine/core.c", "/tmp/ro-0634a05-tests/engine/ro_jobs.c", "/tmp/ro-0634a05-tests/engine/assets.c", "/tmp/ro-0634a05-tests/engine/atlas.c", "/tmp/ro-0634a05-tests/engine/soft_gfx.c", "/tmp/ro-0634a05-tests/engine/render.c", "/tmp/ro-0634a05-tests/engine/ui.c", "/tmp/ro-0634a05-tests/engine/audio.c", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/normal-frame.c", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/frozen.c", "-I/usr/include/SDL2", "-I/usr/include/harfbuzz", "-I/usr/include/glib-2.0", "-I/usr/lib/x86_64-linux-gnu/glib-2.0/include", "-I/usr/include/sysprof-6", "-pthread", "-I/usr/include/freetype2", "-I/usr/include/libpng16", "-D_REENTRANT", "-I/usr/include/x86_64-linux-gnu", "-I/usr/include/opus", "-lSDL2_ttf", "-lSDL2_mixer", "-lSDL2", "-Wl,--wrap=SDL_GetTicks64", "-lm", "-o", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/normal-frame"]
+COMMAND ["/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/normal-frame", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/maps/town.rmap", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets"]
+missing or corrupt /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/sprites/novice_m_body.rspr
+player sprites not found in /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets, using the placeholder
+missing or corrupt /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/sprites/poring.rspr
+missing or corrupt /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/sprites/lunatic.rspr
+missing or corrupt /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/sprites/fabre.rspr
+0 of 3 monster sprites found, the rest use placeholders
+no ground mesh for /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/maps/town.rmap, drawing placeholder tiles
+missing or corrupt /tmp/ro-0634a05-tests/build/shot-test-fm7tjdv8/assets/sprites/npc_portal.rspr
+.
+----------------------------------------------------------------------
+Ran 2 tests in 8.220s
+
+OK
+Host integration and all negative cases passed. Evidence: /tmp/ro-0634a05-tests/build/hostcheck-DxVLeoFl
+2026-11-21T18:29:13+01:00
+exit=0

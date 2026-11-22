@@ -1,0 +1,6 @@
+2026-11-21T18:29:45+01:00
+/tmp/ro-0634a05-tests
+bash -c source\ /home/g14-user1/toolchains/ro-miyoo/20261120/env.sh\ \&\&\ EXTRA_CFLAGS=-Werror\ RO_VERSION=\"\$\(git\ rev-parse\ HEAD\)\"\ bash\ build.sh\ arm 
+build/ro_miyoo: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-armhf.so.3, for GNU/Linux 3.2.0, stripped
+2026-11-21T18:29:47+01:00
+exit=0
