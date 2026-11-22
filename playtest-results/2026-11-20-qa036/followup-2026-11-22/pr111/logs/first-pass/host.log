@@ -1,0 +1,6 @@
+2026-11-21T18:23:07+01:00
+/tmp/ro111-main-tests
+bash tools/hostcheck.sh 
+Host integration evidence: /tmp/ro111-main-tests/build/hostcheck-U1gLVPbC
+2026-11-21T18:23:12+01:00
+exit=1

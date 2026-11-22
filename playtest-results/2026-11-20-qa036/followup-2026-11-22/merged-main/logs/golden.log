@@ -1,0 +1,99 @@
+2026-11-21T18:29:30+01:00
+/tmp/ro-0634a05-golden
+ASAN_OPTIONS=detect_leaks=0 /tmp/ro-0634a05-tests/build/ro_ui save.dat shots
+db: none in assets/db, built-in monsters and items
+ro-miyoo dev start: map=assets/maps/playtest.txt assets=assets MemAvailable=10777352 kB
+save save.dat not loadable, kept as save.dat.bad-1795282170
+no valid save at save.dat, starting a new game
+map playtest 96x72, 30 monsters, 0 warps, bgm -
+startup sdl=2.32.10
+startup video_drivers=x11,wayland,KMSDRM,offscreen,dummy,evdev
+startup audio_drivers=pulseaudio,alsa,sndio,pipewire,dsp,disk,dummy
+render driver: software
+startup video window=1 renderer=software texture=1
+audio: dummy, 44100 Hz
+startup backend video=dummy audio=dummy
+missing or corrupt assets/sprites/novice_m_body.rspr
+player sprites not found in assets, using the placeholder
+missing or corrupt assets/sprites/poring.rspr
+missing or corrupt assets/sprites/lunatic.rspr
+missing or corrupt assets/sprites/fabre.rspr
+0 of 3 monster sprites found, the rest use placeholders
+no ground mesh for assets/maps/playtest.txt, drawing placeholder tiles
+init done: VmRSS=26320 kB
+missing or corrupt assets/sprites/npc_portal.rspr
+png assets/ui/basewin_bg.png: can't fopen
+png assets/ui/sysbox_comparison_lu.png: can't fopen
+png assets/ui/sysbox_comparison_mu.png: can't fopen
+png assets/ui/sysbox_comparison_ru.png: can't fopen
+png assets/ui/sysbox_comparison_lm.png: can't fopen
+png assets/ui/sysbox_comparison_bg.png: can't fopen
+png assets/ui/sysbox_comparison_rm.png: can't fopen
+png assets/ui/sysbox_comparison_ld.png: can't fopen
+png assets/ui/sysbox_comparison_md.png: can't fopen
+png assets/ui/sysbox_comparison_rd.png: can't fopen
+png assets/ui/btn_status_off.png: can't fopen
+png assets/ui/btn_items_off.png: can't fopen
+png assets/ui/btn_equip_off.png: can't fopen
+png assets/ui/btn_option_off.png: can't fopen
+png assets/ui/shortitem_bg.png: can't fopen
+startup frame upload=1 copy=1 present=1 driver=dummy
+first frame: present=1 driver=dummy t=25ms
+PASS D-pad RIGHT moves + faces right    moved 120 px, facing 1
+PASS golden frame                       01_walk 0/128 blocks over 8 (worst 1)
+PASS D-pad DOWN moves + faces down      moved 120 px, facing 0
+PASS D-pad LEFT moves + faces left      moved 120 px, facing 3
+PASS D-pad UP moves + faces up          moved 120 px, facing 2
+PASS START pauses                       paused=1
+png assets/ui/btn_items_on.png: can't fopen
+png assets/ui/tab_a_l.png: can't fopen
+png assets/ui/tab_a_m.png: can't fopen
+png assets/ui/tab_a_r.png: can't fopen
+png assets/ui/menu_icon/bt_item.png: can't fopen
+png assets/ui/tab_l.png: can't fopen
+png assets/ui/tab_m.png: can't fopen
+png assets/ui/tab_r.png: can't fopen
+png assets/ui/menu_icon/bt_status.png: can't fopen
+png assets/ui/btn_close.png: can't fopen
+png assets/ui/btn_out_left.png: can't fopen
+png assets/ui/btn_out_mid.png: can't fopen
+png assets/ui/btn_out_right.png: can't fopen
+PASS D-pad ignored while paused         dx=0
+PASS golden frame                       02_menu 0/128 blocks over 8 (worst 1)
+PASS MENU resumes                       paused=0
+PASS A attacks nearest monster          cd=40 mon hp 5000->4974 msg="Hit Poring for 26"
+PASS golden frame                       03_attack 0/128 blocks over 8 (worst 1)
+PASS holding A keeps attacking          4 attacks in 130 ticks (1 s cooldown)
+PASS A with no target                   msg="Nothing to attack nearby."
+PASS X casts Bash (-8 SP)               sp 12->4 cd=60 mon hp 5000->4958 msg="Bash hit Poring for 42"
+PASS golden frame                       04_bash 0/128 blocks over 8 (worst 1)
+PASS X ignored during cooldown          sp 4->4 cd=59
+perf t=10s fps=40.0 worst_frame=25ms VmRSS=35820 kB VmHWM=35816 kB MemAvailable=10638700 kB mons=30 map=playtest yaw=0
+prof t=10s ms/frame: tick=0.03 draw=1.19 (clear=0.24 ground=0.73 shadow=0.00 sprite=0.01 hud=-0.01 text=0.01) copy=0.37 present=0.13 | busy_max=11.4ms busy>16.7ms=0/400 ticks/frame=1.00 text_renders=23 cells/frame=520 sprites/frame=13.3 ground_submits/frame=520.0
+PASS X without SP                       msg="Not enough SP for Bash (7/8)."
+PASS B drinks a potion                  hp 11->44 potions 2->1 msg="Used Red Potion. +59 HP"
+PASS golden frame                       05_potion 0/128 blocks over 8 (worst 1)
+PASS B with no potions                  msg="No potions left."
+PASS walking onto a drop picks it up    items left=0 yellow 0->1 msg="Picked up Yellow Potion." (no button)
+PASS golden frame                       06_pickup 0/128 blocks over 8 (worst 1)
+PASS START opens the menu (world paused) paused=1
+png assets/ui/btn_status_on.png: can't fopen
+PASS menu Status: A raises STR          STR 10->11 points 10->8 msg="STR raised to 11."
+PASS golden frame                       07_menu_status 0/128 blocks over 8 (worst 2)
+PASS menu Look: A cycles the body colour body 0->1 msg="Body colour 2 of 8."
+PASS B closes the menu                  paused=0
+PASS golden frame                       08_menu_items 0/128 blocks over 8 (worst 1)
+PASS menu Items: A uses the Red Potion  hp 5->44 potions 3->2
+PASS MENU closes the menu               paused=0
+FAIL shop NPC on the start map          map playtest has no NPCs (assets not converted?)
+FAIL 20 travel cycles (real maps)       start map playtest is not prontera (assets not converted?)
+exit: 11 s, avg fps=40.0, peak VmHWM=37176 kB
+saved save.dat
+startup cleanup ok
+PASS game exits cleanly                 rc=0
+PASS SELECT saves and quits             quit in phase 10 after 458 ticks
+PASS unloadable save kept, not overwritten save.dat.bad-1795282170
+PASS restart restores the save          map playtest level 1 exp 0 zeny 1234 hp 44 sp 7 inv same stats same pos (2160,1872)
+UI TEST FAILED: 34/36 checks passed
+2026-11-21T18:29:31+01:00
+exit=2

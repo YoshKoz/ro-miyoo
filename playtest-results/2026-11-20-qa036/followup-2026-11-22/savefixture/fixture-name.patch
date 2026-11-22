@@ -1,0 +1,30 @@
+--- a/engine/test_candidate_integration.c
++++ b/engine/test_candidate_integration.c
+@@ -49,23 +49,23 @@
+ }
+ static int has(const char *text) { return text_count(text) > 0; }
+ int main(void) {
+-    FILE *map = fopen("candidate-map.txt", "w");
++    FILE *map = fopen("candidate_map.txt", "w");
+     if (!map) return 2;
+     fputs("8 8\n########\n#......#\n#......#\n#..P...#\n#......#\n#......#\n#......#\n########\n", map); fclose(map);
+     RoWorld w, loaded;
+-    if (!ro_world_new(&w, "candidate-map.txt")) return 2;
++    if (!ro_world_new(&w, "candidate_map.txt")) return 2;
+     check(ro_save(&w, "candidate-save.dat"), "first real save");
+     int gold = w.player.gold;
+     w.player.gold += 123;
+     fail_rename = 1;
+     check(!ro_save(&w, "candidate-save.dat"), "final replace failure is reported");
+-    check(ro_load(&loaded, "candidate-save.dat", "candidate-map.txt"), "previous save loads after replace failure");
++    check(ro_load(&loaded, "candidate-save.dat", "candidate_map.txt"), "previous save loads after replace failure");
+     check(loaded.player.gold == gold, "previous contents retained after final replace failure");
+     ro_world_free(&loaded);
+     FILE *tmp = fopen("candidate-save.dat.tmp", "rb");
+     check(!tmp, "failed temporary save cleaned, original retained"); if (tmp) fclose(tmp);
+     fail_rename = 0;
+-    check(ro_save(&w, "candidate-save.dat") && ro_load(&loaded, "candidate-save.dat", "candidate-map.txt"), "subsequent replacement and reload succeed");
++    check(ro_save(&w, "candidate-save.dat") && ro_load(&loaded, "candidate-save.dat", "candidate_map.txt"), "subsequent replacement and reload succeed");
+     check(loaded.player.gold == gold + 123, "replacement exposes newest contents"); ro_world_free(&loaded);
+     RoUi ui; ro_ui_init(&ui); ui.mode = RO_UI_NONE;
+     drawn_count = 0; ro_ui_draw(&ui, &w, NULL);

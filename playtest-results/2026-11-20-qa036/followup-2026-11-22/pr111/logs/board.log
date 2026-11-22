@@ -1,0 +1,7 @@
+2026-11-21T18:24:42+01:00
+/tmp/ro111-main-tests
+ASAN_OPTIONS=detect_leaks=0
+python3 tools/board.py check 
+40 cards valid; BOARD.md is current.
+2026-11-21T18:24:42+01:00
+exit=0

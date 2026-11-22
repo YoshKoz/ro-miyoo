@@ -1,0 +1,6 @@
+2026-11-21T18:29:38+01:00
+/tmp/ro-0634a05-tests
+python3 tools/board.py check 
+40 cards valid; BOARD.md is current.
+2026-11-21T18:29:38+01:00
+exit=0
