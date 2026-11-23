@@ -6,6 +6,7 @@
  * Run as part of build.sh test. */
 #include <stdio.h>
 #include <string.h>
+#include <limits.h>
 
 #include "core.h"
 #include "ui.h"
@@ -13,13 +14,21 @@
 /* ---- captured drawing calls, without SDL ---- */
 static char drawn[128][128];
 static int drawn_count;
+static int weight_end, weight_y, zeny_x, zeny_y;
 static int text_count(const char *text) {
     int count=0;
     for(int i=0;i<drawn_count;i++) if(strcmp(drawn[i],text)==0) count++;
     return count;
 }
 void ro_draw_text(RoRenderer *r, const char *s, int x, int y, int cr, int cg, int cb) {
-    (void)r; (void)x; (void)y; (void)cr; (void)cg; (void)cb;
+    (void)r; (void)cr; (void)cg; (void)cb;
+    if (strncmp(s, "Weight : ", 9) == 0) {
+        weight_end = x + (int)strlen(s) * 6;
+        weight_y = y;
+    } else if (strncmp(s, "Zeny : ", 7) == 0) {
+        zeny_x = x;
+        zeny_y = y;
+    }
     if(drawn_count<128) snprintf(drawn[drawn_count++],sizeof drawn[0],"%s",s);
 }
 int ro_text_width(RoRenderer *r, const char *s) { (void)r; return s ? (int)strlen(s) * 6 : 0; }
@@ -177,6 +186,14 @@ int main(void) {
     w.player.job_id=RO_JOB_NOVICE; w.player.job_level=10; ro_recalc_stats(&w.player);
     drawn_count=0; ro_ui_draw(&ui,&w,(RoRenderer *)&ui);
     CHECK(text_count("10")==6,"Novice keeps all six original plain stat values");
+
+    ro_ui_init(&ui);
+    w.player.gold = 10;
+    ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
+    CHECK(weight_y == zeny_y && weight_end < zeny_x, "HUD keeps short Weight and Zeny values on one line");
+    w.player.gold = INT_MAX;
+    ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
+    CHECK(zeny_y > weight_y, "HUD puts long Zeny values below Weight");
 
     ro_world_free(&w);
     remove(MAP);

@@ -372,12 +372,19 @@ int main(void) {
     w.player.sp = w.player.max_sp = 100;
     w.mons[0].pos.x = w.player.pos.x + 20;
     w.mons[0].pos.y = w.player.pos.y;
+    RVec2 bash_target = w.mons[0].pos;
     ticks(&w, 1, &bash);
     int sp1 = w.player.sp;
     CHECK(sp1 == 100 - RO_BASH_SP, "Bash with a target in reach spends exactly RO_BASH_SP");
     CHECK(w.player.skill_cd > 0, "cooldown starts after a Bash");
+    CHECK(w.bash_flash_t == RO_BASH_FLASH_TICKS &&
+          w.bash_flash_pos.x == bash_target.x && w.bash_flash_pos.y == bash_target.y,
+          "Bash starts a flash at the target");
     ticks(&w, 1, &bash);
     CHECK(w.player.sp == sp1, "second Bash inside the cooldown spends no SP");
+    CHECK(w.bash_flash_t == RO_BASH_FLASH_TICKS - 1, "cooldown does not restart the Bash flash");
+    ticks(&w, RO_BASH_FLASH_TICKS - 1, &none);
+    CHECK(w.bash_flash_t == 0, "Bash flash expires");
 
     /* no target: refused, SP kept */
     ro_world_free(&w);
@@ -386,6 +393,7 @@ int main(void) {
     w.player.sp = w.player.max_sp = 50;
     ticks(&w, 1, &bash);
     CHECK(w.player.sp == 50, "Bash with no target keeps the SP");
+    CHECK(w.bash_flash_t == 0, "Bash without a target has no flash");
     ro_world_free(&w);
 
     /* --- level-up growth --- */
