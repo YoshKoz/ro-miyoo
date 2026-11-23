@@ -169,8 +169,10 @@ def start_node(region, spec):
 
 
 def catalog_counts(region, catalog):
-    """Compare per-map counts with the phase-2 catalog: catalog["maps"][MAP][key] for each key below."""
+    """Compare per-map counts with the phase-2 catalog (catalog/world.json, PIPE-042): per map the lists
+    warps_out, spawns and shops and the dict npcs (kind -> count) give the expected counts."""
     keys = ("warps", "spawns", "npcs", "shops")
+    fields = {"warps": "warps_out", "spawns": "spawns", "shops": "shops", "npcs": "npcs"}
     entries = json.loads(catalog.read_text()).get("maps", {})
     failures = []
     for m in region.maps:
@@ -183,10 +185,13 @@ def catalog_counts(region, catalog):
             continue  # already a files failure
         have = {"warps": len(info["warps"]), "spawns": info["spawns"], "npcs": info["npcs"], "shops": info["shops"]}
         for k in keys:
-            if k not in want:
-                failures.append(f"{m}: catalog has no '{k}' count")
-            elif want[k] != have[k]:
-                failures.append(f"{m}: {k} {have[k]} converted, {want[k]} in catalog")
+            field = want.get(fields[k])
+            if field is None:
+                failures.append(f"{m}: catalog has no '{fields[k]}'")
+                continue
+            count = sum(field.values()) if isinstance(field, dict) else len(field)
+            if count != have[k]:
+                failures.append(f"{m}: {k} {have[k]} converted, {count} in catalog")
     return failures
 
 

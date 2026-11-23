@@ -63,11 +63,12 @@ class RegionGate(unittest.TestCase):
     def test_catalog_match_passes_and_mismatch_fails(self):
         self.town_and_field()
         cat = self.dir / "world.json"
-        good = {"maps": {"town": {"warps": 1, "spawns": 0, "npcs": 2, "shops": 1},
-                         "field": {"warps": 2, "spawns": 2, "npcs": 0, "shops": 0}}}
+        # the shape tools/ro_world.py writes: lists per item, npcs as kind -> count
+        good = {"maps": {"town": {"warps_out": [{}], "spawns": [], "npcs": {"script": 1, "shop": 1}, "shops": [{}]},
+                         "field": {"warps_out": [{}, {}], "spawns": [{}, {}], "npcs": {}, "shops": []}}}
         cat.write_text(json.dumps(good))
         self.assertEqual(self.run_gate("town", ["town", "field"], cat)["verdict"], "PASS")
-        good["maps"]["field"]["spawns"] = 3
+        good["maps"]["field"]["spawns"].append({})
         cat.write_text(json.dumps(good))
         r = self.run_gate("town", ["town", "field"], cat)
         self.assertEqual(r["checks"]["catalog"]["failures"], ["field: spawns 2 converted, 3 in catalog"])
