@@ -15,6 +15,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+      - name: client data check
+        # Gravity client data stays local (see .gitignore); a forced add must not land.
+        run: |
+          bad=$(git ls-files 'data/*' 'assets/*' '*.grf' '*.gat' '*.gnd' '*.rsw' '*.spr' '*.act')
+          if [ -n "$bad" ]; then echo "client data is tracked:"; echo "$bad"; exit 1; fi
       - name: shellcheck
         run: git ls-files "*.sh" ":!playtest-results/" | xargs shellcheck   # playtest-results holds archived evidence copies
       - name: toolchain input pins
