@@ -17,6 +17,7 @@
  * Key codes (Miyoo evdev): up 103, down 108, left 105, right 106, A 57, B 29, X 42, Y 56, START 28, MENU 1,
  * SELECT 97. */
 #define _GNU_SOURCE
+#define _FILE_OFFSET_BITS 64
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -374,13 +375,14 @@ static void json_state(const char *extra) {
 /* Steer toward the top-left pixel of cell (cx, cy); returns 1 once within tol px on both axes. */
 static int steer(int cx, int cy, float tol) {
     float dx = (float)(cx * RO_TILE) - W.player.pos.x, dy = (float)(cy * RO_TILE) - W.player.pos.y;
-    int keys[2], n = 0;
-    if (dx > tol) keys[n++] = K_RIGHT;
-    else if (dx < -tol) keys[n++] = K_LEFT;
-    if (dy > tol) keys[n++] = K_DOWN;
-    else if (dy < -tol) keys[n++] = K_UP;
-    set_keys(keys, n);
-    return n == 0;
+    if (fabsf(dx) <= tol && fabsf(dy) <= tol) return 1;
+    int horizontal = fabsf(dx) >= fabsf(dy);
+    float distance = horizontal ? dx : dy;
+    int key = horizontal ? (distance > 0 ? K_RIGHT : K_LEFT) : (distance > 0 ? K_DOWN : K_UP);
+    /* Stop and observe after each short movement. A dropped release must not carry the player past a turn. */
+    tap(key, fabsf(distance) > 18.0f ? 65 : 25);
+    emit(key, 0);
+    return 0;
 }
 
 /* Walk to within r of gx,gy. Returns 0 reached, 1 map changed, 2 no route, 3 timeout, 4 game lost, 5 paused. */
@@ -411,7 +413,7 @@ static int walk(int gx, int gy, int r, int allow_warp, double timeout) {
         int c = g_path[i];
         /* tight tolerance on turns, loose on straight runs */
         int turn = i + 1 < g_npath && (g_path[i + 1] - c) != (c - g_path[i - 1]);
-        if (steer(c % W.map.w, c / W.map.w, turn || i + 1 == g_npath ? 3.0f : 8.0f)) i++;
+        if (steer(c % W.map.w, c / W.map.w, turn || i + 1 == g_npath ? 6.0f : 8.0f)) i++;
         usleep(10000);
     }
 }
@@ -572,7 +574,7 @@ static int shot(const char *name) {
     ssize_t n = pread(fd, buf, sizeof buf, (off_t)py * 640 * 4);
     close(fd);
     if (n != (ssize_t)sizeof buf) return 0;
-    char path[256];
+    char path[sizeof "/tmp/shots/" + 255 + sizeof ".raw"];
     snprintf(path, sizeof path, "/tmp/shots/%s.raw", name);
     FILE *f = fopen(path, "wb");
     if (!f) return 0;
