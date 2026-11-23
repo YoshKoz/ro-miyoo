@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|decor-check|playtest-fixtures|arm|armtest|bench|package|all]
+# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|decor-check|playtest-fixtures|arm|armtest|bench|package|package-release|all]
 #
 # Paths are configurable through the environment (defaults in brackets):
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
@@ -49,7 +49,17 @@ find_font() {
 
 # Stage engine assets. Converted RO assets (data/conv, from your own data.grf)
 # are used when present; the asset-free playtest map is always generated.
+# RO_DATA=<dir> with data.grf, extract-grf.mjs, rathena/ (and optionally BGM/) converts that client data into
+# data/conv first when no map is converted yet. data/ and assets/ are local only and never committed.
 assets() {
+    if [ -n "${RO_DATA:-}" ] && ! compgen -G "data/conv/maps/*.rmap" >/dev/null; then
+        local need
+        for need in "$RO_DATA/data.grf" "$RO_DATA/extract-grf.mjs" "$RO_DATA/rathena"; do
+            [ -e "$need" ] || { echo "assets: RO_DATA has no $need" >&2; return 1; }
+        done
+        if [ -z "${BGM_DIR:-}" ] && [ -d "$RO_DATA/BGM" ]; then export BGM_DIR="$RO_DATA/BGM"; fi
+        tools/ro_assets.sh "$RO_DATA/data.grf" "$RO_DATA/extract-grf.mjs" "$RO_DATA/rathena"
+    fi
     mkdir -p assets/sprites assets/maps assets/fonts
     if compgen -G "data/conv/sprites/*.rspr" >/dev/null; then
         cp data/conv/sprites/*.png data/conv/sprites/*.rspr assets/sprites/
@@ -302,23 +312,27 @@ verify_package_closure() {
     echo "package: closure ok: $(basename "$dir")"
 }
 
+# package [assets dir] [name]: the default is the local playtest package, which carries your converted client
+# data and ROBench. It is for your own device only; package_release builds what may be published.
 package() {
-    local root=build/ROMiyoo-playtest out app
-    rm -rf "$root" build/ROMiyoo-playtest.zip
+    local src=${1:-assets} name=${2:-ROMiyoo-playtest}
+    local root="build/$name" out app
+    rm -rf "$root" "build/$name.zip"
     out="$root/App/ROMiyoo"
     mkdir -p "$out/lib"
     cp build/ro_miyoo "$out/"
-    cp -r assets "$out/"
+    cp -r "$src" "$out/assets"
     rm -f "$out/assets/icon.png"
     bundle_egl_stub "$out/lib"
     copy_needed build/ro_miyoo "$out/lib"
     verify_package_closure "$out"
     sed 's/\r$//' packaging/launch.sh > "$out/launch.sh"
     cp packaging/config.json "$out/"
-    if [ -f assets/icon.png ]; then cp assets/icon.png "$out/icon.png"
-    else echo "package: no assets/icon.png, Onion shows its default icon" >&2; fi
+    if [ -f "$src/icon.png" ]; then cp "$src/icon.png" "$out/icon.png"
+    else echo "package: no $src/icon.png, Onion shows its default icon" >&2; fi
     chmod +x "$out/launch.sh" "$out/ro_miyoo"
-    if [ -f build/robench ]; then
+    # ROBench carries the vendor's prebuilt GL libraries: local package only.
+    if [ "$name" = ROMiyoo-playtest ] && [ -f build/robench ]; then
         app="$root/App/ROBench"
         mkdir -p "$app/lib"
         cp build/robench build/robench_gl "$app/"
@@ -336,8 +350,23 @@ package() {
         chmod +x "$app/launch.sh" "$app/robench" "$app/robench_gl"
     fi
     sed "s/@VERSION@/$VERSION/" packaging/PLAYTEST.md > "$root/PLAYTEST.md"
-    python3 tools/package_zip.py "$root" build/ROMiyoo-playtest.zip
-    du -sh "$root" build/ROMiyoo-playtest.zip
+    python3 tools/package_zip.py "$root" "build/$name.zip"
+    du -sh "$root" "build/$name.zip"
+}
+
+# Publishable package: the engine plus asset-free content built from an allow-list (the synthetic playtest map,
+# an OFL system font, the generated icon). Never data/conv or the Malgun subset. The ZIP is then checked
+# against the same allow-list, so a later change to package() cannot slip client data in.
+package_release() {
+    local rel=build/release-assets font
+    rm -rf "$rel"
+    mkdir -p "$rel/maps" "$rel/fonts"
+    python3 tools/gen_playtest_map.py "$rel/maps/playtest.txt"
+    font=$(FONT='' find_font)
+    cp "$font" "$rel/fonts/ro_font.ttf"
+    if command -v uv >/dev/null 2>&1; then uv run --quiet tools/gen_icon.py "$rel/icon.png"; fi
+    package "$rel" ROMiyoo-release
+    python3 tools/release_guard.py build/ROMiyoo-release.zip
 }
 
 # Offline button + HUD test: the real game on SDL's dummy video driver, driven by scripted Miyoo
@@ -393,6 +422,7 @@ case "${1:-all}" in
     armtest) bash tools/arm_qemu_test.sh ;;
     bench) bench ;;
     package) package ;;
+    package-release) package_release ;;
     all) assets; test_; content || [ $? -eq 77 ]; shops || [ $? -eq 77 ]; arm; bench; package ;;
     *) echo "unknown target $1" >&2; exit 2 ;;
 esac

@@ -20,6 +20,7 @@ Follow [BUILD.md](BUILD.md) for dependencies and commands. Start with `bash buil
 - **No Dynamic Allocation in Game Loop:** Only allocate memory when loading a map or asset; always free it cleanly on map change or exit.
 - **Game Scope:** Pre-renewal / pre-trans only (Novice, 6 original first jobs, original 2-1 and 2-2 jobs, max level 99). No Renewal, no 3rd/4th jobs, no multiplayer.
 - **Assets:** Never commit proprietary Gravity files (`data.grf`, extracted sprites/maps/audio) or personal `save.dat` files.
+- **Client data for testing:** the owner's `data.grf` is their own copy of the client, kept locally outside the repository (point `RO_DATA` at it, see [BUILD.md](BUILD.md)) and used only to test the complete build. Never commit, upload or package it, or anything converted from it. `data/` and `assets/` stay local. Only `build.sh package-release` output may be published.
 
 ## 2. How to Work (Step-by-Step Loop)
 1. **Pick the next unfinished task** from the [task board](BOARD.md) after checking dependencies and reservations.

@@ -52,7 +52,7 @@ Install GCC, pkg-config, and development packages for SDL2, SDL2_ttf and SDL2_mi
 ./build/ro_host            # --trace events.jsonl writes one JSON line per event
 ```
 
-Staging the committed conversion needs no GRF or extractor. Set `FONT=/path/to/font.ttf` to use a system font without uv/fonttools; otherwise the tracked client font is subset through uv. The optional app icon is drawn with uv when available. Those Python dependencies may need downloading on first use.
+Without converted client data, staging uses the synthetic playtest map and placeholder sprites; it needs no GRF or extractor. Set `FONT=/path/to/font.ttf` to choose the text font; otherwise a local `data/raw/fonts/malgun.ttf` is subset through uv, or a system Liberation Sans is used. The optional app icon is drawn with uv when available. Those Python dependencies may need downloading on first use.
 
 The preview uses software drawing and does not need an OpenGL context. Arrow keys or WASD move; Space/J attacks, left Ctrl/K talks or drinks a potion, left Shift/L uses Bash, Enter/Escape opens the menu, right Ctrl/Q saves and quits, and Tab/Backspace turn the camera.
 
@@ -74,7 +74,15 @@ Music is stored separately from the GRF. Omit `BGM_DIR` to build without music. 
 - `npc/warps/cities/prontera.txt`, `npc/pre-re/warps/cities/prontera.txt` (castle, church and city gates) and `npc/pre-re/warps/fields/prontera_fild.txt`.
 - `npc/re/warps/cities/izlude.txt`: a current client ships the rebuilt Izlude, so its warps come from the renewal file (`RENEWAL_LAYOUT` in `tools/ro_db.py`). Keep the rest of `npc/re/` out of the directory: `ro_db.py` reads every `.txt` it finds.
 
-Conversion writes to the tracked `data/conv/` tree; `build.sh assets` copies that output into ignored `assets/`. Selected `data/raw/` inputs are also tracked. Do not add further proprietary client files. Staging does not clear old files, so use a clean staging directory when you need a package containing only the newly converted data. Keep any saves you want before removing a build directory.
+Or keep everything in one local directory outside the repository and let `build.sh` run the conversion when `data/conv/` has no map yet:
+
+```sh
+# ~/ro-data/data.grf, ~/ro-data/extract-grf.mjs, ~/ro-data/rathena/, optional ~/ro-data/BGM/
+RO_DATA=~/ro-data ./build.sh all     # local package with your data: build/ROMiyoo-playtest.zip
+./build.sh package-release           # publishable package without client data: build/ROMiyoo-release.zip
+```
+
+Conversion writes to `data/conv/` and `build.sh assets` copies that output into `assets/`. Both are ignored and stay local: never commit, upload or share them, or the playtest ZIP built from them. CI fails if client data is tracked. Staging does not clear old files, so use a clean staging directory when you need a package containing only the newly converted data. Keep any saves you want before removing a build directory.
 
 ## Run the ARM build offline (laptop emulator)
 
