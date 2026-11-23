@@ -1,8 +1,10 @@
 # --- Gravity assets ---
-# *.grf is never committed: the user supplies their own client data.grf.
-# data/ IS committed in this repository by owner decision (2026-11-15), so the
-# converted pipeline output travels with the repo. That overrides the blanket
-# extension rules further down; see the !data/** rule at the end of this file.
+# Client data is never committed: everyone supplies their own data.grf and runs
+# tools/ro_assets.sh locally. data/ (raw extracts and converted output) and the
+# staged assets/ copy are local only. CI rejects them (lint.yml, client data check).
+*.grf
+*.grf.bak*
+/data/
 assets/
 
 # --- Generated / extracted assets (M2 pipeline output) ---
@@ -61,17 +63,3 @@ playtest-results/device-private/
 
 # Generated local editor aid (tools/gen_compile_commands.sh)
 compile_commands.json
-
-# data/ is committed here by owner decision: re-include it after the blanket
-# *.png / *.spr / *.act / *.gnd / *.rsw / *.gat rules above.
-!data/**
-
-# Raw GRF archives and backups stay local, including inside data/.
-*.grf
-*.grf.bak*
-
-# Local client inputs: do not add new extracted client files or audio.
-# Existing tracked legacy inputs are not removed by these ignore patterns.
-/data/raw/
-/data/conv/bgm/*.mp3
-/data/conv/wav/*.wav
