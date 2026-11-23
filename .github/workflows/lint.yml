@@ -33,6 +33,7 @@ jobs:
           python3 tools/test_startgate.py
           python3 -O tools/test_startgate.py
           python3 tools/test_save_dump.py
+          python3 tools/test_release_guard.py
       - name: board tests
         run: python3 -m unittest discover -s tools -p 'test_board.py'
       - name: board check
