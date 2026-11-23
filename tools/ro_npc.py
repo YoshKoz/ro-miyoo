@@ -61,7 +61,7 @@ VM_COMMANDS = {
     "jobchange", "getskilllv", "checkquest", "setquest", "changequest", "completequest", "erasequest",
     "isequipped", "getcharid", "playerattached", "strnpcinfo", "checkre",
     "emotion", "specialeffect", "specialeffect2", "cutin", "soundeffect", "misceffect",
-    "mapannounce", "announce", "message", "dispbottom",
+    "mapannounce", "announce", "message", "dispbottom", "viewpoint", "getitemname", "compare",
 }
 # Handled here, they never reach the VM as a command.
 COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",

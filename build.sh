@@ -71,7 +71,7 @@ assets() {
     for f in data/conv/maps/*.rmap; do
         [ -f "$f" ] || continue
         m=$(basename "$f" .rmap)
-        for ext in .rmap .rgnd _ground.png .rdec .rinfo; do
+        for ext in .rmap .rgnd _ground.png .rdec .rinfo .rnpc; do
             [ -f "data/conv/maps/$m$ext" ] && cp "data/conv/maps/$m$ext" assets/maps/
         done
         if [ -d "data/conv/decor/$m" ]; then
