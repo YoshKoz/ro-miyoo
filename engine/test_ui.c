@@ -38,6 +38,8 @@ static int fails, checks;
 static RoPlayer last_p;                 /* player after the last tick, compared with the reloaded save */
 static char last_map[RO_NAME_LEN];      /* map after the last tick */
 static int ticks_seen;
+static enum { SELECTOR_INACTIVE, SELECTOR_LOAD, SELECTOR_QUIT } selector_test;
+static int selector_frames, selector_gold;
 /* Mean luminance of the last presented frame, and the first frame after a map change: the client fades a new map
  * in from black, so that frame must be darker than the settled one. */
 static double frame_luma, fade_dark;
@@ -114,6 +116,11 @@ int __wrap_SDL_PollEvent(SDL_Event *e) {
 const Uint8 *__wrap_SDL_GetKeyboardState(int *numkeys) {
     if (numkeys) *numkeys = SDL_NUM_SCANCODES;
     vclock += RO_TICK_MS;
+    if (selector_test != SELECTOR_INACTIVE) {
+        selector_frames++;
+        if (selector_frames == 1 && selector_test == SELECTOR_LOAD) press(SDLK_SPACE);
+        if (selector_frames == 6) press(SDLK_RCTRL);
+    }
     return keys;
 }
 
@@ -419,6 +426,10 @@ static void step(RoWorld *w) {
 
 void __wrap_ro_tick(RoWorld *w, const RoInput *in) {
     __real_ro_tick(w, in);
+    if (selector_test != SELECTOR_INACTIVE) {
+        selector_gold = w->player.gold;
+        return;
+    }
     ticks_seen++;
     if (ticks_seen > 5000 && phase != DONE) {   /* never hang: force save + quit */
         check(0, "script finished", "stuck in phase %d", phase);
@@ -488,6 +499,17 @@ int main(int argc, char **argv) {
     } else {
         check(0, "restart restores the save", "ro_load failed");
     }
+    char *select_argv[] = { argv[0], "--no-perf", "--save-path", argv[1], NULL };
+    selector_test = SELECTOR_QUIT;
+    selector_frames = 0;
+    rc = ro_game_main(4, select_argv);
+    check(rc == 0, "quit from character selector", "rc=%d", rc);
+    selector_test = SELECTOR_LOAD;
+    selector_frames = 0;
+    selector_gold = -1;
+    rc = ro_game_main(4, select_argv);
+    check(rc == 0 && selector_gold == 1234, "character selector loads saved player after quit",
+          "rc=%d zeny=%d expected=1234", rc, selector_gold);
     printf("%s: %d/%d checks passed\n", fails ? "UI TEST FAILED" : "ALL UI CHECKS PASSED", checks - fails, checks);
     return fails;
 }
