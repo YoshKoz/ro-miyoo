@@ -83,11 +83,8 @@ Set `FONT` to the actual TTF path on other distributions. Without that override,
 `data/raw/fonts/malgun.ttf` through uv/fonttools when present, then falls back to Liberation Sans.
 The app icon is optional and is generated when uv is available.
 
-This repository retains legacy tracked `data/conv/` and selected `data/raw/` files. New extracted client inputs and audio are kept local, outside Git; see [local client inputs](docs/local-client-inputs.md). A fresh checkout
-can stage the fourteen-map graphics conversion. The strict full-content/audio checks additionally require your own local client inputs; the private input manifest records what is absent from Git. This checkout alone is not proof of complete audio coverage. Rebuilding or
-expanding that conversion requires your own client GRF, the external `extract-grf.mjs`, Node,
-uv and the pinned rAthena tree. See [BUILD.md](BUILD.md#prepare-game-data) and
-[source references](docs/sources.md). `assets/` and `build/` are local output directories.
+The repository holds no client data. Converting your own `data.grf` is a local step; see
+[Your own game data](#your-own-game-data). `assets/` and `build/` are local output directories.
 
 ## Controls and saves
 
@@ -155,6 +152,30 @@ The launcher rotates logs and event traces in the app folder. For the same event
 Follow the [physical checklist](packaging/PLAYTEST.md) for hand-play and the
 [guarded harness guide](docs/device-harness-hardening.md) for automated device work.
 
+## Your own game data
+
+A release ZIP (`build/ROMiyoo-release.zip`, attached to each GitHub release) runs out of the box on the
+synthetic playtest map. It contains **no Ragnarok maps, sprites, sounds or fonts**:
+`tools/release.sh` refuses to publish a ZIP that does (`tools/release_guard.py`). For the real world,
+convert your own copy of the client:
+
+1. Get the converter inputs: your own `data.grf`, the external `extract-grf.mjs`, Node 18+, uv and the
+   rAthena tree at the commit in [docs/sources.md](docs/sources.md). Details:
+   [BUILD.md](BUILD.md#prepare-game-data).
+2. In a checkout of the release tag, convert and stage:
+
+   ```sh
+   # BGM_DIR is optional: without the client's BGM folder the game runs silent.
+   BGM_DIR=/path/to/client/BGM \
+       tools/ro_assets.sh /path/to/data.grf /path/to/extract-grf.mjs /path/to/rathena   # writes data/conv/
+   bash build.sh assets                                                                 # data/conv -> assets/
+   ```
+
+3. Copy `assets/` over `App/ROMiyoo/assets/` on the SD card.
+
+`data/`, `assets/` and every `*.grf` are ignored by Git. Keep them local: never commit, upload or
+attach them to a release.
+
 ## Remaining work
 
 1. **Finish progression content and controls.** Complete NPC/content wiring and dialogue,
@@ -199,6 +220,6 @@ guilds, PvP, Renewal and third/fourth jobs are outside scope.
 
 Engine code uses **GNU GPL v3.0** because game rules and formulas derive in part from rAthena;
 see [LICENSE](LICENSE) and [sources.md](docs/sources.md). Ragnarok artwork, maps, audio and
-client fonts retain their respective rights holders' terms; the code license does not relicense
-the tracked client data. Do not add GRFs, further proprietary assets or personal saves.
+client fonts retain their respective rights holders' terms; the code license does not cover them.
+Do not add GRFs, converted client data, proprietary fonts or personal saves.
 See [THIRD_PARTY.md](THIRD_PARTY.md) for dependency notes.

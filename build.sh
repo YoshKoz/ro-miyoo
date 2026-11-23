@@ -144,6 +144,7 @@ test_() {
     (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_jobs && ./ro_uiwin && ./ro_rule_bounds)
     python3 tools/test_mob_scan.py
     python3 tools/test_save_dump.py
+    python3 tools/test_release_guard.py
     playtest_fixtures
     python3 tools/test_physical_evidence.py
     python3 tools/test_playtest_kit.py
