@@ -1,5 +1,6 @@
 /* ro-miyoo engine core implementation. */
 #include "core.h"
+#include "npcvm.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,8 +12,8 @@
 #include <windows.h>   /* MoveFileExA: replace an existing save */
 #endif
 
-/* ro_jobs.c is its own translation unit: build.sh (and tools/hostcheck.sh, tools/devtest.py,
- * tools/test_device_harness.py) link it next to this file. Never #include it here — a target that
+/* ro_jobs.c and npcvm.c are their own translation units: build.sh (and tools/hostcheck.sh, tools/devtest.py,
+ * tools/test_device_harness.py) link them next to this file. Never #include it here — a target that
  * listed both this file and ro_jobs.c would then define every ro_job_* symbol twice. */
 
 /* ---------------- definitions ---------------- */
@@ -1301,6 +1302,32 @@ static void spawn_monster_at(RoWorld *w, int i, int tx, int ty) {
     m->wander_dir = ro_rand_range(w, 0, 7);
 }
 
+/* Script NPCs of w->map from <dir>/<map>.rnpc: the visible ones join map.npcs after the shops, then every
+ * OnInit runs. A map without an .rnpc has none. */
+static void attach_scripts(RoWorld *w) {
+    w->touch_npc = 0;
+    if (!w->vm) return;
+    char path[512];
+    if (snprintf(path, sizeof path, "%s/%s.rnpc", w->dir, w->map.name) >= (int)sizeof path) return;
+    ro_vm_load(w->vm, path);
+    int n = ro_vm_npc_count(w->vm), dropped = 0;
+    for (int i = 0; i < n; i++) {
+        const RoScriptNpc *s = ro_vm_npc(w->vm, i);
+        if (!s->sprite) continue;                     /* invisible: OnTouch areas and helpers */
+        if (w->map.n_npcs >= RO_MAX_NPCS || s->x >= w->map.w || s->y >= w->map.h) { dropped++; continue; }
+        RoNpc *np = &w->map.npcs[w->map.n_npcs++];
+        memset(np, 0, sizeof *np);
+        np->x = s->x; np->y = s->y; np->dir = s->dir;
+        snprintf(np->name, sizeof np->name, "%.*s", (int)strcspn(s->name, "#:"), s->name);
+        snprintf(np->sprite, sizeof np->sprite, "%s", s->sprite);
+        np->script = i + 1;
+        np->hidden = s->hidden;
+    }
+    if (dropped) fprintf(stderr, "npc scripts: %d NPCs on %s not placed (over %d or off the map)\n", dropped,
+                         w->map.name, RO_MAX_NPCS);
+    for (int i = 0; i < n; i++) ro_vm_start(w, i, RO_EV_INIT);
+}
+
 /* Monsters and ground items of the freshly loaded w->map. */
 static void populate(RoWorld *w) {
     w->n_mons = w->map.n_mons;
@@ -1335,6 +1362,7 @@ int ro_world_new(RoWorld *w, const char *map_path) {
     snprintf(w->dir, sizeof w->dir, "%.*s", dl, slash ? map_path : ".");
     if (!parse_map_file(&w->map, map_path)) { memset(w, 0, sizeof *w); return 0; }
     w->rng = 0xC0FFEEu;
+    w->vm = ro_vm_new();
     populate(w);
     RoPlayer *p = &w->player;
     p->pos.x = (float)(w->map.spawn_x * RO_TILE);
@@ -1359,12 +1387,15 @@ int ro_world_new(RoWorld *w, const char *map_path) {
     w->save_x = w->map.spawn_x; w->save_y = w->map.spawn_y;
     w->talk_npc = -1;
     w->pending_job = -1;
+    attach_scripts(w);
     return 1;
 }
 
 void ro_world_free(RoWorld *w) {
     free(w->map.tiles);
     w->map.tiles = NULL;
+    ro_vm_free(w->vm);
+    w->vm = NULL;
 }
 
 static int load_named_map(RoMap *m, const char *dir, const char *name) {
@@ -1373,11 +1404,20 @@ static int load_named_map(RoMap *m, const char *dir, const char *name) {
     return parse_map_file(m, path);
 }
 
-/* dy_ra = 1: y is an rAthena row (counted from the south), flipped against the loaded map's height. */
+/* dy_ra = 1: y is an rAthena row (counted from the south), flipped against the loaded map's height; with
+ * x = y = 0 that is rAthena's "random cell", the first walkable one of a few random draws. */
 static int world_goto(RoWorld *w, const char *name, int x, int y, int dy_ra) {
     static RoMap m;                                  /* ~13 KB of spawn tables: keep it off the stack */
     if (!load_named_map(&m, w->dir, name)) return 0;
-    if (dy_ra) y = m.h - 1 - y;
+    if (dy_ra && x == 0 && y == 0) {
+        x = m.spawn_x; y = m.spawn_y;
+        for (int k = 0; k < 200; k++) {
+            int rx = ro_rand_range(w, 0, m.w - 1), ry = ro_rand_range(w, 0, m.h - 1);
+            if (map_cell_walkable(&m, rx, ry)) { x = rx; y = ry; break; }
+        }
+    } else if (dy_ra) {
+        y = m.h - 1 - y;
+    }
     RoMap old = w->map;
     w->map = m;
     if (!place_player(w, x, y)) {
@@ -1388,6 +1428,7 @@ static int world_goto(RoWorld *w, const char *name, int x, int y, int dy_ra) {
     free(old.tiles);
     memset(&m, 0, sizeof m);
     populate(w);
+    attach_scripts(w);
     w->map_gen++;
     w->warp_cd = 40;
     w->bash_flash_t = 0;
@@ -1398,6 +1439,19 @@ static int world_goto(RoWorld *w, const char *name, int x, int y, int dy_ra) {
 }
 
 int ro_world_goto(RoWorld *w, const char *name, int x, int y) { return world_goto(w, name, x, y, 0); }
+int ro_world_goto_ra(RoWorld *w, const char *name, int x, int y) { return world_goto(w, name, x, y, 1); }
+
+int ro_map_height(const RoWorld *w, const char *name) {
+    if (strcmp(name, w->map.name) == 0) return w->map.h;
+    char path[512];
+    uint8_t b[8];
+    if (snprintf(path, sizeof path, "%s/%s.rmap", w->dir, name) >= (int)sizeof path) return 0;
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    int ok = fread(b, 1, 8, f) == 8 && memcmp(b, "RMAP", 4) == 0;
+    fclose(f);
+    return ok ? (int)(b[6] | b[7] << 8) : 0;
+}
 
 static int map_file_exists(const RoWorld *w, const char *name) {
     char path[512];
@@ -1515,9 +1569,6 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
         bexp += bexp / 2;
         jexp += jexp / 2;
     }
-    p->exp += bexp;
-    p->job_exp += jexp;
-    if (p->job_exp_next <= 0) p->job_exp_next = ro_job_exp_next(p->job_id, p->job_level);
     if (ro_mon_is_boss(m->type))
         ro_msg(w, "MVP! %s defeated! +%d EXP", d->name, bexp);
     else
@@ -1528,6 +1579,15 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
         drop_item(w, m->loot_item, m->pos);
         m->loot_item = 0;
     }
+    ro_gain_exp(w, bexp, jexp);
+}
+
+/* Base and job EXP with the level-ups they reach (kills, and the getexp script command). */
+void ro_gain_exp(RoWorld *w, int bexp, int jexp) {
+    RoPlayer *p = &w->player;
+    if (bexp > 0) p->exp = bexp > 0x7FFFFFFF - p->exp ? 0x7FFFFFFF : p->exp + bexp;
+    if (jexp > 0) p->job_exp = jexp > 0x7FFFFFFF - p->job_exp ? 0x7FFFFFFF : p->job_exp + jexp;
+    if (p->job_exp_next <= 0) p->job_exp_next = ro_job_exp_next(p->job_id, p->job_level);
     int max_jlv = ro_job_max_job_lv((RoJobId)p->job_id);
     while (p->job_level < max_jlv && p->job_exp >= p->job_exp_next) {
         p->job_exp -= p->job_exp_next;
@@ -2753,6 +2813,7 @@ int ro_npc_near(const RoWorld *w) {
     int fx = (int)((w->player.pos.x + 24) / RO_TILE), fy = (int)((w->player.pos.y + 40) / RO_TILE);
     int best = -1, bd = 1 << 30;
     for (int i = 0; i < w->map.n_npcs; i++) {
+        if (w->map.npcs[i].hidden) continue;
         int dx = w->map.npcs[i].x - fx, dy = w->map.npcs[i].y - fy;
         int d = dx * dx + dy * dy;
         if (abs(dx) <= 2 && abs(dy) <= 2 && d < bd) { bd = d; best = i; }
@@ -3154,6 +3215,25 @@ static void ro_monster_tick(RoWorld *w, int i) {
 /* ---------------- main tick ---------------- */
 
 /* Warp when the player's feet stand inside a warp's area (x +- xs, y +- ys, rAthena semantics). */
+/* OnTouch: walking into a script NPC's area (rAthena's xs,ys around it) starts its OnTouch once per entry. */
+static void check_touch(RoWorld *w) {
+    if (!w->vm || ro_vm_state(w->vm) != RO_VM_IDLE) return;
+    int fx = (int)((w->player.pos.x + 24) / RO_TILE), fy = (int)((w->player.pos.y + 40) / RO_TILE);
+    int in = 0, n = ro_vm_npc_count(w->vm);
+    for (int i = 0; i < n && !in; i++) {
+        const RoScriptNpc *s = ro_vm_npc(w->vm, i);
+        if (s->on_touch != 0xFFFFFFFFu && !s->hidden && (s->xs || s->ys) &&
+            abs(fx - s->x) <= s->xs && abs(fy - s->y) <= s->ys)
+            in = i + 1;
+    }
+    if (in && in != w->touch_npc) {
+        w->touch_npc = in;
+        ro_vm_start(w, in - 1, RO_EV_TOUCH);
+    } else if (!in) {
+        w->touch_npc = 0;
+    }
+}
+
 static void check_warps(RoWorld *w) {
     if (w->warp_cd > 0) { w->warp_cd--; return; }
     int fx = (int)((w->player.pos.x + 24) / RO_TILE), fy = (int)((w->player.pos.y + 40) / RO_TILE);
@@ -3316,7 +3396,11 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     if (in->interact && (w->talk_npc = ro_npc_near(w)) >= 0) {
         const RoNpc *npc = &w->map.npcs[w->talk_npc];
         int target_job = ro_npc_job_target(npc, p->job_id);
-        if (ro_npc_is_kafra(npc)) {
+        if (npc->script > 0 && npc->n_shop == 0) {
+            /* An rAthena script NPC runs its own script; the UI shows the dialog from w->vm. */
+            w->talk_npc = -1;
+            ro_vm_start(w, npc->script - 1, RO_EV_CLICK);
+        } else if (ro_npc_is_kafra(npc)) {
             /* The Kafra sets the respawn point (and heals) here; the UI opens the storage window from talk_npc,
              * which is why it is not cleared. */
             ro_kafra_use(w);
@@ -3352,6 +3436,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         if (!used) ro_msg(w, "No potions left.");
     }
 
+    check_touch(w);
     check_warps(w);
     if (p->msg_t > 0) p->msg_t--;
 }
@@ -3552,6 +3637,7 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
                 t.map = m2;
                 memset(&m2, 0, sizeof m2);
                 populate(&t);
+                attach_scripts(&t);
                 t.player.pos.x = (float)(t.map.spawn_x * RO_TILE);
                 t.player.pos.y = (float)(t.map.spawn_y * RO_TILE);
             }

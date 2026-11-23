@@ -17,7 +17,7 @@
 #define RO_MAX_INV 24
 #define RO_MAX_LEVEL 99
 #define RO_MAX_WARPS 128   /* rAthena pre-re: at most 62 on one map (prt_maze01) */
-#define RO_MAX_NPCS 32
+#define RO_MAX_NPCS 128          /* shops + visible script NPCs; prontera has 84 script NPCs (tools/ro_npc.py) */
 #define RO_MAX_SHOP 32
 #define RO_MAX_STAT 99
 #define RO_MAX_DROPS 8
@@ -259,6 +259,8 @@ typedef struct {
     char sprite[RO_NAME_LEN];      /* npc sprite name, file sprites/npc_<sprite> */
     int n_shop;
     int shop[RO_MAX_SHOP];         /* item ids sold, at their db Buy price */
+    int script;                    /* 1 + index into the map's script NPCs (engine/npcvm.h); 0 = no script */
+    int hidden;                    /* disablenpc / hideonnpc: not drawn, cannot be talked to */
 } RoNpc;
 
 typedef struct {
@@ -391,6 +393,8 @@ typedef struct {
     char save_map[RO_NAME_LEN];    /* respawn point after death */
     int save_x, save_y;            /* engine cells */
     int talk_npc;                  /* set by B next to an NPC: index into map.npcs for the UI, -1 none */
+    struct RoNpcVm *vm;            /* NPC script interpreter + the current map's scripts (engine/npcvm.h) */
+    int touch_npc;                 /* 1 + script NPC whose OnTouch area the player stands in; 0 none */
     int pending_job;               /* a job-changer NPC offered this RoJobId; the UI confirms, -1 = nothing pending */
     int n_sfx;                     /* sound events since the caller last cleared n_sfx (extra ones are dropped) */
     RoSfx sfx[RO_MAX_SFX];
@@ -457,6 +461,10 @@ void ro_world_free(RoWorld *w);
 /* Move the player to map <name> in w->dir at engine cell (x, y). Monsters and ground items are replaced by the
  * new map's. On failure (missing or bad map) nothing changes and 0 is returned. */
 int  ro_world_goto(RoWorld *w, const char *name, int x, int y);
+/* Same, with rAthena coordinates (y counted from the south edge); 0,0 = a random walkable cell, as rAthena. */
+int  ro_world_goto_ra(RoWorld *w, const char *name, int x, int y);
+/* Height of map <name> in w->dir (the current map's without a file read); 0 when it is not converted. */
+int  ro_map_height(const RoWorld *w, const char *name);
 /* rAthena cell (x up from the south edge) -> engine row */
 int  ro_row_from_ra(const RoWorld *w, int ra_y);
 
@@ -539,6 +547,7 @@ void ro_camera(const RoWorld *w, int *cam_x, int *cam_y);
 int  ro_exp_next(int level);
 int  ro_job_exp_next(int job_id, int job_level);
 void ro_recalc_stats(RoPlayer *p);
+void ro_gain_exp(RoWorld *w, int bexp, int jexp);         /* add base/job EXP and apply the level-ups it reaches */
 int  ro_job_change(RoWorld *w, int target_job);           /* advance job if eligible; resets job_level=1 & refills HP/SP */
 int  ro_bash_sp_cost(int bash_lv);                        /* 8 SP for Lv 0..5, 15 SP for Lv 6..10 */
 int  ro_bash_atk_mult(int bash_lv);                       /* 160% at Lv 0, 100 + 30*lv% for Lv 1..10 */

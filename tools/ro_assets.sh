@@ -30,6 +30,8 @@ done
 
 node "$ex" --extract data/raw --grf "$grf" --match '^data\\mp3nametable\.txt$' > /dev/null
 uv run --quiet tools/ro_db.py --rathena "$ra" --mp3table data/raw/data/mp3nametable.txt --conv data/conv "${maps[@]}"
+# NPC scripts -> <map>.rnpc bytecode for engine/npcvm.c; adds the script NPCs' sprites to npc_sprites.txt
+python3 tools/ro_npc.py --rathena "$ra" --conv data/conv --report data/conv/db/npc_report.json "${maps[@]}"
 
 # monster sprites named by the spawns (lowercase AegisName = client sprite name), plus the novice
 mobs=$(paste -sd'|' data/conv/db/sprites.txt)

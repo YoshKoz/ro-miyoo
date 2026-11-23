@@ -1009,6 +1009,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     }
     for (int i = 0; i < w->map.n_npcs; i++) {
         const RoNpc *np = &w->map.npcs[i];
+        if (np->hidden) continue;   /* disablenpc / hideonnpc */
         float wx = np->x * RO_TILE + 24, wy = np->y * RO_TILE + 40;
         float fx = cam_x(&cam, wx, wy), fy = cam_y(&cam, wx, wy);
         if (fx > -80 && fx < RO_SCREEN_W + 80 && fy > -20 && fy < RO_SCREEN_H + 120)

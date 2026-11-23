@@ -38,19 +38,19 @@ sha256sum engine/*.c engine/*.h tools/hostcheck.sh tools/*host*.py > "$out/sourc
 # White-box cache regression uses only a one-cell original texture.
 # shellcheck disable=SC2046
 "$cc" "${flags[@]}" -o "$out/ro_ground_prof" engine/test_ground_prof.c \
-    engine/core.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c \
+    engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c \
     $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
 "$out/ro_ground_prof" > "$out/ground-prof.log" 2>&1
 # shellcheck disable=SC2046
 "$cc" "${flags[@]}" -Dmain=ro_game_main -c engine/main.c -o "$out/main.o" $(pkg-config --cflags sdl2)
 # shellcheck disable=SC2046
 "$cc" "${flags[@]}" -o "$out/ro_host_loop" "$out/main.o" \
-    engine/core.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c \
+    engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c \
     engine/test_host_loop.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
     -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=ro_tick
 # shellcheck disable=SC2046
 "$cc" "${flags[@]}" -o "$out/ro_host_edges" "$out/main.o" \
-    engine/core.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c \
+    engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c \
     engine/test_host_edges.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
     -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=ro_tick
 for fault in none missing-warp missing-npc skip-buy missing-save; do
@@ -96,7 +96,7 @@ cp "$font" "$hold_dir/assets/fonts/LiberationSans-Regular.ttf"
 python3 tools/gen_host_fixtures.py "$hold_dir/assets"
 # shellcheck disable=SC2046
 "$cc" "${flags[@]}" -o "$out/ro_input_hold" "$out/main.o" \
-    engine/core.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c \
+    engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c \
     engine/test_input_hold.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
     -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=ro_tick
 hold_rc=0
