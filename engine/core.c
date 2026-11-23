@@ -1386,6 +1386,7 @@ int ro_world_goto(RoWorld *w, const char *name, int x, int y) {
     populate(w);
     w->map_gen++;
     w->warp_cd = 40;
+    w->bash_flash_t = 0;
     w->talk_npc = -1;
     ro_trace_mark(w, "map", name);   /* no-op without --trace: the map a warp landed on is evidence */
     return 1;
@@ -3138,6 +3139,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     if (in->pause) w->paused = !w->paused;
     if (w->paused) return;
     w->tick++;
+    if (w->bash_flash_t > 0) w->bash_flash_t--;
 
     RoPlayer *p = &w->player;
     int need_recalc = 0;
@@ -3224,6 +3226,8 @@ void ro_tick(RoWorld *w, const RoInput *in) {
                 p->sp -= b_sp;
                 p->skill_cd = RO_BASH_CD;
                 p->attack_cd = ro_player_atk_cd(p);
+                w->bash_flash_pos = w->mons[target].pos;
+                w->bash_flash_t = RO_BASH_FLASH_TICKS;
                 ro_player_hit(w, target, ro_bash_atk_mult(p->bash_lv), ro_bash_hit_bonus(p->bash_lv), "Bash hit");
             }
         }
