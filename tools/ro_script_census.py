@@ -31,6 +31,7 @@ BUILDIN_RE = re.compile(r'^\s*BUILDIN_DEF\(\s*(\w+)\s*,|^\s*BUILDIN_DEF2\(\s*\w+
 # An identifier not glued to a variable sigil (@ $ . ' #) on the left, not followed by $ (string variable)
 # or by a word character.
 TOKEN_RE = re.compile(r"(?<![\w@$.'#])([A-Za-z_]\w*)(?![\w$])")
+ASSIGN_RE = re.compile(r"[ \t]*=(?!=)")
 
 
 def load_commands(script_cpp: Path) -> set:
@@ -126,8 +127,7 @@ def commands_in(body: str, commands: set) -> Counter:
         name = m.group(1)
         if name not in commands:
             continue
-        rest = body[m.end():m.end() + 2].lstrip(" \t")
-        if rest.startswith("=") and not rest.startswith("=="):
+        if ASSIGN_RE.match(body, m.end()):
             continue   # an assignment to a variable that shares a command's name
         used[name] += 1
     return used
