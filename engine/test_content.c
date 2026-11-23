@@ -12,6 +12,7 @@
 #include "assets.h"
 #include "audio.h"
 #include "core.h"
+#include "npcvm.h"
 
 static int fails = 0, checks = 0;
 #define CHECK(cond, ...) do { \
@@ -516,6 +517,46 @@ static void placement(void) {
     }
 }
 
+/* N01: every script NPC of every map, talked to with the first choice (then the second, ...) until its script ends.
+ * Nothing may crash (ASan) or hang; a command the VM lacks has to show up as a named stop, never as silence. The
+ * player is restored after each NPC so one script's warp, items or job change does not steer the next. */
+static void npc_scripts(void) {
+    char path[300];
+    int total = 0, finished = 0, gaps = 0, stuck = 0, maps_with = 0;
+    for (int k = 0; k < N_MAPS; k++) {
+        snprintf(path, sizeof path, DIR "/%s.rnpc", MAPS[k]);
+        if (!exists(path)) { CHECK(0, "N01 scripts: %s.rnpc staged (tools/ro_npc.py)", MAPS[k]); continue; }
+        static RoWorld w;
+        snprintf(path, sizeof path, DIR "/%s.rmap", MAPS[k]);
+        if (!ro_world_new(&w, path)) { CHECK(0, "N01 scripts: %s loads", MAPS[k]); continue; }
+        int n = ro_vm_npc_count(w.vm);
+        maps_with += n > 0;
+        RoPlayer start = w.player;
+        for (int i = 0; i < n; i++) {
+            ro_vm_start(&w, i, RO_EV_CLICK);
+            total++;
+            int waits = 0, gap = 0;
+            while (ro_vm_state(w.vm) != RO_VM_IDLE && waits < 200) {
+                for (int l = 0; l < ro_vm_lines(w.vm); l++) gap |= strstr(ro_vm_line(w.vm, l), "[not implemented yet:") != NULL;
+                int c = ro_vm_choices(w.vm);
+                ro_vm_resume(&w, c > 0 ? 1 + waits % c : 0);
+                waits++;
+            }
+            if (ro_vm_state(w.vm) != RO_VM_IDLE) { stuck++; ro_vm_abort(w.vm); printf("     stuck: %s %s\n", MAPS[k],
+                                                                                    ro_vm_npc(w.vm, i) ? ro_vm_npc(w.vm, i)->name : "?"); }
+            else if (gap) gaps++;
+            else finished++;
+            if (strcmp(w.map.name, MAPS[k]) != 0) ro_world_goto(&w, MAPS[k], w.map.spawn_x, w.map.spawn_y);
+            n = ro_vm_npc_count(w.vm);
+            w.player = start;
+        }
+        ro_world_free(&w);
+    }
+    CHECK(stuck == 0, "N01 scripts: all %d script NPCs on %d maps reach their end (%d ran to the end, %d stopped at a named "
+          "missing command, %d stuck)", total, maps_with, finished, gaps, stuck);
+    CHECK(total > 0, "N01 scripts: the converted maps carry script NPCs");
+}
+
 int main(void) {
     if (!exists(DIR "/prontera.rmap") || !exists("assets/db/mobs.rdb")) {
         printf("content: no converted maps/db in assets/ (run ./build.sh assets with data/conv): NOT RUN\n");
@@ -523,6 +564,7 @@ int main(void) {
     }
     start_and_assets();
     placement();
+    npc_scripts();
     warp_graph();
     travel_death_save();
     shop();

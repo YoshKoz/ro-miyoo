@@ -33,7 +33,7 @@ enum {
     C_HIDEOFFNPC, C_JOBCHANGE, C_GETSKILLLV, C_CHECKQUEST, C_SETQUEST, C_CHANGEQUEST, C_COMPLETEQUEST,
     C_ERASEQUEST, C_ISEQUIPPED, C_GETCHARID, C_PLAYERATTACHED, C_STRNPCINFO, C_CHECKRE, C_EMOTION,
     C_SPECIALEFFECT, C_SPECIALEFFECT2, C_CUTIN, C_SOUNDEFFECT, C_MISCEFFECT, C_MAPANNOUNCE, C_ANNOUNCE, C_MESSAGE,
-    C_DISPBOTTOM, C_COUNT
+    C_DISPBOTTOM, C_VIEWPOINT, C_GETITEMNAME, C_COMPARE, C_COUNT
 };
 static const char *const CMD_NAMES[C_COUNT] = {
     "mes", "next", "close", "close2", "select", "prompt", "menu", "warp", "strcharinfo", "countitem", "delitem",
@@ -41,7 +41,7 @@ static const char *const CMD_NAMES[C_COUNT] = {
     "hideoffnpc", "jobchange", "getskilllv", "checkquest", "setquest", "changequest", "completequest",
     "erasequest", "isequipped", "getcharid", "playerattached", "strnpcinfo", "checkre", "emotion",
     "specialeffect", "specialeffect2", "cutin", "soundeffect", "misceffect", "mapannounce", "announce", "message",
-    "dispbottom",
+    "dispbottom", "viewpoint", "getitemname", "compare",
 };
 
 struct RoNpcVm {
@@ -617,6 +617,17 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
     case C_MAPANNOUNCE: ro_msg(w, "%s", ARGS(1)); return 1;
     case C_ANNOUNCE: case C_DISPBOTTOM: ro_msg(w, "%s", ARGS(0)); return 1;
     case C_MESSAGE: ro_msg(w, "%s", ARGS(1)); return 1;
+    case C_VIEWPOINT: return 1;                     /* a minimap mark; the game has no minimap yet */
+    case C_GETITEMNAME: set_str(res, ro_item_def(ARGI(0))->name); return 1;   /* "Unknown Item" outside the db */
+    case C_COMPARE: {                               /* case-insensitive "contains", as rAthena's stristr */
+        char hay[RO_VM_STR], needle[RO_VM_STR];
+        snprintf(hay, sizeof hay, "%s", ARGS(0));
+        snprintf(needle, sizeof needle, "%s", ARGS(1));
+        for (char *c = hay; *c; c++) if (*c >= 'A' && *c <= 'Z') *c = (char)(*c - 'A' + 'a');
+        for (char *c = needle; *c; c++) if (*c >= 'A' && *c <= 'Z') *c = (char)(*c - 'A' + 'a');
+        set_int(res, strstr(hay, needle) != NULL);
+        return 1;
+    }
     }
 #undef ARGI
 #undef ARGS
