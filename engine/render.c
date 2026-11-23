@@ -1187,6 +1187,15 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         }
     }
 
+    if (w->bash_flash_t > 0) {
+        RVec2 pos = w->bash_flash_pos;
+        int fx = (int)floorf(cam_x(&cam, pos.x + 24, pos.y + 40));
+        int fy = (int)floorf(cam_y(&cam, pos.x + 24, pos.y + 40)) - 18;
+        int elapsed = RO_BASH_FLASH_TICKS - w->bash_flash_t;
+        int alpha = w->bash_flash_t * 28 / RO_BASH_FLASH_TICKS;
+        sg_ellipse_blend(scr, fx, fy, 12 + elapsed, 6 + elapsed / 2, sg_rgb(255, 176, 48), alpha);
+        sg_ellipse_blend(scr, fx, fy, 6 + elapsed / 2, 3 + elapsed / 3, sg_rgb(255, 250, 210), alpha);
+    }
     prof_mark(r, RP_SPRITE, &prof_t); /* sprites + HP bars */
 
     /* HUD: the select/create screens show the world as a backdrop only, so they turn this off. */

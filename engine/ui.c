@@ -538,11 +538,19 @@ static void draw_basic_info(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     draw_gauge(r, x + 106, y + 88, 84, 5, p->job_exp, p->job_exp_next, 0);
     /* Strip: weight (red from half capacity, where natural regeneration stops) and zeny. */
     int wt = ro_player_weight(p) / 10, wmax = ro_player_max_weight(p) / 10;
+    char zeny[32];
+    snprintf(zeny, sizeof zeny, "Zeny : %d", p->gold);
+    int zeny_x = x + 196 - ro_text_width(r, zeny);
+    int zeny_y = y + 102;
     snprintf(line, sizeof line, "Weight : %d / %d", wt, wmax);
+    if (x + 8 + ro_text_width(r, line) + 8 > zeny_x) {
+        ro_draw_rect(r, x, y + BW_H, BW_W, 18, 0xF2, 0xF2, 0xF2, 32);
+        zeny_x = x + 8;
+        zeny_y = y + BW_H;
+    }
     int heavy = wmax > 0 && wt * 2 >= wmax;
     ro_draw_text(r, line, x + 8, y + 102, heavy ? 0xC0 : 0, heavy ? 0x20 : 0, heavy ? 0x20 : 0);
-    snprintf(line, sizeof line, "Zeny : %d", p->gold);
-    ro_draw_text(r, line, x + 196 - ro_text_width(r, line), y + 102, 0, 0, 0);
+    ro_draw_text(r, zeny, zeny_x, zeny_y, 0, 0, 0);
     /* Button column: the client's own keys, the one for the open menu tab drawn pressed. START opens the menu. */
     static const char *const btn[4][2] = { { "btn_status_off", "btn_status_on" }, { "btn_items_off", "btn_items_on" },
                                            { "btn_equip_off", "btn_equip_on" }, { "btn_option_off", "btn_option_on" } };

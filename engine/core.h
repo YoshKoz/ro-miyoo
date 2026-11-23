@@ -30,6 +30,7 @@
 #define RO_WEAPON_LEVEL 1
 #define RO_BASH_SP 8
 #define RO_BASH_CD 60                /* ticks (1.5 s) */
+#define RO_BASH_FLASH_TICKS 16       /* ticks (0.4 s) */
 #define RO_MAGNUM_SP 30
 #define RO_MAGNUM_CD 80              /* ticks (2.0 s) */
 #define RO_MAGNUM_BUFF_TICKS 400     /* ticks (10.0 s +20% fire weapon bonus) */
@@ -387,6 +388,8 @@ typedef struct {
     int pending_job;               /* a job-changer NPC offered this RoJobId; the UI confirms, -1 = nothing pending */
     int n_sfx;                     /* sound events since the caller last cleared n_sfx (extra ones are dropped) */
     RoSfx sfx[RO_MAX_SFX];
+    RVec2 bash_flash_pos;
+    int bash_flash_t;              /* transient hit effect, in ticks */
 } RoWorld;
 
 /* Input fed to the core once per tick. Held flags are level; action flags
