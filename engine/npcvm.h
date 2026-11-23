@@ -11,7 +11,7 @@
 #define RO_NPCVM_H
 #include <stdint.h>
 
-struct RoWorld;
+#include "core.h"
 
 /* Opcodes; tools/ro_npc.py OPS lists the same names in the same order (tools/test_ro_npc.py checks). */
 enum {
@@ -58,9 +58,9 @@ int  ro_vm_npc_find(const RoNpcVm *vm, const char *name);   /* by rAthena name (
 
 /* Start npc's entry point; runs until the script ends or waits. Returns the new state (RO_VM_*).
  * A script already waiting is not replaced (returns its state). */
-int  ro_vm_start(struct RoWorld *w, int npc, int event);
+int  ro_vm_start(RoWorld *w, int npc, int event);
 /* Answer the wait: NEXT/CLOSE ignore choice; MENU takes the 1-based option, or 0 to cancel (the script ends). */
-int  ro_vm_resume(struct RoWorld *w, int choice);
+int  ro_vm_resume(RoWorld *w, int choice);
 void ro_vm_abort(RoNpcVm *vm);   /* drop the running script (map change, death) */
 
 int  ro_vm_state(const RoNpcVm *vm);

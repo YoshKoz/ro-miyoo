@@ -1557,7 +1557,6 @@ static int respawn_ticks(RoWorld *w, int i) {
 /* Kill: base EXP, job EXP and the rAthena drop table (each entry rolls Rate/10000). RO monsters drop no zeny; it
  * comes from selling loot. Boss monsters (RO_MD_BOSS) grant +50% MVP bonus EXP (WP-A54). */
 static void ro_kill_monster(RoWorld *w, RoMonster *m) {
-    RoPlayer *p = &w->player;
     const RoMonDef *d = ro_mon_def(m->type);
     m->state = RO_MON_DEAD;
     m->respawn_cd = respawn_ticks(w, m->id);
