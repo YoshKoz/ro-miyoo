@@ -24,6 +24,7 @@ _Nothing here._
 
 | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
 |---|---|---|---|---|---|---|
+| CNT-041 | Region 1 - Prontera, its fields and Izlude pass the region gate _(waits on: local test data in ~/ro-data (plan phase 1), catalog/world.json (phase 2), all rAthena warps kept by the engine (phase 3))_ | content | M5 | high | unclaimed | - |
 | DEV-004 | P03 physical - confirm field combat by hand _(waits on: owner hand-play on the device)_ | device | M4 | high | YoshKoz | - |
 | DEV-005 | P05 physical - complete the save and reload comparison _(waits on: owner hand-play on the device)_ | device | M3 | high | YoshKoz | - |
 | PIPE-042 | The pre-renewal world has a catalogue, and mapcheck names every gap against it _(waits on: local test data in ~/ro-data (plan phase 1) for the data.grf hash and the per-map conversion run)_ | pipeline | M5 | high | claude | - |

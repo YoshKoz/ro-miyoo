@@ -35,3 +35,4 @@ jobs:
           python3 tools/test_save_dump.py
           python3 tools/test_release_guard.py
           python3 tools/test_ro_world.py
+          python3 tools/test_region_gate.py

@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Region gate on synthetic .rmap/.rinfo files: each check must be able to fail."""
+import contextlib
+import io
+import json
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+
+import region_gate
+
+
+def rmap(path, rows):
+    """rows: strings, '.' walkable, '#' blocked; row 0 = north, as the converter writes it."""
+    cells = bytes(0 if c == "." else 1 for row in rows for c in row)
+    path.write_bytes(b"RMAP" + struct.pack("<HH", len(rows[0]), len(rows)) + cells)
+
+
+def rinfo(path, warps=(), spawns=0, npcs=()):
+    b = b"RINF" + b"12.mp3".ljust(16, b"\0") + struct.pack("<H", spawns) + b"\0" * 20 * spawns
+    b += struct.pack("<H", len(warps))
+    for x, y, dest, dx, dy in warps:
+        b += region_gate.WARP.pack(x, y, 0, 0, dest.encode().ljust(16, b"\0"), dx, dy)
+    b += struct.pack("<H", len(npcs))
+    for shop_items in npcs:
+        b += struct.pack("<HHB", 1, 1, 0) + b"npc".ljust(24, b"\0") + b"4_m_01".ljust(24, b"\0")
+        b += struct.pack("<B", len(shop_items)) + b"".join(struct.pack("<H", i) for i in shop_items)
+    path.write_bytes(b)
+
+
+OPEN = ["....", "....", "...."]
+# Two rooms split by a wall: a warp into the right room does not reach the left room's door.
+ROOMS = ["..#..", "..#..", "..#.."]
+
+
+class RegionGate(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_gate(self, start, maps, catalog=None):
+        return region_gate.gate(self.dir, start, maps, catalog or self.dir / "absent.json")
+
+    def town_and_field(self):
+        rmap(self.dir / "town.rmap", OPEN)
+        rmap(self.dir / "field.rmap", OPEN)
+        rinfo(self.dir / "town.rinfo", [(3, 1, "field", 0, 1)], npcs=[(501, 502), ()])
+        rinfo(self.dir / "field.rinfo", [(0, 0, "town", 2, 1), (3, 2, "geffen", 5, 5)], spawns=2)
+
+    def test_two_way_region_passes_but_catalog_is_not_run(self):
+        self.town_and_field()
+        r = self.run_gate("town", ["town", "field"])
+        self.assertEqual([c["verdict"] for n, c in r["checks"].items() if n != "catalog"], ["PASS"] * 4)
+        self.assertEqual(r["checks"]["catalog"]["verdict"], "NOT RUN")
+        self.assertEqual(r["verdict"], "NOT RUN")
+        self.assertEqual(r["gaps"], ["field 3,2 -> geffen 5,5"])
+        self.assertEqual(r["counts"]["town"], {"warps": 1, "spawns": 0, "npcs": 2, "shops": 1})
+
+    def test_catalog_match_passes_and_mismatch_fails(self):
+        self.town_and_field()
+        cat = self.dir / "world.json"
+        good = {"maps": {"town": {"warps": 1, "spawns": 0, "npcs": 2, "shops": 1},
+                         "field": {"warps": 2, "spawns": 2, "npcs": 0, "shops": 0}}}
+        cat.write_text(json.dumps(good))
+        self.assertEqual(self.run_gate("town", ["town", "field"], cat)["verdict"], "PASS")
+        good["maps"]["field"]["spawns"] = 3
+        cat.write_text(json.dumps(good))
+        r = self.run_gate("town", ["town", "field"], cat)
+        self.assertEqual(r["checks"]["catalog"]["failures"], ["field: spawns 2 converted, 3 in catalog"])
+
+    def test_one_way_warp_fails_return(self):
+        self.town_and_field()
+        rinfo(self.dir / "field.rinfo", [])
+        r = self.run_gate("town", ["town", "field"])
+        self.assertEqual(r["checks"]["return"]["failures"], ["town 3,1 -> field 0,1: no way back"])
+
+    def test_unreachable_map_fails(self):
+        self.town_and_field()
+        rmap(self.dir / "island.rmap", OPEN)
+        rinfo(self.dir / "island.rinfo", [])
+        r = self.run_gate("town", ["town", "field", "island"])
+        self.assertEqual(r["checks"]["reach"]["failures"], ["island: not reachable from town"])
+
+    def test_door_in_another_room_is_not_reachable(self):
+        rmap(self.dir / "town.rmap", OPEN)
+        rmap(self.dir / "inn.rmap", ROOMS)
+        # Town door lands in the inn's right room; the only way out is in the left room.
+        rinfo(self.dir / "town.rinfo", [(3, 1, "inn", 4, 1)])
+        rinfo(self.dir / "inn.rinfo", [(0, 1, "town", 1, 1)])
+        r = self.run_gate("town", ["town", "inn"])
+        self.assertEqual(r["checks"]["return"]["failures"], ["town 3,1 -> inn 4,1: no way back"])
+
+    def test_blocked_destination_and_dead_warp_area_fail(self):
+        rmap(self.dir / "town.rmap", ["..#"])
+        rmap(self.dir / "field.rmap", OPEN)
+        rinfo(self.dir / "town.rinfo", [(2, 0, "field", 0, 0)])
+        rinfo(self.dir / "field.rinfo", [(0, 0, "town", 2, 0)])
+        r = self.run_gate("town", ["town", "field"])
+        self.assertEqual(r["checks"]["warps"]["failures"],
+                         ["town 2,0 -> field 0,0: no walkable cell in the warp area",
+                          "field 0,0 -> town 2,0: destination cell blocked or off the map"])
+
+    def test_missing_and_corrupt_files_fail(self):
+        self.town_and_field()
+        (self.dir / "field.rinfo").write_bytes((self.dir / "field.rinfo").read_bytes() + b"x")
+        r = self.run_gate("town", ["town", "field", "gone"])
+        self.assertEqual(r["checks"]["files"]["failures"],
+                         ["field.rinfo: 1 trailing bytes", "gone: missing gone.rmap, gone.rinfo"])
+        self.assertEqual(r["verdict"], "FAIL")
+
+    def test_start_cell_must_be_walkable(self):
+        self.town_and_field()
+        rmap(self.dir / "town.rmap", ["#...", "....", "...."])
+        r = self.run_gate("town:0,0", ["town", "field"])
+        self.assertEqual(r["checks"]["reach"]["failures"], ["start cell town 0,0 is blocked or off the map"])
+
+    def test_exit_codes(self):
+        self.town_and_field()
+        args = ["--maps-dir", str(self.dir), "--catalog", str(self.dir / "absent.json"), "--start", "town"]
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(region_gate.main(args + ["town", "field"]), region_gate.NOT_RUN)
+            self.assertEqual(region_gate.main(args + ["town", "field", "gone"]), 1)
+        self.assertIn("gap      field 3,2 -> geffen 5,5", out.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

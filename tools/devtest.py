@@ -15,10 +15,11 @@ import time
 import uuid
 
 from device_evidence import (driver_rows, game_log, parse_save, require, same_saved_state,
-                             validate_full_route, validate_shop, yaw_log)
+                             validate_full_route, validate_shop, validate_warp_soak, yaw_log)
 
 ROOT = Path(__file__).resolve().parent.parent
 MAPS = ("prontera", "prt_fild08", "prt_in")
+SOAK_WARPS = 20  # plan phase 4 region gate: no crash over 20 warps in a row
 GAME_KEYS = {103, 108, 105, 106, 57, 29, 42, 56, 28, 1, 97}
 
 
@@ -55,6 +56,24 @@ def make_route(town, interior, index):
             "steps": steps}
 
 
+def make_warp_soak(town, interior, warps=SOAK_WARPS):
+    """Town door and its interior exit, taken `warps` times in a row through real walk/input."""
+    doors = [w for w in town["warps"] if w["dest"] == "prt_in"]
+    require(bool(doors), "town has no warp into prt_in")
+    tool = interior.get("tool")
+    # The Tool Dealer door is the one the full route already walks on the device; any door otherwise.
+    door = doors[0] if tool is None else min(doors, key=lambda w: abs(w["dx"] - tool["x"]) + abs(w["dy"] - tool["y"]))
+    exits = [w for w in interior["warps"] if w["dest"] == "prontera"]
+    require(bool(exits), "prt_in has no warp back to town")
+    # The exit of the room the door leads to: nearest to where the door puts the player.
+    leave = min(exits, key=lambda w: abs(w["x"] - door["dx"]) + abs(w["y"] - door["dy"]))
+    steps = [{"send": "attach"}, {"send": "st", "checkpoint": "start-town"}]
+    for i in range(1, warps + 1):
+        target = door if i % 2 else leave
+        steps += [{"send": f"go {target['x']} {target['y']} warp"}, {"send": "st", "checkpoint": f"warp-{i:02}"}]
+    return {"schema": 1, "method": "package warp metadata, real walk/input, no teleport", "steps": steps}
+
+
 def plan(phase):
     if phase == "startup":
         # Exactly one attempt, minimal original data, bounded by the game itself and by session.sh's deadline.
@@ -70,6 +89,8 @@ def plan(phase):
     if phase in ("route", "all", "expanded"):
         cases += [{"id": "full-route", "kind": "route", "map": "prontera", "ms": 600000},
                   {"id": "route-reload", "kind": "reload", "map": "prontera", "ms": 60000}]
+    if phase == "warps":
+        cases += [{"id": "warp-soak", "kind": "warps", "map": "prontera", "ms": 600000}]
     if phase in ("soak", "expanded"):
         cases += [{"id": "soak-field", "kind": "soak", "map": "prt_fild08",
                    "yaw": 3, "ms": 1820000}]
@@ -169,6 +190,11 @@ class Runner:
                                make_route(info["prontera"], info["prt_in"], self.shop_index))
         except (ValueError, KeyError, TypeError) as exc:
             self.route_error = str(exc)
+        self.warp_error = None
+        try:
+            self.warp_spec = make_warp_soak(info["prontera"], info["prt_in"])
+        except (ValueError, KeyError, TypeError) as exc:
+            self.warp_error = str(exc)
 
     def identity(self):
         app, work = shlex.quote(self.args.app), shlex.quote(self.work)
@@ -248,11 +274,19 @@ class Runner:
                     "BLOCKED: route checkpoints must be state reads")
             (directory / "route-spec.json").write_text(json.dumps(spec, indent=2) + "\n")
             fixture = "route"
+        elif kind == "warps":
+            require(self.warp_error is None, f"BLOCKED: warp metadata: {self.warp_error}")
+            commands = [row["send"] for row in self.warp_spec["steps"]]
+            labels = [row.get("checkpoint", "") for row in self.warp_spec["steps"]]
+            for item in commands:
+                route_command(item)
+            (directory / "route-spec.json").write_text(json.dumps(self.warp_spec, indent=2) + "\n")
+            fixture = "route"
         elif kind == "reload":
             require("full-route" in self.saves, "full route did not produce reload source")
             self.put(f"{self.work}/fixture-route-reload.dat", self.saves["full-route"].read_bytes())
             fixture = "route-reload"
-        if kind in ("shop", "route", "reload"):
+        if kind in ("shop", "route", "reload", "warps"):
             self.put(f"{self.work}/{ident}-commands.txt", ("\n".join(commands) + "\n").encode())
             invocation = ["sh", f"{self.work}/route_run.sh", f"{self.work}/fixture-{fixture}.dat",
                           str(case["ms"]), f"{self.work}/{ident}-commands.txt",
@@ -287,7 +321,7 @@ class Runner:
         filenames = ["game.log", "ps-before.txt", "ps-after.txt", "save.dat", "game.pid"]
         if kind != "startup":
             filenames.append("input.dat")
-        if kind in ("shop", "route", "reload"):
+        if kind in ("shop", "route", "reload", "warps"):
             filenames += ["driver.jsonl", "driver.stderr"]
         for filename in filenames:
             try:
@@ -351,10 +385,14 @@ class Runner:
                     same_saved_state(self.dump(self.saves["S02"], map_name), states[0])
             elif kind == "route":
                 validate_full_route(commands, rows, labels, self.price)
+            elif kind == "warps":
+                soak = validate_warp_soak(commands, rows, labels, text, SOAK_WARPS)
             else:
                 same_saved_state(self.dump(self.saves["full-route"], map_name), states[0])
             same_saved_state(states[-1], self.dump(directory / "save.dat", map_name))
             result = {"commands": commands, "snapshots": states}
+            if kind == "warps":
+                result.update(soak)
             if kind == "shop":
                 if before is None or after is None:
                     raise ValueError("shop before/after state missing from the driver rows")
@@ -434,7 +472,8 @@ class Runner:
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("phase", choices=("preflight", "startup", "yaw", "shops", "route", "soak", "all", "expanded"))
+    p.add_argument("phase", choices=("preflight", "startup", "yaw", "shops", "route", "soak", "warps", "all",
+                                                "expanded"))
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--host", default="miyoo")
     p.add_argument("--app", default="/mnt/SDCARD/App/ROMiyoo")
