@@ -244,16 +244,28 @@ static void warp_graph(void) {
         RoWorld w;
         snprintf(path, sizeof path, DIR "/%s.rmap", MAPS[k]);
         if (!ro_world_new(&w, path)) { CHECK(0, "A02 %s loads", MAPS[k]); continue; }
-        int n = w.map.n_warps, bad = 0;
+        int n = w.map.n_warps, bad = 0, closed = 0;
         for (int i = 0; i < n; i++) {
             RoWarp wp = w.map.warps[i];
+            char dest[300];
+            snprintf(dest, sizeof dest, DIR "/%s.rmap", wp.dest);
             if (!ro_world_goto(&w, MAPS[k], wp.x, wp.y)) { printf("  %s warp %d: cannot stand on it\n", MAPS[k], i); bad++; continue; }
-            if (!take_warp(&w, i)) { printf("  %s warp %d -> %s: not taken\n", MAPS[k], i, wp.dest); bad++; }
+            if (!exists(dest)) {
+                /* A real exit to a map not converted yet: the player stays and is told which map it is. */
+                int gen = w.map_gen;
+                idle(&w, 45);                          /* past the 40-tick arrival guard of the goto above */
+                if (w.map_gen != gen || !strstr(w.player.msg, "not converted yet")) {
+                    printf("  %s warp %d -> %s: unconverted map not reported\n", MAPS[k], i, wp.dest);
+                    bad++;
+                }
+                closed++;
+            } else if (!take_warp(&w, i)) { printf("  %s warp %d -> %s: not taken\n", MAPS[k], i, wp.dest); bad++; }
             else {
                 int fx = feet_x(&w), fy = feet_y(&w), loop = warp_at(&w, fx, fy);
+                int want_y = wp.dy_ra ? w.map.h - 1 - wp.dy : wp.dy;
                 if (loop >= 0) { printf("  %s warp %d -> %s %d,%d lands inside warp %d (loop)\n", MAPS[k], i, wp.dest, fx, fy, loop); bad++; }
-                if (abs(fx - wp.dx) > 2 || abs(fy - wp.dy) > 2) {
-                    printf("  %s warp %d -> %s: arrived %d,%d, wanted %d,%d\n", MAPS[k], i, wp.dest, fx, fy, wp.dx, wp.dy);
+                if (abs(fx - wp.dx) > 2 || abs(fy - want_y) > 2) {
+                    printf("  %s warp %d -> %s: arrived %d,%d, wanted %d,%d\n", MAPS[k], i, wp.dest, fx, fy, wp.dx, want_y);
                     bad++;
                 }
                 int gen = w.map_gen;
@@ -263,7 +275,8 @@ static void warp_graph(void) {
             ro_world_free(&w);
             if (!ro_world_new(&w, path)) { bad++; break; }
         }
-        CHECK(bad == 0, "A02 %s: all %d warps lead to a walkable cell near their target, no loop while standing 3 s", MAPS[k], n);
+        CHECK(bad == 0, "A02 %s: all %d warps lead to a walkable cell near their target, no loop while standing 3 s; "
+              "%d lead to maps not converted yet and say so", MAPS[k], n, closed);
         ro_world_free(&w);
     }
 }

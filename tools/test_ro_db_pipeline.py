@@ -110,6 +110,30 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<H", data, 20)[0], 2)
         self.assertEqual(sum(struct.unpack_from("<H", data, 22 + n * 20 + 2)[0] for n in range(2)), 5)
 
+    def warps(self, m):
+        data = (self.conv / "maps" / (m + ".rinfo")).read_bytes()
+        p = 20
+        p += 2 + 20 * struct.unpack_from("<H", data, p)[0]
+        n = struct.unpack_from("<H", data, p)[0]
+        rows = []
+        for i in range(n):
+            x, y, xs, ys = struct.unpack_from("<4H", data, p + 2 + 28 * i)
+            dest = data[p + 2 + 28 * i + 8:p + 2 + 28 * i + 24].rstrip(b"\0").decode()
+            dx, dy = struct.unpack_from("<HH", data, p + 2 + 28 * i + 24)
+            rows.append((x, y, dest, dx, dy))
+        return rows
+
+    def test_warps_outside_the_list_are_kept_with_their_rathena_row(self):
+        path = self.ra / "npc/pre-re/warps/fixture.txt"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("prontera,1,2,0\twarp\tin\t1,1,prt_fild08,2,1\n"
+                        "prontera,3,0,0\twarp\tout\t1,1,geffen,119,40\n")
+        result = self.cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # Both maps are 4x4: row = 3 - y. A warp to an unconverted map keeps y with bit 15 set.
+        self.assertEqual(self.warps("prontera"), [(1, 1, "prt_fild08", 2, 2), (3, 3, "geffen", 119, 0x8000 | 40)])
+        self.assertIn("not converted yet): 1", result.stdout)
+
     def test_existing_scripts_without_target_spawns_stay_empty(self):
         self.scripts("outside,1,1\tmonster\tIgnore\t1999,5\n")
         result = self.cli()

@@ -16,7 +16,7 @@
 #define RO_MAX_GROUND_ITEMS 64
 #define RO_MAX_INV 24
 #define RO_MAX_LEVEL 99
-#define RO_MAX_WARPS 64
+#define RO_MAX_WARPS 128   /* rAthena pre-re: at most 62 on one map (prt_maze01) */
 #define RO_MAX_NPCS 32
 #define RO_MAX_SHOP 32
 #define RO_MAX_STAT 99
@@ -248,7 +248,9 @@ enum { RO_SFX_SWING = 0, RO_SFX_HIT, RO_SFX_BASH, RO_SFX_MON_ATTACK, RO_SFX_MON_
 #define RO_MAX_SFX 16
 typedef struct { int kind; int mon_type; } RoSfx;     /* mon_type: monster definition for the RO_SFX_MON_* kinds */
 
-typedef struct { int x, y, xs, ys; char dest[RO_NAME_LEN]; int dx, dy; } RoWarp;   /* engine cells, row 0 = north */
+/* Engine cells, row 0 = north. dy_ra = 1: dy is still rAthena's row (counted from the south) because the
+ * destination was not converted with this map; the row is flipped once the destination is loaded. */
+typedef struct { int x, y, xs, ys; char dest[RO_NAME_LEN]; int dx, dy, dy_ra; } RoWarp;
 
 /* Shop NPC (rAthena npc/merchants/shops.txt). dir is rAthena's 0 N, 1 NW .. 7 NE. */
 typedef struct {

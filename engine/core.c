@@ -693,6 +693,8 @@ static int parse_rinfo(RoMap *m, const char *path) {
         wp->xs = (int)rd16(b + p + 4); wp->ys = (int)rd16(b + p + 6);
         if (!get_name(wp->dest, b + p + 8, 16, 1)) { ok = 0; break; }
         wp->dx = (int)rd16(b + p + 24); wp->dy = (int)rd16(b + p + 26);
+        wp->dy_ra = wp->dy >> 15;                    /* tools/ro_db.py: destination outside the converted set */
+        wp->dy &= 0x7FFF;
         if (wp->x >= m->w || wp->y >= m->h || wp->xs > 32 || wp->ys > 32 || wp->dx >= RO_MAX_MAP_W || wp->dy >= RO_MAX_MAP_H) {
             ok = 0;
             break;
@@ -1371,9 +1373,11 @@ static int load_named_map(RoMap *m, const char *dir, const char *name) {
     return parse_map_file(m, path);
 }
 
-int ro_world_goto(RoWorld *w, const char *name, int x, int y) {
+/* dy_ra = 1: y is an rAthena row (counted from the south), flipped against the loaded map's height. */
+static int world_goto(RoWorld *w, const char *name, int x, int y, int dy_ra) {
     static RoMap m;                                  /* ~13 KB of spawn tables: keep it off the stack */
     if (!load_named_map(&m, w->dir, name)) return 0;
+    if (dy_ra) y = m.h - 1 - y;
     RoMap old = w->map;
     w->map = m;
     if (!place_player(w, x, y)) {
@@ -1390,6 +1394,17 @@ int ro_world_goto(RoWorld *w, const char *name, int x, int y) {
     memset(w->pops, 0, sizeof w->pops);
     w->talk_npc = -1;
     ro_trace_mark(w, "map", name);   /* no-op without --trace: the map a warp landed on is evidence */
+    return 1;
+}
+
+int ro_world_goto(RoWorld *w, const char *name, int x, int y) { return world_goto(w, name, x, y, 0); }
+
+static int map_file_exists(const RoWorld *w, const char *name) {
+    char path[512];
+    if (snprintf(path, sizeof path, "%s/%s.rmap", w->dir, name) >= (int)sizeof path) return 0;
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    fclose(f);
     return 1;
 }
 
@@ -3146,8 +3161,13 @@ static void check_warps(RoWorld *w) {
         const RoWarp *wp = &w->map.warps[i];
         if (abs(fx - wp->x) > wp->xs || abs(fy - wp->y) > wp->ys) continue;
         RoWarp go = *wp;                              /* the map (and *wp) is replaced by the warp */
-        if (ro_world_goto(w, go.dest, go.dx, go.dy)) { ro_msg(w, "Entered %s.", go.dest); sfx(w, RO_SFX_WARP, 0); }
-        else { ro_msg(w, "Cannot enter %s.", go.dest); w->warp_cd = 40; }
+        if (world_goto(w, go.dest, go.dx, go.dy, go.dy_ra)) { ro_msg(w, "Entered %s.", go.dest); sfx(w, RO_SFX_WARP, 0); }
+        else {
+            /* A real rAthena warp whose map is not on this card yet: say so instead of hiding the exit. */
+            if (map_file_exists(w, go.dest)) ro_msg(w, "Cannot enter %s.", go.dest);
+            else ro_msg(w, "%s is not converted yet.", go.dest);
+            w->warp_cd = 40;
+        }
         return;
     }
 }

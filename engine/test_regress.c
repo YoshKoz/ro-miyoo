@@ -525,6 +525,41 @@ int main(void) {
         ro_db_reset();
     }
 
+    /* Warps whose destination was not converted with the map (tools/ro_db.py sets bit 15 of dest y): the row is
+     * rAthena's, flipped once the destination loads; a destination with no .rmap stays a named, closed exit. */
+    {
+        write_rmap("rt_wc.rmap", 30, 30);
+        write_rmap("rt_wb.rmap", 20, 20);
+        write_file("rt_wb.rinfo", "RINF\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0", 26);
+        Buf ri; ri.n = 0;
+        memcpy(ri.b, "RINF", 4); ri.n = 4; bstr(&ri, "", 16); b16(&ri, 0);
+        b16(&ri, 2);
+        b16(&ri, 5); b16(&ri, 5); b16(&ri, 0); b16(&ri, 0); bstr(&ri, "rt_wb", 16); b16(&ri, 4); b16(&ri, 0x8000 | 3);
+        b16(&ri, 25); b16(&ri, 5); b16(&ri, 0); b16(&ri, 0); bstr(&ri, "rt_nope", 16); b16(&ri, 1); b16(&ri, 0x8000 | 1);
+        b16(&ri, 0);
+        write_file("rt_wc.rinfo", ri.b, (size_t)ri.n);
+        RoWorld w;
+        CHECK(ro_world_new(&w, "./rt_wc.rmap") && w.map.n_warps == 2 && w.map.warps[0].dy_ra && w.map.warps[0].dy == 3 &&
+                  w.map.warps[1].dy_ra && strcmp(w.map.warps[1].dest, "rt_nope") == 0,
+              ".rinfo: warps to maps outside the converted set keep their rAthena row and a flag");
+        RoInput none; memset(&none, 0, sizeof none);
+        w.player.pos.x = 25 * RO_TILE; w.player.pos.y = 5 * RO_TILE - 16;   /* feet on the closed warp */
+        ro_tick(&w, &none);
+        CHECK(strcmp(w.map.name, "rt_wc") == 0 && w.map_gen == 0 && strstr(w.player.msg, "rt_nope is not converted yet") &&
+                  w.warp_cd > 0,
+              "warp to a map with no .rmap: player stays, message names the map, no retry every tick");
+        w.warp_cd = 0;
+        w.player.pos.x = 5 * RO_TILE; w.player.pos.y = 5 * RO_TILE - 16;
+        ro_tick(&w, &none);
+        CHECK(strcmp(w.map.name, "rt_wb") == 0 && (int)(w.player.pos.x / RO_TILE) == 4 &&
+                  (int)(w.player.pos.y / RO_TILE) == 20 - 1 - 3,
+              "warp with an rAthena row: flipped against the destination height (row 16 of 20)");
+        ro_world_free(&w);
+        ri.b[4 + 16 + 2 + 2 + 26] = 0x00; ri.b[4 + 16 + 2 + 2 + 27] = 0x82;   /* dest y 0x8200: row 512, too big */
+        write_file("rt_wc.rinfo", ri.b, (size_t)ri.n);
+        CHECK(!ro_world_new(&w, "./rt_wc.rmap") && w.map.tiles == NULL, "flagged warp row outside any map rejects the .rinfo");
+    }
+
     /* A v2 save (before map names and item ids) still loads: level, zeny and potions carry over. */
     {
         RoWorld w;

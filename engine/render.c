@@ -883,7 +883,10 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     if (w->map_gen != r->map_gen || strcmp(w->map.name, r->map_name) != 0) {
         char path[512];
         snprintf(path, sizeof path, "%s/%s.rmap", w->dir, w->map.name);
+        double load_t = prof_now();
         load_map_assets(r, path);
+        /* Warp cost on the device log: the plan's budget is under ~2 s per map change. */
+        printf("mapload %s %.0f ms\n", w->map.name, prof_now() - load_t);
         r->map_gen = w->map_gen;
         r->fade_start = (double)SDL_GetTicks64();   /* black now, the new map fades in over FADE_MS */
         memset(r->moving, 0, sizeof r->moving);
