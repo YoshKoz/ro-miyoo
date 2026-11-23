@@ -243,7 +243,22 @@ bench() {
 
 # Libraries the device firmware already provides; everything else that a
 # binary needs (transitively) is copied from the sysroot into the app's lib/.
-DEVICE_LIBS='^(libc|libm|libpthread|libdl|librt|ld-linux-armhf|libmi_[a-z]+|libshmvar|libEGL|libGLESv2|libgcc_s)\.so'
+# libEGL/libGLESv2 are NOT firmware libraries: a Miyoo Mini Plus on Onion has neither in /config/lib, /customer/lib
+# or /lib, and a package that assumed so died at start with "libEGL.so: cannot open shared object file" (exit 127,
+# 2026-11-20). The closure gate must therefore see them, and package() bundles them explicitly.
+DEVICE_LIBS='^(libc|libm|libpthread|libdl|librt|ld-linux-armhf|libmi_[a-z]+|libshmvar|libgcc_s)\.so'
+
+# bundle_egl_stub <dest-lib-dir>: the engine links libEGL only because libSDL2.a references it; it draws in
+# software and never calls into EGL. An inert ARM stub with that SONAME satisfies the loader without shipping the
+# 21 MiB swiftshader library and its libstdc++ closure, and a program that ever did call EGL fails loudly.
+bundle_egl_stub() {
+    mkdir -p build/eglstub
+    printf 'int egl_stub_unused;\n' > build/eglstub/stub.c
+    "${CROSS}gcc" "${ARMFLAGS[@]}" -shared -fPIC -nostdlib -Wl,-soname,libEGL.so \
+        -o build/eglstub/libEGL.so build/eglstub/stub.c
+    cp build/eglstub/libEGL.so "$1/libEGL.so"
+    echo "package: libEGL.so is an inert stub (the engine draws in software and never initialises EGL)"
+}
 
 copy_needed() { # <elf> <dest-lib-dir>
     local queue=("$1") seen=" " f lib
@@ -253,6 +268,9 @@ copy_needed() { # <elf> <dest-lib-dir>
             [[ "$lib" =~ $DEVICE_LIBS ]] && continue
             [[ "$seen" == *" $lib "* ]] && continue
             seen+="$lib "
+            # Already placed deliberately (the EGL stub, ROBench's prebuilt GL libraries): never replace it with
+            # the sysroot copy, whose own dependencies (Mesa's gbm/glapi/drm for libEGL) would follow it in.
+            [ -f "$2/$lib" ] && continue
             local src
             src="$(find "$SYSROOT/usr/lib" "$SYSROOT/lib" -maxdepth 1 -name "$lib" 2>/dev/null | head -1)"
             [ -n "$src" ] || { echo "package: $lib not found in sysroot" >&2; return 1; }
@@ -291,11 +309,8 @@ package() {
     cp build/ro_miyoo "$out/"
     cp -r assets "$out/"
     rm -f "$out/assets/icon.png"
+    bundle_egl_stub "$out/lib"
     copy_needed build/ro_miyoo "$out/lib"
-    # EGL and GLES2 are deliberately not bundled. libSDL2.a links them at build time only: the engine draws in
-    # software and never initialises EGL, and the firmware supplies the hardware-backed copies (DEVICE_LIBS). The
-    # prebuilt swiftshader stubs weigh 21 MiB each, they shadow the firmware copies on LD_LIBRARY_PATH, and
-    # libEGL.so pulled libstdc++.so.6 into the closure for a code path nothing calls.
     verify_package_closure "$out"
     sed 's/\r$//' packaging/launch.sh > "$out/launch.sh"
     cp packaging/config.json "$out/"
@@ -306,6 +321,10 @@ package() {
         app="$root/App/ROBench"
         mkdir -p "$app/lib"
         cp build/robench build/robench_gl "$app/"
+        # robench_gl really renders through EGL/GLES2, so ROBench carries the prebuilt libraries it links against.
+        cp -L "$SDLC/steward/prebuilt/640x480/libEGL.so" "$SDLC/steward/prebuilt/640x480/libGLESv2.so" "$app/lib/"
+        copy_needed "$app/lib/libEGL.so" "$app/lib"
+        copy_needed "$app/lib/libGLESv2.so" "$app/lib"
         copy_needed build/robench "$app/lib"
         copy_needed build/robench_gl "$app/lib"
         verify_package_closure "$app"
