@@ -631,8 +631,14 @@ static int binop(int op, const Val *a, const Val *b, Val *out) {
                            op == RO_OP_GT || op == RO_OP_GE)) {
         const char *x = as_str(a, ta, sizeof ta), *y = as_str(b, tb, sizeof tb);
         if (op == RO_OP_ADD) {
+            /* concatenation, cut at RO_VM_STR - 1 bytes like every string value */
             char s[RO_VM_STR];
-            snprintf(s, sizeof s, "%s%s", x, y);
+            size_t lx = strlen(x), ly = strlen(y);
+            if (lx > RO_VM_STR - 1) lx = RO_VM_STR - 1;
+            if (ly > RO_VM_STR - 1 - lx) ly = RO_VM_STR - 1 - lx;
+            memcpy(s, x, lx);
+            memcpy(s + lx, y, ly);
+            s[lx + ly] = 0;
             set_str(out, s);
             return 1;
         }
