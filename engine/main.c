@@ -396,20 +396,20 @@ int main(int argc, char **argv) {
         /* Pre-game screens: a pick either loads that slot or starts creation for an empty one. */
         if (ui.mode == RO_UI_SELECT && ui.done) {
             int s = ui.slot;
+            const char *path = ui.slots[s].path;
             RoWorld loaded;
             ui.done = 0;
-            if (!ui.slots[s].probed) probe_slot(&ui.slots[s], map_path);   /* A decides load vs create */
-            if (slots[s].have && ro_load(&loaded, slots[s].path, map_path)) {
+            if (ro_load(&loaded, path, map_path)) {
                 ro_world_free(&world);
                 world = loaded;
-                snprintf(slot_save, sizeof slot_save, "%s", slots[s].path);
+                snprintf(slot_save, sizeof slot_save, "%s", path);
                 ui.mode = RO_UI_NONE;
                 playing = 1;
                 printf("slot %d: loaded %s\n", s + 1, slot_save);
             } else {
                 ro_world_free(&world);
                 if (!new_game_world(&world, map_path)) { running = 0; break; }
-                snprintf(slot_save, sizeof slot_save, "%s", slots[s].path);
+                snprintf(slot_save, sizeof slot_save, "%s", path);
                 ro_ui_open_create(&ui, s);
                 printf("slot %d: new character (%s)\n", s + 1, slot_save);
             }
@@ -545,7 +545,7 @@ int main(int argc, char **argv) {
                proc_kb("VmHWM:"));
     }
 
-    if (quit_save || !shot_path) {
+    if (playing && (quit_save || !shot_path)) {
         ro_trace_mark(&world, "quit", quit_save ? "save and quit" : "exit");
         if (ro_save(&world, slot_save)) { printf("saved %s\n", slot_save); ro_trace_mark(&world, "save", slot_save); }
         else fprintf(stderr, "save to %s FAILED\n", slot_save);
