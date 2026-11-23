@@ -1,0 +1,3 @@
+PASS ijzerbeek_dorp: all arrival and exit cells reachable on collision grid
+PASS ijzerbeek_dal: all arrival and exit cells reachable on collision grid
+PASS ijzerbeek_mijn: all arrival and exit cells reachable on collision grid
