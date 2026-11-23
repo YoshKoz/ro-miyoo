@@ -1,0 +1,14 @@
+{"t":0,"map":"prt_fild08","x":8160,"y":1152,"yaw":0,"lv":60,"hp":3433,"sp":209,"zeny":10000,"kind":"start","msg":"prt_fild08"}
+{"t":1332,"map":"prt_fild08","x":8105,"y":1411,"yaw":0,"lv":60,"hp":3433,"sp":209,"zeny":10000,"kind":"event","msg":"Hit Poring for 93"}
+{"t":1332,"map":"prt_fild08","x":8105,"y":1411,"yaw":0,"lv":60,"hp":3433,"sp":209,"zeny":10000,"kind":"event","msg":"Poring defeated! +2 EXP"}
+{"t":1334,"map":"prt_fild08","x":8105,"y":1423,"yaw":0,"lv":60,"hp":3433,"sp":209,"zeny":10000,"kind":"event","msg":"Picked up Jellopy."}
+{"t":1334,"map":"prt_fild08","x":8105,"y":1423,"yaw":0,"lv":60,"hp":3433,"sp":209,"zeny":10000,"kind":"event","msg":"Picked up Sticky Mucus."}
+{"t":1434,"map":"prt_fild08","x":7707,"y":1689,"yaw":0,"lv":60,"hp":3433,"sp":209,"zeny":10000,"kind":"event","msg":"Hit Poring for 82"}
+{"t":1434,"map":"prt_fild08","x":7707,"y":1689,"yaw":0,"lv":60,"hp":3433,"sp":209,"zeny":10000,"kind":"event","msg":"Poring defeated! +2 EXP"}
+{"t":1441,"map":"prt_fild08","x":7672,"y":1706,"yaw":0,"lv":60,"hp":3433,"sp":209,"zeny":10000,"kind":"event","msg":"Picked up Sticky Mucus."}
+{"t":1565,"map":"prt_fild08","x":7364,"y":1238,"yaw":0,"lv":60,"hp":3433,"sp":194,"zeny":10000,"kind":"event","msg":"Bash hit Poring for 363"}
+{"t":1565,"map":"prt_fild08","x":7364,"y":1238,"yaw":0,"lv":60,"hp":3433,"sp":194,"zeny":10000,"kind":"event","msg":"Poring defeated! +2 EXP"}
+{"t":1671,"map":"prt_fild08","x":7570,"y":1469,"yaw":0,"lv":60,"hp":3433,"sp":199,"zeny":10000,"kind":"event","msg":"No potions left."}
+{"t":1788,"map":"prt_fild08","x":7998,"y":1823,"yaw":0,"lv":60,"hp":3433,"sp":199,"zeny":10000,"kind":"event","msg":"Nothing to attack nearby."}
+{"t":3338,"map":"prt_fild08","x":8260,"y":1650,"yaw":0,"lv":60,"hp":3433,"sp":209,"zeny":10000,"kind":"quit","msg":"save and quit"}
+{"t":3338,"map":"prt_fild08","x":8260,"y":1650,"yaw":0,"lv":60,"hp":3433,"sp":209,"zeny":10000,"kind":"save","msg":"manual-knight.dat"}
