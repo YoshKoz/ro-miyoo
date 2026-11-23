@@ -1,0 +1,18 @@
+{
+  "IDENTITY_OK": {
+    "verdict": "PASS",
+    "reason": "installed binary, helpers and asset manifest match the build"
+  },
+  "RUNTIME_COMPATIBLE": {
+    "verdict": "PASS",
+    "reason": "SDL 2.0.20 exposes video ['Mini'] and audio ['Miyoo Mini']"
+  },
+  "STARTUP_OK": {
+    "verdict": "PASS",
+    "reason": "Mini opened (audio -), first frame uploaded and presented, 5 s loop, clean exit and cleanup"
+  },
+  "DEVICE_READY": {
+    "verdict": "PASS",
+    "reason": "identity, runtime and startup all pass"
+  }
+}
