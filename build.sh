@@ -153,6 +153,7 @@ test_() {
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_rule_bounds engine/core.c engine/ro_jobs.c engine/test_rule_bounds.c -lm
     (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_jobs && ./ro_uiwin && ./ro_rule_bounds)
     python3 tools/test_mob_scan.py
+    python3 tools/test_ro_world.py
     python3 tools/test_save_dump.py
     python3 tools/test_release_guard.py
     playtest_fixtures
