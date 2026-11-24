@@ -17,6 +17,8 @@ Captured in the PC build with the client-style HUD. Click a thumbnail to open th
 | Prontera | Prontera Field 08 |
 |:---:|:---:|
 | <a href="docs/media/prontera-host.png"><img src="docs/media/prontera-host.png" width="210" alt="Prontera gameplay screenshot"></a> | <a href="docs/media/prt_fild08-host.png"><img src="docs/media/prt_fild08-host.png" width="210" alt="Prontera Field 08 gameplay screenshot"></a> |
+| **Izlude** | **Prontera Castle** |
+| <a href="docs/media/izlude-host.png"><img src="docs/media/izlude-host.png" width="210" alt="Izlude gameplay screenshot"></a> | <a href="docs/media/prt_castle-host.png"><img src="docs/media/prt_castle-host.png" width="210" alt="Prontera Castle interior screenshot"></a> |
 
 ## Install — no compiling required
 
