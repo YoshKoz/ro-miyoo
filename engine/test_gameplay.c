@@ -328,6 +328,34 @@ int main(void) {
     memset(&bash, 0, sizeof bash);
     bash.skill = 1;
 
+    /* --- a D-pad tap is one whole cell; the attack target is the one the renderer marks --- */
+    if (!ro_world_new(&w, MAP)) return 2;
+    {
+        w.n_mons = 0;
+        RoInput tap; memset(&tap, 0, sizeof tap); tap.right = 1;
+        float x0 = w.player.pos.x, y0 = w.player.pos.y;
+        ticks(&w, 1, &tap);
+        ticks(&w, 20, &none);
+        float moved = w.player.pos.x - x0;
+        CHECK(moved >= RO_TILE && moved < RO_TILE + 6.0f && w.player.pos.y == y0,
+              "a one-tick tap walks one whole cell");
+        x0 = w.player.pos.x;
+        ticks(&w, 20, &none);
+        CHECK(w.player.pos.x == x0, "after the step the player stands still");
+        ro_world_free(&w);
+    }
+    if (!ro_world_new(&w, MAP)) return 2;
+    {
+        CHECK(w.n_mons > 0, "target: the map has monsters");
+        for (int i = 1; i < w.n_mons; i++) w.mons[i].state = RO_MON_DEAD;
+        w.player.pos = w.mons[0].pos;
+        w.player.pos.x += 30;
+        CHECK(ro_attack_target(&w) == 0, "target: one monster within reach is the marked target");
+        w.player.pos.x += 200;
+        CHECK(ro_attack_target(&w) == -1, "target: none marked when nothing is within reach");
+        ro_world_free(&w);
+    }
+
     /* --- floating damage numbers --- */
     if (!ro_world_new(&w, MAP)) return 2;
     {

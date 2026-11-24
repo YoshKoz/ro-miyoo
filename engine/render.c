@@ -1053,6 +1053,15 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
                          (int)floorf(cam_y(&cam, pos.x + 24, pos.y + 40)), 9, 3, sg_rgb(0, 0, 0), 8);
     }
 
+    /* the monster A would hit: a red ring at its feet, so the target is never a guess */
+    int tgt = ro_attack_target(w);
+    if (tgt >= 0) {
+        RVec2 tp = w->mons[tgt].pos;
+        int fx = (int)floorf(cam_x(&cam, tp.x + 24, tp.y + 40)), fy = (int)floorf(cam_y(&cam, tp.x + 24, tp.y + 40));
+        sg_ellipse_blend(scr, fx, fy, 15, 6, sg_rgb(230, 60, 50), 14);
+        sg_ellipse_blend(scr, fx, fy, 11, 4, sg_rgb(0, 0, 0), 10);
+    }
+
     prof_mark(r, RP_SHADOW, &prof_t);
 
     int player_drawn = 0;
