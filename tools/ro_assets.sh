@@ -30,6 +30,14 @@ done
 
 node "$ex" --extract data/raw --grf "$grf" --match '^data\\mp3nametable\.txt$' > /dev/null
 uv run --quiet tools/ro_db.py --rathena "$ra" --mp3table data/raw/data/mp3nametable.txt --conv data/conv "${maps[@]}"
+# NPC scripts -> <map>.rnpc bytecode for engine/npcvm.c; adds the script NPCs' sprites to npc_sprites.txt.
+# The scripts need a full rAthena checkout at the pinned commit (npc/, src/): RATHENA_FULL=<dir>. <rathena dir>
+# above stays the file subset tools/ro_db.py reads (a full checkout also holds db/re, which ro_db.py would merge).
+if [ -n "${RATHENA_FULL:-}" ]; then
+    python3 tools/ro_npc.py --rathena "$RATHENA_FULL" --conv data/conv --report data/conv/db/npc_report.json "${maps[@]}"
+else
+    echo "npc scripts: NOT RUN (set RATHENA_FULL to a full rAthena checkout); maps get no script NPCs"
+fi
 
 # monster sprites named by the spawns (lowercase AegisName = client sprite name), plus the novice
 mobs=$(paste -sd'|' data/conv/db/sprites.txt)

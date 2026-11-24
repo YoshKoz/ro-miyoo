@@ -26,6 +26,8 @@ Writes, all little-endian:
                            u16 n_npc, n_npc x NPC
       SPAWN = u16 mob_id, count, x, y, xs, ys, u32 delay1_ms, delay2_ms   (x = y = 0: anywhere on the map)
       WARP  = u16 x, y, xs, ys, char dest[16], u16 dest_x, dest_y
+              (dest_y bit 15 set: the destination is not among the given maps, so its height is unknown and
+              dest_y is rAthena's y; the engine flips it once that map exists, or reports it as not converted)
       NPC   = u16 x, y, u8 dir (RO 0..7), char name[24], char sprite[24], u8 n_shop, n_shop x u16 item_id
               (shop NPCs from npc/merchants/shops.txt; sprite = lowercase e_job_types name from src/map/npc.hpp)
   Cell coordinates are engine cells: column = rAthena x, row = map height - 1 - rAthena y (row 0 = north).
@@ -35,7 +37,7 @@ Writes, all little-endian:
   data/conv/db/bgm.txt  BGM file names the maps play, one per line.
 
 Mode bits are rAthena's e_mode (src/common/mmo.hpp); Ai codes map through MONSTER_TYPE_xx (src/map/mob.hpp).
-Only warps whose destination is one of the given maps are kept.
+Every warp of the given maps is kept, also those leading to maps outside the given list.
 """
 import argparse
 import re
@@ -65,6 +67,8 @@ MODE_BITS = {"CanMove": 0x1, "Looter": 0x2, "Aggressive": 0x4, "Assist": 0x8, "C
              "NoRandomWalk": 0x20, "NoCast": 0x40, "CanAttack": 0x80, "CastSensorChase": 0x200, "ChangeChase": 0x400,
              "Angry": 0x800, "ChangeTargetMelee": 0x1000, "ChangeTargetChase": 0x2000, "TargetWeak": 0x4000,
              "RandomTarget": 0x8000, "Mvp": 0x80000, "KnockBackImmune": 0x200000}
+MAX_WARPS = 128      # engine/core.h RO_MAX_WARPS; a map with more is rejected by the engine
+RA_ROW = 0x8000      # dest_y flag: rAthena row, destination height unknown here
 STARTER_ITEMS = ["Red_Potion", "Orange_Potion", "Yellow_Potion", "White_Potion", "Blue_Potion", "Wing_Of_Fly", "Wing_Of_Butterfly"]
 
 
@@ -171,7 +175,7 @@ def main():
     spawns = {m: [] for m in maps}
     warps = {m: [] for m in maps}
     npcs = {m: [] for m in maps}
-    skipped_warps = 0
+    open_warps = 0
     npc_files = npc_sources(a.rathena)
     for f in npc_files:
         for parts in definitions(f.read_text(encoding="utf-8", errors="replace")):
@@ -209,12 +213,15 @@ def main():
                 renewal_file = "re" in f.relative_to(a.rathena).parts
                 if renewal_file != (m in RENEWAL_LAYOUT or dest in RENEWAL_LAYOUT):
                     continue
-                if dest not in maps:
-                    skipped_warps += 1
-                    continue
                 x, y = int(loc[1]), int(loc[2])
-                dw, dh = sizes[dest]
-                warps[m].append((x, h - 1 - y, xs, ys, dest, dx, dh - 1 - dy))
+                if dest in maps:
+                    dw, dh = sizes[dest]
+                    warps[m].append((x, h - 1 - y, xs, ys, dest, dx, dh - 1 - dy))
+                else:
+                    if not 0 <= dy < RA_ROW:
+                        raise SystemExit(f"{m}: warp to {dest} {dx},{dy}: y out of range")
+                    open_warps += 1
+                    warps[m].append((x, h - 1 - y, xs, ys, dest, dx, RA_ROW | dy))
 
     # monsters used by the spawns
     # a checkout also has db/re/ and empty db/import/ files of the same names
@@ -285,6 +292,8 @@ def main():
         blob = bytearray(b"RINF" + cstr(bgm.get(m, ""), 16) + struct.pack("<H", len(spawns[m])))
         for s in spawns[m]:
             blob += struct.pack("<6H2I", *s)
+        if len(warps[m]) > MAX_WARPS:
+            raise SystemExit(f"{m}: {len(warps[m])} warps, the engine takes {MAX_WARPS} (RO_MAX_WARPS)")
         blob += struct.pack("<H", len(warps[m]))
         for x, y, xs, ys, dest, dx, dy in warps[m]:
             blob += struct.pack("<4H", x, y, xs, ys) + cstr(dest, 16) + struct.pack("<HH", dx, dy)
@@ -305,7 +314,7 @@ def main():
     (out_db / "item_ids.txt").write_text("".join(f"{e['Id']}\n" for e in items), encoding="ascii", newline="\n")
     print(f"mobs.rdb: {len(mobs)} monsters ({', '.join(e['Name'] for e in mobs)})")
     print(f"items.rdb: {len(items)} items; not in item_db: {missing_items or 'none'}; "
-          f"warps to maps outside the slice skipped: {skipped_warps}")
+          f"warps to maps outside the given list (kept, not converted yet): {open_warps}")
     return 0
 
 

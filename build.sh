@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SRC=(engine/core.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/main.c)
+SRC=(engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/main.c)
 # CC picks the host compiler (gcc or clang); the ARM build always uses the cross prefix below.
 CC="${CC:-gcc}"
 # EXTRA_CFLAGS appends flags for a stricter local or CI run, e.g. EXTRA_CFLAGS=-Werror.
@@ -71,7 +71,7 @@ assets() {
     for f in data/conv/maps/*.rmap; do
         [ -f "$f" ] || continue
         m=$(basename "$f" .rmap)
-        for ext in .rmap .rgnd _ground.png .rdec .rinfo; do
+        for ext in .rmap .rgnd _ground.png .rdec .rinfo .rnpc; do
             [ -f "data/conv/maps/$m$ext" ] && cp "data/conv/maps/$m$ext" assets/maps/
         done
         if [ -d "data/conv/decor/$m" ]; then
@@ -144,14 +144,22 @@ sanitizers() {
 test_() {
     mkdir -p build
     local san; sanitizers
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_test engine/core.c engine/ro_jobs.c engine/test_headless.c -lm
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_regress engine/core.c engine/ro_jobs.c engine/assets.c engine/test_regress.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_test engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_headless.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_regress engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/test_regress.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_soft engine/soft_gfx.c engine/test_soft.c -lm
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_gameplay engine/core.c engine/ro_jobs.c engine/test_gameplay.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_gameplay engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_gameplay.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_jobs engine/ro_jobs.c engine/test_jobs.c -lm
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_uiwin engine/core.c engine/ro_jobs.c engine/ui.c engine/test_ui_windows.c -lm
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_rule_bounds engine/core.c engine/ro_jobs.c engine/test_rule_bounds.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_uiwin engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c engine/test_ui_windows.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_rule_bounds engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_rule_bounds.c -lm
     (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_jobs && ./ro_uiwin && ./ro_rule_bounds)
+    # NPC scripts: compiler unit tests, then the engine runs scripts that tools/ro_npc.py compiled from a fixture
+    python3 tools/test_ro_npc.py
+    python3 tools/test_script_census.py
+    rm -rf build/npcvm
+    python3 tools/test_ro_npc.py --fixture build/npcvm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_npcvm engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c \
+        engine/test_npcvm.c -lm
+    build/ro_npcvm build/npcvm/conv/maps/testmap.rmap
     python3 tools/test_mob_scan.py
     python3 tools/test_ro_world.py
     python3 tools/test_save_dump.py
@@ -176,7 +184,7 @@ content() {
     mkdir -p build
     local san; sanitizers
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_content engine/core.c engine/ro_jobs.c engine/assets.c engine/audio.c engine/test_content.c \
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_content engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/audio.c engine/test_content.c \
         $(pkg-config --cflags --libs sdl2 SDL2_mixer) -lm
     ./build/ro_content
 }
@@ -190,7 +198,7 @@ shops() {
     mkdir -p build
     local san; sanitizers
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_shop engine/core.c engine/ro_jobs.c engine/assets.c engine/ui.c engine/render.c \
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_shop engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/ui.c engine/render.c \
         engine/soft_gfx.c engine/atlas.c engine/test_shop.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
     ./build/ro_shop "$@"
 }
@@ -198,7 +206,7 @@ shops() {
 # Native helper only: creates disposable saves and reads route/state data through the real core API.
 playtest_fixtures() {
     mkdir -p build
-    "$CC" "${CFLAGS[@]}" -o build/playtest_fixture engine/core.c engine/ro_jobs.c engine/tool_playtest_fixture.c -lm
+    "$CC" "${CFLAGS[@]}" -o build/playtest_fixture engine/core.c engine/npcvm.c engine/ro_jobs.c engine/tool_playtest_fixture.c -lm
 }
 
 host() {
@@ -214,7 +222,7 @@ decor_check() {
     local san; sanitizers
     # shellcheck disable=SC2046  # pkg-config emits separate compiler/linker arguments
     "$CC" "${CFLAGS[@]}" "${san[@]}" -DVIS033_CACHE_TEST -o build/decor_cache \
-        engine/test_decor_views.c engine/core.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c \
+        engine/test_decor_views.c engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c \
         $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
     VIS033_CACHE_HELPER="$PWD/build/decor_cache" python3 tools/test_decor_view_matrix.py
 }
@@ -383,13 +391,13 @@ ui() {
     local san; sanitizers
     # Character select/creation: a pure UI state machine. It needs no assets, but linking ui.c pulls in the drawing API.
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_select engine/core.c engine/ro_jobs.c engine/assets.c engine/ui.c engine/render.c \
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_select engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/ui.c engine/render.c \
         engine/soft_gfx.c engine/atlas.c engine/test_select.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
     ./build/ro_select
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -Dmain=ro_game_main -c engine/main.c -o build/ui/main.o $(pkg-config --cflags sdl2)
     # shellcheck disable=SC2046
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_ui build/ui/main.o engine/core.c engine/ro_jobs.c engine/assets.c engine/atlas.c \
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_ui build/ui/main.o engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c \
         engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/test_ui.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
         -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=SDL_UpdateTexture,--wrap=ro_tick
     rm -f build/ui/save.dat build/ui/save.dat.bad-* build/ui/*.ppm

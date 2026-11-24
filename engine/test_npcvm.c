@@ -1,0 +1,162 @@
+/* NPC script interpreter, end to end: tools/test_ro_npc.py --fixture writes a test map plus its scripts compiled by
+ * tools/ro_npc.py; this test loads that map into a world and talks to the NPCs through the core and the UI.
+ *
+ *   ./ro_npcvm <fixture>/conv/maps/testmap.rmap      (build.sh test runs it) */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "core.h"
+#include "npcvm.h"
+#include "ui.h"
+
+/* ui.c draws through the render API; these stubs keep the test SDL-free (as engine/test_ui_windows.c). */
+void ro_draw_text(RoRenderer *r, const char *s, int x, int y, int cr, int cg, int cb) {
+    (void)r; (void)s; (void)x; (void)y; (void)cr; (void)cg; (void)cb;
+}
+int ro_text_width(RoRenderer *r, const char *s) { (void)r; return s ? (int)strlen(s) * 6 : 0; }
+void ro_draw_rect(RoRenderer *r, int x, int y, int w, int h, int cr, int cg, int cb, int alpha32) {
+    (void)r; (void)x; (void)y; (void)w; (void)h; (void)cr; (void)cg; (void)cb; (void)alpha32;
+}
+void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *title) {
+    (void)r; (void)x; (void)y; (void)w; (void)h; (void)title;
+}
+void ro_draw_icon(RoRenderer *r, int item_id, int x, int y) { (void)r; (void)item_id; (void)x; (void)y; }
+int ro_draw_ui3(RoRenderer *r, const char *l, const char *m, const char *rt, int x, int y, int w) {
+    (void)r; (void)l; (void)m; (void)rt; (void)x; (void)y; (void)w; return 0;
+}
+int ro_draw_ui_icon(RoRenderer *r, const char *name, int x, int y, int w, int h) {
+    (void)r; (void)name; (void)x; (void)y; (void)w; (void)h; return 0;
+}
+void ro_draw_player_preview(RoRenderer *r, int cx, int cy, int body_pal, int head_pal) {
+    (void)r; (void)cx; (void)cy; (void)body_pal; (void)head_pal;
+}
+
+static int fails, checks;
+static void CHECK(int ok, const char *what) {
+    checks++;
+    if (!ok) fails++;
+    printf("%s %s\n", ok ? "ok  " : "FAIL", what);
+}
+
+#define MAP_H 20
+#define ROW(ra_y) (MAP_H - 1 - (ra_y))
+
+static int npc_named(const RoWorld *w, const char *name, int nth) {
+    for (int i = 0; i < w->map.n_npcs; i++)
+        if (strcmp(w->map.npcs[i].name, name) == 0 && nth-- == 0) return i;
+    return -1;
+}
+
+/* Stand south of map NPC i and press B. */
+static void talk(RoWorld *w, int i) {
+    w->player.pos.x = (float)(w->map.npcs[i].x * RO_TILE);
+    w->player.pos.y = (float)((w->map.npcs[i].y + 1) * RO_TILE - 40);
+    RoInput in = { 0 };
+    in.interact = 1;
+    ro_tick(w, &in);
+}
+
+static int line_is(const RoWorld *w, int i, const char *s) { return strcmp(ro_vm_line(w->vm, i), s) == 0; }
+
+static void clear_item(RoWorld *w, int id) { while (ro_inv_take(&w->player, id)) {} }
+
+int main(int argc, char **argv) {
+    if (argc != 2) { fprintf(stderr, "usage: %s <testmap.rmap>\n", argv[0]); return 2; }
+    static RoWorld w;
+    CHECK(ro_world_new(&w, argv[1]) == 1 && w.vm != NULL, "the fixture map loads with an interpreter");
+
+    /* placement: Broken did not compile, Trap is invisible, the duplicate shares Counter's script */
+    CHECK(w.map.n_npcs == 4 && npc_named(&w, "Guide", 0) >= 0 && npc_named(&w, "Counter", 1) >= 0 &&
+          npc_named(&w, "Gap", 0) >= 0 && npc_named(&w, "Broken", 0) < 0, "4 visible script NPCs placed");
+    int g = npc_named(&w, "Guide", 0);
+    CHECK(g >= 0 && w.map.npcs[g].x == 5 && w.map.npcs[g].y == ROW(10) && strcmp(w.map.npcs[g].sprite, "4_m_01") == 0,
+          "an NPC stands on its rAthena cell (row flipped) with its sprite");
+    CHECK(ro_vm_npc_count(w.vm) == 5 && ro_vm_get_int(w.vm, RO_VS_NPC, ".inits", 0) == 1, "OnInit ran once at map load");
+
+    /* Guide: mes + next, a select, items and a permanent variable */
+    clear_item(&w, ITEM_POTION);
+    talk(&w, g);
+    CHECK(ro_vm_state(w.vm) == RO_VM_NEXT && ro_vm_lines(w.vm) == 2 && line_is(&w, 0, "[Guide]") &&
+          line_is(&w, 1, "Hello Adventurer."), "talking shows the first page and waits for Next");
+    RoUi ui;
+    ro_ui_init(&ui);
+    RoUiKeys none = { 0 }, a = { 0 }, down = { 0 };
+    a.a = 1;
+    down.down = 1;
+    CHECK(ro_ui_update(&ui, &w, &none) == 1 && ui.mode == RO_UI_TALK && w.paused, "the UI opens the dialog window");
+    ro_ui_update(&ui, &w, &a);
+    CHECK(ro_vm_state(w.vm) == RO_VM_MENU && ro_vm_choices(w.vm) == 3 && ro_vm_lines(w.vm) == 0 &&
+          strcmp(ro_vm_choice(w.vm, 2), "^FF0000Quit^000000") == 0, "A on Next clears the page and shows the choices");
+    ro_ui_update(&ui, &w, &a);   /* choice 1: Potion */
+    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "Take two.") && ro_inv_count(&w.player, ITEM_POTION) == 2 &&
+          ro_vm_get_int(w.vm, RO_VS_CHAR, "guide_count", 0) == 1 && ro_vm_get_int(w.vm, RO_VS_TEMP, "@menu", 0) == 1,
+          "choice 1 gives 2 Red Potions, sets guide_count and @menu");
+    ro_ui_update(&ui, &w, &a);
+    CHECK(ro_vm_state(w.vm) == RO_VM_IDLE && ui.mode == RO_UI_NONE && !w.paused, "Close ends the script and the window");
+    talk(&w, g);
+    ro_vm_resume(&w, 0);
+    ro_vm_resume(&w, 1);
+    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "You have one.") && ro_inv_count(&w.player, ITEM_POTION) == 2,
+          "the countitem branch: no second gift");
+    ro_vm_resume(&w, 0);
+
+    /* choice 2: close2, then the warp happens once the script ends */
+    talk(&w, g);
+    ro_vm_resume(&w, 0);
+    ro_ui_update(&ui, &w, &none);
+    ro_ui_update(&ui, &w, &down);
+    ro_ui_update(&ui, &w, &a);
+    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE, "close2 shows a Close button");
+    ro_ui_update(&ui, &w, &a);
+    int px = (int)((w.player.pos.x + 24) / RO_TILE), py = (int)((w.player.pos.y + 40) / RO_TILE);
+    CHECK(ro_vm_state(w.vm) == RO_VM_IDLE && ui.mode == RO_UI_NONE && abs(px - 3) <= 1 && abs(py - ROW(3)) <= 1,
+          "after close2 the script warps the player to rAthena 3,3");
+    CHECK(w.map.n_npcs == 4 && ro_vm_get_int(w.vm, RO_VS_CHAR, "guide_count", 0) == 1 &&
+          ro_vm_get_int(w.vm, RO_VS_NPC, ".inits", 0) == 1,
+          "the warp reloads the map's NPCs: permanent variables stay, OnInit ran again on fresh NPC variables");
+
+    /* choice 3 (cancel = B) ends the script without the text after the switch */
+    talk(&w, npc_named(&w, "Guide", 0));
+    ro_vm_resume(&w, 0);
+    ro_vm_resume(&w, 0);
+    CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "cancelling a choice ends the script");
+
+    /* Counter: loops, arrays, a global function, a constant, string building, Zeny as a parameter */
+    w.player.gold = 150;
+    talk(&w, npc_named(&w, "Counter", 0));
+    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "sum 10 size 3 last 30") && line_is(&w, 1, "f 42 c") &&
+          line_is(&w, 2, "paid") && w.player.gold == 50, "loops, setarray, callfunc, constants and Zeny -= 100");
+    ro_vm_resume(&w, 0);
+    talk(&w, npc_named(&w, "Counter", 1));
+    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && ro_vm_lines(w.vm) == 2 && w.player.gold == 50,
+          "the duplicate runs the same script (.@ variables start empty again)");
+    ro_vm_resume(&w, 0);
+
+    /* Gap: a command the VM lacks shows up in the dialog and stops the script there */
+    talk(&w, npc_named(&w, "Gap", 0));
+    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && ro_vm_lines(w.vm) == 2 && line_is(&w, 0, "before") &&
+          strstr(ro_vm_line(w.vm, 1), "sc_start") != NULL, "an unimplemented command is named, the rest is not run");
+    ro_vm_resume(&w, 0);
+    CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "closing that dialog ends the script");
+
+    /* Trap: OnTouch once per entry into its 3x3 area */
+    w.player.pos.x = (float)(16 * RO_TILE - 24);
+    w.player.pos.y = (float)(ROW(10) * RO_TILE + RO_TILE - 40 - 1);
+    RoInput none_in = { 0 };
+    ro_tick(&w, &none_in);
+    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "trap!"), "walking into the touch area runs OnTouch");
+    ro_vm_resume(&w, 0);
+    ro_tick(&w, &none_in);
+    CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "standing in the area does not run it again");
+
+    /* malformed programs are rejected */
+    static const uint8_t bad[] = { 'R', 'N', 'P', 'C', 1, 0, 0, 0, 2, 0, 0, 0, RO_OP_JMP, 9, 0 };
+    RoNpcVm *vm = ro_vm_new();
+    CHECK(ro_vm_load_mem(vm, bad, sizeof bad) == 0 && ro_vm_npc_count(vm) == 0, "a truncated program is rejected");
+    ro_vm_free(vm);
+
+    ro_world_free(&w);
+    printf("%d/%d npcvm checks passed\n", checks - fails, checks);
+    return fails ? 1 : 0;
+}

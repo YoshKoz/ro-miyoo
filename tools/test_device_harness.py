@@ -441,7 +441,7 @@ class InputHelperTests(unittest.TestCase):
                         str(ROOT / "tools/device/keytap.c")], check=True)
         subprocess.run(["gcc", "-std=gnu99", "-Wall", "-Wextra", "-Werror", "-I", str(ROOT / "engine"),
                         "-o", str(cls.rod), str(ROOT / "tools/device/rod.c"),
-                        str(ROOT / "engine/core.c"), str(ROOT / "engine/ro_jobs.c"),
+                        str(ROOT / "engine/core.c"), str(ROOT / "engine/npcvm.c"), str(ROOT / "engine/ro_jobs.c"),
                         str(ROOT / "engine/assets.c"), "-lm"], check=True)
 
     def test_protocol_before_input_open(self):

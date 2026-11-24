@@ -33,10 +33,10 @@ build() { # name sources...
     local name=$1; shift
     "$CROSS" "${FLAGS[@]}" -o "$OUT/$name" "$@" "${LINK[@]}"
 }
-build ro_test     engine/core.c engine/ro_jobs.c engine/test_headless.c
-build ro_regress  engine/core.c engine/ro_jobs.c engine/assets.c engine/test_regress.c
+build ro_test     engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_headless.c
+build ro_regress  engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/test_regress.c
 build ro_soft     engine/soft_gfx.c engine/test_soft.c
-build ro_gameplay engine/core.c engine/ro_jobs.c engine/test_gameplay.c
+build ro_gameplay engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_gameplay.c
 build ro_jobs     engine/ro_jobs.c engine/test_jobs.c
 
 printf 'binary: %s\n' "$(file "$OUT/ro_test" | sed 's/^[^:]*: //')"

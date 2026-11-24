@@ -157,7 +157,7 @@ class Runner:
         self.ssh(f"chmod 700 {shlex.quote(self.work)}/*.sh")
         self.savetool = self.out / "savetool"
         subprocess.run(["gcc", "-std=gnu99", "-O1", "-I", str(ROOT / "engine"),
-                        "-o", str(self.savetool), str(ROOT / "engine/core.c"), str(ROOT / "engine/ro_jobs.c"),
+                        "-o", str(self.savetool), str(ROOT / "engine/core.c"), str(ROOT / "engine/npcvm.c"), str(ROOT / "engine/ro_jobs.c"),
                         str(ROOT / "engine/assets.c"), str(ROOT / "tools/device/savetool.c"), "-lm"], check=True)
         self.fixtures = {}
         self.shop_index = self.price = None

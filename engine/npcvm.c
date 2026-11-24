@@ -1,0 +1,898 @@
+/* NPC script interpreter: loads a map's .rnpc (tools/ro_npc.py) and runs its bytecode. See npcvm.h. */
+#include "npcvm.h"
+#include "core.h"
+#include "ro_jobs.h"
+
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define VM_STACK 256
+#define VM_FRAMES 32
+#define VM_VARS 1024
+#define VM_NAME 40
+#define NONE32 0xFFFFFFFFu
+
+typedef struct { int s; int i; char str[RO_VM_STR]; } Val;
+
+typedef struct {
+    uint8_t scope;
+    int owner;                     /* call serial (.@), NPC index (.x), 0 otherwise */
+    int idx;
+    char name[VM_NAME];
+    Val v;
+} Var;
+
+typedef struct { uint32_t ret; int bp, argc, serial; } Frame;
+
+/* Commands the VM implements; tools/ro_npc.py VM_COMMANDS must list exactly these (tools/test_ro_npc.py). */
+enum {
+    C_MES, C_NEXT, C_CLOSE, C_CLOSE2, C_SELECT, C_PROMPT, C_MENU, C_WARP, C_STRCHARINFO, C_COUNTITEM, C_DELITEM,
+    C_GETITEM, C_RAND, C_CHECKWEIGHT, C_GETEXP, C_PERCENTHEAL, C_SAVEPOINT, C_ENABLENPC, C_DISABLENPC, C_HIDEONNPC,
+    C_HIDEOFFNPC, C_JOBCHANGE, C_GETSKILLLV, C_CHECKQUEST, C_SETQUEST, C_CHANGEQUEST, C_COMPLETEQUEST,
+    C_ERASEQUEST, C_ISEQUIPPED, C_GETCHARID, C_PLAYERATTACHED, C_STRNPCINFO, C_CHECKRE, C_EMOTION,
+    C_SPECIALEFFECT, C_SPECIALEFFECT2, C_CUTIN, C_SOUNDEFFECT, C_MISCEFFECT, C_MAPANNOUNCE, C_ANNOUNCE, C_MESSAGE,
+    C_DISPBOTTOM, C_VIEWPOINT, C_GETITEMNAME, C_COMPARE, C_COUNT
+};
+static const char *const CMD_NAMES[C_COUNT] = {
+    "mes", "next", "close", "close2", "select", "prompt", "menu", "warp", "strcharinfo", "countitem", "delitem",
+    "getitem", "rand", "checkweight", "getexp", "percentheal", "savepoint", "enablenpc", "disablenpc", "hideonnpc",
+    "hideoffnpc", "jobchange", "getskilllv", "checkquest", "setquest", "changequest", "completequest",
+    "erasequest", "isequipped", "getcharid", "playerattached", "strnpcinfo", "checkre", "emotion",
+    "specialeffect", "specialeffect2", "cutin", "soundeffect", "misceffect", "mapannounce", "announce", "message",
+    "dispbottom", "viewpoint", "getitemname", "compare",
+};
+
+struct RoNpcVm {
+    /* program */
+    uint8_t *blob;                 /* the whole file; strings point into a copy with terminators */
+    char *strbuf;
+    const char **str;
+    int n_str;
+    int16_t *cmd;                  /* string index -> C_* or -1 */
+    const uint8_t *code;
+    uint32_t code_len;
+    RoScriptNpc *npc;
+    int n_npc;
+    /* run state */
+    int state, talker, event;
+    uint32_t pc;
+    int running;
+    Val stack[VM_STACK];
+    int sp;
+    Frame frames[VM_FRAMES];
+    int fp, serial;
+    int wait_kind;                 /* the waiting command (C_*) */
+    char lines[RO_VM_LINES][RO_VM_STR];
+    int n_lines;
+    char choices[RO_VM_CHOICES][RO_VM_STR];
+    int choice_num[RO_VM_CHOICES]; /* overall 1-based option number of each shown choice */
+    int choice_arg[RO_VM_CHOICES]; /* menu: the argument each shown choice came from */
+    int n_choices;
+    int end_after_close;           /* close: the script ends once the button is pressed */
+    char warp_map[RO_NAME_LEN];
+    int warp_x, warp_y, warp_pending;
+    /* variables */
+    Var vars[VM_VARS];
+    int n_vars;
+};
+
+/* ---------------------------------------------------------------- program */
+
+RoNpcVm *ro_vm_new(void) {
+    RoNpcVm *vm = (RoNpcVm *)calloc(1, sizeof *vm);
+    if (vm) vm->talker = -1;
+    return vm;
+}
+
+static void drop_vars(RoNpcVm *vm, int scope, int owner, int any_owner) {
+    int k = 0;
+    for (int i = 0; i < vm->n_vars; i++) {
+        Var *v = &vm->vars[i];
+        if (v->scope == scope && (any_owner || v->owner == owner)) continue;
+        if (k != i) vm->vars[k] = *v;
+        k++;
+    }
+    vm->n_vars = k;
+}
+
+void ro_vm_abort(RoNpcVm *vm) {
+    if (!vm) return;
+    vm->state = RO_VM_IDLE;
+    vm->running = 0;
+    vm->talker = -1;
+    vm->n_lines = vm->n_choices = 0;
+    vm->sp = vm->fp = 0;
+    vm->end_after_close = 0;
+    vm->warp_pending = 0;
+    drop_vars(vm, RO_VS_LOCAL, 0, 1);
+}
+
+void ro_vm_unload(RoNpcVm *vm) {
+    if (!vm) return;
+    ro_vm_abort(vm);
+    free(vm->blob); free(vm->strbuf); free(vm->str); free(vm->cmd); free(vm->npc);
+    vm->blob = NULL; vm->strbuf = NULL; vm->str = NULL; vm->cmd = NULL; vm->npc = NULL;
+    vm->code = NULL; vm->code_len = 0; vm->n_str = vm->n_npc = 0;
+    drop_vars(vm, RO_VS_NPC, 0, 1);
+}
+
+void ro_vm_free(RoNpcVm *vm) {
+    if (!vm) return;
+    ro_vm_unload(vm);
+    free(vm);
+}
+
+static uint32_t rd16(const uint8_t *b) { return (uint32_t)b[0] | (uint32_t)b[1] << 8; }
+static uint32_t rd32(const uint8_t *b) { return rd16(b) | rd16(b + 2) << 16; }
+
+/* Every jump/call target and string operand is checked once here, so the run loop can trust the code. */
+static int verify_code(const RoNpcVm *vm) {
+    uint32_t pc = 0;
+    while (pc < vm->code_len) {
+        int op = vm->code[pc++];
+        uint32_t need = 0;
+        switch (op) {
+        case RO_OP_PUSH_INT: case RO_OP_JMP: case RO_OP_JZ: case RO_OP_JNZ: need = 4; break;
+        case RO_OP_PUSH_STR: need = 2; break;
+        case RO_OP_LOAD: case RO_OP_STORE: case RO_OP_ARRSIZE: case RO_OP_CMD: case RO_OP_UNSUP: need = 3; break;
+        case RO_OP_CALL: need = 5; break;
+        case RO_OP_PARAM: case RO_OP_SETPARAM: need = 1; break;
+        default: if (op >= RO_OP_COUNT) return 0;
+        }
+        if (pc + need > vm->code_len) return 0;
+        if (op == RO_OP_PUSH_STR || op == RO_OP_LOAD || op == RO_OP_STORE || op == RO_OP_ARRSIZE ||
+            op == RO_OP_CMD || op == RO_OP_UNSUP)
+            if ((int)rd16(vm->code + pc) >= vm->n_str) return 0;
+        if ((op == RO_OP_LOAD || op == RO_OP_STORE || op == RO_OP_ARRSIZE) && (vm->code[pc + 2] & 0x7F) >= RO_VS_COUNT)
+            return 0;
+        if ((op == RO_OP_JMP || op == RO_OP_JZ || op == RO_OP_JNZ || op == RO_OP_CALL) && rd32(vm->code + pc) >= vm->code_len)
+            return 0;
+        pc += need;
+    }
+    return 1;
+}
+
+int ro_vm_load_mem(RoNpcVm *vm, const uint8_t *b, long len) {
+    if (!vm) return 0;
+    ro_vm_unload(vm);
+    if (len < 12 || memcmp(b, "RNPC", 4) != 0 || rd16(b + 4) != 1) return 0;
+    vm->blob = (uint8_t *)malloc((size_t)len);
+    if (!vm->blob) return 0;
+    memcpy(vm->blob, b, (size_t)len);
+    b = vm->blob;
+    long p = 6;
+    int ns = (int)rd16(b + p);
+    p += 2;
+    long strbytes = 0, q = p;
+    for (int i = 0; i < ns; i++) {
+        if (q + 2 > len) goto bad;
+        long l = (long)rd16(b + q);
+        if (q + 2 + l > len) goto bad;
+        strbytes += l + 1;
+        q += 2 + l;
+    }
+    vm->strbuf = (char *)malloc((size_t)strbytes + 1);
+    vm->str = (const char **)calloc((size_t)ns + 1, sizeof *vm->str);
+    vm->cmd = (int16_t *)malloc(((size_t)ns + 1) * sizeof *vm->cmd);
+    if (!vm->strbuf || !vm->str || !vm->cmd) goto bad;
+    char *o = vm->strbuf;
+    for (int i = 0; i < ns; i++) {
+        int l = (int)rd16(b + p);
+        memcpy(o, b + p + 2, (size_t)l);
+        o[l] = 0;
+        vm->str[i] = o;
+        vm->cmd[i] = -1;
+        for (int c = 0; c < C_COUNT; c++) if (strcmp(o, CMD_NAMES[c]) == 0) vm->cmd[i] = (int16_t)c;
+        o += l + 1;
+        p += 2 + l;
+    }
+    vm->n_str = ns;
+    if (p + 4 > len) goto bad;
+    vm->code_len = rd32(b + p);
+    p += 4;
+    if (p + (long)vm->code_len + 2 > len) goto bad;
+    vm->code = b + p;
+    p += vm->code_len;
+    if (!verify_code(vm)) goto bad;
+    int nn = (int)rd16(b + p);
+    p += 2;
+    if (p + 25L * nn != len) goto bad;
+    vm->npc = (RoScriptNpc *)calloc((size_t)nn + 1, sizeof *vm->npc);
+    if (!vm->npc) goto bad;
+    for (int i = 0; i < nn; i++, p += 25) {
+        RoScriptNpc *n = &vm->npc[i];
+        n->x = (int)rd16(b + p); n->y = (int)rd16(b + p + 2); n->dir = b[p + 4] & 7;
+        uint32_t name = rd16(b + p + 5), spr = rd16(b + p + 7);
+        n->xs = (int)rd16(b + p + 9); n->ys = (int)rd16(b + p + 11);
+        n->click = rd32(b + p + 13); n->on_init = rd32(b + p + 17); n->on_touch = rd32(b + p + 21);
+        if ((int)name >= ns || (spr != 0xFFFF && (int)spr >= ns)) goto bad;
+        if (n->click >= vm->code_len || (n->on_init != NONE32 && n->on_init >= vm->code_len) ||
+            (n->on_touch != NONE32 && n->on_touch >= vm->code_len)) goto bad;
+        n->name = vm->str[name];
+        n->sprite = spr == 0xFFFF ? NULL : vm->str[spr];
+    }
+    vm->n_npc = nn;
+    return 1;
+bad:
+    ro_vm_unload(vm);
+    return 0;
+}
+
+int ro_vm_load(RoNpcVm *vm, const char *path) {
+    if (!vm) return 0;
+    ro_vm_unload(vm);
+    FILE *f = fopen(path, "rb");
+    if (!f) return 1;   /* no scripts converted for this map */
+    long len = -1;
+    if (fseek(f, 0, SEEK_END) == 0) len = ftell(f);
+    uint8_t *b = len > 0 && fseek(f, 0, SEEK_SET) == 0 ? (uint8_t *)malloc((size_t)len) : NULL;
+    int ok = b && fread(b, 1, (size_t)len, f) == (size_t)len;
+    fclose(f);
+    ok = ok && ro_vm_load_mem(vm, b, len);
+    free(b);
+    if (!ok) fprintf(stderr, "npc scripts: %s is not a readable .rnpc, no script NPCs on this map\n", path);
+    return ok;
+}
+
+int ro_vm_npc_count(const RoNpcVm *vm) { return vm ? vm->n_npc : 0; }
+RoScriptNpc *ro_vm_npc(RoNpcVm *vm, int i) { return vm && i >= 0 && i < vm->n_npc ? &vm->npc[i] : NULL; }
+
+/* rAthena names: "Display#tag::Unique". A script names an NPC by its full name or its unique part. */
+static int name_matches(const char *full, const char *want) {
+    if (strcmp(full, want) == 0) return 1;
+    const char *u = strstr(full, "::");
+    return u && strcmp(u + 2, want) == 0;
+}
+
+int ro_vm_npc_find(const RoNpcVm *vm, const char *name) {
+    if (!vm || !name) return -1;
+    for (int i = 0; i < vm->n_npc; i++) if (name_matches(vm->npc[i].name, name)) return i;
+    return -1;
+}
+
+int ro_vm_state(const RoNpcVm *vm) { return vm ? vm->state : RO_VM_IDLE; }
+int ro_vm_talker(const RoNpcVm *vm) { return vm ? vm->talker : -1; }
+int ro_vm_lines(const RoNpcVm *vm) { return vm ? vm->n_lines : 0; }
+const char *ro_vm_line(const RoNpcVm *vm, int i) { return vm && i >= 0 && i < vm->n_lines ? vm->lines[i] : ""; }
+int ro_vm_choices(const RoNpcVm *vm) { return vm && vm->state == RO_VM_MENU ? vm->n_choices : 0; }
+const char *ro_vm_choice(const RoNpcVm *vm, int i) { return vm && i >= 0 && i < vm->n_choices ? vm->choices[i] : ""; }
+
+/* ---------------------------------------------------------------- values and variables */
+
+static void set_int(Val *v, int i) { v->s = 0; v->i = i; v->str[0] = 0; }
+static void set_str(Val *v, const char *s) { v->s = 1; v->i = 0; snprintf(v->str, sizeof v->str, "%s", s); }
+static int as_int(const Val *v) { return v->s ? atoi(v->str) : v->i; }
+static const char *as_str(const Val *v, char *tmp, size_t n) {
+    if (v->s) return v->str;
+    snprintf(tmp, n, "%d", v->i);
+    return tmp;
+}
+
+static Var *find_var(RoNpcVm *vm, int scope, int owner, const char *name, int idx) {
+    for (int i = 0; i < vm->n_vars; i++) {
+        Var *v = &vm->vars[i];
+        if (v->scope == scope && v->owner == owner && v->idx == idx && strcmp(v->name, name) == 0) return v;
+    }
+    return NULL;
+}
+
+static int owner_of(const RoNpcVm *vm, int scope) {
+    if (scope == RO_VS_LOCAL) return vm->fp > 0 ? vm->frames[vm->fp - 1].serial : 0;
+    if (scope == RO_VS_NPC) return vm->talker;
+    return 0;
+}
+
+static void var_read(RoNpcVm *vm, int scope, const char *name, int idx, Val *out) {
+    Var *v = find_var(vm, scope, owner_of(vm, scope), name, idx);
+    size_t n = strlen(name);
+    if (v) *out = v->v;
+    else if (n && name[n - 1] == '$') set_str(out, "");
+    else set_int(out, 0);
+}
+
+/* Writing 0 or "" removes the variable, as in rAthena: only set variables take room. */
+static int var_write(RoNpcVm *vm, int scope, const char *name, int idx, const Val *val) {
+    int owner = owner_of(vm, scope);
+    Var *v = find_var(vm, scope, owner, name, idx);
+    int empty = val->s ? val->str[0] == 0 : val->i == 0;
+    if (empty) {
+        if (v) *v = vm->vars[--vm->n_vars];
+        return 1;
+    }
+    if (!v) {
+        if (vm->n_vars >= VM_VARS || strlen(name) >= VM_NAME) return 0;
+        v = &vm->vars[vm->n_vars++];
+        v->scope = (uint8_t)scope;
+        v->owner = owner;
+        v->idx = idx;
+        snprintf(v->name, sizeof v->name, "%s", name);
+    }
+    size_t n = strlen(name);
+    if (n && name[n - 1] == '$') {
+        char tmp[16];
+        set_str(&v->v, as_str(val, tmp, sizeof tmp));
+    } else {
+        set_int(&v->v, as_int(val));
+    }
+    return 1;
+}
+
+int ro_vm_get_int(const RoNpcVm *vm, int scope, const char *name, int idx) {
+    if (!vm) return 0;
+    for (int i = 0; i < vm->n_vars; i++) {
+        const Var *v = &vm->vars[i];
+        if (v->scope == scope && v->idx == idx && strcmp(v->name, name) == 0) return as_int(&v->v);
+    }
+    return 0;
+}
+
+void ro_vm_set_int(RoNpcVm *vm, int scope, const char *name, int idx, int value) {
+    if (!vm) return;
+    Val v;
+    set_int(&v, value);
+    var_write(vm, scope, name, idx, &v);
+}
+
+/* ---------------------------------------------------------------- dialog */
+
+static void add_line(RoNpcVm *vm, const char *s) {
+    if (vm->n_lines == RO_VM_LINES) {
+        memmove(vm->lines[0], vm->lines[1], sizeof vm->lines[0] * (RO_VM_LINES - 1));
+        vm->n_lines--;
+    }
+    snprintf(vm->lines[vm->n_lines++], RO_VM_STR, "%s", s);
+}
+
+/* Stop the script with a dialog naming what is missing, so a gap is visible instead of a silent skip. */
+static int stop_unsupported(RoWorld *w, const char *fmt, ...) {
+    RoNpcVm *vm = w->vm;
+    char what[96], line[RO_VM_STR];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(what, sizeof what, fmt, ap);
+    va_end(ap);
+    snprintf(line, sizeof line, "[not implemented yet: %s]", what);
+    fprintf(stderr, "npc script %s: %s\n", vm->talker >= 0 ? vm->npc[vm->talker].name : "?", line);
+    if (vm->event != RO_EV_CLICK) return 0;   /* nobody is talking: just stop */
+    add_line(vm, line);
+    vm->state = RO_VM_CLOSE;
+    vm->end_after_close = 1;
+    return 1;
+}
+
+/* ---------------------------------------------------------------- game state the scripts read */
+
+/* engine RoJobId -> rAthena Job_* id (src/map/map.hpp enum e_job) */
+static const int RA_JOB[RO_JOB_COUNT] = { 0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 8, 10, 12, 14, 15, 16, 17, 18, 19, 20, 23 };
+
+static int job_from_ra(int ra) {
+    for (int j = 0; j < RO_JOB_COUNT; j++) if (RA_JOB[j] == ra) return j;
+    return -1;
+}
+
+/* tools/ro_npc.py PARAMS order */
+enum { P_ZENY, P_BASELEVEL, P_JOBLEVEL, P_CLASS, P_BASEJOB, P_SEX, P_HP, P_MAXHP, P_SP, P_MAXSP, P_WEIGHT,
+       P_MAXWEIGHT, P_STATUSPOINT, P_SKILLPOINT, P_BASEEXP, P_JOBEXP, P_UPPER, P_BASECLASS, P_COUNT };
+
+static int read_param(RoWorld *w, int id, int *out) {
+    RoPlayer *p = &w->player;
+    int job = p->job_id >= 0 && p->job_id < RO_JOB_COUNT ? p->job_id : 0;
+    switch (id) {
+    case P_ZENY: *out = p->gold; return 1;
+    case P_BASELEVEL: *out = p->level; return 1;
+    case P_JOBLEVEL: *out = p->job_level; return 1;
+    case P_CLASS: case P_BASEJOB: *out = RA_JOB[job]; return 1;
+    case P_BASECLASS: {
+        const RoJobSpec *s = ro_job_spec((RoJobId)job);
+        /* a 2nd class's first class; a first class or Novice is its own */
+        *out = RA_JOB[s && s->base_job != RO_JOB_NOVICE ? (int)s->base_job : job];
+        return 1;
+    }
+    case P_SEX: *out = 1; return 1;          /* the player sprite is the male novice */
+    case P_HP: *out = p->hp; return 1;
+    case P_MAXHP: *out = p->max_hp; return 1;
+    case P_SP: *out = p->sp; return 1;
+    case P_MAXSP: *out = p->max_sp; return 1;
+    case P_WEIGHT: *out = ro_player_weight(p); return 1;
+    case P_MAXWEIGHT: *out = ro_player_max_weight(p); return 1;
+    case P_STATUSPOINT: *out = p->status_points; return 1;
+    case P_BASEEXP: *out = p->exp; return 1;
+    case P_JOBEXP: *out = p->job_exp; return 1;
+    case P_UPPER: *out = 0; return 1;        /* no rebirth or baby classes */
+    default: return 0;                       /* SkillPoint: the engine has no skill tree yet */
+    }
+}
+
+static const char *const PARAM_NAMES[P_COUNT] = {
+    "Zeny", "BaseLevel", "JobLevel", "Class", "BaseJob", "Sex", "Hp", "MaxHp", "Sp", "MaxSp", "Weight",
+    "MaxWeight", "StatusPoint", "SkillPoint", "BaseExp", "JobExp", "Upper", "BaseClass",
+};
+
+static int write_param(RoWorld *w, int id, int v) {
+    RoPlayer *p = &w->player;
+    if (v < 0) v = 0;
+    if (id == P_ZENY) { p->gold = v; return 1; }
+    if (id == P_STATUSPOINT) { p->status_points = v; return 1; }
+    return 0;
+}
+
+static void show_npc(RoWorld *w, const char *name, int hidden) {
+    RoNpcVm *vm = w->vm;
+    for (int i = 0; i < vm->n_npc; i++) {
+        if (!name_matches(vm->npc[i].name, name)) continue;
+        vm->npc[i].hidden = hidden;
+        for (int k = 0; k < w->map.n_npcs; k++) if (w->map.npcs[k].script == i) w->map.npcs[k].hidden = hidden;
+    }
+}
+
+/* quest log: a permanent character variable per quest id. 0 none, 1 active, 2 complete (checkquest returns -1, 1, 2) */
+static int quest_get(RoNpcVm *vm, int id) { return ro_vm_get_int(vm, RO_VS_CHAR, "__quest", id); }
+static void quest_set(RoNpcVm *vm, int id, int st) { ro_vm_set_int(vm, RO_VS_CHAR, "__quest", id, st); }
+
+static void open_menu(RoNpcVm *vm, Val *args, int argc, int kind) {
+    vm->n_choices = 0;
+    int num = 0;
+    for (int a = 0; a < argc; a++) {
+        char tmp[16];
+        const char *s = as_str(&args[a], tmp, sizeof tmp);
+        /* each argument holds one or more options separated by ':'; an empty option keeps its number, unshown */
+        for (;;) {
+            const char *e = strchr(s, ':');
+            int l = e ? (int)(e - s) : (int)strlen(s);
+            num++;
+            if (l > 0 && vm->n_choices < RO_VM_CHOICES) {
+                snprintf(vm->choices[vm->n_choices], RO_VM_STR, "%.*s", l, s);
+                vm->choice_num[vm->n_choices] = num;
+                vm->choice_arg[vm->n_choices] = a + 1;
+                vm->n_choices++;
+            }
+            if (!e) break;
+            s = e + 1;
+        }
+    }
+    vm->state = RO_VM_MENU;
+    vm->wait_kind = kind;
+}
+
+/* One command; args are the argc values the compiler pushed. Returns 1 to go on, 0 when the script must stop
+ * (a wait leaves vm->state set; an error ends the script). The result goes to *res. */
+static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+    RoNpcVm *vm = w->vm;
+    RoPlayer *p = &w->player;
+    char tmp[16];
+#define ARGI(k) ((k) < argc ? as_int(&args[k]) : 0)
+#define ARGS(k) ((k) < argc ? as_str(&args[k], tmp, sizeof tmp) : "")
+    set_int(res, 0);
+    switch (c) {
+    case C_MES:
+        for (int k = 0; k < argc; k++) add_line(vm, ARGS(k));
+        return 1;
+    case C_NEXT:
+        vm->state = RO_VM_NEXT;
+        vm->wait_kind = c;
+        return 0;
+    case C_CLOSE: case C_CLOSE2:
+        vm->state = RO_VM_CLOSE;
+        vm->wait_kind = c;
+        return 0;
+    case C_SELECT: case C_PROMPT: case C_MENU:
+        open_menu(vm, args, argc, c);
+        return 0;
+    case C_WARP: {
+        const char *m = ARGS(0);
+        if (vm->event == RO_EV_INIT) return 1;   /* OnInit runs while a map loads: nobody to move, no nested load */
+        if (strcmp(m, "SavePoint") == 0) {
+            snprintf(vm->warp_map, sizeof vm->warp_map, "%s", w->save_map);
+            vm->warp_x = w->save_x;
+            vm->warp_y = -1 - w->save_y;      /* negative: already an engine row */
+        } else {
+            if (strlen(m) >= sizeof vm->warp_map) return stop_unsupported(w, "warp to %s", m) && 0;
+            snprintf(vm->warp_map, sizeof vm->warp_map, "%s", m);
+            vm->warp_x = ARGI(1);
+            vm->warp_y = ARGI(2);
+        }
+        vm->warp_pending = 1;    /* done when the script stops: the map change replaces this program */
+        return 1;
+    }
+    case C_STRCHARINFO:
+        if (ARGI(0) == 0) set_str(res, "Adventurer");   /* the game has no character names */
+        else set_str(res, "");                          /* party / guild: none offline */
+        return 1;
+    case C_COUNTITEM:
+        set_int(res, ro_inv_count(p, ARGI(0)));
+        return 1;
+    case C_DELITEM: {
+        int id = ARGI(0), n = ARGI(1);
+        if (n <= 0) return 1;
+        if (ro_inv_count(p, id) < n) {
+            /* rAthena: "failed to delete" ends the script */
+            fprintf(stderr, "npc script: delitem %d x%d but only %d carried\n", id, n, ro_inv_count(p, id));
+            return 0;
+        }
+        for (int k = 0; k < n; k++) ro_inv_take(p, id);
+        ro_recalc_stats(p);
+        return 1;
+    }
+    case C_GETITEM: {
+        int id = ARGI(0), n = ARGI(1);
+        if (n <= 0) return 1;
+        if (!ro_item_known(id)) {
+            ro_msg(w, "Item %d is not in this build's item database.", id);
+            return 1;
+        }
+        if (!ro_inv_add(p, id, n)) ro_msg(w, "Inventory full: %d x %s not received.", n, ro_item_def(id)->name);
+        else ro_msg(w, "Received %d x %s.", n, ro_item_def(id)->name);
+        return 1;
+    }
+    case C_RAND: {
+        int lo = 0, hi = ARGI(0) - 1;
+        if (argc >= 2) { lo = ARGI(0); hi = ARGI(1); }
+        if (hi < lo) { int t = lo; lo = hi; hi = t; }
+        set_int(res, ro_rand_range(w, lo, hi));
+        return 1;
+    }
+    case C_CHECKWEIGHT: {
+        long add = 0;
+        for (int k = 0; k + 1 < argc; k += 2) add += (long)ro_item_def(ARGI(k))->weight * ARGI(k + 1);
+        set_int(res, ro_player_weight(p) + add <= ro_player_max_weight(p));
+        return 1;
+    }
+    case C_GETEXP:
+        ro_gain_exp(w, ARGI(0), ARGI(1));
+        return 1;
+    case C_PERCENTHEAL: {
+        int hp = p->hp + (int)((long)p->max_hp * ARGI(0) / 100), sp = p->sp + (int)((long)p->max_sp * ARGI(1) / 100);
+        p->hp = hp < 1 ? 1 : hp > p->max_hp ? p->max_hp : hp;
+        p->sp = sp < 0 ? 0 : sp > p->max_sp ? p->max_sp : sp;
+        return 1;
+    }
+    case C_SAVEPOINT: {
+        const char *m = ARGS(0);
+        int h = ro_map_height(w, m);
+        if (h <= 0 || strlen(m) >= sizeof w->save_map) return stop_unsupported(w, "savepoint on %s (map not converted)", m);
+        snprintf(w->save_map, sizeof w->save_map, "%s", m);
+        w->save_x = ARGI(1);
+        w->save_y = h - 1 - ARGI(2);
+        return 1;
+    }
+    case C_ENABLENPC: case C_HIDEOFFNPC: show_npc(w, ARGS(0), 0); return 1;
+    case C_DISABLENPC: case C_HIDEONNPC: show_npc(w, ARGS(0), 1); return 1;
+    case C_JOBCHANGE: {
+        int j = job_from_ra(ARGI(0));
+        if (j < 0) return stop_unsupported(w, "jobchange to job %d", ARGI(0));
+        if (!ro_job_change(w, j)) return stop_unsupported(w, "jobchange to %s refused by the engine", ro_job_name((RoJobId)j));
+        return 1;
+    }
+    case C_GETSKILLLV: {
+        /* The engine has no skill tree: Basic Skill is always complete; Bash has its own level. */
+        const char *s = ARGS(0);
+        int id = argc && !args[0].s ? ARGI(0) : -1;
+        if (id == 1 || strcmp(s, "NV_BASIC") == 0) set_int(res, 9);
+        else if (id == 5 || strcmp(s, "SM_BASH") == 0) set_int(res, p->bash_lv);
+        else return stop_unsupported(w, "getskilllv %s", s);
+        return 1;
+    }
+    case C_CHECKQUEST:
+        if (argc > 1) return stop_unsupported(w, "checkquest with a PLAYTIME/HUNTING check");
+        set_int(res, quest_get(vm, ARGI(0)) - (quest_get(vm, ARGI(0)) == 0));
+        return 1;
+    case C_SETQUEST: quest_set(vm, ARGI(0), 1); return 1;
+    case C_CHANGEQUEST: quest_set(vm, ARGI(0), 0); quest_set(vm, ARGI(1), 1); return 1;
+    case C_COMPLETEQUEST: quest_set(vm, ARGI(0), 2); return 1;
+    case C_ERASEQUEST: quest_set(vm, ARGI(0), 0); return 1;
+    case C_ISEQUIPPED: {
+        int all = argc > 0;
+        for (int k = 0; k < argc && all; k++) {
+            int id = ARGI(k), on = 0;
+            for (int s = RO_EQUIP_WEAPON; s <= RO_EQUIP_ACC && !on; s++) on = ro_equip_id(p, s) == id;
+            all = on;
+        }
+        set_int(res, all);
+        return 1;
+    }
+    case C_GETCHARID: set_int(res, ARGI(0) == 0 ? 150000 : 0); return 1;   /* char id; no party/guild offline */
+    case C_PLAYERATTACHED: set_int(res, 1); return 1;
+    case C_STRNPCINFO: {
+        const char *full = vm->talker >= 0 ? vm->npc[vm->talker].name : "";
+        const char *hash = strchr(full, '#'), *uniq = strstr(full, "::");
+        int vis = (int)(hash ? hash - full : uniq ? uniq - full : (long)strlen(full));
+        char out[RO_VM_STR];
+        switch (ARGI(0)) {
+        case 0: snprintf(out, sizeof out, "%.*s", uniq ? (int)(uniq - full) : (int)strlen(full), full); break;
+        case 1: snprintf(out, sizeof out, "%.*s", vis, full); break;
+        case 2: snprintf(out, sizeof out, "%.*s", hash ? (int)((uniq ? uniq : full + strlen(full)) - hash - 1) : 0,
+                         hash ? hash + 1 : ""); break;
+        case 3: snprintf(out, sizeof out, "%s", uniq ? uniq + 2 : full); break;
+        case 4: snprintf(out, sizeof out, "%s", w->map.name); break;
+        default: out[0] = 0;
+        }
+        set_str(res, out);
+        return 1;
+    }
+    case C_CHECKRE: set_int(res, 0); return 1;     /* pre-renewal everywhere */
+    case C_EMOTION: case C_SPECIALEFFECT: case C_SPECIALEFFECT2: case C_CUTIN: case C_SOUNDEFFECT: case C_MISCEFFECT:
+        return 1;                                   /* effects the engine does not draw yet; no game state */
+    case C_MAPANNOUNCE: ro_msg(w, "%s", ARGS(1)); return 1;
+    case C_ANNOUNCE: case C_DISPBOTTOM: ro_msg(w, "%s", ARGS(0)); return 1;
+    case C_MESSAGE: ro_msg(w, "%s", ARGS(1)); return 1;
+    case C_VIEWPOINT: return 1;                     /* a minimap mark; the game has no minimap yet */
+    case C_GETITEMNAME: set_str(res, ro_item_def(ARGI(0))->name); return 1;   /* "Unknown Item" outside the db */
+    case C_COMPARE: {                               /* case-insensitive "contains", as rAthena's stristr */
+        char hay[RO_VM_STR], needle[RO_VM_STR];
+        snprintf(hay, sizeof hay, "%s", ARGS(0));
+        snprintf(needle, sizeof needle, "%s", ARGS(1));
+        for (char *c = hay; *c; c++) if (*c >= 'A' && *c <= 'Z') *c = (char)(*c - 'A' + 'a');
+        for (char *c = needle; *c; c++) if (*c >= 'A' && *c <= 'Z') *c = (char)(*c - 'A' + 'a');
+        set_int(res, strstr(hay, needle) != NULL);
+        return 1;
+    }
+    }
+#undef ARGI
+#undef ARGS
+    return stop_unsupported(w, "%s", c >= 0 && c < C_COUNT ? CMD_NAMES[c] : "?") && 0;
+}
+
+/* ---------------------------------------------------------------- run loop */
+
+static int binop(int op, const Val *a, const Val *b, Val *out) {
+    char ta[16], tb[16];
+    if ((a->s || b->s) && (op == RO_OP_ADD || op == RO_OP_EQ || op == RO_OP_NE || op == RO_OP_LT || op == RO_OP_LE ||
+                           op == RO_OP_GT || op == RO_OP_GE)) {
+        const char *x = as_str(a, ta, sizeof ta), *y = as_str(b, tb, sizeof tb);
+        if (op == RO_OP_ADD) {
+            /* concatenation, cut at RO_VM_STR - 1 bytes like every string value */
+            char s[RO_VM_STR];
+            size_t lx = strlen(x), ly = strlen(y);
+            if (lx > RO_VM_STR - 1) lx = RO_VM_STR - 1;
+            if (ly > RO_VM_STR - 1 - lx) ly = RO_VM_STR - 1 - lx;
+            memcpy(s, x, lx);
+            memcpy(s + lx, y, ly);
+            s[lx + ly] = 0;
+            set_str(out, s);
+            return 1;
+        }
+        int c = strcmp(x, y);
+        set_int(out, op == RO_OP_EQ ? c == 0 : op == RO_OP_NE ? c != 0 : op == RO_OP_LT ? c < 0 :
+                     op == RO_OP_LE ? c <= 0 : op == RO_OP_GT ? c > 0 : c >= 0);
+        return 1;
+    }
+    long x = as_int(a), y = as_int(b), r = 0;
+    switch (op) {
+    case RO_OP_ADD: r = x + y; break;
+    case RO_OP_SUB: r = x - y; break;
+    case RO_OP_MUL: r = x * y; break;
+    case RO_OP_DIV: if (!y) return 0; r = x / y; break;
+    case RO_OP_MOD: if (!y) return 0; r = x % y; break;
+    case RO_OP_EQ: r = x == y; break;
+    case RO_OP_NE: r = x != y; break;
+    case RO_OP_LT: r = x < y; break;
+    case RO_OP_LE: r = x <= y; break;
+    case RO_OP_GT: r = x > y; break;
+    case RO_OP_GE: r = x >= y; break;
+    case RO_OP_BAND: r = x & y; break;
+    case RO_OP_BOR: r = x | y; break;
+    case RO_OP_BXOR: r = x ^ y; break;
+    case RO_OP_SHL: r = (long)((unsigned long)x << (y & 31)); break;
+    case RO_OP_SHR: r = x >> (y & 31); break;
+    }
+    set_int(out, (int)r);
+    return 1;
+}
+
+static void finish(RoWorld *w) {
+    RoNpcVm *vm = w->vm;
+    int warp = vm->warp_pending;
+    char map[RO_NAME_LEN];
+    int x = vm->warp_x, y = vm->warp_y;
+    snprintf(map, sizeof map, "%s", vm->warp_map);
+    ro_vm_abort(vm);
+    if (!warp) return;
+    int ok = y < 0 ? ro_world_goto(w, map, x, -1 - y) : ro_world_goto_ra(w, map, x, y);
+    if (!ok) ro_msg(w, ro_map_height(w, map) > 0 ? "Cannot enter %s." : "%s is not converted yet.", map);
+}
+
+/* Run until the script ends or waits. */
+static int run(RoWorld *w) {
+    RoNpcVm *vm = w->vm;
+    const uint8_t *code = vm->code;
+    for (long steps = 0; steps < RO_VM_STEPS; steps++) {
+        if (vm->pc >= vm->code_len) break;
+        int op = code[vm->pc++];
+        Val *top = vm->sp > 0 ? &vm->stack[vm->sp - 1] : NULL;
+#define NEED(n) do { if (vm->sp < (n)) goto broken; } while (0)
+#define ROOM(n) do { if (vm->sp + (n) > VM_STACK) goto broken; } while (0)
+        switch (op) {
+        case RO_OP_END:
+            goto done;
+        case RO_OP_PUSH_INT:
+            ROOM(1);
+            set_int(&vm->stack[vm->sp++], (int)rd32(code + vm->pc));
+            vm->pc += 4;
+            break;
+        case RO_OP_PUSH_STR:
+            ROOM(1);
+            set_str(&vm->stack[vm->sp++], vm->str[rd16(code + vm->pc)]);
+            vm->pc += 2;
+            break;
+        case RO_OP_LOAD: case RO_OP_STORE: case RO_OP_ARRSIZE: {
+            const char *name = vm->str[rd16(code + vm->pc)];
+            int sc = code[vm->pc + 2], scope = sc & 0x7F, idx = 0;
+            vm->pc += 3;
+            if (op == RO_OP_ARRSIZE) {
+                ROOM(1);
+                int n = 0, owner = owner_of(vm, scope);
+                for (int i = 0; i < vm->n_vars; i++) {
+                    const Var *v = &vm->vars[i];
+                    if (v->scope == scope && v->owner == owner && strcmp(v->name, name) == 0 && v->idx + 1 > n) n = v->idx + 1;
+                }
+                set_int(&vm->stack[vm->sp++], n);
+                break;
+            }
+            if (sc & 0x80) { NEED(1); idx = as_int(&vm->stack[--vm->sp]); }
+            if (idx < 0) goto broken;
+            if (op == RO_OP_LOAD) {
+                ROOM(1);
+                var_read(vm, scope, name, idx, &vm->stack[vm->sp++]);
+            } else {
+                NEED(1);
+                if (!var_write(vm, scope, name, idx, &vm->stack[--vm->sp])) {
+                    stop_unsupported(w, "more than %d script variables", VM_VARS);
+                    goto stopped;
+                }
+            }
+            break;
+        }
+        case RO_OP_POP: NEED(1); vm->sp--; break;
+        case RO_OP_DUP: NEED(1); ROOM(1); vm->stack[vm->sp] = *top; vm->sp++; break;
+        case RO_OP_NEG: NEED(1); set_int(top, -as_int(top)); break;
+        case RO_OP_LNOT: NEED(1); set_int(top, top->s ? top->str[0] == 0 : !top->i); break;
+        case RO_OP_BNOT: NEED(1); set_int(top, ~as_int(top)); break;
+        case RO_OP_JMP: vm->pc = rd32(code + vm->pc); break;
+        case RO_OP_JZ: case RO_OP_JNZ: {
+            NEED(1);
+            Val *v = &vm->stack[--vm->sp];
+            int t = v->s ? v->str[0] != 0 : v->i != 0;
+            vm->pc = (t == (op == RO_OP_JNZ)) ? rd32(code + vm->pc) : vm->pc + 4;
+            break;
+        }
+        case RO_OP_CMD: case RO_OP_UNSUP: {
+            int si = (int)rd16(code + vm->pc), argc = code[vm->pc + 2];
+            vm->pc += 3;
+            NEED(argc);
+            vm->sp -= argc;
+            Val *args = &vm->stack[vm->sp];
+            if (op == RO_OP_UNSUP || vm->cmd[si] < 0) {
+                if (!stop_unsupported(w, "%s", vm->str[si])) goto done;
+                goto stopped;
+            }
+            Val res;
+            int go = command(w, vm->cmd[si], args, argc, &res);
+            if (vm->state != RO_VM_IDLE) goto stopped;   /* waits for the player; resume pushes the answer */
+            if (!go) goto done;
+            vm->stack[vm->sp++] = res;
+            break;
+        }
+        case RO_OP_CALL: {
+            uint32_t to = rd32(code + vm->pc);
+            int argc = code[vm->pc + 4];
+            vm->pc += 5;
+            NEED(argc);
+            if (vm->fp >= VM_FRAMES) { stop_unsupported(w, "calls nested deeper than %d", VM_FRAMES); goto stopped; }
+            vm->frames[vm->fp++] = (Frame){ vm->pc, vm->sp - argc, argc, ++vm->serial };
+            vm->pc = to;
+            break;
+        }
+        case RO_OP_RET: {
+            NEED(1);
+            if (vm->fp == 0) goto done;   /* return from the NPC body itself ends it */
+            Val r = vm->stack[vm->sp - 1];
+            Frame f = vm->frames[--vm->fp];
+            drop_vars(vm, RO_VS_LOCAL, f.serial, 0);
+            vm->sp = f.bp;
+            vm->stack[vm->sp++] = r;
+            vm->pc = f.ret;
+            break;
+        }
+        case RO_OP_GETARG: case RO_OP_ARGC: {
+            if (vm->fp == 0) goto broken;
+            const Frame *f = &vm->frames[vm->fp - 1];
+            if (op == RO_OP_ARGC) { ROOM(1); set_int(&vm->stack[vm->sp++], f->argc); break; }
+            NEED(2);
+            Val def = vm->stack[--vm->sp];
+            int n = as_int(&vm->stack[vm->sp - 1]);
+            vm->stack[vm->sp - 1] = n >= 0 && n < f->argc ? vm->stack[f->bp + n] : def;
+            break;
+        }
+        case RO_OP_PARAM: case RO_OP_SETPARAM: {
+            int id = code[vm->pc++], v = 0;
+            if (op == RO_OP_PARAM) {
+                ROOM(1);
+                if (!read_param(w, id, &v)) {
+                    stop_unsupported(w, "parameter %s", id < P_COUNT ? PARAM_NAMES[id] : "?");
+                    goto stopped;
+                }
+                set_int(&vm->stack[vm->sp++], v);
+            } else {
+                NEED(1);
+                if (!write_param(w, id, as_int(&vm->stack[--vm->sp]))) {
+                    stop_unsupported(w, "setting %s", id < P_COUNT ? PARAM_NAMES[id] : "?");
+                    goto stopped;
+                }
+            }
+            break;
+        }
+        default: {
+            NEED(2);
+            Val b = vm->stack[--vm->sp];
+            if (!binop(op, &vm->stack[vm->sp - 1], &b, &vm->stack[vm->sp - 1])) goto broken;
+            break;
+        }
+        }
+#undef NEED
+#undef ROOM
+    }
+    fprintf(stderr, "npc script %s: stopped after %d steps (runaway loop?)\n",
+            vm->talker >= 0 ? vm->npc[vm->talker].name : "?", RO_VM_STEPS);
+    goto done;
+broken:
+    fprintf(stderr, "npc script %s: bad bytecode or division by zero at %u\n",
+            vm->talker >= 0 ? vm->npc[vm->talker].name : "?", vm->pc);
+done:
+    if (vm->event != RO_EV_INIT && vm->n_lines > 0 && !vm->warp_pending) {
+        /* "mes ...; end;" without a close: keep the text up until the player closes it, as the client does */
+        vm->state = RO_VM_CLOSE;
+        vm->end_after_close = 1;
+        return vm->state;
+    }
+    finish(w);
+    return RO_VM_IDLE;
+stopped:
+    /* OnInit runs at map load with nobody to answer; a warp ends the dialog (the client changes map). */
+    if (vm->event == RO_EV_INIT || vm->warp_pending) { finish(w); return RO_VM_IDLE; }
+    return vm->state;
+}
+
+int ro_vm_start(RoWorld *w, int npc, int event) {
+    RoNpcVm *vm = w ? w->vm : NULL;
+    if (!vm || npc < 0 || npc >= vm->n_npc) return RO_VM_IDLE;
+    if (vm->state != RO_VM_IDLE) return vm->state;
+    const RoScriptNpc *n = &vm->npc[npc];
+    uint32_t at = event == RO_EV_INIT ? n->on_init : event == RO_EV_TOUCH ? n->on_touch : n->click;
+    if (at == NONE32) return RO_VM_IDLE;
+    ro_vm_abort(vm);
+    vm->talker = npc;
+    vm->event = event;
+    vm->pc = at;
+    vm->running = 1;
+    return run(w);
+}
+
+int ro_vm_resume(RoWorld *w, int choice) {
+    RoNpcVm *vm = w ? w->vm : NULL;
+    if (!vm || vm->state == RO_VM_IDLE) return RO_VM_IDLE;
+    int st = vm->state, kind = vm->wait_kind;
+    vm->state = RO_VM_IDLE;
+    Val res;
+    set_int(&res, 0);
+    if (st == RO_VM_MENU) {
+        if (choice < 1 || choice > vm->n_choices) {
+            if (kind == C_PROMPT) set_int(&res, 255);
+            else { finish(w); return RO_VM_IDLE; }   /* cancelling a menu ends the script, as in the client */
+        } else {
+            int num = vm->choice_num[choice - 1];
+            set_int(&res, kind == C_MENU ? vm->choice_arg[choice - 1] : num);
+            Val m;
+            set_int(&m, num);
+            var_write(vm, RO_VS_TEMP, "@menu", 0, &m);
+        }
+        vm->n_choices = 0;
+    } else {
+        vm->n_lines = 0;   /* next / close clear the window */
+        if (st == RO_VM_CLOSE && (vm->end_after_close || kind == C_CLOSE)) { finish(w); return RO_VM_IDLE; }
+    }
+    if (vm->sp >= VM_STACK) { finish(w); return RO_VM_IDLE; }
+    vm->stack[vm->sp++] = res;
+    return run(w);
+}

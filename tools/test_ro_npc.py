@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""Tests for tools/ro_npc.py (pure stdlib, a tiny fake rAthena tree), and the fixture for engine/test_npcvm.c.
+
+    python3 tools/test_ro_npc.py                 # unit tests
+    python3 tools/test_ro_npc.py --fixture DIR   # write DIR/testmap.rmap + .rinfo + .rnpc for engine/test_npcvm.c
+"""
+
+import re
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import ro_npc  # noqa: E402
+
+SCRIPT_CPP = "".join(f"\tBUILDIN_DEF({c},\"*\"),\n" for c in [
+    "mes", "next", "close", "close2", "select", "menu", "warp", "strcharinfo", "countitem", "getitem", "setarray",
+    "getarraysize", "callfunc", "getarg", "return", "end", "goto", "sc_start", "rand", "enablenpc", "disablenpc",
+    "checkquest", "setquest", "completequest"]) + "\tBUILDIN_DEF2(__setr,\"set\",\"rv?\"),\n"
+
+CONSTANTS = """\
+\texport_constant(SC_BLESSING);
+\texport_constant2("MAX_LEVEL", 99);
+\texport_parameter("Zeny",SP_ZENY);
+"""
+STATUS_HPP = "enum sc_type : int16 {\n\tSC_NONE = -1,\n\tSC_STONE = 0,\n\tSC_BLESSING = 10,\n};\n"
+NPC_HPP = "enum e_job_types\n{\n\tJT_WARPNPC = 45,\n\tJT_4_M_01 = 50,\n\tJT_HIDDEN_NPC = 111,\n};\n"
+ITEM_DB = "Body:\n  - Id: 501\n    AegisName: Red_Potion\n    Name: Red Potion\n"
+MAIN_CONF = "npc: npc/test.txt\n"
+
+TEST_TXT = """\
+testmap,5,10,4\tscript\tGuide#t1::Guide\t4_M_01,{
+\tmes "[Guide]";
+\tmes "Hello " + strcharinfo(0) + ".";
+\tnext;
+\tswitch (select("Potion:Warp:^FF0000Quit^000000")) {
+\tcase 1:
+\t\tif (countitem(Red_Potion) >= 1) { mes "You have one."; close; }
+\t\tgetitem Red_Potion, 2;
+\t\tset guide_count, guide_count + 1;
+\t\tmes "Take two.";
+\t\tclose;
+\tcase 2:
+\t\tclose2;
+\t\twarp "testmap", 3, 3;
+\t\tend;
+\t}
+\tmes "Bye.";
+\tclose;
+OnInit:
+\t.inits += 1;
+\tend;
+}
+testmap,8,10,4\tscript\tCounter\t50,{
+\tfor (.@i = 0; .@i < 5; .@i++) .@sum += .@i;
+\tsetarray .@a[0], 10, 20, 30;
+\tmes "sum " + .@sum + " size " + getarraysize(.@a) + " last " + .@a[2];
+\tmes "f " + callfunc("F_Double", 21) + " " + (MAX_LEVEL - 9 == 90 ? "c" : "x");
+\tif (Zeny >= 100) { Zeny -= 100; mes "paid"; }
+\tclose;
+}
+testmap,10,10,4\tscript\tBroken\t4_M_01,{
+\tmes "x"
+\tclose;
+}
+testmap,12,10,4\tscript\tGap\t4_M_01,{
+\tmes "before";
+\tsc_start SC_BLESSING, 1000, 1;
+\tmes "after";
+\tclose;
+}
+testmap,14,10,4\tduplicate(Counter)\tCounter#2\t4_M_01
+testmap,16,10,0\tscript\tTrap\tHIDDEN_NPC,1,1,{
+\tend;
+OnTouch:
+\tmes "trap!";
+\tclose;
+}
+othermap,1,1,0\tscript\tElsewhere\t4_M_01,{
+\tend;
+}
+function\tscript\tF_Double\t{
+\treturn getarg(0) * 2;
+}
+"""
+
+MAP_W = MAP_H = 20
+
+
+def make_rathena(root: Path):
+    files = {
+        "src/map/script.cpp": SCRIPT_CPP, "src/map/script_constants.hpp": CONSTANTS, "src/map/status.hpp": STATUS_HPP,
+        "src/map/npc.hpp": NPC_HPP, "db/pre-re/item_db_usable.yml": ITEM_DB,
+        "npc/pre-re/scripts_main.conf": MAIN_CONF, "npc/test.txt": TEST_TXT,
+    }
+    for rel, text in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+
+
+def make_map(maps: Path, name="testmap"):
+    """An all-grass map and a .rinfo with no spawns, warps or shops (so no monsters walk into the test)."""
+    maps.mkdir(parents=True, exist_ok=True)
+    (maps / f"{name}.rmap").write_bytes(b"RMAP" + struct.pack("<HH", MAP_W, MAP_H) + bytes(MAP_W * MAP_H))
+    (maps / f"{name}.rinfo").write_bytes(b"RINF" + bytes(16) + struct.pack("<HHH", 0, 0, 0))
+
+
+def build(out: Path):
+    """Fake rAthena under out/ra, map + compiled scripts under out/conv/maps. Returns the report."""
+    make_rathena(out / "ra")
+    make_map(out / "conv" / "maps")
+    rep = out / "report.json"
+    rc = ro_npc.main(["--rathena", str(out / "ra"), "--conv", str(out / "conv"), "--report", str(rep), "testmap"])
+    assert rc == 0
+    import json
+    return json.loads(rep.read_text())
+
+
+def read_rnpc(path: Path):
+    b = path.read_bytes()
+    assert b[:4] == b"RNPC"
+    p, strs = 8, []
+    for _ in range(struct.unpack_from("<H", b, 6)[0]):
+        n = struct.unpack_from("<H", b, p)[0]
+        strs.append(b[p + 2:p + 2 + n].decode())
+        p += 2 + n
+    code_len = struct.unpack_from("<I", b, p)[0]
+    p += 4 + code_len
+    npcs = []
+    for _ in range(struct.unpack_from("<H", b, p)[0]):
+        x, y, d, ns, ss, xs, ys, click, init, touch = struct.unpack_from("<HHBHHHHIII", b, p + 2)
+        npcs.append({"x": x, "y": y, "name": strs[ns], "sprite": None if ss == 0xFFFF else strs[ss], "xs": xs,
+                     "ys": ys, "init": init, "touch": touch})
+        p += 25
+    assert p + 2 == len(b), "trailing bytes"
+    return strs, npcs
+
+
+class Compile(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name)
+        cls.report = build(cls.out)
+        cls.strs, cls.npcs = read_rnpc(cls.out / "conv" / "maps" / "testmap.rnpc")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_placed_npcs_rows_flipped(self):
+        names = [n["name"] for n in self.npcs]
+        self.assertEqual(names, ["Guide#t1::Guide", "Counter", "Gap", "Counter#2", "Trap"])
+        guide = self.npcs[0]
+        self.assertEqual((guide["x"], guide["y"]), (5, MAP_H - 1 - 10))
+        self.assertEqual(guide["sprite"], "4_m_01")
+        self.assertNotEqual(guide["init"], 0xFFFFFFFF)
+
+    def test_sprite_by_number_and_invisible(self):
+        self.assertEqual(self.npcs[1]["sprite"], "4_m_01")    # 50 = JT_4_M_01
+        trap = self.npcs[4]
+        self.assertIsNone(trap["sprite"])
+        self.assertEqual((trap["xs"], trap["ys"]), (1, 1))
+        self.assertNotEqual(trap["touch"], 0xFFFFFFFF)
+
+    def test_left_out_and_unsupported_are_reported(self):
+        why = {s["script"].split()[-1]: s["why"] for s in self.report["skipped"]}
+        self.assertIn("Broken", why)
+        self.assertIn("expected ';'", why["Broken"])
+        self.assertEqual(self.report["unsupported_commands"], {"sc_start": 1})
+        self.assertEqual(self.report["maps"]["testmap"]["npcs"], 5)
+
+    def test_sprite_list_merged(self):
+        lst = (self.out / "conv" / "db" / "npc_sprites.txt").read_text().split()
+        self.assertEqual(lst, ["4_m_01"])
+
+    def test_function_compiled_once(self):
+        # F_Double is called from Counter and its duplicate: one copy of the body in the code
+        self.assertIn("f ", self.strs)
+
+
+class Language(unittest.TestCase):
+    """Small sources through the compiler: the constructs rAthena scripts rely on."""
+
+    def compile(self, body):
+        env = _env()
+        code = ro_npc.Code()
+        ro_npc.Compiler(code, env, ro_npc.lex(body), "t").body()
+        env.code = code
+        env.resolve_functions([])
+        return code, env
+
+    def test_octal_like_rathena(self):
+        toks = ro_npc.lex("0101 0x10 10")
+        self.assertEqual([t[1] for t in toks[:3]], [65, 16, 10])
+
+    def test_sigils_and_case(self):
+        self.assertEqual(ro_npc.var_scope(".@X"), (ro_npc.VS_LOCAL, ".@x", False))
+        self.assertEqual(ro_npc.var_scope("$050320_ein$"), (ro_npc.VS_GLOBAL, "$050320_ein$", True))
+        self.assertEqual(ro_npc.lex("$050320_x")[0][1], "$050320_x")
+        with self.assertRaises(ro_npc.CompileError):
+            ro_npc.var_scope("'ins")
+
+    def test_if_condition_is_an_expression(self):
+        self.compile('if (countitem(1) > 0) || (countitem(2) > 0) mes "a"; end;')
+
+    def test_chained_assignment_and_labels(self):
+        self.compile('a = b = 0; goto L_x; L_x: mes "y"; end;')
+
+    def test_menu_and_callsub(self):
+        self.compile('menu "A",L_a,"B",-; end; L_a: callsub S_x, 1; end; S_x: return getarg(0);')
+
+    def test_undefined_label_fails(self):
+        with self.assertRaises(ro_npc.CompileError):
+            self.compile("goto L_nowhere;")
+
+    def test_return_end(self):
+        self.compile("return\nend;")
+
+    def test_global_function_by_name(self):
+        code, env = self.compile('mes "" + F_Double(2); end;')
+        self.assertIn("F_Double", env.fn_addr)
+
+    def test_unknown_command_compiles_to_unsup(self):
+        code, env = self.compile("sc_start SC_BLESSING, 1, 1; end;")
+        self.assertEqual(env.unsup["sc_start"], 1)
+        self.assertIn(ro_npc.OP["UNSUP"], code.b)
+
+
+_ENV = None
+
+
+def _env():
+    global _ENV
+    if _ENV is None:
+        tmp = tempfile.mkdtemp()
+        make_rathena(Path(tmp))
+        _ENV = ro_npc.Env(Path(tmp))
+        ro_npc.collect(_ENV, {"testmap"})
+    _ENV.unsup.clear()
+    _ENV.fn_addr, _ENV.fn_wait = {}, []
+    return _ENV
+
+
+class EngineAgrees(unittest.TestCase):
+    """The opcode and command tables in engine/npcvm.[ch] match this compiler's."""
+
+    def test_opcodes(self):
+        h = (ROOT / "engine/npcvm.h").read_text()
+        block = h[h.index("enum {\n    RO_OP_END"):]
+        block = block[:block.index("RO_OP_COUNT")]
+        self.assertEqual(re.findall(r"RO_OP_(\w+)", block), ro_npc.OPS)
+
+    def test_commands(self):
+        c = (ROOT / "engine/npcvm.c").read_text()
+        block = c[c.index("CMD_NAMES[C_COUNT] = {"):]
+        block = block[:block.index("};")]
+        self.assertEqual(set(re.findall(r'"(\w+)"', block)), ro_npc.VM_COMMANDS)
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--fixture":
+        out = Path(sys.argv[2])
+        build(out)
+        print(f"npcvm fixture: {out / 'conv' / 'maps' / 'testmap.rmap'}")
+        return 0
+    return 0 if unittest.main(exit=False).result.wasSuccessful() else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

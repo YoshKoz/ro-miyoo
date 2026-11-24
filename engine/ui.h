@@ -1,4 +1,4 @@
-/* In-game windows: the START menu (Items, Status, Look), NPC shops, the Kafra storage window, the job-change
+/* In-game windows: the START menu (Items, Status, Look), NPC shops, NPC script dialogs, the Kafra storage window, the job-change
  * confirmation, and the character select/creation screens that run before a game starts. No SDL: input arrives as
  * per-frame key edges, drawing goes through the render.h drawing API, so the logic is testable on the host. While a
  * window is open the world is paused (RoWorld.paused). */
@@ -29,7 +29,7 @@ typedef struct {
  * player actually stops on costs a load. */
 #define RO_SELECT_PREVIEW_MS 1500
 
-enum { RO_UI_NONE = 0, RO_UI_MENU, RO_UI_SHOP, RO_UI_SELECT, RO_UI_CREATE, RO_UI_CONFIRM, RO_UI_STORAGE };
+enum { RO_UI_NONE = 0, RO_UI_MENU, RO_UI_SHOP, RO_UI_SELECT, RO_UI_CREATE, RO_UI_CONFIRM, RO_UI_STORAGE, RO_UI_TALK };
 enum { RO_TAB_ITEMS = 0, RO_TAB_STATUS, RO_TAB_LOOK, RO_TAB_COUNT };
 enum { RO_SHOP_BUY = 0, RO_SHOP_SELL };
 enum { RO_CREATE_BODY = 0, RO_CREATE_HAIR, RO_CREATE_BEGIN, RO_CREATE_ROWS };

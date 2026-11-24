@@ -1,7 +1,9 @@
 /* START menu (Items, Status, Look), NPC shops, the Kafra storage window and the job-change confirmation. See ui.h. */
 #include "ui.h"
+#include "npcvm.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static const char *STAT_NAMES[6] = { "STR", "AGI", "VIT", "INT", "DEX", "LUK" };
@@ -110,7 +112,11 @@ static void select_row(RoUi *ui, int n) {
 
 int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
     if (ui->mode == RO_UI_NONE) {
-        if (w->pending_job >= 0) {
+        if (ro_vm_state(w->vm) != RO_VM_IDLE) {
+            /* an NPC script waits for the player (talking, or an OnTouch area): show its dialog */
+            open_ui(ui, w, RO_UI_TALK, -1);
+            w->talk_npc = -1;
+        } else if (w->pending_job >= 0) {
             /* A job-changer NPC offered an advancement: ask before resetting job_level/job_exp. */
             open_ui(ui, w, RO_UI_CONFIRM, -1);
             ui->slot = w->pending_job;
@@ -173,6 +179,21 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
         return 1;
     }
     w->talk_npc = -1;
+    if (ui->mode == RO_UI_TALK) {
+        /* A: next / close / pick the highlighted choice. B: next and close answer to it too; in a choice list it
+         * cancels, which ends the script as in the client. */
+        int st = ro_vm_state(w->vm), n = ro_vm_choices(w->vm);
+        if (st == RO_VM_MENU) {
+            if (n > 0 && k->up) ui->sel = (ui->sel + n - 1) % n;
+            if (n > 0 && k->down) ui->sel = (ui->sel + 1) % n;
+            if (k->a) { ro_vm_resume(w, ui->sel + 1); ui->sel = 0; }
+            else if (k->b) ro_vm_resume(w, 0);
+        } else if (st != RO_VM_IDLE && (k->a || k->b)) {
+            ro_vm_resume(w, 0);
+        }
+        if (ro_vm_state(w->vm) == RO_VM_IDLE) { close_ui(ui, w); return 0; }
+        return 1;
+    }
     if (k->start || k->b) { close_ui(ui, w); return 0; }
 
     if (ui->mode == RO_UI_STORAGE) {
@@ -449,6 +470,53 @@ static void draw_confirm(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     ro_draw_text(r, "A yes    B no", PX + 80, PY + 220, 40, 52, 80);
 }
 
+/* NPC script dialog: the client's message window (name, text, a Next/Close hint) and a choice list above it.
+ * rAthena colour codes (^RRGGBB) set the colour of the text after them. */
+static void draw_talk_line(RoRenderer *r, const char *s, int x, int y) {
+    int cr = 30, cg = 34, cb = 50;
+    char seg[RO_VM_STR];
+    while (*s) {
+        int n = 0;
+        while (s[n] && !(s[n] == '^' && strspn(s + n + 1, "0123456789abcdefABCDEF") >= 6)) n++;
+        if (n) {
+            snprintf(seg, sizeof seg, "%.*s", n, s);
+            ro_draw_text(r, seg, x, y, cr, cg, cb);
+            x += ro_text_width(r, seg);
+            s += n;
+        }
+        if (*s == '^') {
+            unsigned v = (unsigned)strtoul((char[7]){ s[1], s[2], s[3], s[4], s[5], s[6], 0 }, NULL, 16);
+            cr = (int)(v >> 16 & 255); cg = (int)(v >> 8 & 255); cb = (int)(v & 255);
+            if (cr + cg + cb == 0) { cr = 30; cg = 34; cb = 50; }   /* ^000000 = back to the default ink */
+            s += 7;
+        }
+    }
+}
+
+static void draw_talk(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+    const RoNpcVm *vm = w->vm;
+    int talker = ro_vm_talker(vm);
+    char name[RO_NAME_LEN] = "";
+    for (int i = 0; i < w->map.n_npcs; i++)
+        if (talker >= 0 && w->map.npcs[i].script == talker + 1) snprintf(name, sizeof name, "%s", w->map.npcs[i].name);
+    const int x = PX, h = 40 + RO_VM_LINES * 16, y = RO_SCREEN_H - h - 8;
+    ro_draw_panel(r, x, y, PW, h, name[0] ? name : "...");
+    for (int i = 0; i < ro_vm_lines(vm); i++) draw_talk_line(r, ro_vm_line(vm, i), x + 14, y + 26 + i * 16);
+    int st = ro_vm_state(vm), n = ro_vm_choices(vm);
+    if (st == RO_VM_NEXT) ro_draw_text(r, "A next", x + PW - 70, y + h - 20, 40, 52, 80);
+    else if (st == RO_VM_CLOSE) ro_draw_text(r, "A close", x + PW - 76, y + h - 20, 40, 52, 80);
+    if (st == RO_VM_MENU && n > 0) {
+        int mh = 34 + n * ROW_H, my = y - mh - 6;
+        if (my < 4) my = 4;
+        ro_draw_panel(r, x + 60, my, PW - 120, mh, "Choose");
+        for (int i = 0; i < n; i++) {
+            int ry = my + 26 + i * ROW_H;
+            if (i == ui->sel) ro_draw_rect(r, x + 68, ry, PW - 136, ROW_H - 2, 160, 190, 230, 24);
+            draw_talk_line(r, ro_vm_choice(vm, i), x + 76, ry + 6);
+        }
+    }
+}
+
 /* Kafra storage: the inventory on the left, the storage on the right, A moves one item between them. */
 static void draw_storage(const RoUi *ui, const RoWorld *w, RoRenderer *r, const int *ids, int n) {
     char line[128];
@@ -662,6 +730,10 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     }
     if (ui->mode == RO_UI_CONFIRM) {
         draw_confirm(ui, w, r);
+        return;
+    }
+    if (ui->mode == RO_UI_TALK) {
+        draw_talk(ui, w, r);
         return;
     }
     if (ui->mode == RO_UI_STORAGE) {

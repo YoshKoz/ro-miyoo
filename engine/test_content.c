@@ -12,6 +12,7 @@
 #include "assets.h"
 #include "audio.h"
 #include "core.h"
+#include "npcvm.h"
 
 static int fails = 0, checks = 0;
 #define CHECK(cond, ...) do { \
@@ -244,16 +245,28 @@ static void warp_graph(void) {
         RoWorld w;
         snprintf(path, sizeof path, DIR "/%s.rmap", MAPS[k]);
         if (!ro_world_new(&w, path)) { CHECK(0, "A02 %s loads", MAPS[k]); continue; }
-        int n = w.map.n_warps, bad = 0;
+        int n = w.map.n_warps, bad = 0, closed = 0;
         for (int i = 0; i < n; i++) {
             RoWarp wp = w.map.warps[i];
+            char dest[300];
+            snprintf(dest, sizeof dest, DIR "/%s.rmap", wp.dest);
             if (!ro_world_goto(&w, MAPS[k], wp.x, wp.y)) { printf("  %s warp %d: cannot stand on it\n", MAPS[k], i); bad++; continue; }
-            if (!take_warp(&w, i)) { printf("  %s warp %d -> %s: not taken\n", MAPS[k], i, wp.dest); bad++; }
+            if (!exists(dest)) {
+                /* A real exit to a map not converted yet: the player stays and is told which map it is. */
+                int gen = w.map_gen;
+                idle(&w, 45);                          /* past the 40-tick arrival guard of the goto above */
+                if (w.map_gen != gen || !strstr(w.player.msg, "not converted yet")) {
+                    printf("  %s warp %d -> %s: unconverted map not reported\n", MAPS[k], i, wp.dest);
+                    bad++;
+                }
+                closed++;
+            } else if (!take_warp(&w, i)) { printf("  %s warp %d -> %s: not taken\n", MAPS[k], i, wp.dest); bad++; }
             else {
                 int fx = feet_x(&w), fy = feet_y(&w), loop = warp_at(&w, fx, fy);
+                int want_y = wp.dy_ra ? w.map.h - 1 - wp.dy : wp.dy;
                 if (loop >= 0) { printf("  %s warp %d -> %s %d,%d lands inside warp %d (loop)\n", MAPS[k], i, wp.dest, fx, fy, loop); bad++; }
-                if (abs(fx - wp.dx) > 2 || abs(fy - wp.dy) > 2) {
-                    printf("  %s warp %d -> %s: arrived %d,%d, wanted %d,%d\n", MAPS[k], i, wp.dest, fx, fy, wp.dx, wp.dy);
+                if (abs(fx - wp.dx) > 2 || abs(fy - want_y) > 2) {
+                    printf("  %s warp %d -> %s: arrived %d,%d, wanted %d,%d\n", MAPS[k], i, wp.dest, fx, fy, wp.dx, want_y);
                     bad++;
                 }
                 int gen = w.map_gen;
@@ -263,7 +276,8 @@ static void warp_graph(void) {
             ro_world_free(&w);
             if (!ro_world_new(&w, path)) { bad++; break; }
         }
-        CHECK(bad == 0, "A02 %s: all %d warps lead to a walkable cell near their target, no loop while standing 3 s", MAPS[k], n);
+        CHECK(bad == 0, "A02 %s: all %d warps lead to a walkable cell near their target, no loop while standing 3 s; "
+              "%d lead to maps not converted yet and say so", MAPS[k], n, closed);
         ro_world_free(&w);
     }
 }
@@ -503,6 +517,46 @@ static void placement(void) {
     }
 }
 
+/* N01: every script NPC of every map, talked to with the first choice (then the second, ...) until its script ends.
+ * Nothing may crash (ASan) or hang; a command the VM lacks has to show up as a named stop, never as silence. The
+ * player is restored after each NPC so one script's warp, items or job change does not steer the next. */
+static void npc_scripts(void) {
+    char path[300];
+    int total = 0, finished = 0, gaps = 0, stuck = 0, maps_with = 0;
+    for (int k = 0; k < N_MAPS; k++) {
+        snprintf(path, sizeof path, DIR "/%s.rnpc", MAPS[k]);
+        if (!exists(path)) { CHECK(0, "N01 scripts: %s.rnpc staged (tools/ro_npc.py)", MAPS[k]); continue; }
+        static RoWorld w;
+        snprintf(path, sizeof path, DIR "/%s.rmap", MAPS[k]);
+        if (!ro_world_new(&w, path)) { CHECK(0, "N01 scripts: %s loads", MAPS[k]); continue; }
+        int n = ro_vm_npc_count(w.vm);
+        maps_with += n > 0;
+        RoPlayer start = w.player;
+        for (int i = 0; i < n; i++) {
+            ro_vm_start(&w, i, RO_EV_CLICK);
+            total++;
+            int waits = 0, gap = 0;
+            while (ro_vm_state(w.vm) != RO_VM_IDLE && waits < 200) {
+                for (int l = 0; l < ro_vm_lines(w.vm); l++) gap |= strstr(ro_vm_line(w.vm, l), "[not implemented yet:") != NULL;
+                int c = ro_vm_choices(w.vm);
+                ro_vm_resume(&w, c > 0 ? 1 + waits % c : 0);
+                waits++;
+            }
+            if (ro_vm_state(w.vm) != RO_VM_IDLE) { stuck++; ro_vm_abort(w.vm); printf("     stuck: %s %s\n", MAPS[k],
+                                                                                    ro_vm_npc(w.vm, i) ? ro_vm_npc(w.vm, i)->name : "?"); }
+            else if (gap) gaps++;
+            else finished++;
+            if (strcmp(w.map.name, MAPS[k]) != 0) ro_world_goto(&w, MAPS[k], w.map.spawn_x, w.map.spawn_y);
+            n = ro_vm_npc_count(w.vm);
+            w.player = start;
+        }
+        ro_world_free(&w);
+    }
+    CHECK(stuck == 0, "N01 scripts: all %d script NPCs on %d maps reach their end (%d ran to the end, %d stopped at a named "
+          "missing command, %d stuck)", total, maps_with, finished, gaps, stuck);
+    CHECK(total > 0, "N01 scripts: the converted maps carry script NPCs");
+}
+
 int main(void) {
     if (!exists(DIR "/prontera.rmap") || !exists("assets/db/mobs.rdb")) {
         printf("content: no converted maps/db in assets/ (run ./build.sh assets with data/conv): NOT RUN\n");
@@ -510,6 +564,7 @@ int main(void) {
     }
     start_and_assets();
     placement();
+    npc_scripts();
     warp_graph();
     travel_death_save();
     shop();

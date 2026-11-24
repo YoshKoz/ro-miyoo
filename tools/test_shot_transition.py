@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
-COMMON = ["core.c", "ro_jobs.c", "assets.c", "atlas.c", "soft_gfx.c", "render.c", "ui.c", "audio.c"]
+COMMON = ["core.c", "npcvm.c", "ro_jobs.c", "assets.c", "atlas.c", "soft_gfx.c", "render.c", "ui.c", "audio.c"]
 
 
 def run(argv, **kwargs):
