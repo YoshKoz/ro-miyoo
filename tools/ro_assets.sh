@@ -51,10 +51,17 @@ done < data/conv/db/sprites.txt
 npcs=$(paste -sd'|' data/conv/db/npc_sprites.txt)
 if [ -n "$npcs" ]; then
     node "$ex" --extract data/raw --grf "$grf" --match "^data\\\\sprite\\\\npc\\\\($npcs)\\.(spr|act)\$" > /dev/null
+    # rAthena names some sprites the client has no npc/ file for (guild_flag): those NPCs keep the placeholder
+    missing=()
     while read -r s; do
+        if [ ! -f "data/raw/data/sprite/npc/$s.spr" ] || [ ! -f "data/raw/data/sprite/npc/$s.act" ]; then
+            missing+=("$s")
+            continue
+        fi
         uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/npc/$s.spr" "data/raw/data/sprite/npc/$s.act" \
             "data/conv/sprites/npc_$s"
     done < data/conv/db/npc_sprites.txt
+    [ ${#missing[@]} -eq 0 ] || echo "npc sprites not in the GRF (placeholder): ${missing[*]}"
 fi
 
 # 24x24 inventory icons keyed by item id (only the ids items.rdb has)
