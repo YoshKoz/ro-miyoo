@@ -50,6 +50,8 @@ class GuardTests(unittest.TestCase):
         self.assertIn('prontera.gat', r.stderr)
 
     def test_every_blocked_format_fails(self):
+        # every per-map file tools/ro_assets.sh writes, NPC scripts compiled from rAthena (.rnpc) included
+        self.assertLessEqual({'.rmap', '.rgnd', '.rdec', '.rinfo', '.rnpc'}, g.BLOCKED_SUFFIXES)
         for suffix in sorted(g.BLOCKED_SUFFIXES):
             with self.subTest(suffix=suffix):
                 self.write({'App/ROMiyoo/extra/x' + suffix.upper(): b'x'})

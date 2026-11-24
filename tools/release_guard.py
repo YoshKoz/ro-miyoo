@@ -17,7 +17,7 @@ from pathlib import PurePosixPath
 # Raw client formats, the engine formats tools/ro_convert.py and ro_db.py write from them, and the image
 # and sound formats the client data arrives in. Refused anywhere in the ZIP.
 BLOCKED_SUFFIXES = {'.grf', '.gpf', '.gat', '.gnd', '.rsw', '.rsm', '.spr', '.act', '.pal', '.str',
-                    '.rmap', '.rgnd', '.rspr', '.rdec', '.rinfo', '.rdb', '.bmp', '.tga', '.mp3', '.wav'}
+                    '.rmap', '.rgnd', '.rspr', '.rdec', '.rinfo', '.rnpc', '.rdb', '.bmp', '.tga', '.mp3', '.wav'}
 # Everything under App/ROMiyoo/assets/ is client data unless it is on this list (build.sh package_release
 # stages exactly these): the synthetic map from tools/gen_playtest_map.py and the Liberation Sans font.
 ASSET_ROOT = PurePosixPath('App/ROMiyoo/assets')
