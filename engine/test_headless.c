@@ -257,6 +257,16 @@ int main(void) {
             static unsigned char buf[65536], b7[65536], b6[65536], b5[65536], b4[65536];
             size_t len = fread(buf, 1, sizeof buf, fv);
             fclose(fv);
+            /* v9 -> v8: this map has no NPC scripts, so the v9 tail is an empty variable block (u16 0) */
+            CHECK(len > 2 && buf[len - 2] == 0 && buf[len - 1] == 0, "legacy conversion: empty v9 variable block");
+            len -= 2;
+            buf[4] = 8; buf[5] = 0; buf[6] = 0; buf[7] = 0;
+            {
+                FILE *f8 = fopen(save_path, "wb");
+                if (f8) { fwrite(buf, 1, len, f8); fclose(f8); }
+                CHECK(ro_load(&w2, save_path, map_path) && w2.player.job_level == 8, "a v8 save still loads");
+                ro_world_free(&w2);
+            }
             const size_t off_v5 = 4 + 4 + 24 + 4 + 4 + 4 + 4 + 1 + 2 + 2 + 4 + 12 + 4 + 4 + 4 + 2 + 1 + 1;
             const size_t off_v6 = off_v5 + 4;
             const size_t off_v7 = off_v6 + 10;

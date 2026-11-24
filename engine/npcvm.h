@@ -5,7 +5,7 @@
  * waits (ro_vm_state) and the UI shows the dialog; ro_vm_resume continues it. Nothing here draws or reads keys.
  *
  * Variables follow rAthena's sigils: .@x (per call), .x (per NPC, reset with the map), @x (per character, not
- * saved), x / #x / ##x / $x (permanent; kept for the whole session, not yet in the save file), $@x (global temp).
+ * saved), x / #x / ##x / $x (permanent: kept in the save file, engine/core.c v9), $@x (global temp).
  * A command the VM lacks compiled to UNSUP: the dialog names it and the script ends there. */
 #ifndef RO_NPCVM_H
 #define RO_NPCVM_H
@@ -73,5 +73,11 @@ const char *ro_vm_choice(const RoNpcVm *vm, int i);
 /* Variables from outside (tests, save): scope RO_VS_*, name lowercase, idx 0 for a plain variable. */
 int  ro_vm_get_int(const RoNpcVm *vm, int scope, const char *name, int idx);
 void ro_vm_set_int(RoNpcVm *vm, int scope, const char *name, int idx, int v);
+
+/* Permanent variables (scopes CHAR, ACCOUNT, GLOBAL) for the save file. Names ending in '$' hold strings.
+ * ro_vm_perm_get returns 0 past the end; ro_vm_perm_set returns 0 for an invalid or unstorable variable. */
+int  ro_vm_perm_count(const RoNpcVm *vm);
+int  ro_vm_perm_get(const RoNpcVm *vm, int i, int *scope, const char **name, int *idx, int *ival, const char **str);
+int  ro_vm_perm_set(RoNpcVm *vm, int scope, const char *name, int idx, int ival, const char *str);
 
 #endif

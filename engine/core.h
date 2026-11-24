@@ -618,6 +618,6 @@ int  ro_load(RoWorld *w, const char *path, const char *map_path);
 
 #define RO_SAVE_PATH "save.dat"
 #define RO_SAVE_MAGIC "ROMS"
-#define RO_SAVE_VERSION 8
+#define RO_SAVE_VERSION 9
 
 #endif /* RO_CORE_H */

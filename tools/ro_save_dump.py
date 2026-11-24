@@ -22,7 +22,7 @@ HDR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
 
 # Newest save layout described here. A higher version number parses the same
 # prefix (the fields below are appended in version order) and is flagged.
-KNOWN_VERSION = 8
+KNOWN_VERSION = 9   # v9 only appends NPC script variables after the ground items, past what this tool reads
 
 RO_MAX_STORAGE_DEFAULT = 32
 
