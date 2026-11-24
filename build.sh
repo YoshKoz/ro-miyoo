@@ -425,6 +425,7 @@ case "${1:-all}" in
         mkdir -p build
         font=$(find assets/fonts -name '*.ttf' 2>/dev/null | head -1)
         [ -n "$font" ] && [ -f assets/maps/prontera.rmap ] || { echo "soak: NOT RUN (needs staged assets, run ./build.sh assets)"; exit 77; }
+        # shellcheck disable=SC2046  # pkg-config prints separate flags
         "$CC" -std=gnu99 -O2 -Wall -Wextra -Iengine -o build/warp_soak engine/test_warp_soak.c engine/core.c engine/ro_jobs.c \
             engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
         SDL_VIDEODRIVER=dummy build/warp_soak assets "$font" 100 2048 | tail -1
