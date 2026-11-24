@@ -337,8 +337,8 @@ int main(void) {
         ticks(&w, 1, &tap);
         ticks(&w, 20, &none);
         float moved = w.player.pos.x - x0;
-        CHECK(moved == 0 || (moved >= RO_TILE && moved < RO_TILE + 6.0f && w.player.pos.y == y0),
-              "a one-tick tap walks one whole cell (or none when blocked)");
+        CHECK(moved >= RO_TILE && moved < RO_TILE + 6.0f && w.player.pos.y == y0,
+              "a one-tick tap walks one whole cell");
         x0 = w.player.pos.x;
         ticks(&w, 20, &none);
         CHECK(w.player.pos.x == x0, "after the step the player stands still");
