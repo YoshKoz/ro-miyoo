@@ -149,8 +149,12 @@ static void start_and_assets(void) {
         int decor_ok = 1;
         if (b && ro_rdec_parse(b, len, RO_MAX_MAP_W * 2, RO_MAX_MAP_H * 2, &d)) {
             for (int i = 0; i < d.n_types; i++) {
-                snprintf(path, sizeof path, "assets/decor/%s/%d.png", MAPS[k], i);
-                if (!exists(path)) { printf("  %s decor type %d: %s missing\n", MAPS[k], i, path); decor_ok = 0; }
+                /* same naming as render.c: 8-view types ship one PNG per view */
+                for (int v = 0; v < (d.t[i].views == 8 ? 8 : 1); v++) {
+                    if (d.t[i].views == 8) snprintf(path, sizeof path, "assets/decor/%s/%d-%d.png", MAPS[k], i, v);
+                    else snprintf(path, sizeof path, "assets/decor/%s/%d.png", MAPS[k], i);
+                    if (!exists(path)) { printf("  %s decor type %d: %s missing\n", MAPS[k], i, path); decor_ok = 0; }
+                }
             }
             ro_rdec_free(&d);
         } else {
