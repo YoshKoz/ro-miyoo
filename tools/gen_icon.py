@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["pillow>=11"]
 # ///
-"""Draw the 80x80 Onion app icon procedurally (no Gravity art).
+"""Draw the 80x80 Onion app icon procedurally.
 
   uv run tools/gen_icon.py <out.png> [label]
 """

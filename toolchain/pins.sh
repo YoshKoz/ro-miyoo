@@ -3,12 +3,12 @@
 #
 # Every input that goes into libSDL2*.a / libjson-c.a is checked against a pin before anything is built, so a
 # moving clone, an unknown tarball or a library left behind by an earlier build cannot slip in unnoticed.
-# Sources of the values: docs/sources.md and THIRD_PARTY.md (versions), the upstream repositories (commits),
+# Sources of the values: docs/sources.md (versions), the upstream repositories (commits),
 # and the official release tarballs on github.com/libsdl-org and libsdl.org (identical sha256 on both).
 
 # steward-fu/sdl2 (repository root = steward/; the SDL2 tree is steward/sdl2). SDL 2.0.20, video driver "Mini".
 PIN_STEWARD_COMMIT=0631abc8e8916db6f9bc7e2afd0c22913d092a29
-# json-c 0.15 (THIRD_PARTY.md). A plain `git clone` of json-c gives the moving default branch (0.19.99 in 11/2026).
+# json-c 0.15. A plain `git clone` of json-c gives the moving default branch (0.19.99 in 11/2026).
 PIN_JSONC_TAG=json-c-0.15-20200726
 PIN_JSONC_COMMIT=9021cdcdd01fc9dbcbe1f06391848c2ac915212f
 PIN_JSONC_URL=https://github.com/json-c/json-c

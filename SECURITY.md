@@ -19,7 +19,7 @@ instead of reading past it.
 
 ## What is not a vulnerability
 
-- Running with `data.grf` or converted Gravity assets: those files are the user's own.
+- Running with `data.grf` or converted client files: those files are the user's own.
 - A crash caused by a full `/config` partition or an out-of-memory device, where the program only receives the
   failure from the OS.
 - Anything that requires the attacker to already control the SD card content and the device.

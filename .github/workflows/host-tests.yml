@@ -7,7 +7,7 @@ name: host-tests
 #   strict         -Werror, so a new warning cannot land silently
 #   golden-frames  the real SDL/main/UI/render loop on the synthetic map, with
 #                  block-mean baselines (engine/test_ui_golden.h). The two
-#                  real-content checks are NOT RUN (exit 77) without Gravity's
+#                  real-content checks are NOT RUN (exit 77) without converted
 #                  maps; a render regression is a failure.
 on:
   pull_request:
