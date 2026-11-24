@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|decor-check|playtest-fixtures|arm|armtest|bench|package|package-release|all]
+# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
 #
 # Paths are configurable through the environment (defaults in brackets):
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
@@ -421,6 +421,18 @@ case "${1:-all}" in
     ui) ui ;;
     arm) arm ;;
     armtest) bash tools/arm_qemu_test.sh ;;
+    soak)   # offline warp soak: 800 map loads, resident memory must stay flat (host renderer, and ARM core under qemu)
+        mkdir -p build
+        font=$(find assets/fonts -name '*.ttf' 2>/dev/null | head -1)
+        [ -n "$font" ] && [ -f assets/maps/prontera.rmap ] || { echo "soak: NOT RUN (needs staged assets, run ./build.sh assets)"; exit 77; }
+        "$CC" -std=gnu99 -O2 -Wall -Wextra -Iengine -o build/warp_soak engine/test_warp_soak.c engine/core.c engine/ro_jobs.c \
+            engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
+        SDL_VIDEODRIVER=dummy build/warp_soak assets "$font" 100 2048 | tail -1
+        if [ -x "${CROSS}gcc" ] && command -v qemu-arm >/dev/null; then
+            "${CROSS}gcc" -std=gnu99 -O2 -Wall -Wextra -Iengine -march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard \
+                -DWARP_SOAK_CORE_ONLY -o build/warp_soak_arm engine/test_warp_soak.c engine/core.c engine/ro_jobs.c engine/assets.c -static -lm
+            qemu-arm -cpu cortex-a7 build/warp_soak_arm assets none 100 2048 | tail -1
+        else echo "soak ARM: NOT RUN (no cross compiler or qemu-arm)"; fi ;;
     bench) bench ;;
     package) package ;;
     package-release) package_release ;;
