@@ -72,7 +72,7 @@ placements (prontera 1302, prt_in 507).
   binary loads identically on the host (job, job level, refine, card, element, ailment, storage intact),
   so the save format is ISA-clean. qemu's timings are **not** device numbers — it is a TCG translator,
   and the SDL Mini/MI-GFX renderer cannot run without `/dev/mi/*`, so frame cost still needs hardware.
-- **Open device item.** `TODO.md` still asks for the decor-budget re-check on hardware (Prontera has
+- **Open device item.** The old content audit still asked for the decor-budget re-check on hardware (Prontera has
   165 billboard types and a 6 MiB lazy texture budget) — watch the `decor: N types` line and RSS.
 - **Audio and hand-played feel** are not measured by any of the numbers above.
 

@@ -1,5 +1,0 @@
-package: bundled libs: libfreetype.so.6 libbz2.so.1.0 libpng16.so.16 libz.so.1 
-package: closure ok: ROMiyoo
-package: UTF-8 ZIP entries: 11521
-576M	build/ROMiyoo-playtest
-534M	build/ROMiyoo-playtest.zip

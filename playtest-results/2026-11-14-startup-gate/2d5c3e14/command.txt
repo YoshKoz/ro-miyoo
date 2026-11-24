@@ -1,1 +1,0 @@
-RO_APP=/mnt/SDCARD/App/ROMiyoo-qa017 RO_CASE=/mnt/SDCARD/App/ROMiyoo-qa017/devtest/run-0e2433686b-6pydvia8/startup RO_RUN_ID=run-0e2433686b-6pydvia8 RO_BINARY_SHA=2d5c3e140328cff0eb86677e75936461c740fe7f77dea2c594f5f3615c1f11e7 RO_CASE_SECONDS=50 sh /mnt/SDCARD/App/ROMiyoo-qa017/devtest/run-0e2433686b-6pydvia8/startup_run.sh assets/maps/prontera.rmap 5000

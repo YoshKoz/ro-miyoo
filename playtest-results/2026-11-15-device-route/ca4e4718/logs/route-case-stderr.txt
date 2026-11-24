@@ -1,2 +1,0 @@
-/mnt/SDCARD/App/ROMiyoo-dev/devtest/run-f7ed6d5c64-hp_w9kyx/run_camera.sh: line 1: can't open /proc/3284/task/3284/children: no such file
-/mnt/SDCARD/App/ROMiyoo-dev/devtest/run-f7ed6d5c64-hp_w9kyx/route_run.sh: line 1: can't open /proc/3256/task/3256/children: no such file

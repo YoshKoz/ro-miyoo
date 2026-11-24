@@ -3,9 +3,6 @@ contact_links:
   - name: Security report
     url: https://github.com/YoshKoz/ro-miyoo/security/advisories/new
     about: Report a crash from a malformed file, a memory-safety bug or a loader path traversal privately.
-  - name: Process and stage gates
-    url: https://github.com/YoshKoz/ro-miyoo/blob/main/docs/process.md
-    about: How cards, claims, evidence and the stage gates work.
   - name: Playtest checklist
     url: https://github.com/YoshKoz/ro-miyoo/blob/main/packaging/PLAYTEST.md
     about: Steps for a physical Miyoo Mini Plus test.

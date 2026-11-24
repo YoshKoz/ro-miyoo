@@ -1,6 +1,0 @@
-......FAIL: [Errno 2] No such file or directory: '/tmp/tmp5zudca9h/missing/public-manifest.json'. Existing files retained; use a new output directory/session after fixing the cause.
-..............................
-----------------------------------------------------------------------
-Ran 36 tests in 0.209s
-
-OK

@@ -1,9 +1,0 @@
-CLI ["/usr/bin/python3", "/work/tools/ro_db.py", "--rathena", "/tmp/tmp1y9jrhcr/rathena", "--mp3table", "/tmp/tmp1y9jrhcr/mp3.txt", "--conv", "/tmp/tmp1y9jrhcr/conv", "prontera", "prt_fild08"] exit 1
-CLI ["/usr/bin/python3", "/work/tools/ro_db.py", "--rathena", "/tmp/tmpn4ozv5zd/rathena", "--mp3table", "/tmp/tmpn4ozv5zd/mp3.txt", "--conv", "/tmp/tmpn4ozv5zd/conv", "prontera", "prt_fild08"] exit 0
-CLI ["/usr/bin/python3", "/work/tools/ro_db.py", "--rathena", "/tmp/tmpzbux9scz/rathena", "--mp3table", "/tmp/tmpzbux9scz/mp3.txt", "--conv", "/tmp/tmpzbux9scz/conv", "prontera", "prt_fild08"] exit 0
-CLI ["/usr/bin/python3", "/work/tools/ro_db.py", "--rathena", "/tmp/tmplscez3bk/rathena", "--mp3table", "/tmp/tmplscez3bk/mp3.txt", "--conv", "/tmp/tmplscez3bk/conv", "prontera", "prt_fild08"] exit 0
-CLI ["/usr/bin/python3", "/work/tools/ro_db.py", "--rathena", "/tmp/tmpaog6fpza/rathena", "--mp3table", "/tmp/tmpaog6fpza/mp3.txt", "--conv", "/tmp/tmpaog6fpza/conv", "prontera", "prt_fild08"] exit 0
-CLI ["/usr/bin/python3", "/work/tools/ro_db.py", "--rathena", "/tmp/tmpe_7ppa1u/rathena", "--mp3table", "/tmp/tmpe_7ppa1u/mp3.txt", "--conv", "/tmp/tmpe_7ppa1u/conv", "prontera", "prt_fild01", "prt_fild02", "prt_fild03", "prt_fild04", "prt_fild05", "prt_fild06", "prt_fild07", "prt_fild08", "prt_in", "izlude", "izlude_in", "prt_church", "prt_castle"] exit 0
-CLI ["/usr/bin/python3", "/work/tools/ro_db.py", "--rathena", "/tmp/tmp07lq_iwr/rathena", "--mp3table", "/tmp/tmp07lq_iwr/mp3.txt", "--conv", "/tmp/tmp07lq_iwr/conv", "prontera", "prt_fild08"] exit 1
-CLI ["/usr/bin/python3", "/work/tools/ro_db.py", "--rathena", "/tmp/tmpwcpfuicp/rathena", "--mp3table", "/tmp/tmpwcpfuicp/mp3.txt", "--conv", "/tmp/tmpwcpfuicp/conv", "prontera", "prt_fild08"] exit 1
-CLI ["/usr/bin/python3", "/work/tools/ro_db.py", "--rathena", "/tmp/tmpv_m7rhhj/rathena", "--mp3table", "/tmp/tmpv_m7rhhj/mp3.txt", "--conv", "/tmp/tmpv_m7rhhj/conv", "prontera", "prt_fild08"] exit 1

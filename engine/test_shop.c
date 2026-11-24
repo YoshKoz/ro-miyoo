@@ -1,6 +1,6 @@
 /* Shop acceptance S01-S07 on the host, through the real UI (engine/ui.c), on the packaged content.
  *
- * This is the host half of docs/automated-shop-map-next.md: the device half lives in the playtest dossiers. Every case
+ * This is the host half of the shop checks; the device half runs through tools/devtest.py. Every case
  * drives ro_ui_update() with key edges the way the game does (B talks, arrows move, A confirms), never by patching
  * state mid-transaction, and prints one line per case with the exact before/after values so a reviewer can diff it
  * against transactions.csv. Run with build.sh content (it needs the real assets/ and exits 77 without them).

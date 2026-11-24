@@ -1,7 +1,6 @@
 # RO Miyoo — kaart voor Yoshi (build @VERSION@)
 
-Je AI leest eerst de actuele `docs/SAMENWERKING.md` en `docs/PLAYTEST-AI.md` op
-GitHub. Zij maakt een **aparte test-app met wegwerpspeler**, controleert de
+Je AI maakt een **aparte test-app met wegwerpspeler**, controleert de
 build en geeft je één stap tegelijk. Je gewone spel en saves blijven bewaard.
 Zonder huidige gecontroleerde ARM-package: nog niet starten.
 

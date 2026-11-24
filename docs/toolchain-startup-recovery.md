@@ -7,7 +7,7 @@ videobackend opent, één frame aanbiedt en schoon stopt.
 
 ## Waarom de grotere test is stilgezet
 
-Het [9f50a1c-verslag](../playtest-results/2026-11-13-expanded-harness/9f50a1c/RESULTS.md)
+Het 9f50a1c-verslag
 meldt dat de gedocumenteerde steward-SDK ontbreekt op de uitvoerhost.
 De sysroot-SDL mist `SDL_GetTicks64`; een geleende runtime uit een andere
 SD-app linkte wel maar startte niet: `SDL_Init: No available video device`.

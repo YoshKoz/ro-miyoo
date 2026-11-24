@@ -7,7 +7,7 @@
   <a href="https://github.com/YoshKoz/ro-miyoo/actions/workflows/lint.yml"><img src="https://github.com/YoshKoz/ro-miyoo/actions/workflows/lint.yml/badge.svg?branch=main" alt="lint"></a>
   <a href="https://github.com/YoshKoz/ro-miyoo/actions/workflows/standalone-host.yml"><img src="https://github.com/YoshKoz/ro-miyoo/actions/workflows/standalone-host.yml/badge.svg?branch=main" alt="standalone-host"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="license: GPL-3.0"></a>
-  <a href="docs/progress.md"><img src="https://img.shields.io/badge/status-alpha-yellow.svg" alt="status: alpha"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/status-alpha-yellow.svg" alt="status: alpha"></a>
 </p>
 
 <p align="center">
@@ -109,7 +109,6 @@ bash tools/hostcheck.sh   # generated fixtures through the real SDL/main/UI/rend
 bash build.sh ui          # character selection, menus, scripted input and golden frames
 bash build.sh content     # staged maps, sprites, databases, travel and placement assertions
 bash build.sh shops       # S01–S07 plus the shop access route
-python3 tools/board.py check
 ```
 
 Run `assets` before the content/UI/shop checks. Exit **77 means NOT RUN** when required content
@@ -119,15 +118,15 @@ do not establish device performance, visual correctness, sound quality or how co
 Local validation of the combined PR #81/#82 candidate is recorded in [issue #85](https://github.com/YoshKoz/ro-miyoo/issues/85).
 The strict-C99 `putenv` declaration issue on glibc is fixed in `tools/hostcheck.sh` by enabling
 `_DEFAULT_SOURCE`. Direct GCC and Clang hostcheck runs pass without the external wrapper;
-[the fix dossier](playtest-results/2026-11-19-hostcheck-fix/RESULTS.md) preserves the earlier failure and new proof. Native Windows/MSYS2 and current-device acceptance
+the fix dossier preserves the earlier failure and new proof. Native Windows/MSYS2 and current-device acceptance
 remain separate from the Linux/WSL results.
 
 There is **no complete physical playtest of current main**. Historical device evidence includes
-[eight field camera angles at 57.5–59.6 fps and 19.0 MiB peak memory](playtest-results/2026-11-13-expanded-harness/2ec179f/STARTUP-GATE.md).
-The [2026-11-15 device attempt](playtest-results/2026-11-15-device-route/ca4e4718/RESULTS.md)
+eight field camera angles at 57.5–59.6 fps and 19.0 MiB peak memory.
+The 2026-11-15 device attempt
 did not present a first frame and reported full `/config` storage and low free RAM. That is the
 last recorded condition, not a fresh measurement. Recheck it before another device run.
-[Progress](docs/progress.md) and [playtest results](playtest-results) retain evidence for specific
+Progress and playtest results retain evidence for specific
 builds; those results do not automatically apply to later changes.
 
 ## Build and install on Miyoo
@@ -192,23 +191,19 @@ attach them to a release.
    travel/combat feel, save/reload, repeated Onion launches and audio by listening. M01–M06
    physical acceptance remains incomplete.
 
-[Track B's work packages](docs/archive/instructions-track-b.md) describe the pipeline/UI work.
-[TODO.md](docs/archive/TODO-2026-11-13-audit.md) contains the older asset audit and open visual issues;
-[BOARD.md](BOARD.md) holds task ownership and acceptance criteria. Some historical statuses
-still need reconciliation with the later Track A merges.
+Open work is tracked as GitHub issues.
 
 ## Project layout and contributing
 
-[Build and install](BUILD.md) · [Architecture](ARCHITECTURE.md) · [Performance budget](docs/perf-budget.md) · [Task board](BOARD.md) · [Changelog](CHANGELOG.md) · [Device checklist](packaging/PLAYTEST.md)
+[Build and install](BUILD.md) · [Architecture](ARCHITECTURE.md) · [Performance budget](docs/perf-budget.md) · [Changelog](CHANGELOG.md) · [Device checklist](packaging/PLAYTEST.md)
 
-`engine/` contains the game and C tests; `tools/` holds converters and test/board tooling;
+`engine/` contains the game and C tests; `tools/` holds converters and test tooling;
 `toolchain/` builds pinned SDL dependencies; `packaging/` contains Onion launchers;
 `bench/` holds device benchmarks. `data/` is the tracked client-data staging/conversion tree.
-`docs/` contains design notes and references; `playtest-results/` preserves historical evidence.
+`docs/` contains design notes and references.
 
-For agent onboarding, start with [AGENTS.md](AGENTS.md). Use a branch and pull request, run the checks, and coordinate [CHANGELOG.md](CHANGELOG.md) updates with the integrator.
-Read [CONTRIBUTING.md](CONTRIBUTING.md), [the work process](docs/process.md) and
-[AI_REVIEW.md](AI_REVIEW.md) before changing code or making evidence claims.
+For agent onboarding, start with [AGENTS.md](AGENTS.md). Use a branch and pull request, run the checks, and add a [CHANGELOG.md](CHANGELOG.md) entry.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing code or making evidence claims.
 Reviews and PRs are project convention; do not assume GitHub branch protection is enforced.
 Report vulnerabilities through [SECURITY.md](SECURITY.md).
 

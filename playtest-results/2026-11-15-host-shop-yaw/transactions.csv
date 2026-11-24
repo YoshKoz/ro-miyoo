@@ -1,8 +1,0 @@
-id,environment,coverage,action,price,zeny_before,zeny_after,count_before,count_after,hp_before,hp_after,status,evidence
-S01,host,exact-ui,"open and close the Tool Dealer shop (B, B)",0,1000,1000,3,3,44,44,PASS,"real UI, no transaction; B does not drink a potion"
-S02,host,exact-ui,"buy 2 Red Potion (A, A)",50,1000,900,3,5,44,44,PASS,"real UI Buy tab; two separate A presses"
-S03,host,exact-ui,"use one Red Potion while injured (START, A)",0,1000,1000,3,2,22,44,PASS,"real UI Items menu; exact heal measured in a paused frame, so no regen is mixed in"
-S04,host,exact-ui,"sell one Red Potion (RIGHT, A)",25,1000,1025,3,2,44,44,PASS,"real UI Sell tab; +25 zeny exactly"
-S05,host,exact-ui,"buy Red Potion with 10 zeny (A)",50,10,10,0,0,44,44,PASS,"refused, nothing changes; message says why"
-S06,host,exact-ui,"full inventory: new item refused, stacking buy works, full stack refused",50,100000,99950,1,999,44,44,PASS,"boundary taken from RO_MAX_INV / RO_MAX_STACK, no partial transaction"
-S07,host,exact-ui,"save and reload after buying two",50,900,900,5,5,44,44,PASS,"reloaded through a different map path, the save names its map"

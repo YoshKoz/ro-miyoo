@@ -52,7 +52,7 @@ import numpy as np
 from PIL import Image
 
 # RSW v2.1 model record as written by the 0x300 client: the file and node names are 80 bytes,
-# not the 40 of the public spec. Found empirically (see docs/progress.md), so scan for records.
+# not the 40 of the public spec. Found empirically, so scan for records.
 RSW_REC = 252
 RSW_FILE, RSW_POS, RSW_ROT, RSW_SCALE = 56, 216, 228, 240
 # instance turns are rounded to this step so a map keeps a few billboards per model, not one per placement

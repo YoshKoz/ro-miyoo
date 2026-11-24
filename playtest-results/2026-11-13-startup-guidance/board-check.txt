@@ -1,3 +1,0 @@
-WARN: ENG-008-sticky-input.md: 4 acceptance box(es) still open
-WARN: PKG-007-fresh-checkout-device-build.md: 5 acceptance box(es) still open
-17 cards valid; BOARD.md is current.

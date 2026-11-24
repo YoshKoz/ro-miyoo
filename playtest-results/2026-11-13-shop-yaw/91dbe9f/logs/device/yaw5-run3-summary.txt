@@ -1,2 +1,0 @@
-yaw 5 rc=0
-done

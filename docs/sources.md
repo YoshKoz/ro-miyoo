@@ -33,7 +33,7 @@ See [BUILD.md](../BUILD.md) for current setup instructions.
 - Build inputs are pinned in `toolchain/pins.sh` and checked before every build; the generated `SDL_config.h` must
   enable `SDL_VIDEO_DRIVER_MINI`/`SDL_AUDIO_DRIVER_MINI` and no fallback driver, or the build refuses. A
   `.a` archive sha256 is **not** a reproducibility test for this family (per-member mtimes): compare the extracted
-  members or the linked ELF. Evidence: [the PKG-007 host build](../playtest-results/2026-11-14-host-build/c1e5423/RESULTS.md).
+  members or the linked ELF. Evidence: the PKG-007 host build.
 
 ## Current WSL SDK installation (20 November 2026)
 

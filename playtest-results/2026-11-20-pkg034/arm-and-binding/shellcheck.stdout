@@ -1,7 +1,0 @@
-
-In toolchain/build-wsl.sh line 65:
-. "$(dirname "$0")/pins.sh"
-  ^-----------------------^ SC1091 (info): Not following: toolchain/pins.sh was not specified as input (see shellcheck -x).
-
-For more information:
-  https://www.shellcheck.net/wiki/SC1091 -- Not following: toolchain/pins.sh ...

@@ -1,5 +1,0 @@
-missing or corrupt /sprites/npc_portal.rspr
-PASS ground-prof: first frame rasterises and submits ground
-PASS ground-prof: cached frame submits real cells without rerasterising
-PASS ground-prof: turned view submits direct ground cells
-PASS ground-prof: empty cached chunks do not fabricate ground evidence

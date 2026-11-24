@@ -1,8 +1,0 @@
-2026-11-21T18:22:55+01:00
-/tmp/ro111-main-tests
-env CC=clang EXTRA_CFLAGS=-Werror bash build.sh test 
-==175==LeakSanitizer has encountered a fatal error.
-==175==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
-==175==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
-2026-11-21T18:23:07+01:00
-exit=1

@@ -1,8 +1,0 @@
-ro-miyoo unknown start: map=assets/maps/prt_fild08.rmap assets=assets MemAvailable=64976 kB
-no valid save at /tmp/pr8.dat, starting a new game
-render driver: Miyoo Mini
-init done: VmRSS=13344 kB
-perf t=10s fps=58.5 worst_frame=58ms VmRSS=14140 kB VmHWM=16928 kB MemAvailable=54600 kB mons=32
-perf t=20s fps=59.0 worst_frame=34ms VmRSS=14140 kB VmHWM=16928 kB MemAvailable=54548 kB mons=32
-exit: 25 s, avg fps=58.8, peak VmHWM=16928 kB
-saved /tmp/pr8.dat

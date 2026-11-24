@@ -7,7 +7,7 @@
 #
 # NOTE: Docker is not available on the dev host (Windows). The identical build
 # was executed under WSL (Arch) against the prebuilt toolchain at
-# /opt/miyoomini-toolchain/. See toolchain/build-wsl.sh and docs/progress.md.
+# /opt/miyoomini-toolchain/. See toolchain/build-wsl.sh.
 #
 # Build context must contain:
 #   miyoomini-toolchain.tar.xz   (~279 MB, the Miyoo cross toolchain)

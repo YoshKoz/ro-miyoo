@@ -1,7 +1,0 @@
-{
-  "path": "tools/hostcheck.sh",
-  "base_sha256": "c7e9909de96caa1f59a03f0a331503cf0d08d0b48ea6ab539650f999f72bb5bc",
-  "fixed_sha256": "760d48ec74db18190fca376014620066fc7095d38af6a4c909e3bfe56c5d7e07",
-  "game_code_changed": false,
-  "published": false
-}

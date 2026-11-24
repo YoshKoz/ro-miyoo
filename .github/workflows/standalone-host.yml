@@ -36,8 +36,6 @@ jobs:
           python3 tools/test_device_harness.py 2>&1 | tee build/device-harness-normal.log
           python3 -O tools/test_device_harness.py 2>&1 | tee build/device-harness-optimized.log
           python3 tools/test_devtest_expectations.py
-          python3 -m unittest discover -s tools -p 'test_board.py'
-          python3 tools/board.py check
       - name: Preserve host evidence even on failure
         if: always()
         uses: actions/upload-artifact@v4

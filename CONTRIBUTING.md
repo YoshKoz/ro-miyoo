@@ -1,14 +1,12 @@
 # Contributing
 
-Automated contributors start with [AGENTS.md](AGENTS.md) and follow the [collaboration rules](docs/SAMENWERKING.md) on current `main`.
+Automated contributors start with [AGENTS.md](AGENTS.md).
 
 ## Before you start
 
-1. Read [docs/process.md](docs/process.md), then claim a card in `board/cards/` with
-   `python3 tools/board.py claim <id>`.
-2. Branch from `main` as `feat/...`, `fix/...`, `docs/...` or `test/...`. `main` takes changes through a pull
+1. Branch from `main` as `feat/...`, `fix/...`, `docs/...` or `test/...`. `main` takes changes through a pull
    request only.
-3. Never commit Gravity's assets (`data.grf`, extracted sprites, maps, audio), a personal `save.dat`, or build
+2. Never commit Gravity's assets (`data.grf`, extracted sprites, maps, audio), a personal `save.dat`, or build
    output.
 
 ## Checks before a pull request
@@ -20,17 +18,15 @@ bash tools/hostcheck.sh        # when SDL2, SDL2_ttf and SDL2_mixer are installe
 bash build.sh content          # exit 77 means NOT RUN, not passed
 bash build.sh ui
 bash build.sh shops
-python3 tools/board.py check   # after touching a card
 ```
 
 Report only what actually ran. A test that did not run is **NOT RUN**, never "passed".
 
 ## Pull request
 
-- One card or one concern per pull request; keep unrelated edits out.
+- One concern per pull request; keep unrelated edits out.
 - Say which host and device checks ran, with the build identity.
-- Update `CHANGELOG.md` with one factual entry, and the card through `tools/board.py finish`.
-- Do not add `Closes #<n>` unless the card's own acceptance criteria are met.
+- Update `CHANGELOG.md` with one factual entry.
 
 ## Style
 
