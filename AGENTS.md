@@ -45,7 +45,7 @@ Only the designated integrator updates shared instructions/cards/BOARD after rev
 
 ## Project history
 
-Use [CHANGELOG.md](CHANGELOG.md) for completed changes and [TODO.md](TODO.md) for the historical content audit. Use the board for current assignments.
+Use [CHANGELOG.md](CHANGELOG.md) for completed changes and [TODO.md](docs/archive/TODO-2026-11-13-audit.md) for the historical content audit. Use the board for current assignments.
 
 ## Mandatory Report Format for Yoshi
 Yoshi is the project owner and playtester. **Every time you finish a task, end your message with this exact summary in plain, non-technical Dutch** (no C jargon, no git hashes):

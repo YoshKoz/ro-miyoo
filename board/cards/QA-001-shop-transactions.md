@@ -16,19 +16,19 @@ updated: 2026-11-20
 ## Goal
 
 Produce measured shop transactions S01-S07 for a named build, following the
-pending assignment in `docs/execute-shop-yaw-results.md`.
+pending assignment in `docs/archive/execute-shop-yaw-results.md`.
 
 ## Acceptance criteria
 
-- [ ] `docs/execute-shop-yaw-results.md` executed against a recorded commit
+- [ ] `docs/archive/execute-shop-yaw-results.md` executed against a recorded commit
 - [ ] S01-S07 recorded with expected and actual zeny, item and stack state
-- [ ] Results written with `docs/automated-shops-results.md` and stored under `playtest-results/`
+- [ ] Results written with `docs/archive/automated-shops-results.md` and stored under `playtest-results/`
 - [ ] `./build.sh test` and `./build.sh content` run for the same commit
 
 ## Touch points
 
-- `docs/execute-shop-yaw-results.md` - the plan to execute
-- `docs/automated-shops-results.md` - result template
+- `docs/archive/execute-shop-yaw-results.md` - the plan to execute
+- `docs/archive/automated-shops-results.md` - result template
 - `engine/` shop code - the behaviour under test
 
 ## Notes

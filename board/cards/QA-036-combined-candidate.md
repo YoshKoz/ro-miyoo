@@ -18,7 +18,7 @@ updated: 2026-11-20
 
 Voorkom dat afzonderlijk geslaagde PRs als een gezamenlijk geteste game worden behandeld. PR105 en PR106 staan nog open; VIS-033 is via PR107 gemerged.
 
-Uitgewerkt plan: [VIJF-WERKPAKKETTEN](../../docs/VIJF-WERKPAKKETTEN.md).
+Uitgewerkt plan: [VIJF-WERKPAKKETTEN](../../docs/archive/VIJF-WERKPAKKETTEN.md).
 Planningbasis `d25b75ab311ca39a458b39f338736d699b103371`. Dit is een uitvoeringskaart, geen implementatiebewijs.
 
 ## Acceptance criteria
@@ -34,7 +34,7 @@ Planningbasis `d25b75ab311ca39a458b39f338736d699b103371`. Dit is een uitvoerings
 - tools/test_candidate_matrix.py (nieuw)
 - engine/test_candidate_integration.c (nieuw)
 - build.sh (alleen testintegratie)
-- docs/worklog-qa036.md (nieuw)
+- docs/archive/worklog-qa036.md (nieuw)
 - playtest-results/2026-11-20-qa036/ (alleen tekstbewijs)
 
 ## Notes

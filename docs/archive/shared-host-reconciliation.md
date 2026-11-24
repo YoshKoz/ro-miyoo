@@ -6,7 +6,7 @@ This joins the owner's latest merged work with our independently developed host
 tests. It is not a device acceptance report and does not authorize a merge.
 
 Historical baseline: the defect list below describes candidate `21f76dc`.
-The subsequent [harness repair and larger execution plan](device-harness-hardening.md)
+The subsequent [harness repair and larger execution plan](../device-harness-hardening.md)
 implements those runner fixes and adds fault injection. Real-content/visual
 acceptance remains separate; read the newer guide before executing device work.
 
@@ -22,7 +22,7 @@ acceptance remains separate; read the newer guide before executing device work.
   That older evidence does not establish that this combined candidate passed.
 - **Current rerun:** exact source commit, compiler versions, commands, logs and
   machine-readable checks are recorded with the new results under
-  [the new result dossier](../playtest-results/2026-11-13-shared-host/21f76dc/RESULTS.md).
+  [the new result dossier](../../playtest-results/2026-11-13-shared-host/21f76dc/RESULTS.md).
   It records 181 core checks and both compiler integration runs.
   Identify that recorded commit, not
   a later documentation-only tip, when citing the run.

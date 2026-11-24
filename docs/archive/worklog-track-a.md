@@ -1,6 +1,6 @@
 # Worklog — Track A (`WP-A01` t/m `WP-A10`)
 
-Dit logboek documenteert de implementatie en host-verificatie van alle 10 werkpakketten van **Track A (AI-1: Engine Core, Jobs, Skills, Equipment, Formule-Audit & Soak-Tests)** zoals gedefinieerd in [`docs/workpackages-plan.md`](./workpackages-plan.md).
+Dit logboek documenteert de implementatie en host-verificatie van alle 10 werkpakketten van **Track A (AI-1: Engine Core, Jobs, Skills, Equipment, Formule-Audit & Soak-Tests)** zoals gedefinieerd in [`docs/workpackages-plan.md`](workpackages-plan.md).
 
 Alle wijzigingen vallen strikt binnen de bestandsgrenzen van Track A (`engine/core.h`, `engine/core.c`, `engine/ro_jobs.h`, `engine/ro_jobs.c`, `engine/test_jobs.c`, `engine/test_headless.c`, `engine/test_gameplay.c`, `engine/test_regress.c`, `docs/sources.md`, `docs/progress.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/worklog-track-a.md`) zodat er geen merge-conflicten ontstaan met Track B (`WP-B01` t/m `WP-B10`).
 

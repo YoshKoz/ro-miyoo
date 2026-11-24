@@ -9,7 +9,7 @@ Expliciete eigenaaropdracht: “Dan gaan wij dat doen. Maak een groot werkpakket
 - Branch: `feat/vis033-camera-decor`.
 - Eigen werkmap: `/home/g14-user1/vis033-camera-decor`.
 - Zichtbare reservering en coördinatorbevestiging: [#92](https://github.com/YoshKoz/ro-miyoo/issues/92#issuecomment-7036523838).
-- Taakbron: [VIS-033-kaart](../board/cards/VIS-033-host-closeout.md); BOARD is gegenereerd. Dit document is de uitwerking van dezelfde kaart, geen tweede onafhankelijke takenlijst.
+- Taakbron: [VIS-033-kaart](../../board/cards/VIS-033-host-closeout.md); BOARD is gegenereerd. Dit document is de uitwerking van dezelfde kaart, geen tweede onafhankelijke takenlijst.
 - Herlees actuele main SAMENWERKING en #92 bij hervatten en vóór publicatie. Geen actieve overlappende claim/open PR gevonden bij de start.
 
 ## Resultaat dat we willen opleveren
@@ -20,7 +20,7 @@ Een enkel zuidaanzicht als vrij naar de camera gericht plaatje is onvoldoende vo
 
 ## Actuele uitvoeringsstand — PR107
 
-Hostimplementatie en gecontroleerde eigen kandidaat gereed. Zie [besluit](vis033-decision.md) en [volledig bewijs](../playtest-results/2026-11-20-vis033/implementation/RESULTS.md). Vijf gerichte checkpoints×acht hoeken, 40/40 legacyframes gelijk; veertien kaarten/9202 verwezen PNGs; GCC/Clang/core/content/shops/UI/goldens; 540 ARMchecks, package en echte kitbinding. Deel I/apparaatacceptatie blijft open, kaart BLOCKED. Nieuwe uitgebreide downloadupload wacht op aparte expliciete toestemming na automatische afwijzing; oude kandidaat blijft apart.
+Hostimplementatie en gecontroleerde eigen kandidaat gereed. Zie [besluit](vis033-decision.md) en [volledig bewijs](../../playtest-results/2026-11-20-vis033/implementation/RESULTS.md). Vijf gerichte checkpoints×acht hoeken, 40/40 legacyframes gelijk; veertien kaarten/9202 verwezen PNGs; GCC/Clang/core/content/shops/UI/goldens; 540 ARMchecks, package en echte kitbinding. Deel I/apparaatacceptatie blijft open, kaart BLOCKED. Nieuwe uitgebreide downloadupload wacht op aparte expliciete toestemming na automatische afwijzing; oude kandidaat blijft apart.
 
 ## Wat bij de start daadwerkelijk is uitgevoerd
 

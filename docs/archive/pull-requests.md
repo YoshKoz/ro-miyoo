@@ -93,7 +93,7 @@ request changes. Issue #31 is not a pull request and is listed below the table.
   head `5eb6d6b` and two host fixes are merged in, so merging it no longer
   reverts the `actions/checkout` bump and no longer drops the later PR42 decor
   fix. Its host re-run and the first device attempt are recorded under
-  [`playtest-results/2026-11-13-expanded-harness/9f50a1c/`](../playtest-results/2026-11-13-expanded-harness/9f50a1c/RESULTS.md);
+  [`playtest-results/2026-11-13-expanded-harness/9f50a1c/`](../../playtest-results/2026-11-13-expanded-harness/9f50a1c/RESULTS.md);
   the earlier measurement on `2537e74` stays as history. Those results are host
   evidence plus one labelled device attempt: the appointed LAN executor reached
   `preflight` PASS, then all S01-S07 stopped at `SDL_Init: No available video
@@ -106,4 +106,4 @@ request changes. Issue #31 is not a pull request and is listed below the table.
   so GitHub queues no workflow run for a fork pull request and offers no approval
   prompt either; #34, #39, #41 and #44 were opened that way. Branches in this
   repository do get `lint` and `standalone-host` on every push. The rule is in
-  [AGENTS.md](../AGENTS.md).
+  [AGENTS.md](../../AGENTS.md).

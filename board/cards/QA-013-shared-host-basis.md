@@ -28,7 +28,7 @@ and the demonstrated S05 false-green regression.
 
 ## Touch points
 
-- `tools/`, `docs/automated-shops-results.md`
+- `tools/`, `docs/archive/automated-shops-results.md`
 
 ## Notes
 
@@ -38,4 +38,4 @@ and the demonstrated S05 false-green regression.
 
 ## Overdracht 20 november 2026
 
-PR #44 is al gemerged. Historisch S05-fout/fixbewijs in docs/shared-host-reconciliation.md en 2537e74-dossier; actuele parser/harnesstests normaal/-O en directe hostcheck PASS. QA-001 blijft apparaatwerk.
+PR #44 is al gemerged. Historisch S05-fout/fixbewijs in docs/archive/shared-host-reconciliation.md en 2537e74-dossier; actuele parser/harnesstests normaal/-O en directe hostcheck PASS. QA-001 blijft apparaatwerk.

@@ -17,7 +17,7 @@ updated: 2026-11-20
 
 Werk het gronditemdeel van WP-B07 af: items op de grond horen echte dropsprites te tonen, terwijl inventaris-/winkeliconen intact blijven.
 
-Uitgewerkt plan: [VIJF-WERKPAKKETTEN](../../docs/VIJF-WERKPAKKETTEN.md).
+Uitgewerkt plan: [VIJF-WERKPAKKETTEN](../../docs/archive/VIJF-WERKPAKKETTEN.md).
 Planningbasis `d25b75ab311ca39a458b39f338736d699b103371`. Dit is een uitvoeringskaart, geen implementatiebewijs.
 
 ## Acceptance criteria

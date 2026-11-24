@@ -28,7 +28,7 @@ measured number instead of an assumption.
 ## Touch points
 
 - `bench/` - existing device benchmarks
-- `docs/execute-shop-yaw-results.md` - the assignment that asks for these timings
+- `docs/archive/execute-shop-yaw-results.md` - the assignment that asks for these timings
 - `docs/integration-playtest.md` - how to identify the build
 
 ## Notes

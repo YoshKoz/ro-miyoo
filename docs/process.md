@@ -72,7 +72,7 @@ request once already; do not restart it implicitly.)
 | What is the exit criterion? | milestone description + `docs/physical-closeout.md`, `docs/integration-playtest.md` |
 | What proves a claim? | `playtest-results/<date>-*/RESULTS.md` |
 | Do I need the device? | `AGENTS.md` (one appointed executor, LAN only) + `docs/device-harness-hardening.md` |
-| Why is this rule here? | this page, `AGENTS.md`, `AI_REVIEW.md`, `docs/pull-requests.md` |
+| Why is this rule here? | this page, `AGENTS.md`, `AI_REVIEW.md`, `docs/archive/pull-requests.md` |
 | What is still open on issue #31? | the issue itself plus card `DOC-015` |
 
 ## Not enforced by GitHub

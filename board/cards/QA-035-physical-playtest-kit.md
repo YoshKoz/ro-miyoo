@@ -30,9 +30,9 @@ Base main a74446a87f67b81d822926e55db1bced78d5d25d; branch feat/qa035-physical-p
 ## Touch points
 
 - tools/playtest_kit.py, tools/test_playtest_kit.py, engine/tool_playtest_fixture.c, build.sh.
-- packaging/PLAYTEST.md, docs/PLAYTEST-AI.md, docs/physical-closeout.md, docs/integration-playtest.md, docs/integration-results-template.md.
+- packaging/PLAYTEST.md, docs/PLAYTEST-AI.md, docs/physical-closeout.md, docs/integration-playtest.md, docs/archive/integration-results-template.md.
 - Extra expliciet gereserveerd: DEV-004-m03-field-combat.md, DEV-005-m04-save-reload.md, DEV-006-m06-relaunch-cycle.md; alleen nummering/checker/handoff, status blocked. Bevestiging: https://github.com/YoshKoz/ro-miyoo/issues/92#issuecomment-7029001440.
-- Integrator only: AGENTS.md, docs/SAMENWERKING.md, docs/OPENSTAAND.md, docs/progress.md, CHANGELOG.md, generated BOARD.md, this card and playtest-results/2026-11-20-qa035/.
+- Integrator only: AGENTS.md, docs/SAMENWERKING.md, docs/archive/OPENSTAAND.md, docs/progress.md, CHANGELOG.md, generated BOARD.md, this card and playtest-results/2026-11-20-qa035/.
 
 ## Boundaries and next executor
 

@@ -145,7 +145,7 @@ input and automated captures.
 ## Evidence and follow-up
 
 Create `playtest-results/<date>-integration/<short-sha>/` with a filled copy of
-`docs/integration-results-template.md`, host test outputs, device session logs
+`docs/archive/integration-results-template.md`, host test outputs, device session logs
 and allowed screenshots. No raw client assets or personal saves in git.
 Use PASS / FAIL / BLOCKED / NOT RUN and state evidence type for every claim.
 
