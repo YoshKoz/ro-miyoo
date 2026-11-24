@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-24 — converter leest de scriptketen van rAthena (#134, #135)
+
+- `tools/ro_db.py` leest nu dezelfde scriptbestanden als de server (`npc/pre-re/scripts_main.conf`), net als de catalogus. Daardoor komen de 15 kasteelwarps in prt_castle, 2 in prt_church, Wild Rose (1261) in prontera/izlude en alle winkels mee. Met een volledige rAthena-checkout; de oude losse bestandenset werkt nog maar mist die bestanden.
+- `tools/region_gate.py` telt alleen warps binnen de regio. Gescripte NPC's (#141) en de renewal-indeling van izlude staan als "gap", niet als fout. Regio van 14 kaarten: PASS.
+- Host getest op de desktop (conversie + mapcheck + region_gate + tooltests); apparaat NIET GEDAAN.
+
 ## 2026-11-24 — zwevende schadecijfers (#136)
 
 - Treffers, kritieke treffers (goud), missers (grijs) en schade aan de speler (rood) tonen nu een zwevend cijfer boven het doel (`RoDmgPop`, 8 tegelijk, 0,9 s). Tijdelijk en niet opgeslagen. Host getest (gcc, clang -Werror, ASan); apparaat NIET GEDAAN.

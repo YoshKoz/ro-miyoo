@@ -64,10 +64,20 @@ class RegionGate(unittest.TestCase):
         self.town_and_field()
         cat = self.dir / "world.json"
         # the shape tools/ro_world.py writes: lists per item, npcs as kind -> count
-        good = {"maps": {"town": {"warps_out": [{}], "spawns": [], "npcs": {"script": 1, "shop": 1}, "shops": [{}]},
-                         "field": {"warps_out": [{}, {}], "spawns": [{}, {}], "npcs": {}, "shops": []}}}
+        good = {"maps": {"town": {"warps_out": [[3, 1, "field", 0, 1]], "spawns": [], "npcs": {"script": 1, "shop": 1},
+                                  "shops": [{}]},
+                         "field": {"warps_out": [[0, 0, "town", 2, 1], [3, 2, "geffen", 5, 5], [1, 1, "geffen", 2, 2]],
+                                   "spawns": [{}, {}], "npcs": {}, "shops": []}}}
         cat.write_text(json.dumps(good))
-        self.assertEqual(self.run_gate("town", ["town", "field"], cat)["verdict"], "PASS")
+        r = self.run_gate("town", ["town", "field"], cat)
+        self.assertEqual(r["verdict"], "PASS")
+        # warps leaving the region and scripted NPCs are gaps, not failures
+        self.assertEqual(r["gaps"], ["field 3,2 -> geffen 5,5", "town: 1 scripted NPCs not converted (#141)"])
+        good["maps"]["field"]["warps_out"].append([2, 2, "town", 1, 1])
+        cat.write_text(json.dumps(good))
+        r = self.run_gate("town", ["town", "field"], cat)
+        self.assertEqual(r["checks"]["catalog"]["failures"], ["field: warps 1 converted, 2 in catalog"])
+        good["maps"]["field"]["warps_out"].pop()
         good["maps"]["field"]["spawns"].append({})
         cat.write_text(json.dumps(good))
         r = self.run_gate("town", ["town", "field"], cat)
