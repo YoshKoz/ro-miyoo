@@ -8,7 +8,7 @@ An offline port of pre-renewal **Ragnarok Online** for the Miyoo Mini Plus runni
 software renderer (640×480 RGB565, no server, no network, no OpenGL). Novice, the six first jobs and their second jobs
 are in scope; 14 maps are playable today. This is an alpha.
 
-[Install](#install--no-compiling-required) · [Build from source](BUILD.md) · [Third-party notices](THIRD_PARTY.md) · [Changelog](CHANGELOG.md)
+[Install](#install--no-compiling-required) · [Build from source](BUILD.md) · [Third-party notices](THIRD_PARTY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 ## What it looks like
 
