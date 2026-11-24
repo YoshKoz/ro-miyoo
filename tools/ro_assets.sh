@@ -8,9 +8,9 @@
 # through a city gate arrives on a real map instead of a dead end. Each extra map adds its own converted
 # ground, decor, spawns and music to data/conv, so pass an explicit list to build a smaller slice.
 #
-# Needs node 18+ and uv. <rathena dir> holds the rAthena files listed in tools/ro_db.py at the commit pinned in
-# docs/sources.md. Item icons resolve ids through the client's iteminfo: ITEMINFO=<path> overrides the copy inside
-# the GRF (data/luafiles514/lua files/datainfo/iteminfo.lub). Raw extracts go to data/raw*/, converted assets to
+# Needs node 18+ and uv. <rathena dir> is a full rAthena checkout at the commit pinned in docs/sources.md
+# (a file subset still converts maps, without script NPCs). Item icons resolve ids through the client's iteminfo:
+# ITEMINFO=<path> overrides the copy inside the GRF (data/luafiles514/lua files/datainfo/iteminfo.lub). Raw extracts go to data/raw*/, converted assets to
 # data/conv/; neither is committed. Music is not in the GRF: BGM_DIR=<client>/BGM copies the tracks the maps play
 # (the engine runs silent without them).
 set -euo pipefail
@@ -31,12 +31,11 @@ done
 node "$ex" --extract data/raw --grf "$grf" --match '^data\\mp3nametable\.txt$' > /dev/null
 uv run --quiet tools/ro_db.py --rathena "$ra" --mp3table data/raw/data/mp3nametable.txt --conv data/conv "${maps[@]}"
 # NPC scripts -> <map>.rnpc bytecode for engine/npcvm.c; adds the script NPCs' sprites to npc_sprites.txt.
-# The scripts need a full rAthena checkout at the pinned commit (npc/, src/): RATHENA_FULL=<dir>. <rathena dir>
-# above stays the file subset tools/ro_db.py reads (a full checkout also holds db/re, which ro_db.py would merge).
-if [ -n "${RATHENA_FULL:-}" ]; then
-    python3 tools/ro_npc.py --rathena "$RATHENA_FULL" --conv data/conv --report data/conv/db/npc_report.json "${maps[@]}"
+# They need a full rAthena checkout at the pinned commit (npc/, src/), the same tree tools/ro_db.py reads.
+if [ -f "$ra/npc/pre-re/scripts_main.conf" ]; then
+    python3 tools/ro_npc.py --rathena "$ra" --conv data/conv --report data/conv/db/npc_report.json "${maps[@]}"
 else
-    echo "npc scripts: NOT RUN (set RATHENA_FULL to a full rAthena checkout); maps get no script NPCs"
+    echo "npc scripts: NOT RUN ($ra is not a full rAthena checkout); maps get no script NPCs"
 fi
 
 # monster sprites named by the spawns (lowercase AegisName = client sprite name), plus the novice
