@@ -1,6 +1,0 @@
-map,object,location,source_instances,conversion,package,runtime_frame,verdict,note
-prontera,bench (벤치01),"(156,182) (162,188) (150,188) ...",19,type 31 88x65,prontera.rdec 19 placements,visible around the fountain (host),PASS (host),frame not committed (shots-NOT-INCLUDED.txt)
-prt_fild08,bench (벤치01),"(135.2,36.7) (139.0,32.6)",2,type 15,prt_fild08.rdec,visible (host),PASS (host),frame not committed
-prontera,building,warp 1 area,not counted,not checked,not checked,house visible (host),PARTIAL,
-prt_fild08,tree group,map centre,not counted,not checked,not checked,"visible, see-through dither (host)",PARTIAL,
-prt_in,chairs/floor/decor,"Tool Dealer area (121.6,137.3) long chair","3 x long chair, 58 x Moroccan chair ...",typed and placed,prt_in.rdec 507 placements,wooden bench/crate-like object visible; first NPC is Wedding Shop Dealer,PARTIAL,not the Tool Dealer frame

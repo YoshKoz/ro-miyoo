@@ -1,8 +1,0 @@
-{
-  "action": "plan only, no files changed",
-  "root": "/tmp/tmpgfh1kk0l/sdk-new",
-  "already_exists": false,
-  "download_bytes": 785262724,
-  "missing_host_tools": [],
-  "sdk_sha256": "8addff71be4b015a4e1aef51e43635e50978d558a1675f5b1664124e8437d071"
-}

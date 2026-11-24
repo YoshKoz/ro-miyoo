@@ -1,9 +1,0 @@
-from pathlib import Path
-import subprocess,json,os,datetime
-r=Path('/home/g14-user1/vis033-camera-decor');out=Path('/home/g14-user1/vis033-private/20261120/measurement');out.mkdir(exist_ok=True);rows=[]
-args=['gcc','-std=c99','-O2','-Wall','-Wextra','-Werror','-DVIS033_CACHE_TEST','-Iengine','engine/test_decor_views.c','engine/core.c','engine/ro_jobs.c','engine/assets.c','engine/atlas.c','engine/soft_gfx.c',*subprocess.check_output(['pkg-config','--cflags','--libs','sdl2','SDL2_ttf'],text=True).split(),'-lm','-o','build/decor_measure'];p=subprocess.run(args,cwd=r,capture_output=True);(out/'build.stdout').write_bytes(p.stdout);(out/'build.stderr').write_bytes(p.stderr);assert not p.returncode
-(out/'build.json').write_text(json.dumps({'argv':args,'exit':p.returncode,'cwd':str(r)}))
-for case in json.loads((out.parent/'checkpoints.json').read_text()):
- for kind,assets in [('legacy',Path('/home/g14-user1/pkg034-miyoo-ready/assets')),('new',out.parent/'candidate-assets')]:
-  args=[str(r/'build/decor_measure'),'--measure',str(assets),case['map'],str(out.parent/'targeted-before'/case['id']/'seed.dat')];start=datetime.datetime.now(datetime.timezone.utc).isoformat();p=subprocess.run(args,cwd=r,capture_output=True,env={**os.environ,'SDL_VIDEODRIVER':'dummy','SDL_AUDIODRIVER':'dummy'});key=case['id']+'-'+kind;(out/(key+'.stdout')).write_bytes(p.stdout);(out/(key+'.stderr')).write_bytes(p.stderr);assert p.returncode==0,(key,p.stderr)
-  metrics=[json.loads(x) for x in p.stdout.decode().splitlines() if x.startswith('{')];row={'id':key,'argv':args,'cwd':str(r),'start':start,'end':datetime.datetime.now(datetime.timezone.utc).isoformat(),'exit':p.returncode,'metrics':metrics};rows.append(row);(out/'executions.json').write_text(json.dumps(rows,indent=2));print(key,'peak',max(x['peak_rgb565'] for x in metrics),'warmloads',max(x['warm_loads'] for x in metrics),flush=True)

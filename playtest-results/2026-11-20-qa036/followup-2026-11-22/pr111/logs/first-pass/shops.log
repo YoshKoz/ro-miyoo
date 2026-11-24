@@ -1,8 +1,0 @@
-2026-11-21T18:23:17+01:00
-/tmp/ro111-main-tests
-bash build.sh shops 
-==327==LeakSanitizer has encountered a fatal error.
-==327==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
-==327==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
-2026-11-21T18:23:22+01:00
-exit=1

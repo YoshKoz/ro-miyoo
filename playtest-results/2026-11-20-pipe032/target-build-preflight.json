@@ -1,9 +1,0 @@
-{
-  "scope": "read-only effective configured build prerequisites, no filesystem-wide absence claim",
-  "cross": "/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-",
-  "compiler": null,
-  "sysroot": "/opt/miyoomini-toolchain/usr/arm-linux-gnueabihf/sysroot",
-  "sysroot_exists": false,
-  "sdl_root": "/tmp/sdlc",
-  "sdl_static_exists": false
-}

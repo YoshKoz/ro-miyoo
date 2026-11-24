@@ -1,7 +1,0 @@
-{
-  "model": "qwen3.5:9b",
-  "status": "TIMEOUT",
-  "seconds_limit": 180,
-  "proposal_applied": false,
-  "fallback": "Codex wrote test-only fixtures; no production game/scanner change"
-}

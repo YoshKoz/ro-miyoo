@@ -1,9 +1,0 @@
-Recorded excerpts from Codex tool outputs, not separately captured process log files.
-1. Before anchor correction, test_view_cardinals_keep_world_anchor_and_screen_rotation failed:
-AssertionError: np.float64(2.165573770491803) != 5.0 within 0.25 delta
-The old clamped anchor moved off-centre geometry. Bounds now include the world origin.
-2. A standalone cache invocation without the existing ASAN_OPTIONS failed with:
-LeakSanitizer has encountered a fatal error.
-LeakSanitizer does not work under ptrace (strace, gdb, etc)
-Final ASan/UBSan runs explicitly use ASAN_OPTIONS=detect_leaks=0, as recorded in executions.json.
-No leak-detection PASS is claimed. Intentional missing-view/size diagnostics in passing cache tests are refusal-path coverage.

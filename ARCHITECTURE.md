@@ -72,4 +72,4 @@ Saves contain the character's map, position, stats, progress and inventory. Writ
 | `bash build.sh ui` | Menu and main-loop behavior with simulated SDL input; requires SDL2/SDL2_ttf/SDL2_mixer |
 | Device checklist | Physical controls, appearance, audible sound, playability and returning to Onion |
 
-These checks do not replace the last. See [the latest verified report](playtest-results/2026-11-13-expanded-harness/9f50a1c/RESULTS.md) for measured results and the remaining physical checks.
+These checks do not replace the last. See the latest verified report for measured results and the remaining physical checks.

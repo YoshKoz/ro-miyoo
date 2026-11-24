@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Private physical-playtest kit; no network, deployment, save editing or automatic human PASS.
 
-Read docs/PLAYTEST-AI.md. Commands create new files; result.json is the human-editable report.
+Commands create new files; result.json is the human-editable report.
 Hashes prove byte identity, not truthful observations or trusted build provenance.
 """
 import argparse

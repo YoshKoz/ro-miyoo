@@ -1,8 +1,0 @@
-SDLPROBE_V1
-probe version 2.0.20
-probe drivers 1
-probe driver 0 Mini
-probe current Mini
-probe renderer Miyoo Mini
-probe frame 1
-probe ok 1

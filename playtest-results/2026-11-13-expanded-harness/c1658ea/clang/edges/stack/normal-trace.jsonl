@@ -1,3 +1,0 @@
-{"event":"start","tick":1,"map":"store","x":336,"y":336,"gold":1000,"hp":14,"potions":1,"slots":24}
-{"event":"stack-used-and-sold","tick":7,"map":"store","x":336,"y":336,"gold":975,"hp":44,"potions":0,"slots":23}
-{"event":"complete","tick":9,"map":"store","x":336,"y":336,"gold":975,"hp":44,"potions":0,"slots":23}

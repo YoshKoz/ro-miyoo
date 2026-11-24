@@ -7,10 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Single-player C99 engine for the Miyoo Mini Plus. Before filing,
-        check [BOARD.md](../blob/main/BOARD.md) and
-        [docs/process.md](../blob/main/docs/process.md): if the work is
-        already a card, comment there instead of opening a competing issue.
+        Single-player C99 engine for the Miyoo Mini Plus.
 
         Never paste proprietary RO assets, personal saves or raw device
         directories. A bug that does not reproduce is `NOT REPRODUCED`,
@@ -73,7 +70,7 @@ body:
     id: stage
     attributes:
       label: Milestone
-      description: Which stage gate does this belong to? See docs/process.md.
+      description: Which stage gate does this belong to?
       options:
         - "M0: Build tools"
         - "M1: Device performance"

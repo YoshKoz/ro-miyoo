@@ -31,7 +31,7 @@ save/reload and eight inventory/input edge scenarios, and checks that injected
 faults are rejected. It never connects to the Miyoo or reads personal saves.
 Evidence is written to a unique `build/hostcheck-*` directory. This is synthetic
 host evidence, not proof of the appearance, performance or audio of real maps.
-See [the combined handoff](docs/archive/shared-host-reconciliation.md).
+See the combined handoff.
 
 The following checks need SDL development packages:
 
@@ -40,7 +40,7 @@ The following checks need SDL development packages:
 ./build.sh content   # checks the converted content staged in assets/
 ```
 
-`content` returns exit code 77 when the required content is missing. That means the check was skipped, not passed. The latest verified host results are in [the expanded-harness report](playtest-results/2026-11-13-expanded-harness/9f50a1c/RESULTS.md). These checks do not replace playing on the handheld.
+`content` returns exit code 77 when the required content is missing. That means the check was skipped, not passed. The latest verified host results are in the expanded-harness report. These checks do not replace playing on the handheld.
 
 ## Run on a PC
 
@@ -135,7 +135,7 @@ It requires a clean source commit, a matching local/installed package and
 rebuilt `rod`/`keytap` helpers. `bash tools/devtest.sh --dry-run expanded`
 shows the larger plan without SSH and intentionally returns 3 (NOT RUN).
 
-Copy the ZIP's `App/` folder to the SD card root, then launch **RO Miyoo** from Onion's Apps menu. The benchmarks appear as **RO Bench**. Follow [the device instructions](packaging/PLAYTEST.md) and [integration checklist](docs/integration-playtest.md).
+Copy the ZIP's `App/` folder to the SD card root, then launch **RO Miyoo** from Onion's Apps menu. The benchmarks appear as **RO Bench**. Follow [the device instructions](packaging/PLAYTEST.md) and integration checklist.
 
 Keep a copy of `save.dat` before replacing an existing installation. The game writes logs in its app folder and the launcher keeps three earlier logs. See the [README](README.md) for controls and the current test status.
 
@@ -217,7 +217,7 @@ After building: inspect ARMv7 attributes, interpreter/NEEDED and package library
 closure, record full source/tree/version and binary/ZIP/asset hashes, then bind
 the candidate with tools/playtest_kit.py. ARM cross-compilation/linking is host
 proof only; it does not establish device startup, audio, FPS, memory or physical
-controls. Follow docs/PLAYTEST-AI.md and the distinct device/Yoshi gates.
+controls. Keep the device and Yoshi gates separate.
 
 For SDL-free engine execution on the ARM ISA, this host also installs qemu-user
 and its two Ubuntu base dependencies with no upgrades/removals; qemu-user-binfmt
@@ -256,4 +256,4 @@ raak bestaande bronassets/persoonlijke saves/het oude pakket niet aan.
 Nieuwe geteste bron: 3fc6955fd3ca1158ede10d8b7dc0d8693ba35eb6 (PR107), eigen
 package/gebonden kit gereed. Fysiek nog NOT RUN. Afzonderlijke nieuwe uitgebreide
 private upload wacht op expliciete toestemming. Het oude pakket blijft via de
-geautoriseerde private release beschikbaar; zie SAMENWERKING.
+geautoriseerde private release beschikbaar.

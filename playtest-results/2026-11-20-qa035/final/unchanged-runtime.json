@@ -1,9 +1,0 @@
-{
-  "changed_engine_tools": [
-    "engine/tool_playtest_fixture.c",
-    "tools/playtest_kit.py",
-    "tools/test_playtest_kit.py"
-  ],
-  "runtime_unchanged": true,
-  "build_sh_unchanged": true
-}
