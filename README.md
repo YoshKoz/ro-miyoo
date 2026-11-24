@@ -19,6 +19,8 @@ Captured in the PC build with the client-style HUD. Click a thumbnail to open th
 | <a href="docs/media/prontera-host.png"><img src="docs/media/prontera-host.png" width="210" alt="Prontera gameplay screenshot"></a> | <a href="docs/media/prt_fild08-host.png"><img src="docs/media/prt_fild08-host.png" width="210" alt="Prontera Field 08 gameplay screenshot"></a> |
 | **Izlude** | **Prontera Castle** |
 | <a href="docs/media/izlude-host.png"><img src="docs/media/izlude-host.png" width="210" alt="Izlude gameplay screenshot"></a> | <a href="docs/media/prt_castle-host.png"><img src="docs/media/prt_castle-host.png" width="210" alt="Prontera Castle interior screenshot"></a> |
+| **Items window** | **Shop window** |
+| <a href="docs/media/menu-items-host.png"><img src="docs/media/menu-items-host.png" width="210" alt="Items window over Prontera"></a> | <a href="docs/media/shop-buy-host.png"><img src="docs/media/shop-buy-host.png" width="210" alt="Shop buy window over Prontera"></a> |
 
 ## Install — no compiling required
 
