@@ -6,7 +6,7 @@ Automated contributors start with [AGENTS.md](AGENTS.md).
 
 1. Branch from `main` as `feat/...`, `fix/...`, `docs/...` or `test/...`. `main` takes changes through a pull
    request only.
-2. Never commit Gravity's assets (`data.grf`, extracted sprites, maps, audio), a personal `save.dat`, or build
+2. Never commit client files (`data.grf`, extracted sprites, maps, audio), a personal `save.dat`, or build
    output.
 
 ## Checks before a pull request

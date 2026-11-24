@@ -8,7 +8,7 @@ An offline port of pre-renewal **Ragnarok Online** for the Miyoo Mini Plus runni
 software renderer (640×480 RGB565, no server, no network, no OpenGL). Novice, the six first jobs and their second jobs
 are in scope; 14 maps are playable today. This is an alpha.
 
-[Install](#install--no-compiling-required) · [Build from source](BUILD.md) · [Third-party notices](THIRD_PARTY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Install](#install--no-compiling-required) · [Build from source](BUILD.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 ## What it looks like
 
@@ -92,7 +92,7 @@ camera, right Ctrl/Q save and quit. Interactive launches open character selectio
 
 Engine code is **GNU GPL v3.0** because game rules and formulas derive in part from rAthena; see [LICENSE](LICENSE) and
 [docs/sources.md](docs/sources.md). Ragnarok artwork, maps, audio and client fonts keep their rights holders' terms; the code
-licence does not cover them, and none of it is in this repository. Dependency notices: [THIRD_PARTY.md](THIRD_PARTY.md).
+licence does not cover them, and none of it is in this repository.
 
 ## Contributing
 

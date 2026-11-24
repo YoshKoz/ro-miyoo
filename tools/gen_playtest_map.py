@@ -2,7 +2,7 @@
 """Generate the asset-free playtest field (ASCII map, see engine/core.c parse_ascii).
 
 Deterministic (fixed seed) so every build produces the same map. Contains only
-procedural layout; no Gravity data. Legend: . , grass  d dirt  r road  w water
+procedural layout. Legend: . , grass  d dirt  r road  w water
 t tree  # wall  P player spawn  1 Poring  2 Lunatic  3 Fabre  a Red  b Yellow potion.
 
   python3 tools/gen_playtest_map.py <out.txt> [--monsters N]

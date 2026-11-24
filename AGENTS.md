@@ -8,7 +8,7 @@ dependencies and commands, and use [ARCHITECTURE.md](ARCHITECTURE.md) to locate 
 - **Hardware Budget:** Target ~60 FPS and keep peak memory well below **48 MB** on the Miyoo Mini Plus (ARMv7 Cortex-A7).
 - **No Dynamic Allocation in Game Loop:** Only allocate memory when loading a map or asset; always free it cleanly on map change or exit.
 - **Game Scope:** Pre-renewal / pre-trans only (Novice, 6 original first jobs, original 2-1 and 2-2 jobs, max level 99). No Renewal, no 3rd/4th jobs, no multiplayer.
-- **Assets:** Never commit proprietary Gravity files (`data.grf`, extracted sprites/maps/audio) or personal `save.dat` files.
+- **Assets:** Never commit client files (`data.grf`, extracted sprites/maps/audio) or personal `save.dat` files.
 - **Client data for testing:** the owner's `data.grf` is their own copy of the client, kept locally outside the repository (point `RO_DATA` at it, see [BUILD.md](BUILD.md)) and used only to test the complete build. Never commit, upload or package it, or anything converted from it. `data/` and `assets/` stay local. Only `build.sh package-release` output may be published.
 
 ## 2. How to Work
