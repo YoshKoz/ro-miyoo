@@ -13,9 +13,12 @@ Checks:
   warps    every warp area holds a walkable cell, and every destination is on a walkable cell
   reach    every MAP is reachable from the start, walking and taking warps only
   return   every warp taken on the way has a way back to where it was taken
-  catalog  warp/spawn/NPC/shop counts per MAP equal catalog/world.json (plan phase 2); NOT RUN while it is missing
+  catalog  per MAP, the warps inside the region, spawns and shops equal catalog/world.json (plan phase 2);
+           NOT RUN while it is missing
 
-A warp to a map outside MAP... is listed under "gaps" (named, not hidden) and is not a failure of this region.
+Listed under "gaps" (named, not hidden), not failures of this region: a warp to a map outside MAP..., the
+catalogue's scripted NPCs (only shop NPCs are converted until the script engine lands, #141), and the warps of a
+RENEWAL_LAYOUT map (tools/ro_world.py: converted from the renewal map, the catalogue holds the pre-re one).
 
 Exit 0 all checks pass, 1 a check failed, 77 the map checks pass but the catalog check could not run.
 """
@@ -25,6 +28,8 @@ import struct
 import sys
 from collections import deque
 from pathlib import Path
+
+from ro_world import RENEWAL_LAYOUT
 
 NOT_RUN = 77
 SPAWN_SIZE = 20                 # u16 mob_id, count, x, y, xs, ys, u32 delay1, delay2
@@ -170,11 +175,12 @@ def start_node(region, spec):
 
 def catalog_counts(region, catalog):
     """Compare per-map counts with the phase-2 catalog (catalog/world.json, PIPE-042): per map the lists
-    warps_out, spawns and shops and the dict npcs (kind -> count) give the expected counts."""
-    keys = ("warps", "spawns", "npcs", "shops")
+    warps_out ([x, y, dest, ...]), spawns and shops and the dict npcs (kind -> count) give the expected counts.
+    Returns (failures, gaps); see the module doc for what counts as a gap."""
+    keys = ("warps", "spawns", "shops")
     fields = {"warps": "warps_out", "spawns": "spawns", "shops": "shops", "npcs": "npcs"}
     entries = json.loads(catalog.read_text()).get("maps", {})
-    failures = []
+    failures, gaps = [], []
     for m in region.maps:
         want = entries.get(m)
         if want is None:
@@ -183,16 +189,25 @@ def catalog_counts(region, catalog):
         info = region.info.get(m)
         if info is None:
             continue  # already a files failure
-        have = {"warps": len(info["warps"]), "spawns": info["spawns"], "npcs": info["npcs"], "shops": info["shops"]}
-        for k in keys:
-            field = want.get(fields[k])
-            if field is None:
-                failures.append(f"{m}: catalog has no '{fields[k]}'")
-                continue
-            count = sum(field.values()) if isinstance(field, dict) else len(field)
-            if count != have[k]:
-                failures.append(f"{m}: {k} {have[k]} converted, {count} in catalog")
-    return failures
+        missing = [f for f in fields.values() if want.get(f) is None]
+        if missing:
+            failures += [f"{m}: catalog has no '{f}'" for f in missing]
+            continue
+        inside = [w for w in want["warps_out"] if w[2] in region.maps]
+        have = {"warps": sum(w["dest"] in region.maps for w in info["warps"]),
+                "spawns": info["spawns"], "shops": info["shops"]}
+        count = {"warps": len(inside), "spawns": len(want["spawns"]), "shops": len(want["shops"])}
+        if m in RENEWAL_LAYOUT:
+            gaps.append(f"{m}: renewal layout, {have['warps']} warps in the region converted, "
+                        f"{count['warps']} in the pre-re catalog")
+            del have["warps"]
+        for k in have:
+            if count[k] != have[k]:
+                failures.append(f"{m}: {k} {have[k]} converted, {count[k]} in catalog")
+        scripted = sum(n for kind, n in want["npcs"].items() if kind != "shop")
+        if scripted:
+            gaps.append(f"{m}: {scripted} scripted NPCs not converted (#141)")
+    return failures, gaps
 
 
 def gate(maps_dir, start, maps, catalog):
@@ -223,7 +238,8 @@ def gate(maps_dir, start, maps, catalog):
         report["checks"]["catalog"] = {"verdict": "NOT RUN",
                                        "reason": f"{catalog or 'catalog/world.json'} missing (plan phase 2)"}
     else:
-        bad = catalog_counts(region, catalog)
+        bad, catalog_gaps = catalog_counts(region, catalog)
+        region.gaps += catalog_gaps
         report["checks"]["catalog"] = {"verdict": "FAIL" if bad else "PASS", "failures": bad}
     verdicts = [c["verdict"] for c in report["checks"].values()]
     report["verdict"] = "FAIL" if "FAIL" in verdicts else ("NOT RUN" if "NOT RUN" in verdicts else "PASS")

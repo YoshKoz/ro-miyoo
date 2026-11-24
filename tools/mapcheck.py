@@ -11,6 +11,9 @@ dropped, for whatever reason. Per map it also reports the size on SD of the file
 --slice needs no converted data: it lists the catalogue warps that leave the given map set, which is
 what ro_db.py drops by design ("only warps whose destination is one of the given maps are kept").
 
+Maps in RENEWAL_LAYOUT (tools/ro_world.py) take their warps from the renewal map, which the pre-re catalogue does
+not hold; their warp gaps are listed as "renewal layout" and not counted as dropped.
+
 Gaps are reported, never hidden. RAM at load needs the engine and is not measured here (NOT RUN).
 Exit code 1 when a converted map is not in the catalogue or a .rinfo cannot be read.
 """
@@ -22,6 +25,8 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+
+from ro_world import RENEWAL_LAYOUT
 
 STAGED = (".rmap", ".rgnd", "_ground.png", ".rdec", ".rinfo")   # what build.sh copies per map
 
@@ -82,10 +87,13 @@ def check_conv(cat: dict, conv: Path) -> tuple[list[dict], list[str]]:
         size = sum((conv / "maps" / f"{m}{x}").stat().st_size for x in STAGED if (conv / "maps" / f"{m}{x}").is_file())
         decor = conv / "decor" / m
         size += sum(p.stat().st_size for p in decor.glob("*.png")) if decor.is_dir() else 0
+        gap = dict(sorted(dropped(dests, r["warps"]).items()))
+        renewal = m in RENEWAL_LAYOUT
         rows.append({
             "map": m,
             "warps": [len(r["warps"]), len(dests)],
-            "warps_dropped": dict(sorted(dropped(dests, r["warps"]).items())),
+            "warps_dropped": {} if renewal else gap,
+            "warps_layout": gap if renewal else {},
             "warps_extra": dict(sorted((Counter(r["warps"]) - Counter(dests)).items())),
             "spawns": [len(r["spawns"]), len(e["spawns"])],
             "mobs_missing": sorted((cat_spawns - got_spawns).keys()),
@@ -125,6 +133,7 @@ def report(cat: dict, rows: list[dict], errors: list[str], mode: str) -> None:
             line += f"  {r['sd_bytes'] / 1e6:.1f} MB"
         gaps = [f"-> {d} x{n}" for d, n in r["warps_dropped"].items()]
         gaps += [f"extra -> {d} x{n}" for d, n in r.get("warps_extra", {}).items()]
+        gaps += [f"renewal layout -> {d} x{n}" for d, n in r.get("warps_layout", {}).items()]
         gaps += [f"mob {i} missing" for i in r.get("mobs_missing", [])]
         print(line + ("  dropped: " + ", ".join(gaps) if gaps else ""))
     n_drop = sum(sum(r["warps_dropped"].values()) for r in rows)

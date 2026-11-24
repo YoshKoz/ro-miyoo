@@ -46,6 +46,11 @@ from collections import Counter
 from pathlib import Path
 
 SCRIPT_ROOT = "npc/pre-re/scripts_main.conf"
+# Maps whose layout in a current client data.grf is the renewal rebuild: pre-renewal rAthena still sends its warps to
+# the old map's cells (prt_fild08 -> izlude 35,78 lands in a wall of the 268x300 map). tools/ro_db.py takes warps to or
+# from these maps from npc/re/warps/cities/<map>.txt instead ("Updated to match the new Izlude Map"); all game rules
+# stay pre-re. The catalogue keeps the pre-re warps, so tools/mapcheck.py cannot compare these maps' warps.
+RENEWAL_LAYOUT = {"izlude"}
 MAP_LIST = "conf/maps_athena.conf"
 SHOP_TYPES = {"shop", "cashshop", "itemshop", "pointshop", "marketshop"}
 WARP_TYPES = {"warp", "warp2"}

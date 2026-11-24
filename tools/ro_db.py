@@ -6,10 +6,12 @@
 
   uv run tools/ro_db.py --rathena <dir> --mp3table <mp3nametable.txt> --conv data/conv MAP [MAP ...]
 
-<dir> holds rAthena files at the pinned commit (docs/sources.md): db/pre-re/mob_db.yml, db/pre-re/item_db_usable.yml,
-db/pre-re/item_db_etc.yml, npc/pre-re/mobs/fields/*.txt, npc/warps/cities/*.txt, npc/pre-re/warps/fields/*.txt,
-npc/re/warps/cities/izlude.txt (RENEWAL_LAYOUT)
-(any layout: files are found by name under <dir>). Each MAP must already be converted (data/conv/maps/MAP.rmap).
+<dir> is an rAthena checkout at the pinned commit (docs/sources.md). Spawns, warps and shops come from the script
+files the pre-renewal map server loads (npc/pre-re/scripts_main.conf, the same chain tools/ro_world.py builds the
+catalogue from), plus npc/re/warps/cities/<map>.txt for RENEWAL_LAYOUT. Without that conf <dir> may be a staged
+subset (db/pre-re/*.yml, npc/**/*.txt; files found by name), but then every *.txt is read and spawns or warps
+from files left out (quests, mobs/citycleaners.txt) are missing. Each MAP must already be converted
+(data/conv/maps/MAP.rmap).
 
 Writes, all little-endian:
   data/conv/db/mobs.rdb   "RMOB" u16 n, n x MOB
@@ -44,6 +46,7 @@ from pathlib import Path
 import yaml
 
 from ro_mob_scan import collect_spawns
+from ro_world import RENEWAL_LAYOUT, SCRIPT_ROOT, definitions, load_chain
 
 # src/map/mob.hpp @ 1ca3e77009
 AI_MODE = {
@@ -62,10 +65,6 @@ MODE_BITS = {"CanMove": 0x1, "Looter": 0x2, "Aggressive": 0x4, "Assist": 0x8, "C
              "NoRandomWalk": 0x20, "NoCast": 0x40, "CanAttack": 0x80, "CastSensorChase": 0x200, "ChangeChase": 0x400,
              "Angry": 0x800, "ChangeTargetMelee": 0x1000, "ChangeTargetChase": 0x2000, "TargetWeak": 0x4000,
              "RandomTarget": 0x8000, "Mvp": 0x80000, "KnockBackImmune": 0x200000}
-# Maps whose layout in a current client data.grf is the renewal rebuild: pre-renewal rAthena still sends its warps to
-# the old map's cells (prt_fild08 -> izlude 35,78 lands in a wall of the 268x300 map). Warps to or from these maps
-# come from npc/re/warps/cities/<map>.txt instead ("Updated to match the new Izlude Map"); all game rules stay pre-re.
-RENEWAL_LAYOUT = {"izlude"}
 STARTER_ITEMS = ["Red_Potion", "Orange_Potion", "Yellow_Potion", "White_Potion", "Blue_Potion", "Wing_Of_Fly", "Wing_Of_Butterfly"]
 
 
@@ -96,6 +95,20 @@ def cstr(s: str, n: int) -> bytes:
 
 def load_yaml_body(path: Path) -> list[dict]:
     return yaml.safe_load(path.read_text(encoding="utf-8")).get("Body") or []
+
+
+def npc_sources(root: Path) -> list[Path]:
+    """Script files to read: the map server's load chain when <root> is a checkout, else every *.txt."""
+    if not (root / SCRIPT_ROOT).is_file():
+        return find(root, "*.txt")
+    files, missing = load_chain(root, SCRIPT_ROOT)
+    if missing:
+        raise SystemExit(f"{SCRIPT_ROOT} loads files that are not there: {', '.join(missing)}")
+    renewal = [f"npc/re/warps/cities/{m}.txt" for m in sorted(RENEWAL_LAYOUT)]
+    for rel in renewal:
+        if not (root / rel).is_file():
+            raise SystemExit(f"renewal layout warps missing: {rel}")
+    return [root / rel for rel in files + renewal]
 
 
 def rmap_height(conv: Path, m: str) -> tuple[int, int]:
@@ -159,12 +172,9 @@ def main():
     warps = {m: [] for m in maps}
     npcs = {m: [] for m in maps}
     skipped_warps = 0
-    npc_files = find(a.rathena, "*.txt")
+    npc_files = npc_sources(a.rathena)
     for f in npc_files:
-        for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
-            if line.startswith("//") or "\t" not in line:
-                continue
-            parts = line.split("\t")
+        for parts in definitions(f.read_text(encoding="utf-8", errors="replace")):
             if len(parts) < 4:
                 continue
             loc = parts[0].split(",")
@@ -191,8 +201,10 @@ def main():
                 shop_items = [int(t.split(":")[0]) for t in v[1:] if t]
                 d = int(loc[3]) if len(loc) > 3 else 0
                 npcs[m].append((int(loc[1]), h - 1 - int(loc[2]), d, name, sprite_id, shop_items))
-            elif kind == "warp":
-                v = [s.strip() for s in parts[3].split(",")]
+            elif kind in ("warp", "warp2"):
+                # as npc.cpp: everything after the third tab, comments dropped ("#to_lhz\t\t1,1,..." has an empty field)
+                rest = re.sub(r"/\*.*?\*/", "", "\t".join(parts[3:])).split("//")[0]
+                v = [s.strip() for s in rest.split(",")]
                 xs, ys, dest, dx, dy = int(v[0]), int(v[1]), v[2].lower(), int(v[3]), int(v[4])
                 renewal_file = "re" in f.relative_to(a.rathena).parts
                 if renewal_file != (m in RENEWAL_LAYOUT or dest in RENEWAL_LAYOUT):
@@ -205,7 +217,9 @@ def main():
                 warps[m].append((x, h - 1 - y, xs, ys, dest, dx, dh - 1 - dy))
 
     # monsters used by the spawns
-    mob_db = {e["Id"]: e for f in find(a.rathena, "mob_db.yml") for e in load_yaml_body(f)}
+    # a checkout also has db/re/ and empty db/import/ files of the same names
+    db_dir = a.rathena / "db" / "pre-re" if (a.rathena / "db" / "pre-re").is_dir() else a.rathena
+    mob_db = {e["Id"]: e for f in find(db_dir, "mob_db.yml") for e in load_yaml_body(f)}
     used_ids = select_mob_ids(npc_files, maps, spawns, (a.rathena / "npc").exists())
     mobs = []
     for i in used_ids:
@@ -217,7 +231,7 @@ def main():
     # items: everything those monsters drop + the starter consumables
     item_db = {}
     for name in ("item_db_usable.yml", "item_db_etc.yml", "item_db_equip.yml"):
-        for f in find(a.rathena, name):
+        for f in find(db_dir, name):
             for e in load_yaml_body(f):
                 item_db[e["AegisName"]] = e
     by_id = {e["Id"]: e for e in item_db.values()}
