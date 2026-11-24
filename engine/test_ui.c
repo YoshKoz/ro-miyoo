@@ -44,7 +44,7 @@ static int selector_frames, selector_gold;
  * in from black, so that frame must be darker than the settled one. */
 static double frame_luma, fade_dark;
 static int want_dark, last_warp_tick;
-/* Real converted content staged (prontera in assets/): the frames draw Gravity's maps and torches, so the
+/* Real converted content staged (prontera in assets/): the frames draw converted maps and torches, so the
  * synthetic-map golden baselines do not apply. */
 static int real_content;
 

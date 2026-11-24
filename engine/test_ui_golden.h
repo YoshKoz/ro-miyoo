@@ -3,7 +3,7 @@
  * Generated, not hand-written: run the UI harness with RO_GOLDEN_UPDATE=1 and paste the printed rows here.
  *   RO_GOLDEN_UPDATE=1 bash build.sh ui      # prints one row per shot
  * Only shots taken on the synthetic playtest map are covered; with real converted content staged
- * (assets/maps/prontera.rmap present) the comparison is skipped, because those frames draw Gravity's maps.
+ * (assets/maps/prontera.rmap present) the comparison is skipped, because those frames draw converted maps.
  * A block is 30x34 pixels of the 480x272 framebuffer; values are mean green levels 0..63. */
 #ifndef RO_TEST_UI_GOLDEN_H
 #define RO_TEST_UI_GOLDEN_H

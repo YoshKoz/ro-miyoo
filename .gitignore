@@ -1,4 +1,4 @@
-# --- Gravity assets ---
+# --- Local client files ---
 # Client data is never committed: everyone supplies their own data.grf and runs
 # tools/ro_assets.sh locally. data/ (raw extracts and converted output) and the
 # staged assets/ copy are local only. CI rejects them (lint.yml, client data check).
