@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-24 — release-guard weigert NPC-scripts (#141)
+
+- `tools/release_guard.py` weigert nu ook `.rnpc` (NPC-scripts die `tools/ro_npc.py` uit rAthena compileert). De release-ZIP bevat dus nooit scripttekst; spelers maken die zelf met `tools/ro_assets.sh`. rAthena en deze engine zijn allebei GPL-3.0.
+
 ## 2026-11-24 — converter leest de scriptketen van rAthena (#134, #135)
 
 - `tools/ro_db.py` leest nu dezelfde scriptbestanden als de server (`npc/pre-re/scripts_main.conf`), net als de catalogus. Daardoor komen de 15 kasteelwarps in prt_castle, 2 in prt_church, Wild Rose (1261) in prontera/izlude en alle winkels mee. Met een volledige rAthena-checkout; de oude losse bestandenset werkt nog maar mist die bestanden.
