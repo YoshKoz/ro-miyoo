@@ -1564,7 +1564,6 @@ static int ro_pc_vit_def(RoWorld *w, int vit) {
     return v + ro_rand_range(w, 0, hi > 0 ? hi : 0) + vit / 2;
 }
 
-/* mult_pct: damage multiplier (100 = normal attack); hit_bonus is added to the hit value. */
 /* Queue a floating number at a world position; the oldest one is replaced when all slots are busy. */
 static void ro_dmg_pop(RoWorld *w, RVec2 pos, int value, int kind) {
     RoDmgPop *slot = &w->pops[0];
@@ -1575,6 +1574,7 @@ static void ro_dmg_pop(RoWorld *w, RVec2 pos, int value, int kind) {
     slot->pos = pos; slot->value = value; slot->kind = kind; slot->t = RO_DMG_POP_TICKS;
 }
 
+/* mult_pct: damage multiplier (100 = normal attack); hit_bonus is added to the hit value. */
 static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, const char *skill) {
     RoPlayer *p = &w->player;
     RoMonster *m = &w->mons[target];
@@ -2147,6 +2147,7 @@ static void apply_magic_hit(RoWorld *w, int target, int hits, int matk_pct, int 
         total += d;
     }
     m->hp -= total;
+    ro_dmg_pop(w, m->pos, total, 0);
     sfx(w, RO_SFX_BASH, m->type);
     if (m->hp > 0) sfx(w, RO_SFX_MON_DAMAGE, m->type);
     ro_msg(w, "%s hit %s for %d (%d hits)!", name, ro_mon_def(m->type)->name, total, hits);
@@ -2452,6 +2453,7 @@ int ro_cast_blitz_beat(RoWorld *w, int target, int lv) {
     RoMonster *m = &w->mons[target];
     if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
     m->hp -= total;
+    ro_dmg_pop(w, m->pos, total, 0);
     sfx(w, RO_SFX_BASH, m->type);
     ro_msg(w, "Blitz Beat hit %s for %d (%d hits)!", ro_mon_def(m->type)->name, total, lv);
     if (m->hp <= 0) ro_kill_monster(w, m);
@@ -2508,6 +2510,7 @@ int ro_cast_asura_strike(RoWorld *w, int target, int lv) {
     RoMonster *m = &w->mons[target];
     if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
     m->hp -= d;
+    ro_dmg_pop(w, m->pos, d, 0);
     sfx(w, RO_SFX_BASH, m->type);
     ro_msg(w, "Asura Strike hit %s for %d!", ro_mon_def(m->type)->name, d);
     if (m->hp <= 0) ro_kill_monster(w, m);

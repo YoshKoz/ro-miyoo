@@ -1202,8 +1202,9 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         char num[16];
         if (dp->kind == 2) snprintf(num, sizeof num, "Miss"); else snprintf(num, sizeof num, "%d", dp->value);
         int rise = (RO_DMG_POP_TICKS - dp->t) * 22 / RO_DMG_POP_TICKS;
-        int fx = (int)floorf(cam_x(&cam, dp->pos.x + 24, dp->pos.y + 40)) - 8;
+        int fx = (int)floorf(cam_x(&cam, dp->pos.x + 24, dp->pos.y + 40));
         int fy = (int)floorf(cam_y(&cam, dp->pos.x + 24, dp->pos.y + 40)) - 44 - rise;
+        fx -= ro_text_width(r, num) / 2;
         float cr = 1, cg = 1, cb = 1;                       /* hit: white */
         if (dp->kind == 1) { cr = 1; cg = 0.85f; cb = 0.2f; }       /* critical: gold */
         else if (dp->kind == 2) { cr = 0.7f; cg = 0.7f; cb = 0.7f; } /* miss: grey */
