@@ -298,6 +298,8 @@ typedef struct {
     int respawn_cd;                /* ticks until respawn */
     int spawn_tx, spawn_ty;        /* tile coords */
     int anim_t;
+    int step_dx, step_dy;          /* transient: direction of the current D-pad step */
+    float step_px;                 /* transient: px walked in it; a tap finishes one cell (RO_TILE) */
     int anim_frame;
     int wander_t;
     int wander_dir;
@@ -511,6 +513,8 @@ int  ro_shop_sell(RoWorld *w, int id, int n);
 int  ro_npc_near(const RoWorld *w);
 /* Target RoJobId offered by a non-shop Job Changer NPC for current_job, or -1 if not a job changer */
 int  ro_npc_job_target(const RoNpc *npc, int current_job);
+/* Monster a normal attack would hit now (nearest live one within 64 px), -1 none; the renderer marks it. */
+int  ro_attack_target(const RoWorld *w);
 /* Kafra, Refiner, Healer & Culvert Guard NPC detection & services */
 int  ro_npc_is_kafra(const RoNpc *npc);
 int  ro_kafra_use(RoWorld *w);

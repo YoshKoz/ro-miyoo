@@ -1505,13 +1505,13 @@ static int ro_box_overlap(RVec2 a, RVec2 b) {
     return ax0 < bx1 && bx0 < ax1 && ay0 < by1 && by0 < ay1;
 }
 
-static int ro_find_attack_target(RoWorld *w) {
-    RoPlayer *p = &w->player;
+static int ro_find_attack_target(const RoWorld *w) {
+    const RoPlayer *p = &w->player;
     float px = p->pos.x + 24, py = p->pos.y + 24;
     int best = -1;
     float best_d = 64.0f * 64.0f;
     for (int i = 0; i < w->n_mons; i++) {
-        RoMonster *m = &w->mons[i];
+        const RoMonster *m = &w->mons[i];
         if (m->state == RO_MON_DEAD) continue;
         float dx = m->pos.x + 24 - px, dy = m->pos.y + 24 - py;
         float d = dx * dx + dy * dy;
@@ -1519,6 +1519,8 @@ static int ro_find_attack_target(RoWorld *w) {
     }
     return best;
 }
+
+int ro_attack_target(const RoWorld *w) { return ro_find_attack_target(w); }
 
 static void ro_player_die(RoWorld *w) {
     RoPlayer *p = &w->player;
@@ -3292,6 +3294,15 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     /* player movement: 6 px/tick (240 px/s) */
     int dx = (in->right ? 1 : 0) - (in->left ? 1 : 0);
     int dy = (in->down ? 1 : 0) - (in->up ? 1 : 0);
+    /* A short D-pad tap moves at most a few px a tick; it finishes one whole cell so a tap is a real step.
+     * Holding walks freely; a new direction starts a new step. Blocked cells end the step early. */
+    if (dx || dy) {
+        if (dx != p->step_dx || dy != p->step_dy) { p->step_dx = dx; p->step_dy = dy; p->step_px = 0; }
+    } else if (p->step_px > 0 && p->step_px < RO_TILE) {
+        dx = p->step_dx; dy = p->step_dy;
+    } else {
+        p->step_dx = p->step_dy = 0; p->step_px = 0;
+    }
     if (dx || dy) {
         p->sitting = 0;
         float len = sqrtf((float)dx * dx + (float)dy * dy);
@@ -3300,10 +3311,12 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         float ny = (float)dy / len * sp;
         p->facing = ro_facing(dx, dy);
         RVec2 np = { p->pos.x + nx, p->pos.y };
-        if (ro_can_move_box(w, np)) p->pos.x = np.x;
+        int moved = 0;
+        if (nx != 0 && ro_can_move_box(w, np)) { p->pos.x = np.x; moved = 1; }
         np.x = p->pos.x;
         np.y = p->pos.y + ny;
-        if (ro_can_move_box(w, np)) p->pos.y = np.y;
+        if (ny != 0 && ro_can_move_box(w, np)) { p->pos.y = np.y; moved = 1; }
+        p->step_px = moved ? p->step_px + sp : RO_TILE;   /* blocked: the step is over */
         p->anim_t++;
         if (p->anim_t >= 12) { p->anim_t = 0; p->anim_frame ^= 1; }
     } else {
