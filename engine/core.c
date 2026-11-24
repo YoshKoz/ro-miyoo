@@ -3441,7 +3441,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
 }
 
 /* ---------------- save / load ----------------
- * v8 layout, all little-endian:
+ * v9 layout, all little-endian:
  *   "ROMS" u32 version, char map[24]
  *   u32 tick, u32 kills
  *   player: f32 x, f32 y, u8 facing, u16 level, u16 job_level, u32 exp,
@@ -3456,6 +3456,8 @@ void ro_tick(RoWorld *w, const RoInput *in) {
  *   char save_map[24], u16 save_x, u16 save_y
  *   u16 n_mons, n x (u16 type, f32 x, f32 y, u32 hp, u8 state, u32 respawn_cd)
  *   u16 n_items, n x (u16 item id, f32 x, f32 y)
+ *   u16 n_vars, n x (u8 scope, u32 idx, u8 name_len, name, u8 is_str, then u32 value or u8 len + bytes)
+ *       the NPC scripts' permanent variables (engine/npcvm.h): quest state and script progress
  * v3 adds the save point; v2 had no map name, u8 item types (1 = Red / 2 = Yellow Potion) and u8 block counts.
  * v5 adds the equipped weapon ATK and armour DEF; a v4 or older save loads with weapon ATK = RO_WEAPON_ATK (the
  * constant it used to be hardcoded to) and armour DEF 0, so its damage is unchanged.
@@ -3463,6 +3465,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
  * v7 adds the remaining five equipment slots; v6 and older saves default these slots to empty.
  * v8 adds refinement, compounded cards, the weapon endow, status ailment timers, sitting and Kafra storage;
  * v7 and older saves load unrefined and uncarded, standing, with empty storage.
+ * v9 adds the NPC scripts' permanent variables; v8 and older saves start with none (no quest progress).
  * Supported older versions still load: missing fields keep their defaults; the player and inventory carry over.
  * Monsters that no longer match the map's spawn table respawn fresh. The monster and ground-item blocks of any
  * version must be well-formed, but are applied only if they match the loaded map (a re-converted map changes its
@@ -3588,6 +3591,19 @@ int ro_save(const RoWorld *w, const char *path) {
         const RoGroundItem *it = &w->items[i];
         put_u16(&io, clamp_u32(it->type));
         put_f32(&io, it->pos.x); put_f32(&io, it->pos.y);
+    }
+    int nv = ro_vm_perm_count(w->vm);
+    put_u16(&io, (uint32_t)nv);
+    for (int i = 0; i < nv; i++) {
+        int scope, idx, ival;
+        const char *name, *str;
+        if (!ro_vm_perm_get(w->vm, i, &scope, &name, &idx, &ival, &str)) { io.ok = 0; break; }
+        size_t n = strlen(name);
+        put_u8(&io, (uint32_t)scope); put_u32(&io, (uint32_t)idx);
+        put_u8(&io, (uint32_t)n); put_bytes(&io, (const uint8_t *)name, n);
+        put_u8(&io, str != NULL);
+        if (str) { size_t sl = strlen(str); put_u8(&io, (uint32_t)sl); put_bytes(&io, (const uint8_t *)str, sl); }
+        else put_u32(&io, (uint32_t)ival);
     }
     if (fflush(f) != 0) io.ok = 0;
     if (fclose(f) != 0) io.ok = 0;
@@ -3815,6 +3831,19 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
             it->bob_t = 0;
             t.n_items++;
         }
+    }
+    /* v9: permanent NPC script variables; every entry must be one ro_vm_perm_set accepts */
+    uint32_t nv = ver >= 9 ? get_u16(&io) : 0;
+    ok = ok && io.ok;
+    for (uint32_t i = 0; ok && i < nv; i++) {
+        char name[256], str[256];
+        uint32_t scope = get_u8(&io), idx = get_u32(&io), nl = get_u8(&io);
+        get_bytes(&io, (uint8_t *)name, nl); name[nl] = 0;
+        uint32_t is_str = get_u8(&io), ival = 0;
+        if (is_str) { uint32_t sl = get_u8(&io); get_bytes(&io, (uint8_t *)str, sl); str[sl] = 0; }
+        else ival = get_u32(&io);
+        ok = io.ok && is_str <= 1 && strlen(name) == nl && idx <= 0x7FFFFFFFu &&
+             ro_vm_perm_set(t.vm, (int)scope, name, (int)idx, (int)ival, is_str ? str : NULL);
     }
     /* trailing garbage means this is not a file we wrote */
     uint8_t extra;

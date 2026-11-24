@@ -150,6 +150,38 @@ int main(int argc, char **argv) {
     ro_tick(&w, &none_in);
     CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "standing in the area does not run it again");
 
+    /* permanent variables (quest state) survive save and load; per-NPC and temporary ones do not */
+    {
+        CHECK(ro_vm_perm_set(w.vm, RO_VS_CHAR, "__quest", 1001, 2, NULL) &&
+              ro_vm_perm_set(w.vm, RO_VS_ACCOUNT, "#visits", 0, 7, NULL) &&
+              ro_vm_perm_set(w.vm, RO_VS_GLOBAL, "$motd$", 0, 0, "hi ^FF0000there") &&
+              ro_vm_perm_set(w.vm, RO_VS_CHAR, "route", 3, -5, NULL), "permanent variables set");
+        CHECK(!ro_vm_perm_set(w.vm, RO_VS_NPC, ".x", 0, 1, NULL) && !ro_vm_perm_set(w.vm, RO_VS_CHAR, "s$", 0, 1, NULL) &&
+              !ro_vm_perm_set(w.vm, RO_VS_CHAR, "bad name", 0, 1, NULL), "non-permanent or malformed ones are refused");
+        static RoWorld w2;
+        CHECK(ro_save(&w, "npcvm_save.dat") && ro_load(&w2, "npcvm_save.dat", argv[1]), "save and load with variables");
+        int scope, idx, ival; const char *name, *str = NULL;
+        int found_str = 0;
+        for (int i = 0; ro_vm_perm_get(w2.vm, i, &scope, &name, &idx, &ival, &str); i++)
+            if (strcmp(name, "$motd$") == 0) found_str = str && strcmp(str, "hi ^FF0000there") == 0;
+        CHECK(ro_vm_get_int(w2.vm, RO_VS_CHAR, "__quest", 1001) == 2 && ro_vm_get_int(w2.vm, RO_VS_ACCOUNT, "#visits", 0) == 7 &&
+              ro_vm_get_int(w2.vm, RO_VS_CHAR, "route", 3) == -5 && ro_vm_get_int(w2.vm, RO_VS_CHAR, "guide_count", 0) == 1 &&
+              found_str && ro_vm_perm_count(w2.vm) == ro_vm_perm_count(w.vm),
+              "quest state, ints, strings and array elements come back");
+        CHECK(ro_vm_get_int(w2.vm, RO_VS_NPC, ".inits", 0) == 1, "per-NPC variables start fresh (OnInit ran once)");
+        ro_world_free(&w2);
+        /* a cut-off variable block is not a save we wrote */
+        static uint8_t buf[1 << 20];
+        FILE *f = fopen("npcvm_save.dat", "rb");
+        size_t len = f ? fread(buf, 1, sizeof buf, f) : 0;
+        if (f) fclose(f);
+        f = fopen("npcvm_save.dat", "wb");
+        CHECK(f && len > 1 && fwrite(buf, 1, len - 1, f) == len - 1, "save rewritten one byte short");
+        if (f) fclose(f);
+        CHECK(!ro_load(&w2, "npcvm_save.dat", argv[1]), "a truncated variable block is rejected");
+        remove("npcvm_save.dat");
+    }
+
     /* malformed programs are rejected */
     static const uint8_t bad[] = { 'R', 'N', 'P', 'C', 1, 0, 0, 0, 2, 0, 0, 0, RO_OP_JMP, 9, 0 };
     RoNpcVm *vm = ro_vm_new();

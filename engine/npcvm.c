@@ -328,6 +328,40 @@ int ro_vm_get_int(const RoNpcVm *vm, int scope, const char *name, int idx) {
     return 0;
 }
 
+static int is_perm(int scope) { return scope == RO_VS_CHAR || scope == RO_VS_ACCOUNT || scope == RO_VS_GLOBAL; }
+
+int ro_vm_perm_count(const RoNpcVm *vm) {
+    int n = 0;
+    for (int i = 0; vm && i < vm->n_vars; i++) n += is_perm(vm->vars[i].scope);
+    return n;
+}
+
+int ro_vm_perm_get(const RoNpcVm *vm, int i, int *scope, const char **name, int *idx, int *ival, const char **str) {
+    for (int k = 0; vm && k < vm->n_vars; k++) {
+        const Var *v = &vm->vars[k];
+        if (!is_perm(v->scope) || i-- > 0) continue;
+        *scope = v->scope; *name = v->name; *idx = v->idx;
+        *ival = v->v.s ? 0 : v->v.i;
+        *str = v->v.s ? v->v.str : NULL;
+        return 1;
+    }
+    return 0;
+}
+
+int ro_vm_perm_set(RoNpcVm *vm, int scope, const char *name, int idx, int ival, const char *str) {
+    size_t n = name ? strlen(name) : 0;
+    if (!vm || !is_perm(scope) || n == 0 || n >= VM_NAME || idx < 0) return 0;
+    for (size_t k = 0; k < n; k++)
+        if (name[k] <= ' ' || name[k] > '~') return 0;
+    if ((name[n - 1] == '$') != (str != NULL) || (str && strlen(str) >= RO_VM_STR)) return 0;
+    Val v;
+    if (str) set_str(&v, str); else set_int(&v, ival);
+    int saved_fp = vm->fp, saved_talker = vm->talker;   /* permanent scopes have owner 0 whatever the run state */
+    int ok = var_write(vm, scope, name, idx, &v);
+    vm->fp = saved_fp; vm->talker = saved_talker;
+    return ok;
+}
+
 void ro_vm_set_int(RoNpcVm *vm, int scope, const char *name, int idx, int value) {
     if (!vm) return;
     Val v;
