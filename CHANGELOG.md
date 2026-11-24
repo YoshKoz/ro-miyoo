@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-24 — zwevende schadecijfers (#136)
+
+- Treffers, kritieke treffers (goud), missers (grijs) en schade aan de speler (rood) tonen nu een zwevend cijfer boven het doel (`RoDmgPop`, 8 tegelijk, 0,9 s). Tijdelijk en niet opgeslagen. Host getest (gcc, clang -Werror, ASan); apparaat NIET GEDAAN.
+
 ## 2026-11-24
 
 - Losse inventaris van afhankelijkheden en verwijzingen naar de leverancier van clientbestanden verwijderd.

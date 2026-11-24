@@ -1387,6 +1387,7 @@ int ro_world_goto(RoWorld *w, const char *name, int x, int y) {
     w->map_gen++;
     w->warp_cd = 40;
     w->bash_flash_t = 0;
+    memset(w->pops, 0, sizeof w->pops);
     w->talk_npc = -1;
     ro_trace_mark(w, "map", name);   /* no-op without --trace: the map a warp landed on is evidence */
     return 1;
@@ -1563,6 +1564,16 @@ static int ro_pc_vit_def(RoWorld *w, int vit) {
     return v + ro_rand_range(w, 0, hi > 0 ? hi : 0) + vit / 2;
 }
 
+/* Queue a floating number at a world position; the oldest one is replaced when all slots are busy. */
+static void ro_dmg_pop(RoWorld *w, RVec2 pos, int value, int kind) {
+    RoDmgPop *slot = &w->pops[0];
+    for (int i = 0; i < RO_MAX_DMG_POPS; i++) {
+        if (w->pops[i].t <= 0) { slot = &w->pops[i]; break; }
+        if (w->pops[i].t < slot->t) slot = &w->pops[i];
+    }
+    slot->pos = pos; slot->value = value; slot->kind = kind; slot->t = RO_DMG_POP_TICKS;
+}
+
 /* mult_pct: damage multiplier (100 = normal attack); hit_bonus is added to the hit value. */
 static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, const char *skill) {
     RoPlayer *p = &w->player;
@@ -1573,6 +1584,7 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, c
     if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
     if (!crit && !ro_hit_roll(w, p->hit + hit_bonus, m->mlevel + m->agi)) {
         ro_msg(w, "You missed %s.", ro_mon_def(m->type)->name);
+        ro_dmg_pop(w, m->pos, 0, 2);
         return;
     }
     int wmax = p->weapon_atk > 0 ? p->weapon_atk : 0;
@@ -1609,6 +1621,7 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, c
     d = d * (100 - m->def) / 100 - ro_mob_vit_def(w, m->vit);
     if (d < 1) d = 1;
     m->hp -= d;
+    ro_dmg_pop(w, m->pos, d, crit ? 1 : 0);
     sfx(w, mult_pct > 100 ? RO_SFX_BASH : RO_SFX_HIT, m->type);
     if (m->hp > 0) sfx(w, RO_SFX_MON_DAMAGE, m->type);
     ro_msg(w, "%s %s for %d%s", dbl ? "Double Attack!" : skill, ro_mon_def(m->type)->name, d, crit ? " (crit!)" : "");
@@ -1654,6 +1667,7 @@ static void ro_monster_attack(RoWorld *w, RoMonster *m) {
     int d = atk - ro_pc_vit_def(w, vdef) - p->armor_def - ro_refine_armor_def(p->refine_armor) - edef;
     if (d < 1) d = 1;
     p->hp -= d;
+    ro_dmg_pop(w, p->pos, d, 3);
     ro_msg(w, "%s hit you for %d", ro_mon_def(m->type)->name, d);
     if (p->hp <= 0) ro_player_die(w);
 }
@@ -2133,6 +2147,7 @@ static void apply_magic_hit(RoWorld *w, int target, int hits, int matk_pct, int 
         total += d;
     }
     m->hp -= total;
+    ro_dmg_pop(w, m->pos, total, 0);
     sfx(w, RO_SFX_BASH, m->type);
     if (m->hp > 0) sfx(w, RO_SFX_MON_DAMAGE, m->type);
     ro_msg(w, "%s hit %s for %d (%d hits)!", name, ro_mon_def(m->type)->name, total, hits);
@@ -2438,6 +2453,7 @@ int ro_cast_blitz_beat(RoWorld *w, int target, int lv) {
     RoMonster *m = &w->mons[target];
     if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
     m->hp -= total;
+    ro_dmg_pop(w, m->pos, total, 0);
     sfx(w, RO_SFX_BASH, m->type);
     ro_msg(w, "Blitz Beat hit %s for %d (%d hits)!", ro_mon_def(m->type)->name, total, lv);
     if (m->hp <= 0) ro_kill_monster(w, m);
@@ -2494,6 +2510,7 @@ int ro_cast_asura_strike(RoWorld *w, int target, int lv) {
     RoMonster *m = &w->mons[target];
     if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
     m->hp -= d;
+    ro_dmg_pop(w, m->pos, d, 0);
     sfx(w, RO_SFX_BASH, m->type);
     ro_msg(w, "Asura Strike hit %s for %d!", ro_mon_def(m->type)->name, d);
     if (m->hp <= 0) ro_kill_monster(w, m);
@@ -3140,6 +3157,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     if (w->paused) return;
     w->tick++;
     if (w->bash_flash_t > 0) w->bash_flash_t--;
+    for (int i = 0; i < RO_MAX_DMG_POPS; i++) if (w->pops[i].t > 0) w->pops[i].t--;
 
     RoPlayer *p = &w->player;
     int need_recalc = 0;
