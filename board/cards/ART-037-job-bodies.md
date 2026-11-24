@@ -17,7 +17,7 @@ updated: 2026-11-20
 
 De engine kent jobs, maar de speler kan nog de Novice-body tonen. Werk het bestaande WP-B06 uit zonder jobregels, saves of karaktergeslacht te veranderen.
 
-Uitgewerkt plan: [VIJF-WERKPAKKETTEN](../../docs/VIJF-WERKPAKKETTEN.md).
+Uitgewerkt plan: [VIJF-WERKPAKKETTEN](../../docs/archive/VIJF-WERKPAKKETTEN.md).
 Planningbasis `d25b75ab311ca39a458b39f338736d699b103371`. Dit is een uitvoeringskaart, geen implementatiebewijs.
 
 ## Acceptance criteria

@@ -54,7 +54,7 @@ rejected, so a device `log.txt` can tell "no decor" from "decor that failed to l
 | Check | Result |
 |---|---|
 | 8 camera steps, 3 maps (24 frames) | **24/24 distinct** frames; the player sprite turns with the view (yaw 180 shows its back). `shot-<map>-<yaw>.ppm` were compared by SHA-256. |
-| NPCs and shops | Drawn, with the `B: talk to <name>` prompt inside range (Gift Merchant, three Weapon Dealers, Tool Dealer). See [docs/media](../../../docs/media/). |
+| NPCs and shops | Drawn, with the `B: talk to <name>` prompt inside range (Gift Merchant, three Weapon Dealers, Tool Dealer). See [docs/media](../../../docs/media). |
 | Warp portal sprite | Drawn at the warp cell on `prt_fild08` (170,24). |
 | `prt_in` interior | Confirms the open TODO: black wedges where wall geometry should be, at every camera step. |
 | Memory | `init done: VmRSS=14152 kB`, peak `VmHWM=18968 kB`; a 90-tick shot run takes ~2.9 s wall. |

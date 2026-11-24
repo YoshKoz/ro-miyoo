@@ -1,6 +1,6 @@
 # TODO — what is still missing, and what still needs testing
 
-For current assignments, use [BOARD.md](BOARD.md) and [the collaboration rules](docs/SAMENWERKING.md). For the public project overview, see [README remaining work](README.md#remaining-work). This file preserves the 2026-11-13 content audit. Treat its counts and blockers as historical observations.
+For current assignments, use [BOARD.md](../../BOARD.md) and [the collaboration rules](../SAMENWERKING.md). For the public project overview, see [README remaining work](../../README.md#remaining-work). This file preserves the 2026-11-13 content audit. Treat its counts and blockers as historical observations.
 
 Tooling: `tools/ro_save_dump.py` reads every save version the engine writes (v2..v8) and is
 covered by `tools/test_save_dump.py` in `build.sh test` and the `lint` job; the engine/device

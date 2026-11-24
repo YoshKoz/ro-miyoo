@@ -31,7 +31,7 @@ save/reload and eight inventory/input edge scenarios, and checks that injected
 faults are rejected. It never connects to the Miyoo or reads personal saves.
 Evidence is written to a unique `build/hostcheck-*` directory. This is synthetic
 host evidence, not proof of the appearance, performance or audio of real maps.
-See [the combined handoff](docs/shared-host-reconciliation.md).
+See [the combined handoff](docs/archive/shared-host-reconciliation.md).
 
 The following checks need SDL development packages:
 

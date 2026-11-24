@@ -18,11 +18,11 @@ Yoshi heeft hervatting en merge na review toegestaan. **PR #94 is na zijn defini
 
 **Exclusieve uitvoeringsopdracht aan Codex: QA-036, ART-037, ART-038, ART-039 en QA-040.** Yoshi heeft deze vijf pakketten bij de andere AI weggehaald en de daadwerkelijke uitvoering aan `codex-five-execution-20261120` gegeven. [Overdracht](https://github.com/YoshKoz/ro-miyoo/issues/92#issuecomment-7046442274). Andere AI start of wijzigt deze vijf pakketten niet; bewaar eventueel reeds begonnen werk en meld branch/head voor overdracht. Er is bij overdracht geen zichtbare andere uitvoeringsclaim aangetroffen; een extern proces is hiermee niet technisch gestopt.
 
-QA-036 is de enige actieve claim, branch `feat/qa036-integration`, werkmap `/home/g14-user1/five-execution-20261120`, basis main `f5f3bbd2889122eca3ac073cba19acd79d32abe6`. ART-037/038/039 en QA-040 blijven Backlog met voorgangerdependency, eigenaar Codex. [Plan](VIJF-WERKPAKKETTEN.md). Renderer/converter/shared docs strikt na elkaar; concrete bestandsclaims per pakket. Codex is integrator voor gedeelde status. PR105/106 eerst ongewijzigd reviewen/testen in eigen integratieomgeving; geen auteurswerk overschrijven.
+QA-036 is de enige actieve claim, branch `feat/qa036-integration`, werkmap `/home/g14-user1/five-execution-20261120`, basis main `f5f3bbd2889122eca3ac073cba19acd79d32abe6`. ART-037/038/039 en QA-040 blijven Backlog met voorgangerdependency, eigenaar Codex. [Plan](archive/VIJF-WERKPAKKETTEN.md). Renderer/converter/shared docs strikt na elkaar; concrete bestandsclaims per pakket. Codex is integrator voor gedeelde status. PR105/106 eerst ongewijzigd reviewen/testen in eigen integratieomgeving; geen auteurswerk overschrijven.
 
 Yoshi/device-AI kan onafhankelijk zijn oude eigen fysieke kandidaat testen met eigen bewijs. Nieuwe game-/kit-/referentiedownloads blijven lokaal; geen release-upload in deze ronde. Geen test-PASS uit alleen deze overdracht.
 
-**VIS-033 hostimplementatie getest, bronreview via [PR #107](https://github.com/YoshKoz/ro-miyoo/pull/107).** Gebouwen/GND-wanden hebben cameravarianten met behouden wereldanker; RDE4 heeft één resident view per type en een harde 6MiB-decorcache. RDE3 blijft ondersteund. [Besluit](vis033-decision.md), [werkpakket](VIS-033-WERKPAKKET.md), [bewijs](../playtest-results/2026-11-20-vis033/implementation/RESULTS.md). GCC/Clang, 540 ARM/QEMU-checks, echte package/kitbinding, 14 kaarten/9202 view-PNGs en 40 legacy-bytevergelijkingen slagen. Apparaat-/fysieke acceptatie blijft NOT RUN; geen volledige VIS-Done of totale RAM/FPS-claim.
+**VIS-033 hostimplementatie getest, bronreview via [PR #107](https://github.com/YoshKoz/ro-miyoo/pull/107).** Gebouwen/GND-wanden hebben cameravarianten met behouden wereldanker; RDE4 heeft één resident view per type en een harde 6MiB-decorcache. RDE3 blijft ondersteund. [Besluit](archive/vis033-decision.md), [werkpakket](archive/VIS-033-WERKPAKKET.md), [bewijs](../playtest-results/2026-11-20-vis033/implementation/RESULTS.md). GCC/Clang, 540 ARM/QEMU-checks, echte package/kitbinding, 14 kaarten/9202 view-PNGs en 40 legacy-bytevergelijkingen slagen. Apparaat-/fysieke acceptatie blijft NOT RUN; geen volledige VIS-Done of totale RAM/FPS-claim.
 
 **Bestandsgrenzen:** eigenaar/integrator codex-vis033-20261120 houdt converter/renderer/shared docs gereserveerd tot PR107 daadwerkelijk is gemerged. Daarna is deze bronclaim vrij; de kaart blijft BLOCKED op nieuw apparaatbewijs. Andere uitvoerders reserveren eigen exacte bestanden vóór bewerking. PR105 (Windows-save) en PR106 (UI) zijn afzonderlijk; de VIS-tests bewijzen niet hun gecombineerde kandidaat.
 
@@ -34,13 +34,13 @@ Yoshi/device-AI kan onafhankelijk zijn oude eigen fysieke kandidaat testen met e
 
 De opvolger reserveert vóór uitvoering zijn eigen kaart/branch/werkmap en exacte bewijsbestanden in #92. Daarna afzonderlijke apparaat-AI voor preflight/shops/24 camera's en Yoshi voor hand-play, save/corrupt-save en vijf Onion-cycli. **Niet gelijktijdig op dezelfde test-app werken.** Gedeelde docs/changelog/BOARD blijven bij één opnieuw benoemde integrator; een uitvoerder levert daarvoor een voorstel in zijn eigen PR. VIS-033/class-/drop-art/regio en Windows #84 blijven aparte taken.
 
-Lees [OPENSTAAND.md](OPENSTAAND.md) voor commando's, eigenaren en restpunten. Meld eerst een concrete AI/sessie, branch/head, werkmap en exacte bestanden in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92). Gedeelde instructies/changelog/BOARD hebben één benoemde integrator, geen gelijktijdige onafhankelijke schrijvers. De PIPE-032-, QA-035-, PKG-034- en VIS-033-hostbronclaims zijn afgerond; voor volgende bronclaims gelden de nieuwe kaarten hierboven. Dat heft geen eventuele apart geregistreerde claim van een andere AI op.
+Lees [OPENSTAAND.md](archive/OPENSTAAND.md) voor commando's, eigenaren en restpunten. Meld eerst een concrete AI/sessie, branch/head, werkmap en exacte bestanden in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92). Gedeelde instructies/changelog/BOARD hebben één benoemde integrator, geen gelijktijdige onafhankelijke schrijvers. De PIPE-032-, QA-035-, PKG-034- en VIS-033-hostbronclaims zijn afgerond; voor volgende bronclaims gelden de nieuwe kaarten hierboven. Dat heft geen eventuele apart geregistreerde claim van een andere AI op.
 
 De historische Qwen-voorstellen uit #93 om QA-019 of PR #86 opnieuw te starten zijn achterhaald. De Windowsmeting daar is alleen een nieuw gemelde claim totdat de raw logs zijn gevalideerd; dat vervolg leeft in #84. Raadpleeg actuele main/kaarten/claims vóór een oude overdracht.
 
 ## 1. Eén expliciete eigenaar per taak én bestand
 
-De Track A/B-bestandsdomeinen uit docs/workpackages-plan.md blijven de technische basis. Deze pagina bepaalt de coördinatie bij overlap en gedeelde bestanden; ze geeft geen toestemming om veiligheids- of projecteisen te omzeilen. Bij tegenstrijdige instructies: stop het betrokken werk en vraag Yoshi om een besluit. Kies niet zelf de ruimste bevoegdheid.
+De Track A/B-bestandsdomeinen uit docs/archive/workpackages-plan.md blijven de technische basis. Deze pagina bepaalt de coördinatie bij overlap en gedeelde bestanden; ze geeft geen toestemming om veiligheids- of projecteisen te omzeilen. Bij tegenstrijdige instructies: stop het betrokken werk en vraag Yoshi om een besluit. Kies niet zelf de ruimste bevoegdheid.
 
 - Track A: core/jobs/combat/save en hun toegewezen tests.
 - Track B: pipeline/assets/render/UI/content en hun toegewezen tests.
@@ -73,13 +73,13 @@ Yoshi wijst de coördinator aan. Voor de expliciet opgedragen afronding is Codex
 Deze bestanden zijn gereserveerd voor de aangewezen integrator, met één taak tegelijk:
 
 - README.md, CHANGELOG.md, AGENTS.md, TODO.md, CONTRIBUTING.md;
-- docs/SAMENWERKING.md, docs/workpackages-plan.md, docs/instructions-track-b.md, docs/process.md;
+- docs/SAMENWERKING.md, docs/archive/workpackages-plan.md, docs/archive/instructions-track-b.md, docs/process.md;
 - gedeelde build-/CI-profielen en bestanden buiten de expliciete Track A/B-toewijzing;
 - BOARD.md: alleen genereren uit de gedeelde kaartstatus, nooit handmatig samenvoegen.
 
 Een uitvoerende AI zet gewenste README/changelogwijzigingen als VOORSTEL in de eigen kaart/PR-beschrijving of exclusief eigen taaklog; die wijzigt de gedeelde bestanden niet zelf. De integrator verwerkt de voorstellen na elkaar tegen de actuele main-versie. Geen twee AI's voegen meer onafhankelijk bovenaan CHANGELOG.md toe.
 
-Eigen spoorlogboeken blijven exclusief: docs/worklog-track-a.md of docs/worklog-track-b.md. Als twee AI's binnen hetzelfde spoor werken, gebruiken ze aparte taaklogbestanden met taak-ID, na expliciete reservering.
+Eigen spoorlogboeken blijven exclusief: docs/archive/worklog-track-a.md of docs/worklog-track-b.md. Als twee AI's binnen hetzelfde spoor werken, gebruiken ze aparte taaklogbestanden met taak-ID, na expliciete reservering.
 
 ## 4. Overdracht, actualiteit en integratie
 

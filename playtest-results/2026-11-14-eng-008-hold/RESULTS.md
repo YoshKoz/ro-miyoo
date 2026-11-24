@@ -64,7 +64,7 @@ events as hardware. The differences that matter:
 4. SDL delivers events only while its window holds focus; a press dropped for focus reasons leaves the opposite
    symptom (a release without a press), not stickiness.
 
-Full write-up: [`docs/input-injection.md`](../../../docs/input-injection.md).
+Full write-up: [`docs/input-injection.md`](../../docs/archive/input-injection.md).
 
 ## 4. Verdict
 

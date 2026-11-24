@@ -33,4 +33,4 @@ Op dezelfde synthetische fixture haalde main met GCC alle acht referentieframes 
 
 ## Afzonderlijke fysieke sessie
 
-De [observaties van yoshi-01](../playtest-results/2026-11-20-device/b48be28/RESULTS.md) horen bij build `b48be28`. De gecombineerde kandidaat hierboven heeft alleen het hier beschreven automatische bewijs.
+De [observaties van yoshi-01](../../playtest-results/2026-11-20-device/b48be28/RESULTS.md) horen bij build `b48be28`. De gecombineerde kandidaat hierboven heeft alleen het hier beschreven automatische bewijs.

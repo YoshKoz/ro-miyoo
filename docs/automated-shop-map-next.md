@@ -1,6 +1,6 @@
 # AI-opdracht: winkels afronden, daarna mapdekking gericht uitbreiden
 
-> Vervolg: `docs/execute-shop-yaw-results.md` bundelt ronde A van deze opdracht
+> Vervolg: `docs/archive/execute-shop-yaw-results.md` bundelt ronde A van deze opdracht
 > met de meting van de acht camerahoeken en levert één dossier op. Die opdracht
 > is leidend voor de oplevering; de criteria hieronder blijven de inhoudelijke
 > basis.
@@ -137,7 +137,7 @@ Offline op grond van enkele kaarten. Bewaak de afgesproken pre-renewal scope
 Plaats in een nieuwe resultaten-/fix-PR naar main:
 `playtest-results/<datum>-shops-map/<candidate>/`.
 
-- `RESULTS.md` volgens `docs/automated-shops-results.md`.
+- `RESULTS.md` volgens `docs/archive/automated-shops-results.md`.
 - Ongewijzigde ruwe sessielogs met perf/prof, gekoppeld aan testtijdstippen.
 - `transactions.csv`: één rij per actie, met alle voor/na-getallen.
 - `map-coverage.csv`: één rij per gekozen object/NPC/warp en ketenstatus.

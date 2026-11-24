@@ -230,7 +230,7 @@ Lands with [PR #44](https://github.com/YoshKoz/ro-miyoo/pull/44); `main` does no
 - Fixed a false-green in the device shop test: Bash `read` strips a trailing field separator, so the `inv=|` expectation lost its marker and a non-empty inventory matched too. The rows now separate fields with `!`, and three host tests exercise the real reader and matcher.
 - Repaired the device runner: SSH, driver, game and helper exit statuses are no longer swallowed, artifacts must be fresh and owned, the lock is only released after the process is proven gone, and a turned camera with no ground submissions can no longer pass. See [the hardening plan](docs/device-harness-hardening.md).
 - Recorded the measurement for source commit `2537e74` under [the expanded-harness dossier](playtest-results/2026-11-13-expanded-harness/2537e74/RESULTS.md): 181 core checks, 50 harness tests plus fault matrix, 23+15 validator regressions, 22 continuous-route and 3 cold-reload checks, and 271 UI-edge checks over 48 processes per compiler (GCC 15.2.0, Clang 21.1.8).
-- Added [the host basis description](docs/standalone-host.md), [the reconciliation handoff](docs/shared-host-reconciliation.md) and [an index of every pull request](docs/pull-requests.md).
+- Added [the host basis description](docs/archive/standalone-host.md), [the reconciliation handoff](docs/archive/shared-host-reconciliation.md) and [an index of every pull request](docs/archive/pull-requests.md).
 - Result labels stay strict: real converted content is NOT RUN (`build.sh content` exits 77 without assets), the asset-bound `ui` suite is NOT RUN here, and the larger device round has only a dry-run plan. No device, ARM, audio or visual claim follows from this candidate.
 
 ## 2026-11-13 — Interactive test observations
@@ -252,7 +252,7 @@ Lands with [PR #44](https://github.com/YoshKoz/ro-miyoo/pull/44); `main` does no
 - Replaced the engine's GLES2 renderer with software drawing into a 16-bit image. SDL presents that image using the Miyoo's 2D blitter.
 - Added drawing tests, software benchmarks, cached text and ground drawing, and timing information in the performance log.
 - The earlier GL build measured 9.5 fps in the game, 3.16 fps in its sprite benchmark and 58 MB peak resident memory on the device.
-- The software build tested for PR #8 averaged 48.1 fps during play, fell to 34 fps in a combat interval, and used 16.9 MB peak resident memory. See [that report](playtest-results/2026-11-12-pr8/).
+- The software build tested for PR #8 averaged 48.1 fps during play, fell to 34 fps in a combat interval, and used 16.9 MB peak resident memory. See [that report](playtest-results/2026-11-12-pr8).
 - These are separate builds and workloads. The newer integration result above does not replace the older measurements.
 
 ## 2026-11-12 — Stability and packaging

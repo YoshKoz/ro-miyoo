@@ -4,11 +4,11 @@
 
 De veertien-kaartenslice is hostgetest en PR #94 is na de volledige aanvullende eindronde gemerged. GCC/Clang standaard/hostcheck/content/shops/echte UI en de afzonderlijke acht synthetische goldenbeelden per compiler slagen. De baanbonussen, offline-fontterugval en schermafdrukreparatie zijn daarmee hostgeaccepteerd. Zie [het definitieve dossier](../playtest-results/2026-11-20-pr94-final/RESULTS.md) voor bronhashes, ruwe exits en precieze scopes.
 
-PIPE-032 en PKG-034 zijn afgerond: de lokale WSL-SDK werkt en de eerdere ARM-kandidaat staat met kit op de geautoriseerde private release. VIS-033 is nu hostgeïmplementeerd en getest via PR107: cameravarianten, ankers, RDE4/legacyloader en harde 6MiB-decorcache; 540 ARMchecks, 14 kaarten/9202 views, eigen nieuwe package/kit. [Bewijs](../playtest-results/2026-11-20-vis033/implementation/RESULTS.md). De VIS-kaart blijft BLOCKED op daadwerkelijke apparaat-/fysieke acceptatie. Nieuwe uitgebreide downloadupload wacht op aparte toestemming; oude Yoshi-kandidaat blijft intact. PR105/106 zijn afzonderlijk en nog niet in deze testclaim opgenomen. Volg actuele [SAMENWERKING](SAMENWERKING.md) en [OPENSTAAND](OPENSTAAND.md); onderstaande standen zijn historische context.
+PIPE-032 en PKG-034 zijn afgerond: de lokale WSL-SDK werkt en de eerdere ARM-kandidaat staat met kit op de geautoriseerde private release. VIS-033 is nu hostgeïmplementeerd en getest via PR107: cameravarianten, ankers, RDE4/legacyloader en harde 6MiB-decorcache; 540 ARMchecks, 14 kaarten/9202 views, eigen nieuwe package/kit. [Bewijs](../playtest-results/2026-11-20-vis033/implementation/RESULTS.md). De VIS-kaart blijft BLOCKED op daadwerkelijke apparaat-/fysieke acceptatie. Nieuwe uitgebreide downloadupload wacht op aparte toestemming; oude Yoshi-kandidaat blijft intact. PR105/106 zijn afzonderlijk en nog niet in deze testclaim opgenomen. Volg actuele [SAMENWERKING](SAMENWERKING.md) en [OPENSTAAND](archive/OPENSTAAND.md); onderstaande standen zijn historische context.
 
 ## Geplande volgende vijf pakketten
 
-Zie [het concrete plan](VIJF-WERKPAKKETTEN.md) en de vijf kaarten QA-036/ART-037/ART-038/ART-039/QA-040. Volgorde: gezamenlijke integratie, jobbodies, gronddrops, headgear, brede veertien-kaarten-/stress-/kitronde. Nog geen implementatie of nieuwe test-PASS geclaimd. Nieuwe downloadpublicatie uitgesteld op eigenaarverzoek; huidige fysieke kandidaat ongewijzigd.
+Zie [het concrete plan](archive/VIJF-WERKPAKKETTEN.md) en de vijf kaarten QA-036/ART-037/ART-038/ART-039/QA-040. Volgorde: gezamenlijke integratie, jobbodies, gronddrops, headgear, brede veertien-kaarten-/stress-/kitronde. Nog geen implementatie of nieuwe test-PASS geclaimd. Nieuwe downloadpublicatie uitgesteld op eigenaarverzoek; huidige fysieke kandidaat ongewijzigd.
 
 ## Historische stand — 2026-11-13
 
@@ -24,11 +24,11 @@ release candidate; it does not gate ordinary merges or new maps and NPCs. See
 
 Host verification now includes an asset-independent integration suite that drives
 the real `main`/SDL/UI/core/render/save path with generated fixtures:
-`bash tools/hostcheck.sh`. It is described in [the host basis](standalone-host.md)
+`bash tools/hostcheck.sh`. It is described in [the host basis](archive/standalone-host.md)
 and its measurement is recorded under
 [the expanded-harness dossier](../playtest-results/2026-11-13-expanded-harness/2537e74/RESULTS.md),
 with the handoff and the remaining device defects in
-[the reconciliation document](shared-host-reconciliation.md). Both are carried by
+[the reconciliation document](archive/shared-host-reconciliation.md). Both are carried by
 the open candidate, not by `main`. This is synthetic host evidence: real converted
 content, the device, ARM performance, audio and visuals are still NOT RUN.
 
@@ -36,7 +36,7 @@ CI reports only on branches in this repository. A pull request opened from
 `jaaperror/ro-miyoo` shows no checks at all, because this private repository
 queues no workflow run for a fork pull request and offers no approval prompt
 either. Contributors have write access here, so work in a branch here. Every pull
-request is indexed in [the pull-request list](pull-requests.md).
+request is indexed in [the pull-request list](archive/pull-requests.md).
 
 | Milestone | Current state |
 |---|---|
@@ -50,7 +50,7 @@ request is indexed in [the pull-request list](pull-requests.md).
 
 ## 2026-11-13 — placement, warp portals, menu chrome, font
 
-See [TODO.md](../TODO.md) for the audit of what `data.grf` still holds that this slice does not convert, and
+See [TODO.md](archive/TODO-2026-11-13-audit.md) for the audit of what `data.grf` still holds that this slice does not convert, and
 for what is still owed on the device.
 
 - **Decor rotation**: `tools/ro_decor.py` now reads the RSW instance yaw (offset 228) and the node transforms it
@@ -297,7 +297,7 @@ als verify slaagt. Host/QEMU bewijzen geen fysieke graphics/audio/prestaties.
 
 ## Actief groot VIS-033-pakket
 
-Expliciete eigenaaropdracht: [VIS-033-WERKPAKKET.md](VIS-033-WERKPAKKET.md),
+Expliciete eigenaaropdracht: [VIS-033-WERKPAKKET.md](archive/VIS-033-WERKPAKKET.md),
 negen delen A–I, eigenaar/integrator codex-vis033-20261120. Eén branch/kaart,
 geen gelijktijdige edits met de apparaat-AI. Broninventaris14/274/geen ontbrekende
 verwijzingen en eerste 24 defaultspawncaptures uitgevoerd. Gerichte landmarks,

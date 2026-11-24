@@ -77,6 +77,6 @@ bronhashes en de review-reproducer zijn gearchiveerd; uitvoerbare bestanden,
 fonts, assets en synthetische saves zijn niet meegecommit.
 
 De volledige echte route, map/yaw-matrix en duurtest blijven open. Zie de
-[gezamenlijke analyse en vervolgopdracht](../../../docs/shared-host-reconciliation.md).
+[gezamenlijke analyse en vervolgopdracht](../../../docs/archive/shared-host-reconciliation.md).
 YoshKoz' repo is primair; onze fork bewaart code en bewijs. Equipment-WIP is
 uitgesloten en periodieke monitoring blijft gepauzeerd.

@@ -33,7 +33,7 @@ Remaining WP-B09 / TODO section 1. A single prerendered building view is not an 
 
 ## Groot uitvoeringspakket — expliciete opdracht 20 november
 
-Zie [docs/VIS-033-WERKPAKKET.md](../../docs/VIS-033-WERKPAKKET.md): negen delen
+Zie [docs/archive/VIS-033-WERKPAKKET.md](../../docs/archive/VIS-033-WERKPAKKET.md): negen delen
 A–I, één eigenaar/branch, concrete acceptatie en bestandsgrenzen. Basis main
 4d9a5a1da3f732d01ca74cbbbff5c4befd469603; branch feat/vis033-camera-decor;
 werkmap /home/g14-user1/vis033-camera-decor. Claim en integratorbevestiging:

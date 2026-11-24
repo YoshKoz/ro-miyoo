@@ -36,7 +36,7 @@ reproducer or a recorded non-defect.
   press whose release never arrives keeps the player walking across map changes. Evidence:
   `playtest-results/2026-11-14-eng-008-hold/` (120 px of un-released walking in the new map, 0 px after a real
   release).
-- **Injection path** (`docs/input-injection.md`): `keytap`/`rod` write `EV_KEY` records straight to
+- **Injection path** (`docs/archive/input-injection.md`): `keytap`/`rod` write `EV_KEY` records straight to
   `/dev/input/event0` — the device's only input node (`soc:gpio_keys`) — so injection is the same kernel and SDL
   path as hardware. The real difference is that the injector is a separate process: it releases its key on
   `SIGTERM`/`SIGINT`/`SIGHUP`, but `SIGKILL`, an OOM kill, a case deadline or a killed process group leave the key

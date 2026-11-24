@@ -1,6 +1,6 @@
 # Gecoördineerd 2x10 AI Werkpakketten- & Rapportageplan — RO Miyoo
 
-**Verplicht vóór iedere taak:** lees de actuele [docs/SAMENWERKING.md](SAMENWERKING.md) op GitHub main. Die pagina bepaalt reserveringen, exclusieve bestandsgrenzen, één integrator voor gedeelde documentatie en de gezamenlijke afronding van PR #81/#82. Claim geen werk uitsluitend in een lokale branch.
+**Verplicht vóór iedere taak:** lees de actuele [docs/SAMENWERKING.md](../SAMENWERKING.md) op GitHub main. Die pagina bepaalt reserveringen, exclusieve bestandsgrenzen, één integrator voor gedeelde documentatie en de gezamenlijke afronding van PR #81/#82. Claim geen werk uitsluitend in een lokale branch.
 
 Dit document regelt de werkverdeling, bestandsgrenzen en integratie-afspraken om overlap en merge-conflicten te beperken en het vaste rapportageformat tussen de twee samenwerkende AI-agenten op `YoshKoz/ro-miyoo`.
 
@@ -189,7 +189,7 @@ Alle 50 werkpakketten (`WP-A11` t/m `WP-A60`) blijven strikt binnen de bestandsg
 #### `WP-B01` — `TODO §2`: Dynamic Monster Pipeline Integration (`ro_mob_scan.py` -> `ro_assets.sh` & `ro_db.py`)
 - **Doel:** Vervang de hardcoded lijst van 4 monsters (`Poring`, `Pupa`, `Lunatic`, `Drops`) door automatische detectie van alle monsters die op de geconverteerde maps voorkomen.
 - **Taken:**
-  1. Volg [`docs/integration-wp04.md`](./integration-wp04.md) om `tools/ro_mob_scan.py` aan te roepen vanuit `tools/ro_assets.sh` en/of `tools/ro_db.py`.
+  1. Volg [`docs/integration-wp04.md`](integration-wp04.md) om `tools/ro_mob_scan.py` aan te roepen vanuit `tools/ro_assets.sh` en/of `tools/ro_db.py`.
   2. Zorg voor een veilige fallback naar de 4 standaardmonsters wanneer de rAthena `npc/` map niet aanwezig is (zodat CI zonder externe assets groen blijft).
   3. Voeg extra tests toe aan `tools/test_mob_scan.py` voor multi-map filtering over alle 14 Prontera/Izlude-maps.
 - **Bestanden:** `tools/ro_assets.sh`, `tools/ro_db.py`, `tools/ro_mob_scan.py`, `tools/test_mob_scan.py`.

@@ -16,7 +16,7 @@ updated: 2026-11-20
 
 Maak van de vijf rondes één sterk onderbouwde kandidaat, met echte dekking/risicos voor de andere AI in plaats van losse pakketclaims. Dit bouwt voort op QA-035, PKG-034 en VIS-033 en voert afgerond werk niet opnieuw als implementatie op.
 
-Uitgewerkt plan: [VIJF-WERKPAKKETTEN](../../docs/VIJF-WERKPAKKETTEN.md).
+Uitgewerkt plan: [VIJF-WERKPAKKETTEN](../../docs/archive/VIJF-WERKPAKKETTEN.md).
 Planningbasis `d25b75ab311ca39a458b39f338736d699b103371`. Dit is een uitvoeringskaart, geen implementatiebewijs.
 
 ## Acceptance criteria

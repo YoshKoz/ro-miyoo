@@ -2,7 +2,7 @@
 
 Eigenaaropdracht: vijf grote werkpakketten maken en de plannen direct pushen; eerst meer werk, downloads later. Dit document werkt **de vijf nieuwe kaarten** uit, geen tweede onafhankelijk statusbord. Actuele status/eigenaar komt uitsluitend uit board/cards en BOARD. Geen implementatie is met deze planning als PASS of Done aangemerkt.
 
-Basis-main: `d25b75ab311ca39a458b39f338736d699b103371`. Planning/integrator: `codex-five-packages-20261120`. Eigen branch `docs/five-packages-20261120`, werkmap `/home/g14-user1/five-packages-20261120`. [Zichtbare documentatiereservering](https://github.com/YoshKoz/ro-miyoo/issues/92#issuecomment-7046253755). Lees bij iedere hervatting eerst actuele [SAMENWERKING](SAMENWERKING.md), AGENTS en de eigen kaart.
+Basis-main: `d25b75ab311ca39a458b39f338736d699b103371`. Planning/integrator: `codex-five-packages-20261120`. Eigen branch `docs/five-packages-20261120`, werkmap `/home/g14-user1/five-packages-20261120`. [Zichtbare documentatiereservering](https://github.com/YoshKoz/ro-miyoo/issues/92#issuecomment-7046253755). Lees bij iedere hervatting eerst actuele [SAMENWERKING](../SAMENWERKING.md), AGENTS en de eigen kaart.
 
 ## Waar we beginnen
 
@@ -14,11 +14,11 @@ Yoshi/device-AI blijft op zijn oorspronkelijke benoemde 4d9a-kandidaat testen. D
 
 | Volgorde | Kaart | Levert op | Vooraf klaar |
 |---|---|---|---|
-| 1 | [QA-036](../board/cards/QA-036-combined-candidate.md) | Gezamenlijke kandidaat van Windows-save, HUD en camerafix | geen; begin met read-only PRreview |
-| 2 | [ART-037](../board/cards/ART-037-job-bodies.md) | Zichtbare job-sprites met stabiele hoofdankers en paletten | QA-036 |
-| 3 | [ART-038](../board/cards/ART-038-ground-drops.md) | Echte grond-sprites voor drops met veilige itemfallback | ART-037 |
-| 4 | [ART-039](../board/cards/ART-039-headgear.md) | Headgear zichtbaar op de speler met correcte laagankers | ART-038 |
-| 5 | [QA-040](../board/cards/QA-040-full-slice-closeout.md) | Veertien-kaarten-eindronde en één herleidbare overdrachtskandidaat | ART-039 |
+| 1 | [QA-036](../../board/cards/QA-036-combined-candidate.md) | Gezamenlijke kandidaat van Windows-save, HUD en camerafix | geen; begin met read-only PRreview |
+| 2 | [ART-037](../../board/cards/ART-037-job-bodies.md) | Zichtbare job-sprites met stabiele hoofdankers en paletten | QA-036 |
+| 3 | [ART-038](../../board/cards/ART-038-ground-drops.md) | Echte grond-sprites voor drops met veilige itemfallback | ART-037 |
+| 4 | [ART-039](../../board/cards/ART-039-headgear.md) | Headgear zichtbaar op de speler met correcte laagankers | ART-038 |
+| 5 | [QA-040](../../board/cards/QA-040-full-slice-closeout.md) | Veertien-kaarten-eindronde en één herleidbare overdrachtskandidaat | ART-039 |
 
 Er is één actief implementatiepakket per AI. QA-036 is startbaar als read-only review/testvoorbereiding; de vier volgende kaarten staan Backlog met de voorganger als afhankelijkheid. Ze zijn **niet allemaal tegelijk geclaimd**. Exclusieve uitvoerder is nu codex-five-execution-20261120 op expliciete eigenaaroverdracht; andere AI start deze vijf pakketten niet. Alleen QA-036 is actief geclaimd. Een andere AI neemt geen pakket over zonder zichtbare overdracht.
 

@@ -127,7 +127,7 @@ There is **no complete physical playtest of current main**. Historical device ev
 The [2026-11-15 device attempt](playtest-results/2026-11-15-device-route/ca4e4718/RESULTS.md)
 did not present a first frame and reported full `/config` storage and low free RAM. That is the
 last recorded condition, not a fresh measurement. Recheck it before another device run.
-[Progress](docs/progress.md) and [playtest results](playtest-results/) retain evidence for specific
+[Progress](docs/progress.md) and [playtest results](playtest-results) retain evidence for specific
 builds; those results do not automatically apply to later changes.
 
 ## Build and install on Miyoo
@@ -192,8 +192,8 @@ attach them to a release.
    travel/combat feel, save/reload, repeated Onion launches and audio by listening. M01–M06
    physical acceptance remains incomplete.
 
-[Track B's work packages](docs/instructions-track-b.md) describe the pipeline/UI work.
-[TODO.md](TODO.md) contains the older asset audit and open visual issues;
+[Track B's work packages](docs/archive/instructions-track-b.md) describe the pipeline/UI work.
+[TODO.md](docs/archive/TODO-2026-11-13-audit.md) contains the older asset audit and open visual issues;
 [BOARD.md](BOARD.md) holds task ownership and acceptance criteria. Some historical statuses
 still need reconciliation with the later Track A merges.
 

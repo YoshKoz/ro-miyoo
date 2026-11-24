@@ -1,6 +1,6 @@
 # Actueel stappenplan en samenwerking
 
-Stand 20 november 2026. Gelezen basis-main voor PKG-034 `9951140e532387350f3b1ad7bd9716ca7f2a64ab`. Vaste startpagina: [SAMENWERKING.md](SAMENWERKING.md). Taakstatus leeft in de [kaarten/BOARD](../BOARD.md); dit document geeft uitvoerroute en grenzen, geen tweede onafhankelijke takenlijst.
+Stand 20 november 2026. Gelezen basis-main voor PKG-034 `9951140e532387350f3b1ad7bd9716ca7f2a64ab`. Vaste startpagina: [SAMENWERKING.md](../SAMENWERKING.md). Taakstatus leeft in de [kaarten/BOARD](../../BOARD.md); dit document geeft uitvoerroute en grenzen, geen tweede onafhankelijke takenlijst.
 
 ## Eerstvolgende actie: fysieke feedback van Yoshi
 
@@ -23,13 +23,13 @@ De eerdere 8–12-pakkettenraming was een schatting voor deze eerste stabiele sl
 
 ## VIS-033 — nieuw hostresultaat en overdracht
 
-[PR107](https://github.com/YoshKoz/ro-miyoo/pull/107) implementeert cameragerichte gebouwen/muren en een begrensde RDE4-cache; RDE3 blijft werken. [Eigen bewijs](../playtest-results/2026-11-20-vis033/implementation/RESULTS.md): GCC/Clang standaard/hostcheck/content/shops/UI32, afzonderlijk acht goldens per compiler, 540 ARMchecks, echte package/kitbinding en alle 14 kaarten/9202 view-PNGs. Vijf vaste checkpoints×acht hoeken voor/na; 40/40 legacyframes bytegelijk. Hoogste gemeten host-decorcache 2984626 bytes, geen totale Miyoo-RAM-claim. Nieuw pakket circa 534MiB, fysiek NOT RUN. VIS blijft BLOCKED op apparaatacceptatie.
+[PR107](https://github.com/YoshKoz/ro-miyoo/pull/107) implementeert cameragerichte gebouwen/muren en een begrensde RDE4-cache; RDE3 blijft werken. [Eigen bewijs](../../playtest-results/2026-11-20-vis033/implementation/RESULTS.md): GCC/Clang standaard/hostcheck/content/shops/UI32, afzonderlijk acht goldens per compiler, 540 ARMchecks, echte package/kitbinding en alle 14 kaarten/9202 view-PNGs. Vijf vaste checkpoints×acht hoeken voor/na; 40/40 legacyframes bytegelijk. Hoogste gemeten host-decorcache 2984626 bytes, geen totale Miyoo-RAM-claim. Nieuw pakket circa 534MiB, fysiek NOT RUN. VIS blijft BLOCKED op apparaatacceptatie.
 
 Oud testpakket/kit: [private release](https://github.com/YoshKoz/ro-miyoo/releases/tag/playtest-20261120-4d9a5a1d), ongewijzigd. Nieuwe kandidaat/kit/checkpoint-/beeldbundel is lokaal gereed; extra private upload wacht op afzonderlijke expliciete toestemming na automatische afwijzing. Rond oude en nieuwe apparaatproeven apart af. Na merge107 is Codex' bronclaim vrij; device-AI claimt eigen bewijs, geen gedeelde bron/docs tegelijk wijzigen.
 
 ## Eerder bewezen resultaat
 
-[Definitief PR94-dossier](../playtest-results/2026-11-20-pr94-final/RESULTS.md): 35 gerichte uitvoeringen PASS op de uiteindelijke code. GCC/Clang -Werror standaard, 199/199 contentchecks, echte shops, directe hostcheck, echte UI32/32, normale/-O tooling/bord/inputtests, screenshotregressies en ShellCheck. De echte UI slaat goldens met echte maps bewust over; daarom zijn per compiler **apart alle acht synthetische goldens PASS**. Geen baselinewijziging.
+[Definitief PR94-dossier](../../playtest-results/2026-11-20-pr94-final/RESULTS.md): 35 gerichte uitvoeringen PASS op de uiteindelijke code. GCC/Clang -Werror standaard, 199/199 contentchecks, echte shops, directe hostcheck, echte UI32/32, normale/-O tooling/bord/inputtests, screenshotregressies en ShellCheck. De echte UI slaat goldens met echte maps bewust over; daarom zijn per compiler **apart alle acht synthetische goldens PASS**. Geen baselinewijziging.
 
 De synthetische golden-only-run bewaart raw exit2/34 van36: alleen een shop-NPC en een echte-mapreis ontbreken in de synthetische dataset. Dat is geen volledige UI-PASS; daarvoor is de aparte echte UI32/32-run. De oude overdracht met eindronde NOT RUN blijft als historische meting bewaard; die eindronde is nu daadwerkelijk afgerond.
 
@@ -103,7 +103,7 @@ raw-bewijs en fysieke gates zijn niet door SDK-opbouw opgelost.
 Afgerond via PR #100: Codex heeft een private-kitworkflow geleverd met native wegwerpsaves,
 actuele routes/prijzen, sessie-/build-/launcher/lib-identiteiten, onveranderde captures,
 statevergelijkingen en beperkte GitHub-export. Uitvoering en grenzen staan in
-[PLAYTEST-AI.md](PLAYTEST-AI.md); status Done en testbewijs in de QA-035-kaart. Dit verandert
+[PLAYTEST-AI.md](../PLAYTEST-AI.md); status Done en testbewijs in de QA-035-kaart. Dit verandert
 geen spelgedrag en levert hier geen ARM-build of fysieke PASS op.
 
 Volgende AI: lees altijd eerst actuele SAMENWERKING en #92, dan PLAYTEST-AI.
@@ -114,8 +114,8 @@ basistest of mechanisch consistent dossier sluit niet alle overige kaarten.
 
 QA-035-geaccepteerd via [PR #100](https://github.com/YoshKoz/ro-miyoo/pull/100): 35 brede + 11 gerichte hostuitvoeringen PASS, waaronder
 36 nieuwe bewijstests normaal/-O en vijf native fixture-roundtrips per compiler.
-Bewijs: [QA-035](../playtest-results/2026-11-20-qa035/RESULTS.md). Nieuwe fysieke
-uitvoerhandleiding: [PLAYTEST-AI.md](PLAYTEST-AI.md). Kitvoorbereiding is hostwerk;
+Bewijs: [QA-035](../../playtest-results/2026-11-20-qa035/RESULTS.md). Nieuwe fysieke
+uitvoerhandleiding: [PLAYTEST-AI.md](../PLAYTEST-AI.md). Kitvoorbereiding is hostwerk;
 PKG-034 is inmiddels Done via #102; apparaat-/fysieke kaarten blijven open. De werkelijke merge is bevestigd; de bronclaim is vrij. Een nieuwe integrator
 wordt vóór gedeelde documentwijzigingen zichtbaar benoemd.
 
