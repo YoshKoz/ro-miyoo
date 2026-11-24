@@ -298,8 +298,6 @@ typedef struct {
     int respawn_cd;                /* ticks until respawn */
     int spawn_tx, spawn_ty;        /* tile coords */
     int anim_t;
-    int step_dx, step_dy;          /* transient: direction of the current D-pad step */
-    float step_px;                 /* transient: px walked in it; a tap finishes one cell (RO_TILE) */
     int anim_frame;
     int wander_t;
     int wander_dir;
@@ -321,6 +319,8 @@ typedef struct {
     RVec2 pos;                    /* px, top-left of 48x48 sprite */
     int facing;
     int anim_frame, anim_t;
+    int step_dx, step_dy;          /* transient: direction of the current D-pad step */
+    float step_px;                 /* transient: px walked in it; a tap finishes one cell (RO_TILE) */
     int hp, max_hp, sp, max_sp;
     int level, job_level;
     int exp, exp_next;
