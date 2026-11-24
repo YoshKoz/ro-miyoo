@@ -31,6 +31,8 @@
 #define RO_BASH_SP 8
 #define RO_BASH_CD 60                /* ticks (1.5 s) */
 #define RO_BASH_FLASH_TICKS 16       /* ticks (0.4 s) */
+#define RO_MAX_DMG_POPS 8            /* floating damage numbers alive at once */
+#define RO_DMG_POP_TICKS 36          /* ticks (0.9 s) */
 #define RO_MAGNUM_SP 30
 #define RO_MAGNUM_CD 80              /* ticks (2.0 s) */
 #define RO_MAGNUM_BUFF_TICKS 400     /* ticks (10.0 s +20% fire weapon bonus) */
@@ -237,6 +239,8 @@ enum {
 };
 
 typedef struct { float x, y; } RVec2;
+/* A floating damage number. kind: 0 monster takes damage, 1 critical, 2 miss, 3 player takes damage. */
+typedef struct { RVec2 pos; int value, kind, t; } RoDmgPop;
 
 /* Sound events the simulation raises; the platform layer (engine/audio.c) maps them to the client's wav files. */
 enum { RO_SFX_SWING = 0, RO_SFX_HIT, RO_SFX_BASH, RO_SFX_MON_ATTACK, RO_SFX_MON_DAMAGE, RO_SFX_MON_DIE, RO_SFX_HEAL,
@@ -390,6 +394,7 @@ typedef struct {
     RoSfx sfx[RO_MAX_SFX];
     RVec2 bash_flash_pos;
     int bash_flash_t;              /* transient hit effect, in ticks */
+    RoDmgPop pops[RO_MAX_DMG_POPS]; /* transient, never saved */
 } RoWorld;
 
 /* Input fed to the core once per tick. Held flags are level; action flags

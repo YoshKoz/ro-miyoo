@@ -1196,6 +1196,20 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         sg_ellipse_blend(scr, fx, fy, 12 + elapsed, 6 + elapsed / 2, sg_rgb(255, 176, 48), alpha);
         sg_ellipse_blend(scr, fx, fy, 6 + elapsed / 2, 3 + elapsed / 3, sg_rgb(255, 250, 210), alpha);
     }
+    for (int i = 0; i < RO_MAX_DMG_POPS; i++) {
+        const RoDmgPop *dp = &w->pops[i];
+        if (dp->t <= 0) continue;
+        char num[16];
+        if (dp->kind == 2) snprintf(num, sizeof num, "Miss"); else snprintf(num, sizeof num, "%d", dp->value);
+        int rise = (RO_DMG_POP_TICKS - dp->t) * 22 / RO_DMG_POP_TICKS;
+        int fx = (int)floorf(cam_x(&cam, dp->pos.x + 24, dp->pos.y + 40)) - 8;
+        int fy = (int)floorf(cam_y(&cam, dp->pos.x + 24, dp->pos.y + 40)) - 44 - rise;
+        float cr = 1, cg = 1, cb = 1;                       /* hit: white */
+        if (dp->kind == 1) { cr = 1; cg = 0.85f; cb = 0.2f; }       /* critical: gold */
+        else if (dp->kind == 2) { cr = 0.7f; cg = 0.7f; cb = 0.7f; } /* miss: grey */
+        else if (dp->kind == 3) { cr = 1; cg = 0.35f; cb = 0.35f; }  /* player hurt: red */
+        text_line(r, num, (float)fx, (float)fy, cr, cg, cb);
+    }
     prof_mark(r, RP_SPRITE, &prof_t); /* sprites + HP bars */
 
     /* HUD: the select/create screens show the world as a backdrop only, so they turn this off. */

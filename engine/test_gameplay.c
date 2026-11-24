@@ -328,6 +328,35 @@ int main(void) {
     memset(&bash, 0, sizeof bash);
     bash.skill = 1;
 
+    /* --- floating damage numbers --- */
+    if (!ro_world_new(&w, MAP)) return 2;
+    {
+        RoInput hit; memset(&hit, 0, sizeof hit); hit.attack = 1;
+        w.mons[0].attack_cd = 1000;                 /* the Fabre must not answer inside this block */
+        int hp0 = w.mons[0].hp, live = 0;
+        for (int i = 0; i < RO_MAX_DMG_POPS; i++) live += w.pops[i].t > 0;
+        CHECK(live == 0, "damage pops: none on a fresh map");
+        int popped = 0, value = 0, kind = -1;
+        for (int n = 0; n < 40 && !popped; n++) {
+            w.player.attack_cd = 0;
+            ticks(&w, 1, &hit);
+            for (int i = 0; i < RO_MAX_DMG_POPS; i++)
+                if (w.pops[i].t > 0) { popped = 1; value = w.pops[i].value; kind = w.pops[i].kind; }
+        }
+        CHECK(popped, "damage pops: an attack queues a floating number");
+        if (kind == 2) CHECK(value == 0, "damage pops: a miss shows no damage value");
+        else CHECK(value == hp0 - w.mons[0].hp && kind <= 1, "damage pops: the number is the damage dealt");
+        ticks(&w, RO_DMG_POP_TICKS + 1, &none);
+        live = 0;
+        for (int i = 0; i < RO_MAX_DMG_POPS; i++) live += w.pops[i].t > 0;
+        CHECK(live == 0, "damage pops: they expire after RO_DMG_POP_TICKS");
+        for (int i = 0; i < 3 * RO_MAX_DMG_POPS; i++) { w.player.attack_cd = 0; ticks(&w, 1, &hit); }
+        live = 0;
+        for (int i = 0; i < RO_MAX_DMG_POPS; i++) live += w.pops[i].t > 0;
+        CHECK(live <= RO_MAX_DMG_POPS, "damage pops: the pool never overflows");
+        ro_world_free(&w);
+    }
+
     /* --- regeneration --- */
     if (!ro_world_new(&w, MAP)) return 2;
     w.n_mons = 0;                                   /* nothing may hurt the player in this block */
