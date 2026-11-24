@@ -23,7 +23,7 @@ Source of truth, in descending order: current owner instructions and issue/PR di
 | Issue | Suggested coordination, **not an assignment** |
 |---|---|
 | #132 | Device RAM/map load-time measurement: Yoshi's physical-device access; local agents can prepare measurement scripts only when coordinated. Owner's reported 14-map idle device result is not a current-main or warp/combat validation. |
-| #133 | Physical 20-warp soak: Yoshi; PR #142 proposes a separate *offline* soak, not a device substitute. |
+| #133 | Physical 20-warp soak: Yoshi. `tools/devtest.py warps` was already merged in PR #122 but has not yet run on-device; PR #142 is open and ready for review, and proposes a separate *offline* soak, not a device substitute. |
 | #134 | Strong first candidate for Jaap's local agent: same-map warp and monster 1261 converter bugs in `tools/ro_db.py` with regression fixtures and `mapcheck --conv`, only after issue claim/owner agreement. Off-set warps intentionally omitted must remain omitted. |
 | #135 | Agree the intended region-1 NPC/shop subset and gate policy *before* altering counts or weakening checks. This is a product decision, not merely a failing-test repair. |
 | #136 | Automated input/damage/Bash regressions may be developed remotely; feel and responsiveness require device playtesting by Yoshi. |
