@@ -17,8 +17,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from device_evidence import (driver_rows, game_log, parse_save, same_saved_state,
-                             validate_full_route, validate_shop, yaw_log)
-from devtest import ROOT, Runner, main, make_route, plan, route_command
+                             validate_full_route, validate_shop, validate_warp_soak, yaw_log)
+from devtest import ROOT, SOAK_WARPS, Runner, main, make_route, make_warp_soak, plan, route_command
 
 
 def log():
@@ -176,6 +176,49 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn("go 9 8 warp", commands)
         self.assertIn("go 3 4 warp", commands)
         self.assertEqual(commands.count("tap 108"), 2)
+
+    def test_warp_soak_alternates_town_and_interior(self):
+        town = {"warps": [{"x": 1, "y": 1, "dest": "prt_in", "dx": 50, "dy": 50},
+                          {"x": 9, "y": 8, "dest": "prt_in", "dx": 5, "dy": 5}]}
+        interior = {"tool": {"x": 5, "y": 6},
+                    "warps": [{"x": 49, "y": 49, "dest": "prontera", "dx": 1, "dy": 2},
+                              {"x": 3, "y": 4, "dest": "prontera", "dx": 9, "dy": 9}]}
+        spec = make_warp_soak(town, interior)
+        commands = [r["send"] for r in spec["steps"]]
+        for command in commands:
+            route_command(command)
+        # The Tool Dealer door (already walked by the full route) and the exit of the room it opens into.
+        self.assertEqual([c for c in commands if c.startswith("go ")],
+                         ["go 9 8 warp", "go 3 4 warp"] * (SOAK_WARPS // 2))
+        labels = [r.get("checkpoint", "") for r in spec["steps"]]
+        self.assertEqual([x for x in labels if x][-1], f"warp-{SOAK_WARPS:02}")
+        with self.assertRaises(ValueError):
+            make_warp_soak({"warps": []}, interior)
+        self.assertEqual([c["kind"] for c in plan("warps")], ["warps"])
+
+    def test_warp_soak_validation(self):
+        n = 4
+        labels = ["start-town"] + [f"warp-{i:02}" for i in range(1, n + 1)]
+        rows = [state()] + [state("prt_in" if i % 2 else "prontera") for i in range(1, n + 1)]
+        commands = ["st"] * len(rows)
+        text = log()
+        result = validate_warp_soak(commands, rows, labels, text, n)
+        self.assertEqual((result["warps"], result["min_fps"], len(result["samples"])), (n, 60.0, 7))
+        faults = {
+            "stuck in town": (lambda r, t: r[3].update(map="prontera"), text),
+            "gold changed": (lambda r, t: r[2].update(gold=1), text),
+            "low fps": (lambda r, t: None, text.replace("t=40s fps=60.0", "t=40s fps=29.9")),
+            "RSS over budget": (lambda r, t: None, text.replace("VmHWM=21000", "VmHWM=49152", 1)),
+            "no active window": (lambda r, t: None, "\n".join(l for l in text.splitlines()
+                                                                if not l.startswith("perf t=") or "t=10s" in l)),
+        }
+        for name, (mutate, bad_text) in faults.items():
+            bad = copy.deepcopy(rows)
+            mutate(bad, bad_text)
+            with self.subTest(name), self.assertRaises(ValueError):
+                validate_warp_soak(commands, bad, labels, bad_text, n)
+        with self.assertRaises(ValueError):
+            validate_warp_soak(commands, rows, labels[:-1] + ["warp-09"], text, n)
 
     def test_dry_run_has_no_transport(self):
         with contextlib.redirect_stdout(io.StringIO()):

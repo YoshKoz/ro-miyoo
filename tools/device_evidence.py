@@ -4,6 +4,12 @@ import math
 import re
 
 
+PERF_LINE = re.compile(r"perf t=(\d+)s fps=([0-9.]+) worst_frame=(\d+)ms VmRSS=(\d+) kB "
+                       r"VmHWM=(\d+) kB MemAvailable=(-?\d+) kB mons=(\d+)"
+                       r"(?: map=([a-z0-9_]+) yaw=(\d+))?")
+WARP_SOAK_MAPS = ("prontera", "prt_in")
+
+
 def require(ok, reason):
     if not ok:
         raise ValueError(reason)
@@ -26,10 +32,7 @@ def yaw_log(text, run_id, active_seconds=60, expected_map=None, expected_yaw=Non
     profiles = {}
     for line in text.splitlines():
         if line.startswith("perf "):
-            m = re.fullmatch(
-                r"perf t=(\d+)s fps=([0-9.]+) worst_frame=(\d+)ms VmRSS=(\d+) kB "
-                r"VmHWM=(\d+) kB MemAvailable=(-?\d+) kB mons=(\d+)"
-                r"(?: map=([a-z0-9_]+) yaw=(\d+))?", line)
+            m = PERF_LINE.fullmatch(line)
             require(m is not None, "malformed perf sample")
             t, fps, worst, rss, hwm, available, mons = map(float, m.groups()[:7])
             require(expected_map is None or m.group(8) == expected_map, "wrong/missing runtime map")
@@ -170,6 +173,41 @@ def validate_full_route(commands, rows, labels, price):
             del expected["501"]
         require(state["gold"] == start["gold"] - count * price and state["inv"] == expected,
                 f"route transaction mismatch at {name}")
+
+
+def validate_warp_soak(commands, rows, labels, text, warps):
+    """Region gate on the device: `warps` consecutive town/interior warps, nothing else changes, fps and RSS hold."""
+    require(len(commands) == len(rows) == len(labels), "checkpoint/reply count mismatch")
+    required = ["start-town"] + [f"warp-{i:02}" for i in range(1, warps + 1)]
+    require([label for label in labels if label] == required, "missing/reordered warp checkpoints")
+    points = {}
+    for command, row, label in zip(commands, rows, labels):
+        if label:
+            require(command == "st", "warp checkpoint must be a fresh state read")
+            points[label] = row
+    start = points["start-town"]
+    require(start["map"] == WARP_SOAK_MAPS[0], "warp soak did not start in town")
+    for i, label in enumerate(required[1:], 1):
+        state = points[label]
+        require(state["map"] == WARP_SOAK_MAPS[i % 2], f"{label}: expected {WARP_SOAK_MAPS[i % 2]}, "
+                                                        f"on {state['map']}")
+        require(state["gold"] == start["gold"] and state["inv"] == start["inv"] and state["hp"] > 0,
+                f"{label}: state changed during travel")
+    samples = []
+    for line in text.splitlines():
+        if line.startswith("perf "):
+            m = PERF_LINE.fullmatch(line)
+            require(m is not None, "malformed perf sample")
+            t, fps, worst, rss, hwm = map(float, m.groups()[:5])
+            require(all(math.isfinite(v) for v in (t, fps, worst, rss, hwm)), "nonfinite sample")
+            require(0 < rss <= hwm < 49152, "invalid RSS/HWM or >=48 MiB")
+            samples.append({"t_s": int(t), "fps": fps, "worst_frame_ms": worst, "VmRSS_kB": rss, "VmHWM_kB": hwm,
+                            "map": m.group(8), "warmup": not samples})
+    active = [s["fps"] for s in samples if not s["warmup"]]
+    require(bool(active), "no perf window after warm-up")
+    require(all(30 <= fps <= 1000 for fps in active), "active fps outside target")
+    return {"warps": warps, "min_fps": min(active), "max_VmHWM_kB": max(s["VmHWM_kB"] for s in samples),
+            "samples": samples}
 
 
 def same_saved_state(left, right):
