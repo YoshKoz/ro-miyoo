@@ -7,15 +7,15 @@ no trees and its ground lightmap shows their shadows as dark blocks. This tool f
   ro_decor.py <rawmaps/MAP/manifest.json> --out assets [--ppu 5.2] [--prefix 나무잡초꽃/ ...]
 
 Reads the models and textures that `extract-grf.mjs --maps` already unpacked (see the manifest),
-renders each distinct transformed model at eight camera directions and writes:
+renders each distinct transformed model at 16 camera directions (--views) and writes:
 
-  <out>/decor/<map>/<n>-<yaw>.png  one RGBA billboard per direction (0..7)
+  <out>/decor/<map>/<n>-<yaw>.png  one RGBA billboard per direction (0..15)
   <out>/decor/<map>/<n>.png        one image for flat/near-round types
   <out>/maps/<map>.rdec      placements (format below)
 
 .rdec, little-endian (default RDE4):
   "RDE4", u16 n_types, u16 n_inst
-  n_types x { u16 views (1 or 8), views x the 14-byte record below }
+  n_types x { u16 views (1, 8 or 16), views x the 14-byte record below }
   n_inst x the unchanged instance record below
   --views 1 writes the legacy layout:
   "RDE3", u16 n_types, u16 n_inst
@@ -229,7 +229,8 @@ def model_extent(model) -> tuple[float, float, float]:
     return float(ext[0]), float(ext[1]), float(ext[2])
 
 
-def render_model(model, tex_path, ppu, rot=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0), flat=False, pad=2, view_step=0):
+def render_model(model, tex_path, ppu, rot=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0), flat=False, pad=2, view_step=0,
+                 n_views=8):
     """Z-buffered render of one model instance. A billboard is an oblique view: ground point (e, n) lands at
     (e, -n) * ppu exactly as the plan-view ground does, and height goes up the screen by HEIGHT_K. A flat model is
     a plan view centred on the position. Returns (RGBA image, (anchor_x, anchor_y), (footprint_w, footprint_d))
@@ -244,14 +245,14 @@ def render_model(model, tex_path, ppu, rot=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0
                 cache[name] = np.array(Image.open(p).convert("RGBA")) if p else None
             uv = np.array([n["tv"][t] for t in ti]) if n["tv"] else np.zeros((3, 2))
             tris.append((w[list(vi)], uv, cache[name], None))
-    return render_tris(tris, ppu, flat, pad, view_step)
+    return render_tris(tris, ppu, flat, pad, view_step, n_views)
 
 
-def render_tris(tris, ppu, flat=False, pad=2, view_step=0):
+def render_tris(tris, ppu, flat=False, pad=2, view_step=0, n_views=8):
     """Rasterise [(3x3 east/north/up verts relative to the anchor, 3x2 uv, RGBA texture, rgb tint or None)] the way
     render_model describes."""
-    if type(view_step) is not int or not 0 <= view_step < 8:
-        raise ValueError("view_step must be 0..7")
+    if type(view_step) is not int or not 0 <= view_step < n_views or n_views not in (8, 16):
+        raise ValueError("view_step must be 0..n_views-1 (8 or 16 views)")
     if flat and view_step:
         raise ValueError("flat ground quads rotate in the engine, not in the converter")
     if not tris:
@@ -263,8 +264,11 @@ def render_tris(tris, ppu, flat=False, pad=2, view_step=0):
         e, n, u = p[:, 0], p[:, 1], p[:, 2]
         # Same clockwise screen-space turn as view.h: world +y is south,
         # while model +n is north. Rotate after the complete instance transform.
-        c = (1, math.sqrt(.5), 0, -math.sqrt(.5), -1, -math.sqrt(.5), 0, math.sqrt(.5))[view_step]
-        s = (0, math.sqrt(.5), 1, math.sqrt(.5), 0, -math.sqrt(.5), -1, -math.sqrt(.5))[view_step]
+        if n_views == 8:   # the exact table the 8-view assets were made with
+            c = (1, math.sqrt(.5), 0, -math.sqrt(.5), -1, -math.sqrt(.5), 0, math.sqrt(.5))[view_step]
+            s = (0, math.sqrt(.5), 1, math.sqrt(.5), 0, -math.sqrt(.5), -1, -math.sqrt(.5))[view_step]
+        else:              # 22.5-degree steps, the same angles as view.h's RO_VIEW_COS/SIN
+            c, s = math.cos(view_step * math.pi / 8), math.sin(view_step * math.pi / 8)
         e, n = c * e + s * n, c * n - s * e
         return e * ppu, -(n + u * k) * ppu, u - n * k
 
@@ -476,7 +480,8 @@ def main():
     ap.add_argument("manifest", help="rawmaps/<map>/manifest.json written by extract-grf.mjs --maps")
     ap.add_argument("--out", default="assets", help="assets dir (writes decor/<map>/ and maps/<map>.rdec)")
     ap.add_argument("--ppu", type=float, default=5.2, help="pixels per RO world unit (5.2 = 52 px GND cell)")
-    ap.add_argument("--views", type=int, choices=(1, 8), default=8, help="camera views; 1 writes legacy RDE3")
+    ap.add_argument("--views", type=int, choices=(1, 8, 16), default=16,
+                    help="camera views (16 = every 22.5-degree camera step); 1 writes legacy RDE3")
     ap.add_argument("--prefix", action="append", default=None,
                     help="only models whose path starts with this (default: 나무잡초꽃/ 외부소품/ 프론테라/ 내부소품/)")
     ap.add_argument("--exclude", action="append", default=None,
@@ -525,17 +530,19 @@ def main():
         rel = tuple(round(s / u, 2) for s in sc)
         key = (name.lower(), tilt, rel, flat)
         if key not in types:
-            steps = range(8) if a.views == 8 and not flat and not name.startswith(ROUND_PREFIXES) else range(1)
+            steps = range(a.views) if a.views > 1 and not flat and not name.startswith(ROUND_PREFIXES) else range(1)
+            nv = max(a.views, 8)
             try:
-                results = [render_model(model, tex_path, a.ppu, tilt, rel, flat, view_step=v) for v in steps]
+                results = [render_model(model, tex_path, a.ppu, tilt, rel, flat, view_step=v, n_views=nv) for v in steps]
                 if any(r is None for r in results):
                     raise ValueError("empty model")
                 # One shared PPU factor for every direction: no view-dependent world scale.
-                limit = 1024 if a.views == 8 else MAX_BITMAP
+                limit = 1024 if a.views > 1 else MAX_BITMAP
                 largest = max(max(r[0].size) for r in results)
                 shrink = min(1.0, limit / largest * 0.98) if largest > limit else 1.0
                 if shrink < 1.0:
-                    results = [render_model(model, tex_path, a.ppu * shrink, tilt, rel, flat, view_step=v) for v in steps]
+                    results = [render_model(model, tex_path, a.ppu * shrink, tilt, rel, flat, view_step=v, n_views=nv)
+                               for v in steps]
             except (ValueError, struct.error, IndexError) as e:
                 print(f"skip {name}: {e}", file=sys.stderr)
                 skipped[name] = skipped.get(name, 0) + 1
@@ -552,14 +559,14 @@ def main():
     walls, same = 0, {}
     for e, n, _foot, tris in gnd_walls(root / man["files"]["gnd"], tex_path, gat_blocked(root / man["files"]["gat"])):
         steps = range(a.views)
-        results = [render_tris(tris, a.ppu, view_step=v) for v in steps]
+        results = [render_tris(tris, a.ppu, view_step=v, n_views=max(a.views, 8)) for v in steps]
         if any(r is None for r in results):
             continue
         largest = max(max(r[0].size) for r in results)
-        limit = 1024 if a.views == 8 else MAX_BITMAP
+        limit = 1024 if a.views > 1 else MAX_BITMAP
         shrink = min(1.0, limit / largest * 0.98) if largest > limit else 1.0
         if shrink < 1.0:
-            results = [render_tris(tris, a.ppu * shrink, view_step=v) for v in steps]
+            results = [render_tris(tris, a.ppu * shrink, view_step=v, n_views=max(a.views, 8)) for v in steps]
         key = tuple((im.size, anchor, im.tobytes()) for im, anchor, _ in results)
         if key not in same:
             same[key] = len(sprites)
@@ -575,13 +582,13 @@ def main():
     n_flat = 0
     if len(sprites) > 1024 or len(placed) > 4096:
         raise ValueError("decor exceeds engine type/instance limits")
-    blob = bytearray((b"RDE4" if a.views == 8 else b"RDE3") + struct.pack("<HH", len(sprites), len(placed)))
+    blob = bytearray((b"RDE4" if a.views > 1 else b"RDE3") + struct.pack("<HH", len(sprites), len(placed)))
     for i, (name, results, flags) in enumerate(sprites):
         n_flat += bool(flags & DEC_FLAT)
-        if a.views == 8:
+        if a.views > 1:
             blob += struct.pack("<H", len(results))
         for view, (im, anchor, foot) in enumerate(results):
-            filename = f"{i}-{view}.png" if len(results) == 8 else f"{i}.png"
+            filename = f"{i}-{view}.png" if len(results) > 1 else f"{i}.png"
             im.save(ddir / filename)
             print(f"decor/{man['map']}/{filename} {im.width}x{im.height} anchor {anchor}  {name}")
             blob += struct.pack("<7H", im.width, im.height, *anchor, flags,

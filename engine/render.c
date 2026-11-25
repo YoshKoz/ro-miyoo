@@ -82,7 +82,7 @@ typedef struct {
     RoDecMeta meta;
     SgSurf *tex;          /* tex[i].px NULL = not loaded */
     long *used;           /* frame stamp of the last draw, per type */
-    uint8_t *bad;         /* 1 = PNG missing or wrong size: the type is not drawn */
+    uint16_t *bad;        /* bit per view: PNG missing or wrong size, that view is not drawn */
     uint8_t *view;        /* resident direction per type, one bitmap at a time */
     long bytes, frame;
     long loads, evictions, peak; /* white-box evidence; not a device memory claim */
@@ -252,8 +252,9 @@ static int decor_hides(const SgSurf *tex, int tw, int th, int x0, int y0, int x1
     return opaque * 8 >= box;
 }
 
-static const SgSurf *decor_tex(Decor *d, int t, int yaw) {
-    int view = d->meta.t[t].views == 8 ? yaw & 7 : 0;
+/* Decor texture of type t at camera step 0..15 (the view the type has for it, ro_rdec_view_index). */
+static const SgSurf *decor_tex(Decor *d, int t, int step) {
+    int view = ro_rdec_view_index(&d->meta, t, step);
     const RoDecType *type = ro_rdec_view(&d->meta, t, view);
     if (d->view[t] != view) {
         if (d->tex[t].px) {
@@ -269,7 +270,7 @@ static const SgSurf *decor_tex(Decor *d, int t, int yaw) {
     const long need = (long)type->w * type->h * 2;
     if (d->meta.directional && need > DECOR_BUDGET) {
         fprintf(stderr, "decor type %d view %d exceeds resident budget\n", t, view);
-        d->bad[t] |= (uint8_t)(1u << view);
+        d->bad[t] |= (uint16_t)(1u << view);
         return NULL;
     }
     while (d->bytes + need > DECOR_BUDGET) {
@@ -283,7 +284,7 @@ static const SgSurf *decor_tex(Decor *d, int t, int yaw) {
         d->evictions++;
     }
     char path[400];
-    if (d->meta.t[t].views == 8) snprintf(path, sizeof path, "%s/%d-%d.png", d->dir, t, view);
+    if (d->meta.t[t].views > 1) snprintf(path, sizeof path, "%s/%d-%d.png", d->dir, t, view);
     else snprintf(path, sizeof path, "%s/%d.png", d->dir, t);
     int pw = 0, ph = 0, channels = 0;
     /* Refuse bogus RDE4 PNG dimensions before the potentially large decode. */
@@ -292,7 +293,7 @@ static const SgSurf *decor_tex(Decor *d, int t, int yaw) {
     if (!header_ok || !load_png(&d->tex[t], path) || d->tex[t].w != type->w || d->tex[t].h != type->h) {
         fprintf(stderr, "decor %s missing or size mismatch, type not drawn\n", path);
         surf_free(&d->tex[t]);
-        d->bad[t] |= (uint8_t)(1u << view);
+        d->bad[t] |= (uint16_t)(1u << view);
         return NULL;
     }
     d->bytes += need;
@@ -318,7 +319,7 @@ static int load_decor(Decor *d, const char *asset_dir, const char *map_path, int
     if (!ok) return 0;
     d->tex = (SgSurf *)calloc((size_t)d->meta.n_types, sizeof *d->tex);
     d->used = (long *)calloc((size_t)d->meta.n_types, sizeof *d->used);
-    d->bad = (uint8_t *)calloc((size_t)d->meta.n_types, 1);
+    d->bad = (uint16_t *)calloc((size_t)d->meta.n_types, sizeof *d->bad);
     d->view = (uint8_t *)calloc((size_t)d->meta.n_types, 1);
     if (!d->tex || !d->used || !d->bad || !d->view) { decor_free(d); return 0; }
     snprintf(d->dir, sizeof d->dir, "%s/decor/%s", asset_dir, name);
@@ -955,13 +956,13 @@ static void draw_flat_decor(RoRenderer *r, const Cam *c, SgSurf *dst, float scal
     cam_world_box(c, box);
     for (int i = 0; i < r->dec.meta.n_inst; i++) {
         const RoDecInst *d = &r->dec.meta.i[i];
-        const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, ro_view_dir8(c->yaw));
+        const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, ro_rdec_view_index(&r->dec.meta, d->type, c->yaw));
         if (!(t->flags & RO_DEC_FLAT)) continue;
         float fw = (float)t->fw * 0.01f, fd = (float)t->fd * 0.01f;   /* cells */
         float x0 = (d->x - fw * 0.5f) * RO_TILE, y0 = (d->y - fd * 0.5f) * RO_TILE;
         float x1 = x0 + fw * RO_TILE, y1 = y0 + fd * RO_TILE;
         if (x1 < box[0] || x0 > box[2] || y1 < box[1] || y0 > box[3]) continue;
-        const SgSurf *tex = decor_tex(&r->dec, d->type, ro_view_dir8(c->yaw));
+        const SgSurf *tex = decor_tex(&r->dec, d->type, c->yaw);
         if (!tex) continue;
         float exx, exy, eyx, eyy;
         ro_view_rot(c->yaw, fw * RO_TILE * ZOOM * scale, 0, &exx, &exy);
@@ -1138,7 +1139,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     /* visible decor; the sort key is the billboard's foot in view space */
     for (int i = 0, nd = 0; i < r->dec.meta.n_inst && nd < MAX_VIS_DECOR; i++) {
         const RoDecInst *d = &r->dec.meta.i[i];
-        const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, ro_view_dir8(cam.yaw));
+        const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, ro_rdec_view_index(&r->dec.meta, d->type, cam.yaw));
         if (t->flags & RO_DEC_FLAT) continue;   /* drawn with the ground, not as a billboard */
         float s = (float)d->scale / 100.0f;
         float fx = cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE);
@@ -1250,8 +1251,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             }
         } else if (ents[i].kind == 3) {
             const RoDecInst *d = &r->dec.meta.i[ents[i].idx];
-            const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, ro_view_dir8(cam.yaw));
-            const SgSurf *tex = decor_tex(&r->dec, d->type, ro_view_dir8(cam.yaw));
+            const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, ro_rdec_view_index(&r->dec.meta, d->type, cam.yaw));
+            const SgSurf *tex = decor_tex(&r->dec, d->type, cam.yaw);
             if (!tex) continue;
             int fx = (int)floorf(cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE));
             int fy = (int)floorf(cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE)) - d->lift;

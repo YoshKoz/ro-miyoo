@@ -24,7 +24,7 @@ int ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *o
     if (!directional && len != 8 + (long)nt * 14 + (long)ni * 14) return 0;
     out->t = (RoDecType *)malloc((size_t)nt * sizeof *out->t);
     out->i = (RoDecInst *)malloc((size_t)(ni ? ni : 1) * sizeof *out->i);
-    if (directional) out->v = (RoDecType *)calloc((size_t)nt * 7, sizeof *out->v);
+    if (directional) out->v = (RoDecType *)calloc((size_t)nt * 15, sizeof *out->v);
     if (!out->t || !out->i || (directional && !out->v)) { ro_rdec_free(out); return 0; }
     const uint8_t *q = b + 8;
     const uint8_t *end = b + len;
@@ -33,11 +33,11 @@ int ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *o
         if (directional) {
             if (end - q < 2) { ro_rdec_free(out); return 0; }
             views = rd16(q); q += 2;
-            if (views != 1 && views != 8) { ro_rdec_free(out); return 0; }
+            if (views != 1 && views != 8 && views != 16) { ro_rdec_free(out); return 0; }
         }
         for (int v = 0; v < views; v++, q += 14) {
         if (end - q < 14) { ro_rdec_free(out); return 0; }
-        RoDecType *t = v ? &out->v[k * 7 + v - 1] : &out->t[k];
+        RoDecType *t = v ? &out->v[k * 15 + v - 1] : &out->t[k];
         t->views = (uint16_t)views;
         t->w = rd16(q); t->h = rd16(q + 2); t->ax = rd16(q + 4); t->ay = rd16(q + 6);
         t->flags = rd16(q + 8); t->fw = rd16(q + 10); t->fd = rd16(q + 12);
@@ -45,7 +45,7 @@ int ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *o
         /* a flat type without a footprint would be drawn as nothing at all */
         if ((t->flags & RO_DEC_FLAT) && (!t->fw || !t->fd || t->fw > 2000 || t->fd > 2000)) { ro_rdec_free(out); return 0; }
         if (t->flags & ~(RO_DEC_FLAT | RO_DEC_WALL)) { ro_rdec_free(out); return 0; }
-        if ((views == 8 && (t->flags & RO_DEC_FLAT)) ||
+        if ((views > 1 && (t->flags & RO_DEC_FLAT)) ||
             (directional && (t->w > 1024 || t->h > 1024)) ||
             (v && t->flags != out->t[k].flags)) { ro_rdec_free(out); return 0; }
         }
@@ -66,10 +66,17 @@ int ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *o
     return 1;
 }
 
-const RoDecType *ro_rdec_view(const RoDecMeta *d, int type, int yaw) {
+int ro_rdec_view_index(const RoDecMeta *d, int type, int step) {
+    if (!d || type < 0 || type >= d->n_types) return 0;
+    int views = d->t[type].views;
+    return views == 16 ? (int)((unsigned)step & 15) : views == 8 ? (int)(((unsigned)step & 15) >> 1) : 0;
+}
+
+const RoDecType *ro_rdec_view(const RoDecMeta *d, int type, int view) {
     if (!d || type < 0 || type >= d->n_types) return NULL;
-    int v = (unsigned)yaw & 7;
-    return v && d->t[type].views == 8 ? &d->v[type * 7 + v - 1] : &d->t[type];
+    int views = d->t[type].views;
+    int v = views > 1 ? (int)((unsigned)view % (unsigned)views) : 0;
+    return v ? &d->v[type * 15 + v - 1] : &d->t[type];
 }
 
 void ro_rdec_free(RoDecMeta *d) {

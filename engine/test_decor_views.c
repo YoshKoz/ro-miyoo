@@ -16,11 +16,11 @@ static int cache_test(const char *assets) {
     for (int loop = 0; loop < 32; loop++) {
         for (int turn = 0; turn < 8; turn++) {
             int yaw = loop & 1 ? 7 - turn : turn;
-            const SgSurf *s = decor_tex(&d, 0, yaw);
+            const SgSurf *s = decor_tex(&d, 0, yaw * 2);   /* 8-view fixture: camera step 2*yaw shows view yaw */
             CACHE_CHECK(s && s->px[0] == sg_rgb(24 + yaw * 24, 80, 100));
             CACHE_CHECK(d.bytes <= DECOR_BUDGET);
             long loads = d.loads;
-            CACHE_CHECK(decor_tex(&d, 0, yaw) == s && d.loads == loads);
+            CACHE_CHECK(decor_tex(&d, 0, yaw * 2) == s && d.loads == loads);
         }
         d.frame++;
     }
@@ -31,7 +31,7 @@ static int cache_test(const char *assets) {
         CACHE_CHECK(d.bytes <= DECOR_BUDGET);
     }
     CACHE_CHECK(d.bytes == DECOR_BUDGET);
-    CACHE_CHECK(!decor_tex(&d, 4, 7)); /* specifically absent view */
+    CACHE_CHECK(!decor_tex(&d, 4, 14)); /* specifically absent view 7 (camera step 14) */
     CACHE_CHECK(decor_tex(&d, 4, 0));  /* other direction still valid */
     CACHE_CHECK(!decor_tex(&d, 5, 0)); /* wrong-sized PNG */
     CACHE_CHECK(d.bytes <= DECOR_BUDGET);
