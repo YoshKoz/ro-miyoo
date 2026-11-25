@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-25
+
+- De NPC-converter schrijft geldige aanroepen naar subroutines en lokale functies, zodat kaarten met die scripts laden.
+
 ## 2026-11-24 — release-guard weigert NPC-scripts (#141)
 
 - `tools/release_guard.py` weigert nu ook `.rnpc` (NPC-scripts die `tools/ro_npc.py` uit rAthena compileert). De release-ZIP bevat dus nooit scripttekst; spelers maken die zelf met `tools/ro_assets.sh`. rAthena en deze engine zijn allebei GPL-3.0.
