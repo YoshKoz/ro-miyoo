@@ -3331,7 +3331,7 @@ static void tick_player(RoWorld *w, const RoInput *in) {
     int over50 = max_wt > 0 && wt * 2 >= max_wt;
     int over90 = max_wt > 0 && wt * 10 >= max_wt * 9;
 
-    /* player movement: 6 px/tick (240 px/s) */
+    /* player movement: walk 10.5 px/tick (420 px/s), run (Y held) 1.6x that */
     int dx = (in->right ? 1 : 0) - (in->left ? 1 : 0);
     int dy = (in->down ? 1 : 0) - (in->up ? 1 : 0);
     /* A short D-pad tap moves at most a few px a tick; it finishes one whole cell so a tap is a real step.
@@ -3346,7 +3346,10 @@ static void tick_player(RoWorld *w, const RoInput *in) {
     if (dx || dy) {
         p->sitting = 0;
         float len = sqrtf((float)dx * dx + (float)dy * dy);
-        float sp = 6.0f;
+        float sp = in->run ? RO_RUN_PX : RO_WALK_PX;
+        int held = in->up || in->down || in->left || in->right;
+        if (!held && p->step_px + sp > RO_TILE) sp = RO_TILE - p->step_px;   /* a tap ends exactly on the cell */
+        p->running = in->run != 0;
         float nx = (float)dx / len * sp;
         float ny = (float)dy / len * sp;
         p->facing = ro_facing(dx, dy);

@@ -1,4 +1,5 @@
 /* Gameplay tests: natural regeneration, Bash, level-up stat growth. Run under ASan/UBSan (build.sh test). */
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -489,6 +490,32 @@ int main(void) {
         x0 = w.players[0].pos.x;
         ticks(&w, 20, &none);
         CHECK(w.players[0].pos.x == x0, "after the step the player stands still");
+        ro_world_free(&w);
+    }
+    /* walking is 10.5 px a tick, running (Y held) 1.6x that; a tap still ends exactly on the next cell */
+    if (!ro_world_new(&w, MAP)) return 2;
+    {
+        w.n_mons = 0;
+        RoInput walk; memset(&walk, 0, sizeof walk); walk.right = 1;
+        RoInput run = walk; run.run = 1;
+        float x0 = w.players[0].pos.x;
+        ticks(&w, 2, &walk);
+        float walked = w.players[0].pos.x - x0;
+        x0 = w.players[0].pos.x;
+        ticks(&w, 2, &run);
+        float ran = w.players[0].pos.x - x0;
+        CHECK(fabsf(walked - 2 * RO_WALK_PX) < 0.01f && fabsf(ran - 2 * RO_RUN_PX) < 0.01f && w.players[0].running,
+              "walk is 10.5 px a tick (+75%), run is 1.6x walk");
+        ro_world_free(&w);
+    }
+    if (!ro_world_new(&w, MAP)) return 2;
+    {
+        w.n_mons = 0;
+        RoInput tap; memset(&tap, 0, sizeof tap); tap.right = 1;
+        float x0 = w.players[0].pos.x;
+        ticks(&w, 1, &tap);
+        ticks(&w, 20, &none);
+        CHECK(w.players[0].pos.x - x0 == RO_TILE, "a tap at the new speed ends exactly one cell further");
         ro_world_free(&w);
     }
     if (!ro_world_new(&w, MAP)) return 2;

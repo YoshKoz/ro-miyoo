@@ -1287,7 +1287,9 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         } else {
             int attacking = p->attack_cd > 28;
             int group = attacking ? 10 : r->moving[w->n_mons] ? 1 : 0;
-            int pt = attacking ? (40 - p->attack_cd) * RO_TICK_MS : t_ms;
+            /* walk frames advance with the distance covered: the act's 75 ms frames were timed for 6 px a tick */
+            int pt = attacking ? (40 - p->attack_cd) * RO_TICK_MS
+                               : (int)((float)t_ms * (p->running ? RO_RUN_PX : RO_WALK_PX) / 6.0f);
             float fx = cam_x(&cam, p->pos.x + 24, p->pos.y + 40);
             float fy = cam_y(&cam, p->pos.x + 24, p->pos.y + 40);
             int vface = ro_view_facing(cam.yaw, p->facing);

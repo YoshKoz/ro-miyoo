@@ -321,6 +321,7 @@ typedef struct {
     int anim_frame, anim_t;
     int step_dx, step_dy;          /* transient: direction of the current D-pad step */
     float step_px;                 /* transient: px walked in it; a tap finishes one cell (RO_TILE) */
+    int running;                   /* transient: moved at run speed this tick (renderer: faster steps) */
     int hp, max_hp, sp, max_sp;
     int level, job_level;
     int exp, exp_next;
@@ -378,6 +379,9 @@ typedef struct {
  * even when the variant is not on the card, and the renderer falls back to the base sprite for a missing one. */
 #define RO_MAX_PAL 8
 
+/* Player speed in px per 25 ms tick: walking is 75% faster than the original 6 px, running (Y) 1.6x walking. */
+#define RO_WALK_PX 10.5f
+#define RO_RUN_PX 16.8f
 #define RO_MAX_PLAYERS 2
 /* The player the engine acts for: the local one for the UI, camera and save, each in turn inside ro_tick. */
 #define RO_PL(w) (&(w)->players[(w)->pl])
@@ -419,6 +423,7 @@ typedef struct {
     int attack;
     int interact;
     int skill;                     /* Bash */
+    int run;                       /* held: run instead of walk (Miyoo Y) */
     int pause;
 } RoInput;
 

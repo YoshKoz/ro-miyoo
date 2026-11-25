@@ -2,8 +2,8 @@
  *
  * Miyoo Mini Plus (steward-fu SDL2 key events): D-pad = arrows, A = Space (attack), X = LShift (Bash),
  * B = LCtrl (use potion; drops are picked up by walking over them), START = Return or MENU = Esc (pause),
- * SELECT = RCtrl (save + quit), L = Tab and R = Backspace (turn the camera in 45-degree steps).
- * PC preview: WASD/arrows, J or Space = attack, K = interact, L = Bash, Esc = pause, Q = save + quit,
+ * SELECT = RCtrl (save + quit), L = Tab and R = Backspace (turn the camera in 22.5-degree steps), Y = LAlt (run).
+ * PC preview: WASD/arrows, J or Space = attack, K = interact, L = Bash, R = run, Esc = pause, Q = save + quit,
  * Tab/Backspace = turn the camera.
  */
 #include <SDL2/SDL.h>
@@ -426,6 +426,7 @@ int main(int argc, char **argv) {
         in.down = ks[SDL_SCANCODE_DOWN] || ks[SDL_SCANCODE_S];
         in.left = ks[SDL_SCANCODE_LEFT] || ks[SDL_SCANCODE_A];
         in.right = ks[SDL_SCANCODE_RIGHT] || ks[SDL_SCANCODE_D];
+        in.run = ks[SDL_SCANCODE_LALT] || ks[SDL_SCANCODE_R];   /* Miyoo Y (LAlt), PC R: run while held */
         {   /* the D-pad is screen-relative: after a camera turn, up still walks up the screen */
             int wx, wy;
             ro_view_input(ro_render_yaw(r), in.right - in.left, in.down - in.up, &wx, &wy);
