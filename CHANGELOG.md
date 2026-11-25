@@ -2,6 +2,8 @@
 
 ## 2026-11-25
 
+- Houd MENU één seconde ingedrukt om op te slaan en terug te keren naar Onion.
+
 - De NPC-converter schrijft geldige aanroepen naar subroutines en lokale functies, zodat kaarten met die scripts laden.
 
 ## 2026-11-24 — release-guard weigert NPC-scripts (#141)
