@@ -431,6 +431,12 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, 
     if (TTF_Init() == 0) {
         r->font = TTF_OpenFont(font_path, TEXT_PX);   /* the client draws its UI text at 12 px */
         if (!r->font) fprintf(stderr, "font %s: %s (HUD text disabled)\n", font_path, TTF_GetError());
+        else {
+            /* Bold with mono hinting: the regular face is 1 px wide per stroke, which reads as hairlines on the
+             * Miyoo's 2.8" 640x480 panel; hinted bold keeps the hard 1-bit edges at 2 px strokes. */
+            TTF_SetFontStyle(r->font, TTF_STYLE_BOLD);
+            TTF_SetFontHinting(r->font, TTF_HINTING_MONO);
+        }
     } else {
         fprintf(stderr, "TTF_Init: %s (HUD text disabled)\n", TTF_GetError());
     }
@@ -750,7 +756,7 @@ void ro_draw_icon(RoRenderer *r, int id, int x, int y) {
     }
 }
 
-/* NPC sprite sprites/npc_<name>, loaded on first use; NULL when missing (the NPC is drawn as a placeholder). */
+/* NPC sprite sprites/npc_<name>, loaded on first use; NULL when missing (the NPC is then not drawn). */
 static const Spr *npc_sprite(RoRenderer *r, const char *name) {
     for (int i = 0; i < NPC_SPR_CACHE; i++)
         if (r->npc[i].name[0] && strcmp(r->npc[i].name, name) == 0) return r->npc[i].ok ? &r->npc[i].spr : NULL;
@@ -1214,12 +1220,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
                 const SprAction *a = &ns->a[ro_dir];
                 nf = &a->f[(t_ms / (a->delay ? a->delay : 150)) % a->n];
                 draw_frame(r, ns, nf, fx, fy);
-            } else {
-                float u0, v0, u1, v1;
-                ro_atlas_player_uv(0, 0, &u0, &v0, &u1, &v1);
-                float hs = 24.0f * ZOOM * 1.6f;
-                atlas_quad(r, (int)(fx - hs), (int)(fy - 2 * hs + 4), (int)(fx + hs), (int)(fy + 4), u0, v0, u1, v1);
-            }
+            }   /* no sprite: draw nothing; a stand-in figure reads as a real NPC that is not there */
             /* The .act frame's own feet origin (ox, oy) decides where the sprite stands; record the pixels it
              * actually covered so decor drawn later can dither instead of hiding it. */
             if (nf && npc_drawn < RO_MAX_NPCS) {
