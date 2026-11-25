@@ -125,7 +125,7 @@ struct RoRenderer {
     long chunk_clock;
     char debug[96];                /* optional perf line, top right */
     RoRenderProf prof;
-    int yaw;                       /* camera turning step, 0..7 x 45 degrees */
+    int yaw;                       /* camera turning step, 0..RO_VIEW_STEPS-1 x 22.5 degrees */
     RVec2 last_pos[RO_MAX_MONSTERS + 1];      /* monsters, then the player */
     int last_pos_ok;                          /* 0 until last_pos holds this map's positions (first frame, map change) */
     int moving[RO_MAX_MONSTERS + 1];
@@ -235,6 +235,23 @@ static void decor_free(Decor *d) {
 
 /* Caller consumes the surface immediately, never retaining it across another
  * decor_tex call. RDE4 may therefore evict any previous draw, including flat quads. */
+/* Whether a decor billboard drawn at screen rect (x0,y0)-(x1,y1) really hides the figure in box (bx0,by0)-(bx1,by1):
+ * its opaque pixels must cover at least 1/8 of the box. A bounding-box overlap alone made trees and walls turn
+ * see-through when only their transparent margin touched the character. Sampled every 2 px; the box is small. */
+static int decor_hides(const SgSurf *tex, int tw, int th, int x0, int y0, int x1, int y1,
+                       int bx0, int by0, int bx1, int by1) {
+    int ix0 = x0 > bx0 ? x0 : bx0, iy0 = y0 > by0 ? y0 : by0;
+    int ix1 = x1 < bx1 ? x1 : bx1, iy1 = y1 < by1 ? y1 : by1;
+    if (ix0 >= ix1 || iy0 >= iy1 || x1 <= x0 || y1 <= y0) return 0;
+    int opaque = 0, box = ((bx1 - bx0 + 1) / 2) * ((by1 - by0 + 1) / 2);
+    for (int y = iy0; y < iy1; y += 2)
+        for (int x = ix0; x < ix1; x += 2) {
+            int u = (int)((long)(x - x0) * tw / (x1 - x0)), v = (int)((long)(y - y0) * th / (y1 - y0));
+            if (tex->px[(long)v * tex->stride + u] != (uint16_t)KEY) opaque++;
+        }
+    return opaque * 8 >= box;
+}
+
 static const SgSurf *decor_tex(Decor *d, int t, int yaw) {
     int view = d->meta.t[t].views == 8 ? yaw & 7 : 0;
     const RoDecType *type = ro_rdec_view(&d->meta, t, view);
@@ -938,13 +955,13 @@ static void draw_flat_decor(RoRenderer *r, const Cam *c, SgSurf *dst, float scal
     cam_world_box(c, box);
     for (int i = 0; i < r->dec.meta.n_inst; i++) {
         const RoDecInst *d = &r->dec.meta.i[i];
-        const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, c->yaw);
+        const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, ro_view_dir8(c->yaw));
         if (!(t->flags & RO_DEC_FLAT)) continue;
         float fw = (float)t->fw * 0.01f, fd = (float)t->fd * 0.01f;   /* cells */
         float x0 = (d->x - fw * 0.5f) * RO_TILE, y0 = (d->y - fd * 0.5f) * RO_TILE;
         float x1 = x0 + fw * RO_TILE, y1 = y0 + fd * RO_TILE;
         if (x1 < box[0] || x0 > box[2] || y1 < box[1] || y0 > box[3]) continue;
-        const SgSurf *tex = decor_tex(&r->dec, d->type, c->yaw);
+        const SgSurf *tex = decor_tex(&r->dec, d->type, ro_view_dir8(c->yaw));
         if (!tex) continue;
         float exx, exy, eyx, eyy;
         ro_view_rot(c->yaw, fw * RO_TILE * ZOOM * scale, 0, &exx, &exy);
@@ -1121,7 +1138,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     /* visible decor; the sort key is the billboard's foot in view space */
     for (int i = 0, nd = 0; i < r->dec.meta.n_inst && nd < MAX_VIS_DECOR; i++) {
         const RoDecInst *d = &r->dec.meta.i[i];
-        const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, cam.yaw);
+        const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, ro_view_dir8(cam.yaw));
         if (t->flags & RO_DEC_FLAT) continue;   /* drawn with the ground, not as a billboard */
         float s = (float)d->scale / 100.0f;
         float fx = cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE);
@@ -1233,8 +1250,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             }
         } else if (ents[i].kind == 3) {
             const RoDecInst *d = &r->dec.meta.i[ents[i].idx];
-            const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, cam.yaw);
-            const SgSurf *tex = decor_tex(&r->dec, d->type, cam.yaw);
+            const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, ro_view_dir8(cam.yaw));
+            const SgSurf *tex = decor_tex(&r->dec, d->type, ro_view_dir8(cam.yaw));
             if (!tex) continue;
             int fx = (int)floorf(cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE));
             int fy = (int)floorf(cam_y(&cam, d->x * RO_TILE, d->y * RO_TILE)) - d->lift;
@@ -1247,10 +1264,10 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             int pcx = (int)cam_x(&cam, p->pos.x + 24, p->pos.y + 40);
             int pcy = (int)cam_y(&cam, p->pos.x + 24, p->pos.y + 40);
             int px0 = pcx - 16, px1 = pcx + 16, py1 = pcy, py0 = py1 - 60;
-            int cover = player_drawn && (((t->flags & RO_DEC_WALL) && x0 < px1 && x1 > px0) ||
-                                         (x0 < px1 && x1 > px0 && y0 < py1 && y1 > py0));
+            int cover = player_drawn && decor_hides(tex, t->w, t->h, x0, y0, x1, y1, px0, py0, px1, py1);
             for (int k = 0; k < npc_drawn && !cover; k++)
-                cover = x0 < npc_box[k][2] && x1 > npc_box[k][0] && y0 < npc_box[k][3] && y1 > npc_box[k][1];
+                cover = decor_hides(tex, t->w, t->h, x0, y0, x1, y1, npc_box[k][0], npc_box[k][1], npc_box[k][2],
+                                    npc_box[k][3]);
             if (d->scale == 100 && cover) {
                 sg_blit_key_dither(scr, tex, 0, 0, t->w, t->h, fx - t->ax, fy - t->ay, (uint16_t)KEY);
             } else if (d->scale == 100) {

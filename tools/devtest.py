@@ -83,7 +83,7 @@ def plan(phase):
     if phase in ("yaw", "all", "expanded"):
         for name in MAPS if phase == "expanded" else ("prt_fild08",):
             cases += [{"id": f"yaw-{name}-{y}", "kind": "yaw", "map": name,
-                       "yaw": y, "ms": 75000} for y in range(8)]
+                       "yaw": y, "ms": 75000} for y in range(0, 16, 2)]  # 16 camera steps; the eight 45-degree angles
     if phase in ("shops", "all", "expanded"):
         cases += [{"id": f"S{i:02}", "kind": "shop", "map": "prontera" if i == 3 else "prt_in",
                    "ms": 90000} for i in range(1, 8)]

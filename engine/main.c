@@ -14,6 +14,7 @@
 
 #include "core.h"
 #include "render.h"
+#include "view.h"
 #include "ui.h"
 #include "audio.h"
 
@@ -425,6 +426,11 @@ int main(int argc, char **argv) {
         in.down = ks[SDL_SCANCODE_DOWN] || ks[SDL_SCANCODE_S];
         in.left = ks[SDL_SCANCODE_LEFT] || ks[SDL_SCANCODE_A];
         in.right = ks[SDL_SCANCODE_RIGHT] || ks[SDL_SCANCODE_D];
+        {   /* the D-pad is screen-relative: after a camera turn, up still walks up the screen */
+            int wx, wy;
+            ro_view_input(ro_render_yaw(r), in.right - in.left, in.down - in.up, &wx, &wy);
+            in.left = wx < 0; in.right = wx > 0; in.up = wy < 0; in.down = wy > 0;
+        }
         /* holding A keeps attacking, like RO's auto-attack */
         if (ks[SDL_SCANCODE_SPACE] || ks[SDL_SCANCODE_J]) in.attack = 1;
         if (ui_busy) memset(&in, 0, sizeof in);
