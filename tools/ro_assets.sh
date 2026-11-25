@@ -91,13 +91,12 @@ node "$ex" --extract data/raw --grf "$grf" \
     --match "basic_interface\\\\[^\\\\]+\\.bmp\$|menu_icon\\\\[^\\\\]+\\.bmp\$" > /dev/null
 uv run --quiet --with pillow python tools/ro_ui.py "data/raw/data/texture/유저인터페이스" data/conv/ui
 
-# the warp portal effect sprite, drawn at every warp cell: only the first of its 8 near-identical swirls, at half
-# resolution, because an effect that is 0.54 zoom on screen does not need native pixels under a 48 MiB budget
-node "$ex" --extract data/raw --grf "$grf" --match "^data\\\\sprite\\\\npc\\\\portal\\.(spr|act)$" > /dev/null
-# All 20 frames of action 0 (one full 2 s swirl at the act's 100 ms delay), not one of them: the renderer animates
-# the portal with the action's own delay. Half scale keeps the 20 frames at ~0.5 MiB of RGB565.
-uv run --quiet tools/ro_convert.py sprite data/raw/data/sprite/npc/portal.spr data/raw/data/sprite/npc/portal.act \
-    data/conv/sprites/npc_portal --scale 0.5
+# the warp effect: the client draws map warps as EF_WARPZONE2, cylinders textured with effect/ring_blue.tga
+# (engine/render.c builds the animation from it). The TGA becomes a 64x64 RGBA PNG; nothing else is needed.
+node "$ex" --extract data/raw --grf "$grf" --match "^data\\\\texture\\\\effect\\\\ring_blue\\.tga$" > /dev/null
+mkdir -p data/conv/effects
+uv run --quiet --with pillow python -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGBA").save(sys.argv[2])' \
+    data/raw/data/texture/effect/ring_blue.tga data/conv/effects/ring_blue.png
 if [ -n "${BGM_DIR:-}" ]; then
     while read -r t; do
         if [ -f "$BGM_DIR/$t" ]; then cp "$BGM_DIR/$t" data/conv/bgm/; else echo "bgm: $t not in $BGM_DIR"; fi

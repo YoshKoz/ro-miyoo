@@ -233,7 +233,7 @@ static void start_and_assets(void) {
         if (exists(path)) n_ui++;
         else want("ui", path);
     }
-    want("portal", "assets/sprites/npc_portal.rspr");
+    want("warp", "assets/effects/ring_blue.png");
     printf("A01 assets: %d/%d UI chrome pieces staged\n", n_ui, (int)(sizeof chrome / sizeof chrome[0]));
     printf("A01 assets: %d optional file(s) missing (game uses a placeholder or silence for each, named above)\n", n_missing);
 }
@@ -446,14 +446,10 @@ static void cycles(void) {
 static void placement(void) {
     char path[300];
     long len;
-    /* the warp portal is drawn on every warp cell; without it the driver-only glow is the fallback */
-    snprintf(path, sizeof path, "assets/sprites/npc_portal.rspr");
-    uint8_t *pb = (uint8_t *)ro_slurp(path, &len);
-    RoSprMeta pm;
-    int portal_ok = pb && ro_rspr_parse(pb, len, &pm) && pm.n_actions > 0 && pm.a[0].n > 0;
-    CHECK(portal_ok, "B01 portal: the client warp sprite parses with at least one frame (tools/ro_convert.py --actions 0)");
-    if (portal_ok) ro_rspr_free(&pm);
-    free(pb);
+    /* the warp effect (EF_WARPZONE2) is built from the client's ring_blue texture; without it the renderer draws
+     * generated rings instead */
+    snprintf(path, sizeof path, "assets/effects/ring_blue.png");
+    CHECK(exists(path), "B01 warp: the client's ring_blue effect texture is staged (tools/ro_assets.sh)");
 
     for (int k = 0; k < N_MAPS; k++) {
         RoWorld w;
