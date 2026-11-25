@@ -4,6 +4,25 @@
 #include <math.h>
 #include <string.h>
 
+#if defined(__ARM_NEON)
+#include <arm_neon.h>
+/* NEON paths (ARM build: -mfpu=neon-vfpv4) handle 8 pixels per step and give exactly the scalar result;
+ * test_soft.c checks them against a per-pixel reference under qemu-arm (build.sh armtest). */
+
+/* 8 pixels of blend565: per channel (s*a + d*(32-a)) >> 5, the same integer formula as the spread version. */
+static inline uint16x8_t blend565_x8(uint16x8_t d, uint16x8_t sr, uint16x8_t sg, uint16x8_t sb,
+                                     uint16x8_t a, uint16x8_t ia)
+{
+    uint16x8_t dr = vshrq_n_u16(d, 11);
+    uint16x8_t dg = vandq_u16(vshrq_n_u16(d, 5), vdupq_n_u16(63));
+    uint16x8_t db = vandq_u16(d, vdupq_n_u16(31));
+    uint16x8_t r = vshrq_n_u16(vmlaq_u16(vmulq_u16(sr, a), dr, ia), 5);
+    uint16x8_t g = vshrq_n_u16(vmlaq_u16(vmulq_u16(sg, a), dg, ia), 5);
+    uint16x8_t b = vshrq_n_u16(vmlaq_u16(vmulq_u16(sb, a), db, ia), 5);
+    return vorrq_u16(vorrq_u16(vshlq_n_u16(r, 11), vshlq_n_u16(g, 5)), b);
+}
+#endif
+
 /* 565 blend with a 0..32 weight: spread the pixel to 0x07E0F81F so the three
  * channels can be multiplied in one 32-bit operation without overlapping. */
 static inline uint16_t blend565(uint16_t d, uint32_t s_spread, uint32_t a)
@@ -73,7 +92,12 @@ void sg_fill(SgSurf *d, int x, int y, int w, int h, uint16_t c)
     if (!clip_dst(d, &x, &y, &w, &h)) return;
     for (int j = 0; j < h; j++) {
         uint16_t *p = d->px + (long)(y + j) * d->stride + x;
-        for (int i = 0; i < w; i++) p[i] = c;
+        int i = 0;
+#if defined(__ARM_NEON)
+        uint16x8_t cv = vdupq_n_u16(c);
+        for (; i + 8 <= w; i += 8) vst1q_u16(p + i, cv);
+#endif
+        for (; i < w; i++) p[i] = c;
     }
 }
 
@@ -83,9 +107,18 @@ void sg_blend(SgSurf *d, int x, int y, int w, int h, uint16_t c, int alpha)
     if (alpha >= 32) { sg_fill(d, x, y, w, h, c); return; }
     if (!clip_dst(d, &x, &y, &w, &h)) return;
     uint32_t s = spread565(c);
+#if defined(__ARM_NEON)
+    uint16x8_t sr = vdupq_n_u16((uint16_t)(c >> 11)), sg = vdupq_n_u16((uint16_t)((c >> 5) & 63));
+    uint16x8_t sb = vdupq_n_u16((uint16_t)(c & 31));
+    uint16x8_t av = vdupq_n_u16((uint16_t)alpha), iav = vdupq_n_u16((uint16_t)(32 - alpha));
+#endif
     for (int j = 0; j < h; j++) {
         uint16_t *p = d->px + (long)(y + j) * d->stride + x;
-        for (int i = 0; i < w; i++) p[i] = blend565(p[i], s, (uint32_t)alpha);
+        int i = 0;
+#if defined(__ARM_NEON)
+        for (; i + 8 <= w; i += 8) vst1q_u16(p + i, blend565_x8(vld1q_u16(p + i), sr, sg, sb, av, iav));
+#endif
+        for (; i < w; i++) p[i] = blend565(p[i], s, (uint32_t)alpha);
     }
 }
 
@@ -391,7 +424,16 @@ void sg_blit_key(SgSurf *d, const SgSurf *s, int sx, int sy, int w, int h,
     for (int j = 0; j < h; j++) {
         uint16_t *p = d->px + (long)(dy + j) * d->stride + dx;
         const uint16_t *q = s->px + (long)(sy + j) * s->stride + sx;
-        for (int i = 0; i < w; i++)
+        int i = 0;
+#if defined(__ARM_NEON)
+        uint16x8_t kv = vdupq_n_u16(key);
+        for (; i + 8 <= w; i += 8) {
+            uint16x8_t src = vld1q_u16(q + i);
+            uint16x8_t keep = vceqq_u16(src, kv);              /* key pixels keep the destination */
+            vst1q_u16(p + i, vbslq_u16(keep, vld1q_u16(p + i), src));
+        }
+#endif
+        for (; i < w; i++)
             if (q[i] != key) p[i] = q[i];
     }
 }

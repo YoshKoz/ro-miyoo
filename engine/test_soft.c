@@ -64,11 +64,51 @@ static void ref_idx8(SgSurf *d, const SgIdx8 *s, int sx, int sy, int w, int h, i
         }
 }
 
+/* Per-pixel references for the primitives that have NEON paths: on ARM these check the 8-wide body and the
+ * scalar tail give exactly the scalar formula; on the host they check the scalar code. */
+static uint16_t ref_blend(uint16_t d, uint16_t c, int a)
+{
+    int r = (((c >> 11) * a + (d >> 11) * (32 - a)) >> 5) & 31;
+    int g = ((((c >> 5) & 63) * a + ((d >> 5) & 63) * (32 - a)) >> 5) & 63;
+    int b = (((c & 31) * a + (d & 31) * (32 - a)) >> 5) & 31;
+    return (uint16_t)((r << 11) | (g << 5) | b);
+}
+
+static void wide_kernel_tests(void)
+{
+    static uint16_t dst[64 * 4], ref[64 * 4], src[64 * 4];
+    int bad_blend = 0, bad_key = 0, bad_fill = 0;
+    for (int n = 0; n < 3000; n++) {
+        int w = rnd(0, 40), x = rnd(0, 63 - 40), a = rnd(1, 31);
+        uint16_t c = (uint16_t)rnd(0, 0xFFFF), key = (uint16_t)rnd(0, 3);
+        for (int i = 0; i < 64 * 4; i++) { dst[i] = ref[i] = (uint16_t)rnd(0, 0xFFFF); src[i] = (uint16_t)rnd(0, 7); }
+        SgSurf d = { dst, 64, 4, 64 };
+        sg_blend(&d, x, 1, w, 2, c, a);
+        for (int y = 1; y < 3; y++) for (int i = x; i < x + w; i++) ref[y * 64 + i] = ref_blend(ref[y * 64 + i], c, a);
+        if (memcmp(dst, ref, sizeof dst)) bad_blend++;
+
+        SgSurf s = { src, 64, 4, 64 };
+        sg_blit_key(&d, &s, 0, 0, w, 3, x, 1, key);
+        for (int y = 0; y < 3; y++) for (int i = 0; i < w; i++)
+            if (src[y * 64 + i] != key) ref[(y + 1) * 64 + x + i] = src[y * 64 + i];
+        if (memcmp(dst, ref, sizeof dst)) bad_key++;
+
+        sg_fill(&d, x, 0, w, 1, c);
+        for (int i = x; i < x + w; i++) ref[i] = c;
+        if (memcmp(dst, ref, sizeof dst)) bad_fill++;
+    }
+    CHECK(bad_blend == 0, "blend matches the per-channel reference at every width and alpha");
+    CHECK(bad_key == 0, "blit_key matches the reference at every width (key pixels keep the destination)");
+    CHECK(bad_fill == 0, "fill matches the reference at every width");
+}
+
 int main(void)
 {
     static Guarded a, b;
     uint16_t pal[256];
     for (int i = 0; i < 256; i++) pal[i] = (uint16_t)((unsigned)i * 257u);
+
+    wide_kernel_tests();
 
     /* fill / blend */
     guarded_init(&a, 0);
