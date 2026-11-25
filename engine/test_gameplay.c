@@ -318,7 +318,84 @@ static void rules_tests(void) {
     remove(MAP);
 }
 
+/* ---- lockstep determinism (#153 phase 2) ---- */
+
+/* Pseudo-random player input from its own generator, so the test never touches the world's rng: each input is
+ * held 1..16 ticks, like a person mashing and walking. */
+static void scripted_input(uint32_t *s, RoInput *in, int *hold) {
+    if (*hold > 0) { (*hold)--; in->attack = in->skill = in->interact = 0; return; }
+    *s = *s * 1664525u + 1013904223u;
+    uint32_t r = *s >> 8;
+    memset(in, 0, sizeof *in);
+    switch (r % 6) {
+    case 0: in->up = 1; break;
+    case 1: in->down = 1; break;
+    case 2: in->left = 1; break;
+    case 3: in->right = 1; break;
+    default: break;                                 /* stand still */
+    }
+    in->attack = (r >> 4) % 3 == 0;
+    in->skill = (r >> 6) % 11 == 0;
+    *hold = (int)((r >> 10) % 16);
+}
+
+/* Runs one world from a fresh load for n ticks of scripted input; flip_tick >= 0 replaces the input there with a
+ * 60-tick walk (30 right, 30 down). A single extra press is not a reliable change: it can land on a cooldown.
+ * Returns the final checksum; *sum_at_half gets the checksum at tick n/2. */
+static uint32_t lockstep_run(const char *map, int n, int flip_tick, uint32_t *sum_at_half) {
+    RoWorld w;
+    if (!ro_world_new(&w, map)) return 0;
+    uint32_t s = 12345u;
+    int hold = 0;
+    RoInput in;
+    memset(&in, 0, sizeof in);
+    for (int t = 0; t < n; t++) {
+        scripted_input(&s, &in, &hold);
+        RoInput use = in;
+        if (flip_tick >= 0 && t >= flip_tick && t < flip_tick + 60) {
+            memset(&use, 0, sizeof use);
+            if (t < flip_tick + 30) use.right = 1; else use.down = 1;
+        }
+        ro_tick(&w, &use);
+        w.n_sfx = 0;                                /* the frontend drains these every frame */
+        if (t == n / 2 - 1) *sum_at_half = ro_world_checksum(&w);
+    }
+    uint32_t sum = ro_world_checksum(&w);
+    ro_world_free(&w);
+    return sum;
+}
+
+static void lockstep_tests(void) {
+    const char *LMAP = "gp_lockstep.txt";
+    FILE *f = fopen(LMAP, "w");
+    if (!f) { perror(LMAP); exit(2); }
+    fputs("20 9\n####################\n#..................#\n#..1.......2.......#\n#.......P..........#\n"
+          "#...3..........1...#\n#..........#.......#\n#..2...........3...#\n#..................#\n"
+          "####################\n", f);
+    fclose(f);
+    enum { N = 10000 };
+    uint32_t half_a = 0, half_b = 0, half_c = 0;
+    uint32_t a = lockstep_run(LMAP, N, -1, &half_a);
+    uint32_t b = lockstep_run(LMAP, N, -1, &half_b);
+    CHECK(a != 0 && a == b && half_a == half_b,
+          "lockstep: two runs on the same inputs give the same checksum after 10,000 ticks");
+    uint32_t c = lockstep_run(LMAP, N, N / 2 + 1, &half_c);
+    CHECK(half_c == half_a && c != a, "lockstep: different input after the midpoint changes only the later checksum");
+    RoWorld w;
+    if (ro_world_new(&w, LMAP)) {
+        uint32_t s0 = ro_world_checksum(&w);
+        w.bash_flash_t = 9;
+        w.pops[0].t = 5;
+        CHECK(ro_world_checksum(&w) == s0, "lockstep: render-only state is not part of the checksum");
+        w.player.hp--;
+        CHECK(ro_world_checksum(&w) != s0, "lockstep: player state is part of the checksum");
+        ro_world_free(&w);
+    }
+    remove(LMAP);
+}
+
 int main(void) {
+    lockstep_tests();
     sfx_tests();
     status_point_tests();
     write_map();

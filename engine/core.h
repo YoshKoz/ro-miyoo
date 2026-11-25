@@ -531,6 +531,9 @@ int  ro_status_points_gain(int new_level);                /* points granted on r
 
 /* Simulation */
 void ro_tick(RoWorld *w, const RoInput *in);
+/* FNV-1a over the simulated state (tick, rng, map, player, monsters, ground items), for lockstep desync checks
+ * (#153). Leaves out render-only state (damage pops, Bash flash, sound events) and the map file buffers. */
+uint32_t ro_world_checksum(const RoWorld *w);
 int  ro_toggle_sit(RoWorld *w);                           /* toggle sitting (2x HP/SP regen speed) */
 
 /* Map queries */

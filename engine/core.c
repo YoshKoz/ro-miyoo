@@ -3253,6 +3253,37 @@ static void check_warps(RoWorld *w) {
     }
 }
 
+/* ---------------- lockstep checksum (#153) ---------------- */
+
+/* The hashed structs hold only 4-byte fields (int, float, char[80]), so they have no padding and their bytes are
+ * fully determined by their values. These fail to compile if a field ever breaks that. */
+typedef char ro_ck_player_no_pad[(sizeof(RoPlayer) % 4 == 0 && sizeof(float) == 4 && sizeof(int) == 4) ? 1 : -1];
+typedef char ro_ck_mon_no_pad[(sizeof(RoMonster) % 4 == 0) ? 1 : -1];
+typedef char ro_ck_item_no_pad[(sizeof(RoGroundItem) % 4 == 0) ? 1 : -1];
+
+static uint32_t fnv(uint32_t h, const void *p, size_t n) {
+    const unsigned char *b = (const unsigned char *)p;
+    for (size_t i = 0; i < n; i++) { h ^= b[i]; h *= 16777619u; }
+    return h;
+}
+
+uint32_t ro_world_checksum(const RoWorld *w) {
+    uint32_t h = 2166136261u;
+    h = fnv(h, &w->tick, sizeof w->tick);
+    h = fnv(h, &w->rng, sizeof w->rng);
+    size_t name_len = 0;                           /* up to the NUL: bytes after it are not state */
+    while (name_len < sizeof w->map.name && w->map.name[name_len]) name_len++;
+    h = fnv(h, w->map.name, name_len);
+    h = fnv(h, &w->kills, sizeof w->kills);
+    h = fnv(h, &w->warp_cd, sizeof w->warp_cd);
+    h = fnv(h, &w->player, sizeof w->player);
+    h = fnv(h, &w->n_mons, sizeof w->n_mons);
+    h = fnv(h, w->mons, sizeof w->mons[0] * (size_t)w->n_mons);
+    h = fnv(h, &w->n_items, sizeof w->n_items);
+    h = fnv(h, w->items, sizeof w->items[0] * (size_t)w->n_items);
+    return h;
+}
+
 void ro_tick(RoWorld *w, const RoInput *in) {
     if (in->pause) w->paused = !w->paused;
     if (w->paused) return;
