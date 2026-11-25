@@ -105,7 +105,7 @@ static void demo_input(const RoWorld *w, RoInput *in) {
     float best = 1e9f, dx = 0, dy = 0;
     for (int i = 0; i < w->n_mons; i++) {
         if (w->mons[i].state == RO_MON_DEAD) continue;
-        float ex = w->mons[i].pos.x - w->player.pos.x, ey = w->mons[i].pos.y - w->player.pos.y;
+        float ex = w->mons[i].pos.x - RO_PL(w)->pos.x, ey = w->mons[i].pos.y - RO_PL(w)->pos.y;
         if (ex * ex + ey * ey < best) { best = ex * ex + ey * ey; dx = ex; dy = ey; }
     }
     if (best > 40.0f * 40.0f) {
@@ -132,8 +132,8 @@ static void probe_slot(RoSlot *s, const char *map_path) {
     s->map[0] = 0;
     if (ro_load(&probe, s->path, map_path)) {
         s->have = 1;
-        s->level = probe.player.level;
-        s->zeny = probe.player.gold;
+        s->level = probe.players[0].level;
+        s->zeny = probe.players[0].gold;
         snprintf(s->map, sizeof s->map, "%s", probe.map.name);
         ro_world_free(&probe);
     }
@@ -272,9 +272,9 @@ int main(int argc, char **argv) {
         in.down = 0; in.attack = 1;
         for (int i = 0; i < 200; i++) ro_tick(&world, &in);
         printf("headless: map %dx%d mons=%d pos=(%.0f,%.0f) level=%d exp=%d hp=%d/%d kills=%d msg=%s\n",
-               world.map.w, world.map.h, world.n_mons, world.player.pos.x, world.player.pos.y,
-               world.player.level, world.player.exp, world.player.hp, world.player.max_hp,
-               world.kills, world.player.msg);
+               world.map.w, world.map.h, world.n_mons, world.players[0].pos.x, world.players[0].pos.y,
+               world.players[0].level, world.players[0].exp, world.players[0].hp, world.players[0].max_hp,
+               world.kills, world.players[0].msg);
         ro_trace_close();
         ro_world_free(&world);
         return 0;
@@ -418,7 +418,7 @@ int main(int argc, char **argv) {
             ui.done = 0;
             playing = 1;
             printf("slot %d: created, body colour %d hair colour %d of %d\n", ui.slot + 1,
-                   world.player.body_pal + 1, world.player.head_pal + 1, RO_MAX_PAL);
+                   world.players[0].body_pal + 1, world.players[0].head_pal + 1, RO_MAX_PAL);
         }
         const Uint8 *ks = SDL_GetKeyboardState(NULL);
         in.up = ks[SDL_SCANCODE_UP] || ks[SDL_SCANCODE_W];

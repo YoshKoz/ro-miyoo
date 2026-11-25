@@ -411,7 +411,7 @@ enum { P_ZENY, P_BASELEVEL, P_JOBLEVEL, P_CLASS, P_BASEJOB, P_SEX, P_HP, P_MAXHP
        P_MAXWEIGHT, P_STATUSPOINT, P_SKILLPOINT, P_BASEEXP, P_JOBEXP, P_UPPER, P_BASECLASS, P_COUNT };
 
 static int read_param(RoWorld *w, int id, int *out) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     int job = p->job_id >= 0 && p->job_id < RO_JOB_COUNT ? p->job_id : 0;
     switch (id) {
     case P_ZENY: *out = p->gold; return 1;
@@ -445,7 +445,7 @@ static const char *const PARAM_NAMES[P_COUNT] = {
 };
 
 static int write_param(RoWorld *w, int id, int v) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (v < 0) v = 0;
     if (id == P_ZENY) { p->gold = v; return 1; }
     if (id == P_STATUSPOINT) { p->status_points = v; return 1; }
@@ -494,7 +494,7 @@ static void open_menu(RoNpcVm *vm, Val *args, int argc, int kind) {
  * (a wait leaves vm->state set; an error ends the script). The result goes to *res. */
 static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
     RoNpcVm *vm = w->vm;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     char tmp[16];
 #define ARGI(k) ((k) < argc ? as_int(&args[k]) : 0)
 #define ARGS(k) ((k) < argc ? as_str(&args[k], tmp, sizeof tmp) : "")

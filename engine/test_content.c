@@ -45,8 +45,8 @@ static void want(const char *kind, const char *path) {
     n_missing++;
 }
 
-static int feet_x(const RoWorld *w) { return (int)((w->player.pos.x + 24) / RO_TILE); }
-static int feet_y(const RoWorld *w) { return (int)((w->player.pos.y + 40) / RO_TILE); }
+static int feet_x(const RoWorld *w) { return (int)((RO_PL(w)->pos.x + 24) / RO_TILE); }
+static int feet_y(const RoWorld *w) { return (int)((RO_PL(w)->pos.y + 40) / RO_TILE); }
 
 /* index of the warp whose area holds cell (x, y), -1 none */
 static int warp_at(const RoWorld *w, int x, int y) {
@@ -255,7 +255,7 @@ static void warp_graph(void) {
                 /* A real exit to a map not converted yet: the player stays and is told which map it is. */
                 int gen = w.map_gen;
                 idle(&w, 45);                          /* past the 40-tick arrival guard of the goto above */
-                if (w.map_gen != gen || !strstr(w.player.msg, "not converted yet")) {
+                if (w.map_gen != gen || !strstr(w.players[0].msg, "not converted yet")) {
                     printf("  %s warp %d -> %s: unconverted map not reported\n", MAPS[k], i, wp.dest);
                     bad++;
                 }
@@ -286,7 +286,7 @@ static void warp_graph(void) {
 static void travel_death_save(void) {
     RoWorld w, w2;
     if (!ro_world_new(&w, DIR "/prontera.rmap")) { CHECK(0, "A02 prontera loads"); return; }
-    RoPlayer *p = &w.player;
+    RoPlayer *p = &w.players[0];
     p->gold = 4321; p->exp = 5; p->status_points = 7; p->str = 12;
     ro_inv_add(p, ITEM_POTION, 3);
     ro_inv_add(p, 909, 2);
@@ -309,10 +309,10 @@ static void travel_death_save(void) {
     park_monsters(&w);
     CHECK(ro_save(&w, "ct_save.dat"), "A06 save on prt_fild08");
     CHECK(ro_load(&w2, "ct_save.dat", DIR "/prontera.rmap"), "A06 reload (map path prontera: the save names its map)");
-    CHECK(strcmp(w2.map.name, "prt_fild08") == 0 && w2.player.pos.x == p->pos.x && w2.player.pos.y == p->pos.y &&
-              w2.player.facing == p->facing,
-          "A06 map, position and facing survive (%s %.0f,%.0f)", w2.map.name, w2.player.pos.x, w2.player.pos.y);
-    CHECK(same_progress(&w2.player, p) && w2.player.hp == p->hp && w2.player.sp == p->sp && w2.kills == w.kills,
+    CHECK(strcmp(w2.map.name, "prt_fild08") == 0 && w2.players[0].pos.x == p->pos.x && w2.players[0].pos.y == p->pos.y &&
+              w2.players[0].facing == p->facing,
+          "A06 map, position and facing survive (%s %.0f,%.0f)", w2.map.name, w2.players[0].pos.x, w2.players[0].pos.y);
+    CHECK(same_progress(&w2.players[0], p) && w2.players[0].hp == p->hp && w2.players[0].sp == p->sp && w2.kills == w.kills,
           "A06 level/EXP, zeny, stats, status points, item ids/counts, HP/SP and kills survive");
     CHECK(strcmp(w2.save_map, w.save_map) == 0 && w2.save_x == w.save_x && w2.save_y == w.save_y,
           "A06 respawn point survives (%s %d,%d)", w2.save_map, w2.save_x, w2.save_y);
@@ -328,7 +328,7 @@ static void travel_death_save(void) {
         ro_world_free(&pr);
     }
     RoMonster *m = &w.mons[0];
-    m->state = RO_MON_CHASE; m->pos = w.player.pos; m->pos.x += 30; m->hp = m->max_hp;
+    m->state = RO_MON_CHASE; m->pos = w.players[0].pos; m->pos.x += 30; m->hp = m->max_hp;
     m->atk_min = m->atk_max = 999; m->attack_cd = 0;
     p->hp = 1;
     RoPlayer pre = *p;
@@ -362,7 +362,7 @@ static void travel_death_save(void) {
 static void shop(void) {
     RoWorld w;
     if (!ro_world_new(&w, DIR "/prt_in.rmap")) { CHECK(0, "A04 prt_in loads"); return; }
-    RoPlayer *p = &w.player;
+    RoPlayer *p = &w.players[0];
     int d = -1;
     for (int i = 0; i < w.map.n_npcs; i++) if (strcmp(w.map.npcs[i].name, "Tool Dealer") == 0) d = i;
     if (d < 0) { CHECK(0, "A04 Tool Dealer present"); ro_world_free(&w); return; }
@@ -419,9 +419,9 @@ static void shop(void) {
 static void cycles(void) {
     RoWorld w;
     if (!ro_world_new(&w, DIR "/prontera.rmap")) { CHECK(0, "A08 prontera loads"); return; }
-    w.player.gold = 777;
-    ro_inv_add(&w.player, ITEM_POTION, 5);
-    RoPlayer before = w.player;
+    w.players[0].gold = 777;
+    ro_inv_add(&w.players[0], ITEM_POTION, 5);
+    RoPlayer before = w.players[0];
     int ok = 1, n = 0, gen0 = w.map_gen;
     for (int c = 0; c < 20 && ok; c++) {
         const char *route[4] = { "prt_fild08", "prontera", "prt_in", "prontera" };
@@ -434,8 +434,8 @@ static void cycles(void) {
     }
     CHECK(ok && n == 80, "A08 20 cycles prontera -> prt_fild08 -> prontera -> prt_in -> prontera (%d warps)", n);
     CHECK(w.map_gen - gen0 == 160, "A08 map_gen +2 per step (placement on the warp + the warp: renderer/audio reload), %d", w.map_gen - gen0);
-    w.player.pos = before.pos;
-    CHECK(same_progress(&w.player, &before), "A08 progression unchanged after 80 warps");
+    w.players[0].pos = before.pos;
+    CHECK(same_progress(&w.players[0], &before), "A08 progression unchanged after 80 warps");
     ro_world_free(&w);
 }
 
@@ -531,7 +531,7 @@ static void npc_scripts(void) {
         if (!ro_world_new(&w, path)) { CHECK(0, "N01 scripts: %s loads", MAPS[k]); continue; }
         int n = ro_vm_npc_count(w.vm);
         maps_with += n > 0;
-        RoPlayer start = w.player;
+        RoPlayer start = w.players[0];
         for (int i = 0; i < n; i++) {
             ro_vm_start(&w, i, RO_EV_CLICK);
             total++;
@@ -548,7 +548,7 @@ static void npc_scripts(void) {
             else finished++;
             if (strcmp(w.map.name, MAPS[k]) != 0) ro_world_goto(&w, MAPS[k], w.map.spawn_x, w.map.spawn_y);
             n = ro_vm_npc_count(w.vm);
-            w.player = start;
+            w.players[0] = start;
         }
         ro_world_free(&w);
     }

@@ -44,9 +44,9 @@ static void evidence(const char *event, const RoWorld *w) {
     fprintf(trace, "{\"event\":\"%s\",\"phase\":%d,\"tick\":%d,\"map\":\"%s\","
             "\"x\":%.0f,\"y\":%.0f,\"hp\":%d,\"gold\":%d,\"potions\":%d,"
             "\"loot\":%d,\"exp\":%d,\"kills\":%d}\n",
-            event, phase, w->tick, w->map.name, w->player.pos.x, w->player.pos.y,
-            w->player.hp, w->player.gold, ro_inv_count(&w->player, 501),
-            ro_inv_count(&w->player, 909), w->player.exp, w->kills);
+            event, phase, w->tick, w->map.name, RO_PL(w)->pos.x, RO_PL(w)->pos.y,
+            RO_PL(w)->hp, RO_PL(w)->gold, ro_inv_count(RO_PL(w), 501),
+            ro_inv_count(RO_PL(w), 909), RO_PL(w)->exp, w->kills);
     fflush(trace);
 }
 
@@ -74,7 +74,7 @@ static void advance(RoWorld *w) {
 /* Steer by observed coordinates; never assign to game state or call goto. */
 static int walk(RoWorld *w, float x, float y) {
     release();
-    float dx = x - w->player.pos.x, dy = y - w->player.pos.y;
+    float dx = x - RO_PL(w)->pos.x, dy = y - RO_PL(w)->pos.y;
     keys[SDL_SCANCODE_RIGHT] = dx > 3;
     keys[SDL_SCANCODE_LEFT] = dx < -3;
     keys[SDL_SCANCODE_DOWN] = dy > 3;
@@ -94,7 +94,7 @@ static int same_player(const RoPlayer *a, const RoPlayer *b) {
 }
 
 static void script(RoWorld *w) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     phase_ticks++;
     if (phase == ABORT) return;
     if (++frames > 4000 || phase_ticks > 500) {
@@ -256,7 +256,7 @@ Uint64 __wrap_SDL_GetTicks64(void) { return clock_ms; }
 void __wrap_ro_tick(RoWorld *w, const RoInput *in) {
     __real_ro_tick(w, in);
     script(w);
-    saved_player = w->player;
+    saved_player = (*RO_PL(w));
     saved_tick = w->tick;
 }
 
@@ -291,18 +291,18 @@ int main(int argc, char **argv) {
         if (!ro_load(&initial, "session.dat", "assets/maps/town.rmap")) {
             fclose(trace); return 2;
         }
-        saved_player = initial.player;
-        require(strcmp(initial.map.name, "town") == 0 && initial.player.gold == 925 &&
-                initial.player.exp == 2 && ro_inv_count(&initial.player, 501) == 0 &&
-                ro_inv_count(&initial.player, 909) == 1,
+        saved_player = initial.players[0];
+        require(strcmp(initial.map.name, "town") == 0 && initial.players[0].gold == 925 &&
+                initial.players[0].exp == 2 && ro_inv_count(&initial.players[0], 501) == 0 &&
+                ro_inv_count(&initial.players[0], 909) == 1,
                 "cold reload source is the completed route");
         ro_world_free(&initial);
         if (fails) return finish();
     } else {
         if (!ro_world_new(&initial, "assets/maps/town.rmap")) { fclose(trace); return 2; }
         /* Test fixture setup, before execution. No mutations once the game starts. */
-        initial.player.gold = 1000;
-        initial.player.hp = 14;
+        initial.players[0].gold = 1000;
+        initial.players[0].hp = 14;
         int seeded = ro_save(&initial, "session.dat");
         ro_world_free(&initial);
         if (!seeded) { fclose(trace); return 2; }
@@ -321,7 +321,7 @@ int main(int argc, char **argv) {
     if (require(ro_load(&loaded, "session.dat", "assets/maps/town.rmap"),
                 "result save exists and loads")) {
         require(strcmp(loaded.map.name, "town") == 0 &&
-                same_player(&loaded.player, &saved_player) &&
+                same_player(&loaded.players[0], &saved_player) &&
                 loaded.tick == saved_tick,
                 "saved map player and tick match final game state");
         ro_world_free(&loaded);

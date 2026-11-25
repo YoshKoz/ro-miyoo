@@ -65,8 +65,8 @@ static void csv_head(void) {
 /* ---- world helpers ---- */
 
 /* The cell under the player's feet, the same rounding the engine and test_content use. */
-static int feet_x(const RoWorld *w) { return (int)((w->player.pos.x + 24) / RO_TILE); }
-static int feet_y(const RoWorld *w) { return (int)((w->player.pos.y + 40) / RO_TILE); }
+static int feet_x(const RoWorld *w) { return (int)((RO_PL(w)->pos.x + 24) / RO_TILE); }
+static int feet_y(const RoWorld *w) { return (int)((RO_PL(w)->pos.y + 40) / RO_TILE); }
 
 static int tool_dealer(const RoWorld *w) {
     for (int i = 0; i < w->map.n_npcs; i++) if (strcmp(w->map.npcs[i].name, "Tool Dealer") == 0) return i;
@@ -110,27 +110,27 @@ static void select_shop_item(RoUi *ui, RoWorld *w, int id) {
 
 static void fresh_shop_world(RoWorld *w) {
     if (!ro_world_new(w, DIR "/prt_in.rmap")) { CHECK(0, "prt_in loads"); exit(3); }
-    for (int i = 0; i < RO_MAX_INV; i++) { w->player.inv[i] = 0; w->player.inv_n[i] = 0; }
-    w->player.gold = 0;
-    w->player.hp = w->player.max_hp;
+    for (int i = 0; i < RO_MAX_INV; i++) { RO_PL(w)->inv[i] = 0; RO_PL(w)->inv_n[i] = 0; }
+    RO_PL(w)->gold = 0;
+    RO_PL(w)->hp = RO_PL(w)->max_hp;
 }
 
 /* ---- S01: open and close without a transaction ---- */
 
 static void s01(void) {
     RoWorld w; RoUi ui; fresh_shop_world(&w); ro_ui_init(&ui);
-    int z0 = w.player.gold = 1000;
-    ro_inv_add(&w.player, ITEM_POTION, 3);
-    int c0 = ro_inv_count(&w.player, ITEM_POTION), hp0 = w.player.hp = 44;
+    int z0 = w.players[0].gold = 1000;
+    ro_inv_add(&w.players[0], ITEM_POTION, 3);
+    int c0 = ro_inv_count(&w.players[0], ITEM_POTION), hp0 = w.players[0].hp = 44;
     if (!open_tool_shop(&w, &ui)) { CHECK(0, "S01 the Tool Dealer opens its shop"); ro_world_free(&w); return; }
     CHECK(w.paused == 1, "S01 B next to the Tool Dealer opens the shop (paused=%d, npc=%d)", w.paused, ui.npc);
     key(&ui, &w, K_B);
-    int ok = ui.mode == RO_UI_NONE && w.paused == 0 && w.player.gold == z0 &&
-             ro_inv_count(&w.player, ITEM_POTION) == c0 && w.player.hp == hp0;
-    CHECK(ok, "S01 open+close changes nothing: zeny %d->%d, potions %d->%d, hp %d->%d", z0, w.player.gold, c0,
-          ro_inv_count(&w.player, ITEM_POTION), hp0, w.player.hp);
-    row("S01", "open and close the Tool Dealer shop (B, B)", 0, z0, w.player.gold, c0,
-        ro_inv_count(&w.player, ITEM_POTION), hp0, w.player.hp, ok ? "PASS" : "FAIL",
+    int ok = ui.mode == RO_UI_NONE && w.paused == 0 && w.players[0].gold == z0 &&
+             ro_inv_count(&w.players[0], ITEM_POTION) == c0 && w.players[0].hp == hp0;
+    CHECK(ok, "S01 open+close changes nothing: zeny %d->%d, potions %d->%d, hp %d->%d", z0, w.players[0].gold, c0,
+          ro_inv_count(&w.players[0], ITEM_POTION), hp0, w.players[0].hp);
+    row("S01", "open and close the Tool Dealer shop (B, B)", 0, z0, w.players[0].gold, c0,
+        ro_inv_count(&w.players[0], ITEM_POTION), hp0, w.players[0].hp, ok ? "PASS" : "FAIL",
         "real UI, no transaction; B does not drink a potion");
     ro_world_free(&w);
 }
@@ -139,29 +139,29 @@ static void s01(void) {
 
 static void s02(void) {
     RoWorld w; RoUi ui; fresh_shop_world(&w); ro_ui_init(&ui);
-    int z0 = w.player.gold = 1000;
-    ro_inv_add(&w.player, ITEM_POTION, 3);
-    int c0 = ro_inv_count(&w.player, ITEM_POTION), hp0 = w.player.hp;
+    int z0 = w.players[0].gold = 1000;
+    ro_inv_add(&w.players[0], ITEM_POTION, 3);
+    int c0 = ro_inv_count(&w.players[0], ITEM_POTION), hp0 = w.players[0].hp;
     int price = ro_item_def(ITEM_POTION)->price;
     if (!open_tool_shop(&w, &ui)) { CHECK(0, "S02 the Tool Dealer opens its shop"); ro_world_free(&w); return; }
     select_shop_item(&ui, &w, ITEM_POTION);
-    int zs = w.player.gold;
+    int zs = w.players[0].gold;
     key(&ui, &w, K_A);
-    int z1 = w.player.gold, c1 = ro_inv_count(&w.player, ITEM_POTION);
+    int z1 = w.players[0].gold, c1 = ro_inv_count(&w.players[0], ITEM_POTION);
     CHECK(z1 == zs - price && c1 == c0 + 1, "S02 first A: zeny %d->%d (-%d), potions %d->%d", zs, z1, price, c0, c1);
     key(&ui, &w, K_A);
-    int z2 = w.player.gold, c2 = ro_inv_count(&w.player, ITEM_POTION);
+    int z2 = w.players[0].gold, c2 = ro_inv_count(&w.players[0], ITEM_POTION);
     CHECK(z2 == z1 - price && c2 == c1 + 1, "S02 second A: zeny %d->%d (-%d), potions %d->%d", z1, z2, price, c1, c2);
     /* Releases must not buy again: a single A edge is one purchase. */
     int c3 = c2;
     key(&ui, &w, (RoUiKeys){ 0, 0, 0, 0, 0, 0, 0 });
-    CHECK(ro_inv_count(&w.player, ITEM_POTION) == c3, "S02 an A release buys nothing (no key-repeat purchase)");
+    CHECK(ro_inv_count(&w.players[0], ITEM_POTION) == c3, "S02 an A release buys nothing (no key-repeat purchase)");
     key(&ui, &w, K_B);
-    int ok = w.player.gold == z0 - 2 * price && ro_inv_count(&w.player, ITEM_POTION) == c0 + 2;
-    CHECK(ok, "S02 after closing: zeny %d->%d, potions %d->%d, hp %d->%d", z0, w.player.gold, c0,
-          ro_inv_count(&w.player, ITEM_POTION), hp0, w.player.hp);
-    row("S02", "buy 2 Red Potion (A, A)", price, z0, w.player.gold, c0, ro_inv_count(&w.player, ITEM_POTION), hp0,
-        w.player.hp, ok ? "PASS" : "FAIL", "real UI Buy tab; two separate A presses");
+    int ok = w.players[0].gold == z0 - 2 * price && ro_inv_count(&w.players[0], ITEM_POTION) == c0 + 2;
+    CHECK(ok, "S02 after closing: zeny %d->%d, potions %d->%d, hp %d->%d", z0, w.players[0].gold, c0,
+          ro_inv_count(&w.players[0], ITEM_POTION), hp0, w.players[0].hp);
+    row("S02", "buy 2 Red Potion (A, A)", price, z0, w.players[0].gold, c0, ro_inv_count(&w.players[0], ITEM_POTION), hp0,
+        w.players[0].hp, ok ? "PASS" : "FAIL", "real UI Buy tab; two separate A presses");
     ro_world_free(&w);
 }
 
@@ -170,27 +170,27 @@ static void s02(void) {
 static void s03(void) {
     RoWorld w; RoUi ui; fresh_shop_world(&w); ro_ui_init(&ui);
     const RoItemDef *rd = ro_item_def(ITEM_POTION);
-    ro_inv_add(&w.player, ITEM_POTION, 3);
-    int c0 = ro_inv_count(&w.player, ITEM_POTION);
+    ro_inv_add(&w.players[0], ITEM_POTION, 3);
+    int c0 = ro_inv_count(&w.players[0], ITEM_POTION);
     /* Injured with room for the full heal: the client's range is hp_max..hp_max*1.5, so start below max-hp_max. */
-    int hp0 = w.player.hp = w.player.max_hp / 2;
-    int z0 = w.player.gold = 1000;
+    int hp0 = w.players[0].hp = w.players[0].max_hp / 2;
+    int z0 = w.players[0].gold = 1000;
     key(&ui, &w, K_START);                       /* START opens the menu on the Items tab */
     int opened = ui.mode == RO_UI_MENU && ui.tab == RO_TAB_ITEMS;
     CHECK(opened, "S03 START opens the Items tab");
     select_shop_item(&ui, &w, ITEM_POTION);
     key(&ui, &w, K_A);
-    int c1 = ro_inv_count(&w.player, ITEM_POTION), hp1 = w.player.hp;
-    CHECK(c1 == c0 - 1 && hp1 > hp0 && hp1 <= w.player.max_hp,
+    int c1 = ro_inv_count(&w.players[0], ITEM_POTION), hp1 = w.players[0].hp;
+    CHECK(c1 == c0 - 1 && hp1 > hp0 && hp1 <= w.players[0].max_hp,
           "S03 A uses one Red Potion while injured: potions %d->%d, hp %d->%d (max %d)", c0, c1, hp0, hp1,
-          w.player.max_hp);
+          w.players[0].max_hp);
     CHECK(hp1 - hp0 <= rd->hp_max + rd->hp_max / 2, "S03 the heal stays inside the client's range (%d..%d)",
           rd->hp_max, rd->hp_max + rd->hp_max / 2);
     /* Capping at max_hp is correct client behaviour, so it is not asserted against: a heal of hp_max..hp_max*1.5
      * from half HP can legitimately reach the cap. What matters is that the count went down and HP went up. */
     key(&ui, &w, K_B);
     int ok = c1 == c0 - 1 && hp1 > hp0 && w.paused == 0;
-    row("S03", "use one Red Potion while injured (START, A)", 0, z0, w.player.gold, c0, c1, hp0, hp1,
+    row("S03", "use one Red Potion while injured (START, A)", 0, z0, w.players[0].gold, c0, c1, hp0, hp1,
         ok ? "PASS" : "FAIL", "real UI Items menu; exact heal measured in a paused frame, so no regen is mixed in");
     ro_world_free(&w);
 }
@@ -199,21 +199,21 @@ static void s03(void) {
 
 static void s04(void) {
     RoWorld w; RoUi ui; fresh_shop_world(&w); ro_ui_init(&ui);
-    int z0 = w.player.gold = 1000;
-    ro_inv_add(&w.player, ITEM_POTION, 3);
-    int c0 = ro_inv_count(&w.player, ITEM_POTION), hp0 = w.player.hp;
+    int z0 = w.players[0].gold = 1000;
+    ro_inv_add(&w.players[0], ITEM_POTION, 3);
+    int c0 = ro_inv_count(&w.players[0], ITEM_POTION), hp0 = w.players[0].hp;
     int sell = ro_sell_price(ITEM_POTION);
     if (!open_tool_shop(&w, &ui)) { CHECK(0, "S04 the Tool Dealer opens its shop"); ro_world_free(&w); return; }
     key(&ui, &w, K_RIGHT);                        /* Buy -> Sell */
     CHECK(ui.tab == RO_SHOP_SELL, "S04 RIGHT switches the shop to the Sell tab");
     select_shop_item(&ui, &w, ITEM_POTION);
     key(&ui, &w, K_A);
-    int z1 = w.player.gold, c1 = ro_inv_count(&w.player, ITEM_POTION);
+    int z1 = w.players[0].gold, c1 = ro_inv_count(&w.players[0], ITEM_POTION);
     CHECK(z1 == z0 + sell && c1 == c0 - 1, "S04 A sells one: zeny %d->%d (+%d), potions %d->%d", z0, z1, sell, c0, c1);
     key(&ui, &w, K_B);
-    int ok = w.player.gold == z0 + sell && ro_inv_count(&w.player, ITEM_POTION) == c0 - 1;
-    row("S04", "sell one Red Potion (RIGHT, A)", sell, z0, w.player.gold, c0, ro_inv_count(&w.player, ITEM_POTION), hp0,
-        w.player.hp, ok ? "PASS" : "FAIL", "real UI Sell tab; +25 zeny exactly");
+    int ok = w.players[0].gold == z0 + sell && ro_inv_count(&w.players[0], ITEM_POTION) == c0 - 1;
+    row("S04", "sell one Red Potion (RIGHT, A)", sell, z0, w.players[0].gold, c0, ro_inv_count(&w.players[0], ITEM_POTION), hp0,
+        w.players[0].hp, ok ? "PASS" : "FAIL", "real UI Sell tab; +25 zeny exactly");
     ro_world_free(&w);
 }
 
@@ -222,17 +222,17 @@ static void s04(void) {
 static void s05(void) {
     RoWorld w; RoUi ui; fresh_shop_world(&w); ro_ui_init(&ui);
     int price = ro_item_def(ITEM_POTION)->price;
-    int z0 = w.player.gold = 10;
-    int c0 = ro_inv_count(&w.player, ITEM_POTION), hp0 = w.player.hp = 44;
+    int z0 = w.players[0].gold = 10;
+    int c0 = ro_inv_count(&w.players[0], ITEM_POTION), hp0 = w.players[0].hp = 44;
     if (!open_tool_shop(&w, &ui)) { CHECK(0, "S05 the Tool Dealer opens its shop"); ro_world_free(&w); return; }
     select_shop_item(&ui, &w, ITEM_POTION);
     key(&ui, &w, K_A);
-    int ok = w.player.gold == z0 && ro_inv_count(&w.player, ITEM_POTION) == c0;
+    int ok = w.players[0].gold == z0 && ro_inv_count(&w.players[0], ITEM_POTION) == c0;
     CHECK(ok, "S05 buying a %d z potion with %d z is refused: zeny %d->%d, potions %d->%d (msg \"%s\")", price, z0, z0,
-          w.player.gold, c0, ro_inv_count(&w.player, ITEM_POTION), w.player.msg);
+          w.players[0].gold, c0, ro_inv_count(&w.players[0], ITEM_POTION), w.players[0].msg);
     key(&ui, &w, K_B);
-    row("S05", "buy Red Potion with 10 zeny (A)", price, z0, w.player.gold, c0, ro_inv_count(&w.player, ITEM_POTION),
-        hp0, w.player.hp, ok ? "PASS" : "FAIL", "refused, nothing changes; message says why");
+    row("S05", "buy Red Potion with 10 zeny (A)", price, z0, w.players[0].gold, c0, ro_inv_count(&w.players[0], ITEM_POTION),
+        hp0, w.players[0].hp, ok ? "PASS" : "FAIL", "refused, nothing changes; message says why");
     ro_world_free(&w);
 }
 
@@ -242,49 +242,49 @@ static void s06(void) {
     RoWorld w; RoUi ui; fresh_shop_world(&w); ro_ui_init(&ui);
     int price = ro_item_def(ITEM_POTION)->price;
     /* Fill all 24 slots with distinct things the Tool Dealer does not sell in the potion's slot. */
-    ro_inv_add(&w.player, ITEM_POTION, 1);
+    ro_inv_add(&w.players[0], ITEM_POTION, 1);
     int filled = 1;
     for (int id = 500; id < 20000 && filled < RO_MAX_INV; id++) {
         if (id == ITEM_POTION || strcmp(ro_item_def(id)->name, "Unknown Item") == 0) continue;
-        if (ro_inv_count(&w.player, id) == 0 && ro_inv_add(&w.player, id, 1)) filled++;
+        if (ro_inv_count(&w.players[0], id) == 0 && ro_inv_add(&w.players[0], id, 1)) filled++;
     }
     CHECK(filled == RO_MAX_INV, "S06 inventory filled with %d distinct items", filled);
-    int z0 = w.player.gold = 100000;
-    int c0 = ro_inv_count(&w.player, ITEM_POTION), hp0 = w.player.hp;
+    int z0 = w.players[0].gold = 100000;
+    int c0 = ro_inv_count(&w.players[0], ITEM_POTION), hp0 = w.players[0].hp;
     if (!open_tool_shop(&w, &ui)) { CHECK(0, "S06 the Tool Dealer opens its shop"); ro_world_free(&w); return; }
     /* a new kind: every shop row except the potion the bag already holds (that one stacks) */
     int refused_ok = 1, tried = 0;
     for (int j = 0; j < w.map.npcs[ui.npc].n_shop && tried < 3; j++) {
         int id = w.map.npcs[ui.npc].shop[j];
-        if (ro_inv_count(&w.player, id) > 0) continue;
-        int before_z = w.player.gold, before_c = ro_inv_count(&w.player, id);
+        if (ro_inv_count(&w.players[0], id) > 0) continue;
+        int before_z = w.players[0].gold, before_c = ro_inv_count(&w.players[0], id);
         select_shop_item(&ui, &w, id);
         key(&ui, &w, K_A);
         tried++;
-        if (w.player.gold != before_z || ro_inv_count(&w.player, id) != before_c) refused_ok = 0;
+        if (w.players[0].gold != before_z || ro_inv_count(&w.players[0], id) != before_c) refused_ok = 0;
     }
-    CHECK(refused_ok && tried > 0, "S06 full bag: %d new item(s) refused, no charge (msg \"%s\")", tried, w.player.msg);
-    int z1 = w.player.gold;
+    CHECK(refused_ok && tried > 0, "S06 full bag: %d new item(s) refused, no charge (msg \"%s\")", tried, w.players[0].msg);
+    int z1 = w.players[0].gold;
 
     /* the potion the bag already holds still stacks */
     select_shop_item(&ui, &w, ITEM_POTION);
     key(&ui, &w, K_A);
-    int z2 = w.player.gold;
-    CHECK(z2 == z1 - price && ro_inv_count(&w.player, ITEM_POTION) == c0 + 1,
+    int z2 = w.players[0].gold;
+    CHECK(z2 == z1 - price && ro_inv_count(&w.players[0], ITEM_POTION) == c0 + 1,
           "S06 full bag: a stacking buy still works: zeny %d->%d, potions %d->%d", z1, z2, c0,
-          ro_inv_count(&w.player, ITEM_POTION));
+          ro_inv_count(&w.players[0], ITEM_POTION));
 
     /* a full stack is refused too */
-    int slot = item_inv_slot(&w.player, ITEM_POTION);
-    if (slot >= 0) w.player.inv_n[slot] = RO_MAX_STACK;
-    int z3 = w.player.gold, c3 = ro_inv_count(&w.player, ITEM_POTION);
+    int slot = item_inv_slot(&w.players[0], ITEM_POTION);
+    if (slot >= 0) w.players[0].inv_n[slot] = RO_MAX_STACK;
+    int z3 = w.players[0].gold, c3 = ro_inv_count(&w.players[0], ITEM_POTION);
     key(&ui, &w, K_A);
-    CHECK(w.player.gold == z3 && ro_inv_count(&w.player, ITEM_POTION) == c3,
+    CHECK(w.players[0].gold == z3 && ro_inv_count(&w.players[0], ITEM_POTION) == c3,
           "S06 stack at %d: refused, zeny %d stays, potions %d stay", RO_MAX_STACK, z3, c3);
     key(&ui, &w, K_B);
-    int ok = refused_ok && z2 == z1 - price && w.player.gold == z3;
-    row("S06", "full inventory: new item refused, stacking buy works, full stack refused", price, z0, w.player.gold,
-        c0, ro_inv_count(&w.player, ITEM_POTION), hp0, w.player.hp, ok ? "PASS" : "FAIL",
+    int ok = refused_ok && z2 == z1 - price && w.players[0].gold == z3;
+    row("S06", "full inventory: new item refused, stacking buy works, full stack refused", price, z0, w.players[0].gold,
+        c0, ro_inv_count(&w.players[0], ITEM_POTION), hp0, w.players[0].hp, ok ? "PASS" : "FAIL",
         "boundary taken from RO_MAX_INV / RO_MAX_STACK, no partial transaction");
     ro_world_free(&w);
 }
@@ -294,30 +294,30 @@ static void s06(void) {
 static void s07(void) {
     const char *save = "shop_s07.dat";
     RoWorld w; RoUi ui; fresh_shop_world(&w); ro_ui_init(&ui);
-    w.player.gold = 1000;
-    ro_inv_add(&w.player, ITEM_POTION, 3);
+    w.players[0].gold = 1000;
+    ro_inv_add(&w.players[0], ITEM_POTION, 3);
     if (!open_tool_shop(&w, &ui)) { CHECK(0, "S07 the Tool Dealer opens its shop"); ro_world_free(&w); return; }
     select_shop_item(&ui, &w, ITEM_POTION);
     key(&ui, &w, K_A);                            /* the S02 transaction, so the save has real purchases */
     key(&ui, &w, K_A);
     key(&ui, &w, K_B);
-    int z1 = w.player.gold, c1 = ro_inv_count(&w.player, ITEM_POTION), hp1 = w.player.hp;
-    float x1 = w.player.pos.x, y1 = w.player.pos.y;
+    int z1 = w.players[0].gold, c1 = ro_inv_count(&w.players[0], ITEM_POTION), hp1 = w.players[0].hp;
+    float x1 = w.players[0].pos.x, y1 = w.players[0].pos.y;
     int ok = ro_save(&w, save);
     CHECK(ok, "S07 save after the transactions");
     RoWorld r;
     ok = ro_load(&r, save, DIR "/prontera.rmap") && strcmp(r.map.name, "prt_in") == 0;
-    int same = ok && r.player.gold == z1 && ro_inv_count(&r.player, ITEM_POTION) == c1 &&
-               r.player.pos.x == x1 && r.player.pos.y == y1 && r.player.hp == hp1;
-    CHECK(same, "S07 reload: map %s, zeny %d, potions %d, pos %.0f,%.0f, hp %d all equal", r.map.name, r.player.gold,
-          ro_inv_count(&r.player, ITEM_POTION), r.player.pos.x, r.player.pos.y, r.player.hp);
+    int same = ok && r.players[0].gold == z1 && ro_inv_count(&r.players[0], ITEM_POTION) == c1 &&
+               r.players[0].pos.x == x1 && r.players[0].pos.y == y1 && r.players[0].hp == hp1;
+    CHECK(same, "S07 reload: map %s, zeny %d, potions %d, pos %.0f,%.0f, hp %d all equal", r.map.name, r.players[0].gold,
+          ro_inv_count(&r.players[0], ITEM_POTION), r.players[0].pos.x, r.players[0].pos.y, r.players[0].hp);
     /* the reloaded world keeps an identical inventory, slot for slot */
     int inv_same = 1;
     for (int i = 0; i < RO_MAX_INV; i++)
-        if (r.player.inv[i] != w.player.inv[i] || r.player.inv_n[i] != w.player.inv_n[i]) inv_same = 0;
+        if (r.players[0].inv[i] != w.players[0].inv[i] || r.players[0].inv_n[i] != w.players[0].inv_n[i]) inv_same = 0;
     CHECK(inv_same, "S07 reload: every inventory slot (id and count) is unchanged");
-    row("S07", "save and reload after buying two", ro_item_def(ITEM_POTION)->price, z1, r.player.gold, c1,
-        ro_inv_count(&r.player, ITEM_POTION), hp1, r.player.hp, (same && inv_same) ? "PASS" : "FAIL",
+    row("S07", "save and reload after buying two", ro_item_def(ITEM_POTION)->price, z1, r.players[0].gold, c1,
+        ro_inv_count(&r.players[0], ITEM_POTION), hp1, r.players[0].hp, (same && inv_same) ? "PASS" : "FAIL",
         "reloaded through a different map path, the save names its map");
     remove(save);
     ro_world_free(&r);

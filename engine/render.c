@@ -750,7 +750,7 @@ static float clampf(float v, float lo, float hi)
 /* Pivot on the player; the view centre is clamped so the visible rectangle stays inside the turned map. */
 static void cam_init(Cam *c, const RoWorld *w, int yaw)
 {
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
     c->yaw = yaw & (RO_VIEW_STEPS - 1);
     c->px = p->pos.x + 24.0f;
     c->py = p->pos.y + 40.0f;
@@ -902,7 +902,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     if (!r->gnd.c || (cam.yaw != 0 && !r->half.px)) sg_fill(scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0);
     prof_mark(r, RP_CLEAR, &prof_t);
 
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
 
     long raster_before = r->prof.cells;
     if (r->gnd.c && cam.yaw == 0) {

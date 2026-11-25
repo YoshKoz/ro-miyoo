@@ -120,7 +120,7 @@ int main(int argc, char **argv) {
         ro_world_free(&w); return 1;
     }
     if (!ro_load(&loaded, argv[5], path)) { ro_world_free(&w); return 1; }
-    int same = loaded.player.pos.x == w.player.pos.x && loaded.player.pos.y == w.player.pos.y;
+    int same = loaded.players[0].pos.x == w.players[0].pos.x && loaded.players[0].pos.y == w.players[0].pos.y;
     printf("{\"map\":\"%s\",\"x\":%d,\"y\":%d,\"roundtrip\":%s}\n", argv[2], bx, by, same ? "true" : "false");
     ro_world_free(&loaded); ro_world_free(&w);
     return same ? 0 : 1;

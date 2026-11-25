@@ -195,8 +195,8 @@ static void put_monster(RoWorld *w, float dx) {
         w->n_mons = 1;
     }
     m->type = 0;
-    m->pos.x = w->player.pos.x + dx;
-    m->pos.y = w->player.pos.y;
+    m->pos.x = RO_PL(w)->pos.x + dx;
+    m->pos.y = RO_PL(w)->pos.y;
     m->hp = m->max_hp = 5000;
     m->state = RO_MON_IDLE;
     m->respawn_cd = 0;
@@ -210,7 +210,7 @@ static const struct { SDL_Scancode sc; int dx, dy, facing; const char *name; } d
 };
 
 static void step(RoWorld *w) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     t++;
     switch (phase) {
     case WALK: {
@@ -427,7 +427,7 @@ static void step(RoWorld *w) {
 void __wrap_ro_tick(RoWorld *w, const RoInput *in) {
     __real_ro_tick(w, in);
     if (selector_test != SELECTOR_INACTIVE) {
-        selector_gold = w->player.gold;
+        selector_gold = RO_PL(w)->gold;
         return;
     }
     ticks_seen++;
@@ -437,7 +437,7 @@ void __wrap_ro_tick(RoWorld *w, const RoInput *in) {
         press(SDLK_RCTRL);
     }
     step(w);
-    last_p = w->player;
+    last_p = (*RO_PL(w));
     memcpy(last_map, w->map.name, sizeof last_map);
 }
 
@@ -485,7 +485,7 @@ int main(int argc, char **argv) {
 
     RoWorld w;
     if (ro_load(&w, argv[1], "assets/maps/prt_fild08.rmap") || ro_load(&w, argv[1], "assets/maps/playtest.txt")) {
-        const RoPlayer *q = &w.player;
+        const RoPlayer *q = &w.players[0];
         int inv_same = memcmp(q->inv, last_p.inv, sizeof q->inv) == 0 && memcmp(q->inv_n, last_p.inv_n, sizeof q->inv_n) == 0;
         int stats_same = q->str == last_p.str && q->agi == last_p.agi && q->vit == last_p.vit && q->int_ == last_p.int_ &&
                          q->dex == last_p.dex && q->luk == last_p.luk && q->status_points == last_p.status_points;

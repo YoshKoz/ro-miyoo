@@ -171,9 +171,9 @@ static void path_tests(void) {
     w.mons[0].atk_min = w.mons[0].atk_max = 0;
     w.mons[0].pos.x = 7 * RO_TILE;
     w.mons[0].pos.y = 3 * RO_TILE - 12;
-    w.player.pos.x = 5 * RO_TILE;
-    w.player.pos.y = 3 * RO_TILE - 12;
-    w.player.hp = w.player.max_hp = 1000000;
+    w.players[0].pos.x = 5 * RO_TILE;
+    w.players[0].pos.y = 3 * RO_TILE - 12;
+    w.players[0].hp = w.players[0].max_hp = 1000000;
     RoInput none; memset(&none, 0, sizeof none);
     for (int t = 0; t < 200; t++) ro_tick(&w, &none);
     CHECK(w.mons[0].state == RO_MON_IDLE, "ai: a passive Poring (Ai 02, no Aggressive bit) does not start a fight");
@@ -198,8 +198,8 @@ static void sfx_tests(void) {
     w.n_mons = 1;
     w.mons[0].type = MON_PORING; w.mons[0].state = RO_MON_IDLE;
     w.mons[0].hp = w.mons[0].max_hp = 1; w.mons[0].agi = 0; w.mons[0].mlevel = 0;
-    w.mons[0].pos.x = w.player.pos.x + 20; w.mons[0].pos.y = w.player.pos.y;
-    w.player.hit = 500;                                     /* never miss */
+    w.mons[0].pos.x = w.players[0].pos.x + 20; w.mons[0].pos.y = w.players[0].pos.y;
+    w.players[0].hit = 500;                                     /* never miss */
     RoInput a; memset(&a, 0, sizeof a); a.attack = 1;
     w.n_sfx = 0;
     ro_tick(&w, &a);
@@ -212,7 +212,7 @@ static void sfx_tests(void) {
     CHECK(swing == 1 && hit == 1 && die == 1, "sfx: a killing blow raises swing, hit and the Poring's death sound");
     w.n_sfx = 0;
     for (int i = 0; i < 100; i++) { RoInput none; memset(&none, 0, sizeof none); ro_tick(&w, &none); }
-    for (int i = 0; i < RO_MAX_SFX + 5; i++) { ro_inv_add(&w.player, ITEM_POTION, 1); ro_use_item(&w, ITEM_POTION); }
+    for (int i = 0; i < RO_MAX_SFX + 5; i++) { ro_inv_add(&w.players[0], ITEM_POTION, 1); ro_use_item(&w, ITEM_POTION); }
     CHECK(w.n_sfx == RO_MAX_SFX, "sfx: the queue is bounded (extra events dropped)");
     ro_world_free(&w);
 }
@@ -278,17 +278,17 @@ static void rules_tests(void) {
         w.mons[0].def = d->def; w.mons[0].agi = d->agi; w.mons[0].vit = d->vit;
         w.mons[0].dex = d->dex; w.mons[0].luk = d->luk; w.mons[0].mlevel = d->level;
     }
-    w.player.hp = w.player.max_hp = 100000000;
+    w.players[0].hp = w.players[0].max_hp = 100000000;
     RoInput atk, none;
     memset(&atk, 0, sizeof atk); memset(&none, 0, sizeof none);
     atk.attack = 1;
     int misses = 0, dmin = 1 << 30, dmax = 0, n = 800;
     for (int i = 0; i < n; i++) {
-        w.mons[0].pos.x = w.player.pos.x + 20;
-        w.mons[0].pos.y = w.player.pos.y;
+        w.mons[0].pos.x = w.players[0].pos.x + 20;
+        w.mons[0].pos.y = w.players[0].pos.y;
         w.mons[0].state = RO_MON_IDLE;
         w.mons[0].attack_cd = 1000;                    /* keep the Poring from fighting back here */
-        w.player.attack_cd = 0;
+        w.players[0].attack_cd = 0;
         int before = w.mons[0].hp;
         ticks(&w, 1, &atk);
         int d = before - w.mons[0].hp;
@@ -301,15 +301,15 @@ static void rules_tests(void) {
 
     /* a Poring (ATK 7..10) against VIT 10: vit_def = 3 + 0 + 5 = 8, so every hit does 1 */
     int mdmg_max = 0, mhits = 0, mn = 800;
-    w.player.hp = w.player.max_hp = 100000000;
+    w.players[0].hp = w.players[0].max_hp = 100000000;
     for (int i = 0; i < mn; i++) {
-        w.mons[0].pos.x = w.player.pos.x + 20;
-        w.mons[0].pos.y = w.player.pos.y;
+        w.mons[0].pos.x = w.players[0].pos.x + 20;
+        w.mons[0].pos.y = w.players[0].pos.y;
         w.mons[0].state = RO_MON_ATTACK;
         w.mons[0].attack_cd = 0;
-        int before = w.player.hp;
+        int before = w.players[0].hp;
         ticks(&w, 1, &none);
-        int d = before - w.player.hp;
+        int d = before - w.players[0].hp;
         if (d > 0) { mhits++; if (d > mdmg_max) mdmg_max = d; }
     }
     CHECK(mhits > 0 && mdmg_max == 1, "combat: a Poring only ever scratches a VIT 10 Novice for 1");
@@ -387,15 +387,85 @@ static void lockstep_tests(void) {
         w.bash_flash_t = 9;
         w.pops[0].t = 5;
         CHECK(ro_world_checksum(&w) == s0, "lockstep: render-only state is not part of the checksum");
-        w.player.hp--;
+        w.players[0].hp--;
         CHECK(ro_world_checksum(&w) != s0, "lockstep: player state is part of the checksum");
         ro_world_free(&w);
     }
     remove(LMAP);
 }
 
+/* ---- two players in one world (#153 phase 1) ---- */
+static void two_player_tests(void) {
+    const char *M2 = "gp_two.txt";
+    FILE *f = fopen(M2, "w");
+    if (!f) { perror(M2); exit(2); }
+    /* aggressive-free Poring (1) far right; players start at P */
+    fputs("16 5\n################\n#..............#\n#.P..........1.#\n#..............#\n################\n", f);
+    fclose(f);
+    RoWorld w;
+    if (!ro_world_new(&w, M2)) { CHECK(0, "two players: world"); return; }
+    CHECK(w.n_players == 1 && w.pl == 0, "two players: a new world has one player, acting as player 0");
+    RoPlayer guest = w.players[0];
+    guest.gold = 777;
+    CHECK(ro_player_join(&w, &guest) == 1 && w.n_players == 2, "two players: a partner joins as player 1");
+    CHECK(w.players[1].gold == 777 && w.players[1].pos.x == w.players[0].pos.x,
+          "two players: the partner keeps its own character and starts next to player 0");
+    CHECK(ro_player_join(&w, &guest) == -1, "two players: a third join is refused");
+
+    RoInput in[2];
+    memset(in, 0, sizeof in);
+    in[1].right = 1;
+    float x0 = w.players[0].pos.x, x1 = w.players[1].pos.x;
+    for (int t = 0; t < 30; t++) ro_tick_players(&w, in, 2);
+    CHECK(w.players[0].pos.x == x0 && w.players[1].pos.x > x1 + RO_TILE,
+          "two players: each input drives only its own player");
+    CHECK(w.pl == 0, "two players: the acting player is restored after the tick");
+
+    /* the monster attacks whichever player is nearer */
+    if (w.n_mons > 0) {
+        RoMonster *m = &w.mons[0];
+        m->pos = w.players[1].pos;
+        m->pos.x += RO_TILE;
+        m->state = RO_MON_ATTACK;
+        m->attack_cd = 0;
+        int hp0 = w.players[0].hp, hp1 = w.players[1].hp;
+        w.players[0].flee = w.players[1].flee = -1000;   /* every swing lands */
+        memset(in, 0, sizeof in);
+        for (int t = 0; t < 120; t++) ro_tick_players(&w, in, 2);
+        CHECK(w.players[1].hp < hp1 && w.players[0].hp == hp0,
+              "two players: a monster attacks the nearer player only");
+    } else {
+        CHECK(0, "two players: test map has a monster");
+    }
+
+    /* two-player lockstep: same inputs, same checksum */
+    uint32_t sums[2];
+    for (int r = 0; r < 2; r++) {
+        RoWorld a;
+        if (!ro_world_new(&a, M2)) { sums[r] = 0; continue; }
+        RoPlayer g = a.players[0];
+        ro_player_join(&a, &g);
+        uint32_t s0 = 7u, s1 = 99u;
+        int h0 = 0, h1 = 0;
+        RoInput ins[2];
+        memset(ins, 0, sizeof ins);
+        for (int t = 0; t < 4000; t++) {
+            scripted_input(&s0, &ins[0], &h0);
+            scripted_input(&s1, &ins[1], &h1);
+            ro_tick_players(&a, ins, 2);
+            a.n_sfx = 0;
+        }
+        sums[r] = ro_world_checksum(&a);
+        ro_world_free(&a);
+    }
+    CHECK(sums[0] != 0 && sums[0] == sums[1], "two players: same inputs for both give the same checksum");
+    ro_world_free(&w);
+    remove(M2);
+}
+
 int main(void) {
     lockstep_tests();
+    two_player_tests();
     sfx_tests();
     status_point_tests();
     write_map();
@@ -410,25 +480,25 @@ int main(void) {
     {
         w.n_mons = 0;
         RoInput tap; memset(&tap, 0, sizeof tap); tap.right = 1;
-        float x0 = w.player.pos.x, y0 = w.player.pos.y;
+        float x0 = w.players[0].pos.x, y0 = w.players[0].pos.y;
         ticks(&w, 1, &tap);
         ticks(&w, 20, &none);
-        float moved = w.player.pos.x - x0;
-        CHECK(moved >= RO_TILE && moved < RO_TILE + 6.0f && w.player.pos.y == y0,
+        float moved = w.players[0].pos.x - x0;
+        CHECK(moved >= RO_TILE && moved < RO_TILE + 6.0f && w.players[0].pos.y == y0,
               "a one-tick tap walks one whole cell");
-        x0 = w.player.pos.x;
+        x0 = w.players[0].pos.x;
         ticks(&w, 20, &none);
-        CHECK(w.player.pos.x == x0, "after the step the player stands still");
+        CHECK(w.players[0].pos.x == x0, "after the step the player stands still");
         ro_world_free(&w);
     }
     if (!ro_world_new(&w, MAP)) return 2;
     {
         CHECK(w.n_mons > 0, "target: the map has monsters");
         for (int i = 1; i < w.n_mons; i++) w.mons[i].state = RO_MON_DEAD;
-        w.player.pos = w.mons[0].pos;
-        w.player.pos.x += 30;
+        w.players[0].pos = w.mons[0].pos;
+        w.players[0].pos.x += 30;
         CHECK(ro_attack_target(&w) == 0, "target: one monster within reach is the marked target");
-        w.player.pos.x += 200;
+        w.players[0].pos.x += 200;
         CHECK(ro_attack_target(&w) == -1, "target: none marked when nothing is within reach");
         ro_world_free(&w);
     }
@@ -443,7 +513,7 @@ int main(void) {
         CHECK(live == 0, "damage pops: none on a fresh map");
         int popped = 0, value = 0, kind = -1;
         for (int n = 0; n < 40 && !popped; n++) {
-            w.player.attack_cd = 0;
+            w.players[0].attack_cd = 0;
             ticks(&w, 1, &hit);
             for (int i = 0; i < RO_MAX_DMG_POPS; i++)
                 if (w.pops[i].t > 0) { popped = 1; value = w.pops[i].value; kind = w.pops[i].kind; }
@@ -455,7 +525,7 @@ int main(void) {
         live = 0;
         for (int i = 0; i < RO_MAX_DMG_POPS; i++) live += w.pops[i].t > 0;
         CHECK(live == 0, "damage pops: they expire after RO_DMG_POP_TICKS");
-        for (int i = 0; i < 3 * RO_MAX_DMG_POPS; i++) { w.player.attack_cd = 0; ticks(&w, 1, &hit); }
+        for (int i = 0; i < 3 * RO_MAX_DMG_POPS; i++) { w.players[0].attack_cd = 0; ticks(&w, 1, &hit); }
         live = 0;
         for (int i = 0; i < RO_MAX_DMG_POPS; i++) live += w.pops[i].t > 0;
         CHECK(live <= RO_MAX_DMG_POPS, "damage pops: the pool never overflows");
@@ -465,57 +535,57 @@ int main(void) {
     /* --- regeneration --- */
     if (!ro_world_new(&w, MAP)) return 2;
     w.n_mons = 0;                                   /* nothing may hurt the player in this block */
-    w.player.hp = 1;
-    w.player.sp = 0;
+    w.players[0].hp = 1;
+    w.players[0].sp = 0;
     ticks(&w, RO_HP_REGEN_TICKS - 1, &none);
-    CHECK(w.player.hp == 1, "no HP regen before the interval");
+    CHECK(w.players[0].hp == 1, "no HP regen before the interval");
     ticks(&w, 1, &none);
-    CHECK(w.player.hp > 1, "HP regenerates at the interval");
-    CHECK(w.player.sp == 0, "SP not regenerated yet (longer interval)");
+    CHECK(w.players[0].hp > 1, "HP regenerates at the interval");
+    CHECK(w.players[0].sp == 0, "SP not regenerated yet (longer interval)");
     ticks(&w, RO_SP_REGEN_TICKS, &none);
-    CHECK(w.player.sp > 0, "SP regenerates");
+    CHECK(w.players[0].sp > 0, "SP regenerates");
     ticks(&w, RO_HP_REGEN_TICKS * 400, &none);
-    CHECK(w.player.hp == w.player.max_hp && w.player.sp == w.player.max_sp, "regen stops at the cap");
+    CHECK(w.players[0].hp == w.players[0].max_hp && w.players[0].sp == w.players[0].max_sp, "regen stops at the cap");
     ro_world_free(&w);
 
     /* --- Bash --- */
     if (!ro_world_new(&w, MAP)) return 2;
-    w.player.sp = RO_BASH_SP - 1;
+    w.players[0].sp = RO_BASH_SP - 1;
     ticks(&w, 1, &bash);
-    CHECK(w.player.sp == RO_BASH_SP - 1 && w.player.skill_cd == 0, "Bash refused without enough SP (no SP spent)");
+    CHECK(w.players[0].sp == RO_BASH_SP - 1 && w.players[0].skill_cd == 0, "Bash refused without enough SP (no SP spent)");
 
     /* a target in reach: put the Fabre next to the player */
-    w.player.sp = RO_BASH_SP + 3;
-    w.mons[0].pos.x = w.player.pos.x + 20;
-    w.mons[0].pos.y = w.player.pos.y;
+    w.players[0].sp = RO_BASH_SP + 3;
+    w.mons[0].pos.x = w.players[0].pos.x + 20;
+    w.mons[0].pos.y = w.players[0].pos.y;
     int hp0 = w.mons[0].hp;
-    int sp0 = w.player.sp, tries = 0;
+    int sp0 = w.players[0].sp, tries = 0;
     /* a miss still costs SP and starts the cooldown, so retry on a miss */
-    while (w.mons[0].hp == hp0 && tries++ < 6 && w.player.sp >= RO_BASH_SP) {
+    while (w.mons[0].hp == hp0 && tries++ < 6 && w.players[0].sp >= RO_BASH_SP) {
         ticks(&w, 1, &bash);
         ticks(&w, RO_BASH_CD, &none);
         w.mons[0].state = RO_MON_IDLE;
-        w.player.hp = w.player.max_hp;
+        w.players[0].hp = w.players[0].max_hp;
     }
     CHECK(w.mons[0].hp < hp0, "Bash damages the target");
-    CHECK(w.player.sp < sp0, "Bash spends SP");
+    CHECK(w.players[0].sp < sp0, "Bash spends SP");
 
     /* cooldown: a second Bash inside the cooldown does nothing */
     ro_world_free(&w);
     if (!ro_world_new(&w, MAP)) return 2;
-    w.player.sp = w.player.max_sp = 100;
-    w.mons[0].pos.x = w.player.pos.x + 20;
-    w.mons[0].pos.y = w.player.pos.y;
+    w.players[0].sp = w.players[0].max_sp = 100;
+    w.mons[0].pos.x = w.players[0].pos.x + 20;
+    w.mons[0].pos.y = w.players[0].pos.y;
     RVec2 bash_target = w.mons[0].pos;
     ticks(&w, 1, &bash);
-    int sp1 = w.player.sp;
+    int sp1 = w.players[0].sp;
     CHECK(sp1 == 100 - RO_BASH_SP, "Bash with a target in reach spends exactly RO_BASH_SP");
-    CHECK(w.player.skill_cd > 0, "cooldown starts after a Bash");
+    CHECK(w.players[0].skill_cd > 0, "cooldown starts after a Bash");
     CHECK(w.bash_flash_t == RO_BASH_FLASH_TICKS &&
           w.bash_flash_pos.x == bash_target.x && w.bash_flash_pos.y == bash_target.y,
           "Bash starts a flash at the target");
     ticks(&w, 1, &bash);
-    CHECK(w.player.sp == sp1, "second Bash inside the cooldown spends no SP");
+    CHECK(w.players[0].sp == sp1, "second Bash inside the cooldown spends no SP");
     CHECK(w.bash_flash_t == RO_BASH_FLASH_TICKS - 1, "cooldown does not restart the Bash flash");
     ticks(&w, RO_BASH_FLASH_TICKS - 1, &none);
     CHECK(w.bash_flash_t == 0, "Bash flash expires");
@@ -524,38 +594,38 @@ int main(void) {
     ro_world_free(&w);
     if (!ro_world_new(&w, MAP)) return 2;
     w.n_mons = 0;
-    w.player.sp = w.player.max_sp = 50;
+    w.players[0].sp = w.players[0].max_sp = 50;
     ticks(&w, 1, &bash);
-    CHECK(w.player.sp == 50, "Bash with no target keeps the SP");
+    CHECK(w.players[0].sp == 50, "Bash with no target keeps the SP");
     CHECK(w.bash_flash_t == 0, "Bash without a target has no flash");
     ro_world_free(&w);
 
     /* --- level-up growth --- */
     if (!ro_world_new(&w, MAP)) return 2;
-    int str0 = w.player.str, vit0 = w.player.vit, agi0 = w.player.agi, dex0 = w.player.dex;
-    int lv0 = w.player.level;
+    int str0 = w.players[0].str, vit0 = w.players[0].vit, agi0 = w.players[0].agi, dex0 = w.players[0].dex;
+    int lv0 = w.players[0].level;
     /* kill one monster that gives far more exp than needed for several levels */
     w.mons[0].exp = 100000;
     w.mons[0].hp = 1;
-    w.mons[0].pos.x = w.player.pos.x + 20;
-    w.mons[0].pos.y = w.player.pos.y;
+    w.mons[0].pos.x = w.players[0].pos.x + 20;
+    w.mons[0].pos.y = w.players[0].pos.y;
     RoInput atk; memset(&atk, 0, sizeof atk); atk.attack = 1;
-    for (int i = 0; i < 400 && w.player.level == lv0; i++) { ticks(&w, 1, &atk); ticks(&w, 40, &none); }
-    int gained = w.player.level - lv0;
+    for (int i = 0; i < 400 && w.players[0].level == lv0; i++) { ticks(&w, 1, &atk); ticks(&w, 40, &none); }
+    int gained = w.players[0].level - lv0;
     CHECK(gained >= 4, "several level-ups from one kill");
     int want = 0;
-    for (int lv = lv0 + 1; lv <= w.player.level; lv++) want += ro_status_points_gain(lv);
-    CHECK(w.player.status_points == want, "level-ups grant the statpoint.yml points (unspent)");
-    CHECK(w.player.str == str0 && w.player.vit == vit0 && w.player.agi == agi0 && w.player.dex == dex0,
+    for (int lv = lv0 + 1; lv <= w.players[0].level; lv++) want += ro_status_points_gain(lv);
+    CHECK(w.players[0].status_points == want, "level-ups grant the statpoint.yml points (unspent)");
+    CHECK(w.players[0].str == str0 && w.players[0].vit == vit0 && w.players[0].agi == agi0 && w.players[0].dex == dex0,
           "stats change only when the player spends points");
-    CHECK(w.player.hp == w.player.max_hp && w.player.sp == w.player.max_sp, "level-up refills HP and SP");
+    CHECK(w.players[0].hp == w.players[0].max_hp && w.players[0].sp == w.players[0].max_sp, "level-up refills HP and SP");
     ro_world_free(&w);
 
     /* --- WP-A1..A3: job progression, Job Changer NPC, class skills & passives --- */
     {
         write_map();
         if (!ro_world_new(&w, MAP)) return 2;
-        CHECK(w.player.job_id == RO_JOB_NOVICE && w.player.job_level == 1, "wp-a1: starts as Novice JLv 1");
+        CHECK(w.players[0].job_id == RO_JOB_NOVICE && w.players[0].job_level == 1, "wp-a1: starts as Novice JLv 1");
         CHECK(ro_job_exp_next(RO_JOB_NOVICE, 1) == 10 && ro_job_exp_next(RO_JOB_NOVICE, 9) == 340 &&
               ro_job_exp_next(RO_JOB_NOVICE, 10) == 99999999,
               "wp-a1: Novice job_exp.yml thresholds match pre-renewal (10..340, capped at JLv 10)");
@@ -563,68 +633,68 @@ int main(void) {
               "wp-a1: 1st/2nd class job_exp.yml thresholds match pre-renewal (30, 56)");
 
         /* Novice at JLv 1 cannot advance to Swordman yet */
-        CHECK(!ro_job_change(&w, RO_JOB_SWORDMAN) && w.player.job_id == RO_JOB_NOVICE,
+        CHECK(!ro_job_change(&w, RO_JOB_SWORDMAN) && w.players[0].job_id == RO_JOB_NOVICE,
               "wp-a2: Novice below JLv 10 refused Swordman advancement");
-        CHECK(strstr(w.player.msg, "Need Job Level 10") != NULL, "wp-a2: refusal message explains JLv 10 requirement");
+        CHECK(strstr(w.players[0].msg, "Need Job Level 10") != NULL, "wp-a2: refusal message explains JLv 10 requirement");
 
         /* Place a Job Master NPC next to the player and interact at JLv 1 -> refused, then at JLv 10 -> advances */
         w.map.n_npcs = 1;
         memset(&w.map.npcs[0], 0, sizeof w.map.npcs[0]);
-        w.map.npcs[0].x = (int)((w.player.pos.x + 24) / RO_TILE);
-        w.map.npcs[0].y = (int)((w.player.pos.y + 40) / RO_TILE);
+        w.map.npcs[0].x = (int)((w.players[0].pos.x + 24) / RO_TILE);
+        w.map.npcs[0].y = (int)((w.players[0].pos.y + 40) / RO_TILE);
         snprintf(w.map.npcs[0].name, sizeof w.map.npcs[0].name, "Swordman Master");
         snprintf(w.map.npcs[0].sprite, sizeof w.map.npcs[0].sprite, "jobguider");
         RoInput inter; memset(&inter, 0, sizeof inter); inter.interact = 1;
         w.n_mons = 0;
         ticks(&w, 1, &inter);
-        CHECK(w.player.job_id == RO_JOB_NOVICE && w.talk_npc == -1 &&
+        CHECK(w.players[0].job_id == RO_JOB_NOVICE && w.talk_npc == -1 &&
               w.pending_job == RO_JOB_SWORDMAN, "wp-a2: Job Changer NPC offers the advancement instead of applying it");
         accept_pending_job(&w);
-        CHECK(w.player.job_id == RO_JOB_NOVICE && strstr(w.player.msg, "Need Job Level 10") != NULL,
+        CHECK(w.players[0].job_id == RO_JOB_NOVICE && strstr(w.players[0].msg, "Need Job Level 10") != NULL,
               "wp-a2: interacting at JLv 1 stays Novice (the offer is refused)");
 
         /* Reach Novice JLv 10 and interact with Swordman Master NPC */
-        w.player.level = 12;
-        w.player.job_level = 10;
-        ro_recalc_stats(&w.player);
-        int nov_hp = w.player.max_hp, nov_sp = w.player.max_sp, nov_atk = w.player.atk;
-        w.player.hp = 1; w.player.sp = 1;
+        w.players[0].level = 12;
+        w.players[0].job_level = 10;
+        ro_recalc_stats(&w.players[0]);
+        int nov_hp = w.players[0].max_hp, nov_sp = w.players[0].max_sp, nov_atk = w.players[0].atk;
+        w.players[0].hp = 1; w.players[0].sp = 1;
         ticks(&w, 1, &inter);
         accept_pending_job(&w);
-        CHECK(w.player.job_id == RO_JOB_SWORDMAN && w.player.job_level == 1 && w.player.job_exp == 0,
+        CHECK(w.players[0].job_id == RO_JOB_SWORDMAN && w.players[0].job_level == 1 && w.players[0].job_exp == 0,
               "wp-a2: Job Changer NPC advances Novice JLv 10 -> Swordman JLv 1");
-        CHECK(w.player.max_hp > nov_hp && w.player.max_sp > nov_sp &&
-              w.player.hp == w.player.max_hp && w.player.sp == w.player.max_sp,
+        CHECK(w.players[0].max_hp > nov_hp && w.players[0].max_sp > nov_sp &&
+              w.players[0].hp == w.players[0].max_hp && w.players[0].sp == w.players[0].max_sp,
               "wp-a2: Swordman advancement increases MaxHP/MaxSP and refills HP/SP");
-        CHECK(w.player.bash_lv == 5, "wp-a3: Swordman advancement starts SM_BASH at Lv 5");
+        CHECK(w.players[0].bash_lv == 5, "wp-a3: Swordman advancement starts SM_BASH at Lv 5");
         /* A job change must never be a damage downgrade: the Bash a Novice already had (the bash_lv 0 baseline)
          * is SM_BASH Lv 2 by ATK and Lv 5 by HIT, and advancement unlocks Lv 5. */
-        CHECK(ro_bash_atk_mult(w.player.bash_lv) >= ro_bash_atk_mult(0) &&
-              ro_bash_hit_bonus(w.player.bash_lv) >= ro_bash_hit_bonus(0),
+        CHECK(ro_bash_atk_mult(w.players[0].bash_lv) >= ro_bash_atk_mult(0) &&
+              ro_bash_hit_bonus(w.players[0].bash_lv) >= ro_bash_hit_bonus(0),
               "wp-a3: advancement never lowers the Bash a Novice already had");
 
         /* Raise Swordman to JLv 50 and verify cumulative job stat bonuses (+7 STR, +2 AGI, +4 VIT, +3 DEX, +2 LUK) */
-        w.player.job_level = 50;
-        ro_recalc_stats(&w.player);
-        CHECK(w.player.atk > nov_atk && w.player.def == w.player.vit + 4 &&
-              w.player.hit == w.player.level + w.player.dex + 3 && w.player.flee == w.player.level + w.player.agi + 2,
+        w.players[0].job_level = 50;
+        ro_recalc_stats(&w.players[0]);
+        CHECK(w.players[0].atk > nov_atk && w.players[0].def == w.players[0].vit + 4 &&
+              w.players[0].hit == w.players[0].level + w.players[0].dex + 3 && w.players[0].flee == w.players[0].level + w.players[0].agi + 2,
               "wp-a1: Swordman JLv 50 applies cumulative job stat bonuses to ATK, DEF, HIT, FLEE");
 
         /* Verify SM_RECOVERY passive regen and potion bonus for Swordman vs Novice */
-        CHECK(ro_hp_recovery_lv(&w.player) == 10 && ro_weapon_mastery_atk(&w.player) == 40,
+        CHECK(ro_hp_recovery_lv(&w.players[0]) == 10 && ro_weapon_mastery_atk(&w.players[0]) == 40,
               "wp-a3: Swordman JLv 50 reaches SM_RECOVERY Lv 10 and SM_SWORD +40 mastery ATK");
-        w.player.hp = 1;
-        ro_inv_add(&w.player, ITEM_POTION, 1);
+        w.players[0].hp = 1;
+        ro_inv_add(&w.players[0], ITEM_POTION, 1);
         ro_use_item(&w, ITEM_POTION);
-        CHECK(w.player.hp >= 1 + 45 * 2, "wp-a3: SM_RECOVERY Lv 10 doubles Red Potion healing (>= 90 HP)");
+        CHECK(w.players[0].hp >= 1 + 45 * 2, "wp-a3: SM_RECOVERY Lv 10 doubles Red Potion healing (>= 90 HP)");
 
         /* Advance Swordman JLv 50 -> Knight via Job Changer NPC */
-        w.player.hp = 1; w.player.sp = 1;
+        w.players[0].hp = 1; w.players[0].sp = 1;
         ticks(&w, 1, &inter);
         accept_pending_job(&w);
-        CHECK(w.player.job_id == RO_JOB_KNIGHT && w.player.job_level == 1 && w.player.bash_lv == 10,
+        CHECK(w.players[0].job_id == RO_JOB_KNIGHT && w.players[0].job_level == 1 && w.players[0].bash_lv == 10,
               "wp-a2: Swordman JLv 50 advances to Knight JLv 1 and keeps SM_BASH Lv 10");
-        CHECK(ro_weapon_mastery_atk(&w.player) == 40 && ro_hp_recovery_lv(&w.player) == 10,
+        CHECK(ro_weapon_mastery_atk(&w.players[0]) == 40 && ro_hp_recovery_lv(&w.players[0]) == 10,
               "wp-a3: the Knight keeps SM_SWORD at its +40 cap and SM_RECOVERY Lv 10 (skills survive a job change)");
         CHECK(ro_bash_sp_cost(1) == 8 && ro_bash_sp_cost(5) == 8 && ro_bash_sp_cost(6) == 15 &&
               ro_bash_atk_mult(1) == 130 && ro_bash_atk_mult(10) == 400 &&
@@ -637,7 +707,7 @@ int main(void) {
     {
         write_map();
         if (!ro_world_new(&w, MAP)) return 2;
-        RoPlayer *p = &w.player;
+        RoPlayer *p = &w.players[0];
         CHECK(ro_item_weapon_atk(ITEM_KNIFE) == 17 && ro_item_weapon_atk(ITEM_SWORD) == 25 &&
               ro_item_weapon_atk(ITEM_KATANA) == 60 && ro_item_weapon_atk(ITEM_FLAMBERGE) == 150 &&
               ro_item_weapon_lv(ITEM_FLAMBERGE) == 3 && ro_item_armor_def(ITEM_CHAIN_MAIL) == 8,
@@ -695,56 +765,56 @@ int main(void) {
         if (!ro_world_new(&w, MAP)) return 2;
         /* Grind monsters from Novice JLv 1 to JLv 10 through real combat ticks (bounded: a broken job
          * level-up must fail the check below, not hang the suite) */
-        for (int guard = 0; w.player.job_level < 10 && guard < 5000; guard++) {
+        for (int guard = 0; w.players[0].job_level < 10 && guard < 5000; guard++) {
             RoMonster *m = &w.mons[0];
             m->state = RO_MON_IDLE;
             m->hp = 1;
             m->exp = 50;
-            m->pos.x = w.player.pos.x + 20;
-            m->pos.y = w.player.pos.y;
-            w.player.attack_cd = 0;
+            m->pos.x = w.players[0].pos.x + 20;
+            m->pos.y = w.players[0].pos.y;
+            w.players[0].attack_cd = 0;
             /* Built-in Fabre gives job_exp = 2; give a chunk so we reach JLv 10 in bounded ticks */
-            w.player.job_exp += 80;
+            w.players[0].job_exp += 80;
             ticks(&w, 1, &atk);
             ticks(&w, 2, &none);
         }
-        CHECK(w.player.job_level == 10 && w.player.level > 1, "wp-a5 soak: Novice reached JLv 10 via combat");
-        CHECK(ro_job_change(&w, RO_JOB_SWORDMAN) && w.player.job_id == RO_JOB_SWORDMAN && w.player.job_level == 1,
+        CHECK(w.players[0].job_level == 10 && w.players[0].level > 1, "wp-a5 soak: Novice reached JLv 10 via combat");
+        CHECK(ro_job_change(&w, RO_JOB_SWORDMAN) && w.players[0].job_id == RO_JOB_SWORDMAN && w.players[0].job_level == 1,
               "wp-a5 soak: advanced to Swordman JLv 1");
-        ro_inv_add(&w.player, ITEM_KATANA, 1);
-        ro_inv_add(&w.player, ITEM_PADDED_ARMOR, 1);
+        ro_inv_add(&w.players[0], ITEM_KATANA, 1);
+        ro_inv_add(&w.players[0], ITEM_PADDED_ARMOR, 1);
         CHECK(ro_use_item(&w, ITEM_KATANA) && ro_use_item(&w, ITEM_PADDED_ARMOR),
               "wp-a5 soak: equipped Katana and Padded Armor as Swordman");
 
         /* Grind Swordman using Bash up to JLv 40, then advance to Knight (bounded, see above) */
-        for (int guard = 0; w.player.job_level < 40 && guard < 5000; guard++) {
+        for (int guard = 0; w.players[0].job_level < 40 && guard < 5000; guard++) {
             RoMonster *m = &w.mons[0];
             m->state = RO_MON_IDLE;
             m->hp = 1;
             m->exp = 200;
-            m->pos.x = w.player.pos.x + 20;
-            m->pos.y = w.player.pos.y;
-            w.player.skill_cd = 0;
-            w.player.sp = w.player.max_sp;
-            w.player.job_exp += w.player.job_exp_next;
+            m->pos.x = w.players[0].pos.x + 20;
+            m->pos.y = w.players[0].pos.y;
+            w.players[0].skill_cd = 0;
+            w.players[0].sp = w.players[0].max_sp;
+            w.players[0].job_exp += w.players[0].job_exp_next;
             ticks(&w, 1, &bash);
             ticks(&w, 2, &none);
         }
-        CHECK(w.player.job_level >= 40 && w.player.bash_lv == 10,
+        CHECK(w.players[0].job_level >= 40 && w.players[0].bash_lv == 10,
               "wp-a5 soak: Swordman reached JLv 40+ and mastered Bash Lv 10");
-        CHECK(ro_job_change(&w, RO_JOB_KNIGHT) && w.player.job_id == RO_JOB_KNIGHT,
+        CHECK(ro_job_change(&w, RO_JOB_KNIGHT) && w.players[0].job_id == RO_JOB_KNIGHT,
               "wp-a5 soak: advanced to Knight");
-        ro_inv_add(&w.player, ITEM_LANCE, 1);
-        ro_inv_add(&w.player, ITEM_FULL_PLATE, 1);
+        ro_inv_add(&w.players[0], ITEM_LANCE, 1);
+        ro_inv_add(&w.players[0], ITEM_FULL_PLATE, 1);
         CHECK(ro_use_item(&w, ITEM_LANCE) && ro_use_item(&w, ITEM_FULL_PLATE) &&
-              w.player.weapon_atk == 185 && w.player.armor_def == 10,
+              w.players[0].weapon_atk == 185 && w.players[0].armor_def == 10,
               "wp-a5 soak: Knight equipped Lance (ATK 185) and Full Plate (DEF 10)");
         CHECK(ro_save(&w, SOAK_SAVE), "wp-a5 soak: saved Knight state");
         RoWorld w2;
-        CHECK(ro_load(&w2, SOAK_SAVE, MAP) && w2.player.job_id == RO_JOB_KNIGHT &&
-              w2.player.equip_weapon == ITEM_LANCE && w2.player.equip_armor == ITEM_FULL_PLATE &&
-              w2.player.weapon_atk == 185 && w2.player.armor_def == 10 &&
-              w2.player.max_hp == w.player.max_hp && w2.player.max_sp == w.player.max_sp,
+        CHECK(ro_load(&w2, SOAK_SAVE, MAP) && w2.players[0].job_id == RO_JOB_KNIGHT &&
+              w2.players[0].equip_weapon == ITEM_LANCE && w2.players[0].equip_armor == ITEM_FULL_PLATE &&
+              w2.players[0].weapon_atk == 185 && w2.players[0].armor_def == 10 &&
+              w2.players[0].max_hp == w.players[0].max_hp && w2.players[0].max_sp == w.players[0].max_sp,
               "wp-a5 soak: reloaded Knight state matches 100%");
         ro_world_free(&w2);
         ro_world_free(&w);
@@ -755,7 +825,7 @@ int main(void) {
     {
         write_map();
         if (!ro_world_new(&w, MAP)) return 2;
-        RoPlayer *p = &w.player;
+        RoPlayer *p = &w.players[0];
         p->sp = p->max_sp = 200;
         CHECK(!ro_cast_magnum_break(&w, 5) && !ro_cast_endure(&w, 5) && !ro_cast_twohand_quicken(&w, 5),
               "wp-a6: Novice refused Magnum Break, Endure and Two-Hand Quicken");
@@ -819,7 +889,7 @@ int main(void) {
     {
         write_map();
         if (!ro_world_new(&w, MAP)) return 2;
-        RoPlayer *p = &w.player;
+        RoPlayer *p = &w.players[0];
         p->job_level = 10;
         ro_job_change(&w, RO_JOB_SWORDMAN);
         p->job_level = 40;
@@ -860,26 +930,26 @@ int main(void) {
         w_wt.n_mons = 1;
         w_wt.mons[0].state = RO_MON_IDLE;
         w_wt.mons[0].hp = 100;
-        w_wt.mons[0].pos.x = w_wt.player.pos.x + 20;
-        w_wt.mons[0].pos.y = w_wt.player.pos.y;
-        int max_w = ro_player_max_weight(&w_wt.player); /* Novice STR 10 -> 20000 + 3000 = 23000 */
+        w_wt.mons[0].pos.x = w_wt.players[0].pos.x + 20;
+        w_wt.mons[0].pos.y = w_wt.players[0].pos.y;
+        int max_w = ro_player_max_weight(&w_wt.players[0]); /* Novice STR 10 -> 20000 + 3000 = 23000 */
         CHECK(max_w == 23000, "wp-a7: Novice STR 10 MaxWeight is 23000 (2300.0 weight)");
         /* Each White Potion weighs 150 -> 80 White Potions = 12000 (>= 50% of 23000) */
-        ro_inv_add(&w_wt.player, ITEM_POTION_WHITE, 80);
-        CHECK(ro_player_weight(&w_wt.player) >= max_w / 2 && ro_player_weight(&w_wt.player) * 10 < max_w * 9,
+        ro_inv_add(&w_wt.players[0], ITEM_POTION_WHITE, 80);
+        CHECK(ro_player_weight(&w_wt.players[0]) >= max_w / 2 && ro_player_weight(&w_wt.players[0]) * 10 < max_w * 9,
               "wp-a7: 80 White Potions put Novice between 50% and 90% MaxWeight");
-        w_wt.player.hp = 10;
-        w_wt.player.sp = 2;
+        w_wt.players[0].hp = 10;
+        w_wt.players[0].sp = 2;
         ticks(&w_wt, RO_SP_REGEN_TICKS, &none);
-        CHECK(w_wt.player.hp == 10 && w_wt.player.sp == 2,
+        CHECK(w_wt.players[0].hp == 10 && w_wt.players[0].sp == 2,
               "wp-a7: >= 50% MaxWeight pauses natural HP and SP regeneration");
         /* Add 60 more White Potions -> 140 * 150 = 21000 (>= 90% of 23000) */
-        ro_inv_add(&w_wt.player, ITEM_POTION_WHITE, 60);
-        CHECK(ro_player_weight(&w_wt.player) * 10 >= max_w * 9,
+        ro_inv_add(&w_wt.players[0], ITEM_POTION_WHITE, 60);
+        CHECK(ro_player_weight(&w_wt.players[0]) * 10 >= max_w * 9,
               "wp-a7: 140 White Potions put Novice at >= 90% MaxWeight");
-        w_wt.player.attack_cd = 0;
+        w_wt.players[0].attack_cd = 0;
         ticks(&w_wt, 1, &atk);
-        CHECK(w_wt.mons[0].hp == 100 && w_wt.player.attack_cd == 0,
+        CHECK(w_wt.mons[0].hp == 100 && w_wt.players[0].attack_cd == 0,
               "wp-a7: >= 90% MaxWeight blocks melee attacks");
         ro_world_free(&w_wt);
         ro_world_free(&w);
@@ -907,7 +977,7 @@ int main(void) {
 
         write_map();
         if (!ro_world_new(&w, MAP)) return 2;
-        RoPlayer *p = &w.player;
+        RoPlayer *p = &w.players[0];
         int all_ok = 1;
         for (int j = 0; j < RO_JOB_COUNT; j++) {
             p->job_id = j;
@@ -948,21 +1018,21 @@ int main(void) {
         w.n_mons = 0;
         w.map.n_npcs = 1;
         memset(&w.map.npcs[0], 0, sizeof w.map.npcs[0]);
-        w.player.pos.x = (float)(4 * RO_TILE);
-        w.player.pos.y = (float)(2 * RO_TILE);
-        w.map.npcs[0].x = (int)((w.player.pos.x + 24) / RO_TILE);
-        w.map.npcs[0].y = (int)((w.player.pos.y + 40) / RO_TILE);
+        w.players[0].pos.x = (float)(4 * RO_TILE);
+        w.players[0].pos.y = (float)(2 * RO_TILE);
+        w.map.npcs[0].x = (int)((w.players[0].pos.x + 24) / RO_TILE);
+        w.map.npcs[0].y = (int)((w.players[0].pos.y + 40) / RO_TILE);
         snprintf(w.map.npcs[0].name, sizeof w.map.npcs[0].name, "Kafra Employee");
         snprintf(w.map.npcs[0].sprite, sizeof w.map.npcs[0].sprite, "4_f_kafra1");
-        CHECK(ro_npc_is_kafra(&w.map.npcs[0]) && ro_npc_job_target(&w.map.npcs[0], w.player.job_id) == -1,
+        CHECK(ro_npc_is_kafra(&w.map.npcs[0]) && ro_npc_job_target(&w.map.npcs[0], w.players[0].job_id) == -1,
               "wp-a10: Kafra NPC is recognized and not treated as a Job Changer");
-        w.player.hp = 5;
-        w.player.sp = 1;
+        w.players[0].hp = 5;
+        w.players[0].sp = 1;
         w.save_x = 1;
         w.save_y = 1;
         RoInput inter; memset(&inter, 0, sizeof inter); inter.interact = 1;
         ticks(&w, 1, &inter);
-        CHECK(w.player.hp == w.player.max_hp && w.player.sp == w.player.max_sp &&
+        CHECK(w.players[0].hp == w.players[0].max_hp && w.players[0].sp == w.players[0].max_sp &&
               w.save_x == w.map.npcs[0].x && w.save_y == w.map.npcs[0].y && w.talk_npc == 0,
               "wp-a10: Kafra NPC saves the respawn point at the player's feet, refills HP/SP and keeps the talk "
               "open so the UI can show storage");
@@ -973,7 +1043,7 @@ int main(void) {
     {
         write_map();
         if (!ro_world_new(&w, MAP)) return 2;
-        RoPlayer *p = &w.player;
+        RoPlayer *p = &w.players[0];
         RoNpc npc;
         memset(&npc, 0, sizeof npc);
 
@@ -1015,7 +1085,7 @@ int main(void) {
     {
         write_map();
         if (!ro_world_new(&w, MAP)) return 2;
-        RoPlayer *p = &w.player;
+        RoPlayer *p = &w.players[0];
         p->job_id = RO_JOB_MAGE;
         p->job_level = 1;
         p->int_ = 36; /* JLv 1 has 0 INT bonus -> min = 36 + (36/7)^2 = 36 + 25 = 61, max = 36 + (36/5)^2 = 36 + 49 = 85 */
@@ -1078,7 +1148,7 @@ int main(void) {
     {
         write_map();
         if (!ro_world_new(&w, MAP)) return 2;
-        RoPlayer *p = &w.player;
+        RoPlayer *p = &w.players[0];
         w.mons[0].type = MON_FABRE; /* Earth */
         w.mons[0].state = RO_MON_IDLE;
         w.mons[0].hp = w.mons[0].max_hp = 5000;
@@ -1146,7 +1216,7 @@ int main(void) {
     {
         write_map();
         if (!ro_world_new(&w, MAP)) return 2;
-        RoPlayer *p = &w.player;
+        RoPlayer *p = &w.players[0];
         p->hit = 500;
         w.mons[0].type = MON_PORING;
         w.mons[0].state = RO_MON_IDLE;
