@@ -70,6 +70,10 @@ typedef struct { SgSurf s; int cx, cy; long used; int valid, cells; } Chunk;
 /* How much light the warp portal adds: the client draws it as a glow over the ground, so pure blitting makes it
  * look like a sticker. 20/32 keeps the ground readable under the swirl, matching the ellipse glow it replaces. */
 #define PORTAL_ADD 20
+/* The client's map warp is the large blue swirl. The converted npc_portal sprite carries the same shape in red, so
+ * the renderer turns it blue at load time and draws it at 3/2 of its .act size. */
+#define PORTAL_SCALE_NUM 3
+#define PORTAL_SCALE_DEN 2
 typedef struct {
     RoDecMeta meta;
     SgSurf *tex;          /* tex[i].px NULL = not loaded */
@@ -424,17 +428,23 @@ static const SprFrame *spr_frame(const Spr *s, int group, int facing, int t_ms) 
     return &a->f[(t_ms / d) % a->n];
 }
 
+/* RO head frames: in the idle action they are head turns (straight, left, right) picked by where the character
+ * looks, not an animation, so idle always shows frame 0. Walking and attacking heads follow the body's frame. */
+static const SprFrame *head_frame(const Spr *h, const Spr *b, const SprFrame *bf, int group, int facing) {
+    const SprFrame *first = spr_frame(h, group, facing, 0);
+    if (!first || !bf || group == 0) return first;
+    int bi = group * 8 + RO_DIR[facing & 7], hi = bi;
+    if (bi >= b->n_actions) bi = RO_DIR[facing & 7];
+    if (hi >= h->n_actions) hi = RO_DIR[facing & 7];
+    long k = bf - b->a[bi].f;
+    if (k < 0 || k >= b->a[bi].n) return first;
+    return &h->a[hi].f[k % h->a[hi].n];
+}
+
 static void draw_frame(RoRenderer *r, const Spr *s, const SprFrame *f, float fx, float fy) {
     if (!f || !f->w) return;
     sg_blit_key(&r->scr, &s->tex, f->x, f->y, f->w, f->h,
                 (int)floorf(fx - f->ox), (int)floorf(fy - f->oy), (uint16_t)KEY);
-}
-
-/* The same frame, added to the framebuffer instead of blitted (RO's glows). scale is 0..32. */
-static void draw_frame_add(RoRenderer *r, const Spr *s, const SprFrame *f, float fx, float fy, int scale) {
-    if (!f || !f->w) return;
-    sg_blit_add_key(&r->scr, &s->tex, f->x, f->y, f->w, f->h,
-                    (int)floorf(fx - f->ox), (int)floorf(fy - f->oy), (uint16_t)KEY, scale);
 }
 
 static double prof_now(void) {
@@ -659,6 +669,14 @@ static const Spr *npc_sprite(RoRenderer *r, const char *name) {
     char file[64];
     snprintf(file, sizeof file, "npc_%s", name);
     e->ok = load_spr(&e->spr, r->asset_dir, file);
+    if (e->ok && strcmp(name, "portal") == 0) {
+        /* swap the 5-bit red and blue fields; KEY (0xF81F) has both at 31, so transparency is unchanged */
+        SgSurf *t = &e->spr.tex;
+        for (long i = 0; i < (long)t->stride * t->h; i++) {
+            uint16_t c = t->px[i];
+            t->px[i] = (uint16_t)(((c & 31u) << 11) | (c & 0x07E0u) | (c >> 11));
+        }
+    }
     return e->ok ? &e->spr : NULL;
 }
 
@@ -1168,7 +1186,16 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             int fy = (int)floorf(cam_y(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
             if (pa) {   /* the sprite carries its glow; the cell centre is its foot */
                 const SprFrame *pf = &pa->f[((w->tick * RO_TICK_MS) / (pa->delay ? pa->delay : 100)) % pa->n];
-                draw_frame_add(r, portal, pf, (float)fx, (float)fy, PORTAL_ADD);
+                if (pf->w) {
+                    int x0 = fx - pf->ox * PORTAL_SCALE_NUM / PORTAL_SCALE_DEN;
+                    int y0 = fy - pf->oy * PORTAL_SCALE_NUM / PORTAL_SCALE_DEN;
+                    int x1 = x0 + pf->w * PORTAL_SCALE_NUM / PORTAL_SCALE_DEN;
+                    int y1 = y0 + pf->h * PORTAL_SCALE_NUM / PORTAL_SCALE_DEN;
+                    int32_t u0 = (int32_t)pf->x << 16, v0 = (int32_t)pf->y << 16;
+                    int32_t u1 = (int32_t)(pf->x + pf->w) << 16, v1 = (int32_t)(pf->y + pf->h) << 16;
+                    const int32_t uv[8] = { u0, v0, u1, v0, u0, v1, u1, v1 };
+                    sg_quad_add_key(scr, x0, y0, x1, y1, &portal->tex, uv, (uint16_t)KEY, PORTAL_ADD);
+                }
             } else {
                 int pulse = (w->tick / 4) % 8;
                 sg_ellipse_blend(scr, fx, fy, 16 + pulse / 2, 7 + pulse / 4, sg_rgb(90, 160, 255), 12);
@@ -1185,7 +1212,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
                 const Spr *bspr = part_spr(r, SPR_BODY, p->body_pal);
                 const Spr *hspr = part_spr(r, SPR_HEAD, p->head_pal);
                 const SprFrame *bf = spr_frame(bspr, group, vface, pt);
-                const SprFrame *hf = spr_frame(hspr, group, vface, pt);
+                const SprFrame *hf = head_frame(hspr, bspr, bf, group, vface);
                 draw_frame(r, bspr, bf, fx, fy);
                 if (bf && hf)
                     draw_frame(r, hspr, hf, fx + bf->ax - hf->ax, fy + bf->ay - hf->ay);
