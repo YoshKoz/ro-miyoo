@@ -1202,6 +1202,10 @@ def compile_map(env, m, height, placed, sources):
         except CompileError as e:
             skipped.append((where, str(e)))
             continue
+        if spr == "guild_flag":
+            # War of Emperium castle flags: they show a guild's emblem and owner, and there are no guilds offline
+            skipped.append((where, "guild flag: no guilds in the offline game"))
+            continue
         xs = int(fields[1]) if len(fields) > 1 and fields[1].isdigit() else 0
         ys = int(fields[2]) if len(fields) > 2 and fields[2].isdigit() else 0
         mark, saved_unsup = code.here(), env.unsup.copy()

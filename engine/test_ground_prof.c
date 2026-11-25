@@ -14,10 +14,10 @@ int main(void) {
     snprintf(r->map_name, sizeof r->map_name, "synthetic");
     w->map.w = w->map.h = 16;
     w->map.tiles = calloc(16 * 16, 1);
-    w->player.pos = (RVec2){100, 100};
-    w->player.hp = w->player.max_hp = 44;
-    w->player.sp = w->player.max_sp = 20;
-    w->player.exp_next = 10;
+    RO_PL(w)->pos = (RVec2){100, 100};
+    RO_PL(w)->hp = RO_PL(w)->max_hp = 44;
+    RO_PL(w)->sp = RO_PL(w)->max_sp = 20;
+    RO_PL(w)->exp_next = 10;
     r->fb = calloc(RO_SCREEN_W * RO_SCREEN_H, sizeof *r->fb);
     r->scr = (SgSurf){r->fb, RO_SCREEN_W, RO_SCREEN_H, RO_SCREEN_W};
     r->atlas = (SgSurf){calloc(RO_ATLAS_SIZE * RO_ATLAS_SIZE, 2),

@@ -14,7 +14,7 @@
 
 - Respect C99, software RGB565, ARMv7 Cortex-A7, ~60 fps target, <48 MB device memory, save compatibility and existing architecture. Do not modify `.github/workflows/`, `LICENSE`, `build.sh`, `data/` or `assets/` without explicit approval.
 - Always run `bash build.sh test` cleanly; run relevant host/SDL, content, UI, shop, converter, strict ARM and QEMU checks according to the task and available dependencies. Provide **command, source commit, exit status, PASS / FAIL / NOT RUN / BLOCKED** for every check. An unavailable SDK/data/device check is NOT RUN, never PASS; PC/QEMU is not physical Miyoo proof. Yoshi handles device runs.
-- Keep proprietary `data.grf`, extracted/converted client assets, personal saves, credentials and secrets **out of Git, PRs and cloud prompts**. Private repository code stays on authorized local systems; no cloud models. Local tests may use authorized data, but only code patches and sanitized test evidence may be proposed upstream.
+- Keep proprietary `data.grf`, extracted/converted client assets, personal saves, credentials and secrets **out of Git and PRs**. Personal saves, credentials and secrets also stay out of cloud prompts. Private repository code stays on authorized local systems; no cloud models. Local tests may use authorized data, but only code patches and sanitized test evidence may be proposed upstream.
 - Validate with deterministic executable tests and independent review when possible. Never weaken a test just to make it pass. Keep unapproved changes local and reversible.
 
 ## Working agreement and unresolved choices

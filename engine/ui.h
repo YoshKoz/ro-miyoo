@@ -45,7 +45,7 @@ typedef struct {
     int scroll;      /* first visible row */
     int npc;         /* shop / storage / refiner: index into map.npcs */
     int pane;        /* storage: RO_STORE_PANE_* */
-    /* Character select carries the slot table; creation edits w->player's colour variants in place. */
+    /* Character select carries the slot table; creation edits (*RO_PL(w))'s colour variants in place. */
     RoSlot slots[RO_SLOTS];
     int n_slots;
     int slot;        /* the slot the player picked, -1 until then */
@@ -58,7 +58,7 @@ void ro_ui_init(RoUi *ui);
 /* Open the character-select screen over `slots` (copied), highlighting `sel`. A picks one: ui->slot is set and
  * ui->done becomes 1. The mode stays RO_UI_SELECT; the caller reads the pick and moves on. */
 void ro_ui_open_select(RoUi *ui, const RoSlot *slots, int n_slots, int sel);
-/* Open character creation for slot `slot`. The colour rows edit w->player, so the caller passes the world that will
+/* Open character creation for slot `slot`. The colour rows edit (*RO_PL(w)), so the caller passes the world that will
  * be played; B moves back to the slot list with ui->done cleared. */
 void ro_ui_open_create(RoUi *ui, int slot);
 int  ro_ui_open(const RoUi *ui);

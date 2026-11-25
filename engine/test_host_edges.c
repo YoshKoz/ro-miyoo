@@ -34,8 +34,8 @@ static void press(SDL_Keycode k) { pending = k; repeat = 0; }
 static void event(const char *label, const RoWorld *w) {
     fprintf(trace, "{\"event\":\"%s\",\"tick\":%d,\"map\":\"%s\",\"x\":%.0f,"
             "\"y\":%.0f,\"gold\":%d,\"hp\":%d,\"potions\":%d,\"slots\":%d}\n",
-            label, w->tick, w->map.name, w->player.pos.x, w->player.pos.y,
-            w->player.gold, w->player.hp, ro_inv_count(&w->player, 501), slots(&w->player));
+            label, w->tick, w->map.name, RO_PL(w)->pos.x, RO_PL(w)->pos.y,
+            RO_PL(w)->gold, RO_PL(w)->hp, ro_inv_count(RO_PL(w), 501), slots(RO_PL(w)));
     fflush(trace);
 }
 static int check(int ok, const char *label) {
@@ -69,7 +69,7 @@ static void complete(const RoWorld *w) {
 }
 /* No mutations to w; all actions are actual key edges or held states. */
 static void advance(RoWorld *w) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     frame++;
     if (failed || finished) return;
     if (frame > 400) { check(0, "bounded edge scenario"); return; }
@@ -229,7 +229,7 @@ void __wrap_ro_tick(RoWorld *w, const RoInput *in) {
     if (strcmp(run, "normal") != 0 && !reloaded && !failed) {
         reloaded = 1;
         if (check(strcmp(w->map.name, "store") == 0 &&
-                  same_state(&w->player, &before), "cold reload restores pre-tick state")) {
+                  same_state(RO_PL(w), &before), "cold reload restores pre-tick state")) {
             event("reloaded", w);
             finished = 1;
             press(SDLK_RCTRL);
@@ -237,7 +237,7 @@ void __wrap_ro_tick(RoWorld *w, const RoInput *in) {
     }
     __real_ro_tick(w, in);
     if (strcmp(run, "normal") == 0) advance(w);
-    last = w->player;
+    last = (*RO_PL(w));
     last_tick = w->tick;
 }
 
@@ -261,21 +261,21 @@ int main(int argc, char **argv) {
     if (strcmp(run, "normal") == 0) {
         if (!ro_world_new(&w, "assets/maps/store.rmap")) return 2;
         /* Fixture setup only; no world writes after ro_game_main starts. */
-        w.player.pos.x = 7 * RO_TILE;
-        w.player.pos.y = 7 * RO_TILE;
-        w.player.gold = is("poor") ? 49 : is("exact") ? 50 : is("cycles") ? 10000 : 1000;
-        w.player.hp = 14;
+        w.players[0].pos.x = 7 * RO_TILE;
+        w.players[0].pos.y = 7 * RO_TILE;
+        w.players[0].gold = is("poor") ? 49 : is("exact") ? 50 : is("cycles") ? 10000 : 1000;
+        w.players[0].hp = 14;
         if (is("stack") || is("stack-cap") || is("cancel") || is("cycles"))
-            if (!ro_inv_add(&w.player, 501, is("stack-cap") ? RO_MAX_STACK :
+            if (!ro_inv_add(&w.players[0], 501, is("stack-cap") ? RO_MAX_STACK :
                             (is("cancel") || is("cycles")) ? 3 : 1)) return 2;
         if (is("full") || is("stack") || is("stack-cap")) {
-            if (!ro_inv_add(&w.player, 909, 1)) return 2;
-            for (int i = 0; slots(&w.player) < RO_MAX_INV; i++)
-                if (!ro_inv_add(&w.player, 1000 + i, 1)) return 2;
+            if (!ro_inv_add(&w.players[0], 909, 1)) return 2;
+            for (int i = 0; slots(&w.players[0]) < RO_MAX_INV; i++)
+                if (!ro_inv_add(&w.players[0], 1000 + i, 1)) return 2;
         }
         if (!ro_save(&w, "session.dat")) return 2;
     } else if (!ro_load(&w, "session.dat", "assets/maps/store.rmap")) return 2;
-    before = w.player;
+    before = w.players[0];
     start_gold = before.gold;
     ro_world_free(&w);
     char *args[] = { argv[0], "--no-perf", "--map", "assets/maps/store.rmap",
@@ -284,7 +284,7 @@ int main(int argc, char **argv) {
     check(rc == 0, "game returns success");
     check(finished, "edge scenario completes");
     if (check(ro_load(&w, "session.dat", "assets/maps/store.rmap"), "edge save loads")) {
-        check(same_state(&w.player, &last) && w.tick == last_tick,
+        check(same_state(&w.players[0], &last) && w.tick == last_tick,
               "edge save matches final observed state");
         ro_world_free(&w);
     }

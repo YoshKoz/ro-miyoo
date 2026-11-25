@@ -43,12 +43,15 @@ void ro_rgnd_free(RoGndMeta *g);
 /* flags bit 1 = a run of the GND's own wall: drawn see-through while the player stands behind it, so the far
  * wall of the room south of the player does not hide the player's own room. */
 #define RO_DEC_WALL 2u
-/* RDE4 prefixes each type's records with u16 views (1 or 8); the
+/* RDE4 prefixes each type's records with u16 views (1, 8 or 16); the
  * following records have the RDE3 14-byte layout. Instance layout is unchanged.
  * Extra views live separately, so instance/type limits do not grow eightfold. */
 typedef struct { uint16_t w, h, ax, ay, flags, fw, fd, views; } RoDecType;
 typedef struct { uint16_t type, scale; int16_t lift; float x, y; } RoDecInst;
 typedef struct { int n_types, n_inst, directional; RoDecType *t, *v; RoDecInst *i; } RoDecMeta;
+/* View index (0..views-1) a type shows at camera step 0..15 (view.h): 16 views follow every step, 8 views the
+ * nearest 45-degree one, a single view always 0. */
+int ro_rdec_view_index(const RoDecMeta *d, int type, int step);
 const RoDecType *ro_rdec_view(const RoDecMeta *d, int type, int yaw);
 /* max_x/max_y bound the instance positions (the map size in GAT cells). */
 int  ro_rdec_parse(const uint8_t *b, long len, int max_x, int max_y, RoDecMeta *out);

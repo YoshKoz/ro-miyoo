@@ -19,6 +19,7 @@ from device_evidence import (driver_rows, game_log, parse_save, require, same_sa
 
 ROOT = Path(__file__).resolve().parent.parent
 MAPS = ("prontera", "prt_fild08", "prt_in")
+IDENTITY_SECONDS = 300  # full asset hash on the device (2026-11-25: 12,475 files, 96 s)
 SOAK_WARPS = 20  # plan phase 4 region gate: no crash over 20 warps in a row
 GAME_KEYS = {103, 108, 105, 106, 57, 29, 42, 56, 28, 1, 97}
 
@@ -82,7 +83,7 @@ def plan(phase):
     if phase in ("yaw", "all", "expanded"):
         for name in MAPS if phase == "expanded" else ("prt_fild08",):
             cases += [{"id": f"yaw-{name}-{y}", "kind": "yaw", "map": name,
-                       "yaw": y, "ms": 75000} for y in range(8)]
+                       "yaw": y, "ms": 75000} for y in range(0, 16, 2)]  # 16 camera steps; the eight 45-degree angles
     if phase in ("shops", "all", "expanded"):
         cases += [{"id": f"S{i:02}", "kind": "shop", "map": "prontera" if i == 3 else "prt_in",
                    "ms": 90000} for i in range(1, 8)]
@@ -204,9 +205,10 @@ class Runner:
                          for name, sha in self.script_shas.items())
         result = self.ssh(f"cd {app} && test \"$(sha256sum ro_miyoo | cut -d' ' -f1)\" = {self.bin_sha}{tools}"
                           f" && test \"$(sha256sum {work}/assets.sha256 | cut -d' ' -f1)\" = {self.asset_manifest_sha}"
-                          f" && sha256sum -c {work}/assets.sha256 >/dev/null"
-                          f" && find assets -type f -exec sha256sum '{{}}' \\; | LC_ALL=C sort -k2 > {work}/actual-assets.sha256"
-                          f" && cmp {work}/assets.sha256 {work}/actual-assets.sha256 && ps")
+                          # One hash pass: cmp of the sorted list catches changed, missing and extra files alike.
+                          # 12k assets on the SD card take ~100 s, hence the longer timeout.
+                          f" && find assets -type f -print0 | xargs -0 sha256sum | LC_ALL=C sort -k2 > {work}/actual-assets.sha256"
+                          f" && cmp {work}/assets.sha256 {work}/actual-assets.sha256 && ps", seconds=IDENTITY_SECONDS)
         (self.out / "last-identity.txt").write_bytes(result)
 
     def one_attempt(self):

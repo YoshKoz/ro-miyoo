@@ -597,8 +597,8 @@ int ro_can_move_box(const RoWorld *w, RVec2 pos) {
 }
 
 void ro_camera(const RoWorld *w, int *cam_x, int *cam_y) {
-    float cx = w->player.pos.x + 24.0f - RO_SCREEN_W / 2.0f;
-    float cy = w->player.pos.y + 24.0f - RO_SCREEN_H / 2.0f;
+    float cx = RO_PL(w)->pos.x + 24.0f - RO_SCREEN_W / 2.0f;
+    float cy = RO_PL(w)->pos.y + 24.0f - RO_SCREEN_H / 2.0f;
     int mw = w->map.w * RO_TILE, mh = w->map.h * RO_TILE;
     if (cx < 0) cx = 0;
     if (cy < 0) cy = 0;
@@ -1262,18 +1262,18 @@ void ro_trace_mark(const RoWorld *w, const char *kind, const char *text) {
     trace_escape(text ? text : "", esc, sizeof esc);
     fprintf(trace_f, "{\"t\":%d,\"map\":\"%s\",\"x\":%.0f,\"y\":%.0f,\"yaw\":%d,\"lv\":%d,"
                      "\"hp\":%d,\"sp\":%d,\"zeny\":%d,\"kind\":\"%s\",\"msg\":\"%s\"}\n",
-            w->tick, w->map.name, (double)w->player.pos.x, (double)w->player.pos.y, trace_yaw, w->player.level,
-            w->player.hp, w->player.sp, w->player.gold, kind ? kind : "event", esc);
+            w->tick, w->map.name, (double)RO_PL(w)->pos.x, (double)RO_PL(w)->pos.y, trace_yaw, RO_PL(w)->level,
+            RO_PL(w)->hp, RO_PL(w)->sp, RO_PL(w)->gold, kind ? kind : "event", esc);
     fflush(trace_f);   /* a device run can be switched off mid-session: never leave a buffered tail */
 }
 
 void ro_msg(RoWorld *w, const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
-    vsnprintf(w->player.msg, sizeof w->player.msg, fmt, ap);
+    vsnprintf(RO_PL(w)->msg, sizeof RO_PL(w)->msg, fmt, ap);
     va_end(ap);
-    w->player.msg_t = 160; /* 4 s */
-    ro_trace_mark(w, "event", w->player.msg);
+    RO_PL(w)->msg_t = 160; /* 4 s */
+    ro_trace_mark(w, "event", RO_PL(w)->msg);
 }
 
 static void sfx(RoWorld *w, int kind, int mon_type) {
@@ -1349,13 +1349,14 @@ static int place_player(RoWorld *w, int x, int y) {
             for (int dx = -r; dx <= r; dx++) {
                 if (abs(dx) != r && abs(dy) != r) continue;
                 RVec2 p = { (float)((x + dx) * RO_TILE), (float)((y + dy) * RO_TILE) };
-                if (ro_can_move_box(w, p)) { w->player.pos = p; return 1; }
+                if (ro_can_move_box(w, p)) { RO_PL(w)->pos = p; return 1; }
             }
     return 0;
 }
 
 int ro_world_new(RoWorld *w, const char *map_path) {
     memset(w, 0, sizeof *w);
+    w->n_players = 1;
     const char *slash = strrchr(map_path, '/');
     int dl = slash ? (int)(slash - map_path) : 1;
     if (dl >= (int)sizeof w->dir) return 0;
@@ -1364,7 +1365,7 @@ int ro_world_new(RoWorld *w, const char *map_path) {
     w->rng = 0xC0FFEEu;
     w->vm = ro_vm_new();
     populate(w);
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     p->pos.x = (float)(w->map.spawn_x * RO_TILE);
     p->pos.y = (float)(w->map.spawn_y * RO_TILE);
     p->facing = 0;
@@ -1506,7 +1507,7 @@ static int ro_box_overlap(RVec2 a, RVec2 b) {
 }
 
 static int ro_find_attack_target(const RoWorld *w) {
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
     float px = p->pos.x + 24, py = p->pos.y + 24;
     int best = -1;
     float best_d = 64.0f * 64.0f;
@@ -1523,7 +1524,7 @@ static int ro_find_attack_target(const RoWorld *w) {
 int ro_attack_target(const RoWorld *w) { return ro_find_attack_target(w); }
 
 static void ro_player_die(RoWorld *w) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     p->hp = p->max_hp;
     char where[RO_NAME_LEN];
     memcpy(where, w->save_map, sizeof where);
@@ -1585,7 +1586,7 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
 
 /* Base and job EXP with the level-ups they reach (kills, and the getexp script command). */
 void ro_gain_exp(RoWorld *w, int bexp, int jexp) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (bexp > 0) p->exp = bexp > 0x7FFFFFFF - p->exp ? 0x7FFFFFFF : p->exp + bexp;
     if (jexp > 0) p->job_exp = jexp > 0x7FFFFFFF - p->job_exp ? 0x7FFFFFFF : p->job_exp + jexp;
     if (p->job_exp_next <= 0) p->job_exp_next = ro_job_exp_next(p->job_id, p->job_level);
@@ -1652,7 +1653,7 @@ static void ro_dmg_pop(RoWorld *w, RVec2 pos, int value, int kind) {
 
 /* mult_pct: damage multiplier (100 = normal attack); hit_bonus is added to the hit value. */
 static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, const char *skill) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     RoMonster *m = &w->mons[target];
     int cri = p->cri - m->luk * 2;
     int crit = cri > 0 && ro_rand_range(w, 0, 999) < cri;
@@ -1707,7 +1708,7 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, c
 static void ro_player_attack(RoWorld *w, int target) { ro_player_hit(w, target, 100, 0, "Hit"); }
 
 static void ro_monster_attack(RoWorld *w, RoMonster *m) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     p->sitting = 0; /* taking a swing wakes a sitting player (WP-A50) */
     sfx(w, RO_SFX_MON_ATTACK, m->type);
     if (ro_rand_range(w, 0, 999) < p->flee2 || !ro_hit_roll(w, m->mlevel + m->dex, p->flee)) {
@@ -1790,8 +1791,8 @@ int ro_storage_count(const RoPlayer *p, int type) {
 }
 
 int ro_storage_put(RoWorld *w, int type, int n) {
-    if (!w || !ro_item_known(type) || n <= 0 || ro_inv_count(&w->player, type) < n) return 0;
-    RoPlayer *p = &w->player;
+    if (!w || !ro_item_known(type) || n <= 0 || ro_inv_count(RO_PL(w), type) < n) return 0;
+    RoPlayer *p = RO_PL(w);
     int slot = -1;
     for (int i = 0; i < RO_MAX_STORAGE; i++) {
         if (p->storage[i] == type) {
@@ -1814,8 +1815,8 @@ int ro_storage_put(RoWorld *w, int type, int n) {
 }
 
 int ro_storage_take(RoWorld *w, int type, int n) {
-    if (!w || n <= 0 || ro_storage_count(&w->player, type) < n) return 0;
-    RoPlayer *p = &w->player;
+    if (!w || n <= 0 || ro_storage_count(RO_PL(w), type) < n) return 0;
+    RoPlayer *p = RO_PL(w);
     if (!ro_inv_add(p, type, n)) { ro_msg(w, "Inventory full."); return 0; }
     int rem = n;
     for (int i = 0; i < RO_MAX_STORAGE && rem > 0; i++) {
@@ -1876,7 +1877,7 @@ int ro_refine_success_rate(int weapon_lv, int next_ref) {
 
 int ro_refine_equip(RoWorld *w, int slot) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (slot == RO_EQUIP_WEAPON) {
         if (p->equip_weapon <= 0 || p->refine_weapon >= RO_MAX_REFINE) return 0;
         int wlv = ro_item_weapon_lv(p->equip_weapon);
@@ -1942,7 +1943,7 @@ static int is_armor_card(int card_id) {
 
 int ro_compound_card(RoWorld *w, int card_id) {
     if (!w || ro_item_def(card_id)->type != RO_ITEM_CARD) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (ro_inv_count(p, card_id) <= 0) return 0;
     if (is_weapon_card(card_id)) {
         if (p->equip_weapon <= 0) { ro_msg(w, "Equip a weapon first to compound %s.", ro_item_def(card_id)->name); return 0; }
@@ -2028,7 +2029,7 @@ int ro_player_max_weight(const RoPlayer *p) {
 
 int ro_equip_item(RoWorld *w, int id) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     const RoItemDef *d = ro_item_def(id);
     int slot = ro_item_equip_slot(id);
     int *slot_ptr = equip_slot_ref(p, slot);
@@ -2086,7 +2087,7 @@ int ro_equip_item(RoWorld *w, int id) {
 
 int ro_unequip_item(RoWorld *w, int slot) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     int *slot_ptr = equip_slot_ref(p, slot);
     if (!slot_ptr || *slot_ptr <= 0) return 0;
     int id = *slot_ptr;
@@ -2111,7 +2112,7 @@ int ro_unequip_item(RoWorld *w, int slot) {
  *   KN_TWOHANDQUICKEN: (10+4*lv) SP, Knight only with 2H sword equipped, (30*lv)s duration, -30% attack cooldown. */
 int ro_cast_magnum_break(RoWorld *w, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT && p->job_id != RO_JOB_CRUSADER) {
         ro_msg(w, "Only Swordman/Knight/Crusader can use Magnum Break.");
         return 0;
@@ -2146,7 +2147,7 @@ int ro_cast_magnum_break(RoWorld *w, int lv) {
 
 int ro_cast_endure(RoWorld *w, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT && p->job_id != RO_JOB_CRUSADER) {
         ro_msg(w, "Only Swordman/Knight/Crusader can use Endure.");
         return 0;
@@ -2167,7 +2168,7 @@ int ro_cast_endure(RoWorld *w, int lv) {
 
 int ro_cast_twohand_quicken(RoWorld *w, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_KNIGHT) {
         ro_msg(w, "Only Knight can use Two-Hand Quicken.");
         return 0;
@@ -2191,7 +2192,7 @@ int ro_cast_twohand_quicken(RoWorld *w, int lv) {
 }
 
 static int find_ranged_target(RoWorld *w, int cells) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     float px = p->pos.x + 24, py = p->pos.y + 24;
     int best = -1;
     float max_r = (float)(cells * RO_TILE);
@@ -2208,7 +2209,7 @@ static int find_ranged_target(RoWorld *w, int cells) {
 
 /* Helper to apply magic damage against monster target i. */
 static void apply_magic_hit(RoWorld *w, int target, int hits, int matk_pct, int ele, const char *name) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     RoMonster *m = &w->mons[target];
     if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
     int mmin = p->matk_min > 0 ? p->matk_min : 1;
@@ -2233,7 +2234,7 @@ static void apply_magic_hit(RoWorld *w, int target, int hits, int matk_pct, int 
 /* WP-A21: Mage / Wizard / Sage / Super Novice Elemental Bolts (Fire/Cold/Lightning). */
 int ro_cast_bolt(RoWorld *w, int target, int ele, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_MAGE && p->job_id != RO_JOB_WIZARD &&
         p->job_id != RO_JOB_SAGE && p->job_id != RO_JOB_SUPERNOVICE) {
         ro_msg(w, "Only Mage classes can cast Elemental Bolts.");
@@ -2257,7 +2258,7 @@ int ro_cast_bolt(RoWorld *w, int target, int ele, int lv) {
 /* WP-A22: Acolyte / Priest / Monk / Crusader / Super Novice Heal, Blessing, Increase AGI. */
 int ro_cast_heal(RoWorld *w, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_ACOLYTE && p->job_id != RO_JOB_PRIEST &&
         p->job_id != RO_JOB_MONK    && p->job_id != RO_JOB_CRUSADER &&
         p->job_id != RO_JOB_SUPERNOVICE) {
@@ -2282,7 +2283,7 @@ int ro_cast_heal(RoWorld *w, int lv) {
 
 int ro_cast_blessing(RoWorld *w, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_ACOLYTE && p->job_id != RO_JOB_PRIEST &&
         p->job_id != RO_JOB_MONK    && p->job_id != RO_JOB_SUPERNOVICE) {
         ro_msg(w, "Cannot cast Blessing.");
@@ -2304,7 +2305,7 @@ int ro_cast_blessing(RoWorld *w, int lv) {
 
 int ro_cast_inc_agi(RoWorld *w, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_ACOLYTE && p->job_id != RO_JOB_PRIEST &&
         p->job_id != RO_JOB_MONK    && p->job_id != RO_JOB_SUPERNOVICE) {
         ro_msg(w, "Cannot cast Increase AGI.");
@@ -2326,7 +2327,7 @@ int ro_cast_inc_agi(RoWorld *w, int lv) {
 /* WP-A23: Archer / Hunter / Bard / Dancer / Rogue Double Strafe. */
 int ro_cast_double_strafe(RoWorld *w, int target, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_ARCHER && p->job_id != RO_JOB_HUNTER &&
         p->job_id != RO_JOB_BARD   && p->job_id != RO_JOB_DANCER &&
         p->job_id != RO_JOB_ROGUE) {
@@ -2349,7 +2350,7 @@ int ro_cast_double_strafe(RoWorld *w, int target, int lv) {
 /* WP-A24: Thief / Assassin / Rogue Envenom. */
 int ro_cast_envenom(RoWorld *w, int target, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_THIEF && p->job_id != RO_JOB_ASSASSIN &&
         p->job_id != RO_JOB_ROGUE && p->job_id != RO_JOB_SUPERNOVICE) {
         ro_msg(w, "Cannot use Envenom.");
@@ -2373,7 +2374,7 @@ int ro_cast_envenom(RoWorld *w, int target, int lv) {
 /* WP-A25: Merchant / Blacksmith / Alchemist / Super Novice Mammonite (100..600% ATK, 5 SP + 100*lv zeny). */
 int ro_cast_mammonite(RoWorld *w, int target, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_MERCHANT && p->job_id != RO_JOB_BLACKSMITH &&
         p->job_id != RO_JOB_ALCHEMIST && p->job_id != RO_JOB_SUPERNOVICE) {
         ro_msg(w, "Cannot use Mammonite.");
@@ -2398,7 +2399,7 @@ int ro_cast_mammonite(RoWorld *w, int target, int lv) {
 int ro_cast_bowling_bash(RoWorld *w, int target, int lv) {
     (void)target;
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_KNIGHT) { ro_msg(w, "Only Knight can use Bowling Bash."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
@@ -2425,7 +2426,7 @@ int ro_cast_bowling_bash(RoWorld *w, int target, int lv) {
 
 int ro_cast_pierce(RoWorld *w, int target, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_KNIGHT) { ro_msg(w, "Only Knight can use Pierce."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
@@ -2443,7 +2444,7 @@ int ro_cast_pierce(RoWorld *w, int target, int lv) {
 
 int ro_cast_holy_cross(RoWorld *w, int target, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_CRUSADER) { ro_msg(w, "Only Crusader can use Holy Cross."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
@@ -2464,7 +2465,7 @@ int ro_cast_holy_cross(RoWorld *w, int target, int lv) {
 /* WP-A27: Wizard Jupitel Thunder & Storm Gust. */
 int ro_cast_jupitel_thunder(RoWorld *w, int target, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_WIZARD && p->job_id != RO_JOB_SAGE) {
         ro_msg(w, "Only Wizard/Sage can cast Jupitel Thunder.");
         return 0;
@@ -2484,7 +2485,7 @@ int ro_cast_jupitel_thunder(RoWorld *w, int target, int lv) {
 
 int ro_cast_storm_gust(RoWorld *w, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_WIZARD) { ro_msg(w, "Only Wizard can cast Storm Gust."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
@@ -2510,7 +2511,7 @@ int ro_cast_storm_gust(RoWorld *w, int lv) {
 /* WP-A28: Hunter Blitz Beat (DEF-ignoring Falcon strike). */
 int ro_cast_blitz_beat(RoWorld *w, int target, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_HUNTER) { ro_msg(w, "Only Hunter can use Blitz Beat."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 5) lv = 5;
@@ -2539,7 +2540,7 @@ int ro_cast_blitz_beat(RoWorld *w, int target, int lv) {
 /* WP-A29: Priest Kyrie Eleison & Magnificat; Monk Asura Strike. */
 int ro_cast_kyrie(RoWorld *w, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Kyrie Eleison."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
@@ -2556,7 +2557,7 @@ int ro_cast_kyrie(RoWorld *w, int lv) {
 
 int ro_cast_magnificat(RoWorld *w, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Magnificat."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 5) lv = 5;
@@ -2570,7 +2571,7 @@ int ro_cast_magnificat(RoWorld *w, int lv) {
 
 int ro_cast_asura_strike(RoWorld *w, int target, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_MONK) { ro_msg(w, "Only Monk can use Asura Strike."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 5) lv = 5;
@@ -2596,7 +2597,7 @@ int ro_cast_asura_strike(RoWorld *w, int target, int lv) {
 /* WP-A30: Blacksmith Adrenaline Rush; Assassin Sonic Blow; Rogue Backstab. */
 int ro_cast_adrenaline_rush(RoWorld *w, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_BLACKSMITH) { ro_msg(w, "Only Blacksmith can use Adrenaline Rush."); return 0; }
     const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
     if (!es || (es->wclass != WC_AXE && es->wclass != WC_MACE)) {
@@ -2616,7 +2617,7 @@ int ro_cast_adrenaline_rush(RoWorld *w, int lv) {
 
 int ro_cast_sonic_blow(RoWorld *w, int target, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_ASSASSIN) { ro_msg(w, "Only Assassin can use Sonic Blow."); return 0; }
     const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
     if (!es || es->wclass != WC_KATAR) { ro_msg(w, "Sonic Blow requires a Katar."); return 0; }
@@ -2635,7 +2636,7 @@ int ro_cast_sonic_blow(RoWorld *w, int target, int lv) {
 
 int ro_cast_backstab(RoWorld *w, int target, int lv) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->job_id != RO_JOB_ROGUE) { ro_msg(w, "Only Rogue can use Backstab."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
@@ -2652,7 +2653,7 @@ int ro_cast_backstab(RoWorld *w, int target, int lv) {
 /* WP-A46..WP-A49: Usable items, Wings, ASPD Potions, Cards, and Status-Curing Healing Items. */
 int ro_use_item(RoWorld *w, int id) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     const RoItemDef *d = ro_item_def(id);
     if (d->type == RO_ITEM_WEAPON || d->type == RO_ITEM_ARMOR) return ro_equip_item(w, id);
     if (d->type == RO_ITEM_CARD) return ro_compound_card(w, id);
@@ -2789,7 +2790,7 @@ int ro_sell_price_for(const RoPlayer *p, int id) {
 }
 
 int ro_shop_buy(RoWorld *w, int id, int n) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     const RoItemDef *d = ro_item_def(id);
     if (!ro_item_known(id) || n <= 0 || n > RO_MAX_STACK) return 0;
     long cost = (long)ro_buy_price(p, id) * n;
@@ -2801,7 +2802,7 @@ int ro_shop_buy(RoWorld *w, int id, int n) {
 }
 
 int ro_shop_sell(RoWorld *w, int id, int n) {
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (n <= 0 || ro_inv_count(p, id) < n) return 0;
     for (int i = 0; i < n; i++) ro_inv_take(p, id);
     long gain = (long)ro_sell_price_for(p, id) * n;
@@ -2811,7 +2812,7 @@ int ro_shop_sell(RoWorld *w, int id, int n) {
 }
 
 int ro_npc_near(const RoWorld *w) {
-    int fx = (int)((w->player.pos.x + 24) / RO_TILE), fy = (int)((w->player.pos.y + 40) / RO_TILE);
+    int fx = (int)((RO_PL(w)->pos.x + 24) / RO_TILE), fy = (int)((RO_PL(w)->pos.y + 40) / RO_TILE);
     int best = -1, bd = 1 << 30;
     for (int i = 0; i < w->map.n_npcs; i++) {
         if (w->map.npcs[i].hidden) continue;
@@ -2866,7 +2867,7 @@ int ro_npc_is_culvert_guard(const RoNpc *npc) {
 
 int ro_kafra_use(RoWorld *w) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     int fx = (int)((p->pos.x + 24) / RO_TILE), fy = (int)((p->pos.y + 40) / RO_TILE);
     if (fx < 0) fx = 0;
     if (fy < 0) fy = 0;
@@ -2884,7 +2885,7 @@ int ro_kafra_use(RoWorld *w) {
 
 int ro_kafra_warp(RoWorld *w, const char *dest_map, int x, int y, int fee) {
     if (!w || !dest_map || !*dest_map || fee < 0) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (p->gold < fee) { ro_msg(w, "Need %d zeny for Kafra Teleport.", fee); return 0; }
     if (!ro_world_goto(w, dest_map, x, y)) {
         ro_msg(w, "Kafra cannot warp to %s.", dest_map);
@@ -2898,7 +2899,7 @@ int ro_kafra_warp(RoWorld *w, const char *dest_map, int x, int y, int fee) {
 
 int ro_toggle_sit(RoWorld *w) {
     if (!w) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     p->sitting = p->sitting ? 0 : 1;
     ro_msg(w, p->sitting ? "Sitting (2x HP/SP recovery)." : "Standing.");
     return p->sitting;
@@ -2957,7 +2958,7 @@ int ro_npc_job_target(const RoNpc *npc, int current_job) {
 
 int ro_job_change(RoWorld *w, int target_job) {
     if (!w || !ro_job_is_valid(target_job)) return 0;
-    RoPlayer *p = &w->player;
+    RoPlayer *p = RO_PL(w);
     if (target_job == RO_JOB_SUPERNOVICE && p->level < 45) {
         ro_msg(w, "Need Base Level 45 to become a Super Novice (now %d).", p->level);
         return 0;
@@ -3116,7 +3117,6 @@ static void respawn(RoWorld *w, int i) {
  * rates come from WalkSpeed (ms per cell) and AttackDelay; ranges are in cells. */
 static void ro_monster_tick(RoWorld *w, int i) {
     RoMonster *m = &w->mons[i];
-    RoPlayer *p = &w->player;
     const RoMonDef *d = ro_mon_def(m->type);
 
     if (m->state == RO_MON_DEAD) {
@@ -3124,6 +3124,18 @@ static void ro_monster_tick(RoWorld *w, int i) {
         else respawn(w, i);
         return;
     }
+    /* Target: the nearest live player, lowest index on a tie. ro_monster_attack hits RO_PL(w), so the target is
+     * the acting player until this monster's turn ends. */
+    int me = w->pl, tgt = 0;
+    float best = -1.0f;
+    for (int k = 0; k < w->n_players; k++) {
+        const RoPlayer *q = &w->players[k];
+        if (q->hp <= 0 && w->n_players > 1) continue;
+        float qx = q->pos.x - m->pos.x, qy = q->pos.y - m->pos.y, q2 = qx * qx + qy * qy;
+        if (best < 0.0f || q2 < best) { best = q2; tgt = k; }
+    }
+    w->pl = tgt;
+    RoPlayer *p = RO_PL(w);
     if (m->attack_cd > 0) m->attack_cd--;
 
     float dx = (p->pos.x + 24) - (m->pos.x + 24);
@@ -3211,6 +3223,7 @@ static void ro_monster_tick(RoWorld *w, int i) {
         m->anim_t = 0;
         m->anim_frame = 0;
     }
+    w->pl = me;
 }
 
 /* ---------------- main tick ---------------- */
@@ -3219,7 +3232,7 @@ static void ro_monster_tick(RoWorld *w, int i) {
 /* OnTouch: walking into a script NPC's area (rAthena's xs,ys around it) starts its OnTouch once per entry. */
 static void check_touch(RoWorld *w) {
     if (!w->vm || ro_vm_state(w->vm) != RO_VM_IDLE) return;
-    int fx = (int)((w->player.pos.x + 24) / RO_TILE), fy = (int)((w->player.pos.y + 40) / RO_TILE);
+    int fx = (int)((RO_PL(w)->pos.x + 24) / RO_TILE), fy = (int)((RO_PL(w)->pos.y + 40) / RO_TILE);
     int in = 0, n = ro_vm_npc_count(w->vm);
     for (int i = 0; i < n && !in; i++) {
         const RoScriptNpc *s = ro_vm_npc(w->vm, i);
@@ -3237,7 +3250,7 @@ static void check_touch(RoWorld *w) {
 
 static void check_warps(RoWorld *w) {
     if (w->warp_cd > 0) { w->warp_cd--; return; }
-    int fx = (int)((w->player.pos.x + 24) / RO_TILE), fy = (int)((w->player.pos.y + 40) / RO_TILE);
+    int fx = (int)((RO_PL(w)->pos.x + 24) / RO_TILE), fy = (int)((RO_PL(w)->pos.y + 40) / RO_TILE);
     for (int i = 0; i < w->map.n_warps; i++) {
         const RoWarp *wp = &w->map.warps[i];
         if (abs(fx - wp->x) > wp->xs || abs(fy - wp->y) > wp->ys) continue;
@@ -3253,14 +3266,41 @@ static void check_warps(RoWorld *w) {
     }
 }
 
-void ro_tick(RoWorld *w, const RoInput *in) {
-    if (in->pause) w->paused = !w->paused;
-    if (w->paused) return;
-    w->tick++;
-    if (w->bash_flash_t > 0) w->bash_flash_t--;
-    for (int i = 0; i < RO_MAX_DMG_POPS; i++) if (w->pops[i].t > 0) w->pops[i].t--;
+/* ---------------- lockstep checksum (#153) ---------------- */
 
-    RoPlayer *p = &w->player;
+/* The hashed structs hold only 4-byte fields (int, float, char[80]), so they have no padding and their bytes are
+ * fully determined by their values. These fail to compile if a field ever breaks that. */
+typedef char ro_ck_player_no_pad[(sizeof(RoPlayer) % 4 == 0 && sizeof(float) == 4 && sizeof(int) == 4) ? 1 : -1];
+typedef char ro_ck_mon_no_pad[(sizeof(RoMonster) % 4 == 0) ? 1 : -1];
+typedef char ro_ck_item_no_pad[(sizeof(RoGroundItem) % 4 == 0) ? 1 : -1];
+
+static uint32_t fnv(uint32_t h, const void *p, size_t n) {
+    const unsigned char *b = (const unsigned char *)p;
+    for (size_t i = 0; i < n; i++) { h ^= b[i]; h *= 16777619u; }
+    return h;
+}
+
+uint32_t ro_world_checksum(const RoWorld *w) {
+    uint32_t h = 2166136261u;
+    h = fnv(h, &w->tick, sizeof w->tick);
+    h = fnv(h, &w->rng, sizeof w->rng);
+    size_t name_len = 0;                           /* up to the NUL: bytes after it are not state */
+    while (name_len < sizeof w->map.name && w->map.name[name_len]) name_len++;
+    h = fnv(h, w->map.name, name_len);
+    h = fnv(h, &w->kills, sizeof w->kills);
+    h = fnv(h, &w->warp_cd, sizeof w->warp_cd);
+    h = fnv(h, &w->n_players, sizeof w->n_players);
+    h = fnv(h, w->players, sizeof w->players[0] * (size_t)w->n_players);
+    h = fnv(h, &w->n_mons, sizeof w->n_mons);
+    h = fnv(h, w->mons, sizeof w->mons[0] * (size_t)w->n_mons);
+    h = fnv(h, &w->n_items, sizeof w->n_items);
+    h = fnv(h, w->items, sizeof w->items[0] * (size_t)w->n_items);
+    return h;
+}
+
+/* The acting player's buffs, movement, attack, Bash and regeneration. */
+static void tick_player(RoWorld *w, const RoInput *in) {
+    RoPlayer *p = RO_PL(w);
     int need_recalc = 0;
     if (p->endure_t > 0 && --p->endure_t == 0) p->endure_hits = 0;
     if (p->magnum_t > 0) p->magnum_t--;
@@ -3291,7 +3331,7 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     int over50 = max_wt > 0 && wt * 2 >= max_wt;
     int over90 = max_wt > 0 && wt * 10 >= max_wt * 9;
 
-    /* player movement: 6 px/tick (240 px/s) */
+    /* player movement: walk 10.5 px/tick (420 px/s), run (Y held) 1.6x that */
     int dx = (in->right ? 1 : 0) - (in->left ? 1 : 0);
     int dy = (in->down ? 1 : 0) - (in->up ? 1 : 0);
     /* A short D-pad tap moves at most a few px a tick; it finishes one whole cell so a tap is a real step.
@@ -3306,7 +3346,10 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     if (dx || dy) {
         p->sitting = 0;
         float len = sqrtf((float)dx * dx + (float)dy * dy);
-        float sp = 6.0f;
+        float sp = in->run ? RO_RUN_PX : RO_WALK_PX;
+        int held = in->up || in->down || in->left || in->right;
+        if (!held && p->step_px + sp > RO_TILE) sp = RO_TILE - p->step_px;   /* a tap ends exactly on the cell */
+        p->running = in->run != 0;
         float nx = (float)dx / len * sp;
         float ny = (float)dy / len * sp;
         p->facing = ro_facing(dx, dy);
@@ -3382,13 +3425,16 @@ void ro_tick(RoWorld *w, const RoInput *in) {
         if (p->sp > p->max_sp) p->sp = p->max_sp;
     }
 
-    /* monsters */
-    int gen = w->map_gen;
-    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) ro_monster_tick(w, i);   /* death may change map */
+}
 
-    /* ground items: bob + pickup (blocked at >= 90% MaxWeight) */
+/* The acting player's pickup, NPC talk or potion, OnTouch and warps, after the monsters moved. */
+static void tick_player_after(RoWorld *w, const RoInput *in) {
+    RoPlayer *p = RO_PL(w);
+    int wt = ro_player_weight(p), max_wt = ro_player_max_weight(p);
+    int over90 = max_wt > 0 && wt * 10 >= max_wt * 9;
+
+    /* ground items: pickup (blocked at >= 90% MaxWeight) */
     for (int i = 0; i < w->n_items; i++) {
-        w->items[i].bob_t++;
         if (!over90 && ro_box_overlap(p->pos, w->items[i].pos)) {
             if (ro_inv_add(p, w->items[i].type, 1)) {
                 ro_msg(w, "Picked up %s.", ro_item_def(w->items[i].type)->name);
@@ -3451,6 +3497,40 @@ void ro_tick(RoWorld *w, const RoInput *in) {
     check_touch(w);
     check_warps(w);
     if (p->msg_t > 0) p->msg_t--;
+}
+
+void ro_tick_players(RoWorld *w, const RoInput *in, int n) {
+    static const RoInput idle;
+    int pauses = 0;
+    for (int i = 0; i < n; i++) pauses += in[i].pause != 0;
+    if (pauses & 1) w->paused = !w->paused;
+    if (w->paused) return;
+    w->tick++;
+    if (w->bash_flash_t > 0) w->bash_flash_t--;
+    for (int i = 0; i < RO_MAX_DMG_POPS; i++) if (w->pops[i].t > 0) w->pops[i].t--;
+
+    int me = w->pl;
+    for (int i = 0; i < w->n_players; i++) { w->pl = i; tick_player(w, i < n ? &in[i] : &idle); }
+
+    /* monsters */
+    int gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) ro_monster_tick(w, i);   /* death may change map */
+    for (int i = 0; i < w->n_items; i++) w->items[i].bob_t++;
+
+    for (int i = 0; i < w->n_players; i++) { w->pl = i; tick_player_after(w, i < n ? &in[i] : &idle); }
+    w->pl = me < w->n_players ? me : 0;
+}
+
+void ro_tick(RoWorld *w, const RoInput *in) { ro_tick_players(w, in, 1); }
+
+int ro_player_join(RoWorld *w, const RoPlayer *p) {
+    if (w->n_players >= RO_MAX_PLAYERS) return -1;
+    int i = w->n_players++;
+    w->players[i] = *p;
+    w->players[i].pos = w->players[0].pos;
+    w->players[i].msg[0] = 0;
+    w->players[i].msg_t = 0;
+    return i;
 }
 
 /* ---------------- save / load ----------------
@@ -3546,7 +3626,7 @@ int ro_save(const RoWorld *w, const char *path) {
     put_name(&io, w->map.name);
     put_u32(&io, clamp_u32(w->tick));
     put_u32(&io, clamp_u32(w->kills));
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
     put_f32(&io, p->pos.x); put_f32(&io, p->pos.y);
     put_u8(&io, (uint32_t)(p->facing & 7));
     put_u16(&io, clamp_u32(p->level)); put_u16(&io, clamp_u32(p->job_level));
@@ -3642,6 +3722,7 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
      * caller's world is never half-overwritten and never freed uninitialised. */
     static RoWorld t;                                /* ~70 KB: keep it off the (small, threaded) stack */
     memset(w, 0, sizeof *w);
+    w->n_players = 1;
     FILE *f = fopen(path, "rb");
     if (!f) return 0;
     Io io = { f, 1 };
@@ -3666,15 +3747,15 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
                 memset(&m2, 0, sizeof m2);
                 populate(&t);
                 attach_scripts(&t);
-                t.player.pos.x = (float)(t.map.spawn_x * RO_TILE);
-                t.player.pos.y = (float)(t.map.spawn_y * RO_TILE);
+                t.players[0].pos.x = (float)(t.map.spawn_x * RO_TILE);
+                t.players[0].pos.y = (float)(t.map.spawn_y * RO_TILE);
             }
         }
     }
     if (!ok) { fclose(f); if (t.map.tiles) ro_world_free(&t); memset(&t, 0, sizeof t); return 0; }
 
     uint32_t tick = get_u32(&io), kills = get_u32(&io);
-    RoPlayer *p = &t.player;
+    RoPlayer *p = &t.players[0];
     RVec2 ppos = { get_f32(&io), get_f32(&io) };
     uint32_t facing = get_u8(&io), level = get_u16(&io), job = get_u16(&io), exp = get_u32(&io);
     uint32_t st[6];

@@ -99,8 +99,8 @@ static void create_tests(void) {
     make_slots(slots);
     memset(&w, 0, sizeof w);
     memset(&other, 0, sizeof other);
-    other.player.body_pal = 5;
-    other.player.head_pal = 6;
+    other.players[0].body_pal = 5;
+    other.players[0].head_pal = 6;
     ro_ui_init(&ui);
 
     ro_ui_open_select(&ui, slots, RO_SLOTS, 1);
@@ -110,36 +110,36 @@ static void create_tests(void) {
     CHECK(ui.mode == RO_UI_CREATE && ui.sel == RO_CREATE_BODY && ui.done == 0 && ui.slot == picked,
           "create: opens on the body row for the picked slot (%d)", ui.slot + 1);
 
-    int b0 = w.player.body_pal, h0 = w.player.head_pal;
+    int b0 = w.players[0].body_pal, h0 = w.players[0].head_pal;
     step(&ui, &w, A);
-    CHECK(w.player.body_pal == (b0 + 1) % RO_MAX_PAL && w.player.head_pal == h0 && ui.done == 0,
-          "create: A cycles the body colour %d -> %d, hair untouched", b0, w.player.body_pal);
+    CHECK(w.players[0].body_pal == (b0 + 1) % RO_MAX_PAL && w.players[0].head_pal == h0 && ui.done == 0,
+          "create: A cycles the body colour %d -> %d, hair untouched", b0, w.players[0].body_pal);
     step(&ui, &w, LEFT);
-    CHECK(w.player.body_pal == b0, "create: LEFT steps the body colour back to %d", w.player.body_pal);
+    CHECK(w.players[0].body_pal == b0, "create: LEFT steps the body colour back to %d", w.players[0].body_pal);
     step(&ui, &w, LEFT);
-    CHECK(w.player.body_pal == RO_MAX_PAL - 1, "create: LEFT from the base colour wraps to the last variant (%d)",
-          w.player.body_pal + 1);
+    CHECK(w.players[0].body_pal == RO_MAX_PAL - 1, "create: LEFT from the base colour wraps to the last variant (%d)",
+          w.players[0].body_pal + 1);
     step(&ui, &w, RIGHT);
-    CHECK(w.player.body_pal == 0, "create: RIGHT wraps past the last variant back to the base");
+    CHECK(w.players[0].body_pal == 0, "create: RIGHT wraps past the last variant back to the base");
 
     step(&ui, &w, DOWN);
     CHECK(ui.sel == RO_CREATE_HAIR, "create: DOWN moves to the hair row");
     step(&ui, &w, A);
     step(&ui, &w, A);
-    CHECK(w.player.head_pal == (h0 + 2) % RO_MAX_PAL && w.player.body_pal == 0,
+    CHECK(w.players[0].head_pal == (h0 + 2) % RO_MAX_PAL && w.players[0].body_pal == 0,
           "create: hair changes on its own row (%d of %d) and the body keeps its value",
-          w.player.head_pal + 1, RO_MAX_PAL);
-    CHECK(other.player.body_pal == 5 && other.player.head_pal == 6,
+          w.players[0].head_pal + 1, RO_MAX_PAL);
+    CHECK(other.players[0].body_pal == 5 && other.players[0].head_pal == 6,
           "create: only the world it was given is touched (a second world keeps %d/%d)",
-          other.player.body_pal, other.player.head_pal);
+          other.players[0].body_pal, other.players[0].head_pal);
 
     step(&ui, &w, DOWN);
     CHECK(ui.sel == RO_CREATE_BEGIN, "create: DOWN moves to Begin");
-    int body_before = w.player.body_pal, hair_before = w.player.head_pal;
+    int body_before = w.players[0].body_pal, hair_before = w.players[0].head_pal;
     step(&ui, &w, A);
     CHECK(ui.done == 1, "create: A on Begin confirms the character");
-    CHECK(w.player.body_pal == body_before && w.player.head_pal == hair_before,
-          "create: Begin changes no colour (body %d, hair %d)", w.player.body_pal, w.player.head_pal);
+    CHECK(w.players[0].body_pal == body_before && w.players[0].head_pal == hair_before,
+          "create: Begin changes no colour (body %d, hair %d)", w.players[0].body_pal, w.players[0].head_pal);
 
     /* B returns to the slot list and clears the confirmation, so a cancel cannot start a game. */
     ui.done = 0;
@@ -180,7 +180,7 @@ static void flow_tests(void) {
     step(&ui, &w, A);                                  /* begin */
     CHECK(ui.done == 1 && ui.mode == RO_UI_CREATE,
           "flow: three presses (hair, change, begin) confirm the character, body %d hair %d",
-          w.player.body_pal + 1, w.player.head_pal + 1);
+          w.players[0].body_pal + 1, w.players[0].head_pal + 1);
 }
 
 int main(void) {

@@ -82,12 +82,12 @@ int main(void) {
     w.n_mons = 0;
 
     /* --- Items tab: equipped rows first, A takes one off --- */
-    w.player.job_id = RO_JOB_KNIGHT;
-    w.player.job_level = 20;
-    ro_recalc_stats(&w.player);
-    ro_inv_add(&w.player, ITEM_KATANA, 1);
+    w.players[0].job_id = RO_JOB_KNIGHT;
+    w.players[0].job_level = 20;
+    ro_recalc_stats(&w.players[0]);
+    ro_inv_add(&w.players[0], ITEM_KATANA, 1);
     CHECK(ro_equip_item(&w, ITEM_KATANA), "katana equipped for the items-tab test");
-    int inv_before = ro_inv_count(&w.player, ITEM_KATANA);
+    int inv_before = ro_inv_count(&w.players[0], ITEM_KATANA);
     keys(&k, 0, 0, 0, 0, 0, 0, 1);          /* START opens the menu on the Items tab */
     ro_ui_update(&ui, &w, &k);
     CHECK(ui.mode == RO_UI_MENU && ui.tab == RO_TAB_ITEMS && ro_ui_open(&ui), "START opens the menu on Items");
@@ -97,14 +97,14 @@ int main(void) {
           "an equipped weapon is the first row, flagged with its slot");
     keys(&k, 0, 0, 0, 0, 1, 0, 0);          /* A on the equipped row */
     ro_ui_update(&ui, &w, &k);
-    CHECK(w.player.equip_weapon == 0 && ro_inv_count(&w.player, ITEM_KATANA) == inv_before + 1,
+    CHECK(w.players[0].equip_weapon == 0 && ro_inv_count(&w.players[0], ITEM_KATANA) == inv_before + 1,
           "A on an equipped row takes the item off into the inventory");
-    CHECK(w.player.weapon_atk == RO_WEAPON_ATK, "taking the weapon off restores the bare-hand weapon ATK");
+    CHECK(w.players[0].weapon_atk == RO_WEAPON_ATK, "taking the weapon off restores the bare-hand weapon ATK");
     n = ro_ui_item_rows(&ui, &w, ids, rows, 64);
     CHECK(n >= 1 && rows[0] == RO_ROW_INV, "after unequipping the first row is an inventory stack again");
     keys(&k, 0, 0, 0, 0, 1, 0, 0);          /* A on the inventory row equips it again */
     ro_ui_update(&ui, &w, &k);
-    CHECK(w.player.equip_weapon == ITEM_KATANA, "A on an inventory weapon equips it");
+    CHECK(w.players[0].equip_weapon == ITEM_KATANA, "A on an inventory weapon equips it");
     keys(&k, 0, 0, 0, 0, 0, 1, 0);          /* B closes */
     ro_ui_update(&ui, &w, &k);
     CHECK(ui.mode == RO_UI_NONE && w.paused == 0, "B closes the menu and unpauses the world");
@@ -112,40 +112,40 @@ int main(void) {
     /* --- Job-change confirmation --- */
     w.map.n_npcs = 1;
     memset(&w.map.npcs[0], 0, sizeof w.map.npcs[0]);
-    w.map.npcs[0].x = (int)((w.player.pos.x + 24) / RO_TILE);
-    w.map.npcs[0].y = (int)((w.player.pos.y + 40) / RO_TILE);
+    w.map.npcs[0].x = (int)((w.players[0].pos.x + 24) / RO_TILE);
+    w.map.npcs[0].y = (int)((w.players[0].pos.y + 40) / RO_TILE);
     snprintf(w.map.npcs[0].name, sizeof w.map.npcs[0].name, "Knight Guildsman");
     snprintf(w.map.npcs[0].sprite, sizeof w.map.npcs[0].sprite, "jobguider");
-    w.player.job_id = RO_JOB_SWORDMAN;
-    w.player.job_level = 45;
-    ro_recalc_stats(&w.player);
+    w.players[0].job_id = RO_JOB_SWORDMAN;
+    w.players[0].job_level = 45;
+    ro_recalc_stats(&w.players[0]);
     RoInput inter;
     memset(&inter, 0, sizeof inter);
     inter.interact = 1;
     ro_tick(&w, &inter);
-    CHECK(w.pending_job == RO_JOB_KNIGHT && w.player.job_id == RO_JOB_SWORDMAN,
+    CHECK(w.pending_job == RO_JOB_KNIGHT && w.players[0].job_id == RO_JOB_SWORDMAN,
           "talking to a job changer only offers the advancement (nothing is applied yet)");
     ro_ui_update(&ui, &w, &none);
     CHECK(ui.mode == RO_UI_CONFIRM && ui.slot == RO_JOB_KNIGHT, "the offer opens the confirmation window");
     keys(&k, 0, 0, 0, 0, 0, 1, 0);          /* B = no */
     ro_ui_update(&ui, &w, &k);
-    CHECK(w.player.job_id == RO_JOB_SWORDMAN && w.pending_job == -1 && ui.mode == RO_UI_NONE &&
-          strcmp(w.player.msg, "Job change cancelled.") == 0,
+    CHECK(w.players[0].job_id == RO_JOB_SWORDMAN && w.pending_job == -1 && ui.mode == RO_UI_NONE &&
+          strcmp(w.players[0].msg, "Job change cancelled.") == 0,
           "B declines: still a Swordman, offer cleared, message shown");
     ro_tick(&w, &inter);
     ro_ui_update(&ui, &w, &none);
     keys(&k, 0, 0, 0, 0, 1, 0, 0);          /* A = yes */
     ro_ui_update(&ui, &w, &k);
-    CHECK(w.player.job_id == RO_JOB_KNIGHT && w.player.job_level == 1 && w.pending_job == -1 && ui.mode == RO_UI_NONE,
+    CHECK(w.players[0].job_id == RO_JOB_KNIGHT && w.players[0].job_level == 1 && w.pending_job == -1 && ui.mode == RO_UI_NONE,
           "A confirms: the Knight advancement applies and job level resets to 1");
 
     /* --- Kafra storage --- */
-    w.map.npcs[0].x = (int)((w.player.pos.x + 24) / RO_TILE);
-    w.map.npcs[0].y = (int)((w.player.pos.y + 40) / RO_TILE);
+    w.map.npcs[0].x = (int)((w.players[0].pos.x + 24) / RO_TILE);
+    w.map.npcs[0].y = (int)((w.players[0].pos.y + 40) / RO_TILE);
     snprintf(w.map.npcs[0].name, sizeof w.map.npcs[0].name, "Kafra Employee");
     snprintf(w.map.npcs[0].sprite, sizeof w.map.npcs[0].sprite, "4_f_kafra1");
-    ro_inv_add(&w.player, ITEM_POTION, 5);
-    int potions = ro_inv_count(&w.player, ITEM_POTION);
+    ro_inv_add(&w.players[0], ITEM_POTION, 5);
+    int potions = ro_inv_count(&w.players[0], ITEM_POTION);
     ro_tick(&w, &inter);
     ro_ui_update(&ui, &w, &none);
     CHECK(ui.mode == RO_UI_STORAGE && ui.pane == RO_STORE_PANE_INV, "talking to a Kafra opens the storage window");
@@ -157,41 +157,41 @@ int main(void) {
         if (sn > 0) sel_id = sids[ui.sel < sn ? ui.sel : 0];
     }
     ro_ui_update(&ui, &w, &k);
-    CHECK(sel_id != 0 && ro_storage_count(&w.player, sel_id) == 1 &&
-          ro_inv_count(&w.player, sel_id) >= 0, "A moves one from the inventory into storage");
+    CHECK(sel_id != 0 && ro_storage_count(&w.players[0], sel_id) == 1 &&
+          ro_inv_count(&w.players[0], sel_id) >= 0, "A moves one from the inventory into storage");
     keys(&k, 0, 0, 0, 1, 0, 0, 0);          /* right: storage pane */
     ro_ui_update(&ui, &w, &k);
     CHECK(ui.pane == RO_STORE_PANE_STORE && ui.sel == 0, "right switches to the storage pane");
     keys(&k, 0, 0, 0, 0, 1, 0, 0);          /* A on the stored stack: take one back */
     ro_ui_update(&ui, &w, &k);
-    CHECK(ro_storage_count(&w.player, sel_id) == 0, "A in the storage pane takes the item back");
+    CHECK(ro_storage_count(&w.players[0], sel_id) == 0, "A in the storage pane takes the item back");
     keys(&k, 0, 0, 0, 0, 0, 1, 0);
     ro_ui_update(&ui, &w, &k);
     CHECK(ui.mode == RO_UI_NONE, "B closes the storage window");
     (void)potions;
 
     /* WP-B03: raw base stats plus the pinned Swordman JLv50 bonuses. */
-    w.player.job_id=RO_JOB_SWORDMAN; w.player.job_level=50;
-    w.player.str=w.player.agi=w.player.vit=w.player.int_=w.player.dex=w.player.luk=10;
-    ro_recalc_stats(&w.player);
+    w.players[0].job_id=RO_JOB_SWORDMAN; w.players[0].job_level=50;
+    w.players[0].str=w.players[0].agi=w.players[0].vit=w.players[0].int_=w.players[0].dex=w.players[0].luk=10;
+    ro_recalc_stats(&w.players[0]);
     ui.mode=RO_UI_MENU; ui.tab=RO_TAB_STATUS; ui.sel=0;
-    RoPlayer before_draw=w.player;
+    RoPlayer before_draw=w.players[0];
     drawn_count=0; ro_ui_draw(&ui,&w,(RoRenderer *)&ui);
     CHECK(text_count("10 (+7)")==1,"status shows Swordman STR job bonus +7");
     CHECK(text_count("10 (+2)")==2,"status shows AGI and LUK job bonus +2");
     CHECK(text_count("10 (+4)")==1,"status shows VIT job bonus +4");
     CHECK(text_count("10 (+3)")==1,"status shows DEX job bonus +3");
     CHECK(text_count("10")==1,"zero INT bonus keeps the plain base value");
-    CHECK(memcmp(&before_draw,&w.player,sizeof before_draw)==0,"drawing bonuses never reapplies them to player stats");
-    w.player.job_id=RO_JOB_NOVICE; w.player.job_level=10; ro_recalc_stats(&w.player);
+    CHECK(memcmp(&before_draw,&w.players[0],sizeof before_draw)==0,"drawing bonuses never reapplies them to player stats");
+    w.players[0].job_id=RO_JOB_NOVICE; w.players[0].job_level=10; ro_recalc_stats(&w.players[0]);
     drawn_count=0; ro_ui_draw(&ui,&w,(RoRenderer *)&ui);
     CHECK(text_count("10")==6,"Novice keeps all six original plain stat values");
 
     ro_ui_init(&ui);
-    w.player.gold = 10;
+    w.players[0].gold = 10;
     ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
     CHECK(weight_y == zeny_y && weight_end < zeny_x, "HUD keeps short Weight and Zeny values on one line");
-    w.player.gold = INT_MAX;
+    w.players[0].gold = INT_MAX;
     ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
     CHECK(zeny_y > weight_y, "HUD puts long Zeny values below Weight");
 

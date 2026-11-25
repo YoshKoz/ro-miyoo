@@ -27,7 +27,7 @@
 /* Window chrome from the client's own bitmaps (<asset_dir>/ui/<name>.png, tools/ro_ui.py). A handful of pieces
  * (tab and button slices, menu icons) live here for the whole run; loading is lazy and never evicted. */
 #define UI_CACHE 32                 /* 9-slice frame (9) + tabs (6) + menu icons (2-4) + buttons (3) + room to spare */
-#define NPC_SPR_CACHE 24                 /* map NPC sprites, plus the warp portal sprite */
+#define NPC_SPR_CACHE 24                 /* map NPC sprites */
 /* The client cuts to black on a map change and fades the new map in. Milliseconds measured with prof_now(), so the
  * length is the same on the handheld and on a host that renders a frame in a millisecond. SDL_GetTicks64 is the
  * clock the harness wraps, so the fade is testable there; prof_now() would run on real time. */
@@ -67,14 +67,22 @@ typedef struct { SgSurf s; int cx, cy; long used; int valid, cells; } Chunk;
  * consumed draws when necessary; legacy RDE3 retains its soft visible-set bound.
  * PNG decode buffers and non-decor allocations are additional memory. */
 #define DECOR_BUDGET (6L << 20)
-/* How much light the warp portal adds: the client draws it as a glow over the ground, so pure blitting makes it
- * look like a sticker. 20/32 keeps the ground readable under the swirl, matching the ellipse glow it replaces. */
-#define PORTAL_ADD 20
+/* The client's map warp is EF_WARPZONE2: two open cylinders (cones) textured with effect/ring_blue.tga, added to the
+ * screen at (0.5, 0.5, 1) x 0.4. Each lives 4 s (animation 3: both radii shrink to nothing, the wall rises to its
+ * height at 2 s and sinks again, fading in and out over the first and last second); a new pair starts every second,
+ * so the loop is 1 s. The renderer rasterises that loop once at start-up into WARPFX_N frames (warpfx_build).
+ * WARPFX_UNIT is screen px per RO cell for the effect: the client's cell is ~2.7 character heights apart, ours ~1.9,
+ * so the effect uses 34 px instead of RO_TILE to keep its size next to the character. */
+#define WARPFX_UNIT 34.0f
+#define WARPFX_W 232
+#define WARPFX_H 264
+#define WARPFX_CY 152                  /* the warp cell centre inside a frame; the wall rises above it */
+#define WARPFX_N 16
 typedef struct {
     RoDecMeta meta;
     SgSurf *tex;          /* tex[i].px NULL = not loaded */
     long *used;           /* frame stamp of the last draw, per type */
-    uint8_t *bad;         /* 1 = PNG missing or wrong size: the type is not drawn */
+    uint16_t *bad;        /* bit per view: PNG missing or wrong size, that view is not drawn */
     uint8_t *view;        /* resident direction per type, one bitmap at a time */
     long bytes, frame;
     long loads, evictions, peak; /* white-box evidence; not a device memory claim */
@@ -101,6 +109,7 @@ struct RoRenderer {
     IconSlot icon[ICON_CACHE];
     UiSlot ui_img[UI_CACHE];
     NpcSpr npc[NPC_SPR_CACHE];
+    SgSurf warpfx;                 /* WARPFX_N frames of WARPFX_W x WARPFX_H, stacked vertically */
     Spr spr[SPR_COUNT];
     PalSpr var[SPR_COUNT];         /* colour variants, one per part, loaded on demand */
     int have_spr;                  /* 1 = real player sprites loaded, 0 = procedural placeholder */
@@ -116,7 +125,7 @@ struct RoRenderer {
     long chunk_clock;
     char debug[96];                /* optional perf line, top right */
     RoRenderProf prof;
-    int yaw;                       /* camera turning step, 0..7 x 45 degrees */
+    int yaw;                       /* camera turning step, 0..RO_VIEW_STEPS-1 x 22.5 degrees */
     RVec2 last_pos[RO_MAX_MONSTERS + 1];      /* monsters, then the player */
     int last_pos_ok;                          /* 0 until last_pos holds this map's positions (first frame, map change) */
     int moving[RO_MAX_MONSTERS + 1];
@@ -226,8 +235,26 @@ static void decor_free(Decor *d) {
 
 /* Caller consumes the surface immediately, never retaining it across another
  * decor_tex call. RDE4 may therefore evict any previous draw, including flat quads. */
-static const SgSurf *decor_tex(Decor *d, int t, int yaw) {
-    int view = d->meta.t[t].views == 8 ? yaw & 7 : 0;
+/* Whether a decor billboard drawn at screen rect (x0,y0)-(x1,y1) really hides the figure in box (bx0,by0)-(bx1,by1):
+ * its opaque pixels must cover at least 1/8 of the box. A bounding-box overlap alone made trees and walls turn
+ * see-through when only their transparent margin touched the character. Sampled every 2 px; the box is small. */
+static int decor_hides(const SgSurf *tex, int tw, int th, int x0, int y0, int x1, int y1,
+                       int bx0, int by0, int bx1, int by1) {
+    int ix0 = x0 > bx0 ? x0 : bx0, iy0 = y0 > by0 ? y0 : by0;
+    int ix1 = x1 < bx1 ? x1 : bx1, iy1 = y1 < by1 ? y1 : by1;
+    if (ix0 >= ix1 || iy0 >= iy1 || x1 <= x0 || y1 <= y0) return 0;
+    int opaque = 0, box = ((bx1 - bx0 + 1) / 2) * ((by1 - by0 + 1) / 2);
+    for (int y = iy0; y < iy1; y += 2)
+        for (int x = ix0; x < ix1; x += 2) {
+            int u = (int)((long)(x - x0) * tw / (x1 - x0)), v = (int)((long)(y - y0) * th / (y1 - y0));
+            if (tex->px[(long)v * tex->stride + u] != (uint16_t)KEY) opaque++;
+        }
+    return opaque * 8 >= box;
+}
+
+/* Decor texture of type t at camera step 0..15 (the view the type has for it, ro_rdec_view_index). */
+static const SgSurf *decor_tex(Decor *d, int t, int step) {
+    int view = ro_rdec_view_index(&d->meta, t, step);
     const RoDecType *type = ro_rdec_view(&d->meta, t, view);
     if (d->view[t] != view) {
         if (d->tex[t].px) {
@@ -243,7 +270,7 @@ static const SgSurf *decor_tex(Decor *d, int t, int yaw) {
     const long need = (long)type->w * type->h * 2;
     if (d->meta.directional && need > DECOR_BUDGET) {
         fprintf(stderr, "decor type %d view %d exceeds resident budget\n", t, view);
-        d->bad[t] |= (uint8_t)(1u << view);
+        d->bad[t] |= (uint16_t)(1u << view);
         return NULL;
     }
     while (d->bytes + need > DECOR_BUDGET) {
@@ -257,7 +284,7 @@ static const SgSurf *decor_tex(Decor *d, int t, int yaw) {
         d->evictions++;
     }
     char path[400];
-    if (d->meta.t[t].views == 8) snprintf(path, sizeof path, "%s/%d-%d.png", d->dir, t, view);
+    if (d->meta.t[t].views > 1) snprintf(path, sizeof path, "%s/%d-%d.png", d->dir, t, view);
     else snprintf(path, sizeof path, "%s/%d.png", d->dir, t);
     int pw = 0, ph = 0, channels = 0;
     /* Refuse bogus RDE4 PNG dimensions before the potentially large decode. */
@@ -266,7 +293,7 @@ static const SgSurf *decor_tex(Decor *d, int t, int yaw) {
     if (!header_ok || !load_png(&d->tex[t], path) || d->tex[t].w != type->w || d->tex[t].h != type->h) {
         fprintf(stderr, "decor %s missing or size mismatch, type not drawn\n", path);
         surf_free(&d->tex[t]);
-        d->bad[t] |= (uint8_t)(1u << view);
+        d->bad[t] |= (uint16_t)(1u << view);
         return NULL;
     }
     d->bytes += need;
@@ -292,7 +319,7 @@ static int load_decor(Decor *d, const char *asset_dir, const char *map_path, int
     if (!ok) return 0;
     d->tex = (SgSurf *)calloc((size_t)d->meta.n_types, sizeof *d->tex);
     d->used = (long *)calloc((size_t)d->meta.n_types, sizeof *d->used);
-    d->bad = (uint8_t *)calloc((size_t)d->meta.n_types, 1);
+    d->bad = (uint16_t *)calloc((size_t)d->meta.n_types, sizeof *d->bad);
     d->view = (uint8_t *)calloc((size_t)d->meta.n_types, 1);
     if (!d->tex || !d->used || !d->bad || !d->view) { decor_free(d); return 0; }
     snprintf(d->dir, sizeof d->dir, "%s/decor/%s", asset_dir, name);
@@ -328,6 +355,91 @@ const uint16_t *ro_render_pixels(const RoRenderer *r) {
     return r->fb;
 }
 
+/* One EF_WARPZONE2 cylinder at age t (0..1 of its 4 s), added into acc (float RGB per pixel). The wall is sampled
+ * finely enough that every sample covers less than a pixel; each adds its share of the surface area, so the result
+ * does not depend on the sample count. tex is the 64x64 RGBA ring_blue texture (u around, v = 1 at the bottom). */
+enum { WARPFX_NU = 768, WARPFX_NV = 64 };
+
+static void warpfx_cylinder(float *acc, const uint8_t *tex, const float *sn, const float *cs, float t, float bottom,
+                            float top, float height) {
+    enum { NU = WARPFX_NU, NV = WARPFX_NV };
+    float size = 1.0f - t;
+    float h = (t < 0.5f ? t * 2.0f : (1.0f - t) * 2.0f) * height * WARPFX_UNIT;
+    float alpha = 0.4f * (t < 0.25f ? t * 4.0f : t > 0.75f ? (1.0f - t) * 4.0f : 1.0f);
+    float rb = bottom * size * WARPFX_UNIT, rt = top * size * WARPFX_UNIT;
+    if (rt < 0.5f && rb < 0.5f) return;
+    for (int j = 0; j < NV; j++) {
+        float v = ((float)j + 0.5f) / NV;               /* 1 = bottom ring, 0 = top ring */
+        float rad = rt + (rb - rt) * v, lift = h * (1.0f - v);
+        float slant = sqrtf((rt - rb) * (rt - rb) + h * h) / NV;
+        float area = (2.0f * 3.14159265f * rad / NU) * (slant > 0.0f ? slant : 1.0f / NV);
+        int ty = (int)(v * 63.999f);
+        for (int i = 0; i < NU; i++) {
+            float u = ((float)i + 0.5f) / NU;
+            int x = (int)floorf(WARPFX_W / 2.0f + sn[i] * rad);
+            int y = (int)floorf(WARPFX_CY + cs[i] * rad - lift);
+            if (x < 0 || y < 0 || x >= WARPFX_W || y >= WARPFX_H) continue;
+            const uint8_t *tp = tex + ((long)ty * 64 + (int)(u * 63.999f)) * 4;
+            float k = alpha * (tp[3] / 255.0f) * area / 255.0f;
+            float *o = acc + ((long)y * WARPFX_W + x) * 3;
+            o[0] += tp[0] * 0.5f * k;
+            o[1] += tp[1] * 0.5f * k;
+            o[2] += tp[2] * 1.0f * k;
+        }
+    }
+}
+
+/* The 1 s warp loop as WARPFX_N frames, stacked vertically. Without the texture (a build with no converted assets) the
+ * same geometry is drawn with a plain bright band, so the warp stays visible. Black stays KEY: the blit skips it. */
+static int warpfx_build(SgSurf *out, const char *asset_dir) {
+    char path[600];
+    snprintf(path, sizeof path, "%s/effects/ring_blue.png", asset_dir);
+    int tw = 0, th = 0, n = 0;
+    unsigned char *img = stbi_load(path, &tw, &th, &n, 4);
+    uint8_t plain[64 * 64 * 4];
+    const uint8_t *tex = img;
+    if (!img || tw != 64 || th != 64) {
+        for (int y = 0; y < 64; y++)
+            for (int x = 0; x < 64; x++) {
+                uint8_t *p = plain + (y * 64 + x) * 4;
+                float d = (y - 48) / 10.0f;
+                p[0] = 200; p[1] = 220; p[2] = 255;
+                p[3] = (uint8_t)(255.0f * expf(-d * d));
+            }
+        tex = plain;
+    }
+    static float sn[WARPFX_NU], cs[WARPFX_NU];
+    for (int i = 0; i < WARPFX_NU; i++) {
+        float a = ((float)i + 0.5f) / WARPFX_NU * 2.0f * 3.14159265f;
+        sn[i] = sinf(a);
+        cs[i] = cosf(a);
+    }
+    float *acc = (float *)malloc(sizeof(float) * 3 * WARPFX_W * WARPFX_H);
+    uint8_t *rgba = (uint8_t *)malloc((size_t)WARPFX_W * WARPFX_H * WARPFX_N * 4);
+    int ok = acc && rgba;
+    for (int f = 0; ok && f < WARPFX_N; f++) {
+        memset(acc, 0, sizeof(float) * 3 * WARPFX_W * WARPFX_H);
+        for (int copy = 0; copy < 4; copy++) {         /* duplicate: 4, timeBetweenDupli: 1000 of duration 4000 */
+            float t = ((float)f / WARPFX_N + (float)copy) / 4.0f;
+            warpfx_cylinder(acc, tex, sn, cs, t, 2.0f, 3.3f, 1.1f);
+            warpfx_cylinder(acc, tex, sn, cs, t, 1.9f, 3.2f, 1.1f);
+        }
+        for (long i = 0; i < (long)WARPFX_W * WARPFX_H; i++) {
+            uint8_t *o = rgba + ((long)f * WARPFX_W * WARPFX_H + i) * 4;
+            for (int c = 0; c < 3; c++) {
+                float v = acc[i * 3 + c] * 255.0f;
+                o[c] = (uint8_t)(v > 255.0f ? 255.0f : v);
+            }
+            o[3] = (o[0] | o[1] | o[2]) > 2 ? 255 : 0;
+        }
+    }
+    if (ok) ok = surf_from_rgba(out, rgba, WARPFX_W, WARPFX_H * WARPFX_N);
+    free(acc);
+    free(rgba);
+    if (img) stbi_image_free(img);
+    return ok;
+}
+
 RoRenderer *ro_render_alloc(void) {
     return (RoRenderer *)calloc(1, sizeof(RoRenderer));
 }
@@ -337,6 +449,12 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, 
     if (TTF_Init() == 0) {
         r->font = TTF_OpenFont(font_path, TEXT_PX);   /* the client draws its UI text at 12 px */
         if (!r->font) fprintf(stderr, "font %s: %s (HUD text disabled)\n", font_path, TTF_GetError());
+        else {
+            /* Bold with mono hinting: the regular face is 1 px wide per stroke, which reads as hairlines on the
+             * Miyoo's 2.8" 640x480 panel; hinted bold keeps the hard 1-bit edges at 2 px strokes. */
+            TTF_SetFontStyle(r->font, TTF_STYLE_BOLD);
+            TTF_SetFontHinting(r->font, TTF_HINTING_MONO);
+        }
     } else {
         fprintf(stderr, "TTF_Init: %s (HUD text disabled)\n", TTF_GetError());
     }
@@ -354,6 +472,7 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, 
 
     /* Real RO sprites when present; otherwise the procedural placeholder atlas. */
     snprintf(r->asset_dir, sizeof r->asset_dir, "%s", asset_dir);
+    if (!warpfx_build(&r->warpfx, asset_dir)) return 0;
     r->hud_on = 1;                 /* the world HUD is on unless a pre-game screen turns it off */
     r->have_spr = 1;
     for (int i = 0; i < SPR_COUNT && r->have_spr; i++)
@@ -372,6 +491,7 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, 
 void ro_render_free(RoRenderer *r) {
     if (!r) return;
     surf_free(&r->atlas);
+    surf_free(&r->warpfx);
     for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->spr[i]);
     for (int i = 0; i < RO_MAX_MOB_DEFS; i++) spr_free(&r->mspr[i]);
     surf_free(&r->gnd.tex);
@@ -424,17 +544,23 @@ static const SprFrame *spr_frame(const Spr *s, int group, int facing, int t_ms) 
     return &a->f[(t_ms / d) % a->n];
 }
 
+/* RO head frames: in the idle action they are head turns (straight, left, right) picked by where the character
+ * looks, not an animation, so idle always shows frame 0. Walking and attacking heads follow the body's frame. */
+static const SprFrame *head_frame(const Spr *h, const Spr *b, const SprFrame *bf, int group, int facing) {
+    const SprFrame *first = spr_frame(h, group, facing, 0);
+    if (!first || !bf || group == 0) return first;
+    int bi = group * 8 + RO_DIR[facing & 7], hi = bi;
+    if (bi >= b->n_actions) bi = RO_DIR[facing & 7];
+    if (hi >= h->n_actions) hi = RO_DIR[facing & 7];
+    long k = bf - b->a[bi].f;
+    if (k < 0 || k >= b->a[bi].n) return first;
+    return &h->a[hi].f[k % h->a[hi].n];
+}
+
 static void draw_frame(RoRenderer *r, const Spr *s, const SprFrame *f, float fx, float fy) {
     if (!f || !f->w) return;
     sg_blit_key(&r->scr, &s->tex, f->x, f->y, f->w, f->h,
                 (int)floorf(fx - f->ox), (int)floorf(fy - f->oy), (uint16_t)KEY);
-}
-
-/* The same frame, added to the framebuffer instead of blitted (RO's glows). scale is 0..32. */
-static void draw_frame_add(RoRenderer *r, const Spr *s, const SprFrame *f, float fx, float fy, int scale) {
-    if (!f || !f->w) return;
-    sg_blit_add_key(&r->scr, &s->tex, f->x, f->y, f->w, f->h,
-                    (int)floorf(fx - f->ox), (int)floorf(fy - f->oy), (uint16_t)KEY, scale);
 }
 
 static double prof_now(void) {
@@ -648,7 +774,7 @@ void ro_draw_icon(RoRenderer *r, int id, int x, int y) {
     }
 }
 
-/* NPC sprite sprites/npc_<name>, loaded on first use; NULL when missing (the NPC is drawn as a placeholder). */
+/* NPC sprite sprites/npc_<name>, loaded on first use; NULL when missing (the NPC is then not drawn). */
 static const Spr *npc_sprite(RoRenderer *r, const char *name) {
     for (int i = 0; i < NPC_SPR_CACHE; i++)
         if (r->npc[i].name[0] && strcmp(r->npc[i].name, name) == 0) return r->npc[i].ok ? &r->npc[i].spr : NULL;
@@ -750,7 +876,7 @@ static float clampf(float v, float lo, float hi)
 /* Pivot on the player; the view centre is clamped so the visible rectangle stays inside the turned map. */
 static void cam_init(Cam *c, const RoWorld *w, int yaw)
 {
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
     c->yaw = yaw & (RO_VIEW_STEPS - 1);
     c->px = p->pos.x + 24.0f;
     c->py = p->pos.y + 40.0f;
@@ -830,7 +956,7 @@ static void draw_flat_decor(RoRenderer *r, const Cam *c, SgSurf *dst, float scal
     cam_world_box(c, box);
     for (int i = 0; i < r->dec.meta.n_inst; i++) {
         const RoDecInst *d = &r->dec.meta.i[i];
-        const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, c->yaw);
+        const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, ro_rdec_view_index(&r->dec.meta, d->type, c->yaw));
         if (!(t->flags & RO_DEC_FLAT)) continue;
         float fw = (float)t->fw * 0.01f, fd = (float)t->fd * 0.01f;   /* cells */
         float x0 = (d->x - fw * 0.5f) * RO_TILE, y0 = (d->y - fd * 0.5f) * RO_TILE;
@@ -902,7 +1028,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     if (!r->gnd.c || (cam.yaw != 0 && !r->half.px)) sg_fill(scr, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0);
     prof_mark(r, RP_CLEAR, &prof_t);
 
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
 
     long raster_before = r->prof.cells;
     if (r->gnd.c && cam.yaw == 0) {
@@ -959,12 +1085,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
 
     if (!(r->gnd.c && cam.yaw == 0)) r->prof.ground_submits += r->prof.cells - raster_before;
 
-    /* warp portals: the client's own portal sprite (sprites/npc_portal, all 20 frames of action 0) on the warp
-     * cell, animated at the act's own 100 ms delay and see-through (additive) so the ground shows through the
-     * swirl the way the client draws it; the pulsing glow stays as the fallback when the sprite is missing, so a
-     * build without converted assets still shows where the warp is. */
-    const Spr *portal = npc_sprite(r, "portal");
-    const SprAction *pa = portal && portal->n_actions > 0 && portal->a[0].n ? &portal->a[0] : NULL;
+    /* warp portals: the generated ring effect (warpfx_build), centred on the warp cell. */
     /* Screen positions of the on-screen warps, nearest to the player first, then only the first MAX_VIS_WARPS are
      * drawn. Selection is by world distance so the cap does not flicker with camera drift, and insertion sort
      * keeps it allocation-free (the game loop never allocates). */
@@ -1018,7 +1139,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     /* visible decor; the sort key is the billboard's foot in view space */
     for (int i = 0, nd = 0; i < r->dec.meta.n_inst && nd < MAX_VIS_DECOR; i++) {
         const RoDecInst *d = &r->dec.meta.i[i];
-        const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, cam.yaw);
+        const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, ro_rdec_view_index(&r->dec.meta, d->type, cam.yaw));
         if (t->flags & RO_DEC_FLAT) continue;   /* drawn with the ground, not as a billboard */
         float s = (float)d->scale / 100.0f;
         float fx = cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE);
@@ -1117,12 +1238,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
                 const SprAction *a = &ns->a[ro_dir];
                 nf = &a->f[(t_ms / (a->delay ? a->delay : 150)) % a->n];
                 draw_frame(r, ns, nf, fx, fy);
-            } else {
-                float u0, v0, u1, v1;
-                ro_atlas_player_uv(0, 0, &u0, &v0, &u1, &v1);
-                float hs = 24.0f * ZOOM * 1.6f;
-                atlas_quad(r, (int)(fx - hs), (int)(fy - 2 * hs + 4), (int)(fx + hs), (int)(fy + 4), u0, v0, u1, v1);
-            }
+            }   /* no sprite: draw nothing; a stand-in figure reads as a real NPC that is not there */
             /* The .act frame's own feet origin (ox, oy) decides where the sprite stands; record the pixels it
              * actually covered so decor drawn later can dither instead of hiding it. */
             if (nf && npc_drawn < RO_MAX_NPCS) {
@@ -1135,7 +1251,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             }
         } else if (ents[i].kind == 3) {
             const RoDecInst *d = &r->dec.meta.i[ents[i].idx];
-            const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, cam.yaw);
+            const RoDecType *t = ro_rdec_view(&r->dec.meta, d->type, ro_rdec_view_index(&r->dec.meta, d->type, cam.yaw));
             const SgSurf *tex = decor_tex(&r->dec, d->type, cam.yaw);
             if (!tex) continue;
             int fx = (int)floorf(cam_x(&cam, d->x * RO_TILE, d->y * RO_TILE));
@@ -1149,10 +1265,10 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             int pcx = (int)cam_x(&cam, p->pos.x + 24, p->pos.y + 40);
             int pcy = (int)cam_y(&cam, p->pos.x + 24, p->pos.y + 40);
             int px0 = pcx - 16, px1 = pcx + 16, py1 = pcy, py0 = py1 - 60;
-            int cover = player_drawn && (((t->flags & RO_DEC_WALL) && x0 < px1 && x1 > px0) ||
-                                         (x0 < px1 && x1 > px0 && y0 < py1 && y1 > py0));
+            int cover = player_drawn && decor_hides(tex, t->w, t->h, x0, y0, x1, y1, px0, py0, px1, py1);
             for (int k = 0; k < npc_drawn && !cover; k++)
-                cover = x0 < npc_box[k][2] && x1 > npc_box[k][0] && y0 < npc_box[k][3] && y1 > npc_box[k][1];
+                cover = decor_hides(tex, t->w, t->h, x0, y0, x1, y1, npc_box[k][0], npc_box[k][1], npc_box[k][2],
+                                    npc_box[k][3]);
             if (d->scale == 100 && cover) {
                 sg_blit_key_dither(scr, tex, 0, 0, t->w, t->h, fx - t->ax, fy - t->ay, (uint16_t)KEY);
             } else if (d->scale == 100) {
@@ -1166,26 +1282,24 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             const RoWarp *wp = &w->map.warps[ents[i].idx];
             int fx = (int)floorf(cam_x(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
             int fy = (int)floorf(cam_y(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
-            if (pa) {   /* the sprite carries its glow; the cell centre is its foot */
-                const SprFrame *pf = &pa->f[((w->tick * RO_TICK_MS) / (pa->delay ? pa->delay : 100)) % pa->n];
-                draw_frame_add(r, portal, pf, (float)fx, (float)fy, PORTAL_ADD);
-            } else {
-                int pulse = (w->tick / 4) % 8;
-                sg_ellipse_blend(scr, fx, fy, 16 + pulse / 2, 7 + pulse / 4, sg_rgb(90, 160, 255), 12);
-                sg_ellipse_blend(scr, fx, fy, 8, 3, sg_rgb(220, 240, 255), 18);
-            }
+            int fr = (w->tick * RO_TICK_MS * WARPFX_N / 1000) % WARPFX_N;
+            sg_blit_add_key(scr, &r->warpfx, 0, fr * WARPFX_H, WARPFX_W, WARPFX_H,
+                            fx - WARPFX_W / 2, fy - WARPFX_CY, (uint16_t)KEY, 32);
         } else {
             int attacking = p->attack_cd > 28;
             int group = attacking ? 10 : r->moving[w->n_mons] ? 1 : 0;
-            int pt = attacking ? (40 - p->attack_cd) * RO_TICK_MS : t_ms;
+            /* walk frames advance with the distance covered: the act's 75 ms frames were timed for 6 px a tick */
+            int pt = attacking ? (40 - p->attack_cd) * RO_TICK_MS
+                               : (int)((float)t_ms * (p->running ? RO_RUN_PX : RO_WALK_PX) / 6.0f);
             float fx = cam_x(&cam, p->pos.x + 24, p->pos.y + 40);
             float fy = cam_y(&cam, p->pos.x + 24, p->pos.y + 40);
             int vface = ro_view_facing(cam.yaw, p->facing);
             if (r->have_spr) {
                 const Spr *bspr = part_spr(r, SPR_BODY, p->body_pal);
                 const Spr *hspr = part_spr(r, SPR_HEAD, p->head_pal);
-                const SprFrame *bf = spr_frame(bspr, group, vface, pt);
-                const SprFrame *hf = spr_frame(hspr, group, vface, pt);
+                /* idle frames are head turns, not an animation: the body faces straight ahead like the head */
+                const SprFrame *bf = spr_frame(bspr, group, vface, group == 0 ? 0 : pt);
+                const SprFrame *hf = head_frame(hspr, bspr, bf, group, vface);
                 draw_frame(r, bspr, bf, fx, fy);
                 if (bf && hf)
                     draw_frame(r, hspr, hf, fx + bf->ax - hf->ax, fy + bf->ay - hf->ay);

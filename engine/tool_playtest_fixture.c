@@ -30,7 +30,7 @@ static void inventory(const int *ids, const int *counts, int n) {
     putchar(']');
 }
 static void snapshot(const RoWorld *w) {
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
     printf("PLAYTEST_JSON {\"schema\":1,\"save_version\":%d,\"persistent\":{\"map\":", RO_SAVE_VERSION);
     quoted(w->map.name);
     printf(",\"position\":[%.9g,%.9g],\"level\":%d,\"exp\":%d,\"job_id\":%d,\"job_level\":%d,\"job_exp\":%d,\"bash_lv\":%d,\"gold\":%d,\"status_points\":%d,\"stats\":[%d,%d,%d,%d,%d,%d],\"inventory\":",
@@ -82,7 +82,7 @@ static int make(const char *assets, const char *out, const char *map) {
     for (int i = 0; i < 5; ++i) {
         RoWorld w, loaded;
         if (!fresh(&w, map)) { fprintf(stderr, "real Prontera start is unavailable\n"); return 77; }
-        RoPlayer *p = &w.player;
+        RoPlayer *p = &w.players[0];
         if (i == 1) {
             p->gold = 10000; p->status_points = 40;
             memset(p->inv, 0, sizeof p->inv); memset(p->inv_n, 0, sizeof p->inv_n);

@@ -50,8 +50,8 @@ static int npc_named(const RoWorld *w, const char *name, int nth) {
 
 /* Stand south of map NPC i and press B. */
 static void talk(RoWorld *w, int i) {
-    w->player.pos.x = (float)(w->map.npcs[i].x * RO_TILE);
-    w->player.pos.y = (float)((w->map.npcs[i].y + 1) * RO_TILE - 40);
+    RO_PL(w)->pos.x = (float)(w->map.npcs[i].x * RO_TILE);
+    RO_PL(w)->pos.y = (float)((w->map.npcs[i].y + 1) * RO_TILE - 40);
     RoInput in = { 0 };
     in.interact = 1;
     ro_tick(w, &in);
@@ -59,7 +59,7 @@ static void talk(RoWorld *w, int i) {
 
 static int line_is(const RoWorld *w, int i, const char *s) { return strcmp(ro_vm_line(w->vm, i), s) == 0; }
 
-static void clear_item(RoWorld *w, int id) { while (ro_inv_take(&w->player, id)) {} }
+static void clear_item(RoWorld *w, int id) { while (ro_inv_take(RO_PL(w), id)) {} }
 
 int main(int argc, char **argv) {
     if (argc != 2) { fprintf(stderr, "usage: %s <testmap.rmap>\n", argv[0]); return 2; }
@@ -89,7 +89,7 @@ int main(int argc, char **argv) {
     CHECK(ro_vm_state(w.vm) == RO_VM_MENU && ro_vm_choices(w.vm) == 3 && ro_vm_lines(w.vm) == 0 &&
           strcmp(ro_vm_choice(w.vm, 2), "^FF0000Quit^000000") == 0, "A on Next clears the page and shows the choices");
     ro_ui_update(&ui, &w, &a);   /* choice 1: Potion */
-    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "Take two.") && ro_inv_count(&w.player, ITEM_POTION) == 2 &&
+    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "Take two.") && ro_inv_count(&w.players[0], ITEM_POTION) == 2 &&
           ro_vm_get_int(w.vm, RO_VS_CHAR, "guide_count", 0) == 1 && ro_vm_get_int(w.vm, RO_VS_TEMP, "@menu", 0) == 1,
           "choice 1 gives 2 Red Potions, sets guide_count and @menu");
     ro_ui_update(&ui, &w, &a);
@@ -97,7 +97,7 @@ int main(int argc, char **argv) {
     talk(&w, g);
     ro_vm_resume(&w, 0);
     ro_vm_resume(&w, 1);
-    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "You have one.") && ro_inv_count(&w.player, ITEM_POTION) == 2,
+    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "You have one.") && ro_inv_count(&w.players[0], ITEM_POTION) == 2,
           "the countitem branch: no second gift");
     ro_vm_resume(&w, 0);
 
@@ -109,7 +109,7 @@ int main(int argc, char **argv) {
     ro_ui_update(&ui, &w, &a);
     CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE, "close2 shows a Close button");
     ro_ui_update(&ui, &w, &a);
-    int px = (int)((w.player.pos.x + 24) / RO_TILE), py = (int)((w.player.pos.y + 40) / RO_TILE);
+    int px = (int)((w.players[0].pos.x + 24) / RO_TILE), py = (int)((w.players[0].pos.y + 40) / RO_TILE);
     CHECK(ro_vm_state(w.vm) == RO_VM_IDLE && ui.mode == RO_UI_NONE && abs(px - 3) <= 1 && abs(py - ROW(3)) <= 1,
           "after close2 the script warps the player to rAthena 3,3");
     CHECK(w.map.n_npcs == 4 && ro_vm_get_int(w.vm, RO_VS_CHAR, "guide_count", 0) == 1 &&
@@ -123,13 +123,13 @@ int main(int argc, char **argv) {
     CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "cancelling a choice ends the script");
 
     /* Counter: loops, arrays, a global function, a constant, string building, Zeny as a parameter */
-    w.player.gold = 150;
+    w.players[0].gold = 150;
     talk(&w, npc_named(&w, "Counter", 0));
     CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "sum 10 size 3 last 30") && line_is(&w, 1, "f 42 c") &&
-          line_is(&w, 2, "paid") && w.player.gold == 50, "loops, setarray, callfunc, constants and Zeny -= 100");
+          line_is(&w, 2, "paid") && w.players[0].gold == 50, "loops, setarray, callfunc, constants and Zeny -= 100");
     ro_vm_resume(&w, 0);
     talk(&w, npc_named(&w, "Counter", 1));
-    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && ro_vm_lines(w.vm) == 2 && w.player.gold == 50,
+    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && ro_vm_lines(w.vm) == 2 && w.players[0].gold == 50,
           "the duplicate runs the same script (.@ variables start empty again)");
     ro_vm_resume(&w, 0);
 
@@ -141,8 +141,8 @@ int main(int argc, char **argv) {
     CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "closing that dialog ends the script");
 
     /* Trap: OnTouch once per entry into its 3x3 area */
-    w.player.pos.x = (float)(16 * RO_TILE - 24);
-    w.player.pos.y = (float)(ROW(10) * RO_TILE + RO_TILE - 40 - 1);
+    w.players[0].pos.x = (float)(16 * RO_TILE - 24);
+    w.players[0].pos.y = (float)(ROW(10) * RO_TILE + RO_TILE - 40 - 1);
     RoInput none_in = { 0 };
     ro_tick(&w, &none_in);
     CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "trap!"), "walking into the touch area runs OnTouch");

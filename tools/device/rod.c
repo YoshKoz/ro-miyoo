@@ -86,7 +86,7 @@ static int plausible(const RoWorld *w) {
         char c = m->name[i];
         if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')) return 0;
     }
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
     return m->w > 0 && m->w <= RO_MAX_MAP_W && m->h > 0 && m->h <= RO_MAX_MAP_H && m->tiles &&
            p->level >= 1 && p->level <= RO_MAX_LEVEL && p->max_hp > 0 && p->hp >= 0 && p->hp <= p->max_hp &&
            w->n_mons >= 0 && w->n_mons <= RO_MAX_MONSTERS && w->n_items >= 0 && w->n_items <= RO_MAX_GROUND_ITEMS &&
@@ -207,10 +207,10 @@ static void release_all(void) {
     }
     for (int tries = 0; tries < 4; tries++) {
         if (!refresh() || W.paused) return;
-        RVec2 a = W.player.pos;
+        RVec2 a = W.players[0].pos;
         sleep_ms(150);
         if (!refresh()) return;
-        float dx = W.player.pos.x - a.x, dy = W.player.pos.y - a.y;
+        float dx = W.players[0].pos.x - a.x, dy = W.players[0].pos.y - a.y;
         if (fabsf(dx) < 1 && fabsf(dy) < 1) return;
         if (dx > 1) tap(106, 60);
         if (dx < -1) tap(105, 60);
@@ -267,8 +267,8 @@ static int g_path[RO_MAX_MAP_W * RO_MAX_MAP_H], g_npath;
 
 /* Cell the player's box sits in: positions are cell-aligned at rest, so round the top-left. */
 static void player_cell(int *cx, int *cy) {
-    *cx = (int)lroundf(W.player.pos.x / RO_TILE);
-    *cy = (int)lroundf(W.player.pos.y / RO_TILE);
+    *cx = (int)lroundf(W.players[0].pos.x / RO_TILE);
+    *cy = (int)lroundf(W.players[0].pos.y / RO_TILE);
 }
 
 /* BFS from the player's cell to any cell within r (Chebyshev) of gx,gy. Warp cells are avoided unless allow_warp
@@ -331,7 +331,7 @@ static void out(const char *fmt, ...) {
 }
 
 static void json_state(const char *extra) {
-    const RoPlayer *p = &W.player;
+    const RoPlayer *p = &W.players[0];
     out("{\"t\":%.2f,\"pid\":%d,\"map\":\"%s\",\"bgm\":\"%s\",\"map_gen\":%d,\"x\":%.1f,\"y\":%.1f,\"feet\":[%d,%d],"
         "\"hp\":%d,\"max_hp\":%d,\"sp\":%d,\"max_sp\":%d,\"level\":%d,\"exp\":%d,\"exp_next\":%d,\"gold\":%d,"
         "\"status_points\":%d,\"str\":%d,\"agi\":%d,\"vit\":%d,\"int\":%d,\"dex\":%d,\"luk\":%d,\"kills\":%d,"
@@ -374,7 +374,7 @@ static void json_state(const char *extra) {
 
 /* Steer toward the top-left pixel of cell (cx, cy); returns 1 once within tol px on both axes. */
 static int steer(int cx, int cy, float tol) {
-    float dx = (float)(cx * RO_TILE) - W.player.pos.x, dy = (float)(cy * RO_TILE) - W.player.pos.y;
+    float dx = (float)(cx * RO_TILE) - W.players[0].pos.x, dy = (float)(cy * RO_TILE) - W.players[0].pos.y;
     if (fabsf(dx) <= tol && fabsf(dy) <= tol) return 1;
     int horizontal = fabsf(dx) >= fabsf(dy);
     float distance = horizontal ? dx : dy;
@@ -391,19 +391,19 @@ static int walk(int gx, int gy, int r, int allow_warp, double timeout) {
     int gen = W.map_gen, replans = 0;
     if (!plan(gx, gy, r, allow_warp)) return 2;
     int i = 1;
-    RVec2 last = W.player.pos;
+    RVec2 last = W.players[0].pos;
     while (1) {
         if (!refresh()) { release_all(); return 4; }
         if (W.map_gen != gen) { release_all(); return 1; }
         if (W.paused) { release_all(); return 5; }
-        int fx = feet_x(W.player.pos), fy = feet_y(W.player.pos);
+        int fx = feet_x(W.players[0].pos), fy = feet_y(W.players[0].pos);
         if (abs(fx - gx) <= r && abs(fy - gy) <= r && i >= g_npath) { release_all(); return 0; }
         if (now_s() - t0 > timeout) { release_all(); return 3; }
-        if (W.player.pos.x != last.x || W.player.pos.y != last.y) { last = W.player.pos; moved_t = now_s(); }
+        if (W.players[0].pos.x != last.x || W.players[0].pos.y != last.y) { last = W.players[0].pos; moved_t = now_s(); }
         if (i >= g_npath || now_s() - moved_t > 2.5) {
             /* arrived on the last planned cell but not within r (target moved), or stuck: replan. Injected keys reach
              * the game up to ~1 s late, so a stall is only declared after 2.5 s and the keys stay down meanwhile. */
-            if (getenv("ROD_DEBUG")) fprintf(stderr, "replan %d at %.1f,%.1f cell %d,%d path[%d/%d]=%d,%d\n", replans, W.player.pos.x, W.player.pos.y, feet_x(W.player.pos), feet_y(W.player.pos), i, g_npath, i < g_npath ? g_path[i] % W.map.w : -1, i < g_npath ? g_path[i] / W.map.w : -1);
+            if (getenv("ROD_DEBUG")) fprintf(stderr, "replan %d at %.1f,%.1f cell %d,%d path[%d/%d]=%d,%d\n", replans, W.players[0].pos.x, W.players[0].pos.y, feet_x(W.players[0].pos), feet_y(W.players[0].pos), i, g_npath, i < g_npath ? g_path[i] % W.map.w : -1, i < g_npath ? g_path[i] / W.map.w : -1);
             resync_keys();
             if (++replans > 40 || !plan(gx, gy, r, allow_warp)) return 2;
             i = 1;
@@ -421,7 +421,7 @@ static int walk(int gx, int gy, int r, int allow_warp, double timeout) {
 /* ---------------- fighting ---------------- */
 
 static float mon_dist2(const RoMonster *m) {
-    float dx = m->pos.x - W.player.pos.x, dy = m->pos.y - W.player.pos.y;
+    float dx = m->pos.x - W.players[0].pos.x, dy = m->pos.y - W.players[0].pos.y;
     return dx * dx + dy * dy;
 }
 
@@ -463,7 +463,7 @@ static int nearest_item(int r) {
     int best = -1;
     float bd = 1e30f;
     for (int i = 0; i < W.n_items; i++) {
-        float dx = W.items[i].pos.x - W.player.pos.x, dy = W.items[i].pos.y - W.player.pos.y;
+        float dx = W.items[i].pos.x - W.players[0].pos.x, dy = W.items[i].pos.y - W.players[0].pos.y;
         if (fabsf(dx) > r * RO_TILE || fabsf(dy) > r * RO_TILE) continue;
         if (dx * dx + dy * dy < bd) { bd = dx * dx + dy * dy; best = i; }
     }
@@ -506,11 +506,11 @@ static void fight(int want, double secs, FightStats *fs) {
     double t0 = now_s();
     refresh();
     int k0 = W.kills, gen = W.map_gen, last_skill = 0, last_cd = 0;
-    fs->min_hp = W.player.hp;
+    fs->min_hp = W.players[0].hp;
     while (W.kills - k0 < want && now_s() - t0 < secs) {
         if (!refresh()) break;
         if (W.map_gen != gen) { fs->deaths++; break; }   /* died: respawned in town */
-        if (W.player.hp < fs->min_hp) fs->min_hp = W.player.hp;
+        if (W.players[0].hp < fs->min_hp) fs->min_hp = W.players[0].hp;
         int t = nearest_mon();
         if (t < 0) {
             /* nothing reachable nearby: walk toward the map centre to find more */
@@ -529,19 +529,19 @@ static void fight(int want, double secs, FightStats *fs) {
         }
         /* in reach: hold A, Bash when ready */
         int keys[2] = { K_A, 0 }, n = 1;
-        if (W.player.sp >= RO_BASH_SP && W.player.skill_cd == 0) keys[n++] = K_X;
+        if (W.players[0].sp >= RO_BASH_SP && W.players[0].skill_cd == 0) keys[n++] = K_X;
         set_keys(keys, n);
         sleep_ms(30);
         refresh();
-        if (W.player.skill_cd > last_skill) fs->bashes++;
-        if (W.player.attack_cd > last_cd + 20) fs->swings++;
-        last_skill = W.player.skill_cd;
-        last_cd = W.player.attack_cd;
+        if (W.players[0].skill_cd > last_skill) fs->bashes++;
+        if (W.players[0].attack_cd > last_cd + 20) fs->swings++;
+        last_skill = W.players[0].skill_cd;
+        last_cd = W.players[0].attack_cd;
         set_keys(keys, 1);   /* drop X so the next Bash is a fresh edge */
-        if (W.player.hp * 100 < W.player.max_hp * 30) {
+        if (W.players[0].hp * 100 < W.players[0].max_hp * 30) {
             /* low HP: drink with B (field, no NPC near) */
             int before = 0;
-            for (int i = 0; i < RO_MAX_INV; i++) if (W.player.inv[i] >= 501 && W.player.inv[i] <= 504) before += W.player.inv_n[i];
+            for (int i = 0; i < RO_MAX_INV; i++) if (W.players[0].inv[i] >= 501 && W.players[0].inv[i] <= 504) before += W.players[0].inv_n[i];
             if (before) { release_all(); tap(K_B, 80); fs->potions++; }
         }
         if (W.kills - k0 > fs->kills) {

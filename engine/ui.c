@@ -49,7 +49,7 @@ void ro_ui_open_create(RoUi *ui, int slot) {
 
 int ro_ui_rows(const RoUi *ui, const RoWorld *w, int *ids, int max) {
     int n = 0;
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
     if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_STATUS) {
         for (int i = 0; i < 6 && n < max; i++) ids[n++] = i;
     } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_LOOK) {
@@ -73,7 +73,7 @@ int ro_ui_rows(const RoUi *ui, const RoWorld *w, int *ids, int max) {
 
 int ro_ui_item_rows(const RoUi *ui, const RoWorld *w, int *ids, int *slots, int max) {
     int n = 0;
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
     if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_ITEMS) {
         /* Equipped items are not in the inventory, so they are listed first with their slot: A unequips them. */
         for (int i = 0; i < N_EQUIP_ROWS && n < max; i++) {
@@ -141,7 +141,7 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
     }
     if (ui->mode == RO_UI_CREATE) {
         w->talk_npc = -1;
-        RoPlayer *p = &w->player;
+        RoPlayer *p = RO_PL(w);
         int *pal = ui->sel == RO_CREATE_BODY ? &p->body_pal
                  : ui->sel == RO_CREATE_HAIR ? &p->head_pal : NULL;
         if (k->up) ui->sel = (ui->sel + RO_CREATE_ROWS - 1) % RO_CREATE_ROWS;
@@ -234,13 +234,13 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
         if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_LOOK) {
             /* A cycles the highlighted row's colour; the renderer falls back to the base sprite when the
              * staged variant is not on the card, so the index is kept even without converted art. */
-            int *pal = id == 0 ? &w->player.body_pal : &w->player.head_pal;
+            int *pal = id == 0 ? &RO_PL(w)->body_pal : &RO_PL(w)->head_pal;
             *pal = (*pal + 1) % RO_MAX_PAL;
             ro_msg(w, "%s colour %d of %d.", id == 0 ? "Body" : "Hair", *pal + 1, RO_MAX_PAL);
         } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_STATUS) {
-            int cost = ro_stat_cost(ro_stat(&w->player, id));
-            if (ro_raise_stat(&w->player, id)) ro_msg(w, "%s raised to %d.", STAT_NAMES[id], ro_stat(&w->player, id));
-            else if (ro_stat(&w->player, id) >= RO_MAX_STAT) ro_msg(w, "%s is at its maximum.", STAT_NAMES[id]);
+            int cost = ro_stat_cost(ro_stat(RO_PL(w), id));
+            if (ro_raise_stat(RO_PL(w), id)) ro_msg(w, "%s raised to %d.", STAT_NAMES[id], ro_stat(RO_PL(w), id));
+            else if (ro_stat(RO_PL(w), id) >= RO_MAX_STAT) ro_msg(w, "%s is at its maximum.", STAT_NAMES[id]);
             else ro_msg(w, "Need %d status points for %s.", cost, STAT_NAMES[id]);
         } else if (ui->mode == RO_UI_MENU && rows[ui->sel] != RO_ROW_INV) {
             /* An equipped row: A takes it off and puts it back in the inventory. */
@@ -333,15 +333,15 @@ static void draw_item_rows(const RoUi *ui, const RoWorld *w, RoRenderer *r, cons
         if (equipped) ro_draw_text(r, "[E]", PX + 42, y + 4, 40, 120, 40);
         ro_draw_text(r, d->name, equipped ? PX + 72 : PX + 46, y + 4, 30, 34, 50);
         if (kind == 1) snprintf(line, sizeof line, "%d z", d->price);
-        else if (kind == 2) snprintf(line, sizeof line, "%d z  x%d", ro_sell_price(id), ro_inv_count(&w->player, id));
-        else if (kind == 3) snprintf(line, sizeof line, "x %d", ro_storage_count(&w->player, id));
+        else if (kind == 2) snprintf(line, sizeof line, "%d z  x%d", ro_sell_price(id), ro_inv_count(RO_PL(w), id));
+        else if (kind == 3) snprintf(line, sizeof line, "x %d", ro_storage_count(RO_PL(w), id));
         else if (kind == 4) {
             int ref = -1;
-            if (rows[i] - 1 == RO_EQUIP_WEAPON) ref = w->player.refine_weapon;
-            else if (rows[i] - 1 == RO_EQUIP_ARMOR) ref = w->player.refine_armor;
+            if (rows[i] - 1 == RO_EQUIP_WEAPON) ref = RO_PL(w)->refine_weapon;
+            else if (rows[i] - 1 == RO_EQUIP_ARMOR) ref = RO_PL(w)->refine_armor;
             if (ref > 0) snprintf(line, sizeof line, "+%d", ref);
             else snprintf(line, sizeof line, "%d", ro_item_def(id)->price);
-        } else snprintf(line, sizeof line, "x %d", ro_inv_count(&w->player, id));
+        } else snprintf(line, sizeof line, "x %d", ro_inv_count(RO_PL(w), id));
         ro_draw_text(r, line, PX + PW - 20 - ro_text_width(r, line), y + 4, 60, 64, 90);
     }
     /* scroll affordance: a track with a handle sized to the visible share, in the client's window colours */
@@ -362,7 +362,7 @@ static void draw_item_rows(const RoUi *ui, const RoWorld *w, RoRenderer *r, cons
 
 /* "Class, Job Lv, cards, endow, ailments, sitting" as one compact line: the status tab has no room for a panel. */
 static void status_effects_line(const RoWorld *w, char *out, size_t n) {
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
     char ail[64] = "";
     if (p->status_poison_t > 0) strncat(ail, " Poison", sizeof ail - strlen(ail) - 1);
     if (p->status_stun_t > 0) strncat(ail, " Stun", sizeof ail - strlen(ail) - 1);
@@ -375,7 +375,7 @@ static void status_effects_line(const RoWorld *w, char *out, size_t n) {
 }
 
 static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
     RoJobStatBonus jb=ro_job_bonus_stats((RoJobId)p->job_id,p->job_level);
     const int job_bonus[6]={jb.str,jb.agi,jb.vit,jb.intel,jb.dex,jb.luk};
     char line[128];
@@ -439,7 +439,7 @@ static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
  * other way to reach them. A missing variant draws the base sprite, so the row stays usable without art. */
 static void draw_look(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     static const char *const what[2] = { "Body colour", "Hair colour" };
-    const int pal[2] = { w->player.body_pal, w->player.head_pal };
+    const int pal[2] = { RO_PL(w)->body_pal, RO_PL(w)->head_pal };
     char line[96];
     for (int i = 0; i < 2; i++) {
         int y = PY + 56 + i * ROW_H;
@@ -465,7 +465,7 @@ static void draw_confirm(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     snprintf(line, sizeof line, "Become a %s?", job >= 0 ? ro_job_name((RoJobId)job) : "?");
     ro_draw_text(r, line, PX + 60 + (PW - 120 - ro_text_width(r, line)) / 2, PY + 150, 30, 34, 50);
     ro_draw_text(r, "Job Level and Job EXP start again at 1.", PX + 80, PY + 178, 60, 64, 90);
-    snprintf(line, sizeof line, "Now: %s, Job Lv %d", ro_job_name((RoJobId)w->player.job_id), w->player.job_level);
+    snprintf(line, sizeof line, "Now: %s, Job Lv %d", ro_job_name((RoJobId)RO_PL(w)->job_id), RO_PL(w)->job_level);
     ro_draw_text(r, line, PX + 80, PY + 196, 60, 64, 90);
     ro_draw_text(r, "A yes    B no", PX + 80, PY + 220, 40, 52, 80);
 }
@@ -493,15 +493,63 @@ static void draw_talk_line(RoRenderer *r, const char *s, int x, int y) {
     }
 }
 
+/* Width of a dialog line without its ^RRGGBB colour codes. */
+static int talk_width(RoRenderer *r, const char *s, int n) {
+    char plain[RO_VM_STR];
+    int k = 0;
+    for (int i = 0; i < n && k < RO_VM_STR - 1; i++) {
+        if (s[i] == '^' && i + 6 < n && strspn(s + i + 1, "0123456789abcdefABCDEF") >= 6) { i += 6; continue; }
+        plain[k++] = s[i];
+    }
+    plain[k] = 0;
+    return ro_text_width(r, plain);
+}
+
+/* Word-wraps one script line to max_w px into out[] (at most max_out lines; returns how many). A line that starts
+ * after a break gets the colour code that was active there, so a coloured phrase keeps its colour across lines.
+ * The client's message window is wider than ours, so rAthena's own line breaks are not enough. */
+enum { TALK_MAX_VIS = 25 };
+static int talk_wrap(RoRenderer *r, const char *s, int max_w, char out[][RO_VM_STR + 8], int max_out) {
+    int n_out = 0;
+    char colour[8] = "";
+    while (*s && n_out < max_out) {
+        int len = (int)strlen(s), cut = len;
+        if (talk_width(r, s, len) > max_w) {
+            cut = 0;
+            for (int i = 1; i <= len; i++)
+                if ((s[i] == ' ' || s[i] == 0) && talk_width(r, s, i) <= max_w) cut = i;
+            if (cut == 0) {                        /* one word wider than the window: break it */
+                cut = 1;
+                while (cut < len && talk_width(r, s, cut + 1) <= max_w) cut++;
+            }
+        }
+        snprintf(out[n_out++], RO_VM_STR + 8, "%s%.*s", colour, cut, s);
+        for (int i = 0; i + 6 < cut; i++)           /* the last colour code in this piece carries over */
+            if (s[i] == '^' && strspn(s + i + 1, "0123456789abcdefABCDEF") >= 6) snprintf(colour, sizeof colour, "%.7s", s + i);
+        s += cut;
+        while (*s == ' ') s++;
+    }
+    return n_out;
+}
+
 static void draw_talk(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     const RoNpcVm *vm = w->vm;
     int talker = ro_vm_talker(vm);
     char name[RO_NAME_LEN] = "";
     for (int i = 0; i < w->map.n_npcs; i++)
         if (talker >= 0 && w->map.npcs[i].script == talker + 1) snprintf(name, sizeof name, "%s", w->map.npcs[i].name);
-    const int x = PX, h = 40 + RO_VM_LINES * 16, y = RO_SCREEN_H - h - 8;
+    static char vis[RO_VM_LINES * 4][RO_VM_STR + 8];
+    int n_vis = 0;
+    for (int i = 0; i < ro_vm_lines(vm) && n_vis < RO_VM_LINES * 4; i++) {
+        const char *line = ro_vm_line(vm, i);
+        if (!*line) { vis[n_vis++][0] = 0; continue; }
+        n_vis += talk_wrap(r, line, PW - 28, vis + n_vis, RO_VM_LINES * 4 - n_vis);
+    }
+    int first = n_vis > TALK_MAX_VIS ? n_vis - TALK_MAX_VIS : 0;   /* the newest lines stay, like the client */
+    int shown = n_vis - first, rows = shown > 3 ? shown : 3;
+    const int x = PX, h = 56 + rows * 16, y = RO_SCREEN_H - h - 8;   /* + a row for the next/close hint */
     ro_draw_panel(r, x, y, PW, h, name[0] ? name : "...");
-    for (int i = 0; i < ro_vm_lines(vm); i++) draw_talk_line(r, ro_vm_line(vm, i), x + 14, y + 26 + i * 16);
+    for (int i = 0; i < shown; i++) draw_talk_line(r, vis[first + i], x + 14, y + 26 + i * 16);
     int st = ro_vm_state(vm), n = ro_vm_choices(vm);
     if (st == RO_VM_NEXT) ro_draw_text(r, "A next", x + PW - 70, y + h - 20, 40, 52, 80);
     else if (st == RO_VM_CLOSE) ro_draw_text(r, "A close", x + PW - 76, y + h - 20, 40, 52, 80);
@@ -521,7 +569,7 @@ static void draw_talk(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
 static void draw_storage(const RoUi *ui, const RoWorld *w, RoRenderer *r, const int *ids, int n) {
     char line[128];
     int used = 0;
-    for (int i = 0; i < RO_MAX_STORAGE; i++) if (w->player.storage[i] != ITEM_NONE) used++;
+    for (int i = 0; i < RO_MAX_STORAGE; i++) if (RO_PL(w)->storage[i] != ITEM_NONE) used++;
     ro_draw_panel(r, PX, PY, PW, PH, w->map.npcs[ui->npc].name);
     snprintf(line, sizeof line, "%s%s     %d / %d slots used",
              ui->pane == RO_STORE_PANE_INV ? "> Inventory" : "Inventory",
@@ -564,7 +612,7 @@ static void draw_gauge(RoRenderer *r, int x, int y, int w, int h, int cur, int m
 }
 
 static void draw_basic_info(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
     const int x = BW_X, y = BW_Y;
     char line[64];
     if (!ro_draw_ui_icon(r, "basewin_bg", x, y, BW_W, BW_H)) {
@@ -644,7 +692,7 @@ static void draw_shortcut_bar(const RoWorld *w, RoRenderer *r) {
     }
     char line[16];
     for (int i = 0; i < 2; i++) {
-        int n = ro_inv_count(&w->player, item[i]);
+        int n = ro_inv_count(RO_PL(w), item[i]);
         int sx = SC_X + 5 + 29 * i, sy = SC_Y + 5;
         if (n <= 0) continue;
         ro_draw_icon(r, item[i], sx, sy);
@@ -659,11 +707,11 @@ static void draw_shortcut_bar(const RoWorld *w, RoRenderer *r) {
 static void draw_chat_box(const RoWorld *w, RoRenderer *r) {
     int near = ro_npc_near(w);
     int talk = near >= 0 && !w->paused;
-    if (w->player.msg_t <= 0 && !talk) return;
+    if (RO_PL(w)->msg_t <= 0 && !talk) return;
     const int x = 2, h = 46, y = RO_SCREEN_H - h - 2, cw = 380;
     ro_draw_rect(r, x, y, cw, h, 0, 0, 0, 14);
     ro_draw_rect(r, x, y, cw, 1, 0x80, 0x80, 0x80, 20);
-    if (w->player.msg_t > 0) ro_draw_text(r, w->player.msg, x + 6, y + 6, 255, 255, 255);
+    if (RO_PL(w)->msg_t > 0) ro_draw_text(r, RO_PL(w)->msg, x + 6, y + 6, 255, 255, 255);
     if (talk) {
         char line[96];
         snprintf(line, sizeof line, "B: talk to %s", w->map.npcs[near].name);
@@ -710,7 +758,7 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
         char line[96];
         ro_draw_panel(r, PX, PY, PW, PH, "New character");
         draw_list_bg(r, PX + 8, LIST_Y, PW - 16, LIST_H);
-        const int pal[2] = { w->player.body_pal, w->player.head_pal };
+        const int pal[2] = { RO_PL(w)->body_pal, RO_PL(w)->head_pal };
         for (int i = 0; i < RO_CREATE_ROWS; i++) {
             int y = PY + 56 + i * ROW_H;
             draw_row_bg(r, i, i == ui->sel);
@@ -724,7 +772,7 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
             }
         }
         /* Live preview: the colour rows change this sprite as they change the saved variants. */
-        ro_draw_player_preview(r, PX + PW - 88, PY + PH - 64, w->player.body_pal, w->player.head_pal);
+        ro_draw_player_preview(r, PX + PW - 88, PY + PH - 64, RO_PL(w)->body_pal, RO_PL(w)->head_pal);
         ro_draw_text(r, "A change   </> change   B back   SELECT quit", PX + 12, PY + PH - 24, 40, 52, 80);
         return;
     }
@@ -766,7 +814,7 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
                      PX + 12, PY + PH - 24, 40, 52, 80);
         /* The window covers the Basic Info window's Zeny line, so the footer carries the purse, as the client's does. */
         char zeny[32];
-        snprintf(zeny, sizeof zeny, "Zeny : %d", w->player.gold);
+        snprintf(zeny, sizeof zeny, "Zeny : %d", RO_PL(w)->gold);
         ro_draw_text(r, zeny, PX + PW - 70 - ro_text_width(r, zeny), PY + PH - 24, 30, 34, 50);
         draw_close_button(r, PX + PW - 56, PY + PH - 30);
     }

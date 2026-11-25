@@ -139,35 +139,35 @@ int main(void) {
     /* BUG 3: potions were stored as an id that was incremented, so two red
      * potions turned into one yellow potion and yellow potions decayed into red. */
     CHECK(ro_world_new(&w, MAP), "world for inventory tests");
-    CHECK(ro_inv_add(&w.player, ITEM_POTION, 1) && ro_inv_add(&w.player, ITEM_POTION, 1), "add two red potions");
-    CHECK(ro_inv_count(&w.player, ITEM_POTION) == 2, "two red potions stack as 2");
-    CHECK(ro_inv_count(&w.player, ITEM_POTION_HIGH) == 0, "stacking does not create yellow potions");
-    CHECK(ro_inv_add(&w.player, ITEM_POTION_HIGH, 1), "add one yellow potion");
+    CHECK(ro_inv_add(&w.players[0], ITEM_POTION, 1) && ro_inv_add(&w.players[0], ITEM_POTION, 1), "add two red potions");
+    CHECK(ro_inv_count(&w.players[0], ITEM_POTION) == 2, "two red potions stack as 2");
+    CHECK(ro_inv_count(&w.players[0], ITEM_POTION_HIGH) == 0, "stacking does not create yellow potions");
+    CHECK(ro_inv_add(&w.players[0], ITEM_POTION_HIGH, 1), "add one yellow potion");
     RoInput in; memset(&in, 0, sizeof in);
-    w.player.hp = 1;
+    w.players[0].hp = 1;
     in.interact = 1; ro_tick(&w, &in); in.interact = 0;
-    CHECK(ro_inv_count(&w.player, ITEM_POTION) == 1 && ro_inv_count(&w.player, ITEM_POTION_HIGH) == 1,
+    CHECK(ro_inv_count(&w.players[0], ITEM_POTION) == 1 && ro_inv_count(&w.players[0], ITEM_POTION_HIGH) == 1,
           "drinking takes exactly one red potion");
     in.interact = 1; ro_tick(&w, &in); ro_tick(&w, &in); in.interact = 0;
-    CHECK(ro_inv_count(&w.player, ITEM_POTION) == 0 && ro_inv_count(&w.player, ITEM_POTION_HIGH) == 0,
+    CHECK(ro_inv_count(&w.players[0], ITEM_POTION) == 0 && ro_inv_count(&w.players[0], ITEM_POTION_HIGH) == 0,
           "then the yellow one; inventory empty");
     in.interact = 1; ro_tick(&w, &in); in.interact = 0;
-    CHECK(ro_inv_count(&w.player, ITEM_POTION) == 0, "drinking with no potions is a no-op");
-    CHECK(ro_inv_add(&w.player, ITEM_NONE, 1) == 0 && ro_inv_add(&w.player, 99, 1) == 0, "invalid item ids refused");
-    CHECK(ro_inv_add(&w.player, ITEM_POTION, RO_MAX_STACK) && !ro_inv_add(&w.player, ITEM_POTION, 1), "stack capped at RO_MAX_STACK");
+    CHECK(ro_inv_count(&w.players[0], ITEM_POTION) == 0, "drinking with no potions is a no-op");
+    CHECK(ro_inv_add(&w.players[0], ITEM_NONE, 1) == 0 && ro_inv_add(&w.players[0], 99, 1) == 0, "invalid item ids refused");
+    CHECK(ro_inv_add(&w.players[0], ITEM_POTION, RO_MAX_STACK) && !ro_inv_add(&w.players[0], ITEM_POTION, 1), "stack capped at RO_MAX_STACK");
 
     /* BUG 4: gold/hp/sp were saved as u16 (70000 zeny came back as 4464). */
-    w.player.gold = 70000;
-    w.player.exp = 123456;
+    w.players[0].gold = 70000;
+    w.players[0].exp = 123456;
     w.kills = 70001;
     CHECK(ro_save(&w, SAVE), "save v2 written");
     CHECK(!file_exists("rt_save.dat.tmp"), "atomic save leaves no temp file");
     memset(&w2, 0xAB, sizeof w2);
     CHECK(ro_load(&w2, SAVE, MAP), "save v2 loads into garbage world");
-    CHECK(w2.player.gold == 70000, "gold 70000 survives round-trip");
-    CHECK(w2.player.exp == 123456 && w2.kills == 70001, "exp and kills survive round-trip");
-    CHECK(ro_inv_count(&w2.player, ITEM_POTION) == RO_MAX_STACK, "inventory stack survives round-trip");
-    CHECK(w2.player.pos.x == w.player.pos.x && w2.player.pos.y == w.player.pos.y, "position survives round-trip");
+    CHECK(w2.players[0].gold == 70000, "gold 70000 survives round-trip");
+    CHECK(w2.players[0].exp == 123456 && w2.kills == 70001, "exp and kills survive round-trip");
+    CHECK(ro_inv_count(&w2.players[0], ITEM_POTION) == RO_MAX_STACK, "inventory stack survives round-trip");
+    CHECK(w2.players[0].pos.x == w.players[0].pos.x && w2.players[0].pos.y == w.players[0].pos.y, "position survives round-trip");
     ro_world_free(&w2);
 
     /* Corrupt / foreign saves: every truncation and random corruption must be
@@ -211,7 +211,7 @@ int main(void) {
         write_file("rt_fz.dat", buf, (size_t)n);
         memset(&w2, 0xEF, sizeof w2);
         if (ro_load(&w2, "rt_fz.dat", MAP)) {
-            const RoPlayer *p = &w2.player;
+            const RoPlayer *p = &w2.players[0];
             if (p->hp < 1 || p->hp > p->max_hp || p->level < 1 || p->facing < 0 || p->facing > 7 ||
                 !ro_job_is_valid(p->job_id) || p->job_level < 1 || p->job_level > ro_job_max_job_lv((RoJobId)p->job_id) ||
                 (p->equip_weapon != 0 && ro_item_weapon_atk(p->equip_weapon) <= 0) ||
@@ -281,6 +281,33 @@ int main(void) {
         CHECK(!ro_rgnd_parse(gd, sizeof gd - 1, 512, 512, &g), "short .rgnd rejected");
         gd[4] = 0xFF; gd[5] = 0xFF;
         CHECK(!ro_rgnd_parse(gd, sizeof gd, 512, 512, &g), ".rgnd with oversized width rejected");
+    }
+
+    /* RDE4 with 16 views: every camera step has its own view; an 8-view type shows the nearest 45-degree one */
+    {
+        unsigned char b[8 + 2 + 16 * 14 + 14] = {0};
+        memcpy(b, "RDE4", 4); b[4] = 1; b[6] = 1; b[8] = 16;
+        for (int v = 0; v < 16; v++) {
+            int o = 10 + v * 14;
+            b[o] = (unsigned char)(40 + v); b[o + 2] = 60;
+            b[o + 4] = (unsigned char)(20 + v); b[o + 6] = 58;
+        }
+        b[10 + 16 * 14 + 10] = 100;
+        RoDecMeta d;
+        int ok = ro_rdec_parse(b, sizeof b, 64, 64, &d);
+        int steps_ok = ok;
+        for (int st = 0; ok && st < 16; st++) {
+            const RoDecType *t = ro_rdec_view(&d, 0, ro_rdec_view_index(&d, 0, st));
+            if (!t || t->w != 40 + st || t->ax != 20 + st) steps_ok = 0;
+        }
+        CHECK(steps_ok, "RDE4 16-view type: each of the 16 camera steps shows its own view");
+        if (ok) {
+            d.t[0].views = 8;
+            CHECK(ro_rdec_view_index(&d, 0, 5) == 2 && ro_rdec_view_index(&d, 0, 15) == 7,
+                  "an 8-view type maps camera steps to the nearest lower 45-degree view");
+            d.t[0].views = 16;
+        }
+        ro_rdec_free(&d);
     }
 
     /* RDE4: original generated bytes, no host-struct serialization. */
@@ -487,35 +514,35 @@ int main(void) {
                   strcmp(w.map.npcs[0].sprite, "1_m_innkeeper") == 0 && w.map.npcs[0].dir == 4,
               ".rinfo: shop NPC parsed, item the db lacks left out of its list");
         {
-            RVec2 keep = w.player.pos;
-            w.player.pos.x = 5 * RO_TILE; w.player.pos.y = 6 * RO_TILE - 40;   /* feet at (5,6): next to the NPC */
+            RVec2 keep = w.players[0].pos;
+            w.players[0].pos.x = 5 * RO_TILE; w.players[0].pos.y = 6 * RO_TILE - 40;   /* feet at (5,6): next to the NPC */
             RoInput b; memset(&b, 0, sizeof b); b.interact = 1;
-            ro_inv_add(&w.player, ITEM_POTION, 1);
+            ro_inv_add(&w.players[0], ITEM_POTION, 1);
             ro_tick(&w, &b);
-            CHECK(w.talk_npc == 0 && ro_inv_count(&w.player, ITEM_POTION) == 1, "B next to an NPC talks to it (no potion drunk)");
-            w.player.gold = 120;
-            CHECK(ro_shop_buy(&w, ITEM_POTION, 2) && w.player.gold == 20 && ro_inv_count(&w.player, ITEM_POTION) == 3,
+            CHECK(w.talk_npc == 0 && ro_inv_count(&w.players[0], ITEM_POTION) == 1, "B next to an NPC talks to it (no potion drunk)");
+            w.players[0].gold = 120;
+            CHECK(ro_shop_buy(&w, ITEM_POTION, 2) && w.players[0].gold == 20 && ro_inv_count(&w.players[0], ITEM_POTION) == 3,
                   "shop: buy 2 Red Potions for 100 zeny");
-            CHECK(!ro_shop_buy(&w, ITEM_POTION, 1) && w.player.gold == 20, "shop: not enough zeny, nothing bought");
-            CHECK(ro_shop_sell(&w, ITEM_POTION, 3) && w.player.gold == 95 && ro_inv_count(&w.player, ITEM_POTION) == 0,
+            CHECK(!ro_shop_buy(&w, ITEM_POTION, 1) && w.players[0].gold == 20, "shop: not enough zeny, nothing bought");
+            CHECK(ro_shop_sell(&w, ITEM_POTION, 3) && w.players[0].gold == 95 && ro_inv_count(&w.players[0], ITEM_POTION) == 0,
                   "shop: sell 3 for half the Buy price (3 x 25)");
             CHECK(!ro_shop_sell(&w, ITEM_POTION, 1), "shop: cannot sell what you do not have");
-            w.player.pos = keep;
+            w.players[0].pos = keep;
             w.talk_npc = -1;
         }
         int in_map = 1;
         for (int i = 0; i < w.n_mons; i++) if (!ro_can_move_box(&w, w.mons[i].pos)) in_map = 0;
         CHECK(in_map, ".rinfo: spawned monsters stand on walkable cells");
-        w.player.pos.x = 15 * RO_TILE; w.player.pos.y = 25 * RO_TILE - 16;  /* feet in the warp cell */
+        w.players[0].pos.x = 15 * RO_TILE; w.players[0].pos.y = 25 * RO_TILE - 16;  /* feet in the warp cell */
         RoInput none; memset(&none, 0, sizeof none);
         ro_tick(&w, &none);
         CHECK(strcmp(w.map.name, "rt_wb") == 0 && w.map_gen == 1 && w.map.w == 20 && w.n_mons == 0,
               "warp: standing in the warp area loads the destination map");
-        CHECK((int)(w.player.pos.x / RO_TILE) == 10 && (int)(w.player.pos.y / RO_TILE) == 10, "warp: player at the destination cell");
-        w.player.gold = 4321;
+        CHECK((int)(w.players[0].pos.x / RO_TILE) == 10 && (int)(w.players[0].pos.y / RO_TILE) == 10, "warp: player at the destination cell");
+        w.players[0].gold = 4321;
         CHECK(ro_save(&w, "rt_v3.dat"), "save on the second map");
         RoWorld w2;
-        CHECK(ro_load(&w2, "rt_v3.dat", "./rt_wa.rmap") && strcmp(w2.map.name, "rt_wb") == 0 && w2.player.gold == 4321,
+        CHECK(ro_load(&w2, "rt_v3.dat", "./rt_wa.rmap") && strcmp(w2.map.name, "rt_wb") == 0 && w2.players[0].gold == 4321,
               "load returns to the saved map (not the default one)");
         ro_world_free(&w2);
         ro_world_free(&w);
@@ -543,16 +570,16 @@ int main(void) {
                   w.map.warps[1].dy_ra && strcmp(w.map.warps[1].dest, "rt_nope") == 0,
               ".rinfo: warps to maps outside the converted set keep their rAthena row and a flag");
         RoInput none; memset(&none, 0, sizeof none);
-        w.player.pos.x = 25 * RO_TILE; w.player.pos.y = 5 * RO_TILE - 16;   /* feet on the closed warp */
+        w.players[0].pos.x = 25 * RO_TILE; w.players[0].pos.y = 5 * RO_TILE - 16;   /* feet on the closed warp */
         ro_tick(&w, &none);
-        CHECK(strcmp(w.map.name, "rt_wc") == 0 && w.map_gen == 0 && strstr(w.player.msg, "rt_nope is not converted yet") &&
+        CHECK(strcmp(w.map.name, "rt_wc") == 0 && w.map_gen == 0 && strstr(w.players[0].msg, "rt_nope is not converted yet") &&
                   w.warp_cd > 0,
               "warp to a map with no .rmap: player stays, message names the map, no retry every tick");
         w.warp_cd = 0;
-        w.player.pos.x = 5 * RO_TILE; w.player.pos.y = 5 * RO_TILE - 16;
+        w.players[0].pos.x = 5 * RO_TILE; w.players[0].pos.y = 5 * RO_TILE - 16;
         ro_tick(&w, &none);
-        CHECK(strcmp(w.map.name, "rt_wb") == 0 && (int)(w.player.pos.x / RO_TILE) == 4 &&
-                  (int)(w.player.pos.y / RO_TILE) == 20 - 1 - 3,
+        CHECK(strcmp(w.map.name, "rt_wb") == 0 && (int)(w.players[0].pos.x / RO_TILE) == 4 &&
+                  (int)(w.players[0].pos.y / RO_TILE) == 20 - 1 - 3,
               "warp with an rAthena row: flipped against the destination height (row 16 of 20)");
         ro_world_free(&w);
         ri.b[4 + 16 + 2 + 2 + 26] = 0x00; ri.b[4 + 16 + 2 + 2 + 27] = 0x82;   /* dest y 0x8200: row 512, too big */
@@ -566,7 +593,7 @@ int main(void) {
         CHECK(ro_world_new(&w, MAP), "world for the v2 save");
         Buf o; o.n = 0;
         memcpy(o.b, "ROMS", 4); o.n = 4; b32(&o, 2); b32(&o, 100); b32(&o, 3);
-        bf(&o, w.player.pos.x); bf(&o, w.player.pos.y); b8(&o, 0); b16(&o, 7); b16(&o, 1); b32(&o, 42);
+        bf(&o, w.players[0].pos.x); bf(&o, w.players[0].pos.y); b8(&o, 0); b16(&o, 7); b16(&o, 1); b32(&o, 42);
         for (int i = 0; i < 6; i++) b16(&o, 12);
         b32(&o, 30); b32(&o, 5); b32(&o, 777);
         for (int i = 0; i < RO_MAX_INV; i++) { b8(&o, i == 0 ? 1 : i == 1 ? 2 : 0); b16(&o, i == 0 ? 3 : i == 1 ? 1 : 0); }
@@ -574,8 +601,8 @@ int main(void) {
         b8(&o, 0);
         write_file("rt_v2.dat", o.b, (size_t)o.n);
         RoWorld w2;
-        CHECK(ro_load(&w2, "rt_v2.dat", MAP) && w2.player.level == 7 && w2.player.gold == 777 &&
-                  ro_inv_count(&w2.player, ITEM_POTION) == 3 && ro_inv_count(&w2.player, ITEM_POTION_HIGH) == 1 &&
+        CHECK(ro_load(&w2, "rt_v2.dat", MAP) && w2.players[0].level == 7 && w2.players[0].gold == 777 &&
+                  ro_inv_count(&w2.players[0], ITEM_POTION) == 3 && ro_inv_count(&w2.players[0], ITEM_POTION_HIGH) == 1 &&
                   w2.n_mons == w.n_mons,
               "v2 save loads: level 7, 777 zeny, 3 red + 1 yellow potion, monsters respawned");
         ro_world_free(&w2);
@@ -589,7 +616,7 @@ int main(void) {
         Buf o; o.n = 0;
         memcpy(o.b, "ROMS", 4); o.n = 4; b32(&o, 3); bstr(&o, w.map.name, RO_NAME_LEN);
         b32(&o, 100); b32(&o, 3);
-        bf(&o, w.player.pos.x); bf(&o, w.player.pos.y); b8(&o, 0); b16(&o, 9); b16(&o, 1); b32(&o, 42);
+        bf(&o, w.players[0].pos.x); bf(&o, w.players[0].pos.y); b8(&o, 0); b16(&o, 9); b16(&o, 1); b32(&o, 42);
         for (int i = 0; i < 6; i++) b16(&o, 12);
         b32(&o, 30); b32(&o, 5); b32(&o, 888);
         b16(&o, 0);                                            /* status points */
@@ -599,29 +626,29 @@ int main(void) {
         b16(&o, 0);                                            /* ground items */
         write_file("rt_v3old.dat", o.b, (size_t)o.n);
         RoWorld w2;
-        CHECK(ro_load(&w2, "rt_v3old.dat", MAP) && w2.player.level == 9 && w2.player.gold == 888 &&
-                  ro_inv_count(&w2.player, ITEM_POTION) == 2 && w2.player.body_pal == 0 && w2.player.head_pal == 0,
+        CHECK(ro_load(&w2, "rt_v3old.dat", MAP) && w2.players[0].level == 9 && w2.players[0].gold == 888 &&
+                  ro_inv_count(&w2.players[0], ITEM_POTION) == 2 && w2.players[0].body_pal == 0 && w2.players[0].head_pal == 0,
               "v3 save loads: level 9, 888 zeny, 2 red potions, colours default");
         /* and the colour + job/equipment state survive a current-format round trip, while an explicit v5 save still loads */
-        w2.player.body_pal = 3; w2.player.head_pal = RO_MAX_PAL - 1;
-        w2.player.job_id = RO_JOB_SWORDMAN; w2.player.job_level = 12; w2.player.job_exp = 77;
-        w2.player.bash_lv = 5;   /* ro_recalc_stats below re-derives it to SM_BASH Lv 7 for JLv 12 */
-        w2.player.equip_weapon = ITEM_KATANA; w2.player.weapon_atk = ro_item_weapon_atk(ITEM_KATANA);
-        w2.player.equip_armor = ITEM_PADDED_ARMOR; w2.player.armor_def = ro_item_armor_def(ITEM_PADDED_ARMOR);
-        ro_recalc_stats(&w2.player);
+        w2.players[0].body_pal = 3; w2.players[0].head_pal = RO_MAX_PAL - 1;
+        w2.players[0].job_id = RO_JOB_SWORDMAN; w2.players[0].job_level = 12; w2.players[0].job_exp = 77;
+        w2.players[0].bash_lv = 5;   /* ro_recalc_stats below re-derives it to SM_BASH Lv 7 for JLv 12 */
+        w2.players[0].equip_weapon = ITEM_KATANA; w2.players[0].weapon_atk = ro_item_weapon_atk(ITEM_KATANA);
+        w2.players[0].equip_armor = ITEM_PADDED_ARMOR; w2.players[0].armor_def = ro_item_armor_def(ITEM_PADDED_ARMOR);
+        ro_recalc_stats(&w2.players[0]);
         CHECK(ro_save(&w2, "rt_v4.dat"), "save with colours, job and equipment");
         RoWorld w3;
-        CHECK(ro_load(&w3, "rt_v4.dat", MAP) && w3.player.body_pal == 3 && w3.player.head_pal == RO_MAX_PAL - 1 &&
-                  w3.player.job_id == RO_JOB_SWORDMAN && w3.player.job_level == 12 && w3.player.job_exp == 77 &&
-                  w3.player.bash_lv == 7 && w3.player.equip_weapon == ITEM_KATANA && w3.player.equip_armor == ITEM_PADDED_ARMOR &&
-                  w3.player.weapon_atk == 60 && w3.player.armor_def == 6,
+        CHECK(ro_load(&w3, "rt_v4.dat", MAP) && w3.players[0].body_pal == 3 && w3.players[0].head_pal == RO_MAX_PAL - 1 &&
+                  w3.players[0].job_id == RO_JOB_SWORDMAN && w3.players[0].job_level == 12 && w3.players[0].job_exp == 77 &&
+                  w3.players[0].bash_lv == 7 && w3.players[0].equip_weapon == ITEM_KATANA && w3.players[0].equip_armor == ITEM_PADDED_ARMOR &&
+                  w3.players[0].weapon_atk == 60 && w3.players[0].armor_def == 6,
               "round trip keeps body 3, last hair colour, Swordman JLv 12 and equipped Katana/Padded Armor");
         ro_world_free(&w3);
         /* Build an explicit v5 save (with weapon_atk=42, armor_def=6 before inventory, no v6 job/equip tail) and verify it loads as Novice. */
         Buf o5; o5.n = 0;
         memcpy(o5.b, "ROMS", 4); o5.n = 4; b32(&o5, 5); bstr(&o5, w.map.name, RO_NAME_LEN);
         b32(&o5, 100); b32(&o5, 3);
-        bf(&o5, w.player.pos.x); bf(&o5, w.player.pos.y); b8(&o5, 0); b16(&o5, 9); b16(&o5, 1); b32(&o5, 42);
+        bf(&o5, w.players[0].pos.x); bf(&o5, w.players[0].pos.y); b8(&o5, 0); b16(&o5, 9); b16(&o5, 1); b32(&o5, 42);
         for (int i = 0; i < 6; i++) b16(&o5, 12);
         b32(&o5, 30); b32(&o5, 5); b32(&o5, 888);
         b16(&o5, 0);                                           /* status points */
@@ -632,9 +659,9 @@ int main(void) {
         b16(&o5, 0);                                           /* monsters: respawn fresh */
         b16(&o5, 0);                                           /* ground items */
         write_file("rt_v5old.dat", o5.b, (size_t)o5.n);
-        CHECK(ro_load(&w3, "rt_v5old.dat", MAP) && w3.player.body_pal == 2 && w3.player.head_pal == 4 &&
-                  w3.player.weapon_atk == 42 && w3.player.armor_def == 6 &&
-                  w3.player.job_id == RO_JOB_NOVICE && w3.player.equip_weapon == 0 && w3.player.equip_armor == 0,
+        CHECK(ro_load(&w3, "rt_v5old.dat", MAP) && w3.players[0].body_pal == 2 && w3.players[0].head_pal == 4 &&
+                  w3.players[0].weapon_atk == 42 && w3.players[0].armor_def == 6 &&
+                  w3.players[0].job_id == RO_JOB_NOVICE && w3.players[0].equip_weapon == 0 && w3.players[0].equip_armor == 0,
               "v5 save loads with weapon_atk=42, armor_def=6 and Novice defaults");
         ro_world_free(&w3);
         ro_world_free(&w2);
@@ -651,7 +678,7 @@ int main(void) {
         CHECK(ro_world_new(&w, "./rt_ag.rmap"), "world for the aggro test");
         w.n_mons = 1;
         w.mons[0].type = 0; w.mons[0].state = RO_MON_IDLE; w.mons[0].hp = w.mons[0].max_hp = 50;
-        w.mons[0].pos.x = w.player.pos.x + 4 * RO_TILE; w.mons[0].pos.y = w.player.pos.y;
+        w.mons[0].pos.x = w.players[0].pos.x + 4 * RO_TILE; w.mons[0].pos.y = w.players[0].pos.y;
         RoInput none; memset(&none, 0, sizeof none);
         ro_tick(&w, &none);
         CHECK(w.mons[0].state == RO_MON_CHASE, "ai: an Aggressive monster 4 cells away starts chasing");
@@ -683,7 +710,7 @@ int main(void) {
         write_map();
         RoWorld w;
         CHECK(ro_world_new(&w, MAP), "wp-a31..35: world init");
-        RoPlayer *p = &w.player;
+        RoPlayer *p = &w.players[0];
 
         /* WP-A31..WP-A34: Size modifiers for Katar, Mace, Book, Knuckle, Instrument, Whip, Bow, Rod */
         CHECK(ro_weapon_size_mod(ITEM_JUR, RO_SIZE_SMALL) == 75 &&
@@ -736,7 +763,7 @@ int main(void) {
         write_map();
         RoWorld w;
         CHECK(ro_world_new(&w, MAP), "wp-a36..45: world init");
-        RoPlayer *p = &w.player;
+        RoPlayer *p = &w.players[0];
         p->job_id = RO_JOB_KNIGHT; p->job_level = 50;
         p->gold = 500000;
 
@@ -790,7 +817,7 @@ int main(void) {
         write_rmap("rt_wb.rmap", 20, 20);
         RoWorld w;
         CHECK(ro_world_new(&w, "./rt_wa.rmap"), "wp-a46..55: world init");
-        RoPlayer *p = &w.player;
+        RoPlayer *p = &w.players[0];
 
         /* WP-A46: Fly Wing & Butterfly Wing */
         snprintf(w.save_map, sizeof w.save_map, "rt_wb");

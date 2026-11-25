@@ -279,8 +279,8 @@ int main(void)
     float rx, ry;
     ro_view_rot(0, 3, 4, &rx, &ry);
     CHECK(rx == 3 && ry == 4, "view step 0 leaves world offsets unchanged");
-    ro_view_rot(2, 1, 0, &rx, &ry);
-    CHECK(rx < 1e-6f && ry > 1 - 1e-6f, "view step 2 turns east into south");
+    ro_view_rot(4, 1, 0, &rx, &ry);
+    CHECK(rx < 1e-6f && ry > 1 - 1e-6f, "view step 4 (90 degrees) turns east into south");
     bad = 0;
     for (int s = 0; s < RO_VIEW_STEPS; s++) {
         float ax, ay, bx, by;
@@ -293,9 +293,24 @@ int main(void)
     for (int s = 0; s < RO_VIEW_STEPS; s++)
         for (int f = 0; f < 8; f++)
             bad += ro_view_facing(s, f) != ro_view_facing(s + RO_VIEW_STEPS, f);
-    CHECK(bad == 0, "eight view steps are a full turn for every facing");
-    CHECK(ro_view_facing(1, 1) == 4 && ro_view_facing(0, 3) == 3, "a turn moves the sprite facing by one direction");
-    CHECK(ro_view_ro_dir(1, 7) == 0 && ro_view_ro_dir(0, 2) == 2, "RO action directions turn with the camera");
+    CHECK(bad == 0, "sixteen view steps are a full turn for every facing");
+    CHECK(ro_view_facing(2, 1) == 4 && ro_view_facing(0, 3) == 3 && ro_view_facing(1, 1) == 1,
+          "two steps (45 degrees) move the sprite facing by one direction; one step keeps the nearest");
+    CHECK(ro_view_ro_dir(2, 7) == 0 && ro_view_ro_dir(0, 2) == 2, "RO action directions turn with the camera");
+    {   /* the D-pad stays screen-relative: what moves up on screen after every turn */
+        int ok_up = 1, wx, wy;
+        for (int st = 0; st < RO_VIEW_STEPS; st++) {
+            ro_view_input(st, 0, -1, &wx, &wy);
+            float vx, vy;
+            ro_view_rot(st, (float)wx, (float)wy, &vx, &vy);
+            ok_up &= vy < -0.5f && (vx < 0 ? -vx : vx) < 0.75f;   /* within 22.5 degrees of straight up */
+        }
+        CHECK(ok_up, "D-pad up walks up the screen at every camera step");
+        ro_view_input(4, 0, -1, &wx, &wy);
+        CHECK(wx == -1 && wy == 0, "camera turned 90 degrees: D-pad up walks world west (up on screen)");
+        ro_view_input(0, 0, 0, &wx, &wy);
+        CHECK(wx == 0 && wy == 0, "no D-pad, no movement");
+    }
 
     /* affine quad: axis-aligned mapping reproduces the texture 1:1 */
     static uint16_t atex_px[8 * 8];

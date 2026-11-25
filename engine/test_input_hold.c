@@ -59,7 +59,7 @@ static int check(int ok, const char *label) {
 
 static void note(const char *what, const RoWorld *w) {
     fprintf(trace, "{\"event\":\"%s\",\"frame\":%d,\"tick\":%d,\"map\":\"%s\",\"x\":%.1f,\"y\":%.1f}\n",
-            what, frame, w->tick, w->map.name, w->player.pos.x, w->player.pos.y);
+            what, frame, w->tick, w->map.name, RO_PL(w)->pos.x, RO_PL(w)->pos.y);
     fflush(trace);
 }
 
@@ -73,24 +73,24 @@ static void drive(RoWorld *w) {
         if (strcmp(w->map.name, "field") == 0) {
             warped = 1;
             warp_tick = w->tick;
-            arrival_x = w->player.pos.x;
-            arrival_y = w->player.pos.y;
+            arrival_x = RO_PL(w)->pos.x;
+            arrival_y = RO_PL(w)->pos.y;
             note("warped", w);
         }
         return;
     }
     /* The injector is gone: no KEYUP ever arrives, exactly like a SIGKILLed keytap/rod. */
     if (!released && w->tick - warp_tick >= HOLD_TICKS) {
-        after_hold_x = w->player.pos.x;
-        after_hold_y = w->player.pos.y;
+        after_hold_x = RO_PL(w)->pos.x;
+        after_hold_y = RO_PL(w)->pos.y;
         note("held-without-release", w);
         released = 1;
         memset(keys, 0, sizeof keys);                 /* the control: a real release does arrive */
         return;
     }
     if (released && w->tick - warp_tick >= HOLD_TICKS + SETTLE_TICKS) {
-        after_release_x = w->player.pos.x;
-        after_release_y = w->player.pos.y;
+        after_release_x = RO_PL(w)->pos.x;
+        after_release_y = RO_PL(w)->pos.y;
         note("released", w);
         finished = 1;
         press(SDLK_RCTRL);
@@ -130,10 +130,10 @@ int main(void) {
     RoWorld w;
     if (!ro_world_new(&w, "assets/maps/town.rmap")) return 2;
     /* Fixture setup only: a player standing west of the town warp cell. */
-    w.player.pos.x = START_CELL_X * RO_TILE;
-    w.player.pos.y = 7 * RO_TILE;
-    w.player.hp = 14;
-    w.player.gold = 1000;
+    w.players[0].pos.x = START_CELL_X * RO_TILE;
+    w.players[0].pos.y = 7 * RO_TILE;
+    w.players[0].hp = 14;
+    w.players[0].gold = 1000;
     if (!ro_save(&w, "session.dat")) return 2;
     ro_world_free(&w);
     char *args[] = { "ro_miyoo", "--no-perf", "--map", "assets/maps/town.rmap",
