@@ -2,7 +2,7 @@
 #include <string.h>
 #include "core.h"
 static void dump(const RoWorld *w, const char *tag) {
-    const RoPlayer *p = &w->player;
+    const RoPlayer *p = RO_PL(w);
     printf("%s map=%s zeny=%d hp=%d/%d pos=%.0f,%.0f", tag, w->map.name, p->gold, p->hp, p->max_hp, p->pos.x, p->pos.y);
     printf(" inv=");
     for (int i = 0; i < RO_MAX_INV; i++) if (p->inv[i]) printf("%d:%dx%d ", i, p->inv[i], p->inv_n[i]);
@@ -39,7 +39,7 @@ int main(int argc, char **argv) {
     /* make <kind> <map.rmap> <out> */
     RoWorld w;
     if (!ro_world_new(&w, argv[3])) return 2;
-    RoPlayer *p = &w.player;
+    RoPlayer *p = &w.players[0];
     const char *k = argv[2];
     if (strcmp(k, "shop") && strcmp(k, "poor") && strcmp(k, "full") && strcmp(k, "field") &&
         strcmp(k, "route") && strcmp(k, "camera")) return 64;
