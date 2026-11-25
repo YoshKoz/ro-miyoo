@@ -27,7 +27,7 @@
 /* Window chrome from the client's own bitmaps (<asset_dir>/ui/<name>.png, tools/ro_ui.py). A handful of pieces
  * (tab and button slices, menu icons) live here for the whole run; loading is lazy and never evicted. */
 #define UI_CACHE 32                 /* 9-slice frame (9) + tabs (6) + menu icons (2-4) + buttons (3) + room to spare */
-#define NPC_SPR_CACHE 24                 /* map NPC sprites, plus the warp portal sprite */
+#define NPC_SPR_CACHE 24                 /* map NPC sprites */
 /* The client cuts to black on a map change and fades the new map in. Milliseconds measured with prof_now(), so the
  * length is the same on the handheld and on a host that renders a frame in a millisecond. SDL_GetTicks64 is the
  * clock the harness wraps, so the fade is testable there; prof_now() would run on real time. */
@@ -67,13 +67,17 @@ typedef struct { SgSurf s; int cx, cy; long used; int valid, cells; } Chunk;
  * consumed draws when necessary; legacy RDE3 retains its soft visible-set bound.
  * PNG decode buffers and non-decor allocations are additional memory. */
 #define DECOR_BUDGET (6L << 20)
-/* How much light the warp portal adds: the client draws it as a glow over the ground, so pure blitting makes it
- * look like a sticker. 20/32 keeps the ground readable under the swirl, matching the ellipse glow it replaces. */
-#define PORTAL_ADD 20
-/* The client's map warp is the large blue swirl. The converted npc_portal sprite carries the same shape in red, so
- * the renderer turns it blue at load time and draws it at 3/2 of its .act size. */
-#define PORTAL_SCALE_NUM 3
-#define PORTAL_SCALE_DEN 2
+/* The client's map warp is EF_WARPZONE2: two open cylinders (cones) textured with effect/ring_blue.tga, added to the
+ * screen at (0.5, 0.5, 1) x 0.4. Each lives 4 s (animation 3: both radii shrink to nothing, the wall rises to its
+ * height at 2 s and sinks again, fading in and out over the first and last second); a new pair starts every second,
+ * so the loop is 1 s. The renderer rasterises that loop once at start-up into WARPFX_N frames (warpfx_build).
+ * WARPFX_UNIT is screen px per RO cell for the effect: the client's cell is ~2.7 character heights apart, ours ~1.9,
+ * so the effect uses 34 px instead of RO_TILE to keep its size next to the character. */
+#define WARPFX_UNIT 34.0f
+#define WARPFX_W 232
+#define WARPFX_H 264
+#define WARPFX_CY 152                  /* the warp cell centre inside a frame; the wall rises above it */
+#define WARPFX_N 16
 typedef struct {
     RoDecMeta meta;
     SgSurf *tex;          /* tex[i].px NULL = not loaded */
@@ -105,6 +109,7 @@ struct RoRenderer {
     IconSlot icon[ICON_CACHE];
     UiSlot ui_img[UI_CACHE];
     NpcSpr npc[NPC_SPR_CACHE];
+    SgSurf warpfx;                 /* WARPFX_N frames of WARPFX_W x WARPFX_H, stacked vertically */
     Spr spr[SPR_COUNT];
     PalSpr var[SPR_COUNT];         /* colour variants, one per part, loaded on demand */
     int have_spr;                  /* 1 = real player sprites loaded, 0 = procedural placeholder */
@@ -332,6 +337,91 @@ const uint16_t *ro_render_pixels(const RoRenderer *r) {
     return r->fb;
 }
 
+/* One EF_WARPZONE2 cylinder at age t (0..1 of its 4 s), added into acc (float RGB per pixel). The wall is sampled
+ * finely enough that every sample covers less than a pixel; each adds its share of the surface area, so the result
+ * does not depend on the sample count. tex is the 64x64 RGBA ring_blue texture (u around, v = 1 at the bottom). */
+enum { WARPFX_NU = 768, WARPFX_NV = 64 };
+
+static void warpfx_cylinder(float *acc, const uint8_t *tex, const float *sn, const float *cs, float t, float bottom,
+                            float top, float height) {
+    enum { NU = WARPFX_NU, NV = WARPFX_NV };
+    float size = 1.0f - t;
+    float h = (t < 0.5f ? t * 2.0f : (1.0f - t) * 2.0f) * height * WARPFX_UNIT;
+    float alpha = 0.4f * (t < 0.25f ? t * 4.0f : t > 0.75f ? (1.0f - t) * 4.0f : 1.0f);
+    float rb = bottom * size * WARPFX_UNIT, rt = top * size * WARPFX_UNIT;
+    if (rt < 0.5f && rb < 0.5f) return;
+    for (int j = 0; j < NV; j++) {
+        float v = ((float)j + 0.5f) / NV;               /* 1 = bottom ring, 0 = top ring */
+        float rad = rt + (rb - rt) * v, lift = h * (1.0f - v);
+        float slant = sqrtf((rt - rb) * (rt - rb) + h * h) / NV;
+        float area = (2.0f * 3.14159265f * rad / NU) * (slant > 0.0f ? slant : 1.0f / NV);
+        int ty = (int)(v * 63.999f);
+        for (int i = 0; i < NU; i++) {
+            float u = ((float)i + 0.5f) / NU;
+            int x = (int)floorf(WARPFX_W / 2.0f + sn[i] * rad);
+            int y = (int)floorf(WARPFX_CY + cs[i] * rad - lift);
+            if (x < 0 || y < 0 || x >= WARPFX_W || y >= WARPFX_H) continue;
+            const uint8_t *tp = tex + ((long)ty * 64 + (int)(u * 63.999f)) * 4;
+            float k = alpha * (tp[3] / 255.0f) * area / 255.0f;
+            float *o = acc + ((long)y * WARPFX_W + x) * 3;
+            o[0] += tp[0] * 0.5f * k;
+            o[1] += tp[1] * 0.5f * k;
+            o[2] += tp[2] * 1.0f * k;
+        }
+    }
+}
+
+/* The 1 s warp loop as WARPFX_N frames, stacked vertically. Without the texture (a build with no converted assets) the
+ * same geometry is drawn with a plain bright band, so the warp stays visible. Black stays KEY: the blit skips it. */
+static int warpfx_build(SgSurf *out, const char *asset_dir) {
+    char path[600];
+    snprintf(path, sizeof path, "%s/effects/ring_blue.png", asset_dir);
+    int tw = 0, th = 0, n = 0;
+    unsigned char *img = stbi_load(path, &tw, &th, &n, 4);
+    uint8_t plain[64 * 64 * 4];
+    const uint8_t *tex = img;
+    if (!img || tw != 64 || th != 64) {
+        for (int y = 0; y < 64; y++)
+            for (int x = 0; x < 64; x++) {
+                uint8_t *p = plain + (y * 64 + x) * 4;
+                float d = (y - 48) / 10.0f;
+                p[0] = 200; p[1] = 220; p[2] = 255;
+                p[3] = (uint8_t)(255.0f * expf(-d * d));
+            }
+        tex = plain;
+    }
+    static float sn[WARPFX_NU], cs[WARPFX_NU];
+    for (int i = 0; i < WARPFX_NU; i++) {
+        float a = ((float)i + 0.5f) / WARPFX_NU * 2.0f * 3.14159265f;
+        sn[i] = sinf(a);
+        cs[i] = cosf(a);
+    }
+    float *acc = (float *)malloc(sizeof(float) * 3 * WARPFX_W * WARPFX_H);
+    uint8_t *rgba = (uint8_t *)malloc((size_t)WARPFX_W * WARPFX_H * WARPFX_N * 4);
+    int ok = acc && rgba;
+    for (int f = 0; ok && f < WARPFX_N; f++) {
+        memset(acc, 0, sizeof(float) * 3 * WARPFX_W * WARPFX_H);
+        for (int copy = 0; copy < 4; copy++) {         /* duplicate: 4, timeBetweenDupli: 1000 of duration 4000 */
+            float t = ((float)f / WARPFX_N + (float)copy) / 4.0f;
+            warpfx_cylinder(acc, tex, sn, cs, t, 2.0f, 3.3f, 1.1f);
+            warpfx_cylinder(acc, tex, sn, cs, t, 1.9f, 3.2f, 1.1f);
+        }
+        for (long i = 0; i < (long)WARPFX_W * WARPFX_H; i++) {
+            uint8_t *o = rgba + ((long)f * WARPFX_W * WARPFX_H + i) * 4;
+            for (int c = 0; c < 3; c++) {
+                float v = acc[i * 3 + c] * 255.0f;
+                o[c] = (uint8_t)(v > 255.0f ? 255.0f : v);
+            }
+            o[3] = (o[0] | o[1] | o[2]) > 2 ? 255 : 0;
+        }
+    }
+    if (ok) ok = surf_from_rgba(out, rgba, WARPFX_W, WARPFX_H * WARPFX_N);
+    free(acc);
+    free(rgba);
+    if (img) stbi_image_free(img);
+    return ok;
+}
+
 RoRenderer *ro_render_alloc(void) {
     return (RoRenderer *)calloc(1, sizeof(RoRenderer));
 }
@@ -358,6 +448,7 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, 
 
     /* Real RO sprites when present; otherwise the procedural placeholder atlas. */
     snprintf(r->asset_dir, sizeof r->asset_dir, "%s", asset_dir);
+    if (!warpfx_build(&r->warpfx, asset_dir)) return 0;
     r->hud_on = 1;                 /* the world HUD is on unless a pre-game screen turns it off */
     r->have_spr = 1;
     for (int i = 0; i < SPR_COUNT && r->have_spr; i++)
@@ -376,6 +467,7 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, 
 void ro_render_free(RoRenderer *r) {
     if (!r) return;
     surf_free(&r->atlas);
+    surf_free(&r->warpfx);
     for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->spr[i]);
     for (int i = 0; i < RO_MAX_MOB_DEFS; i++) spr_free(&r->mspr[i]);
     surf_free(&r->gnd.tex);
@@ -669,14 +761,6 @@ static const Spr *npc_sprite(RoRenderer *r, const char *name) {
     char file[64];
     snprintf(file, sizeof file, "npc_%s", name);
     e->ok = load_spr(&e->spr, r->asset_dir, file);
-    if (e->ok && strcmp(name, "portal") == 0) {
-        /* swap the 5-bit red and blue fields; KEY (0xF81F) has both at 31, so transparency is unchanged */
-        SgSurf *t = &e->spr.tex;
-        for (long i = 0; i < (long)t->stride * t->h; i++) {
-            uint16_t c = t->px[i];
-            t->px[i] = (uint16_t)(((c & 31u) << 11) | (c & 0x07E0u) | (c >> 11));
-        }
-    }
     return e->ok ? &e->spr : NULL;
 }
 
@@ -977,12 +1061,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
 
     if (!(r->gnd.c && cam.yaw == 0)) r->prof.ground_submits += r->prof.cells - raster_before;
 
-    /* warp portals: the client's own portal sprite (sprites/npc_portal, all 20 frames of action 0) on the warp
-     * cell, animated at the act's own 100 ms delay and see-through (additive) so the ground shows through the
-     * swirl the way the client draws it; the pulsing glow stays as the fallback when the sprite is missing, so a
-     * build without converted assets still shows where the warp is. */
-    const Spr *portal = npc_sprite(r, "portal");
-    const SprAction *pa = portal && portal->n_actions > 0 && portal->a[0].n ? &portal->a[0] : NULL;
+    /* warp portals: the generated ring effect (warpfx_build), centred on the warp cell. */
     /* Screen positions of the on-screen warps, nearest to the player first, then only the first MAX_VIS_WARPS are
      * drawn. Selection is by world distance so the cap does not flicker with camera drift, and insertion sort
      * keeps it allocation-free (the game loop never allocates). */
@@ -1184,23 +1263,9 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             const RoWarp *wp = &w->map.warps[ents[i].idx];
             int fx = (int)floorf(cam_x(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
             int fy = (int)floorf(cam_y(&cam, wp->x * RO_TILE + 24, wp->y * RO_TILE + 24));
-            if (pa) {   /* the sprite carries its glow; the cell centre is its foot */
-                const SprFrame *pf = &pa->f[((w->tick * RO_TICK_MS) / (pa->delay ? pa->delay : 100)) % pa->n];
-                if (pf->w) {
-                    int x0 = fx - pf->ox * PORTAL_SCALE_NUM / PORTAL_SCALE_DEN;
-                    int y0 = fy - pf->oy * PORTAL_SCALE_NUM / PORTAL_SCALE_DEN;
-                    int x1 = x0 + pf->w * PORTAL_SCALE_NUM / PORTAL_SCALE_DEN;
-                    int y1 = y0 + pf->h * PORTAL_SCALE_NUM / PORTAL_SCALE_DEN;
-                    int32_t u0 = (int32_t)pf->x << 16, v0 = (int32_t)pf->y << 16;
-                    int32_t u1 = (int32_t)(pf->x + pf->w) << 16, v1 = (int32_t)(pf->y + pf->h) << 16;
-                    const int32_t uv[8] = { u0, v0, u1, v0, u0, v1, u1, v1 };
-                    sg_quad_add_key(scr, x0, y0, x1, y1, &portal->tex, uv, (uint16_t)KEY, PORTAL_ADD);
-                }
-            } else {
-                int pulse = (w->tick / 4) % 8;
-                sg_ellipse_blend(scr, fx, fy, 16 + pulse / 2, 7 + pulse / 4, sg_rgb(90, 160, 255), 12);
-                sg_ellipse_blend(scr, fx, fy, 8, 3, sg_rgb(220, 240, 255), 18);
-            }
+            int fr = (w->tick * RO_TICK_MS * WARPFX_N / 1000) % WARPFX_N;
+            sg_blit_add_key(scr, &r->warpfx, 0, fr * WARPFX_H, WARPFX_W, WARPFX_H,
+                            fx - WARPFX_W / 2, fy - WARPFX_CY, (uint16_t)KEY, 32);
         } else {
             int attacking = p->attack_cd > 28;
             int group = attacking ? 10 : r->moving[w->n_mons] ? 1 : 0;
@@ -1211,7 +1276,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             if (r->have_spr) {
                 const Spr *bspr = part_spr(r, SPR_BODY, p->body_pal);
                 const Spr *hspr = part_spr(r, SPR_HEAD, p->head_pal);
-                const SprFrame *bf = spr_frame(bspr, group, vface, pt);
+                /* idle frames are head turns, not an animation: the body faces straight ahead like the head */
+                const SprFrame *bf = spr_frame(bspr, group, vface, group == 0 ? 0 : pt);
                 const SprFrame *hf = head_frame(hspr, bspr, bf, group, vface);
                 draw_frame(r, bspr, bf, fx, fy);
                 if (bf && hf)
