@@ -493,15 +493,63 @@ static void draw_talk_line(RoRenderer *r, const char *s, int x, int y) {
     }
 }
 
+/* Width of a dialog line without its ^RRGGBB colour codes. */
+static int talk_width(RoRenderer *r, const char *s, int n) {
+    char plain[RO_VM_STR];
+    int k = 0;
+    for (int i = 0; i < n && k < RO_VM_STR - 1; i++) {
+        if (s[i] == '^' && i + 6 < n && strspn(s + i + 1, "0123456789abcdefABCDEF") >= 6) { i += 6; continue; }
+        plain[k++] = s[i];
+    }
+    plain[k] = 0;
+    return ro_text_width(r, plain);
+}
+
+/* Word-wraps one script line to max_w px into out[] (at most max_out lines; returns how many). A line that starts
+ * after a break gets the colour code that was active there, so a coloured phrase keeps its colour across lines.
+ * The client's message window is wider than ours, so rAthena's own line breaks are not enough. */
+enum { TALK_MAX_VIS = 25 };
+static int talk_wrap(RoRenderer *r, const char *s, int max_w, char out[][RO_VM_STR + 8], int max_out) {
+    int n_out = 0;
+    char colour[8] = "";
+    while (*s && n_out < max_out) {
+        int len = (int)strlen(s), cut = len;
+        if (talk_width(r, s, len) > max_w) {
+            cut = 0;
+            for (int i = 1; i <= len; i++)
+                if ((s[i] == ' ' || s[i] == 0) && talk_width(r, s, i) <= max_w) cut = i;
+            if (cut == 0) {                        /* one word wider than the window: break it */
+                cut = 1;
+                while (cut < len && talk_width(r, s, cut + 1) <= max_w) cut++;
+            }
+        }
+        snprintf(out[n_out++], RO_VM_STR + 8, "%s%.*s", colour, cut, s);
+        for (int i = 0; i + 6 < cut; i++)           /* the last colour code in this piece carries over */
+            if (s[i] == '^' && strspn(s + i + 1, "0123456789abcdefABCDEF") >= 6) snprintf(colour, sizeof colour, "%.7s", s + i);
+        s += cut;
+        while (*s == ' ') s++;
+    }
+    return n_out;
+}
+
 static void draw_talk(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     const RoNpcVm *vm = w->vm;
     int talker = ro_vm_talker(vm);
     char name[RO_NAME_LEN] = "";
     for (int i = 0; i < w->map.n_npcs; i++)
         if (talker >= 0 && w->map.npcs[i].script == talker + 1) snprintf(name, sizeof name, "%s", w->map.npcs[i].name);
-    const int x = PX, h = 40 + RO_VM_LINES * 16, y = RO_SCREEN_H - h - 8;
+    static char vis[RO_VM_LINES * 4][RO_VM_STR + 8];
+    int n_vis = 0;
+    for (int i = 0; i < ro_vm_lines(vm) && n_vis < RO_VM_LINES * 4; i++) {
+        const char *line = ro_vm_line(vm, i);
+        if (!*line) { vis[n_vis++][0] = 0; continue; }
+        n_vis += talk_wrap(r, line, PW - 28, vis + n_vis, RO_VM_LINES * 4 - n_vis);
+    }
+    int first = n_vis > TALK_MAX_VIS ? n_vis - TALK_MAX_VIS : 0;   /* the newest lines stay, like the client */
+    int shown = n_vis - first, rows = shown > 3 ? shown : 3;
+    const int x = PX, h = 56 + rows * 16, y = RO_SCREEN_H - h - 8;   /* + a row for the next/close hint */
     ro_draw_panel(r, x, y, PW, h, name[0] ? name : "...");
-    for (int i = 0; i < ro_vm_lines(vm); i++) draw_talk_line(r, ro_vm_line(vm, i), x + 14, y + 26 + i * 16);
+    for (int i = 0; i < shown; i++) draw_talk_line(r, vis[first + i], x + 14, y + 26 + i * 16);
     int st = ro_vm_state(vm), n = ro_vm_choices(vm);
     if (st == RO_VM_NEXT) ro_draw_text(r, "A next", x + PW - 70, y + h - 20, 40, 52, 80);
     else if (st == RO_VM_CLOSE) ro_draw_text(r, "A close", x + PW - 76, y + h - 20, 40, 52, 80);
