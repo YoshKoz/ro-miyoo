@@ -12,7 +12,7 @@
 #define RO_TILE 48
 #define RO_TICK_MS 25
 #define RO_TICKS_PER_SEC 40
-#define RO_MAX_MONSTERS 160            /* prt_fild08 spawns 140 (rAthena npc/pre-re/mobs/fields/prontera.txt) */
+#define RO_MAX_MONSTERS 384            /* busiest pre-re map spawns 332 (lhz_dun02, catalog/world.json) */
 #define RO_MAX_GROUND_ITEMS 64
 #define RO_MAX_INV 24
 #define RO_MAX_LEVEL 99

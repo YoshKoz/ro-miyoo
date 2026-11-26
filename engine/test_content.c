@@ -25,8 +25,10 @@ static int fails = 0, checks = 0;
 /* tools/ro_assets.sh's default slice: Prontera, its fields and interiors, and every map a city exit leads to */
 static const char *const MAPS[] = { "prontera", "prt_fild08", "prt_in", "prt_fild01", "prt_fild02", "prt_fild03",
                                     "prt_fild04", "prt_fild05", "prt_fild06", "prt_fild07", "izlude", "izlude_in",
-                                    "prt_church", "prt_castle" };
-#define N_MAPS 14
+                                    "prt_church", "prt_castle", "prt_fild00", "prt_fild09", "prt_monk", "prt_gld",
+                                    "prt_maze01", "gef_fild01", "gef_fild02", "mjolnir_09", "mjolnir_10",
+                                    "mjolnir_11", "moc_fild01" };
+#define N_MAPS 25
 /* main.c's new-game start: prontera, rAthena cell 156,191 */
 #define START_RA_X 156
 #define START_RA_Y 191

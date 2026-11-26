@@ -2,10 +2,11 @@
 # Build every converted asset the engine needs from your own data.grf (M2 pipeline). Output: data/conv/.
 #
 #   tools/ro_assets.sh <data.grf> <extract-grf.mjs> <rathena dir> [MAP ...]
-#   (default: prontera prt_fild01..prt_fild08 prt_in izlude izlude_in prt_church prt_castle)
+#   (default: prontera prt_fild00..prt_fild09 prt_in izlude izlude_in prt_church prt_castle prt_monk prt_gld
+#    prt_maze01 gef_fild01 gef_fild02 mjolnir_09 mjolnir_10 mjolnir_11 moc_fild01)
 #
-# The default set is the Prontera slice plus every map a Prontera, Izlude or castle exit leads to, so a warp
-# through a city gate arrives on a real map instead of a dead end. Each extra map adds its own converted
+# The default set is the Prontera slice plus every map a warp from it leads to (W3 in ROADMAP.md), so a warp
+# through a city gate or field edge arrives on a real map instead of a dead end. Each extra map adds its own converted
 # ground, decor, spawns and music to data/conv, so pass an explicit list to build a smaller slice.
 #
 # Needs node 18+ and uv. <rathena dir> is a full rAthena checkout at the commit pinned in docs/sources.md
@@ -17,7 +18,7 @@ set -euo pipefail
 grf=$1 ex=$2 ra=$3
 shift 3
 maps=("$@")
-[ ${#maps[@]} -gt 0 ] || maps=(prontera prt_fild01 prt_fild02 prt_fild03 prt_fild04 prt_fild05 prt_fild06 prt_fild07 prt_fild08 prt_in izlude izlude_in prt_church prt_castle)
+[ ${#maps[@]} -gt 0 ] || maps=(prontera prt_fild00 prt_fild01 prt_fild02 prt_fild03 prt_fild04 prt_fild05 prt_fild06 prt_fild07 prt_fild08 prt_fild09 prt_in izlude izlude_in prt_church prt_castle prt_monk prt_gld prt_maze01 gef_fild01 gef_fild02 mjolnir_09 mjolnir_10 mjolnir_11 moc_fild01)
 cd "$(dirname "$0")/.."
 mkdir -p data/conv/maps data/conv/sprites data/conv/db data/conv/icons data/conv/wav data/conv/bgm
 
