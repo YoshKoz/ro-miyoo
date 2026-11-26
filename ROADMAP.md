@@ -1,34 +1,66 @@
 # Roadmap
 
-Goal: an offline, pre-renewal Ragnarok Online that plays from Prontera outwards on the Miyoo Mini Plus (about 60 fps, under
-48 MB). Each step is tracked as a GitHub issue; this file is the order and the reason.
+Goal: the complete single-player, pre-renewal Ragnarok Online on the Miyoo Mini Plus (about 60 fps, under 48 MB), growing from
+Prontera outwards. Each step is tracked as a GitHub issue; this file is the order and the reason. Progress against the whole game
+is drawn in [docs/media/progress.svg](docs/media/progress.svg) by `tools/progress_card.py`.
 
-## Now: grow from 14 maps to the full world
+## Whole game (pre-renewal, single player)
+
+"The whole game" is what rAthena's `npc/pre-re` scripts load (`catalog/world.json`), minus content that needs other players:
+526 maps, 2,681 warps, 186 shops, 516 monster species, 8,615 NPCs (2,777 with quests), and 39 job classes with 453 skills
+(rAthena `db/pre-re/skill_tree.yml`). Nothing from Renewal is ported.
+
+| Step | What | Done when | Status |
+|---|---|---|---|
+| W1 | Data pipeline: convert your own `data.grf`, world catalogue, release guard | P1, P2 and P5 below | done |
+| W2 | Full-world device budget: load one map at a time, measure RAM, load time and storage | every map loads on the Miyoo inside the budget below | open |
+| W3 | All 526 maps convert, load and link by warp | `mapcheck` and `region_gate` pass for the whole catalogue | 14 maps |
+| W4 | All monsters: 516 species, spawns, boss and MVP behaviour | every catalogue spawn line runs | 21 species |
+| W5 | NPC scripts run from the catalogue (`tools/ro_npc.py`, `engine/npcvm.c`) | every script NPC on a playable map talks and acts | first slice |
+| W6 | Quests can be finished, including job-change and access quests | every quest NPC chain completes in a host test | open |
+| W7 | All 39 classes and their skills: first, second and transcendent jobs, Super Novice, Gunslinger, Ninja, Taekwon, Star Gladiator, Soul Linker | job change and every skill tested | 21 classes, 31 skills |
+| W8 | Items and systems: equipment, cards, refining, status effects, crafting, pets | the item database loads in full | partly |
+| W9 | Full-world release (ZIP without client data) | one verified candidate on the device | open |
+
+### Device limits
+
+| Limit | Value | Source |
+|---|---|---|
+| Hardware | SigmaStar SSD202D, Cortex-A7 2 × 1.2 GHz, 128 MB DDR3, 640×480, microSD | retrocatalog.com and 8bitbongo.com spec sheets |
+| RAM budget | under 48 MB resident | [docs/perf-budget.md](docs/perf-budget.md) |
+| RAM measured | 19.0 MiB peak, 57.5–59.6 fps on `prt_fild08`, 8 camera angles (2026-11-13) | docs/perf-budget.md |
+| Free RAM seen | about 27 MB when `/config` was full (2026-11-15 run, blocked) | docs/perf-budget.md |
+| Storage | 14 converted maps = 141.9 MB (decor 111.4 MB, maps 17.3 MB, BGM 8.3 MB); about 10 MB per map, so roughly 5.3 GB for 526 maps | local conversion, 2026-11-19 |
+
+The whole world cannot sit in RAM, so W2 means streaming: only the current map in memory, and decor kept under its 6 MiB cache.
+Storage fits a normal SD card, but decor dominates and should shrink before W3 grows past the first regions.
+
+## Now: first outing, from 14 maps outwards
 
 The client-data plan, in five phases:
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | Convert your own `data.grf` locally (`RO_DATA=... ./build.sh all`) | done |
-| 2 | World catalogue (`tools/ro_world.py`, `tools/mapcheck.py`): 578 maps with content, 3,120 warps, 186 shops | done |
-| 3 | Measure RAM and map-load time on the Miyoo as maps are added | open |
-| 4 | Region gate (`tools/region_gate.py`) and a 20-warp device soak (`tools/devtest.py warps`) | tools done, device run open |
-| 5 | Release guard: no client data in a published ZIP | done |
+| P1 | Convert your own `data.grf` locally (`RO_DATA=... ./build.sh all`) | done |
+| P2 | World catalogue (`tools/ro_world.py`, `tools/mapcheck.py`): 578 maps with content, 3,120 warps, 186 shops | done |
+| P3 | Measure RAM and map-load time on the Miyoo as maps are added | open |
+| P4 | Region gate (`tools/region_gate.py`) and a 20-warp device soak (`tools/devtest.py warps`) | tools done, device run open |
+| P5 | Release guard: no client data in a published ZIP | done |
 
 First findings from `mapcheck --conv` on the 14 converted maps: 42 catalogue warps are missing. Warps to maps outside the set are
 dropped on purpose; warps that point to the same map (prt_castle 15, izlude 2, prt_church 2) and monster 1261 are converter bugs.
 
 ## Next: make the first outing good
 
-1. Make combat and movement read clearly: tap feel, damage numbers, a visible Bash cue.
-2. Make character and loot art match the UI: job bodies, ground drops, headgear. Blocked on art source files.
-3. Build one complete early-game route: a reason to leave Prontera, fight, loot, sell, upgrade and return, with save/reload.
-4. Ship one verified candidate as the first GitHub release (ZIP without client data).
+1. N1. Make combat and movement read clearly: tap feel, damage numbers, a visible Bash cue.
+2. N2. Make character and loot art match the UI: job bodies, ground drops, headgear. Blocked on art source files.
+3. N3. Build one complete early-game route: a reason to leave Prontera, fight, loot, sell, upgrade and return, with save/reload.
+4. N4. Ship one verified candidate as the first GitHub release (ZIP without client data).
 
 ## Later
 
 - Second region (working name IJzerbeek: village, valley, mine); the prototype maps are in `playtest-results/2026-11-23-ijzerbeek-v2/`.
-- NPC scripts and quests from the catalogue, beyond shops.
-- Full second-job content and class artwork.
+- Then W3-W8 region by region, in the order the warps reach them from Prontera.
 
-Out of scope: multiplayer, trading, guilds, PvP, Renewal, third and fourth jobs.
+Out of scope: everything from Renewal (including third and fourth jobs), and content that needs other players: multiplayer,
+trading, guilds and War of Emperium castles, PvP, arenas, battlegrounds, and adoption (Baby classes).
