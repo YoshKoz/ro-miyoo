@@ -84,15 +84,17 @@ import io
 import json
 from ro_mob_scan import DEFAULT_MAPS, main as scan_main
 
-class TestFourteenMapCoverage(unittest.TestCase):
+class TestDefaultMapCoverage(unittest.TestCase):
     EXPECTED = (
         'prontera', 'prt_fild01', 'prt_fild02', 'prt_fild03', 'prt_fild04',
         'prt_fild05', 'prt_fild06', 'prt_fild07', 'prt_fild08', 'prt_in',
-        'izlude', 'izlude_in', 'prt_church', 'prt_castle',
+        'izlude', 'izlude_in', 'prt_church', 'prt_castle', 'prt_fild00', 'prt_fild09',
+        'prt_monk', 'prt_gld', 'prt_maze01', 'gef_fild01', 'gef_fild02', 'mjolnir_09',
+        'mjolnir_10', 'mjolnir_11', 'moc_fild01',
     )
 
-    def test_default_slice_is_exactly_the_fourteen_documented_maps(self):
-        self.assertEqual(len(DEFAULT_MAPS), 14)
+    def test_default_slice_is_exactly_the_documented_maps(self):
+        self.assertEqual(len(DEFAULT_MAPS), 25)
         self.assertEqual(set(DEFAULT_MAPS), set(self.EXPECTED))
 
     def test_each_slice_map_is_selected_and_external_map_is_excluded(self):
@@ -121,7 +123,7 @@ class TestFourteenMapCoverage(unittest.TestCase):
             self.assertTrue(mob['boss'])
             self.assertEqual(result['maps']['prontera'][1002]['script_names'], ['Poring'])
 
-    def test_cli_defaults_filter_all_fourteen_and_all_maps_is_explicit(self):
+    def test_cli_defaults_filter_all_default_maps_and_all_maps_is_explicit(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'spawns.txt'
             rows = [f'{name},0,0\tmonster\tShared\t1002,1' for name in self.EXPECTED]
@@ -133,7 +135,7 @@ class TestFourteenMapCoverage(unittest.TestCase):
             self.assertEqual(rc, 0)
             result = json.loads(capture.getvalue())
             self.assertEqual(set(result['maps']), set(self.EXPECTED))
-            self.assertEqual(result['unique_mobs'][0]['total_amount'], 14)
+            self.assertEqual(result['unique_mobs'][0]['total_amount'], len(self.EXPECTED))
             capture = io.StringIO()
             with contextlib.redirect_stdout(capture):
                 rc = scan_main(['--spawns', str(path), '--format', 'json', '--all-maps'])

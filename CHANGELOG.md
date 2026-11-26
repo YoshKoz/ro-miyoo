@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-26 — W3: 11 kaarten erbij, 25 in totaal (#161)
+
+- De standaardset in `tools/ro_assets.sh` bevat nu ook elke kaart waar een warp uit de Prontera-set heen gaat: prt_fild00, prt_fild09, prt_monk, prt_gld, prt_maze01, gef_fild01, gef_fild02, mjolnir_09..11 en moc_fild01.
+- `tools/ro_client_names.py` zoekt de spritenaam van elk monster op zoals de client dat doet (mob-id -> npcidentity.lub -> jobname.lub): Chonchon heet `chocho`, sommige sprites staan in `sprite\npc`. Van de 1.004 pre-re-monsters vinden er nu 933 een sprite (was 560).
+- `RO_MAX_MONSTERS` 160 -> 384 (drukste pre-re-kaart: 332) en `RO_MAX_ITEM_DEFS` 256 -> 1024 (de 25 kaarten gebruiken 377 items; boven de grens laadde de database niet).
+- A02 in `engine/test_content.c` parkeert monsters tijdens de warpcontrole: een level-1-speler stierf op agressieve kaarten, geen warpfout.
+- Host getest: region_gate PASS (25 kaarten), mapcheck 0 fouten, `build.sh test` exit 0, content 350/355. De vijf content-fouten en de link-fout van `build.sh soak` zitten ook op main (54e054b, 14 kaarten: 219/224). De renderer laadt alleen nog de monstersprites van de huidige kaart: alle 57 tegelijk gaf 80 MB piek op de PC-build (main: 45 MB), nu 55 MB op prt_maze01 (44 soorten) en hoogstens 45 MB op de andere 24 kaarten. Apparaat NIET GEDAAN; 25 kaarten kosten 1.369 MB aan assets.
 ## 2026-11-24 — release-guard weigert NPC-scripts (#141)
 
 - `tools/release_guard.py` weigert nu ook `.rnpc` (NPC-scripts die `tools/ro_npc.py` uit rAthena compileert). De release-ZIP bevat dus nooit scripttekst; spelers maken die zelf met `tools/ro_assets.sh`. rAthena en deze engine zijn allebei GPL-3.0.

@@ -2,10 +2,11 @@
 # Build every converted asset the engine needs from your own data.grf (M2 pipeline). Output: data/conv/.
 #
 #   tools/ro_assets.sh <data.grf> <extract-grf.mjs> <rathena dir> [MAP ...]
-#   (default: prontera prt_fild01..prt_fild08 prt_in izlude izlude_in prt_church prt_castle)
+#   (default: prontera prt_fild00..prt_fild09 prt_in izlude izlude_in prt_church prt_castle prt_monk prt_gld
+#    prt_maze01 gef_fild01 gef_fild02 mjolnir_09 mjolnir_10 mjolnir_11 moc_fild01)
 #
-# The default set is the Prontera slice plus every map a Prontera, Izlude or castle exit leads to, so a warp
-# through a city gate arrives on a real map instead of a dead end. Each extra map adds its own converted
+# The default set is the Prontera slice plus every map a warp from it leads to (W3 in ROADMAP.md), so a warp
+# through a city gate or field edge arrives on a real map instead of a dead end. Each extra map adds its own converted
 # ground, decor, spawns and music to data/conv, so pass an explicit list to build a smaller slice.
 #
 # Needs node 18+ and uv. <rathena dir> is a full rAthena checkout at the commit pinned in docs/sources.md
@@ -17,7 +18,7 @@ set -euo pipefail
 grf=$1 ex=$2 ra=$3
 shift 3
 maps=("$@")
-[ ${#maps[@]} -gt 0 ] || maps=(prontera prt_fild01 prt_fild02 prt_fild03 prt_fild04 prt_fild05 prt_fild06 prt_fild07 prt_fild08 prt_in izlude izlude_in prt_church prt_castle)
+[ ${#maps[@]} -gt 0 ] || maps=(prontera prt_fild00 prt_fild01 prt_fild02 prt_fild03 prt_fild04 prt_fild05 prt_fild06 prt_fild07 prt_fild08 prt_fild09 prt_in izlude izlude_in prt_church prt_castle prt_monk prt_gld prt_maze01 gef_fild01 gef_fild02 mjolnir_09 mjolnir_10 mjolnir_11 moc_fild01)
 cd "$(dirname "$0")/.."
 mkdir -p data/conv/maps data/conv/sprites data/conv/db data/conv/icons data/conv/wav data/conv/bgm
 
@@ -38,16 +39,23 @@ else
     echo "npc scripts: NOT RUN ($ra is not a full rAthena checkout); maps get no script NPCs"
 fi
 
-# monster sprites named by the spawns (lowercase AegisName = client sprite name), plus the novice
-mobs=$(paste -sd'|' data/conv/db/sprites.txt)
+# monster sprites named by the spawns, plus the novice. The client does not always use the lowercase AegisName
+# (CHONCHON is chocho, some live in sprite\npc): npcidentity.lub gives the mob id's JT_ key, jobname.lub its sprite
+# name. sprite_src.txt pairs "<aegis> <client>"; files are staged under the AegisName the engine loads.
+node "$ex" --extract data/raw --grf "$grf" --match '^data\\luafiles514\\lua files\\datainfo\\(npcidentity|jobname)\.lub$' > /dev/null
+uv run --quiet tools/ro_client_names.py "data/raw/data/luafiles514/lua files/datainfo/npcidentity.lub" \
+    "data/raw/data/luafiles514/lua files/datainfo/jobname.lub" "$ra/db/pre-re/mob_db.yml" data/conv/db/sprites.txt \
+    > data/conv/db/sprite_src.txt
+mobs=$(cut -d' ' -f2 data/conv/db/sprite_src.txt | paste -sd'|')
 node "$ex" --extract data/raw --grf "$grf" \
-    --match "^data\\\\sprite\\\\(몬스터\\\\($mobs)|인간족\\\\몸통\\\\남\\\\초보자_남|인간족\\\\머리통\\\\남\\\\1_남)\\.(spr|act)\$" > /dev/null
+    --match "^data\\\\sprite\\\\((몬스터|npc)\\\\($mobs)|인간족\\\\몸통\\\\남\\\\초보자_남|인간족\\\\머리통\\\\남\\\\1_남)\\.(spr|act)\$" > /dev/null
 # only the idle, walk and attack groups (8 directions each) that engine/render.c draws for a monster: the hit and
 # death groups do not fit a 2048 px atlas for big sprites like Rocker, and cost memory for frames never shown
-while read -r s; do
-    uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/몬스터/$s.spr" "data/raw/data/sprite/몬스터/$s.act" \
-        "data/conv/sprites/$s" --actions "$(seq -s, 0 23)"
-done < data/conv/db/sprites.txt
+while read -r s c; do
+    d=data/raw/data/sprite/몬스터
+    [ -f "$d/$c.spr" ] || d=data/raw/data/sprite/npc
+    uv run --quiet tools/ro_convert.py sprite "$d/$c.spr" "$d/$c.act" "data/conv/sprites/$s" --actions "$(seq -s, 0 23)"
+done < data/conv/db/sprite_src.txt
 npcs=$(paste -sd'|' data/conv/db/npc_sprites.txt)
 if [ -n "$npcs" ]; then
     node "$ex" --extract data/raw --grf "$grf" --match "^data\\\\sprite\\\\npc\\\\($npcs)\\.(spr|act)\$" > /dev/null
@@ -82,6 +90,12 @@ echo "icons: $n_icons of $(wc -l < data/conv/db/item_ids.txt) items"
 node "$ex" --extract data/raw --grf "$grf" \
     --match "^data\\\\wav\\\\((effect\\\\)?(_attack_dagger|_hit_dagger|_heal_effect|levelup|ef_bash|ef_portal)|($mobs)_(attack|damage|die|move))\\.wav\$" > /dev/null
 find data/raw/data/wav -name '*.wav' -exec cp {} data/conv/wav/ \;
+while read -r s c; do
+    [ "$s" = "$c" ] && continue
+    for k in attack damage die move; do
+        [ ! -f "data/conv/wav/${c}_$k.wav" ] || cp "data/conv/wav/${c}_$k.wav" "data/conv/wav/${s}_$k.wav"
+    done
+done < data/conv/db/sprite_src.txt
 echo "sfx: $(find data/conv/wav -name '*.wav' | wc -l) wav files"
 
 # window chrome for the menu: the client's own tab slices, buttons and menu icons (tools/ro_ui.py turns the

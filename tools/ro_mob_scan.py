@@ -36,6 +36,17 @@ DEFAULT_MAPS = [
     "izlude_in",
     "prt_church",
     "prt_castle",
+    "prt_fild00",
+    "prt_fild09",
+    "prt_monk",
+    "prt_gld",
+    "prt_maze01",
+    "gef_fild01",
+    "gef_fild02",
+    "mjolnir_09",
+    "mjolnir_10",
+    "mjolnir_11",
+    "moc_fild01",
 ]
 
 # rAthena writes most spawns as `map,x,y<TAB>monster<TAB>Name<TAB>id,amount` and the

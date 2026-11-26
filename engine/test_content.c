@@ -25,8 +25,10 @@ static int fails = 0, checks = 0;
 /* tools/ro_assets.sh's default slice: Prontera, its fields and interiors, and every map a city exit leads to */
 static const char *const MAPS[] = { "prontera", "prt_fild08", "prt_in", "prt_fild01", "prt_fild02", "prt_fild03",
                                     "prt_fild04", "prt_fild05", "prt_fild06", "prt_fild07", "izlude", "izlude_in",
-                                    "prt_church", "prt_castle" };
-#define N_MAPS 14
+                                    "prt_church", "prt_castle", "prt_fild00", "prt_fild09", "prt_monk", "prt_gld",
+                                    "prt_maze01", "gef_fild01", "gef_fild02", "mjolnir_09", "mjolnir_10",
+                                    "mjolnir_11", "moc_fild01" };
+#define N_MAPS 25
 /* main.c's new-game start: prontera, rAthena cell 156,191 */
 #define START_RA_X 156
 #define START_RA_Y 191
@@ -69,12 +71,16 @@ static void idle(RoWorld *w, int n) {
     for (int i = 0; i < n; i++) ro_tick(w, &in);
 }
 
-/* Stand on warp i of the current map and let ro_tick take it (the real check_warps path). 1 if the map changed. */
+static void park_monsters(RoWorld *w);
+
+/* Stand on warp i of the current map and let ro_tick take it (the real check_warps path). 1 if the map changed.
+ * Monsters are parked: a level-1 player dies within seconds on aggressive maps (prt_maze01), which is not a warp. */
 static int take_warp(RoWorld *w, int i) {
     if (i < 0 || i >= w->map.n_warps) return 0;
     const RoWarp wp = w->map.warps[i];
     int gen = w->map_gen;
     if (!ro_world_goto(w, w->map.name, wp.x, wp.y)) return 0;   /* same map: puts the player on the warp cell */
+    park_monsters(w);
     gen = w->map_gen;
     for (int t = 0; t < 80 && w->map_gen == gen; t++) idle(w, 1);
     return w->map_gen != gen && strcmp(w->map.name, wp.dest) == 0;
@@ -254,6 +260,7 @@ static void warp_graph(void) {
             if (!exists(dest)) {
                 /* A real exit to a map not converted yet: the player stays and is told which map it is. */
                 int gen = w.map_gen;
+                park_monsters(&w);
                 idle(&w, 45);                          /* past the 40-tick arrival guard of the goto above */
                 if (w.map_gen != gen || !strstr(w.players[0].msg, "not converted yet")) {
                     printf("  %s warp %d -> %s: unconverted map not reported\n", MAPS[k], i, wp.dest);
@@ -270,6 +277,7 @@ static void warp_graph(void) {
                     bad++;
                 }
                 int gen = w.map_gen;
+                park_monsters(&w);
                 idle(&w, 120);                         /* 3 s standing still: no re-warp */
                 if (w.map_gen != gen) { printf("  %s warp %d -> %s: re-warped while standing\n", MAPS[k], i, wp.dest); bad++; }
             }
