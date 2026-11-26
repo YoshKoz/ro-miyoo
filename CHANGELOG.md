@@ -1,5 +1,7 @@
 # Changelog
 
+- De respawntest controleert de monsters van de bestemmingskaart, ook als er monsters in Prontera leven (#170).
+
 ## 2026-11-24 — release-guard weigert NPC-scripts (#141)
 
 - `tools/release_guard.py` weigert nu ook `.rnpc` (NPC-scripts die `tools/ro_npc.py` uit rAthena compileert). De release-ZIP bevat dus nooit scripttekst; spelers maken die zelf met `tools/ro_assets.sh`. rAthena en deze engine zijn allebei GPL-3.0.
