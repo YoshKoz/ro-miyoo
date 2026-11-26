@@ -10,6 +10,10 @@ are in scope; 14 maps are playable today. This is an alpha.
 
 [Install](#install--no-compiling-required) · [Build from source](BUILD.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
+## Progress
+
+<p align="center"><img src="docs/media/progress.svg" width="800" alt="Progress card: roadmap steps, world maps versus the catalogue, jobs and skills"></p>
+
 ## What it looks like
 
 Captured in the PC build with the client-style HUD. Click a thumbnail to open the original 640×480 frame.
