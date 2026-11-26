@@ -115,6 +115,7 @@ struct RoRenderer {
     int have_spr;                  /* 1 = real player sprites loaded, 0 = procedural placeholder */
     int hud_on;                    /* 0 = draw the world without the gameplay HUD (select/create screens) */
     Spr mspr[RO_MAX_MOB_DEFS];     /* per monster definition (ro_mon_def(i)->sprite); tex.px NULL = placeholder */
+    unsigned char mspr_tried[RO_MAX_MOB_DEFS];
     char asset_dir[256];
     char map_name[RO_NAME_LEN];    /* map whose ground and decor are loaded */
     int map_gen;
@@ -481,9 +482,6 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, 
         for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->spr[i]);
         fprintf(stderr, "player sprites not found in %s, using the placeholder\n", asset_dir);
     }
-    int nspr = 0;
-    for (int i = 0; i < ro_mon_count() && i < RO_MAX_MOB_DEFS; i++) nspr += load_spr(&r->mspr[i], asset_dir, ro_mon_def(i)->sprite);
-    if (nspr < ro_mon_count()) fprintf(stderr, "%d of %d monster sprites found, the rest use placeholders\n", nspr, ro_mon_count());
     load_map_assets(r, map_path);
     return 1;
 }
@@ -1004,13 +1002,26 @@ void ro_render_finish_transition(RoRenderer *r) {
     if (r) r->fade_start = (double)SDL_GetTicks64() - FADE_MS;
 }
 
+/* Only the current map's monsters stay resident: all 57 sheets of the 25-map set exceed the 48 MB budget. */
+static void load_mob_sprites(RoRenderer *r, const RoWorld *w) {
+    for (int i = 0; i < w->n_mons; i++) {
+        int t = w->mons[i].type;
+        if (t < 0 || t >= RO_MAX_MOB_DEFS || t >= ro_mon_count() || r->mspr_tried[t]) continue;
+        r->mspr_tried[t] = 1;
+        load_spr(&r->mspr[t], r->asset_dir, ro_mon_def(t)->sprite);
+    }
+}
+
 void ro_render_frame(RoRenderer *r, const RoWorld *w)
 {
     if (w->map_gen != r->map_gen || strcmp(w->map.name, r->map_name) != 0) {
         char path[512];
         snprintf(path, sizeof path, "%s/%s.rmap", w->dir, w->map.name);
         double load_t = prof_now();
+        for (int i = 0; i < RO_MAX_MOB_DEFS; i++) spr_free(&r->mspr[i]);
+        memset(r->mspr_tried, 0, sizeof r->mspr_tried);
         load_map_assets(r, path);
+        load_mob_sprites(r, w);
         /* Warp cost on the device log: the plan's budget is under ~2 s per map change. */
         printf("mapload %s %.0f ms\n", w->map.name, prof_now() - load_t);
         r->map_gen = w->map_gen;
@@ -1018,6 +1029,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         memset(r->moving, 0, sizeof r->moving);
         r->last_pos_ok = 0;
     }
+    load_mob_sprites(r, w);
     double prof_t = prof_now();
     r->prof.frames++;
     SgSurf *scr = &r->scr;
