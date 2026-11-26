@@ -862,6 +862,56 @@ int main(void) {
         CHECK(ro_npc_is_healer(&npc), "wp-a55: Inn Employee Sammy is recognized as a Healer NPC");
         snprintf(npc.name, sizeof npc.name, "Culvert Guardian");
         CHECK(ro_npc_is_culvert_guard(&npc), "wp-a55: Culvert Guardian is recognized as a Culvert Guard NPC");
+
+        /* WP-A56: Culvert Guard Poring quest - start, hunt, reward, and v9 save/load roundtrip */
+        memset(&w.map.npcs[0], 0, sizeof w.map.npcs[0]);
+        w.map.n_npcs = 1;
+        w.map.npcs[0].x = (int)(w.player.pos.x / RO_TILE);
+        w.map.npcs[0].y = (int)(w.player.pos.y / RO_TILE);
+        snprintf(w.map.npcs[0].name, sizeof w.map.npcs[0].name, "Culvert Guard");
+        w.n_mons = 0;
+        RoInput b; memset(&b, 0, sizeof b); b.interact = 1;
+        ro_tick(&w, &b);
+        CHECK(p->quest_state == 1 && p->quest_kills == 0, "wp-a56: talking to the Culvert Guard starts the Poring quest");
+        CHECK(w.talk_npc == -1, "wp-a56: conversation ends after the quest starts");
+        for (int i = 0; i < RO_QUEST_PORING_TARGET; i++) {
+            w.n_mons = 1;
+            memset(&w.mons[0], 0, sizeof w.mons[0]);
+            w.mons[0].id = 0;
+            w.mons[0].type = MON_PORING;
+            w.mons[0].state = RO_MON_IDLE;
+            w.mons[0].hp = 1;
+            w.mons[0].max_hp = 1;
+            w.mons[0].pos.x = 3 * RO_TILE; w.mons[0].pos.y = 3 * RO_TILE;
+            p->pos.x = w.mons[0].pos.x - 40; p->pos.y = w.mons[0].pos.y;
+            p->hit = 500;
+            p->attack_cd = 0;
+            RoInput atk; memset(&atk, 0, sizeof atk); atk.attack = 1;
+            ro_tick(&w, &atk);
+        }
+        CHECK(p->quest_kills == RO_QUEST_PORING_TARGET, "wp-a56: killing Porings fills the quest counter");
+        int gold0 = p->gold;
+        ro_tick(&w, &b); /* talk again: target reached -> quest completes */
+        CHECK(p->quest_state == 2 && p->gold == gold0 + 5000 && ro_inv_count(p, ITEM_POTION_WHITE) >= 5,
+              "wp-a56: handing in the quest pays 5000 zeny and 5 Potions");
+        int white0 = ro_inv_count(p, ITEM_POTION_WHITE);
+        ro_tick(&w, &b); /* a third talk thanks the player and repeats nothing */
+        CHECK(p->quest_state == 2 && p->gold == gold0 + 5000 && ro_inv_count(p, ITEM_POTION_WHITE) == white0,
+              "wp-a56: a completed quest pays out only once");
+        CHECK(ro_save(&w, SAVE), "wp-a56: v9 save written with quest state");
+        CHECK(ro_load(&w2, SAVE, MAP) && w2.player.quest_state == 2 && w2.player.quest_kills == RO_QUEST_PORING_TARGET &&
+                  w2.player.gold == gold0 + 5000,
+              "wp-a56: quest state, kills and reward survive a save/load roundtrip");
+        RoWorld w3;
+        CHECK(ro_world_new(&w3, MAP) && w3.player.quest_state == 0 && w3.player.quest_kills == 0,
+              "wp-a56: a fresh world defaults the quest state to 0 (unwritten quest)");
+        ro_world_free(&w3);
+        ro_world_free(&w2);
+        /* an in-progress quest also persists */
+        p->quest_state = 1; p->quest_kills = 4;
+        CHECK(ro_save(&w, SAVE) && ro_load(&w2, SAVE, MAP) && w2.player.quest_state == 1 && w2.player.quest_kills == 4,
+              "wp-a56: a half-done quest (4/10) survives a save/load roundtrip");
+        ro_world_free(&w2);
         ro_world_free(&w);
     }
 

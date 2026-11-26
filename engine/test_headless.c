@@ -262,14 +262,17 @@ int main(void) {
             const size_t off_v7 = off_v6 + 10;
             const size_t off_v8 = off_v7 + 10;                 /* after the five v7 equipment slots */
             const size_t v8_bytes = 8 + 8 + RO_MAX_STORAGE * 4; /* refines, cards, endow, sitting, ailments, storage */
+            const size_t v9_bytes = 3;                            /* quest_state u8, quest_kills u16 */
             size_t len7 = 0;
-            CHECK(len > off_v8 + v8_bytes, "legacy conversion: save holds the v8 fields");
-            if (len > off_v8 + v8_bytes) {
-                /* v8 -> v7: drop the v8 tail and stamp version 7 (the base for every older conversion below) */
+            CHECK(len > off_v8 + v8_bytes + v9_bytes, "legacy conversion: save holds the v8 fields");
+            if (len > off_v8 + v8_bytes + v9_bytes) {
+                /* v8 -> v7: drop the v8 tail plus the v9 quest bytes and stamp version 7
+                 * (the base for every older conversion below). The quest bytes sit right after
+                 * storage, so they are part of the same trailing block a v7 save lacks. */
                 memcpy(b7, buf, len);
                 b7[4] = 7; b7[5] = 0; b7[6] = 0; b7[7] = 0;
-                memmove(b7 + off_v8, b7 + off_v8 + v8_bytes, len - off_v8 - v8_bytes);
-                len7 = len - v8_bytes;
+                memmove(b7 + off_v8, b7 + off_v8 + v8_bytes + v9_bytes, len - off_v8 - v8_bytes - v9_bytes);
+                len7 = len - v8_bytes - v9_bytes;
                 FILE *fo = fopen(save_path, "wb");
                 if (fo) { fwrite(b7, 1, len7, fo); fclose(fo); }
                 CHECK(ro_load(&w2, save_path, map_path), "a v7 save still loads");

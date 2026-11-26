@@ -6,7 +6,7 @@ fixture -> result deltas from a dossier on any host. Layout: ro_save()/ro_load()
 in engine/core.c; constants are read from core.h, so RO_NAME_LEN, RO_MAX_INV and
 RO_SAVE_VERSION follow the engine instead of being hardcoded here.
 
-Every version the engine can still load is understood (v2..v8); the tool never
+Every version the engine can still load is understood (v2..v9); the tool never
 refuses a save the game would accept. A save newer than the newest layout this
 tool knows is dumped from its stable prefix and flagged.
 
@@ -22,9 +22,10 @@ HDR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
 
 # Newest save layout described here. A higher version number parses the same
 # prefix (the fields below are appended in version order) and is flagged.
-KNOWN_VERSION = 8
+KNOWN_VERSION = 9
 
 RO_MAX_STORAGE_DEFAULT = 32
+RO_QUEST_TARGET_DEFAULT = 10
 
 # RoJobId (engine/ro_jobs.h): the pre-renewal jobs this build can produce.
 JOB_NAMES = {0: "Novice", 1: "Swordman", 2: "Mage", 3: "Archer",
@@ -55,7 +56,8 @@ class Reader:
         return raw.split(b"\0")[0].decode("ascii", "replace")
 
 
-def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT):
+def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT,
+         quest_target=RO_QUEST_TARGET_DEFAULT):
     try:
         with open(path, "rb") as f:
             b = f.read()
@@ -116,6 +118,10 @@ def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT):
             if sid:
                 storage.append("%dx%d" % (sid, sn))
         v8["storage"] = storage
+    v9 = None
+    if ver >= 9:
+        # v9: early-game quest (kill Porings for the Culvert Guard)
+        v9 = {"quest_state": r.take("B"), "quest_kills": r.take("H")}
     inv = []
     for i in range(max_inv):
         item = r.take("H") if ver >= 3 else V2_ITEMS.get(r.take("B"), 0)
@@ -146,6 +152,10 @@ def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT):
             out.append("ailments=poison:%d stun:%d blind:%d curse:%d" % tuple(v8["ailments"]))
         if v8["storage"]:
             out.append("storage=%s" % " ".join(v8["storage"]))
+    if v9 is not None:
+        state_names = {0: "not-started", 1: "in-progress", 2: "complete"}
+        out.append("quest=%s %d/%d" % (
+            state_names.get(v9["quest_state"], "unknown"), v9["quest_kills"], quest_target))
     out.append("pos=%.0f,%.0f tick=%d kills=%d inv=%s" % (
         x, y, tick, kills, " ".join(inv) if inv else "-"))
     if ver > KNOWN_VERSION:
@@ -163,8 +173,10 @@ def main():
         src = f.read()
     name_len, max_inv = const(src, "RO_NAME_LEN"), const(src, "RO_MAX_INV")
     max_storage = const(src, "RO_MAX_STORAGE")
+    m = re.search(r"#define RO_QUEST_PORING_TARGET\s+(\d+)", src)
+    quest_target = int(m.group(1)) if m else RO_QUEST_TARGET_DEFAULT
     for path in sys.argv[1:]:
-        print(dump(path, name_len, max_inv, max_storage))
+        print(dump(path, name_len, max_inv, max_storage, quest_target))
     return 0
 
 

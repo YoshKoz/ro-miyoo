@@ -1492,6 +1492,10 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     m->state = RO_MON_DEAD;
     m->respawn_cd = respawn_ticks(w, m->id);
     w->kills++;
+    if (p->quest_state == 1 && m->type == MON_PORING) {
+        if (p->quest_kills < 9999) p->quest_kills++;
+        ro_msg(w, "Poring killed: %d/%d", p->quest_kills, RO_QUEST_PORING_TARGET);
+    }
     sfx(w, RO_SFX_MON_DIE, m->type);
     int bexp = m->exp;
     int jexp = d->job_exp;
@@ -3296,10 +3300,26 @@ void ro_tick(RoWorld *w, const RoInput *in) {
             else ro_msg(w, "%s: Equip a weapon or armor to refine.", npc->name);
             w->talk_npc = -1;
         } else if (ro_npc_is_culvert_guard(npc)) {
-            if (!ro_world_goto(w, "prt_sewb1", 131, 247))
-                ro_msg(w, "%s: Culvert entrance is sealed.", npc->name);
-            else
-                ro_msg(w, "Entered Prontera Culvert (prt_sewb1)!");
+            if (p->quest_state == 0) {
+                p->quest_state = 1;
+                p->quest_kills = 0;
+                ro_msg(w, "Culvert Guard: Porings swarm the nearby field. Bring me %d of them.",
+                       RO_QUEST_PORING_TARGET);
+                sfx(w, RO_SFX_HEAL, 0);
+            } else if (p->quest_state == 1) {
+                if (p->quest_kills >= RO_QUEST_PORING_TARGET) {
+                    p->quest_state = 2;
+                    p->gold += 5000;
+                    ro_inv_add(p, ITEM_POTION_WHITE, 5);
+                    sfx(w, RO_SFX_LEVELUP, 0);
+                    ro_msg(w, "Culvert Guard: Well done! Here, take 5000 zeny and 5 Potions.");
+                } else {
+                    ro_msg(w, "Culvert Guard: %d/%d Porings. They lurk in the field outside Prontera.",
+                           p->quest_kills, RO_QUEST_PORING_TARGET);
+                }
+            } else {
+                ro_msg(w, "Culvert Guard: Thanks to you, the culvert is safe.");
+            }
             w->talk_npc = -1;
         } else if (target_job >= 0) {
             /* Never advance on the button press: a job change resets job_level/job_exp, so the UI asks first and
@@ -3446,6 +3466,9 @@ int ro_save(const RoWorld *w, const char *path) {
         put_u16(&io, clamp_u32(p->storage[i]));
         put_u16(&io, clamp_u32(p->storage_n[i]));
     }
+    /* v9: early-game quest (kill Porings for the Culvert Guard). */
+    put_u8(&io, clamp_u32(p->quest_state));
+    put_u16(&io, clamp_u32(p->quest_kills));
     for (int i = 0; i < RO_MAX_INV; i++) {
         put_u16(&io, clamp_u32(p->inv[i]));
         put_u16(&io, clamp_u32(p->inv_n[i]));
@@ -3580,8 +3603,13 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
          /* A save must not smuggle an item into the wrong slot: each equipped id is checked against the slot it
           * is stored in (the item *type* is not enough — a shield, headgear or accessory all share RO_ITEM_ARMOR,
           * so a shield in the body-armour field would duplicate DEF and could pair a 2H weapon with a shield). */
-         (eq_w == 0 || (ro_item_known((int)eq_w) && ro_item_equip_slot((int)eq_w) == RO_EQUIP_WEAPON)) &&
-         (eq_a == 0 || (ro_item_known((int)eq_a) && ro_item_equip_slot((int)eq_a) == RO_EQUIP_ARMOR));
+          (eq_w == 0 || (ro_item_known((int)eq_w) && ro_item_equip_slot((int)eq_w) == RO_EQUIP_WEAPON)) &&
+          (eq_a == 0 || (ro_item_known((int)eq_a) && ro_item_equip_slot((int)eq_a) == RO_EQUIP_ARMOR));
+    /* v9: early-game quest (kill Porings for the Culvert Guard), adjacent to v8 fields.
+     * The bytes are always consumed so the stream stays aligned; assignment happens only when ok. */
+    uint32_t qst = ver >= 9 ? get_u8(&io) : 0;
+    uint32_t qk = ver >= 9 ? get_u16(&io) : 0;
+    ok = ok && qst <= 2 && qk <= 9999;
     for (int i = 0; i < RO_MAX_INV; i++) {
         uint32_t ty = ver >= 3 ? get_u16(&io) : get_u8(&io), n = get_u16(&io);
         int id = ver >= 3 ? (int)ty : (ty == 0 ? 0 : v2_item(ty));
@@ -3637,6 +3665,8 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
             p->storage[i] = st_item[i];
             p->storage_n[i] = st_n[i];
         }
+        p->quest_state = (int)qst;
+        p->quest_kills = (int)qk;
         ro_recalc_stats(p);
         p->hp = hp > (uint32_t)p->max_hp ? p->max_hp : (int)hp;
         p->sp = sp > (uint32_t)p->max_sp ? p->max_sp : (int)sp;
