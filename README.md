@@ -5,8 +5,8 @@
 <p align="center"><a href="docs/media/hero.png"><img src="docs/media/hero.png" width="800" alt="The Items and Shop windows over Prontera, captured in the PC build"></a></p>
 
 An offline port of pre-renewal **Ragnarok Online** for the Miyoo Mini Plus running Onion. It is a C99 engine with a
-software renderer (640×480 RGB565, no server, no network, no OpenGL). Novice, the six first jobs and their second jobs
-are in scope; 14 maps are playable today. This is an alpha.
+software renderer (640×480 RGB565, no server, no network, no OpenGL). The goal is the whole single-player pre-renewal
+game, all 39 job classes included; 14 of its 526 maps are playable today. This is an alpha.
 
 [Install](#install--no-compiling-required) · [Build from source](BUILD.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
