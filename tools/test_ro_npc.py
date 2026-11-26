@@ -55,12 +55,23 @@ OnInit:
 \tend;
 }
 testmap,8,10,4\tscript\tCounter\t50,{
+\tfunction F_Local;
+\tcallsub L_Set, 17;
+\tF_Local(4);
+\tmes "calls " + @sub + " " + @local + " " + F_Local(6);
 \tfor (.@i = 0; .@i < 5; .@i++) .@sum += .@i;
 \tsetarray .@a[0], 10, 20, 30;
 \tmes "sum " + .@sum + " size " + getarraysize(.@a) + " last " + .@a[2];
 \tmes "f " + callfunc("F_Double", 21) + " " + (MAX_LEVEL - 9 == 90 ? "c" : "x");
 \tif (Zeny >= 100) { Zeny -= 100; mes "paid"; }
 \tclose;
+L_Set:
+\t@sub = getarg(0);
+\treturn;
+\tfunction F_Local {
+\t\t@local = getarg(0);
+\t\treturn @local * 2;
+\t}
 }
 testmap,10,10,4\tscript\tBroken\t4_M_01,{
 \tmes "x"
