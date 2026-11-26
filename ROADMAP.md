@@ -14,8 +14,8 @@ is drawn in [docs/media/progress.svg](docs/media/progress.svg) by `tools/progres
 |---|---|---|---|
 | W1 | Data pipeline: convert your own `data.grf`, world catalogue, release guard | P1, P2 and P5 below | done |
 | W2 ([#160](https://github.com/YoshKoz/ro-miyoo/issues/160)) | Full-world device budget: load one map at a time, measure RAM, load time and storage | every map loads on the Miyoo inside the budget below | open |
-| W3 ([#161](https://github.com/YoshKoz/ro-miyoo/issues/161)) | All 526 maps convert, load and link by warp | `mapcheck` and `region_gate` pass for the whole catalogue | 14 maps |
-| W4 ([#162](https://github.com/YoshKoz/ro-miyoo/issues/162)) | All monsters: 516 species, spawns, boss and MVP behaviour | every catalogue spawn line runs | 21 species |
+| W3 ([#161](https://github.com/YoshKoz/ro-miyoo/issues/161)) | All 526 maps convert, load and link by warp | `mapcheck` and `region_gate` pass for the whole catalogue | 25 maps |
+| W4 ([#162](https://github.com/YoshKoz/ro-miyoo/issues/162)) | All monsters: 516 species, spawns, boss and MVP behaviour | every catalogue spawn line runs | 57 species |
 | W5 ([#163](https://github.com/YoshKoz/ro-miyoo/issues/163)) | NPC scripts run from the catalogue (`tools/ro_npc.py`, `engine/npcvm.c`) | every script NPC on a playable map talks and acts | first slice |
 | W6 ([#164](https://github.com/YoshKoz/ro-miyoo/issues/164)) | Quests can be finished, including job-change and access quests | every quest NPC chain completes in a host test | open |
 | W7 ([#165](https://github.com/YoshKoz/ro-miyoo/issues/165)) | All 39 classes and their skills: first, second and transcendent jobs, Super Novice, Gunslinger, Ninja, Taekwon, Star Gladiator, Soul Linker | job change and every skill tested | 21 classes, 31 skills |
@@ -30,12 +30,12 @@ is drawn in [docs/media/progress.svg](docs/media/progress.svg) by `tools/progres
 | RAM budget | under 48 MB resident | [docs/perf-budget.md](docs/perf-budget.md) |
 | RAM measured | 19.0 MiB peak, 57.5–59.6 fps on `prt_fild08`, 8 camera angles (2026-11-13) | docs/perf-budget.md |
 | Free RAM seen | about 27 MB when `/config` was full (2026-11-15 run, blocked) | docs/perf-budget.md |
-| Storage | 14 converted maps = 141.9 MB (decor 111.4 MB, maps 17.3 MB, BGM 8.3 MB); about 10 MB per map, so roughly 5.3 GB for 526 maps | local conversion, 2026-11-19 |
+| Storage | 25 staged maps = 1,369 MB (decor 1,291 MB, maps 36 MB, BGM 26 MB); about 55 MB per map, so roughly 29 GB for 526 maps. The 14-map set on `main` stages 966 MB | `du` of `assets/` after `./build.sh assets`, 2026-11-26 |
 
 The whole world cannot sit in RAM, so W2 means streaming: only the current map in memory, and decor kept under its 6 MiB cache.
-Storage fits a normal SD card, but decor dominates and should shrink before W3 grows past the first regions.
+Decor is 94% of the staged data (eight camera views per billboard), and at ~29 GB the full world needs a large SD card. Shrinking decor is part of W2 and should happen before W3 grows past the first regions.
 
-## Now: first outing, from 14 maps outwards
+## Now: first outing, from 25 maps outwards
 
 The client-data plan, in five phases:
 

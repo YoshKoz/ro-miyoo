@@ -22,7 +22,8 @@ world = json.loads((repo / "catalog/world.json").read_text(encoding="utf-8"))
 rathena = world["reference"]["rathena_commit"][:7]
 MULTI = re.compile(r"_cas\d+$|^nguild_|^pvp_|^gld_dun|^arena_room$|^prt_are_in$|^n_castle$")
 maps = {k: v for k, v in world["maps"].items() if v["status"] == "content" and not MULTI.search(k)}
-SLICE = ["prontera", *[f"prt_fild{i:02d}" for i in range(1, 9)], "prt_in", "izlude", "izlude_in", "prt_church", "prt_castle"]
+SLICE = ["prontera", *[f"prt_fild{i:02d}" for i in range(0, 10)], "prt_in", "izlude", "izlude_in", "prt_church", "prt_castle",
+         "prt_monk", "prt_gld", "prt_maze01", "gef_fild01", "gef_fild02", "mjolnir_09", "mjolnir_10", "mjolnir_11", "moc_fild01"]
 sl = [maps[k] for k in SLICE]
 next_ring = sorted({w[2] for m in sl for w in m["warps_out"]} & maps.keys() - set(SLICE))
 
@@ -145,8 +146,8 @@ t(PAD, y, "P1, P2 and P5 are met. N2 waits on art source files (#137); P3 RAM an
 
 y = section(y + 56, f"World vs catalogue ({len(maps)} single-player maps)", f"{world_pct:.1f}%")
 y = rows(y, world_rows)
-t(PAD, y + 4, f"Playable: prontera, prt_fild01-08, prt_in, izlude, izlude_in, prt_church, prt_castle. "
-              f"{len(next_ring)} more maps are one warp away.", 17, DIM)
+t(PAD, y + 4, f"Playable: Prontera, Izlude, prt_fild00-09 and their interiors, plus the first Geffen, Mjolnir and Morroc "
+              f"fields. {len(next_ring)} more maps are one warp away.", 17, DIM)
 
 y = section(y + 62, f"Jobs and skills ({len(JOBS)} pre-renewal classes)", f"{job_pct:.1f}%")
 y = rows(y, job_rows)
@@ -158,7 +159,7 @@ t(PAD, y + 30, "a skill name in the engine source is an upper bound for a workin
 y = section(y + 86, "Device limits (Miyoo Mini Plus)")
 for line in ("Hardware: Cortex-A7 2 x 1.2 GHz, 128 MB DDR3, 640x480, microSD; software rendering.",
              "RAM: budget under 48 MB resident. Last device run 19.0 MiB peak, 57.5-59.6 fps on prt_fild08 (2026-11-13).",
-             f"Storage: 14 converted maps = 141.9 MB (decor 111.4 MB). At ~10.1 MB per map {len(maps)} maps are ~{141.9 / 14 * len(maps) / 1000:.1f} GB.",
+             f"Storage: 25 staged maps = 1,369 MB (decor 1,291 MB). At ~55 MB per map {len(maps)} maps are ~{1369 / 25 * len(maps) / 1000:.0f} GB.",
              "Open: map-load time and RAM with many maps on the device are not measured yet (#132)."):
     t(PAD, y, escape(line), 17.5)
     y += 28

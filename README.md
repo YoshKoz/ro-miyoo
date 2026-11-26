@@ -6,7 +6,7 @@
 
 An offline port of pre-renewal **Ragnarok Online** for the Miyoo Mini Plus running Onion. It is a C99 engine with a
 software renderer (640×480 RGB565, no server, no network, no OpenGL). The goal is the whole single-player pre-renewal
-game, all 39 job classes included; 14 of its 526 maps are playable today. This is an alpha.
+game, all 39 job classes included; 25 of its 526 maps are playable today. This is an alpha.
 
 [Install](#install--no-compiling-required) · [Build from source](BUILD.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -78,7 +78,8 @@ camera, right Ctrl/Q save and quit. Interactive launches open character selectio
 
 ## What works today
 
-- **Content:** 14 maps (`prontera`, `prt_fild01`..`08`, `prt_in`, `izlude`, `izlude_in`, `prt_church`, `prt_castle`), 20 monsters,
+- **Content:** 25 maps (`prontera`, `prt_fild00`..`09`, `prt_in`, `izlude`, `izlude_in`, `prt_church`, `prt_castle`, `prt_monk`,
+  `prt_gld`, `prt_maze01`, `gef_fild01`..`02`, `mjolnir_09`..`11`, `moc_fild01`), 57 monsters,
   shopkeepers, portals, decor, item icons and sound, eight camera angles.
 - **Play:** monster AI, drops, potions, Bash, buying and selling, base/job experience, stat points, Items/Status/Look menus,
   all seven equipment slots, Kafra storage and job-change prompts.

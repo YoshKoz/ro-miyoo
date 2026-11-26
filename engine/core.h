@@ -22,7 +22,7 @@
 #define RO_MAX_STAT 99
 #define RO_MAX_DROPS 8
 #define RO_MAX_MOB_DEFS 64
-#define RO_MAX_ITEM_DEFS 256
+#define RO_MAX_ITEM_DEFS 1024   /* items.rdb holds every drop/shop item of the converted maps: 377 for the 25-map set */
 #define RO_NAME_LEN 24
 
 /* Starter weapon: Knife (id 1201), ATK 17, weapon level 1 -- rAthena db/pre-re/item_db_equip.yml */
