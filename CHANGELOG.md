@@ -1,5 +1,7 @@
 # Changelog
 
+- De knoptest controleert Bash bij een treffer én bij een misser, inclusief schade, SP en wachttijd (#170).
+
 ## 2026-11-24 — release-guard weigert NPC-scripts (#141)
 
 - `tools/release_guard.py` weigert nu ook `.rnpc` (NPC-scripts die `tools/ro_npc.py` uit rAthena compileert). De release-ZIP bevat dus nooit scripttekst; spelers maken die zelf met `tools/ro_assets.sh`. rAthena en deze engine zijn allebei GPL-3.0.

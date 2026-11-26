@@ -265,9 +265,22 @@ static void step(RoWorld *w) {
     case BASH:
         p->hp = p->max_hp;
         if (t == 0) { put_monster(w, 40); p->sp = p->max_sp; p->skill_cd = 0; }
-        if (t == 2) { sp0 = p->sp; mon_hp0 = w->mons[0].hp; press(SDLK_LSHIFT); }
+        if (t == 2 || t == 65) {
+            /* Keep the enemy and the roll independent of the town spawn and earlier input. */
+            put_monster(w, 40);
+            w->mons[0].mlevel = 1;
+            w->mons[0].agi = p->hit + 29;   /* base accuracy 50% */
+            w->mons[0].luk = p->cri;        /* exclude a critical hit */
+            w->mons[0].attack_cd = 100;
+            w->rng = t == 2 ? 2u : 13u;     /* first roll 38 or 97 out of 100 */
+            p->sp = p->max_sp;
+            sp0 = p->sp;
+            mon_hp0 = w->mons[0].hp;
+            press(SDLK_LSHIFT);
+        }
         if (t == 3) {
-            check(p->sp == sp0 - RO_BASH_SP && p->skill_cd == RO_BASH_CD && strncmp(p->msg, "Bash", 4) == 0,
+            check(p->sp == sp0 - RO_BASH_SP && p->skill_cd == RO_BASH_CD && w->mons[0].hp < mon_hp0 &&
+                      strncmp(p->msg, "Bash", 4) == 0,
                   "X casts Bash (-8 SP)", "sp %d->%d cd=%d mon hp %d->%d msg=\"%s\"", sp0, p->sp, p->skill_cd,
                   mon_hp0, w->mons[0].hp, p->msg);
             shot("04_bash");
@@ -275,8 +288,13 @@ static void step(RoWorld *w) {
             press(SDLK_LSHIFT);
         }
         if (t == 4) check(p->sp == sp0, "X ignored during cooldown", "sp %d->%d cd=%d", sp0, p->sp, p->skill_cd);
-        if (t == 80) { p->sp = RO_BASH_SP - 1; press(SDLK_LSHIFT); }
-        if (t == 81) {
+        if (t == 66)
+            check(p->sp == sp0 - RO_BASH_SP && p->skill_cd == RO_BASH_CD && w->mons[0].hp == mon_hp0 &&
+                      strcmp(p->msg, "You missed Poring.") == 0,
+                  "X misses but spends SP", "sp %d->%d cd=%d hp %d->%d msg=\"%s\"", sp0, p->sp, p->skill_cd,
+                  mon_hp0, w->mons[0].hp, p->msg);
+        if (t == 130) { p->sp = RO_BASH_SP - 1; press(SDLK_LSHIFT); }
+        if (t == 131) {
             check(strncmp(p->msg, "Not enough SP", 13) == 0, "X without SP", "msg=\"%s\"", p->msg);
             next_phase();
         }
