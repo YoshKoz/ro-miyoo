@@ -13,14 +13,14 @@ is drawn in [docs/media/progress.svg](docs/media/progress.svg) by `tools/progres
 | Step | What | Done when | Status |
 |---|---|---|---|
 | W1 | Data pipeline: convert your own `data.grf`, world catalogue, release guard | P1, P2 and P5 below | done |
-| W2 | Full-world device budget: load one map at a time, measure RAM, load time and storage | every map loads on the Miyoo inside the budget below | open |
-| W3 | All 526 maps convert, load and link by warp | `mapcheck` and `region_gate` pass for the whole catalogue | 14 maps |
-| W4 | All monsters: 516 species, spawns, boss and MVP behaviour | every catalogue spawn line runs | 21 species |
-| W5 | NPC scripts run from the catalogue (`tools/ro_npc.py`, `engine/npcvm.c`) | every script NPC on a playable map talks and acts | first slice |
-| W6 | Quests can be finished, including job-change and access quests | every quest NPC chain completes in a host test | open |
-| W7 | All 39 classes and their skills: first, second and transcendent jobs, Super Novice, Gunslinger, Ninja, Taekwon, Star Gladiator, Soul Linker | job change and every skill tested | 21 classes, 31 skills |
-| W8 | Items and systems: equipment, cards, refining, status effects, crafting, pets | the item database loads in full | partly |
-| W9 | Full-world release (ZIP without client data) | one verified candidate on the device | open |
+| W2 ([#160](https://github.com/YoshKoz/ro-miyoo/issues/160)) | Full-world device budget: load one map at a time, measure RAM, load time and storage | every map loads on the Miyoo inside the budget below | open |
+| W3 ([#161](https://github.com/YoshKoz/ro-miyoo/issues/161)) | All 526 maps convert, load and link by warp | `mapcheck` and `region_gate` pass for the whole catalogue | 14 maps |
+| W4 ([#162](https://github.com/YoshKoz/ro-miyoo/issues/162)) | All monsters: 516 species, spawns, boss and MVP behaviour | every catalogue spawn line runs | 21 species |
+| W5 ([#163](https://github.com/YoshKoz/ro-miyoo/issues/163)) | NPC scripts run from the catalogue (`tools/ro_npc.py`, `engine/npcvm.c`) | every script NPC on a playable map talks and acts | first slice |
+| W6 ([#164](https://github.com/YoshKoz/ro-miyoo/issues/164)) | Quests can be finished, including job-change and access quests | every quest NPC chain completes in a host test | open |
+| W7 ([#165](https://github.com/YoshKoz/ro-miyoo/issues/165)) | All 39 classes and their skills: first, second and transcendent jobs, Super Novice, Gunslinger, Ninja, Taekwon, Star Gladiator, Soul Linker | job change and every skill tested | 21 classes, 31 skills |
+| W8 ([#166](https://github.com/YoshKoz/ro-miyoo/issues/166)) | Items and systems: equipment, cards, refining, status effects, crafting, pets | the item database loads in full | partly |
+| W9 ([#167](https://github.com/YoshKoz/ro-miyoo/issues/167)) | Full-world release (ZIP without client data) | one verified candidate on the device | open |
 
 ### Device limits
 
