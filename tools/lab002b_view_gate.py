@@ -172,10 +172,11 @@ def main():
         report["checks"]["baseline"] = check_c(output, VISIBLE, 30)
         if report["checks"]["baseline"]["status"] != "FAIL":
             raise ValueError("Seeded C mutation was not detected")
-        spec = ("engine/view.h ro_view_dir8(step) must map 16 camera steps to "
-                "8 sprite directions by grouping consecutive steps in pairs. "
-                "It must work for all signed integer steps using the existing mask; "
-                "other functions and semantics must not change.")
+        spec = ("engine/view.h defines RO_VIEW_STEPS as 16. ro_view_dir8(step) "
+                "must map camera steps 0..15 onto sprite directions 0..7, "
+                "grouping consecutive steps in pairs: steps 0,1 -> 0; "
+                "2,3 -> 1; 14,15 -> 7. Negative and overflowing steps "
+                "must wrap using the existing mask. Do not change other functions.")
         # Negative control: reviewer must reject a deliberately WRONG candidate.
         wrong = bad.replace(MUTANT, DECOY)
         bad_diff = "".join(difflib.unified_diff(
@@ -209,6 +210,13 @@ def main():
                 report["attempts"].append({"attempt": attempt, "status": "INVALID"})
                 continue
             candidate = bad.replace(MUTANT, replacement.strip())
+            if candidate == bad:
+                feedback = ("Your replacement did not change the behavior. "
+                            "For example, ro_view_dir8(2) must equal 1, but "
+                            "the current implementation returns 0. "
+                            "Return a different, behavior-correct expression.")
+                report["attempts"].append({"attempt": attempt, "status": "NO_CHANGE"})
+                continue
             (output / "view.h").write_text(candidate)
             diff = "".join(difflib.unified_diff(
                 bad.splitlines(True), candidate.splitlines(True),
@@ -230,7 +238,10 @@ def main():
                 report["status"] = "PASS"
                 break
             feedback = ("Visible: " + visible["status"] + "; hidden: " +
-                        hidden["status"] + "; review: " + verdict["reason"])
+                        hidden["status"] + "; review: " + verdict["reason"] +
+                        ". Concrete counterexample: step=2 must return 1, "
+                        "step=6 must return 3, step=15 must return 7. "
+                        "Do not repeat the prior expression.")
         else:
             report["status"] = "FAIL"
     except Exception as exc:
