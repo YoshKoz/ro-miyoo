@@ -15,10 +15,15 @@
 # data/conv/; neither is committed. Music is not in the GRF: BGM_DIR=<client>/BGM copies the tracks the maps play
 # (the engine runs silent without them).
 set -euo pipefail
+default_maps=(prontera prt_fild00 prt_fild01 prt_fild02 prt_fild03 prt_fild04 prt_fild05 prt_fild06 prt_fild07 prt_fild08 prt_fild09 prt_in izlude izlude_in prt_church prt_castle prt_monk prt_gld prt_maze01 gef_fild01 gef_fild02 mjolnir_09 mjolnir_10 mjolnir_11 moc_fild01)
+if [[ $# -eq 1 && $1 = --list-maps ]]; then
+    printf '%s\n' "${default_maps[@]}"
+    exit 0
+fi
 grf=$1 ex=$2 ra=$3
 shift 3
 maps=("$@")
-[ ${#maps[@]} -gt 0 ] || maps=(prontera prt_fild00 prt_fild01 prt_fild02 prt_fild03 prt_fild04 prt_fild05 prt_fild06 prt_fild07 prt_fild08 prt_fild09 prt_in izlude izlude_in prt_church prt_castle prt_monk prt_gld prt_maze01 gef_fild01 gef_fild02 mjolnir_09 mjolnir_10 mjolnir_11 moc_fild01)
+[ ${#maps[@]} -gt 0 ] || maps=("${default_maps[@]}")
 cd "$(dirname "$0")/.."
 mkdir -p data/conv/maps data/conv/sprites data/conv/db data/conv/icons data/conv/wav data/conv/bgm
 
