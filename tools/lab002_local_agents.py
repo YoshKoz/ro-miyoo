@@ -31,14 +31,21 @@ def api(root, endpoint, data=None, timeout=600):
 def model_call(root, model, prompt, context, timeout):
     started = time.monotonic()
     reply = api(root, "/api/chat", {
-        "model": model, "stream": False, "format": "json", "keep_alive": "0",
+        "model": model, "stream": False, "format": "json", "think": False, "keep_alive": "0",
         "options": {"temperature": 0, "num_ctx": context, "num_predict": 3000},
         "messages": [
             {"role": "system", "content": "Return one JSON object only, without markdown."},
             {"role": "user", "content": prompt},
         ],
     }, timeout)
-    result = json.loads(reply["message"]["content"])
+    message = reply.get("message") or {}
+    content = message.get("content") or ""
+    if not content.strip():
+        raise ValueError(f"{model} returned empty content: done_reason={reply.get('done_reason')!r}, thinking_chars={len(message.get('thinking') or '')}, eval_count={reply.get('eval_count')!r}")
+    try:
+        result = json.loads(content)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{model} returned non-JSON content: {content[:240]!r}") from exc
     metrics = {k: reply.get(k) for k in (
         "prompt_eval_count", "eval_count", "total_duration", "load_duration",
         "prompt_eval_duration", "eval_duration")}
