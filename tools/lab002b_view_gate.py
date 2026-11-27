@@ -52,7 +52,7 @@ def ask(root, model, prompt, context, timeout, thinking=False):
     reply = call_api(root, "/api/chat", {
         "model": model, "stream": False, "format": "json", "think": thinking,
         "keep_alive": "0", "options": {
-            "temperature": 0, "num_ctx": context, "num_predict": 1800
+            "temperature": 0, "num_ctx": context, "num_predict": 6144 if thinking else 1800
         }, "messages": [
             {"role": "system", "content": "Respond with a JSON object only."},
             {"role": "user", "content": prompt}
@@ -61,7 +61,7 @@ def ask(root, model, prompt, context, timeout, thinking=False):
     message = reply.get("message") or {}
     content = message.get("content") or ""
     if not content.strip():
-        raise ValueError(f"{model}: empty reply, done_reason={reply.get('done_reason')!r}, eval_count={reply.get('eval_count')!r}")
+        raise ValueError(f"{model}: empty reply, done_reason={reply.get('done_reason')!r}, eval_count={reply.get('eval_count')!r}, thinking_chars={len(message.get('thinking') or '')}")
     try:
         answer = json.loads(content)
     except json.JSONDecodeError as exc:
@@ -142,7 +142,7 @@ def main():
     p.add_argument("--coder", default="qwen3.5:9b")
     p.add_argument("--reviewer", default="gemma4:e4b")
     p.add_argument("--ollama", default="http://127.0.0.1:11434")
-    p.add_argument("--context", type=int, default=8192)
+    p.add_argument("--context", type=int, default=16384)
     p.add_argument("--coder-thinking", action="store_true", help="Enable Ollama thinking for Qwen coding requests")
     p.add_argument("--timeout", type=int, default=600)
     # The runner always launches compiled C within Bubblewrap; no unsafe bypass.
