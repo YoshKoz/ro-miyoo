@@ -21,7 +21,6 @@ from datetime import datetime, timezone
 from lab004b_asan_agents import CASES, run_isolated, substitute, write_probe
 from lab002b_view_gate import ask, review, call_api
 
-BASE_REF = "origin/feat/lab004b-asan-multimodule"  # overridden below for actual branch
 BRANCH_REF = "origin/feat/lab-004b-asan-multimodule"
 MAX_CODE = 6000
 
@@ -199,6 +198,13 @@ def candidate_round(worktree, data_dir, case, opts, number):
         dest.write_text(code.rstrip() + "\n")
         # No shell interpolation and no stage-all. Only the single new test.
         git(worktree, "add", "--", rel)
+        # Repository AGENTS.md requires a factual changelog entry.
+        changelog = worktree / "CHANGELOG.md"
+        marker = "- LAB-005: nieuwe, lokaal gegenereerde en met ASan/UBSan getoetste C99-regressietests (proefopstelling)."
+        changelog_text = changelog.read_text()
+        if marker not in changelog_text:
+            changelog.write_text(changelog_text.rstrip() + "\n" + marker + "\n")
+            git(worktree, "add", "--", "CHANGELOG.md")
         git(worktree, "commit", "-m", "test: LAB-005 generated C99 regression " + stem, timeout=90)
         attempt["status"] = "PASS"
         report["status"] = "PASS"
@@ -229,14 +235,11 @@ def main():
             and 1024 <= a.coder_tokens <= 12000):
         p.error("Outside safety bounds for time, cycles, attempts or tokens")
     a.repo = a.repo.expanduser().resolve()
-    root = Path(__file__).resolve().parent
     target = a.output.expanduser().resolve()
     if target.exists():
         p.error("Output directory already exists (resume disabled to prevent mutations)")
     if target == a.repo or a.repo in target.parents:
         p.error("Output must be outside the original source checkout")
-    if target == root or root in target.parents:
-        p.error("Output must be outside the runner's source directory")
     target.mkdir(parents=True)
     report_path = target / "report.json"
     cases_dir = target / "evidence"
