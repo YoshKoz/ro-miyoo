@@ -210,7 +210,7 @@ def main():
                 report["attempts"].append({"attempt": attempt, "status": "INVALID"})
                 continue
             candidate = bad.replace(MUTANT, replacement.strip())
-            if candidate == bad:
+            if candidate == bad or re.search(r">>\s*2\b", replacement):
                 feedback = ("Your replacement did not change the behavior. "
                             "For example, ro_view_dir8(2) must equal 1, but "
                             "the current implementation returns 0. "
