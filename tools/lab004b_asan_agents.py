@@ -41,7 +41,7 @@ int main(void) {
   sg_fill(&s,3,3,INT_MAX,INT_MAX,0x1234);
   if(px[15]!=0x1234) return 1;
   for(int i=0;i<15;i++) if(px[i]) return 2;
-  sg_fill(&s,-100,-100,102,102,0x2222);
+  sg_fill(&s,-100,-100,100,100,0x2222);
   for(int i=0;i<16;i++) if(px[i]) return 3;
   return 0;
 }""",
@@ -205,11 +205,11 @@ def one_case(parent, case, opts, report):
         prompt = (
             "You are repairing ONE C99 statement in the RO-Miyoo codebase. "
             "Return JSON with key 'replacement' (a single complete C statement). "
-            "Do not touch other lines.\\nFILE: " + case["file"] +
-            "\\nSPECIFICATION: " + case["spec"] +
-            "\\nBUGGY STATEMENT: " + case["mutant"] +
-            "\\nVISIBLE TEST: " + case["visible"] +
-            "\\nPREVIOUS FEEDBACK: " + feedback
+            "Do not touch other lines.\nFILE: " + case["file"] +
+            "\nSPECIFICATION: " + case["spec"] +
+            "\nBUGGY STATEMENT: " + case["mutant"] +
+            "\nVISIBLE TEST: " + case["visible"] +
+            "\nPREVIOUS FEEDBACK: " + feedback
         )
         answer, usage = ask(opts.ollama, opts.coder, prompt, opts.context,
                             opts.timeout, thinking=True)
