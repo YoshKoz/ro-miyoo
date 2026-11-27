@@ -47,10 +47,10 @@ def call_api(root, route, payload=None, timeout=600):
     with urlopen(request, timeout=timeout) as response:
         return json.load(response)
 
-def ask(root, model, prompt, context, timeout):
+def ask(root, model, prompt, context, timeout, thinking=False):
     start = time.monotonic()
     reply = call_api(root, "/api/chat", {
-        "model": model, "stream": False, "format": "json", "think": False,
+        "model": model, "stream": False, "format": "json", "think": thinking,
         "keep_alive": "0", "options": {
             "temperature": 0, "num_ctx": context, "num_predict": 1800
         }, "messages": [
@@ -67,6 +67,10 @@ def ask(root, model, prompt, context, timeout):
     except json.JSONDecodeError as exc:
         raise ValueError(f"{model}: invalid JSON: {content[:180]!r}") from exc
     return answer, {
+        "think_enabled": thinking,
+        "raw_content": content[:3000],
+        "thinking_chars": len(message.get("thinking") or ""),
+        "done_reason": reply.get("done_reason"),
         "prompt_tokens": reply.get("prompt_eval_count", 0),
         "output_tokens": reply.get("eval_count", 0),
         "wall_s": round(time.monotonic() - start, 3),
@@ -139,6 +143,7 @@ def main():
     p.add_argument("--reviewer", default="gemma4:e4b")
     p.add_argument("--ollama", default="http://127.0.0.1:11434")
     p.add_argument("--context", type=int, default=8192)
+    p.add_argument("--coder-thinking", action="store_true", help="Enable Ollama thinking for Qwen coding requests")
     p.add_argument("--timeout", type=int, default=600)
     # The runner always launches compiled C within Bubblewrap; no unsafe bypass.
     a = p.parse_args()
@@ -200,9 +205,10 @@ def main():
                 "static inline int ro_view_dir8(int step) {\n    " + MUTANT +
                 "\n}\nVISIBLE TEST:\n" + VISIBLE +
                 "\nPREVIOUS FEEDBACK:\n" + feedback,
-                a.context, a.timeout)
+                a.context, a.timeout, thinking=a.coder_thinking)
             report["metrics"]["coder_" + str(attempt)] = metrics
             replacement = answer.get("replacement")
+            report.setdefault("coder_replies", []).append({"attempt": attempt, "replacement": replacement})
             if (not isinstance(replacement, str) or
                     not re.fullmatch(r"return [A-Za-z0-9_ ()&|^<>+*/%\-]{1,140};", replacement.strip()) or
                     "#" in replacement or "{" in replacement or "}" in replacement):
