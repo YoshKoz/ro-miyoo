@@ -169,7 +169,7 @@ def main():
             report["metrics"]["coder_" + str(attempt)] = metrics
             replacement = answer.get("replacement")
             if (not isinstance(replacement, str) or
-                    not re.fullmatch(r"return [^;\n]{1,140};", replacement.strip()) or
+                    not re.fullmatch(r"return [A-Za-z0-9_ ()&|^<>+*/%\-]{1,140};", replacement.strip()) or
                     "#" in replacement or "{" in replacement or "}" in replacement):
                 feedback = "Invalid single-line C return expression."
                 report["attempts"].append({"attempt": attempt, "status": "INVALID"})
