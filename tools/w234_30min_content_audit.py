@@ -436,8 +436,17 @@ class Runner:
                 except (ValueError, KeyError) as exc:
                     output_issue(self.results["findings"], 161, "Mapcheck report malformed",
                                  str(exc), "Fix report parsing before claiming complete map validation", str(checkpath))
-            # Region gate is meaningful only on a complete scoped connected region.
-            if (self.work / "data/conv/maps").is_dir():
+            # Real region reachability across the first playable town/field/interior.
+            cmaps = self.work / "data/conv/maps"
+            if cmaps.is_dir() and all((cmaps / (m + ".rmap")).is_file() and
+                   (cmaps / (m + ".rinfo")).is_file()
+                   for m in ("prontera", "prt_fild08", "prt_in")):
+                self.step("MAP-01 real Prontera warp reachability and return paths",
+                          ["python3", "tools/region_gate.py", "--maps-dir", "data/conv/maps",
+                           "--start", "prontera", "prontera", "prt_fild08", "prt_in",
+                           "--out", str(self.out / "region_gate.json")],
+                          duration=120)
+            if cmaps.is_dir():
                 self.step("MAP-01 generate camera/monster work queue", ["python3", "tools/roadmap_map_matrix.py", "--catalog", "catalog/world.json", "--conv", "data/conv", "--out", str(self.out / "map_queue.json")],
                           duration=30, required=lambda: (self.work / "tools/roadmap_map_matrix.py").is_file())
         else:
@@ -522,7 +531,7 @@ def main():
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--minutes", type=int, default=30)
     ap.add_argument("--frame-ms", type=int, default=11500)
-    ap.add_argument("--ref", default="origin/feat/autonomous-team-roadmap-delivery",
+    ap.add_argument("--ref", default="origin/feat/w234-thirty-minute-content-audit",
                     help="Existing git ref to audit in isolated worktree")
     a = ap.parse_args()
     if not 5 <= a.minutes <= 30 or not 11000 <= a.frame_ms <= 30000:
