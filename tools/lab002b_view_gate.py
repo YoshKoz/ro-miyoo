@@ -279,7 +279,7 @@ def main():
     except Exception as exc:
         report["error"] = str(exc)
     finally:
-        report["escalation_required"] = report["status"] != "PASS"
+        report["escalation_required"] = report["status"] not in ("PASS", "REVIEWER_CONTROLS_PASS")
         report["tokens_total"] = sum(
             (m.get("prompt_tokens") or 0) + (m.get("output_tokens") or 0)
             for m in report["metrics"].values())
