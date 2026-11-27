@@ -17,7 +17,7 @@ import time
 from lab002b_view_gate import ask, review, call_api
 
 # Restrict generated text to simple C statements. Keep '-' explicitly in set.
-SAFE_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ ()&|^<>+*/%~!,.;=\\\"\'")
+SAFE_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ ()&|^<>+*/%~!,.;=-" + chr(34) + chr(39))
 
 CASES = (
     {
