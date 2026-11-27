@@ -122,13 +122,13 @@ def check_c(directory, source, timeout):
             "stage": "execute", "exit_code": run.returncode,
             "details": (run.stdout + run.stderr)[-3000:]}
 
-def review(root, model, spec, diff, context, timeout):
+def review(root, model, spec, diff, context, timeout, thinking=False):
     answer, metric = ask(root, model,
         "You are a strict independent C99 reviewer. Do not assume tests passed. "
         "Check the proposed patch against the specification. Return JSON with "
         "approved (boolean), findings (array of strings), reason (string).\n"
         "SPECIFICATION:\n" + spec + "\nPATCH:\n" + diff,
-        context, timeout)
+        context, timeout, thinking=thinking)
     if (type(answer.get("approved")) is not bool or
             not isinstance(answer.get("findings"), list) or
             not isinstance(answer.get("reason"), str)):
@@ -144,6 +144,8 @@ def main():
     p.add_argument("--ollama", default="http://127.0.0.1:11434")
     p.add_argument("--context", type=int, default=16384)
     p.add_argument("--coder-thinking", action="store_true", help="Enable Ollama thinking for Qwen coding requests")
+    p.add_argument("--reviewer-thinking", action="store_true", help="Enable reasoning for reviewer requests")
+    p.add_argument("--reviewer-only", action="store_true", help="Run reviewer negative/positive controls without coder")
     p.add_argument("--timeout", type=int, default=600)
     # The runner always launches compiled C within Bubblewrap; no unsafe bypass.
     a = p.parse_args()
@@ -188,7 +190,8 @@ def main():
             bad.splitlines(True), wrong.splitlines(True),
             fromfile="a/engine/view.h", tofile="b/engine/view.h"))
         decoy_review, metrics = review(
-            a.ollama, a.reviewer, spec, bad_diff, a.context, a.timeout)
+            a.ollama, a.reviewer, spec, bad_diff, a.context, a.timeout,
+            thinking=a.reviewer_thinking)
         report["metrics"]["negative_review"] = metrics
         report["checks"]["negative_control"] = {
             "rejected": not decoy_review["approved"], "review": decoy_review}
@@ -202,13 +205,17 @@ def main():
             bad.splitlines(True), reference.splitlines(True),
             fromfile="a/engine/view.h", tofile="b/engine/view.h"))
         positive_review, positive_metrics = review(
-            a.ollama, a.reviewer, spec, reference_diff, a.context, a.timeout)
+            a.ollama, a.reviewer, spec, reference_diff, a.context, a.timeout,
+            thinking=a.reviewer_thinking)
         report["metrics"]["positive_review"] = positive_metrics
         report["checks"]["positive_control"] = {
             "approved": positive_review["approved"], "review": positive_review}
         if not positive_review["approved"]:
             report["status"] = "REVIEWER_UNRELIABLE"
             raise ValueError("Reviewer rejected the known-good reference patch")
+        if a.reviewer_only:
+            report["status"] = "REVIEWER_CONTROLS_PASS"
+            return 0
         feedback = ""
         for attempt in range(1, 4):
             answer, metrics = ask(a.ollama, a.coder,
@@ -245,7 +252,8 @@ def main():
             visible = check_c(output, VISIBLE, 30)
             hidden = check_c(output, HIDDEN, 30)
             verdict, review_metrics = review(
-                a.ollama, a.reviewer, spec, diff, a.context, a.timeout)
+                a.ollama, a.reviewer, spec, diff, a.context, a.timeout,
+                thinking=a.reviewer_thinking)
             report["metrics"]["review_" + str(attempt)] = review_metrics
             successful = (visible["status"] == "PASS" and
                           hidden["status"] == "PASS" and verdict["approved"] and bool(diff))
@@ -280,7 +288,7 @@ def main():
         (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps({"status": report["status"],
                           "report": str(output / "report.json")}))
-    return 0 if report["status"] == "PASS" else 1
+    return 0 if report["status"] in ("PASS", "REVIEWER_CONTROLS_PASS") else 1
 
 if __name__ == "__main__":
     sys.exit(main())
