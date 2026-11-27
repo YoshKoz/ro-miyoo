@@ -218,7 +218,7 @@ def one_case(parent, case, opts, report):
                    "coder_usage": usage, "status": "INVALID"}
         record["attempts"].append(attempt)
         if (not isinstance(proposed, str) or not 1 <= len(proposed) <= 300 or
-                "\\n" in proposed or proposed.count(";") != 1 or
+                "\n" in proposed or "{" in proposed or "}" in proposed or proposed.count(";") != 1 or
                 not proposed.strip().endswith(";") or
                 re.search(r"[^A-Za-z0-9_ ()&|^<>+*/%~!,.;=+\\-\\\"']", proposed)):
             feedback = "Output must be exactly one valid C statement."
