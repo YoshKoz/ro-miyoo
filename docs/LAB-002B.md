@@ -16,7 +16,7 @@ The runner requires:
 
 ## Execution
 
-Run **only inside a dedicated low-privilege development VM/container**, not on an unrestricted machine with credentials. The program compiles and executes model-produced C; a timeout and restricted syntax are **not security isolation**.
+The runner now invokes Bubblewrap for **both compilation and execution**. Bubblewrap exposes read-only system toolchain directories and one writable disposable work directory, with no network. Use a dedicated low-privilege environment when practical; sandboxing reduces risk but is not a guarantee against kernel vulnerabilities.
 
 Within the isolated environment with local Ollama reachable and a checked-out RO-Miyoo repository available read-only:
 
@@ -28,9 +28,9 @@ python3 tools/lab002b_view_gate.py \
   --unsafe-local-execution
 ```
 
-The `--unsafe-local-execution` flag is intentionally required. It acknowledges the runner is executing generated C and **does not make the execution safe**. If an isolated execution environment is not ready, report NOT RUN and configure it first.
+The runner refuses to start without Bubblewrap and GCC, and performs a known-good sandbox compiler preflight before running the deliberately broken baseline. There is no unsafe bypass. Avoid running on a privileged host, and inspect results before publishing.
 
-The script requires `cc`, Python 3, Ollama with both named models, and the repository containing `engine/view.h`.
+The script requires `bwrap`, `/usr/bin/gcc`, Python 3, Ollama with both named models, and the repository containing `engine/view.h`.
 
 ## Interpretation
 
