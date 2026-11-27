@@ -47,12 +47,12 @@ def call_api(root, route, payload=None, timeout=600):
     with urlopen(request, timeout=timeout) as response:
         return json.load(response)
 
-def ask(root, model, prompt, context, timeout, thinking=False):
+def ask(root, model, prompt, context, timeout, thinking=False, num_predict=None):
     start = time.monotonic()
     reply = call_api(root, "/api/chat", {
         "model": model, "stream": False, "format": "json", "think": thinking,
         "keep_alive": "0", "options": {
-            "temperature": 0, "num_ctx": context, "num_predict": 6144 if thinking else 1800
+            "temperature": 0, "num_ctx": context, "num_predict": num_predict if num_predict is not None else (6144 if thinking else 1800)
         }, "messages": [
             {"role": "system", "content": "Respond with a JSON object only."},
             {"role": "user", "content": prompt}
