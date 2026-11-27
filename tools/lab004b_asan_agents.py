@@ -16,6 +16,9 @@ import sys
 import time
 from lab002b_view_gate import ask, review, call_api
 
+# Restrict generated text to simple C statements. Keep '-' explicitly in set.
+SAFE_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ ()&|^<>+*/%~!,.;=\\\"\'")
+
 CASES = (
     {
         "id": "gfx-clip-memory",
@@ -207,7 +210,10 @@ def one_case(parent, case, opts, report):
     lines_after = mutant[loc + len(case["mutant"]):].splitlines()
     source_context = "\n".join(lines_before[-9:] + [case["mutant"]] + lines_after[:9])
     feedback = ""
-    for i in range(1, opts.attempts + 1):
+    cached = (opts.replay_cases.get(name) if opts.replay_cases else None)
+    if cached:
+        record["replayed"] = True
+    for i in range(1, 2 if cached else opts.attempts + 1):
         # The model sees only the mutated statement and visible tests, not the
         # original statement or hidden tests; synthetic state is not persisted.
         prompt = (
@@ -220,8 +226,16 @@ def one_case(parent, case, opts, report):
             "\nVISIBLE TEST: " + case["visible"] +
             "\nPREVIOUS FEEDBACK: " + feedback
         )
-        answer, usage = ask(opts.ollama, opts.coder, prompt, opts.context,
-                            opts.timeout, thinking=True, num_predict=opts.coder_tokens)
+        if cached:
+            previous = next((v for v in cached.get("attempts", [])
+                             if isinstance(v.get("replacement"), str)), None)
+            if not previous:
+                raise ValueError("No previous coder candidate available for replay: " + name)
+            answer = {"replacement": previous["replacement"]}
+            usage = previous.get("coder_usage", {})
+        else:
+            answer, usage = ask(opts.ollama, opts.coder, prompt, opts.context,
+                                opts.timeout, thinking=True, num_predict=opts.coder_tokens)
         proposed = answer.get("replacement")
         attempt = {"number": i, "replacement": proposed,
                    "coder_usage": usage, "status": "INVALID"}
@@ -229,7 +243,7 @@ def one_case(parent, case, opts, report):
         if (not isinstance(proposed, str) or not 1 <= len(proposed) <= 300 or
                 "\n" in proposed or "{" in proposed or "}" in proposed or proposed.count(";") != 1 or
                 not proposed.strip().endswith(";") or
-                re.search(r"[^A-Za-z0-9_ ()&|^<>+*/%~!,.;=+\\-\\\"']", proposed)):
+                any(ch not in SAFE_CHARS for ch in proposed)):
             feedback = "Output must be exactly one valid C statement."
             continue
         proposed = proposed.strip()
@@ -280,8 +294,17 @@ def main():
                    help="Maximum output tokens including hidden thinking for each Qwen repair")
     p.add_argument("--timeout", type=int, default=600)
     p.add_argument("--attempts", type=int, default=2)
+    p.add_argument("--replay-report", type=Path,
+                   help="Revalidate prior model proposals against C tests and reviewer without recoding")
     a = p.parse_args()
     a.repo = a.repo.expanduser().resolve()
+    a.replay_cases = None
+    if a.replay_report:
+        # Prior versions wrote a literal backslash-n suffix; raw_decode handles both.
+        previous, _ = json.JSONDecoder().raw_decode(a.replay_report.expanduser().read_text())
+        if previous.get("lab") != "LAB-004B" or previous.get("coder") != a.coder:
+            p.error("Replay report must originate from LAB-004B and the same coder")
+        a.replay_cases = {c["id"]: c for c in previous["cases"]}
     if a.attempts < 1 or a.attempts > 3:
         p.error("--attempts must be between 1 and 3")
     if not 1024 <= a.coder_tokens <= 16384:
@@ -293,7 +316,8 @@ def main():
     report = {"lab": "LAB-004B", "status": "BLOCKED",
               "started_at": time.time(), "premium_calls": 0,
               "coder": a.coder, "reviewer": a.reviewer,
-              "coder_token_limit": a.coder_tokens, "cases": []}
+              "coder_token_limit": a.coder_tokens, "cases": [],
+              "replay_report": str(a.replay_report) if a.replay_report else None}
     try:
         if not shutil.which("bwrap") or not Path("/usr/bin/gcc").exists():
             raise ValueError("Bubblewrap and GCC mandatory; no unsafe fallback")
