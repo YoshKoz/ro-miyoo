@@ -294,6 +294,8 @@ def main():
                           "reason": type(exc).__name__ + ": " + str(exc)}
             report["cycles"].append(result)
             if result["status"] == "BLOCKED":
+                report["status"] = "BLOCKED"
+                record(report_path, report)
                 log("Stopping: blocked cycle: " + str(result.get("reason")))
                 break
             if result["status"] == "PASS":
