@@ -150,9 +150,23 @@ def candidate_round(worktree, data_dir, case, opts, number):
             "\nBASELINE REGRESSION EXAMPLE: " + case["visible"] +
             "\nPREVIOUS FEEDBACK: " + feedback
         )
-        answer, usage = ask(opts.ollama, opts.coder, prompt, opts.context,
-                            opts.timeout, thinking=True,
-                            num_predict=opts.coder_tokens)
+        try:
+            answer, usage = ask(opts.ollama, opts.coder, prompt, opts.context,
+                                opts.timeout, thinking=True,
+                                num_predict=opts.coder_tokens)
+        except ValueError as exc:
+            # Empty JSON after exhausting reasoning tokens is a model output
+            # failure: allow the next bounded attempt/cycle, not a fatal halt.
+            msg = str(exc)
+            report["attempts"].append({
+                "number": attempt_num, "status": "NO_MODEL_OUTPUT",
+                "reason": msg[:500]})
+            if "empty reply" not in msg and "invalid JSON" not in msg:
+                report["status"] = "BLOCKED"
+                report["reason"] = msg[:500]
+                break
+            feedback = "Your previous response was empty or invalid JSON. Return a short valid JSON object containing C source code."
+            continue
         code = answer.get("code")
         attempt = {"number": attempt_num, "coder": usage, "status": "INVALID"}
         report["attempts"].append(attempt)
