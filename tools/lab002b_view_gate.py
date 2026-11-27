@@ -5,6 +5,8 @@ import difflib
 import json
 from pathlib import Path
 import re
+import shutil
+import resource
 import subprocess
 import sys
 import time
@@ -71,20 +73,47 @@ def ask(root, model, prompt, context, timeout):
         "load_ns": reply.get("load_duration", 0)
     }
 
+def sandbox_command(directory, command):
+    """Expose only system toolchains and one disposable working directory."""
+    work = str(directory.resolve())
+    prefix = [
+        "bwrap", "--unshare-user", "--unshare-pid", "--unshare-net",
+        "--unshare-ipc", "--unshare-uts", "--die-with-parent",
+        "--new-session", "--cap-drop", "ALL",
+        "--ro-bind", "/usr", "/usr",
+        "--ro-bind-try", "/lib", "/lib",
+        "--ro-bind-try", "/lib64", "/lib64",
+        "--ro-bind-try", "/bin", "/bin",
+        "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
+        "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
+        "--bind", work, "/work", "--chdir", "/work",
+        "--clearenv", "--setenv", "PATH", "/usr/bin:/bin",
+        "--setenv", "HOME", "/work", "--setenv", "TMPDIR", "/tmp",
+        "--"
+    ]
+    return prefix + command
+
+def limit_resources():
+    resource.setrlimit(resource.RLIMIT_CPU, (25, 30))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (16 * 1024 * 1024, 16 * 1024 * 1024))
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+def sandbox_run(directory, command, timeout):
+    return subprocess.run(sandbox_command(directory, command), cwd=directory,
+                          capture_output=True, text=True, timeout=timeout,
+                          preexec_fn=limit_resources)
+
 def check_c(directory, source, timeout):
-    # This executes generated code; use only in a dedicated low-privilege
-    # development VM or container. Timeouts are NOT a security sandbox.
+    # Both compilation AND generated program execution are isolated.
     (directory / "check.c").write_text(source)
-    binary = directory / "check.bin"
-    cmd = ["cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-O0",
-           "-I", str(directory), str(directory / "check.c"), "-lm",
-           "-o", str(binary)]
-    comp = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    binary = "/work/check.bin"
+    cmd = ["/usr/bin/gcc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-O0",
+           "-I", "/work", "/work/check.c", "-lm", "-o", binary]
+    comp = sandbox_run(directory, cmd, timeout)
     if comp.returncode:
         return {"status": "FAIL", "stage": "compile",
                 "details": (comp.stdout + comp.stderr)[-3000:]}
-    run = subprocess.run([str(binary)], cwd=directory, capture_output=True,
-                         text=True, timeout=timeout)
+    run = sandbox_run(directory, [binary], timeout)
     return {"status": "PASS" if run.returncode == 0 else "FAIL",
             "stage": "execute", "exit_code": run.returncode,
             "details": (run.stdout + run.stderr)[-3000:]}
@@ -111,13 +140,12 @@ def main():
     p.add_argument("--ollama", default="http://127.0.0.1:11434")
     p.add_argument("--context", type=int, default=8192)
     p.add_argument("--timeout", type=int, default=600)
-    p.add_argument("--unsafe-local-execution", action="store_true",
-                   help="Explicit consent to compile/execute untrusted generated C in your isolated VM/container")
+    # The runner always launches compiled C within Bubblewrap; no unsafe bypass.
     a = p.parse_args()
     output = a.output.expanduser().resolve()
     repo = a.repo.expanduser().resolve()
-    if not a.unsafe_local_execution:
-        p.error("Refusing to execute generated C outside an explicitly authorized isolated VM/container. Supply --unsafe-local-execution only there.")
+    if not shutil.which("bwrap") or not Path("/usr/bin/gcc").is_file():
+        p.error("Bubblewrap and /usr/bin/gcc are required; refusing unsandboxed execution")
     if output.exists() and any(output.iterdir()):
         p.error("Output directory must be empty")
     output.mkdir(parents=True, exist_ok=True)
@@ -133,6 +161,12 @@ def main():
         for model in (a.coder, a.reviewer):
             if model not in models:
                 raise ValueError("Model not installed: " + model)
+        # Fail closed if Bubblewrap/compilation cannot run, before the seeded FAIL test.
+        (output / "view.h").write_text(source)
+        report["checks"]["sandbox_preflight"] = check_c(output, VISIBLE, 30)
+        if report["checks"]["sandbox_preflight"]["status"] != "PASS":
+            raise ValueError("Sandbox preflight failed: " +
+                             str(report["checks"]["sandbox_preflight"]))
         bad = source.replace(BEFORE, MUTANT)
         (output / "view.h").write_text(bad)
         report["checks"]["baseline"] = check_c(output, VISIBLE, 30)
