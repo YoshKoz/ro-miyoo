@@ -1,5 +1,7 @@
 # Changelog
 
+- W2/W3/W4: added a bounded 30-minute real-content map, camera, monster, asset integrity and host-memory audit with unit checks and local evidence handoff; actual Miyoo device tests NOT RUN.
+
 - W2/W3/W4: added an outcome-first autonomous team contract and read-only map/camera/monster audit work-queue generator; game runtime behavior unchanged, device checks NOT RUN.
 
 ## 2026-11-26 — W3: 11 kaarten erbij, 25 in totaal (#161)
