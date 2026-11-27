@@ -319,7 +319,7 @@ def main():
         report["case_results"] = {c["id"]: c["status"] for c in report["cases"]}
         report["escalation_required"] = report["status"] != "PASS"
         (directory / "report.json").write_text(
-            json.dumps(report, indent=2, ensure_ascii=False) + "\\n")
+            json.dumps(report, indent=2, ensure_ascii=False) + "\n")
         print(json.dumps({"status": report["status"],
                           "report": str(directory / "report.json"),
                           "case_results": report["case_results"]}))
