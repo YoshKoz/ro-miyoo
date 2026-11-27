@@ -42,7 +42,8 @@ int main(void) {
   if(px[15]!=0x1234) return 1;
   for(int i=0;i<15;i++) if(px[i]) return 2;
   sg_fill(&s,-100,-100,100,100,0x2222);
-  for(int i=0;i<16;i++) if(px[i]) return 3;
+  for(int i=0;i<15;i++) if(px[i]) return 3;
+  if(px[15]!=0x1234) return 4;
   return 0;
 }""",
     },
