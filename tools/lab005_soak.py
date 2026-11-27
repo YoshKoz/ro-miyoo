@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from lab004b_asan_agents import CASES, run_isolated, substitute, write_probe
 from lab002b_view_gate import ask, review, call_api
 
-BRANCH_REF = "origin/feat/lab-004b-asan-multimodule"
+BRANCH_REF = "origin/feat/lab-005-two-hour-agent-soak"
 MAX_CODE = 6000
 
 def log(msg):
@@ -276,8 +276,13 @@ def main():
         for cycle in range(1, a.max_cycles + 1):
             if time.monotonic() >= deadline:
                 break
+            next_heartbeat = time.monotonic() + 60
             while time.monotonic() < next_cycle and time.monotonic() < deadline:
-                time.sleep(min(10, next_cycle-time.monotonic(), deadline-time.monotonic()))
+                time.sleep(max(0, min(10, next_cycle-time.monotonic(), deadline-time.monotonic())))
+                if time.monotonic() >= next_heartbeat:
+                    log("HEARTBEAT elapsed " + str(int((time.monotonic()-started)/60)) +
+                        "m / " + str(a.minutes) + "m")
+                    next_heartbeat += 60
             if time.monotonic() >= deadline:
                 break
             case = CASES[(cycle - 1) % len(CASES)]
