@@ -168,13 +168,34 @@ def candidate_round(worktree, data_dir, case, opts, number):
         attempt["reference"] = good
         attempt["mutant"] = bad
         if good["status"] != "PASS" or bad["status"] != "FAIL":
-            attempt["status"] = "FAIL" if ("BLOCKED" not in
-                (good["status"], bad["status"])) else "BLOCKED"
-            feedback = ("Your test did not discriminate correct and mutated code: " +
-                        "reference=" + good["status"] + " mutant=" + bad["status"] +
-                        " diagnostics=" + (good.get("details", "") or bad.get("details", ""))[-500:])
-            if attempt["status"] == "BLOCKED":
+            # A generated candidate that cannot compile is a *model task*
+            # failure, not a broken GCC/sandbox. Return diagnostics and retry.
+            # Only a preflight failure of known-good/trusted fixture blocks the run.
+            compile_problem = any(
+                item.get("stage") == "compile"
+                for item in (good, bad)
+            )
+            sanitizer_problem = any(
+                item.get("stage") == "asan-runtime"
+                for item in (good, bad)
+            )
+            attempt["status"] = "BLOCKED" if sanitizer_problem else "FAIL"
+            attempt["reason"] = (
+                "Generated C did not compile" if compile_problem else
+                "Generated C failed reference/mutant discrimination"
+            )
+            feedback = (
+                "Your generated C test is incorrect. Fix it and emit JSON with "
+                "a valid C source string. Write #include \"soft_gfx.h\" or "
+                "#include \"assets.h\" as a C line (do not put literal "
+                "backslash-quote sequences in the resulting source). "
+                "reference=" + good["status"] + " mutant=" + bad["status"] +
+                " diagnostics=" +
+                (good.get("details", "") or bad.get("details", ""))[-1200:]
+            )
+            if sanitizer_problem:
                 report["status"] = "BLOCKED"
+                report["reason"] = "ASan runtime initialization failure"
                 break
             continue
         # Independently review an actual new C test, with no observed verdicts.
