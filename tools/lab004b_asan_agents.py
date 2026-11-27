@@ -212,6 +212,9 @@ def one_case(parent, case, opts, report):
     feedback = ""
     cached = (opts.replay_cases.get(name) if opts.replay_cases else None)
     if cached:
+        if cached.get("source_sha256") != record["source_sha256"]:
+            record["error"] = "Source differs from recorded run; replay not valid"
+            return
         record["replayed"] = True
     for i in range(1, 2 if cached else opts.attempts + 1):
         # The model sees only the mutated statement and visible tests, not the
