@@ -195,6 +195,20 @@ def main():
         if decoy_review["approved"]:
             report["status"] = "FAIL"
             raise ValueError("Reviewer approved deliberately wrong code")
+        # A reviewer must also accept the known-good repair before its
+        # opinions are permitted to gate a candidate patch.
+        reference = bad.replace(MUTANT, BEFORE)
+        reference_diff = "".join(difflib.unified_diff(
+            bad.splitlines(True), reference.splitlines(True),
+            fromfile="a/engine/view.h", tofile="b/engine/view.h"))
+        positive_review, positive_metrics = review(
+            a.ollama, a.reviewer, spec, reference_diff, a.context, a.timeout)
+        report["metrics"]["positive_review"] = positive_metrics
+        report["checks"]["positive_control"] = {
+            "approved": positive_review["approved"], "review": positive_review}
+        if not positive_review["approved"]:
+            report["status"] = "REVIEWER_UNRELIABLE"
+            raise ValueError("Reviewer rejected the known-good reference patch")
         feedback = ""
         for attempt in range(1, 4):
             answer, metrics = ask(a.ollama, a.coder,
@@ -242,6 +256,10 @@ def main():
                 json.dumps(verdict, indent=2) + "\n")
             if successful:
                 report["status"] = "PASS"
+                break
+            if (visible["status"] == "PASS" and
+                    hidden["status"] == "PASS" and not verdict["approved"]):
+                report["status"] = "REVIEW_DISAGREEMENT"
                 break
             feedback = ("Visible: " + visible["status"] + "; hidden: " +
                         hidden["status"] + "; review: " + verdict["reason"] +
