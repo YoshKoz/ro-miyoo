@@ -168,9 +168,10 @@ def substitute(src, old, new):
         raise ValueError("Source drift: selected statement must appear exactly once")
     return src.replace(old, new, 1)
 
-def write_probe(folder, source, header, test):
+def write_probe(folder, source, header_filename, header_content, test):
+    """Use the REAL header filename; header_content is file text, not a path."""
     (folder / "source.c").write_text(source)
-    (folder / Path(header).name).write_text(header)
+    (folder / Path(header_filename).name).write_text(header_content)
     (folder / "test.c").write_text(test)
 
 def one_case(parent, case, opts, report):
@@ -188,8 +189,8 @@ def one_case(parent, case, opts, report):
     mutated_dir = folder / "mutant"
     reference_dir.mkdir()
     mutated_dir.mkdir()
-    write_probe(reference_dir, original, header, case["hidden"])
-    write_probe(mutated_dir, mutant, header, case["visible"])
+    write_probe(reference_dir, original, case["header"], header, case["hidden"])
+    write_probe(mutated_dir, mutant, case["header"], header, case["visible"])
     record["reference"] = run_isolated(reference_dir, case["file"])
     record["baseline"] = run_isolated(mutated_dir, case["file"])
     if record["reference"]["status"] != "PASS":
@@ -235,9 +236,9 @@ def one_case(parent, case, opts, report):
         (folder / f"attempt-{i}.diff").write_text(delta)
         trial = folder / f"attempt-{i}"
         trial.mkdir()
-        write_probe(trial, candidate, header, case["visible"])
+        write_probe(trial, candidate, case["header"], header, case["visible"])
         visible = run_isolated(trial, case["file"])
-        write_probe(trial, candidate, header, case["hidden"])
+        write_probe(trial, candidate, case["header"], header, case["hidden"])
         hidden = run_isolated(trial, case["file"])
         verdict, review_usage = review(opts.ollama, opts.reviewer,
                                         case["spec"], delta, opts.context,
