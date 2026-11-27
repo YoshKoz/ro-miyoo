@@ -200,6 +200,12 @@ def one_case(parent, case, opts, report):
     if record["baseline"]["status"] != "FAIL":
         record["error"] = "Deliberate mutation not detected by baseline; no model scored"
         return
+    # Give the model the actual mutated function context without showing the
+    # ground-truth repair or the withheld tests.
+    loc = mutant.index(case["mutant"])
+    lines_before = mutant[:loc].splitlines()
+    lines_after = mutant[loc + len(case["mutant"]):].splitlines()
+    source_context = "\n".join(lines_before[-9:] + [case["mutant"]] + lines_after[:9])
     feedback = ""
     for i in range(1, opts.attempts + 1):
         # The model sees only the mutated statement and visible tests, not the
@@ -209,12 +215,13 @@ def one_case(parent, case, opts, report):
             "Return JSON with key 'replacement' (a single complete C statement). "
             "Do not touch other lines.\nFILE: " + case["file"] +
             "\nSPECIFICATION: " + case["spec"] +
+            "\nSOURCE CONTEXT (mutated):\n" + source_context +
             "\nBUGGY STATEMENT: " + case["mutant"] +
             "\nVISIBLE TEST: " + case["visible"] +
             "\nPREVIOUS FEEDBACK: " + feedback
         )
         answer, usage = ask(opts.ollama, opts.coder, prompt, opts.context,
-                            opts.timeout, thinking=True)
+                            opts.timeout, thinking=True, num_predict=opts.coder_tokens)
         proposed = answer.get("replacement")
         attempt = {"number": i, "replacement": proposed,
                    "coder_usage": usage, "status": "INVALID"}
@@ -269,19 +276,24 @@ def main():
     p.add_argument("--coder", default="qwen3.5:9b")
     p.add_argument("--reviewer", default="gemma4:e4b")
     p.add_argument("--context", type=int, default=16384)
+    p.add_argument("--coder-tokens", type=int, default=10000,
+                   help="Maximum output tokens including hidden thinking for each Qwen repair")
     p.add_argument("--timeout", type=int, default=600)
     p.add_argument("--attempts", type=int, default=2)
     a = p.parse_args()
     a.repo = a.repo.expanduser().resolve()
     if a.attempts < 1 or a.attempts > 3:
         p.error("--attempts must be between 1 and 3")
+    if not 1024 <= a.coder_tokens <= 16384:
+        p.error("--coder-tokens must be in [1024, 16384]")
     directory = a.output.expanduser().resolve()
     if directory.exists() and any(directory.iterdir()):
         p.error("Output must be empty")
     directory.mkdir(parents=True, exist_ok=True)
     report = {"lab": "LAB-004B", "status": "BLOCKED",
               "started_at": time.time(), "premium_calls": 0,
-              "coder": a.coder, "reviewer": a.reviewer, "cases": []}
+              "coder": a.coder, "reviewer": a.reviewer,
+              "coder_token_limit": a.coder_tokens, "cases": []}
     try:
         if not shutil.which("bwrap") or not Path("/usr/bin/gcc").exists():
             raise ValueError("Bubblewrap and GCC mandatory; no unsafe fallback")
