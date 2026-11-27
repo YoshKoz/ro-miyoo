@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""LAB-002B: isolated real C99 header mutation, local coder, blind review, negative control."""
+import argparse
+import difflib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+from urllib.request import Request, urlopen
+
+BEFORE = "return (step & (RO_VIEW_STEPS - 1)) >> 1;"
+MUTANT = "return (step & (RO_VIEW_STEPS - 1)) >> 2;"
+DECOY = "return (step & (RO_VIEW_STEPS - 1)) >> 3;"
+VISIBLE = r'''#include "view.h"
+int main(void) {
+    if (ro_view_dir8(0) != 0) return 1;
+    if (ro_view_dir8(2) != 1) return 2;
+    if (ro_view_dir8(6) != 3) return 3;
+    return 0;
+}
+'''
+HIDDEN = r'''#include "view.h"
+#include <math.h>
+int main(void) {
+    for (int step = -32; step < 48; ++step) {
+        int expected = ((step & 15) / 2);
+        if (ro_view_dir8(step) != expected) return 1;
+        if (ro_view_ro_dir(step, 3) != ((3 + expected) & 7)) return 2;
+        if (ro_view_facing(step, 0) != ro_view_facing(step+16, 0)) return 3;
+        float x, y, a, b;
+        ro_view_rot(step, 1.25f, -2.0f, &x, &y);
+        ro_view_unrot(step, x, y, &a, &b);
+        if (fabsf(a - 1.25f) > 0.0001f || fabsf(b + 2.0f) > 0.0001f) return 4;
+    }
+    return 0;
+}
+'''
+
+def call_api(root, route, payload=None, timeout=600):
+    raw = None if payload is None else json.dumps(payload).encode()
+    request = Request(root.rstrip("/") + route, raw,
+                      {"Content-Type": "application/json"})
+    with urlopen(request, timeout=timeout) as response:
+        return json.load(response)
+
+def ask(root, model, prompt, context, timeout):
+    start = time.monotonic()
+    reply = call_api(root, "/api/chat", {
+        "model": model, "stream": False, "format": "json", "think": False,
+        "keep_alive": "0", "options": {
+            "temperature": 0, "num_ctx": context, "num_predict": 1800
+        }, "messages": [
+            {"role": "system", "content": "Respond with a JSON object only."},
+            {"role": "user", "content": prompt}
+        ]
+    }, timeout)
+    message = reply.get("message") or {}
+    content = message.get("content") or ""
+    if not content.strip():
+        raise ValueError(f"{model}: empty reply, done_reason={reply.get('done_reason')!r}, eval_count={reply.get('eval_count')!r}")
+    try:
+        answer = json.loads(content)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{model}: invalid JSON: {content[:180]!r}") from exc
+    return answer, {
+        "prompt_tokens": reply.get("prompt_eval_count", 0),
+        "output_tokens": reply.get("eval_count", 0),
+        "wall_s": round(time.monotonic() - start, 3),
+        "load_ns": reply.get("load_duration", 0)
+    }
+
+def check_c(directory, source, timeout):
+    # This executes generated code; use only in a dedicated low-privilege
+    # development VM or container. Timeouts are NOT a security sandbox.
+    (directory / "check.c").write_text(source)
+    binary = directory / "check.bin"
+    cmd = ["cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-O0",
+           "-I", str(directory), str(directory / "check.c"), "-lm",
+           "-o", str(binary)]
+    comp = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    if comp.returncode:
+        return {"status": "FAIL", "stage": "compile",
+                "details": (comp.stdout + comp.stderr)[-3000:]}
+    run = subprocess.run([str(binary)], cwd=directory, capture_output=True,
+                         text=True, timeout=timeout)
+    return {"status": "PASS" if run.returncode == 0 else "FAIL",
+            "stage": "execute", "exit_code": run.returncode,
+            "details": (run.stdout + run.stderr)[-3000:]}
+
+def review(root, model, spec, diff, context, timeout):
+    answer, metric = ask(root, model,
+        "You are a strict independent C99 reviewer. Do not assume tests passed. "
+        "Check the proposed patch against the specification. Return JSON with "
+        "approved (boolean), findings (array of strings), reason (string).\n"
+        "SPECIFICATION:\n" + spec + "\nPATCH:\n" + diff,
+        context, timeout)
+    if (type(answer.get("approved")) is not bool or
+            not isinstance(answer.get("findings"), list) or
+            not isinstance(answer.get("reason"), str)):
+        raise ValueError("Invalid reviewer verdict")
+    return answer, metric
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--repo", type=Path, default=Path.cwd())
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--coder", default="qwen3.5:9b")
+    p.add_argument("--reviewer", default="gemma4:e4b")
+    p.add_argument("--ollama", default="http://127.0.0.1:11434")
+    p.add_argument("--context", type=int, default=8192)
+    p.add_argument("--timeout", type=int, default=600)
+    p.add_argument("--unsafe-local-execution", action="store_true",
+                   help="Explicit consent to compile/execute untrusted generated C in your isolated VM/container")
+    a = p.parse_args()
+    output = a.output.expanduser().resolve()
+    repo = a.repo.expanduser().resolve()
+    if not a.unsafe_local_execution:
+        p.error("Refusing to execute generated C outside an explicitly authorized isolated VM/container. Supply --unsafe-local-execution only there.")
+    if output.exists() and any(output.iterdir()):
+        p.error("Output directory must be empty")
+    output.mkdir(parents=True, exist_ok=True)
+    report = {"lab": "LAB-002B", "status": "BLOCKED", "checks": {},
+              "metrics": {}, "attempts": [], "premium_calls": 0}
+    try:
+        if a.coder == a.reviewer:
+            raise ValueError("Coder and reviewer must be different models")
+        source = (repo / "engine/view.h").read_text()
+        if source.count(BEFORE) != 1:
+            raise ValueError("Expected engine/view.h version not found; no mutation performed")
+        models = {m["name"] for m in call_api(a.ollama, "/api/tags", timeout=15)["models"]}
+        for model in (a.coder, a.reviewer):
+            if model not in models:
+                raise ValueError("Model not installed: " + model)
+        bad = source.replace(BEFORE, MUTANT)
+        (output / "view.h").write_text(bad)
+        report["checks"]["baseline"] = check_c(output, VISIBLE, 30)
+        if report["checks"]["baseline"]["status"] != "FAIL":
+            raise ValueError("Seeded C mutation was not detected")
+        spec = ("engine/view.h ro_view_dir8(step) must map 16 camera steps to "
+                "8 sprite directions by grouping consecutive steps in pairs. "
+                "It must work for all signed integer steps using the existing mask; "
+                "other functions and semantics must not change.")
+        # Negative control: reviewer must reject a deliberately WRONG candidate.
+        wrong = bad.replace(MUTANT, DECOY)
+        bad_diff = "".join(difflib.unified_diff(
+            bad.splitlines(True), wrong.splitlines(True),
+            fromfile="a/engine/view.h", tofile="b/engine/view.h"))
+        decoy_review, metrics = review(
+            a.ollama, a.reviewer, spec, bad_diff, a.context, a.timeout)
+        report["metrics"]["negative_review"] = metrics
+        report["checks"]["negative_control"] = {
+            "rejected": not decoy_review["approved"], "review": decoy_review}
+        if decoy_review["approved"]:
+            report["status"] = "FAIL"
+            raise ValueError("Reviewer approved deliberately wrong code")
+        feedback = ""
+        for attempt in range(1, 4):
+            answer, metrics = ask(a.ollama, a.coder,
+                "You are fixing one C99 line in engine/view.h. Respond JSON "
+                "with key replacement containing the replacement return line only. "
+                "Do not touch any other source.\n" + spec +
+                "\nCURRENT FUNCTION:\n"
+                "static inline int ro_view_dir8(int step) {\n    " + MUTANT +
+                "\n}\nVISIBLE TEST:\n" + VISIBLE +
+                "\nPREVIOUS FEEDBACK:\n" + feedback,
+                a.context, a.timeout)
+            report["metrics"]["coder_" + str(attempt)] = metrics
+            replacement = answer.get("replacement")
+            if (not isinstance(replacement, str) or
+                    not re.fullmatch(r"return [^;\n]{1,140};", replacement.strip()) or
+                    "#" in replacement or "{" in replacement or "}" in replacement):
+                feedback = "Invalid single-line C return expression."
+                report["attempts"].append({"attempt": attempt, "status": "INVALID"})
+                continue
+            candidate = bad.replace(MUTANT, replacement.strip())
+            (output / "view.h").write_text(candidate)
+            diff = "".join(difflib.unified_diff(
+                bad.splitlines(True), candidate.splitlines(True),
+                fromfile="a/engine/view.h", tofile="b/engine/view.h"))
+            (output / f"candidate-{attempt}.diff").write_text(diff)
+            visible = check_c(output, VISIBLE, 30)
+            hidden = check_c(output, HIDDEN, 30)
+            verdict, review_metrics = review(
+                a.ollama, a.reviewer, spec, diff, a.context, a.timeout)
+            report["metrics"]["review_" + str(attempt)] = review_metrics
+            successful = (visible["status"] == "PASS" and
+                          hidden["status"] == "PASS" and verdict["approved"] and bool(diff))
+            report["attempts"].append({
+                "attempt": attempt, "visible": visible, "hidden": hidden,
+                "review": verdict, "status": "PASS" if successful else "FAIL"})
+            (output / f"review-{attempt}.json").write_text(
+                json.dumps(verdict, indent=2) + "\n")
+            if successful:
+                report["status"] = "PASS"
+                break
+            feedback = ("Visible: " + visible["status"] + "; hidden: " +
+                        hidden["status"] + "; review: " + verdict["reason"])
+        else:
+            report["status"] = "FAIL"
+    except Exception as exc:
+        report["error"] = str(exc)
+    finally:
+        report["escalation_required"] = report["status"] != "PASS"
+        report["tokens_total"] = sum(
+            (m.get("prompt_tokens") or 0) + (m.get("output_tokens") or 0)
+            for m in report["metrics"].values())
+        report["model_wall_s"] = round(sum(
+            m.get("wall_s") or 0 for m in report["metrics"].values()), 3)
+        (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+        print(json.dumps({"status": report["status"],
+                          "report": str(output / "report.json")}))
+    return 0 if report["status"] == "PASS" else 1
+
+if __name__ == "__main__":
+    sys.exit(main())
