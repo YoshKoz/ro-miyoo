@@ -1,5 +1,8 @@
 # Changelog
 
+- De respawntest controleert de monsters van de bestemmingskaart, ook als er monsters in Prontera leven (#170).
+- De Bash-interfacetest gebruikt voorspelbare treffers en missers (#177).
+
 - De lokaal geconverteerde blauwe warpring wordt naar de spelbestanden gekopieerd (#170).
 
 - Bash verhoogt de berekende trefkans met 5% per vaardigheidsniveau en kan een misser niet meer omzetten in een kritieke treffer (#170).

@@ -263,21 +263,39 @@ static void step(RoWorld *w) {
         }
         break;
     case BASH:
-        p->hp = p->max_hp;
-        if (t == 0) { put_monster(w, 40); p->sp = p->max_sp; p->skill_cd = 0; }
+        p->hp = p->max_hp;               /* the test monster must not kill the player */
+        if (t == 0) {
+            put_monster(w, 40);
+            RoMonster *m = &w->mons[0];
+            m->mlevel = 0; m->agi = 0; m->def = 0; m->vit = 0; m->luk = 1000; m->attack_cd = 100;
+            p->sp = p->max_sp; p->skill_cd = 0;
+        }
         if (t == 2) { sp0 = p->sp; mon_hp0 = w->mons[0].hp; press(SDLK_LSHIFT); }
         if (t == 3) {
-            check(p->sp == sp0 - RO_BASH_SP && p->skill_cd == RO_BASH_CD && strncmp(p->msg, "Bash", 4) == 0,
-                  "X casts Bash (-8 SP)", "sp %d->%d cd=%d mon hp %d->%d msg=\"%s\"", sp0, p->sp, p->skill_cd,
-                  mon_hp0, w->mons[0].hp, p->msg);
+            check(p->sp == sp0 - RO_BASH_SP && p->skill_cd == RO_BASH_CD &&
+                  w->mons[0].hp < mon_hp0 && strncmp(p->msg, "Bash hit", 8) == 0,
+                  "X casts Bash (hit, -8 SP)", "sp %d->%d cd=%d mon hp %d->%d msg=\"%s\"", sp0, p->sp,
+                  p->skill_cd, mon_hp0, w->mons[0].hp, p->msg);
             shot("04_bash");
             sp0 = p->sp;
             press(SDLK_LSHIFT);
         }
         if (t == 4) check(p->sp == sp0, "X ignored during cooldown", "sp %d->%d cd=%d", sp0, p->sp, p->skill_cd);
-        if (t == 80) { p->sp = RO_BASH_SP - 1; press(SDLK_LSHIFT); }
-        if (t == 81) {
-            check(strncmp(p->msg, "Not enough SP", 13) == 0, "X without SP", "msg=\"%s\"", p->msg);
+        if (t == 10) { p->sp = RO_BASH_SP - 1; sp0 = p->sp; p->skill_cd = 0; mon_hp0 = w->mons[0].hp; press(SDLK_LSHIFT); }
+        if (t == 11) {
+            check(strncmp(p->msg, "Not enough SP", 13) == 0 && p->sp == sp0 && w->mons[0].hp == mon_hp0,
+                  "X without SP", "sp=%d mon hp=%d msg=\"%s\"", p->sp, w->mons[0].hp, p->msg);
+            put_monster(w, 40);
+            RoMonster *m = &w->mons[0];
+            m->mlevel = 1000; m->agi = 0; m->def = 0; m->vit = 0; m->luk = 1000; m->attack_cd = 100;
+            p->sp = p->max_sp; p->skill_cd = 0;
+        }
+        if (t == 13) { w->rng = 1; sp0 = p->sp; mon_hp0 = w->mons[0].hp; press(SDLK_LSHIFT); }
+        if (t == 14) {
+            check(p->sp == sp0 - RO_BASH_SP && p->skill_cd == RO_BASH_CD &&
+                  w->mons[0].hp == mon_hp0 && strncmp(p->msg, "You missed", 10) == 0,
+                  "X casts Bash (miss, -8 SP)", "sp %d->%d cd=%d mon hp %d msg=\"%s\"", sp0, p->sp,
+                  p->skill_cd, w->mons[0].hp, p->msg);
             next_phase();
         }
         break;
