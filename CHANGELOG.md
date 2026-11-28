@@ -1,5 +1,7 @@
 # Changelog
 
+- Bash verhoogt de berekende trefkans met 5% per vaardigheidsniveau en kan een misser niet meer omzetten in een kritieke treffer (#170).
+
 - De NPC-converter schrijft lokale functie- en labelaanroepen met het juiste adres en aantal argumenten (#170).
 
 ## 2026-11-26 — W3: 11 kaarten erbij, 25 in totaal (#161)

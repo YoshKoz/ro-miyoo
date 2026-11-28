@@ -576,7 +576,7 @@ void ro_gain_exp(RoWorld *w, int bexp, int jexp);         /* add base/job EXP an
 int  ro_job_change(RoWorld *w, int target_job);           /* advance job if eligible; resets job_level=1 & refills HP/SP */
 int  ro_bash_sp_cost(int bash_lv);                        /* 8 SP for Lv 0..5, 15 SP for Lv 6..10 */
 int  ro_bash_atk_mult(int bash_lv);                       /* 160% at Lv 0, 100 + 30*lv% for Lv 1..10 */
-int  ro_bash_hit_bonus(int bash_lv);                      /* +25 at Lv 0, +5*lv for Lv 1..10 */
+int  ro_bash_hit_bonus(int bash_lv);                      /* percent of hit rate: 25 at Lv 0, 5*lv at Lv 1..10 */
 int  ro_hp_recovery_lv(const RoPlayer *p);                /* SM_RECOVERY passive level (0 for Novice, 1..10 for Swordman/Knight/Crusader) */
 int  ro_sp_recovery_lv(const RoPlayer *p);                /* MG_SRECOVERY passive level (Mage/Wizard/Sage/Priest) */
 int  ro_weapon_mastery_atk(const RoPlayer *p);            /* SM_SWORD / weapon mastery flat ATK bonus */
