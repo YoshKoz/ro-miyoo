@@ -530,6 +530,11 @@ static void npc_scripts(void) {
     for (int k = 0; k < N_MAPS; k++) {
         snprintf(path, sizeof path, DIR "/%s.rnpc", MAPS[k]);
         if (!exists(path)) { CHECK(0, "N01 scripts: %s.rnpc staged (tools/ro_npc.py)", MAPS[k]); continue; }
+        RoNpcVm *probe = ro_vm_new();
+        int readable = probe && ro_vm_load(probe, path);
+        ro_vm_free(probe);
+        CHECK(readable, "N01 scripts: %s bytecode accepted by the runtime loader", MAPS[k]);
+        if (!readable) continue;
         static RoWorld w;
         snprintf(path, sizeof path, DIR "/%s.rmap", MAPS[k]);
         if (!ro_world_new(&w, path)) { CHECK(0, "N01 scripts: %s loads", MAPS[k]); continue; }
