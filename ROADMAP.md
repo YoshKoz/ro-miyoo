@@ -59,7 +59,6 @@ dropped on purpose; warps that point to the same map (prt_castle 15, izlude 2, p
 
 ## Later
 
-- Second region (working name IJzerbeek: village, valley, mine); the prototype maps are in `playtest-results/2026-11-23-ijzerbeek-v2/`.
 - Then W3-W8 region by region, in the order the warps reach them from Prontera.
 
 Out of scope: everything from Renewal (including third and fourth jobs), and content that needs other players: multiplayer,
