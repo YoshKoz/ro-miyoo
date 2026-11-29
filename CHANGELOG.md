@@ -1,5 +1,11 @@
 # Changelog
 
+## LAB-001–005
+
+- Eén ontwikkelcommando bundelt bestaande controles en schrijft lokale testlogs en rapporten (`tools/dev_validate.py`, LAB-001–005).
+
+## 2026-11-28 — W2/W3/W4 audit & #170 fixes
+
 - W2/W3/W4: added a bounded 30-minute real-content map, camera, monster, asset integrity and host-memory audit with unit checks and local evidence handoff; actual Miyoo device tests NOT RUN.
 - W2/W3/W4: added an outcome-first autonomous team contract and read-only map/camera/monster audit work-queue generator; game runtime behavior unchanged, device checks NOT RUN.
 - De respawntest controleert de monsters van de bestemmingskaart, ook als er monsters in Prontera leven (#170).
