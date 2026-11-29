@@ -443,7 +443,8 @@ case "${1:-all}" in
         SDL_VIDEODRIVER=dummy build/warp_soak assets "$font" 100 2048 | tail -1
         if [ -x "${CROSS}gcc" ] && command -v qemu-arm >/dev/null; then
             "${CROSS}gcc" -std=gnu99 -O2 -Wall -Wextra -Iengine -march=armv7-a -mtune=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard \
-                -DWARP_SOAK_CORE_ONLY -o build/warp_soak_arm engine/test_warp_soak.c engine/core.c engine/ro_jobs.c engine/assets.c -static -lm
+                -DWARP_SOAK_CORE_ONLY -o build/warp_soak_arm engine/test_warp_soak.c engine/core.c engine/npcvm.c \
+                engine/ro_jobs.c engine/assets.c -static -lm
             qemu-arm -cpu cortex-a7 build/warp_soak_arm assets none 100 2048 | tail -1
         else echo "soak ARM: NOT RUN (no cross compiler or qemu-arm)"; fi ;;
     bench) bench ;;
