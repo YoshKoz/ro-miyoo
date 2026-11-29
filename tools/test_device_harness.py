@@ -254,6 +254,7 @@ class EvidenceTests(unittest.TestCase):
             self.assertTrue(all(row["verdict"] == "NOT RUN" for row in rows[1:]))
 
 
+@unittest.skipIf(os.name == "nt", "requires Linux/POSIX device helpers; run the Ubuntu CI job")
 class WrapperTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -429,6 +430,7 @@ class WrapperTests(unittest.TestCase):
         self.assertFalse((self.app / "signals").exists())
 
 
+@unittest.skipIf(os.name == "nt", "requires Linux/POSIX device helpers; run the Ubuntu CI job")
 class InputHelperTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -568,6 +570,7 @@ class CaseProtocolTests(unittest.TestCase):
                 self.exercise(fault)
 
 
+@unittest.skipIf(os.name == "nt", "requires Linux/POSIX device helpers; run the Ubuntu CI job")
 class IdentityTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
