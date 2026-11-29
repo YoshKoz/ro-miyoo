@@ -1053,9 +1053,9 @@ void ro_recalc_stats(RoPlayer *p) {
 
 /* Class skill helpers (WP-A3 / CBT-009):
  *   SM_BASH (db/pre-re/skill_db.yml): Lv 1..5 costs 8 SP, Lv 6..10 costs 15 SP;
- *     ATK multiplier = 100 + 30 * lv % (130%..400%); HIT bonus = +5 * lv (+5..+50).
+ *     ATK multiplier = 100 + 30 * lv % (130%..400%); accuracy bonus = +5% of the hit rate per level.
  *     bash_lv == 0 is a character without the skill: the legacy Novice baseline of 160% ATK and
- *     +25 HIT, which is exactly SM_BASH Lv 2 (ATK) / Lv 5 (HIT) — so ro_job_change starts every
+ *     +25% accuracy, which is exactly SM_BASH Lv 2 (ATK) / Lv 5 (HIT) — so ro_job_change starts every
  *     class with the skill at Lv 5 and a job change can never lower the Bash a player already had.
  *   SM_RECOVERY: passive HP regen & potion bonus (Swordman scales 1..10 with job_level, Lv 10 when the
  *     advancement to Knight happens, and the level is kept — pre-renewal skills survive a job change).
@@ -1623,8 +1623,7 @@ void ro_gain_exp(RoWorld *w, int bexp, int jexp) {
  * defence: battle_calc_defense: dmg * (100 - DEF) / 100 - vit_def;
  *   player vit_def = 0.3*VIT + rnd(0, VIT^2/150 - 0.3*VIT - 1) + 0.5*VIT, monster vit_def = VIT + rnd % (VIT/20)^2
  * Mobs neither crit nor perfect-dodge here (battle.conf enable_critical 17, enable_baseatk 0x9: players only). */
-static int ro_hit_roll(RoWorld *w, int hit, int flee) {
-    int rate = 80 + hit - flee;
+static int ro_hit_roll(RoWorld *w, int rate) {
     if (rate < 5) rate = 5;
     if (rate > 100) rate = 100;
     return ro_rand_range(w, 0, 99) < rate;
@@ -1651,15 +1650,18 @@ static void ro_dmg_pop(RoWorld *w, RVec2 pos, int value, int kind) {
     slot->pos = pos; slot->value = value; slot->kind = kind; slot->t = RO_DMG_POP_TICKS;
 }
 
-/* mult_pct: damage multiplier (100 = normal attack); hit_bonus is added to the hit value. */
-static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, const char *skill) {
+enum HitModifier { FLAT_HIT, BASH_ACCURACY };
+/* Bash scales the final HIT/FLEE rate before clamping, and cannot critical (pre-re SM_BASH). */
+static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, enum HitModifier modifier, const char *skill) {
     RoPlayer *p = RO_PL(w);
     RoMonster *m = &w->mons[target];
     int cri = p->cri - m->luk * 2;
-    int crit = cri > 0 && ro_rand_range(w, 0, 999) < cri;
+    int crit = modifier != BASH_ACCURACY && cri > 0 && ro_rand_range(w, 0, 999) < cri;
+    int rate = 80 + p->hit - (m->mlevel + m->agi);
+    rate += modifier == BASH_ACCURACY ? rate * hit_bonus / 100 : hit_bonus;
     /* a hit monster turns on the player (passive monsters only fight back) if it can move or attack */
     if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
-    if (!crit && !ro_hit_roll(w, p->hit + hit_bonus, m->mlevel + m->agi)) {
+    if (!crit && !ro_hit_roll(w, rate)) {
         ro_msg(w, "You missed %s.", ro_mon_def(m->type)->name);
         ro_dmg_pop(w, m->pos, 0, 2);
         return;
@@ -1705,13 +1707,13 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, c
     if (m->hp <= 0) ro_kill_monster(w, m);
 }
 
-static void ro_player_attack(RoWorld *w, int target) { ro_player_hit(w, target, 100, 0, "Hit"); }
+static void ro_player_attack(RoWorld *w, int target) { ro_player_hit(w, target, 100, 0, FLAT_HIT, "Hit"); }
 
 static void ro_monster_attack(RoWorld *w, RoMonster *m) {
     RoPlayer *p = RO_PL(w);
     p->sitting = 0; /* taking a swing wakes a sitting player (WP-A50) */
     sfx(w, RO_SFX_MON_ATTACK, m->type);
-    if (ro_rand_range(w, 0, 999) < p->flee2 || !ro_hit_roll(w, m->mlevel + m->dex, p->flee)) {
+    if (ro_rand_range(w, 0, 999) < p->flee2 || !ro_hit_roll(w, 80 + m->mlevel + m->dex - p->flee)) {
         ro_msg(w, "%s missed you.", ro_mon_def(m->type)->name);
         return;
     }
@@ -2137,7 +2139,7 @@ int ro_cast_magnum_break(RoWorld *w, int lv) {
         if (m->state == RO_MON_DEAD) continue;
         float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
         if (dx * dx + dy * dy <= r2) {
-            ro_player_hit(w, i, 100 + 20 * lv, 10 * lv, "Magnum Break hit");
+            ro_player_hit(w, i, 100 + 20 * lv, 10 * lv, FLAT_HIT, "Magnum Break hit");
             hits++;
         }
     }
@@ -2343,7 +2345,7 @@ int ro_cast_double_strafe(RoWorld *w, int target, int lv) {
     p->sp -= 12;
     p->skill_cd = 25;
     int mult = 2 * (100 + 10 * (lv - 1));
-    ro_player_hit(w, target, mult, 10, "Double Strafe");
+    ro_player_hit(w, target, mult, 10, FLAT_HIT, "Double Strafe");
     return 1;
 }
 
@@ -2366,7 +2368,7 @@ int ro_cast_envenom(RoWorld *w, int target, int lv) {
     p->skill_cd = 25;
     int prev_ele = p->weapon_ele;
     p->weapon_ele = RO_ELE_POISON;
-    ro_player_hit(w, target, 100 + 15 * lv, 15, "Envenom");
+    ro_player_hit(w, target, 100 + 15 * lv, 15, FLAT_HIT, "Envenom");
     p->weapon_ele = prev_ele;
     return 1;
 }
@@ -2391,7 +2393,7 @@ int ro_cast_mammonite(RoWorld *w, int target, int lv) {
     p->sp -= 5;
     p->gold -= zeny_cost;
     p->skill_cd = 25;
-    ro_player_hit(w, target, 100 + 50 * lv, 15, "Mammonite");
+    ro_player_hit(w, target, 100 + 50 * lv, 15, FLAT_HIT, "Mammonite");
     return 1;
 }
 
@@ -2416,7 +2418,7 @@ int ro_cast_bowling_bash(RoWorld *w, int target, int lv) {
         if (m->state == RO_MON_DEAD) continue;
         float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
         if (dx * dx + dy * dy <= r2) {
-            ro_player_hit(w, i, 2 * (100 + 40 * lv), 15, "Bowling Bash");
+            ro_player_hit(w, i, 2 * (100 + 40 * lv), 15, FLAT_HIT, "Bowling Bash");
             hits++;
         }
     }
@@ -2438,7 +2440,7 @@ int ro_cast_pierce(RoWorld *w, int target, int lv) {
     p->skill_cd = 25;
     int sz = ro_mon_size(w->mons[target].type);
     int mult_hits = sz == RO_SIZE_SMALL ? 1 : (sz == RO_SIZE_MEDIUM ? 2 : 3);
-    ro_player_hit(w, target, mult_hits * (100 + 10 * lv), 5 * lv, "Pierce");
+    ro_player_hit(w, target, mult_hits * (100 + 10 * lv), 5 * lv, FLAT_HIT, "Pierce");
     return 1;
 }
 
@@ -2457,7 +2459,7 @@ int ro_cast_holy_cross(RoWorld *w, int target, int lv) {
     p->skill_cd = 25;
     int prev_ele = p->weapon_ele;
     p->weapon_ele = RO_ELE_HOLY;
-    ro_player_hit(w, target, 100 + 35 * lv, 3 * lv, "Holy Cross");
+    ro_player_hit(w, target, 100 + 35 * lv, 3 * lv, FLAT_HIT, "Holy Cross");
     p->weapon_ele = prev_ele;
     return 1;
 }
@@ -2630,7 +2632,7 @@ int ro_cast_sonic_blow(RoWorld *w, int target, int lv) {
     if (target < 0) { ro_msg(w, "Nothing to Sonic Blow nearby."); return 0; }
     p->sp -= sp_cost;
     p->skill_cd = 30;
-    ro_player_hit(w, target, 300 + 50 * lv, 20, "Sonic Blow");
+    ro_player_hit(w, target, 300 + 50 * lv, 20, FLAT_HIT, "Sonic Blow");
     return 1;
 }
 
@@ -2646,7 +2648,7 @@ int ro_cast_backstab(RoWorld *w, int target, int lv) {
     if (target < 0) { ro_msg(w, "Nothing to Backstab nearby."); return 0; }
     p->sp -= 16;
     p->skill_cd = 25;
-    ro_player_hit(w, target, 300 + 40 * lv, 100, "Backstab");
+    ro_player_hit(w, target, 300 + 40 * lv, 100, FLAT_HIT, "Backstab");
     return 1;
 }
 
@@ -3382,7 +3384,7 @@ static void tick_player(RoWorld *w, const RoInput *in) {
         }
     }
 
-    /* Bash: 8..15 SP, +30..+300% damage (160% baseline at lv 0), +5..+50 hit (+25 at lv 0), 1.5 s cooldown */
+    /* Bash: 8..15 SP, +30..+300% damage (160% baseline at lv 0), +5..+50% accuracy (+25% at lv 0), 1.5 s cooldown */
     if (p->skill_cd > 0) p->skill_cd--;
     if (in->skill && p->skill_cd == 0) {
         p->sitting = 0;
@@ -3401,7 +3403,7 @@ static void tick_player(RoWorld *w, const RoInput *in) {
                 p->attack_cd = ro_player_atk_cd(p);
                 w->bash_flash_pos = w->mons[target].pos;
                 w->bash_flash_t = RO_BASH_FLASH_TICKS;
-                ro_player_hit(w, target, ro_bash_atk_mult(p->bash_lv), ro_bash_hit_bonus(p->bash_lv), "Bash hit");
+                ro_player_hit(w, target, ro_bash_atk_mult(p->bash_lv), ro_bash_hit_bonus(p->bash_lv), BASH_ACCURACY, "Bash hit");
             }
         }
     }

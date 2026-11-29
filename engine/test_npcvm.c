@@ -125,11 +125,12 @@ int main(int argc, char **argv) {
     /* Counter: loops, arrays, a global function, a constant, string building, Zeny as a parameter */
     w.players[0].gold = 150;
     talk(&w, npc_named(&w, "Counter", 0));
-    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "sum 10 size 3 last 30") && line_is(&w, 1, "f 42 c") &&
-          line_is(&w, 2, "paid") && w.players[0].gold == 50, "loops, setarray, callfunc, constants and Zeny -= 100");
+    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "calls 17 4 12") &&
+          line_is(&w, 1, "sum 10 size 3 last 30") && line_is(&w, 2, "f 42 c") &&
+          line_is(&w, 3, "paid") && w.players[0].gold == 50, "loops, setarray, callfunc, constants and Zeny -= 100");
     ro_vm_resume(&w, 0);
     talk(&w, npc_named(&w, "Counter", 1));
-    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && ro_vm_lines(w.vm) == 2 && w.players[0].gold == 50,
+    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && ro_vm_lines(w.vm) == 3 && w.players[0].gold == 50,
           "the duplicate runs the same script (.@ variables start empty again)");
     ro_vm_resume(&w, 0);
 
