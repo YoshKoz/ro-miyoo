@@ -3,6 +3,17 @@
 RO Miyoo is an offline single-player C99 game for the Miyoo Mini Plus with Onion OS. Follow [BUILD.md](BUILD.md) for
 dependencies and commands, and use [ARCHITECTURE.md](ARCHITECTURE.md) to locate the subsystem before editing.
 
+## Autonomous roadmap delivery (mandatory for every AI task and repair)
+
+Before beginning a feature, test or fix, follow [docs/AUTONOMOUS_TEAM_CONTRACT.md](docs/AUTONOMOUS_TEAM_CONTRACT.md).
+State visibly: **Koers:** existing roadmap issue + playable/observable result; **Nu:** active small work package;
+**Bij problemen:** self-recovery with Qwen + Gemma (maximum three meaningful local repair rounds, then a budget-capped Codex handoff); **Bewijs & volgende:** actual test status and next WP for the same roadmap outcome.
+Never drift into unrelated LAB benchmarks, model comparisons or endless runner repairs. Infrastructure fixes must directly unblock a named roadmap acceptance criterion, include a reproducer/regression and return to it.
+For maps, monsters, assets, camera angles and RAM specifically see
+[docs/ROADMAP_MAP_DELIVERY.md](docs/ROADMAP_MAP_DELIVERY.md) (W2/#160, W3/#161, W4/#162).
+Respect the currently active SDK/startup/device execution gate and the project owner's LAN/device permissions;
+host checks must not be reported as device evidence.
+
 ## 1. Core Technical Constraints (Never Break These)
 - **Language & Rendering:** Pure C99, software rendering (640x480 RGB565), no OpenGL, no external server or database.
 - **Hardware Budget:** Target ~60 FPS and keep peak memory well below **48 MB** on the Miyoo Mini Plus (ARMv7 Cortex-A7).

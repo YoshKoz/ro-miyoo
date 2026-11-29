@@ -597,6 +597,29 @@ int main(void) {
     CHECK(w.mons[0].hp < hp0, "Bash damages the target");
     CHECK(w.players[0].sp < sp0, "Bash spends SP");
 
+    ro_world_free(&w);
+
+    /* Base rate 50, Lv 5 bonus 25%: integer threshold 62. A flat +25 would hit on roll 62. */
+    for (int trial = 0; trial < 3; trial++) {
+        if (!ro_world_new(&w, MAP)) return 2;
+        RoPlayer *p = &w.players[0];
+        p->bash_lv = 5;
+        p->sp = p->max_sp = 100;
+        p->hit = 10;
+        p->cri = trial == 2 ? 1000 : 0;
+        w.mons[0].pos = p->pos;
+        w.mons[0].mlevel = 1;
+        w.mons[0].agi = 39;
+        w.mons[0].luk = 0;
+        int before = w.mons[0].hp;
+        w.rng = trial == 0 ? 167u : 172u;  /* first xorshift roll is 61 or 62 */
+        ticks(&w, 1, &bash);
+        CHECK(trial == 0 ? w.mons[0].hp < before : w.mons[0].hp == before,
+              "trained Bash scales the hit rate and cannot bypass it with CRIT");
+        CHECK(p->sp == 92 && p->skill_cd == RO_BASH_CD, "hit and miss both pay for the Bash");
+        ro_world_free(&w);
+    }
+
     /* cooldown: a second Bash inside the cooldown does nothing */
     ro_world_free(&w);
     if (!ro_world_new(&w, MAP)) return 2;

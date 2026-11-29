@@ -346,10 +346,16 @@ static void travel_death_save(void) {
           "A03 death in prt_fild08 respawns in prontera (\"%s\")", p->msg);
     CHECK(abs(feet_x(&w) - w.save_x) <= 1 && abs(feet_y(&w) - w.save_y) <= 1, "A03 at the respawn point %d,%d", w.save_x, w.save_y);
     CHECK(p->hp == p->max_hp && same_progress(p, &pre), "A03 HP refilled; level, EXP, zeny and inventory kept (no death penalty)");
+    CHECK(w.n_mons == w.map.n_mons, "A03 respawn uses the destination spawn table (%d monsters)", w.n_mons);
+    /* Prontera can have its own monsters. Keep them clear of the test attack. */
+    for (int i = 0; i < w.n_mons; i++) {
+        CHECK(w.mons[i].type == w.map.mon_type[i], "A03 destination monster %d matches its spawn", i);
+        w.mons[i].pos.x = p->pos.x + 256;
+    }
     in.attack = 1;
     ro_tick(&w, &in);
     in.attack = 0;
-    CHECK(w.n_mons == 0 && strcmp(p->msg, "Nothing to attack nearby.") == 0, "A03 after respawn no target from the old map");
+    CHECK(strcmp(p->msg, "Nothing to attack nearby.") == 0, "A03 after respawn no target from the old map");
 
     /* into the Tool Dealer's building and back */
     int door = -1;
@@ -530,6 +536,11 @@ static void npc_scripts(void) {
     for (int k = 0; k < N_MAPS; k++) {
         snprintf(path, sizeof path, DIR "/%s.rnpc", MAPS[k]);
         if (!exists(path)) { CHECK(0, "N01 scripts: %s.rnpc staged (tools/ro_npc.py)", MAPS[k]); continue; }
+        RoNpcVm *probe = ro_vm_new();
+        int readable = probe && ro_vm_load(probe, path);
+        ro_vm_free(probe);
+        CHECK(readable, "N01 scripts: %s bytecode accepted by the runtime loader", MAPS[k]);
+        if (!readable) continue;
         static RoWorld w;
         snprintf(path, sizeof path, DIR "/%s.rmap", MAPS[k]);
         if (!ro_world_new(&w, path)) { CHECK(0, "N01 scripts: %s loads", MAPS[k]); continue; }
