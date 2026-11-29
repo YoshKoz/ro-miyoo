@@ -234,12 +234,11 @@ class Compiler:
                 raise CompileError(f"line {line}: label {lab} not defined")
             self.c.patch(pos, self.labels[lab])
 
-    def label_ref(self, lab, line):
-        self.fix.append((self.c.here() - 4, lab, line))
+    def label_ref(self, pos, lab, line):
+        self.fix.append((pos, lab, line))
 
     def jump_label(self, opname, lab, line):
-        self.c.jump(opname)
-        self.label_ref(lab, line)
+        self.label_ref(self.c.jump(opname), lab, line)
 
     # statements
     def stmt(self):
@@ -788,12 +787,10 @@ class Compiler:
                     self.take()
                     self.expr()
                     n += 1
-                self.call_op(n)
-                self.label_ref(t[1], t[2])
+                self.label_ref(self.call_op(n), t[1], t[2])
         elif w in self.local_funcs:
             n = self.args_until(end)
-            self.call_op(n)
-            self.label_ref("__fn_" + w, line)
+            self.label_ref(self.call_op(n), "__fn_" + w, line)
         elif w == "getarg":
             n = self.args_until(end)
             if n == 1:
@@ -910,8 +907,7 @@ class Compiler:
                 self.take()
                 n = self.args_until(")")
                 self.expect(")")
-                self.call_op(n)
-                self.label_ref("__fn_" + w, t[2])
+                self.label_ref(self.call_op(n), "__fn_" + w, t[2])
                 return
             if self.is_callable(w) and (w.lower() in self.env.commands or self.at("(")):
                 self.call(w, statement=False)

@@ -1,5 +1,14 @@
 # Changelog
 
+- De respawntest controleert de monsters van de bestemmingskaart, ook als er monsters in Prontera leven (#170).
+- De Bash-interfacetest gebruikt voorspelbare treffers en missers (#177).
+
+- De lokaal geconverteerde blauwe warpring wordt naar de spelbestanden gekopieerd (#170).
+
+- Bash verhoogt de berekende trefkans met 5% per vaardigheidsniveau en kan een misser niet meer omzetten in een kritieke treffer (#170).
+
+- De NPC-converter schrijft lokale functie- en labelaanroepen met het juiste adres en aantal argumenten (#170).
+
 ## 2026-11-26 — W3: 11 kaarten erbij, 25 in totaal (#161)
 
 - De standaardset in `tools/ro_assets.sh` bevat nu ook elke kaart waar een warp uit de Prontera-set heen gaat: prt_fild00, prt_fild09, prt_monk, prt_gld, prt_maze01, gef_fild01, gef_fild02, mjolnir_09..11 en moc_fild01.

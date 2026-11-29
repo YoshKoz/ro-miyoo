@@ -96,6 +96,10 @@ assets() {
         fi
         echo "assets: $(find assets/ui -name '*.png' | wc -l) ui bitmaps from data/conv"
     fi
+    if [ -f data/conv/effects/ring_blue.png ]; then
+        mkdir -p assets/effects
+        cp data/conv/effects/ring_blue.png assets/effects/
+    fi
     for d in wav bgm; do
         if [ -d "data/conv/$d" ] && [ -n "$(ls -A "data/conv/$d")" ]; then
             mkdir -p "assets/$d"
