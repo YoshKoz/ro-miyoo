@@ -79,12 +79,17 @@ camera, right Ctrl/Q save and quit. Interactive launches open character selectio
 ## What works today
 
 - **Content:** 25 maps (`prontera`, `prt_fild00`..`09`, `prt_in`, `izlude`, `izlude_in`, `prt_church`, `prt_castle`, `prt_monk`,
-  `prt_gld`, `prt_maze01`, `gef_fild01`..`02`, `mjolnir_09`..`11`, `moc_fild01`), 57 monsters,
-  shopkeepers, portals, decor, item icons and sound, eight camera angles.
-- **Play:** monster AI, drops, potions, Bash, buying and selling, base/job experience, stat points, Items/Status/Look menus,
-  all seven equipment slots, Kafra storage and job-change prompts.
-- **Not done:** player UI and artwork for most classes, most of the world's maps and NPC scripts. Multiplayer, trading, guilds,
-  PvP, Renewal and third/fourth jobs are out of scope.
+  `prt_gld`, `prt_maze01`, `gef_fild01`..`02`, `mjolnir_09`..`11`, `moc_fild01`), 57 monster species,
+  shopkeepers, portals with warp-ring visuals, NPC script VM (`engine/npcvm.c` + `tools/ro_npc.py`) for the first slice,
+  decor, item icons and sound, eight camera angles.
+- **Play:** monster AI, drops, potions, pre-renewal Bash (+5% HIT per level), floating damage numbers, buying and selling,
+  base/job experience, stat points, Items/Status/Look menus, all seven equipment slots, Kafra storage and job-change prompts
+  (21 of 39 classes defined).
+- **Validation & tooling:** host/ASan/UI/shop regression tests (`build.sh test`), unified local validation harness
+  (`tools/dev_validate.py`, [docs/development-harness.md](docs/development-harness.md)), and W2/W3/W4 content & roadmap audit
+  tooling (`tools/roadmap_map_matrix.py`, `tools/w234_30min_content_audit.py`).
+- **Not done:** player UI and artwork for most classes (#137), most of the world's maps, monsters, NPC scripts and quests
+  (#160–#167), and two-player WiFi co-op (#153). Trading, guilds, PvP, Renewal and third/fourth jobs are out of scope.
 
 ## Scope and known limits
 
