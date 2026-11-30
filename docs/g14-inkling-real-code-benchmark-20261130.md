@@ -65,3 +65,18 @@ model downloads, save files, or working-copy contents to Git.
 For owner review: request the three minimal patches and per-task oracle
 evidence before merging any source changes. The hardware/device acceptance
 checks remain **NOT RUN**.
+
+## Earlier G14 local-agent gates (27 November 2026)
+
+These earlier local observations complement the tooling merged in #186 but are
+**not** a production qualification or claims of full LAB-001–005 coverage:
+
+| Local test | Reported observation | Qualification |
+| --- | --- | --- |
+| LAB-002 — local Qwen3.5 9B coder + Gemma4 e4b reviewer | **PASS** on second run | First attempt BLOCKED by fixture failure; second report on G14 at `/tmp/ro-miyoo-lab002-20261127-164003/report.json`. |
+| LAB-002B — view/review gate | **PASS** in final full run | Earlier negative/reviewer-reliability runs failed or were marked unreliable; negative control rejection was verified. |
+| LAB-003 — camera-pairs and direction-wrap C99 cases | **PASS** for two executed cases | Both accepted replacements passed visible and hidden tests with reasoning enabled; this does not imply completion of every case advertised by the LAB-003 PR. |
+
+These are user-supplied local run observations; their full JSON reports have not
+been attached to this PR. LAB-004A/B, LAB-005, additional hardware runs and
+unreported scenarios remain **NOT VERIFIED** here.
