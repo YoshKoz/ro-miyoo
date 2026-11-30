@@ -1,0 +1,482 @@
+/* Milestone 4 (#165): functional active-skill verification across all 21 pre-renewal jobs
+ * through real controller input (in.skill -> ro_tick) and the Skills menu tab (ro_ui_update).
+ *
+ * For every implemented active skill (all 25 RoSkillId values), verifies:
+ *   - job eligibility (allowed vs forbidden class)
+ *   - target, range, weapon, and zeny restrictions
+ *   - exact SP deduction and cooldown enforcement
+ *   - observable gameplay effects (damage, AoE, heal, buffs, duration decay)
+ *   - skill level scaling with job_level
+ *   - job advancement default switch, Skills UI binding, and save/load round-trip.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "core.h"
+#include "ui.h"
+
+/* SDL-free render stubs (same pattern as engine/test_ui_windows.c). */
+void ro_draw_text(RoRenderer *r, const char *s, int x, int y, int cr, int cg, int cb) {
+    (void)r; (void)s; (void)x; (void)y; (void)cr; (void)cg; (void)cb;
+}
+int ro_text_width(RoRenderer *r, const char *s) { (void)r; return s ? (int)strlen(s) * 6 : 0; }
+void ro_draw_rect(RoRenderer *r, int x, int y, int w, int h, int cr, int cg, int cb, int alpha32) {
+    (void)r; (void)x; (void)y; (void)w; (void)h; (void)cr; (void)cg; (void)cb; (void)alpha32;
+}
+void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *title) {
+    (void)r; (void)x; (void)y; (void)w; (void)h; (void)title;
+}
+void ro_draw_icon(RoRenderer *r, int item_id, int x, int y) { (void)r; (void)item_id; (void)x; (void)y; }
+int ro_draw_ui3(RoRenderer *r, const char *l, const char *m, const char *rt, int x, int y, int w) {
+    (void)r; (void)l; (void)m; (void)rt; (void)x; (void)y; (void)w; return 0;
+}
+int ro_draw_ui_icon(RoRenderer *r, const char *name, int x, int y, int w, int h) {
+    (void)r; (void)name; (void)x; (void)y; (void)w; (void)h; return 0;
+}
+void ro_draw_player_preview(RoRenderer *r, int cx, int cy, int body_pal, int head_pal) {
+    (void)r; (void)cx; (void)cy; (void)body_pal; (void)head_pal;
+}
+
+static int fails, checks;
+#define CHECK(cond, ...) do { \
+    checks++; \
+    if (cond) { printf("ok   "); } \
+    else { printf("FAIL "); fails++; } \
+    printf(__VA_ARGS__); \
+    printf("\n"); \
+} while (0)
+
+static const char *MAP_FILE = "skills_arena.txt";
+static const char *SAVE_FILE = "skills_save.dat";
+
+static void write_arena(void) {
+    FILE *f = fopen(MAP_FILE, "w");
+    if (!f) { fprintf(stderr, "cannot write %s\n", MAP_FILE); exit(2); }
+    fprintf(f, "24 16\n");
+    for (int y = 0; y < 16; y++) {
+        for (int x = 0; x < 24; x++) {
+            int wall = (x == 0 || y == 0 || x == 23 || y == 15);
+            char c = wall ? '#' : (x == 4 && y == 8 ? 'P' : '.');
+            fputc(c, f);
+        }
+        fputc('\n', f);
+    }
+    fclose(f);
+}
+
+static void setup_job(RoWorld *w, int job_id, int base_lv, int job_lv) {
+    if (!ro_world_new(w, MAP_FILE)) { fprintf(stderr, "ro_world_new failed\n"); exit(2); }
+    RoPlayer *p = RO_PL(w);
+    p->job_id = job_id;
+    p->level = base_lv;
+    p->job_level = job_lv;
+    p->str = 40; p->agi = 40; p->vit = 40; p->int_ = 50; p->dex = 60; p->luk = 10;
+    p->gold = 5000;
+    p->active_skill = RO_SKILL_AUTO;
+    if (job_id == RO_JOB_SWORDMAN || job_id == RO_JOB_KNIGHT || job_id == RO_JOB_CRUSADER) p->bash_lv = 5;
+    ro_recalc_stats(p);
+    p->hp = p->max_hp;
+    p->sp = p->max_sp;
+    w->n_mons = 0;
+}
+
+static void put_dummy(RoWorld *w, int idx, int dx_cells, int dy_cells, int hp) {
+    RoPlayer *p = RO_PL(w);
+    if (idx >= w->n_mons) w->n_mons = idx + 1;
+    RoMonster *m = &w->mons[idx];
+    memset(m, 0, sizeof *m);
+    m->id = idx + 1;
+    m->type = 0;
+    m->pos.x = p->pos.x + (float)(dx_cells * RO_TILE);
+    m->pos.y = p->pos.y + (float)(dy_cells * RO_TILE);
+    m->hp = m->max_hp = hp;
+    m->state = RO_MON_IDLE;
+}
+
+static void press_x(RoWorld *w) {
+    RoInput in = { 0 };
+    in.skill = 1;
+    ro_tick(w, &in);
+}
+
+static void idle_ticks(RoWorld *w, int n) {
+    RoInput none = { 0 };
+    for (int i = 0; i < n; i++) ro_tick(w, &none);
+}
+
+static void test_all_jobs_and_eligibility(void) {
+    static RoWorld w;
+    int covered[RO_SKILL_COUNT];
+    memset(covered, 0, sizeof covered);
+
+    for (int j = 0; j < RO_JOB_COUNT; j++) {
+        setup_job(&w, j, 50, 40);
+        RoPlayer *p = RO_PL(&w);
+        int list[RO_SKILL_COUNT];
+        int n = ro_player_skills(p, list, RO_SKILL_COUNT);
+        RoSkillId def = ro_job_default_skill(j);
+        CHECK(n >= 1 && list[0] == (int)def && ro_player_active_skill(p) == def &&
+              ro_job_can_use_skill(j, def),
+              "job %s (%d): %d skill(s), default=%s", ro_job_name((RoJobId)j), j, n, ro_skill_name(def));
+        for (int i = 0; i < n; i++) covered[list[i]] = 1;
+        /* Binding an ineligible skill must be refused. */
+        RoSkillId bad = (j == RO_JOB_WIZARD) ? RO_SKILL_ASURA_STRIKE : RO_SKILL_STORM_GUST;
+        CHECK(!ro_player_set_skill(&w, bad) && ro_player_active_skill(p) == def,
+              "job %s: refuses forbidden skill %s", ro_job_name((RoJobId)j), ro_skill_name(bad));
+        ro_world_free(&w);
+    }
+
+    int all_listed = 1;
+    for (int s = RO_SKILL_BASH; s < RO_SKILL_COUNT; s++) if (!covered[s]) all_listed = 0;
+    CHECK(all_listed, "all %d active skills are reachable by at least one pre-renewal job", RO_SKILL_COUNT - 1);
+}
+
+static void test_every_active_skill_via_x(void) {
+    static RoWorld w;
+    int tested[RO_SKILL_COUNT];
+    memset(tested, 0, sizeof tested);
+
+    /* 1. Novice/Swordman/Knight: Bash, Magnum Break, Endure, Bowling Bash, Pierce, Two-Hand Quicken */
+    setup_job(&w, RO_JOB_KNIGHT, 60, 40);
+    RoPlayer *p = RO_PL(&w);
+    put_dummy(&w, 0, 1, 0, 5000);
+    put_dummy(&w, 1, 0, 1, 5000);
+
+    /* Bash */
+    int sp0 = p->sp, hp0 = w.mons[0].hp;
+    int cost = ro_skill_sp_cost(p, RO_SKILL_BASH);
+    press_x(&w);
+    CHECK(p->sp == sp0 - cost && p->skill_cd > 0 && w.mons[0].hp < hp0 && w.bash_flash_t > 0,
+          "Knight X=Bash: SP -%d, cooldown %d, damage %d", cost, p->skill_cd, hp0 - w.mons[0].hp);
+    /* Cooldown blocks immediate recast */
+    int sp_cd = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp_cd, "cooldown blocks recast on next tick");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_BASH] = 1;
+
+    /* Magnum Break (AoE hits both dummies + magnum_t buff) */
+    put_dummy(&w, 0, 1, 0, 5000);
+    put_dummy(&w, 1, 0, 1, 5000);
+    CHECK(ro_player_set_skill(&w, RO_SKILL_MAGNUM_BREAK), "Knight binds Magnum Break");
+    sp0 = p->sp; hp0 = w.mons[0].hp; int hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_MAGNUM_BREAK) && p->magnum_t > 0 &&
+          w.mons[0].hp < hp0 && w.mons[1].hp < hp1 && p->skill_cd > 0,
+          "Knight X=Magnum Break: AoE hits 2 targets + fire buff");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_MAGNUM_BREAK] = 1;
+
+    /* Endure (+DEF & duration decay) */
+    CHECK(ro_player_set_skill(&w, RO_SKILL_ENDURE), "Knight binds Endure");
+    sp0 = p->sp;
+    press_x(&w);
+    int dur0 = p->endure_t;
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_ENDURE) && dur0 > 0 && p->endure_hits == RO_ENDURE_HITS &&
+          p->skill_cd >= 15, "Knight X=Endure: buff active (%d ticks) + cooldown %d", dur0, p->skill_cd);
+    idle_ticks(&w, p->skill_cd + 1);
+    CHECK(p->endure_t < dur0, "Endure duration ticks down");
+    tested[RO_SKILL_ENDURE] = 1;
+
+    /* Bowling Bash (2-hit AoE) */
+    put_dummy(&w, 0, 1, 0, 5000);
+    put_dummy(&w, 1, 0, 1, 5000);
+    CHECK(ro_player_set_skill(&w, RO_SKILL_BOWLING_BASH), "Knight binds Bowling Bash");
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_BOWLING_BASH) && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Knight X=Bowling Bash: AoE hits 2 targets");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_BOWLING_BASH] = 1;
+
+    /* Pierce */
+    CHECK(ro_player_set_skill(&w, RO_SKILL_PIERCE), "Knight binds Pierce");
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_PIERCE) && w.mons[0].hp < hp0,
+          "Knight X=Pierce: damages target");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_PIERCE] = 1;
+
+    /* Two-Hand Quicken: weapon restriction (fails without 2H sword, works with Katana 1116) */
+    CHECK(ro_player_set_skill(&w, RO_SKILL_TWOHAND_QUICKEN), "Knight binds Two-Hand Quicken");
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 && p->quicken_t == 0, "Two-Hand Quicken blocked without 2H sword");
+    ro_inv_add(p, ITEM_TWOHAND_SWORD, 1);
+    ro_equip_item(&w, ITEM_TWOHAND_SWORD);
+    int cd_before = ro_player_atk_cd(p);
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_TWOHAND_QUICKEN) && p->quicken_t > 0 &&
+          ro_player_atk_cd(p) < cd_before && p->skill_cd >= 15,
+          "Knight X=Two-Hand Quicken: active with 2H sword, attack cooldown %d -> %d", cd_before, ro_player_atk_cd(p));
+    tested[RO_SKILL_TWOHAND_QUICKEN] = 1;
+    ro_world_free(&w);
+
+    /* 2. Crusader: Holy Cross */
+    setup_job(&w, RO_JOB_CRUSADER, 60, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 1, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_HOLY_CROSS) && w.mons[0].hp < hp0,
+          "Crusader default X=Holy Cross: damages target");
+    tested[RO_SKILL_HOLY_CROSS] = 1;
+    ro_world_free(&w);
+
+    /* 3. Mage / Wizard: Fire/Cold/Lightning Bolt (ranged + out-of-range check), Jupitel Thunder, Storm Gust */
+    setup_job(&w, RO_JOB_WIZARD, 70, 40);
+    p = RO_PL(&w);
+    p->sp = p->max_sp = 600;
+    put_dummy(&w, 0, 14, 0, 5000);   /* 14 cells > 9-cell bolt/JT range */
+    CHECK(ro_player_set_skill(&w, RO_SKILL_FIRE_BOLT), "Wizard binds Fire Bolt");
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 && w.mons[0].hp == 5000, "Fire Bolt rejects out-of-range target (14 cells)");
+    w.mons[0].pos.x = p->pos.x + 5.0f * RO_TILE;   /* 5 cells: inside ranged distance */
+    const RoSkillId bolts[3] = { RO_SKILL_FIRE_BOLT, RO_SKILL_COLD_BOLT, RO_SKILL_LIGHTNING_BOLT };
+    for (int b = 0; b < 3; b++) {
+        CHECK(ro_player_set_skill(&w, bolts[b]), "Wizard binds %s", ro_skill_name(bolts[b]));
+        sp0 = p->sp; hp0 = w.mons[0].hp;
+        press_x(&w);
+        CHECK(p->sp == sp0 - ro_skill_sp_cost(p, bolts[b]) && w.mons[0].hp < hp0 && p->skill_cd > 0,
+              "Wizard X=%s hits at 5-cell range (-%d HP)", ro_skill_name(bolts[b]), hp0 - w.mons[0].hp);
+        idle_ticks(&w, p->skill_cd + 1);
+        tested[bolts[b]] = 1;
+    }
+    /* Jupitel Thunder */
+    CHECK(ro_player_set_skill(&w, RO_SKILL_JUPITEL_THUNDER), "Wizard binds Jupitel Thunder");
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_JUPITEL_THUNDER) && w.mons[0].hp < hp0,
+          "Wizard X=Jupitel Thunder hits at 5-cell range");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_JUPITEL_THUNDER] = 1;
+    /* Storm Gust AoE */
+    put_dummy(&w, 0, 2, 0, 5000);
+    put_dummy(&w, 1, 0, 2, 5000);
+    CHECK(ro_player_set_skill(&w, RO_SKILL_STORM_GUST), "Wizard binds Storm Gust");
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 78 && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Wizard X=Storm Gust AoE hits 2 targets");
+    tested[RO_SKILL_STORM_GUST] = 1;
+    ro_world_free(&w);
+
+    /* 4. Priest: Heal, Blessing, Increase AGI, Kyrie Eleison, Magnificat */
+    setup_job(&w, RO_JOB_PRIEST, 70, 40);
+    p = RO_PL(&w);
+    p->sp = p->max_sp = 600;
+    p->hp = 100;
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->hp > 100 && p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_HEAL) && p->skill_cd >= 15,
+          "Priest default X=Heal: restores HP (100 -> %d)", p->hp);
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_HEAL] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_BLESSING), "Priest binds Blessing");
+    p->status_curse_t = 100;
+    int atk0 = p->atk;
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_BLESSING) && p->blessing_t > 0 &&
+          p->status_curse_t == 0 && p->atk > atk0,
+          "Priest X=Blessing: cures Curse and boosts stats");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_BLESSING] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_INC_AGI), "Priest binds Increase AGI");
+    int flee0 = p->flee;
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_INC_AGI) && p->inc_agi_t > 0 && p->flee > flee0,
+          "Priest X=Increase AGI: boosts FLEE (%d -> %d)", flee0, p->flee);
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_INC_AGI] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_KYRIE), "Priest binds Kyrie Eleison");
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_KYRIE) && p->kyrie_t > 0 && p->kyrie_hits > 0 && p->kyrie_hp > 0,
+          "Priest X=Kyrie Eleison: barrier active (%d HP, %d hits)", p->kyrie_hp, p->kyrie_hits);
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_KYRIE] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_MAGNIFICAT), "Priest binds Magnificat");
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 40 && p->magnificat_t > 0, "Priest X=Magnificat: active (%d ticks)", p->magnificat_t);
+    tested[RO_SKILL_MAGNIFICAT] = 1;
+    ro_world_free(&w);
+
+    /* 5. Monk: Asura Strike */
+    setup_job(&w, RO_JOB_MONK, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 1, 0, 20000);
+    hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == 0 && w.mons[0].hp < hp0 && p->skill_cd > 0,
+          "Monk default X=Asura Strike: drains SP and deals %d damage", hp0 - w.mons[0].hp);
+    tested[RO_SKILL_ASURA_STRIKE] = 1;
+    ro_world_free(&w);
+
+    /* 6. Hunter: Double Strafe & Blitz Beat (both ranged) */
+    setup_job(&w, RO_JOB_HUNTER, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 5, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 12 && w.mons[0].hp < hp0, "Hunter default X=Double Strafe hits at 5-cell range");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_DOUBLE_STRAFE] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_BLITZ_BEAT), "Hunter binds Blitz Beat");
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_BLITZ_BEAT) && w.mons[0].hp < hp0,
+          "Hunter X=Blitz Beat hits at 5-cell range");
+    tested[RO_SKILL_BLITZ_BEAT] = 1;
+    ro_world_free(&w);
+
+    /* 7. Assassin (Sonic Blow + Katar requirement, Envenom) & Rogue (Backstab) */
+    setup_job(&w, RO_JOB_ASSASSIN, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 1, 0, 5000);
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 && w.mons[0].hp == 5000, "Sonic Blow blocked without Katar");
+    ro_inv_add(p, ITEM_JUR, 1);
+    ro_equip_item(&w, ITEM_JUR);
+    hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_SONIC_BLOW) && w.mons[0].hp < hp0,
+          "Assassin default X=Sonic Blow hits with Katar");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_SONIC_BLOW] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_ENVENOM), "Assassin binds Envenom");
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 12 && w.mons[0].hp < hp0, "Assassin X=Envenom hits target");
+    tested[RO_SKILL_ENVENOM] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_ROGUE, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 1, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 16 && w.mons[0].hp < hp0, "Rogue default X=Backstab hits target");
+    tested[RO_SKILL_BACKSTAB] = 1;
+    ro_world_free(&w);
+
+    /* 8. Blacksmith: Mammonite (zeny check) & Adrenaline Rush (Axe/Mace check) */
+    setup_job(&w, RO_JOB_BLACKSMITH, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 1, 0, 5000);
+    p->gold = 50;
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 && p->gold == 50 && w.mons[0].hp == 5000, "Mammonite blocked when zeny insufficient");
+    p->gold = 5000;
+    int lv_m = ro_skill_level(p, RO_SKILL_MAMMONITE);
+    hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 5 && p->gold == 5000 - 100 * lv_m && w.mons[0].hp < hp0,
+          "Blacksmith default X=Mammonite Lv %d spends 5 SP + %dz and deals damage", lv_m, 100 * lv_m);
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_MAMMONITE] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_ADRENALINE_RUSH), "Blacksmith binds Adrenaline Rush");
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 && p->quicken_t == 0, "Adrenaline Rush blocked without Axe/Mace");
+    ro_inv_add(p, ITEM_AXE, 1);
+    ro_equip_item(&w, ITEM_AXE);
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_ADRENALINE_RUSH) && p->quicken_t > 0,
+          "Blacksmith X=Adrenaline Rush active with Axe");
+    tested[RO_SKILL_ADRENALINE_RUSH] = 1;
+    ro_world_free(&w);
+
+    int all_tested = 1;
+    for (int s = RO_SKILL_BASH; s < RO_SKILL_COUNT; s++) if (!tested[s]) all_tested = 0;
+    CHECK(all_tested, "all %d active skills functionally executed and verified through in.skill", RO_SKILL_COUNT - 1);
+}
+
+static void test_skill_level_ui_jobchange_and_save(void) {
+    static RoWorld w;
+    setup_job(&w, RO_JOB_NOVICE, 20, 10);
+    RoPlayer *p = RO_PL(&w);
+
+    /* Job change Novice -> Mage automatically switches default X skill from Bash -> Fire Bolt. */
+    CHECK(ro_player_active_skill(p) == RO_SKILL_BASH, "Novice default X skill is Bash");
+    CHECK(ro_job_change(&w, RO_JOB_MAGE) == 1 && ro_player_active_skill(p) == RO_SKILL_FIRE_BOLT,
+          "advancing Novice -> Mage switches default X skill to Fire Bolt");
+
+    /* Skill level scales with job_level. */
+    int lv1 = ro_skill_level(p, RO_SKILL_FIRE_BOLT);
+    int sp1 = ro_skill_sp_cost(p, RO_SKILL_FIRE_BOLT);
+    p->job_level = 40;
+    int lv40 = ro_skill_level(p, RO_SKILL_FIRE_BOLT);
+    int sp40 = ro_skill_sp_cost(p, RO_SKILL_FIRE_BOLT);
+    CHECK(lv1 == 1 && lv40 == 10 && sp40 > sp1,
+          "Fire Bolt scales with job level (JLv 1 -> Lv %d/%d SP, JLv 40 -> Lv %d/%d SP)", lv1, sp1, lv40, sp40);
+
+    /* Switch active skill to Cold Bolt via real UI (START -> LEFT -> DOWN -> A -> B). */
+    RoUi ui;
+    ro_ui_init(&ui);
+    const RoUiKeys k_start = { 0, 0, 0, 0, 0, 0, 1 };
+    const RoUiKeys k_left  = { 0, 0, 1, 0, 0, 0, 0 };
+    const RoUiKeys k_down  = { 0, 1, 0, 0, 0, 0, 0 };
+    const RoUiKeys k_a     = { 0, 0, 0, 0, 1, 0, 0 };
+    const RoUiKeys k_b     = { 0, 0, 0, 0, 0, 1, 0 };
+    ro_ui_update(&ui, &w, &k_start);
+    ro_ui_update(&ui, &w, &k_left);
+    CHECK(ui.mode == RO_UI_MENU && ui.tab == RO_TAB_SKILLS, "START + LEFT opens Skills tab");
+    ro_ui_update(&ui, &w, &k_down);   /* row 1: Cold Bolt */
+    ro_ui_update(&ui, &w, &k_a);      /* bind Cold Bolt to X */
+    CHECK(ro_player_active_skill(p) == RO_SKILL_COLD_BOLT, "A in Skills tab binds Cold Bolt to X");
+    ro_ui_update(&ui, &w, &k_b);
+    CHECK(ui.mode == RO_UI_NONE && !w.paused, "B closes Skills tab");
+
+    put_dummy(&w, 0, 4, 0, 5000);
+    p->sp = 200;
+    press_x(&w);
+    CHECK(strstr(p->msg, "Cold Bolt") != NULL && w.mons[0].hp < 5000,
+          "X casts UI-selected Cold Bolt (%s)", p->msg);
+
+    /* Save / reload preserves Mage job_id + job_level and allows immediate X skill cast after reload. */
+    CHECK(ro_save(&w, SAVE_FILE) == 1, "save Mage state");
+    ro_world_free(&w);
+
+    static RoWorld w2;
+    memset(&w2, 0, sizeof w2);
+    CHECK(ro_load(&w2, SAVE_FILE, MAP_FILE) == 1, "reload Mage save");
+    RoPlayer *p2 = RO_PL(&w2);
+    CHECK(p2->job_id == RO_JOB_MAGE && p2->job_level == 40 &&
+          ro_player_active_skill(p2) == RO_SKILL_FIRE_BOLT &&
+          ro_skill_level(p2, RO_SKILL_FIRE_BOLT) == 10,
+          "reloaded Mage keeps job_id, JLv 40, and Fire Bolt Lv 10 ready on X");
+    p2->sp = 200;
+    p2->skill_cd = 0;
+    put_dummy(&w2, 0, 4, 0, 5000);
+    press_x(&w2);
+    CHECK(strstr(p2->msg, "Fire Bolt") != NULL && w2.mons[0].hp < 5000,
+          "reloaded Mage casts Fire Bolt via X (%s)", p2->msg);
+
+    ro_world_free(&w2);
+    remove(SAVE_FILE);
+    remove(MAP_FILE);
+}
+
+int main(void) {
+    write_arena();
+    test_all_jobs_and_eligibility();
+    test_every_active_skill_via_x();
+    test_skill_level_ui_jobchange_and_save();
+    printf("SKILLS: %d/%d checks passed\n", checks - fails, checks);
+    return fails ? 1 : 0;
+}

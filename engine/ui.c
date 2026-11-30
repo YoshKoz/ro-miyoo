@@ -7,7 +7,7 @@
 #include <string.h>
 
 static const char *STAT_NAMES[6] = { "STR", "AGI", "VIT", "INT", "DEX", "LUK" };
-static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look" };
+static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look", "Skills" };
 static const char *ELE_NAMES[RO_ELE_COUNT] = { "Neutral", "Water", "Earth", "Fire", "Wind", "Poison", "Holy",
                                                "Shadow", "Ghost", "Undead" };
 
@@ -54,6 +54,8 @@ int ro_ui_rows(const RoUi *ui, const RoWorld *w, int *ids, int max) {
         for (int i = 0; i < 6 && n < max; i++) ids[n++] = i;
     } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_LOOK) {
         for (int i = 0; i < 2 && n < max; i++) ids[n++] = i;
+    } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_SKILLS) {
+        n = ro_player_skills(p, ids, max);
     } else if (ui->mode == RO_UI_SHOP && ui->tab == RO_SHOP_BUY) {
         if (ui->npc >= 0 && ui->npc < w->map.n_npcs)
             for (int i = 0; i < w->map.npcs[ui->npc].n_shop && n < max; i++) ids[n++] = w->map.npcs[ui->npc].shop[i];
@@ -242,6 +244,8 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
             if (ro_raise_stat(RO_PL(w), id)) ro_msg(w, "%s raised to %d.", STAT_NAMES[id], ro_stat(RO_PL(w), id));
             else if (ro_stat(RO_PL(w), id) >= RO_MAX_STAT) ro_msg(w, "%s is at its maximum.", STAT_NAMES[id]);
             else ro_msg(w, "Need %d status points for %s.", cost, STAT_NAMES[id]);
+        } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_SKILLS) {
+            ro_player_set_skill(w, (RoSkillId)id);
         } else if (ui->mode == RO_UI_MENU && rows[ui->sel] != RO_ROW_INV) {
             /* An equipped row: A takes it off and puts it back in the inventory. */
             ro_unequip_item(w, rows[ui->sel] - 1);
@@ -269,7 +273,7 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
 /* The client's own chrome (data/texture/유저인터페이스/basic_interface): menu_icon\bt_* for the tabs and the
  * tab/button slices for their frames. Everything falls back to the plain rectangles when the bitmaps are not
  * installed, so the menu still works without converted assets. */
-static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status", NULL };
+static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status", NULL, "menu_icon/bt_skill" };
 static const char *SHOP_TAB_ICONS[2] = { "menu_icon/bt_shop", "menu_icon/bt_item" };
 
 /* The client's list area: a white inset under a 1 px rule, so rows and 24 px icons sit on light ground the way they
@@ -455,6 +459,27 @@ static void draw_look(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     ro_draw_text(r, "from your own data.grf.", x, y, 60, 64, 90);
     snprintf(line, sizeof line, "%d variants on the card", RO_MAX_PAL);
     ro_draw_text(r, line, x, y + 26, 60, 64, 90);
+}
+
+static void draw_skills(const RoUi *ui, const RoWorld *w, RoRenderer *r, const int *ids, int n) {
+    const RoPlayer *p = RO_PL(w);
+    RoSkillId active = ro_player_active_skill(p);
+    char line[96];
+    for (int row = 0; row < RO_UI_ROWS && ui->scroll + row < n; row++) {
+        int i = ui->scroll + row;
+        RoSkillId id = (RoSkillId)ids[i];
+        int y = PY + 56 + row * ROW_H;
+        draw_row_bg(r, row, i == ui->sel);
+        if (id == active) ro_draw_text(r, "[X]", PX + 18, y + 4, 40, 120, 40);
+        ro_draw_text(r, ro_skill_name(id), PX + 52, y + 4, 30, 34, 50);
+        int lv = ro_skill_level(p, id);
+        int sp = ro_skill_sp_cost(p, id);
+        if (id == RO_SKILL_ASURA_STRIKE) snprintf(line, sizeof line, "Lv %d   All SP", lv);
+        else if (id == RO_SKILL_MAMMONITE) snprintf(line, sizeof line, "Lv %d   %d SP + %dz", lv, sp, 100 * lv);
+        else if (id == RO_SKILL_BASH && lv == 0) snprintf(line, sizeof line, "Base   %d SP", sp);
+        else snprintf(line, sizeof line, "Lv %d   %d SP", lv, sp);
+        ro_draw_text(r, line, PX + PW - 24 - ro_text_width(r, line), y + 4, 60, 64, 90);
+    }
 }
 
 /* "Become a Knight? This resets Job Level to 1." — A advances, B cancels. */
@@ -794,12 +819,14 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
         draw_list_bg(r, PX + 8, LIST_Y, PW - 16, LIST_H);
         if (ui->tab == RO_TAB_STATUS) draw_status(ui, w, r);
         else if (ui->tab == RO_TAB_LOOK) draw_look(ui, w, r);
+        else if (ui->tab == RO_TAB_SKILLS) draw_skills(ui, w, r, ids, n);
         else {
             n = ro_ui_item_rows(ui, w, ids, rows, 64);
             draw_item_rows(ui, w, r, ids, rows, n, 4);
         }
         const char *hint = ui->tab == RO_TAB_STATUS ? "A raise   </> tab   B close   SELECT save + quit"
                          : ui->tab == RO_TAB_LOOK   ? "A change colour   </> tab   B close   SELECT save + quit"
+                         : ui->tab == RO_TAB_SKILLS ? "A bind to X   </> tab   B close   SELECT save + quit"
                                                     : "A use / take off   </> tab   B close   SELECT save + quit";
         ro_draw_text(r, hint, PX + 12, PY + PH - 24, 40, 52, 80);
         draw_close_button(r, PX + PW - 56, PY + PH - 30);

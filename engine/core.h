@@ -343,6 +343,7 @@ typedef struct {
     int storage_n[RO_MAX_STORAGE]; /* Kafra storage stack count per slot */
     int attack_cd;
     int skill_cd;                  /* ticks until Bash/skill is ready again (not saved) */
+    int active_skill;              /* RoSkillId bound to X (0 = RO_SKILL_AUTO, job's default skill; not saved) */
     int endure_t, endure_hits;     /* SM_ENDURE active buff ticks & remaining hit count (not saved) */
     int magnum_t;                  /* SM_MAGNUM active +20% fire bonus ticks (not saved) */
     int quicken_t;                 /* KN_TWOHANDQUICKEN / BS_ADRENALINE active ASPD buff ticks (not saved) */
@@ -612,6 +613,48 @@ int  ro_cast_asura_strike(RoWorld *w, int target, int lv);/* MO_EXTREMITYFIST Lv
 int  ro_cast_adrenaline_rush(RoWorld *w, int lv);         /* BS_ADRENALINE Lv 1..5 (Blacksmith Axe/Mace +30% ASPD) */
 int  ro_cast_sonic_blow(RoWorld *w, int target, int lv);  /* AS_SONICBLOW Lv 1..10 (Assassin Katar 8-hit) */
 int  ro_cast_backstab(RoWorld *w, int target, int lv);    /* RG_BACKSTAP Lv 1..10 (Rogue never-miss attack) */
+
+/* Active skills playable via X (in.skill) and selectable in the Skills menu tab. */
+typedef enum {
+    RO_SKILL_AUTO = 0,
+    RO_SKILL_BASH,
+    RO_SKILL_MAGNUM_BREAK,
+    RO_SKILL_ENDURE,
+    RO_SKILL_TWOHAND_QUICKEN,
+    RO_SKILL_BOWLING_BASH,
+    RO_SKILL_PIERCE,
+    RO_SKILL_HOLY_CROSS,
+    RO_SKILL_FIRE_BOLT,
+    RO_SKILL_COLD_BOLT,
+    RO_SKILL_LIGHTNING_BOLT,
+    RO_SKILL_JUPITEL_THUNDER,
+    RO_SKILL_STORM_GUST,
+    RO_SKILL_HEAL,
+    RO_SKILL_BLESSING,
+    RO_SKILL_INC_AGI,
+    RO_SKILL_KYRIE,
+    RO_SKILL_MAGNIFICAT,
+    RO_SKILL_ASURA_STRIKE,
+    RO_SKILL_DOUBLE_STRAFE,
+    RO_SKILL_BLITZ_BEAT,
+    RO_SKILL_ENVENOM,
+    RO_SKILL_SONIC_BLOW,
+    RO_SKILL_BACKSTAB,
+    RO_SKILL_MAMMONITE,
+    RO_SKILL_ADRENALINE_RUSH,
+    RO_SKILL_COUNT
+} RoSkillId;
+
+const char *ro_skill_name(RoSkillId id);
+int  ro_skill_max_level(RoSkillId id);
+int  ro_job_can_use_skill(int job_id, RoSkillId id);
+RoSkillId ro_job_default_skill(int job_id);
+RoSkillId ro_player_active_skill(const RoPlayer *p);
+int  ro_skill_level(const RoPlayer *p, RoSkillId id);
+int  ro_skill_sp_cost(const RoPlayer *p, RoSkillId id);
+int  ro_player_skills(const RoPlayer *p, int *out_ids, int max);
+int  ro_player_set_skill(RoWorld *w, RoSkillId id);
+int  ro_cast_active_skill(RoWorld *w);
 
 /* RNG (xorshift32) */
 uint32_t ro_rng(RoWorld *w);

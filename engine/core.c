@@ -2652,6 +2652,269 @@ int ro_cast_backstab(RoWorld *w, int target, int lv) {
     return 1;
 }
 
+const char *ro_skill_name(RoSkillId id) {
+    switch (id) {
+    case RO_SKILL_BASH:            return "Bash";
+    case RO_SKILL_MAGNUM_BREAK:    return "Magnum Break";
+    case RO_SKILL_ENDURE:          return "Endure";
+    case RO_SKILL_TWOHAND_QUICKEN: return "Two-Hand Quicken";
+    case RO_SKILL_BOWLING_BASH:    return "Bowling Bash";
+    case RO_SKILL_PIERCE:          return "Pierce";
+    case RO_SKILL_HOLY_CROSS:      return "Holy Cross";
+    case RO_SKILL_FIRE_BOLT:       return "Fire Bolt";
+    case RO_SKILL_COLD_BOLT:       return "Cold Bolt";
+    case RO_SKILL_LIGHTNING_BOLT:  return "Lightning Bolt";
+    case RO_SKILL_JUPITEL_THUNDER: return "Jupitel Thunder";
+    case RO_SKILL_STORM_GUST:      return "Storm Gust";
+    case RO_SKILL_HEAL:            return "Heal";
+    case RO_SKILL_BLESSING:        return "Blessing";
+    case RO_SKILL_INC_AGI:         return "Increase AGI";
+    case RO_SKILL_KYRIE:           return "Kyrie Eleison";
+    case RO_SKILL_MAGNIFICAT:      return "Magnificat";
+    case RO_SKILL_ASURA_STRIKE:    return "Asura Strike";
+    case RO_SKILL_DOUBLE_STRAFE:   return "Double Strafe";
+    case RO_SKILL_BLITZ_BEAT:      return "Blitz Beat";
+    case RO_SKILL_ENVENOM:         return "Envenom";
+    case RO_SKILL_SONIC_BLOW:      return "Sonic Blow";
+    case RO_SKILL_BACKSTAB:        return "Backstab";
+    case RO_SKILL_MAMMONITE:       return "Mammonite";
+    case RO_SKILL_ADRENALINE_RUSH: return "Adrenaline Rush";
+    default:                       return "Skill";
+    }
+}
+
+int ro_skill_max_level(RoSkillId id) {
+    switch (id) {
+    case RO_SKILL_BLITZ_BEAT:
+    case RO_SKILL_MAGNIFICAT:
+    case RO_SKILL_ASURA_STRIKE:
+    case RO_SKILL_ADRENALINE_RUSH:
+        return 5;
+    default:
+        return (id > RO_SKILL_AUTO && id < RO_SKILL_COUNT) ? 10 : 0;
+    }
+}
+
+int ro_job_can_use_skill(int job_id, RoSkillId id) {
+    if (!ro_job_is_valid(job_id)) return 0;
+    switch (id) {
+    case RO_SKILL_BASH:
+        return job_id == RO_JOB_NOVICE || job_id == RO_JOB_SWORDMAN || job_id == RO_JOB_KNIGHT ||
+               job_id == RO_JOB_CRUSADER || job_id == RO_JOB_SUPERNOVICE;
+    case RO_SKILL_MAGNUM_BREAK:
+    case RO_SKILL_ENDURE:
+        return job_id == RO_JOB_SWORDMAN || job_id == RO_JOB_KNIGHT || job_id == RO_JOB_CRUSADER;
+    case RO_SKILL_TWOHAND_QUICKEN:
+    case RO_SKILL_BOWLING_BASH:
+    case RO_SKILL_PIERCE:
+        return job_id == RO_JOB_KNIGHT;
+    case RO_SKILL_HOLY_CROSS:
+        return job_id == RO_JOB_CRUSADER;
+    case RO_SKILL_FIRE_BOLT:
+    case RO_SKILL_COLD_BOLT:
+    case RO_SKILL_LIGHTNING_BOLT:
+        return job_id == RO_JOB_MAGE || job_id == RO_JOB_WIZARD ||
+               job_id == RO_JOB_SAGE || job_id == RO_JOB_SUPERNOVICE;
+    case RO_SKILL_JUPITEL_THUNDER:
+        return job_id == RO_JOB_WIZARD || job_id == RO_JOB_SAGE;
+    case RO_SKILL_STORM_GUST:
+        return job_id == RO_JOB_WIZARD;
+    case RO_SKILL_HEAL:
+        return job_id == RO_JOB_ACOLYTE || job_id == RO_JOB_PRIEST || job_id == RO_JOB_MONK ||
+               job_id == RO_JOB_CRUSADER || job_id == RO_JOB_SUPERNOVICE;
+    case RO_SKILL_BLESSING:
+    case RO_SKILL_INC_AGI:
+        return job_id == RO_JOB_ACOLYTE || job_id == RO_JOB_PRIEST ||
+               job_id == RO_JOB_MONK || job_id == RO_JOB_SUPERNOVICE;
+    case RO_SKILL_KYRIE:
+    case RO_SKILL_MAGNIFICAT:
+        return job_id == RO_JOB_PRIEST;
+    case RO_SKILL_ASURA_STRIKE:
+        return job_id == RO_JOB_MONK;
+    case RO_SKILL_DOUBLE_STRAFE:
+        return job_id == RO_JOB_ARCHER || job_id == RO_JOB_HUNTER || job_id == RO_JOB_BARD ||
+               job_id == RO_JOB_DANCER || job_id == RO_JOB_ROGUE;
+    case RO_SKILL_BLITZ_BEAT:
+        return job_id == RO_JOB_HUNTER;
+    case RO_SKILL_ENVENOM:
+        return job_id == RO_JOB_THIEF || job_id == RO_JOB_ASSASSIN ||
+               job_id == RO_JOB_ROGUE || job_id == RO_JOB_SUPERNOVICE;
+    case RO_SKILL_SONIC_BLOW:
+        return job_id == RO_JOB_ASSASSIN;
+    case RO_SKILL_BACKSTAB:
+        return job_id == RO_JOB_ROGUE;
+    case RO_SKILL_MAMMONITE:
+        return job_id == RO_JOB_MERCHANT || job_id == RO_JOB_BLACKSMITH ||
+               job_id == RO_JOB_ALCHEMIST || job_id == RO_JOB_SUPERNOVICE;
+    case RO_SKILL_ADRENALINE_RUSH:
+        return job_id == RO_JOB_BLACKSMITH;
+    default:
+        return 0;
+    }
+}
+
+RoSkillId ro_job_default_skill(int job_id) {
+    switch (job_id) {
+    case RO_JOB_CRUSADER:   return RO_SKILL_HOLY_CROSS;
+    case RO_JOB_MAGE:       return RO_SKILL_FIRE_BOLT;
+    case RO_JOB_WIZARD:
+    case RO_JOB_SAGE:       return RO_SKILL_JUPITEL_THUNDER;
+    case RO_JOB_ACOLYTE:
+    case RO_JOB_PRIEST:     return RO_SKILL_HEAL;
+    case RO_JOB_MONK:       return RO_SKILL_ASURA_STRIKE;
+    case RO_JOB_ARCHER:
+    case RO_JOB_HUNTER:
+    case RO_JOB_BARD:
+    case RO_JOB_DANCER:     return RO_SKILL_DOUBLE_STRAFE;
+    case RO_JOB_THIEF:      return RO_SKILL_ENVENOM;
+    case RO_JOB_ASSASSIN:   return RO_SKILL_SONIC_BLOW;
+    case RO_JOB_ROGUE:      return RO_SKILL_BACKSTAB;
+    case RO_JOB_MERCHANT:
+    case RO_JOB_BLACKSMITH:
+    case RO_JOB_ALCHEMIST:  return RO_SKILL_MAMMONITE;
+    default:                return RO_SKILL_BASH;
+    }
+}
+
+RoSkillId ro_player_active_skill(const RoPlayer *p) {
+    if (!p) return RO_SKILL_BASH;
+    if (p->active_skill > RO_SKILL_AUTO && p->active_skill < RO_SKILL_COUNT &&
+        ro_job_can_use_skill(p->job_id, (RoSkillId)p->active_skill))
+        return (RoSkillId)p->active_skill;
+    return ro_job_default_skill(p->job_id);
+}
+
+int ro_skill_level(const RoPlayer *p, RoSkillId id) {
+    if (!p || !ro_job_can_use_skill(p->job_id, id)) return 0;
+    if (id == RO_SKILL_BASH) return p->bash_lv;
+    int max_lv = ro_skill_max_level(id);
+    int jlv = p->job_level < 1 ? 1 : p->job_level;
+    int lv = 1 + ((jlv - 1) * (max_lv - 1)) / 39;
+    if (lv < 1) lv = 1;
+    if (lv > max_lv) lv = max_lv;
+    return lv;
+}
+
+int ro_skill_sp_cost(const RoPlayer *p, RoSkillId id) {
+    if (!p || !ro_job_can_use_skill(p->job_id, id)) return 0;
+    int lv = ro_skill_level(p, id);
+    switch (id) {
+    case RO_SKILL_BASH:            return ro_bash_sp_cost(lv);
+    case RO_SKILL_MAGNUM_BREAK:    return RO_MAGNUM_SP;
+    case RO_SKILL_ENDURE:          return RO_ENDURE_SP;
+    case RO_SKILL_TWOHAND_QUICKEN: return 10 + 4 * lv;
+    case RO_SKILL_BOWLING_BASH:    return 12 + lv;
+    case RO_SKILL_PIERCE:          return 7;
+    case RO_SKILL_HOLY_CROSS:      return 10 + lv;
+    case RO_SKILL_FIRE_BOLT:
+    case RO_SKILL_COLD_BOLT:
+    case RO_SKILL_LIGHTNING_BOLT:  return 10 + 2 * lv;
+    case RO_SKILL_JUPITEL_THUNDER: return 20 + 3 * lv;
+    case RO_SKILL_STORM_GUST:      return 78;
+    case RO_SKILL_HEAL:            return 10 + 3 * lv;
+    case RO_SKILL_BLESSING:        return 24 + 4 * lv;
+    case RO_SKILL_INC_AGI:         return 15 + 3 * lv;
+    case RO_SKILL_KYRIE:           return 20 + (lv > 5 ? 15 : (lv - 1) * 3);
+    case RO_SKILL_MAGNIFICAT:      return 40;
+    case RO_SKILL_ASURA_STRIKE:    return p->sp > 0 ? p->sp : 1;
+    case RO_SKILL_DOUBLE_STRAFE:   return 12;
+    case RO_SKILL_BLITZ_BEAT:      return 10 + 3 * lv;
+    case RO_SKILL_ENVENOM:         return 12;
+    case RO_SKILL_SONIC_BLOW:      return 14 + 2 * lv;
+    case RO_SKILL_BACKSTAB:        return 16;
+    case RO_SKILL_MAMMONITE:       return 5;
+    case RO_SKILL_ADRENALINE_RUSH: return 17 + 3 * lv;
+    default:                       return 0;
+    }
+}
+
+int ro_player_skills(const RoPlayer *p, int *out_ids, int max) {
+    if (!p || !out_ids || max <= 0) return 0;
+    int n = 0;
+    RoSkillId def = ro_job_default_skill(p->job_id);
+    if (ro_job_can_use_skill(p->job_id, def)) out_ids[n++] = (int)def;
+    for (int s = RO_SKILL_BASH; s < RO_SKILL_COUNT && n < max; s++) {
+        if (s == (int)def) continue;
+        if (ro_job_can_use_skill(p->job_id, (RoSkillId)s)) out_ids[n++] = s;
+    }
+    return n;
+}
+
+int ro_player_set_skill(RoWorld *w, RoSkillId id) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (id == RO_SKILL_AUTO) {
+        p->active_skill = RO_SKILL_AUTO;
+        return 1;
+    }
+    if (!ro_job_can_use_skill(p->job_id, id)) {
+        ro_msg(w, "%s cannot use %s.", ro_job_name((RoJobId)p->job_id), ro_skill_name(id));
+        return 0;
+    }
+    p->active_skill = (int)id;
+    int lv = ro_skill_level(p, id);
+    if (id == RO_SKILL_BASH && lv == 0) ro_msg(w, "X skill: Bash.");
+    else ro_msg(w, "X skill: %s Lv %d.", ro_skill_name(id), lv);
+    return 1;
+}
+
+int ro_cast_active_skill(RoWorld *w) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->skill_cd > 0) return 0;
+    RoSkillId id = ro_player_active_skill(p);
+    int lv = ro_skill_level(p, id);
+    int ok = 0;
+    switch (id) {
+    case RO_SKILL_BASH: {
+        int b_sp = ro_bash_sp_cost(p->bash_lv);
+        if (p->sp < b_sp) {
+            ro_msg(w, "Not enough SP for Bash (%d/%d).", p->sp, b_sp);
+            return 0;
+        }
+        int target = ro_find_attack_target(w);
+        if (target < 0) {
+            ro_msg(w, "Nothing to Bash nearby.");
+            return 0;
+        }
+        p->sp -= b_sp;
+        p->skill_cd = RO_BASH_CD;
+        p->attack_cd = ro_player_atk_cd(p);
+        w->bash_flash_pos = w->mons[target].pos;
+        w->bash_flash_t = RO_BASH_FLASH_TICKS;
+        ro_player_hit(w, target, ro_bash_atk_mult(p->bash_lv), ro_bash_hit_bonus(p->bash_lv), BASH_ACCURACY, "Bash hit");
+        return 1;
+    }
+    case RO_SKILL_MAGNUM_BREAK:    ok = ro_cast_magnum_break(w, lv); break;
+    case RO_SKILL_ENDURE:          ok = ro_cast_endure(w, lv); break;
+    case RO_SKILL_TWOHAND_QUICKEN: ok = ro_cast_twohand_quicken(w, lv); break;
+    case RO_SKILL_BOWLING_BASH:    ok = ro_cast_bowling_bash(w, -1, lv); break;
+    case RO_SKILL_PIERCE:          ok = ro_cast_pierce(w, -1, lv); break;
+    case RO_SKILL_HOLY_CROSS:      ok = ro_cast_holy_cross(w, -1, lv); break;
+    case RO_SKILL_FIRE_BOLT:       ok = ro_cast_bolt(w, -1, RO_ELE_FIRE, lv); break;
+    case RO_SKILL_COLD_BOLT:       ok = ro_cast_bolt(w, -1, RO_ELE_WATER, lv); break;
+    case RO_SKILL_LIGHTNING_BOLT:  ok = ro_cast_bolt(w, -1, RO_ELE_WIND, lv); break;
+    case RO_SKILL_JUPITEL_THUNDER: ok = ro_cast_jupitel_thunder(w, -1, lv); break;
+    case RO_SKILL_STORM_GUST:      ok = ro_cast_storm_gust(w, lv); break;
+    case RO_SKILL_HEAL:            ok = ro_cast_heal(w, lv); break;
+    case RO_SKILL_BLESSING:        ok = ro_cast_blessing(w, lv); break;
+    case RO_SKILL_INC_AGI:         ok = ro_cast_inc_agi(w, lv); break;
+    case RO_SKILL_KYRIE:           ok = ro_cast_kyrie(w, lv); break;
+    case RO_SKILL_MAGNIFICAT:      ok = ro_cast_magnificat(w, lv); break;
+    case RO_SKILL_ASURA_STRIKE:    ok = ro_cast_asura_strike(w, -1, lv); break;
+    case RO_SKILL_DOUBLE_STRAFE:   ok = ro_cast_double_strafe(w, -1, lv); break;
+    case RO_SKILL_BLITZ_BEAT:      ok = ro_cast_blitz_beat(w, -1, lv); break;
+    case RO_SKILL_ENVENOM:         ok = ro_cast_envenom(w, -1, lv); break;
+    case RO_SKILL_SONIC_BLOW:      ok = ro_cast_sonic_blow(w, -1, lv); break;
+    case RO_SKILL_BACKSTAB:        ok = ro_cast_backstab(w, -1, lv); break;
+    case RO_SKILL_MAMMONITE:       ok = ro_cast_mammonite(w, -1, lv); break;
+    case RO_SKILL_ADRENALINE_RUSH: ok = ro_cast_adrenaline_rush(w, lv); break;
+    default:                       return 0;
+    }
+    if (ok && p->skill_cd < 15) p->skill_cd = 15;
+    return ok;
+}
+
 /* WP-A46..WP-A49: Usable items, Wings, ASPD Potions, Cards, and Status-Curing Healing Items. */
 int ro_use_item(RoWorld *w, int id) {
     if (!w) return 0;
@@ -2979,6 +3242,7 @@ int ro_job_change(RoWorld *w, int target_job) {
     p->job_level = 1;
     p->job_exp = 0;
     p->job_exp_next = ro_job_exp_next(p->job_id, 1);
+    p->active_skill = RO_SKILL_AUTO;
     if (target_job == RO_JOB_SWORDMAN && p->bash_lv < 5) p->bash_lv = 5;
     if ((target_job == RO_JOB_KNIGHT || target_job == RO_JOB_CRUSADER) && p->bash_lv < 5) p->bash_lv = 5;
     ro_recalc_stats(p);
@@ -3384,27 +3648,14 @@ static void tick_player(RoWorld *w, const RoInput *in) {
         }
     }
 
-    /* Bash: 8..15 SP, +30..+300% damage (160% baseline at lv 0), +5..+50% accuracy (+25% at lv 0), 1.5 s cooldown */
+    /* Active class skill on X (in->skill): defaults to each job's signature skill (Bash for Novice/Swordman/Knight). */
     if (p->skill_cd > 0) p->skill_cd--;
     if (in->skill && p->skill_cd == 0) {
         p->sitting = 0;
-        int b_sp = ro_bash_sp_cost(p->bash_lv);
         if (over90) {
             ro_msg(w, "Overweight (90%%)! Cannot use skills.");
-        } else if (p->sp < b_sp) {
-            ro_msg(w, "Not enough SP for Bash (%d/%d).", p->sp, b_sp);
         } else {
-            int target = ro_find_attack_target(w);
-            if (target < 0) {
-                ro_msg(w, "Nothing to Bash nearby.");
-            } else {
-                p->sp -= b_sp;
-                p->skill_cd = RO_BASH_CD;
-                p->attack_cd = ro_player_atk_cd(p);
-                w->bash_flash_pos = w->mons[target].pos;
-                w->bash_flash_t = RO_BASH_FLASH_TICKS;
-                ro_player_hit(w, target, ro_bash_atk_mult(p->bash_lv), ro_bash_hit_bonus(p->bash_lv), BASH_ACCURACY, "Bash hit");
-            }
+            ro_cast_active_skill(w);
         }
     }
 
