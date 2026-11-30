@@ -116,6 +116,9 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
             /* an NPC script waits for the player (talking, or an OnTouch area): show its dialog */
             open_ui(ui, w, RO_UI_TALK, -1);
             w->talk_npc = -1;
+        } else if (ro_vm_take_storage(w->vm)) {
+            open_ui(ui, w, RO_UI_STORAGE, -1);
+            w->talk_npc = -1;
         } else if (w->pending_job >= 0) {
             /* A job-changer NPC offered an advancement: ask before resetting job_level/job_exp. */
             open_ui(ui, w, RO_UI_CONFIRM, -1);
@@ -191,7 +194,11 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
         } else if (st != RO_VM_IDLE && (k->a || k->b)) {
             ro_vm_resume(w, 0);
         }
-        if (ro_vm_state(w->vm) == RO_VM_IDLE) { close_ui(ui, w); return 0; }
+        if (ro_vm_state(w->vm) == RO_VM_IDLE) {
+            if (ro_vm_take_storage(w->vm)) { open_ui(ui, w, RO_UI_STORAGE, -1); return 1; }
+            close_ui(ui, w);
+            return 0;
+        }
         return 1;
     }
     if (k->start || k->b) { close_ui(ui, w); return 0; }
