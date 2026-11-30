@@ -389,6 +389,7 @@ typedef struct {
     int blessing_t, blessing_lv;   /* AL_BLESSING active buff ticks & skill level (+lv STR/INT/DEX) */
     int inc_agi_t, inc_agi_lv;     /* AL_INCAGI active buff ticks & skill level (+2+lv AGI, +25% move speed) */
     int kyrie_t, kyrie_hp, kyrie_hits; /* PR_KYRIE barrier ticks, remaining HP and hit count */
+    int assumptio_t;               /* HP_ASSUMPTIO active damage-halving buff ticks (not saved) */
     int magnificat_t;              /* PR_MAGNIFICAT active 2x SP regen buff ticks */
     int aspd_buff_t, aspd_buff_pct;/* Concentration/Awakening/Berserk potion buff ticks & % cooldown reduction */
     int status_poison_t;           /* Poison ailment ticks remaining */
@@ -657,6 +658,30 @@ int  ro_cast_asura_strike(RoWorld *w, int target, int lv);/* MO_EXTREMITYFIST Lv
 int  ro_cast_adrenaline_rush(RoWorld *w, int lv);         /* BS_ADRENALINE Lv 1..5 (Blacksmith Axe/Mace +30% ASPD) */
 int  ro_cast_sonic_blow(RoWorld *w, int target, int lv);  /* AS_SONICBLOW Lv 1..10 (Assassin Katar 8-hit) */
 int  ro_cast_backstab(RoWorld *w, int target, int lv);    /* RG_BACKSTAP Lv 1..10 (Rogue never-miss attack) */
+/* Iconic 2nd, Transcendent & Expanded class active skills (#165) */
+int  ro_cast_heavens_drive(RoWorld *w, int lv);                  /* WZ_HEAVENDRIVE Lv 1..5 (5x5 Earth MATK AoE) */
+int  ro_cast_acid_terror(RoWorld *w, int target, int lv);        /* AM_ACIDTERROR Lv 1..5 (ranged DEF-ignoring) */
+int  ro_cast_musical_strike(RoWorld *w, int target, int lv);     /* BA_MUSICALSTRIKE Lv 1..5 (Bard ranged) */
+int  ro_cast_throw_arrow(RoWorld *w, int target, int lv);        /* DC_THROWARROW Lv 1..5 (Dancer ranged) */
+int  ro_cast_spiral_pierce(RoWorld *w, int target, int lv);      /* LK_SPIRALPIERCE Lv 1..5 (Lord Knight 5-hit) */
+int  ro_cast_napalm_vulcan(RoWorld *w, int target, int lv);      /* HW_NAPALMVULCAN Lv 1..5 (High Wizard Ghost AoE) */
+int  ro_cast_sharpshooting(RoWorld *w, int target, int lv);      /* SN_SHARPSHOOTING Lv 1..5 (Sniper high-crit ranged) */
+int  ro_cast_assumptio(RoWorld *w, int lv);                      /* HP_ASSUMPTIO Lv 1..5 (High Priest 50% dmg taken) */
+int  ro_cast_cart_termination(RoWorld *w, int target, int lv);   /* WS_CARTTERMINATION Lv 1..10 (Whitesmith stun smash) */
+int  ro_cast_meteor_assault(RoWorld *w, int lv);                 /* ASC_METEORASSAULT Lv 1..10 (Assassin Cross 5x5 AoE) */
+int  ro_cast_shield_chain(RoWorld *w, int target, int lv);       /* PA_SHIELDCHAIN Lv 1..5 (Paladin Shield 5-hit) */
+int  ro_cast_palm_push_strike(RoWorld *w, int target, int lv);   /* CH_PALMSTRIKE Lv 1..5 (Champion melee burst) */
+int  ro_cast_soul_burn(RoWorld *w, int target, int lv);          /* PF_SOULBURN Lv 1..5 (Professor magic + SP gain) */
+int  ro_cast_raid(RoWorld *w, int lv);                           /* RG_RAID Lv 1..5 (Rogue/Stalker 5x5 AoE + Stun) */
+int  ro_cast_acid_demonstration(RoWorld *w, int target, int lv); /* CR_ACIDDEMONSTRATION Lv 1..10 (Creator VIT nuke) */
+int  ro_cast_arrow_vulcan(RoWorld *w, int target, int lv);       /* CG_ARROWVULCAN Lv 1..10 (Clown/Gypsy 9-hit) */
+int  ro_cast_flying_kick(RoWorld *w, int target, int lv);        /* TK_JUMPKICK Lv 1..7 (Taekwon gap-closing leap) */
+int  ro_cast_solar_heat(RoWorld *w, int lv);                     /* SG_SUN_WARM Lv 1..3 (Star Gladiator Fire AoE) */
+int  ro_cast_esma(RoWorld *w, int target, int lv);               /* SL_SMA Lv 1..10 (Soul Linker 10-hit magic) */
+int  ro_cast_throw_kunai(RoWorld *w, int target, int lv);        /* NJ_KUNAI Lv 1..5 (Ninja 3-hit ranged) */
+int  ro_cast_crimson_fire(RoWorld *w, int target, int lv);       /* NJ_KOUENKA Lv 1..10 (Ninja Fire magic) */
+int  ro_cast_desperado(RoWorld *w, int lv);                      /* GS_DESPERADO Lv 1..10 (Gunslinger 7x7 AoE) */
+int  ro_cast_tracking(RoWorld *w, int target, int lv);           /* GS_TRACKING Lv 1..10 (Gunslinger sniper shot) */
 
 /* Active skills playable via X (in.skill) and selectable in the Skills menu tab. */
 typedef enum {
@@ -686,6 +711,29 @@ typedef enum {
     RO_SKILL_BACKSTAB,
     RO_SKILL_MAMMONITE,
     RO_SKILL_ADRENALINE_RUSH,
+    RO_SKILL_HEAVENS_DRIVE,
+    RO_SKILL_ACID_TERROR,
+    RO_SKILL_MUSICAL_STRIKE,
+    RO_SKILL_THROW_ARROW,
+    RO_SKILL_SPIRAL_PIERCE,
+    RO_SKILL_NAPALM_VULCAN,
+    RO_SKILL_SHARPSHOOTING,
+    RO_SKILL_ASSUMPTIO,
+    RO_SKILL_CART_TERMINATION,
+    RO_SKILL_METEOR_ASSAULT,
+    RO_SKILL_SHIELD_CHAIN,
+    RO_SKILL_PALM_PUSH_STRIKE,
+    RO_SKILL_SOUL_BURN,
+    RO_SKILL_RAID,
+    RO_SKILL_ACID_DEMONSTRATION,
+    RO_SKILL_ARROW_VULCAN,
+    RO_SKILL_FLYING_KICK,
+    RO_SKILL_SOLAR_HEAT,
+    RO_SKILL_ESMA,
+    RO_SKILL_THROW_KUNAI,
+    RO_SKILL_CRIMSON_FIRE,
+    RO_SKILL_DESPERADO,
+    RO_SKILL_TRACKING,
     RO_SKILL_COUNT
 } RoSkillId;
 

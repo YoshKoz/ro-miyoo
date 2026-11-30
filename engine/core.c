@@ -1917,6 +1917,7 @@ static void ro_monster_attack(RoWorld *w, RoMonster *m) {
     }
     int vdef = p->status_poison_t > 0 ? (p->def * 75) / 100 : p->def;
     int d = atk - ro_pc_vit_def(w, vdef) - p->armor_def - ro_refine_armor_def(p->refine_armor) - edef;
+    if (p->assumptio_t > 0) d = (d + 1) / 2;
     if (d < 1) d = 1;
     p->hp -= d;
     ro_dmg_pop(w, p->pos, d, 3);
@@ -2878,44 +2879,596 @@ int ro_cast_backstab(RoWorld *w, int target, int lv) {
     return 1;
 }
 
+/* Iconic 2nd, Transcendent & Expanded class active skills (#165). */
+int ro_cast_heavens_drive(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_WIZARD && ej != RO_JOB_SAGE) { ro_msg(w, "Cannot cast Heaven's Drive."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 24 + 4 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Heaven's Drive (%d/%d).", p->sp, sp_cost); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 35;
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 3) * (float)(RO_TILE * 3);
+    int hits = 0, gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            apply_magic_hit(w, i, lv, 125, RO_ELE_EARTH, "Heaven's Drive");
+            hits++;
+        }
+    }
+    if (hits == 0) ro_msg(w, "Heaven's Drive cast!");
+    return 1;
+}
+
+int ro_cast_acid_terror(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_ALCHEMIST) { ro_msg(w, "Only Alchemist/Creator can use Acid Terror."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    if (p->sp < 15) { ro_msg(w, "Not enough SP for Acid Terror (%d/15).", p->sp); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Acid Terror."); return 0; }
+    p->sp -= 15;
+    p->skill_cd = 30;
+    RoMonster *m = &w->mons[target];
+    alert_monster_hit(w, m);
+    int base = (p->weapon_atk > 0 ? p->weapon_atk : 10) + p->atk;
+    int dmg = (base * (50 + 50 * lv)) / 100; /* ignores target DEF */
+    if (dmg < 1) dmg = 1;
+    m->hp -= dmg;
+    ro_dmg_pop(w, m->pos, dmg, 0);
+    sfx(w, RO_SFX_BASH, m->type);
+    ro_msg(w, "Acid Terror hit %s for %d!", ro_mon_def(m->type)->name, dmg);
+    if (m->hp <= 0) ro_kill_monster(w, m);
+    return 1;
+}
+
+int ro_cast_musical_strike(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_BARD) { ro_msg(w, "Only Bard/Clown can use Musical Strike."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 1 + 2 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Musical Strike (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Musical Strike."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 25;
+    ro_player_hit(w, target, 60 + 40 * lv, 15, FLAT_HIT, "Musical Strike");
+    return 1;
+}
+
+int ro_cast_throw_arrow(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_DANCER) { ro_msg(w, "Only Dancer/Gypsy can use Throw Arrow."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 1 + 2 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Throw Arrow (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Throw Arrow."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 25;
+    ro_player_hit(w, target, 60 + 40 * lv, 15, FLAT_HIT, "Throw Arrow");
+    return 1;
+}
+
+/* LK_SPIRALPIERCE: Lord Knight 5-hit piercing burst (size-scaled: S 125%, M 100%, L 75%). */
+int ro_cast_spiral_pierce(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_LORD_KNIGHT) { ro_msg(w, "Only Lord Knight can use Spiral Pierce."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 15 + 3 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Spiral Pierce (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 4);
+    if (target < 0) { ro_msg(w, "No target in range for Spiral Pierce."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 35;
+    int sz = ro_mon_size(w->mons[target].type);
+    int smod = sz == RO_SIZE_SMALL ? 125 : (sz == RO_SIZE_LARGE ? 75 : 100);
+    int mult = ((150 + 50 * lv) * smod) / 100;
+    ro_player_hit(w, target, mult, 20, FLAT_HIT, "Spiral Pierce");
+    return 1;
+}
+
+/* HW_NAPALMVULCAN: High Wizard Ghost-element multi-hit 3x3 AoE around target. */
+int ro_cast_napalm_vulcan(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_HIGH_WIZARD) { ro_msg(w, "Only High Wizard can cast Napalm Vulcan."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 10 + 15 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Napalm Vulcan (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Napalm Vulcan."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 35;
+    float cx = w->mons[target].pos.x + 24, cy = w->mons[target].pos.y + 24;
+    float r2 = (float)(RO_TILE * 2) * (float)(RO_TILE * 2);
+    int gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - cx, dy = (m->pos.y + 24) - cy;
+        if (dx * dx + dy * dy <= r2) apply_magic_hit(w, i, lv, 70, RO_ELE_GHOST, "Napalm Vulcan");
+    }
+    return 1;
+}
+
+/* SN_SHARPSHOOTING: Sniper long-range high-crit piercing arrow. */
+int ro_cast_sharpshooting(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_SNIPER) { ro_msg(w, "Only Sniper can use Sharpshooting."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 18 + 3 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Sharpshooting (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 10);
+    if (target < 0) { ro_msg(w, "No target in range for Sharpshooting."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 30;
+    int saved_cri = p->cri;
+    p->cri += 200; /* +20% critical chance */
+    ro_player_hit(w, target, 100 + 50 * lv, 25, FLAT_HIT, "Sharpshooting");
+    p->cri = saved_cri;
+    return 1;
+}
+
+/* HP_ASSUMPTIO: High Priest protective buff halving incoming damage. */
+int ro_cast_assumptio(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_HIGH_PRIEST) { ro_msg(w, "Only High Priest can cast Assumptio."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 10 + 10 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Assumptio (%d/%d).", p->sp, sp_cost); return 0; }
+    p->sp -= sp_cost;
+    p->assumptio_t = (20 + 20 * lv) * RO_TICKS_PER_SEC;
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Assumptio Lv %d active (damage taken halved)!", lv);
+    return 1;
+}
+
+/* WS_CARTTERMINATION: Whitesmith Zeny-powered stun smash. */
+int ro_cast_cart_termination(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_WHITESMITH) { ro_msg(w, "Only Whitesmith can use Cart Termination."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int zeny_cost = 500 + 100 * lv;
+    if (p->sp < 15) { ro_msg(w, "Not enough SP for Cart Termination (%d/15).", p->sp); return 0; }
+    if (p->gold < zeny_cost) { ro_msg(w, "Need %d zeny for Cart Termination.", zeny_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = ro_find_attack_target(w);
+    if (target < 0) { ro_msg(w, "Nothing to hit with Cart Termination."); return 0; }
+    p->sp -= 15;
+    p->gold -= zeny_cost;
+    p->skill_cd = 30;
+    ro_player_hit(w, target, 150 + 40 * lv, 20, FLAT_HIT, "Cart Termination");
+    if (w->mons[target].state != RO_MON_DEAD && ro_rand_range(w, 0, 99) < 5 * lv)
+        ro_mon_apply_status(&w->mons[target], 0, 120);
+    return 1;
+}
+
+/* ASC_METEORASSAULT: Assassin Cross 5x5 AoE strike + Stun/Poison chance. */
+int ro_cast_meteor_assault(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_ASSASSIN_CROSS) { ro_msg(w, "Only Assassin Cross can use Meteor Assault."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 10 + 2 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Meteor Assault (%d/%d).", p->sp, sp_cost); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 30;
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 3) * (float)(RO_TILE * 3);
+    int hits = 0, gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            ro_player_hit(w, i, 40 + 40 * lv, 15, FLAT_HIT, "Meteor Assault");
+            if (m->state != RO_MON_DEAD && ro_rand_range(w, 0, 99) < 5 + 5 * lv)
+                ro_mon_apply_status(m, 320, 80);
+            hits++;
+        }
+    }
+    if (hits == 0) ro_msg(w, "Meteor Assault missed!");
+    return 1;
+}
+
+/* PA_SHIELDCHAIN: Paladin 5-hit ranged Shield attack (requires equipped Shield). */
+int ro_cast_shield_chain(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_PALADIN) { ro_msg(w, "Only Paladin can use Shield Chain."); return 0; }
+    if (p->equip_shield == ITEM_NONE) { ro_msg(w, "Shield Chain requires an equipped Shield."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 25 + 3 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Shield Chain (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 4);
+    if (target < 0) { ro_msg(w, "No target in range for Shield Chain."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 30;
+    ro_player_hit(w, target, 100 + 30 * lv + ro_item_armor_def(p->equip_shield) * 10, 20, FLAT_HIT, "Shield Chain");
+    return 1;
+}
+
+/* CH_PALMSTRIKE: Champion high-ATK melee strike without draining all SP. */
+int ro_cast_palm_push_strike(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_CHAMPION) { ro_msg(w, "Only Champion can use Palm Push Strike."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 2 + 2 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Palm Push Strike (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = ro_find_attack_target(w);
+    if (target < 0) { ro_msg(w, "Nothing to hit with Palm Push Strike."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 25;
+    ro_player_hit(w, target, 200 + 100 * lv, 15, FLAT_HIT, "Palm Push Strike");
+    return 1;
+}
+
+/* PF_SOULBURN: Professor ranged magic burst that recovers SP on hit. */
+int ro_cast_soul_burn(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_PROFESSOR) { ro_msg(w, "Only Professor can cast Soul Burn."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 25 + 5 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Soul Burn (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Soul Burn."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 35;
+    apply_magic_hit(w, target, 2, 100 + 30 * lv, RO_ELE_NEUTRAL, "Soul Burn");
+    p->sp += 10 * lv;
+    if (p->sp > p->max_sp) p->sp = p->max_sp;
+    return 1;
+}
+
+/* RG_RAID: Rogue/Stalker Sightless Mind 5x5 AoE + Stun chance. */
+int ro_cast_raid(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_ROGUE) { ro_msg(w, "Only Rogue/Stalker can use Raid."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    if (p->sp < 20) { ro_msg(w, "Not enough SP for Raid (%d/20).", p->sp); return 0; }
+    p->sp -= 20;
+    p->skill_cd = 30;
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 3) * (float)(RO_TILE * 3);
+    int hits = 0, gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            ro_player_hit(w, i, 100 + 40 * lv, 15, FLAT_HIT, "Raid");
+            if (m->state != RO_MON_DEAD && ro_rand_range(w, 0, 99) < 10 + 3 * lv)
+                ro_mon_apply_status(m, 0, 100);
+            hits++;
+        }
+    }
+    if (hits == 0) ro_msg(w, "Raid missed!");
+    return 1;
+}
+
+/* CR_ACIDDEMONSTRATION: Creator iconic INT + target-VIT scaling ranged nuke. */
+int ro_cast_acid_demonstration(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_CREATOR) { ro_msg(w, "Only Creator can use Acid Demonstration."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    if (p->sp < 30) { ro_msg(w, "Not enough SP for Acid Demonstration (%d/30).", p->sp); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Acid Demonstration."); return 0; }
+    p->sp -= 30;
+    p->skill_cd = 40;
+    RoMonster *m = &w->mons[target];
+    alert_monster_hit(w, m);
+    RoJobStatBonus jb = ro_job_bonus_stats((RoJobId)p->job_id, p->job_level);
+    long intel = p->int_ + jb.intel;
+    long tvit = m->vit > 1 ? m->vit : 1;
+    long per_hit = (7L * intel * intel * tvit) / (10L * (intel + tvit > 0 ? intel + tvit : 1));
+    if (per_hit < 100) per_hit = 100;
+    long total = per_hit * lv;
+    if (total > 999999L) total = 999999L;
+    int dmg = (int)total;
+    m->hp -= dmg;
+    ro_dmg_pop(w, m->pos, dmg, 0);
+    sfx(w, RO_SFX_BASH, m->type);
+    ro_msg(w, "Acid Demonstration hit %s for %d (%d hits)!", ro_mon_def(m->type)->name, dmg, lv);
+    if (m->hp <= 0) ro_kill_monster(w, m);
+    return 1;
+}
+
+/* CG_ARROWVULCAN: Clown / Gypsy 9-hit ranged burst. */
+int ro_cast_arrow_vulcan(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_CLOWN && p->job_id != RO_JOB_GYPSY) {
+        ro_msg(w, "Only Clown/Gypsy can use Arrow Vulcan.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 10 + 2 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Arrow Vulcan (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Arrow Vulcan."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 35;
+    ro_player_hit(w, target, 200 + 100 * lv, 20, FLAT_HIT, "Arrow Vulcan");
+    return 1;
+}
+
+/* TK_JUMPKICK: Taekwon / Star Gladiator / Soul Linker 7-cell gap-closing leap kick. */
+int ro_cast_flying_kick(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_TAEKWON && p->job_id != RO_JOB_STAR_GLADIATOR &&
+        p->job_id != RO_JOB_SOUL_LINKER) {
+        ro_msg(w, "Only Taekwon branch can use Flying Kick.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 7) lv = 7;
+    int sp_cost = 80 - 10 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Flying Kick (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 7);
+    if (target < 0) { ro_msg(w, "No target in range for Flying Kick."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 25;
+    /* Leap directly to target's walkable position if valid. */
+    RVec2 land = w->mons[target].pos;
+    if (ro_can_move_box(w, land)) p->pos = land;
+    ro_player_hit(w, target, 100 + 25 * lv + p->level * 2, 20, FLAT_HIT, "Flying Kick");
+    return 1;
+}
+
+/* SG_SUN_WARM: Star Gladiator 3x3 Fire AoE aura burst. */
+int ro_cast_solar_heat(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_STAR_GLADIATOR) { ro_msg(w, "Only Star Gladiator can use Warmth of the Sun."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 3) lv = 3;
+    if (p->sp < 20) { ro_msg(w, "Not enough SP for Warmth of the Sun (%d/20).", p->sp); return 0; }
+    p->sp -= 20;
+    p->skill_cd = 30;
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 2) * (float)(RO_TILE * 2);
+    int prev_ele = p->weapon_ele;
+    p->weapon_ele = RO_ELE_FIRE;
+    int hits = 0, gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            ro_player_hit(w, i, 150 + 50 * lv, 15, FLAT_HIT, "Warmth of the Sun");
+            hits++;
+        }
+    }
+    p->weapon_ele = prev_ele;
+    if (hits == 0) ro_msg(w, "Warmth of the Sun flared!");
+    return 1;
+}
+
+/* SL_SMA: Soul Linker 10-hit ranged magic barrage scaling with Base Level. */
+int ro_cast_esma(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_SOUL_LINKER) { ro_msg(w, "Only Soul Linker can cast Esma."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 30 + 5 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Esma (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Esma."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 35;
+    apply_magic_hit(w, target, lv, 40 + p->level, RO_ELE_NEUTRAL, "Esma");
+    return 1;
+}
+
+/* NJ_KUNAI: Ninja 3-hit ranged never-miss physical burst. */
+int ro_cast_throw_kunai(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_NINJA) { ro_msg(w, "Only Ninja can use Throw Kunai."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 15 + 3 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Throw Kunai (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Throw Kunai."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 25;
+    ro_player_hit(w, target, 120 + 40 * lv, 100, FLAT_HIT, "Throw Kunai");
+    return 1;
+}
+
+/* NJ_KOUENKA: Ninja Fire-element multi-hit magic barrage. */
+int ro_cast_crimson_fire(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_NINJA) { ro_msg(w, "Only Ninja can cast Crimson Fire Blossom."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 18 + 2 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Crimson Fire Blossom (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Crimson Fire Blossom."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 30;
+    apply_magic_hit(w, target, lv, 90, RO_ELE_FIRE, "Crimson Fire Blossom");
+    return 1;
+}
+
+/* GS_DESPERADO: Gunslinger 7x7 AoE bullet storm around player. */
+int ro_cast_desperado(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_GUNSLINGER) { ro_msg(w, "Only Gunslinger can use Desperado."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 30 + 2 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Desperado (%d/%d).", p->sp, sp_cost); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 35;
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 3) * (float)(RO_TILE * 3);
+    int hits = 0, gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            ro_player_hit(w, i, 100 + 50 * lv, 15, FLAT_HIT, "Desperado");
+            hits++;
+        }
+    }
+    if (hits == 0) ro_msg(w, "Desperado fired!");
+    return 1;
+}
+
+/* GS_TRACKING: Gunslinger 10-cell high-accuracy sniper shot. */
+int ro_cast_tracking(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_GUNSLINGER) { ro_msg(w, "Only Gunslinger can use Tracking."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 15 + 3 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Tracking (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 10);
+    if (target < 0) { ro_msg(w, "No target in range for Tracking."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 35;
+    ro_player_hit(w, target, 200 + 100 * lv, 50, FLAT_HIT, "Tracking");
+    return 1;
+}
+
 const char *ro_skill_name(RoSkillId id) {
     switch (id) {
-    case RO_SKILL_BASH:            return "Bash";
-    case RO_SKILL_MAGNUM_BREAK:    return "Magnum Break";
-    case RO_SKILL_ENDURE:          return "Endure";
-    case RO_SKILL_TWOHAND_QUICKEN: return "Two-Hand Quicken";
-    case RO_SKILL_BOWLING_BASH:    return "Bowling Bash";
-    case RO_SKILL_PIERCE:          return "Pierce";
-    case RO_SKILL_HOLY_CROSS:      return "Holy Cross";
-    case RO_SKILL_FIRE_BOLT:       return "Fire Bolt";
-    case RO_SKILL_COLD_BOLT:       return "Cold Bolt";
-    case RO_SKILL_LIGHTNING_BOLT:  return "Lightning Bolt";
-    case RO_SKILL_JUPITEL_THUNDER: return "Jupitel Thunder";
-    case RO_SKILL_STORM_GUST:      return "Storm Gust";
-    case RO_SKILL_HEAL:            return "Heal";
-    case RO_SKILL_BLESSING:        return "Blessing";
-    case RO_SKILL_INC_AGI:         return "Increase AGI";
-    case RO_SKILL_KYRIE:           return "Kyrie Eleison";
-    case RO_SKILL_MAGNIFICAT:      return "Magnificat";
-    case RO_SKILL_ASURA_STRIKE:    return "Asura Strike";
-    case RO_SKILL_DOUBLE_STRAFE:   return "Double Strafe";
-    case RO_SKILL_BLITZ_BEAT:      return "Blitz Beat";
-    case RO_SKILL_ENVENOM:         return "Envenom";
-    case RO_SKILL_SONIC_BLOW:      return "Sonic Blow";
-    case RO_SKILL_BACKSTAB:        return "Backstab";
-    case RO_SKILL_MAMMONITE:       return "Mammonite";
-    case RO_SKILL_ADRENALINE_RUSH: return "Adrenaline Rush";
-    default:                       return "Skill";
+    case RO_SKILL_BASH:               return "Bash";
+    case RO_SKILL_MAGNUM_BREAK:       return "Magnum Break";
+    case RO_SKILL_ENDURE:             return "Endure";
+    case RO_SKILL_TWOHAND_QUICKEN:    return "Two-Hand Quicken";
+    case RO_SKILL_BOWLING_BASH:       return "Bowling Bash";
+    case RO_SKILL_PIERCE:             return "Pierce";
+    case RO_SKILL_HOLY_CROSS:         return "Holy Cross";
+    case RO_SKILL_FIRE_BOLT:          return "Fire Bolt";
+    case RO_SKILL_COLD_BOLT:          return "Cold Bolt";
+    case RO_SKILL_LIGHTNING_BOLT:     return "Lightning Bolt";
+    case RO_SKILL_JUPITEL_THUNDER:    return "Jupitel Thunder";
+    case RO_SKILL_STORM_GUST:         return "Storm Gust";
+    case RO_SKILL_HEAL:               return "Heal";
+    case RO_SKILL_BLESSING:           return "Blessing";
+    case RO_SKILL_INC_AGI:            return "Increase AGI";
+    case RO_SKILL_KYRIE:              return "Kyrie Eleison";
+    case RO_SKILL_MAGNIFICAT:         return "Magnificat";
+    case RO_SKILL_ASURA_STRIKE:       return "Asura Strike";
+    case RO_SKILL_DOUBLE_STRAFE:      return "Double Strafe";
+    case RO_SKILL_BLITZ_BEAT:         return "Blitz Beat";
+    case RO_SKILL_ENVENOM:            return "Envenom";
+    case RO_SKILL_SONIC_BLOW:         return "Sonic Blow";
+    case RO_SKILL_BACKSTAB:           return "Backstab";
+    case RO_SKILL_MAMMONITE:          return "Mammonite";
+    case RO_SKILL_ADRENALINE_RUSH:    return "Adrenaline Rush";
+    case RO_SKILL_HEAVENS_DRIVE:      return "Heaven's Drive";
+    case RO_SKILL_ACID_TERROR:        return "Acid Terror";
+    case RO_SKILL_MUSICAL_STRIKE:     return "Musical Strike";
+    case RO_SKILL_THROW_ARROW:        return "Throw Arrow";
+    case RO_SKILL_SPIRAL_PIERCE:      return "Spiral Pierce";
+    case RO_SKILL_NAPALM_VULCAN:      return "Napalm Vulcan";
+    case RO_SKILL_SHARPSHOOTING:      return "Sharpshooting";
+    case RO_SKILL_ASSUMPTIO:          return "Assumptio";
+    case RO_SKILL_CART_TERMINATION:   return "Cart Termination";
+    case RO_SKILL_METEOR_ASSAULT:     return "Meteor Assault";
+    case RO_SKILL_SHIELD_CHAIN:       return "Shield Chain";
+    case RO_SKILL_PALM_PUSH_STRIKE:   return "Palm Push Strike";
+    case RO_SKILL_SOUL_BURN:          return "Soul Burn";
+    case RO_SKILL_RAID:               return "Raid";
+    case RO_SKILL_ACID_DEMONSTRATION: return "Acid Demo";
+    case RO_SKILL_ARROW_VULCAN:       return "Arrow Vulcan";
+    case RO_SKILL_FLYING_KICK:        return "Flying Kick";
+    case RO_SKILL_SOLAR_HEAT:         return "Warmth of Sun";
+    case RO_SKILL_ESMA:               return "Esma";
+    case RO_SKILL_THROW_KUNAI:        return "Throw Kunai";
+    case RO_SKILL_CRIMSON_FIRE:       return "Crimson Fire";
+    case RO_SKILL_DESPERADO:          return "Desperado";
+    case RO_SKILL_TRACKING:           return "Tracking";
+    default:                          return "Skill";
     }
 }
 
 int ro_skill_max_level(RoSkillId id) {
     switch (id) {
+    case RO_SKILL_SOLAR_HEAT:
+        return 3;
     case RO_SKILL_BLITZ_BEAT:
     case RO_SKILL_MAGNIFICAT:
     case RO_SKILL_ASURA_STRIKE:
     case RO_SKILL_ADRENALINE_RUSH:
+    case RO_SKILL_HEAVENS_DRIVE:
+    case RO_SKILL_ACID_TERROR:
+    case RO_SKILL_MUSICAL_STRIKE:
+    case RO_SKILL_THROW_ARROW:
+    case RO_SKILL_SPIRAL_PIERCE:
+    case RO_SKILL_NAPALM_VULCAN:
+    case RO_SKILL_SHARPSHOOTING:
+    case RO_SKILL_ASSUMPTIO:
+    case RO_SKILL_SHIELD_CHAIN:
+    case RO_SKILL_PALM_PUSH_STRIKE:
+    case RO_SKILL_SOUL_BURN:
+    case RO_SKILL_RAID:
+    case RO_SKILL_THROW_KUNAI:
         return 5;
+    case RO_SKILL_FLYING_KICK:
+        return 7;
     default:
         return (id > RO_SKILL_AUTO && id < RO_SKILL_COUNT) ? 10 : 0;
     }
@@ -2923,89 +3476,144 @@ int ro_skill_max_level(RoSkillId id) {
 
 int ro_job_can_use_skill(int job_id, RoSkillId id) {
     if (!ro_job_is_valid(job_id)) return 0;
-    job_id = effective_job(job_id);
+    int orig = job_id;
+    int ej = effective_job(job_id);
     switch (id) {
     case RO_SKILL_BASH:
-        return job_id == RO_JOB_NOVICE || job_id == RO_JOB_SWORDMAN || job_id == RO_JOB_KNIGHT ||
-               job_id == RO_JOB_CRUSADER || job_id == RO_JOB_SUPERNOVICE ||
-               job_id == RO_JOB_TAEKWON || job_id == RO_JOB_STAR_GLADIATOR;
+        return ej == RO_JOB_NOVICE || ej == RO_JOB_SWORDMAN || ej == RO_JOB_KNIGHT ||
+               ej == RO_JOB_CRUSADER || ej == RO_JOB_SUPERNOVICE;
     case RO_SKILL_MAGNUM_BREAK:
     case RO_SKILL_ENDURE:
-        return job_id == RO_JOB_SWORDMAN || job_id == RO_JOB_KNIGHT || job_id == RO_JOB_CRUSADER;
+        return ej == RO_JOB_SWORDMAN || ej == RO_JOB_KNIGHT || ej == RO_JOB_CRUSADER;
     case RO_SKILL_TWOHAND_QUICKEN:
     case RO_SKILL_BOWLING_BASH:
     case RO_SKILL_PIERCE:
-        return job_id == RO_JOB_KNIGHT;
+        return ej == RO_JOB_KNIGHT;
     case RO_SKILL_HOLY_CROSS:
-        return job_id == RO_JOB_CRUSADER;
+        return ej == RO_JOB_CRUSADER;
     case RO_SKILL_FIRE_BOLT:
     case RO_SKILL_COLD_BOLT:
     case RO_SKILL_LIGHTNING_BOLT:
-        return job_id == RO_JOB_MAGE || job_id == RO_JOB_WIZARD ||
-               job_id == RO_JOB_SAGE || job_id == RO_JOB_SUPERNOVICE ||
-               job_id == RO_JOB_SOUL_LINKER || job_id == RO_JOB_NINJA;
+        return ej == RO_JOB_MAGE || ej == RO_JOB_WIZARD ||
+               ej == RO_JOB_SAGE || ej == RO_JOB_SUPERNOVICE;
     case RO_SKILL_JUPITEL_THUNDER:
-        return job_id == RO_JOB_WIZARD || job_id == RO_JOB_SAGE;
+    case RO_SKILL_HEAVENS_DRIVE:
+        return ej == RO_JOB_WIZARD || ej == RO_JOB_SAGE;
     case RO_SKILL_STORM_GUST:
-        return job_id == RO_JOB_WIZARD;
+        return ej == RO_JOB_WIZARD;
     case RO_SKILL_HEAL:
-        return job_id == RO_JOB_ACOLYTE || job_id == RO_JOB_PRIEST || job_id == RO_JOB_MONK ||
-               job_id == RO_JOB_CRUSADER || job_id == RO_JOB_SUPERNOVICE ||
-               job_id == RO_JOB_SOUL_LINKER;
+        return ej == RO_JOB_ACOLYTE || ej == RO_JOB_PRIEST || ej == RO_JOB_MONK ||
+               ej == RO_JOB_CRUSADER || ej == RO_JOB_SUPERNOVICE;
     case RO_SKILL_BLESSING:
     case RO_SKILL_INC_AGI:
-        return job_id == RO_JOB_ACOLYTE || job_id == RO_JOB_PRIEST ||
-               job_id == RO_JOB_MONK || job_id == RO_JOB_SUPERNOVICE;
+        return ej == RO_JOB_ACOLYTE || ej == RO_JOB_PRIEST ||
+               ej == RO_JOB_MONK || ej == RO_JOB_SUPERNOVICE;
     case RO_SKILL_KYRIE:
     case RO_SKILL_MAGNIFICAT:
-        return job_id == RO_JOB_PRIEST;
+        return ej == RO_JOB_PRIEST;
     case RO_SKILL_ASURA_STRIKE:
-        return job_id == RO_JOB_MONK;
+        return ej == RO_JOB_MONK;
     case RO_SKILL_DOUBLE_STRAFE:
-        return job_id == RO_JOB_ARCHER || job_id == RO_JOB_HUNTER || job_id == RO_JOB_BARD ||
-               job_id == RO_JOB_DANCER || job_id == RO_JOB_ROGUE || job_id == RO_JOB_GUNSLINGER;
+        return ej == RO_JOB_ARCHER || ej == RO_JOB_HUNTER || ej == RO_JOB_BARD ||
+               ej == RO_JOB_DANCER || ej == RO_JOB_ROGUE;
     case RO_SKILL_BLITZ_BEAT:
-        return job_id == RO_JOB_HUNTER;
+        return ej == RO_JOB_HUNTER;
     case RO_SKILL_ENVENOM:
-        return job_id == RO_JOB_THIEF || job_id == RO_JOB_ASSASSIN ||
-               job_id == RO_JOB_ROGUE || job_id == RO_JOB_SUPERNOVICE || job_id == RO_JOB_NINJA;
+        return ej == RO_JOB_THIEF || ej == RO_JOB_ASSASSIN ||
+               ej == RO_JOB_ROGUE || ej == RO_JOB_SUPERNOVICE;
     case RO_SKILL_SONIC_BLOW:
-        return job_id == RO_JOB_ASSASSIN;
+        return ej == RO_JOB_ASSASSIN;
     case RO_SKILL_BACKSTAB:
-        return job_id == RO_JOB_ROGUE;
+    case RO_SKILL_RAID:
+        return ej == RO_JOB_ROGUE;
     case RO_SKILL_MAMMONITE:
-        return job_id == RO_JOB_MERCHANT || job_id == RO_JOB_BLACKSMITH ||
-               job_id == RO_JOB_ALCHEMIST || job_id == RO_JOB_SUPERNOVICE;
+        return ej == RO_JOB_MERCHANT || ej == RO_JOB_BLACKSMITH ||
+               ej == RO_JOB_ALCHEMIST || ej == RO_JOB_SUPERNOVICE;
     case RO_SKILL_ADRENALINE_RUSH:
-        return job_id == RO_JOB_BLACKSMITH;
+        return ej == RO_JOB_BLACKSMITH;
+    case RO_SKILL_ACID_TERROR:
+        return ej == RO_JOB_ALCHEMIST;
+    case RO_SKILL_MUSICAL_STRIKE:
+        return ej == RO_JOB_BARD;
+    case RO_SKILL_THROW_ARROW:
+        return ej == RO_JOB_DANCER;
+    case RO_SKILL_SPIRAL_PIERCE:
+        return orig == RO_JOB_LORD_KNIGHT;
+    case RO_SKILL_NAPALM_VULCAN:
+        return orig == RO_JOB_HIGH_WIZARD;
+    case RO_SKILL_SHARPSHOOTING:
+        return orig == RO_JOB_SNIPER;
+    case RO_SKILL_ASSUMPTIO:
+        return orig == RO_JOB_HIGH_PRIEST;
+    case RO_SKILL_CART_TERMINATION:
+        return orig == RO_JOB_WHITESMITH;
+    case RO_SKILL_METEOR_ASSAULT:
+        return orig == RO_JOB_ASSASSIN_CROSS;
+    case RO_SKILL_SHIELD_CHAIN:
+        return orig == RO_JOB_PALADIN;
+    case RO_SKILL_PALM_PUSH_STRIKE:
+        return orig == RO_JOB_CHAMPION;
+    case RO_SKILL_SOUL_BURN:
+        return orig == RO_JOB_PROFESSOR;
+    case RO_SKILL_ACID_DEMONSTRATION:
+        return orig == RO_JOB_CREATOR;
+    case RO_SKILL_ARROW_VULCAN:
+        return orig == RO_JOB_CLOWN || orig == RO_JOB_GYPSY;
+    case RO_SKILL_FLYING_KICK:
+        return orig == RO_JOB_TAEKWON || orig == RO_JOB_STAR_GLADIATOR || orig == RO_JOB_SOUL_LINKER;
+    case RO_SKILL_SOLAR_HEAT:
+        return orig == RO_JOB_STAR_GLADIATOR;
+    case RO_SKILL_ESMA:
+        return orig == RO_JOB_SOUL_LINKER;
+    case RO_SKILL_THROW_KUNAI:
+    case RO_SKILL_CRIMSON_FIRE:
+        return orig == RO_JOB_NINJA;
+    case RO_SKILL_DESPERADO:
+    case RO_SKILL_TRACKING:
+        return orig == RO_JOB_GUNSLINGER;
     default:
         return 0;
     }
 }
 
 RoSkillId ro_job_default_skill(int job_id) {
-    switch (effective_job(job_id)) {
-    case RO_JOB_CRUSADER:    return RO_SKILL_HOLY_CROSS;
-    case RO_JOB_MAGE:
-    case RO_JOB_SOUL_LINKER: return RO_SKILL_FIRE_BOLT;
+    switch (job_id) {
+    case RO_JOB_LORD_KNIGHT:    return RO_SKILL_SPIRAL_PIERCE;
+    case RO_JOB_HIGH_WIZARD:    return RO_SKILL_NAPALM_VULCAN;
+    case RO_JOB_SNIPER:         return RO_SKILL_SHARPSHOOTING;
+    case RO_JOB_HIGH_PRIEST:    return RO_SKILL_ASSUMPTIO;
+    case RO_JOB_WHITESMITH:     return RO_SKILL_CART_TERMINATION;
+    case RO_JOB_ASSASSIN_CROSS: return RO_SKILL_METEOR_ASSAULT;
+    case RO_JOB_PALADIN:        return RO_SKILL_SHIELD_CHAIN;
+    case RO_JOB_CHAMPION:       return RO_SKILL_PALM_PUSH_STRIKE;
+    case RO_JOB_PROFESSOR:      return RO_SKILL_SOUL_BURN;
+    case RO_JOB_STALKER:        return RO_SKILL_RAID;
+    case RO_JOB_CREATOR:        return RO_SKILL_ACID_DEMONSTRATION;
+    case RO_JOB_CLOWN:
+    case RO_JOB_GYPSY:          return RO_SKILL_ARROW_VULCAN;
+    case RO_JOB_TAEKWON:        return RO_SKILL_FLYING_KICK;
+    case RO_JOB_STAR_GLADIATOR: return RO_SKILL_SOLAR_HEAT;
+    case RO_JOB_SOUL_LINKER:    return RO_SKILL_ESMA;
+    case RO_JOB_NINJA:          return RO_SKILL_THROW_KUNAI;
+    case RO_JOB_GUNSLINGER:     return RO_SKILL_DESPERADO;
+    case RO_JOB_ALCHEMIST:      return RO_SKILL_ACID_TERROR;
+    case RO_JOB_BARD:           return RO_SKILL_MUSICAL_STRIKE;
+    case RO_JOB_DANCER:         return RO_SKILL_THROW_ARROW;
+    case RO_JOB_CRUSADER:       return RO_SKILL_HOLY_CROSS;
+    case RO_JOB_MAGE:           return RO_SKILL_FIRE_BOLT;
     case RO_JOB_WIZARD:
-    case RO_JOB_SAGE:        return RO_SKILL_JUPITEL_THUNDER;
+    case RO_JOB_SAGE:           return RO_SKILL_JUPITEL_THUNDER;
     case RO_JOB_ACOLYTE:
-    case RO_JOB_PRIEST:      return RO_SKILL_HEAL;
-    case RO_JOB_MONK:        return RO_SKILL_ASURA_STRIKE;
+    case RO_JOB_PRIEST:         return RO_SKILL_HEAL;
+    case RO_JOB_MONK:           return RO_SKILL_ASURA_STRIKE;
     case RO_JOB_ARCHER:
-    case RO_JOB_HUNTER:
-    case RO_JOB_BARD:
-    case RO_JOB_DANCER:
-    case RO_JOB_GUNSLINGER:  return RO_SKILL_DOUBLE_STRAFE;
-    case RO_JOB_THIEF:
-    case RO_JOB_NINJA:       return RO_SKILL_ENVENOM;
-    case RO_JOB_ASSASSIN:    return RO_SKILL_SONIC_BLOW;
-    case RO_JOB_ROGUE:       return RO_SKILL_BACKSTAB;
+    case RO_JOB_HUNTER:         return RO_SKILL_DOUBLE_STRAFE;
+    case RO_JOB_THIEF:          return RO_SKILL_ENVENOM;
+    case RO_JOB_ASSASSIN:       return RO_SKILL_SONIC_BLOW;
+    case RO_JOB_ROGUE:          return RO_SKILL_BACKSTAB;
     case RO_JOB_MERCHANT:
-    case RO_JOB_BLACKSMITH:
-    case RO_JOB_ALCHEMIST:   return RO_SKILL_MAMMONITE;
-    default:                 return RO_SKILL_BASH;
+    case RO_JOB_BLACKSMITH:     return RO_SKILL_MAMMONITE;
+    default:                    return RO_SKILL_BASH;
     }
 }
 
@@ -3032,32 +3640,55 @@ int ro_skill_sp_cost(const RoPlayer *p, RoSkillId id) {
     if (!p || !ro_job_can_use_skill(p->job_id, id)) return 0;
     int lv = ro_skill_level(p, id);
     switch (id) {
-    case RO_SKILL_BASH:            return ro_bash_sp_cost(lv);
-    case RO_SKILL_MAGNUM_BREAK:    return RO_MAGNUM_SP;
-    case RO_SKILL_ENDURE:          return RO_ENDURE_SP;
-    case RO_SKILL_TWOHAND_QUICKEN: return 10 + 4 * lv;
-    case RO_SKILL_BOWLING_BASH:    return 12 + lv;
-    case RO_SKILL_PIERCE:          return 7;
-    case RO_SKILL_HOLY_CROSS:      return 10 + lv;
+    case RO_SKILL_BASH:               return ro_bash_sp_cost(lv);
+    case RO_SKILL_MAGNUM_BREAK:       return RO_MAGNUM_SP;
+    case RO_SKILL_ENDURE:             return RO_ENDURE_SP;
+    case RO_SKILL_TWOHAND_QUICKEN:    return 10 + 4 * lv;
+    case RO_SKILL_BOWLING_BASH:       return 12 + lv;
+    case RO_SKILL_PIERCE:             return 7;
+    case RO_SKILL_HOLY_CROSS:         return 10 + lv;
     case RO_SKILL_FIRE_BOLT:
     case RO_SKILL_COLD_BOLT:
-    case RO_SKILL_LIGHTNING_BOLT:  return 10 + 2 * lv;
-    case RO_SKILL_JUPITEL_THUNDER: return 20 + 3 * lv;
-    case RO_SKILL_STORM_GUST:      return 78;
-    case RO_SKILL_HEAL:            return 10 + 3 * lv;
-    case RO_SKILL_BLESSING:        return 24 + 4 * lv;
-    case RO_SKILL_INC_AGI:         return 15 + 3 * lv;
-    case RO_SKILL_KYRIE:           return 20 + (lv > 5 ? 15 : (lv - 1) * 3);
-    case RO_SKILL_MAGNIFICAT:      return 40;
-    case RO_SKILL_ASURA_STRIKE:    return p->sp > 0 ? p->sp : 1;
-    case RO_SKILL_DOUBLE_STRAFE:   return 12;
-    case RO_SKILL_BLITZ_BEAT:      return 10 + 3 * lv;
-    case RO_SKILL_ENVENOM:         return 12;
-    case RO_SKILL_SONIC_BLOW:      return 14 + 2 * lv;
-    case RO_SKILL_BACKSTAB:        return 16;
-    case RO_SKILL_MAMMONITE:       return 5;
-    case RO_SKILL_ADRENALINE_RUSH: return 17 + 3 * lv;
-    default:                       return 0;
+    case RO_SKILL_LIGHTNING_BOLT:     return 10 + 2 * lv;
+    case RO_SKILL_JUPITEL_THUNDER:    return 20 + 3 * lv;
+    case RO_SKILL_STORM_GUST:         return 78;
+    case RO_SKILL_HEAL:               return 10 + 3 * lv;
+    case RO_SKILL_BLESSING:           return 24 + 4 * lv;
+    case RO_SKILL_INC_AGI:            return 15 + 3 * lv;
+    case RO_SKILL_KYRIE:              return 20 + (lv > 5 ? 15 : (lv - 1) * 3);
+    case RO_SKILL_MAGNIFICAT:         return 40;
+    case RO_SKILL_ASURA_STRIKE:       return p->sp > 0 ? p->sp : 1;
+    case RO_SKILL_DOUBLE_STRAFE:      return 12;
+    case RO_SKILL_BLITZ_BEAT:         return 10 + 3 * lv;
+    case RO_SKILL_ENVENOM:            return 12;
+    case RO_SKILL_SONIC_BLOW:         return 14 + 2 * lv;
+    case RO_SKILL_BACKSTAB:           return 16;
+    case RO_SKILL_MAMMONITE:          return 5;
+    case RO_SKILL_ADRENALINE_RUSH:    return 17 + 3 * lv;
+    case RO_SKILL_HEAVENS_DRIVE:      return 24 + 4 * lv;
+    case RO_SKILL_ACID_TERROR:        return 15;
+    case RO_SKILL_MUSICAL_STRIKE:
+    case RO_SKILL_THROW_ARROW:        return 1 + 2 * lv;
+    case RO_SKILL_SPIRAL_PIERCE:      return 15 + 3 * lv;
+    case RO_SKILL_NAPALM_VULCAN:      return 10 + 15 * lv;
+    case RO_SKILL_SHARPSHOOTING:      return 18 + 3 * lv;
+    case RO_SKILL_ASSUMPTIO:          return 10 + 10 * lv;
+    case RO_SKILL_CART_TERMINATION:   return 15;
+    case RO_SKILL_METEOR_ASSAULT:     return 10 + 2 * lv;
+    case RO_SKILL_SHIELD_CHAIN:       return 25 + 3 * lv;
+    case RO_SKILL_PALM_PUSH_STRIKE:   return 2 + 2 * lv;
+    case RO_SKILL_SOUL_BURN:          return 25 + 5 * lv;
+    case RO_SKILL_RAID:               return 20;
+    case RO_SKILL_ACID_DEMONSTRATION: return 30;
+    case RO_SKILL_ARROW_VULCAN:       return 10 + 2 * lv;
+    case RO_SKILL_FLYING_KICK:        return 80 - 10 * lv;
+    case RO_SKILL_SOLAR_HEAT:         return 20;
+    case RO_SKILL_ESMA:               return 30 + 5 * lv;
+    case RO_SKILL_THROW_KUNAI:        return 15 + 3 * lv;
+    case RO_SKILL_CRIMSON_FIRE:       return 18 + 2 * lv;
+    case RO_SKILL_DESPERADO:          return 30 + 2 * lv;
+    case RO_SKILL_TRACKING:           return 15 + 3 * lv;
+    default:                          return 0;
     }
 }
 
@@ -3118,31 +3749,54 @@ int ro_cast_active_skill(RoWorld *w) {
         ro_player_hit(w, target, ro_bash_atk_mult(p->bash_lv), ro_bash_hit_bonus(p->bash_lv), BASH_ACCURACY, "Bash hit");
         return 1;
     }
-    case RO_SKILL_MAGNUM_BREAK:    ok = ro_cast_magnum_break(w, lv); break;
-    case RO_SKILL_ENDURE:          ok = ro_cast_endure(w, lv); break;
-    case RO_SKILL_TWOHAND_QUICKEN: ok = ro_cast_twohand_quicken(w, lv); break;
-    case RO_SKILL_BOWLING_BASH:    ok = ro_cast_bowling_bash(w, -1, lv); break;
-    case RO_SKILL_PIERCE:          ok = ro_cast_pierce(w, -1, lv); break;
-    case RO_SKILL_HOLY_CROSS:      ok = ro_cast_holy_cross(w, -1, lv); break;
-    case RO_SKILL_FIRE_BOLT:       ok = ro_cast_bolt(w, -1, RO_ELE_FIRE, lv); break;
-    case RO_SKILL_COLD_BOLT:       ok = ro_cast_bolt(w, -1, RO_ELE_WATER, lv); break;
-    case RO_SKILL_LIGHTNING_BOLT:  ok = ro_cast_bolt(w, -1, RO_ELE_WIND, lv); break;
-    case RO_SKILL_JUPITEL_THUNDER: ok = ro_cast_jupitel_thunder(w, -1, lv); break;
-    case RO_SKILL_STORM_GUST:      ok = ro_cast_storm_gust(w, lv); break;
-    case RO_SKILL_HEAL:            ok = ro_cast_heal(w, lv); break;
-    case RO_SKILL_BLESSING:        ok = ro_cast_blessing(w, lv); break;
-    case RO_SKILL_INC_AGI:         ok = ro_cast_inc_agi(w, lv); break;
-    case RO_SKILL_KYRIE:           ok = ro_cast_kyrie(w, lv); break;
-    case RO_SKILL_MAGNIFICAT:      ok = ro_cast_magnificat(w, lv); break;
-    case RO_SKILL_ASURA_STRIKE:    ok = ro_cast_asura_strike(w, -1, lv); break;
-    case RO_SKILL_DOUBLE_STRAFE:   ok = ro_cast_double_strafe(w, -1, lv); break;
-    case RO_SKILL_BLITZ_BEAT:      ok = ro_cast_blitz_beat(w, -1, lv); break;
-    case RO_SKILL_ENVENOM:         ok = ro_cast_envenom(w, -1, lv); break;
-    case RO_SKILL_SONIC_BLOW:      ok = ro_cast_sonic_blow(w, -1, lv); break;
-    case RO_SKILL_BACKSTAB:        ok = ro_cast_backstab(w, -1, lv); break;
-    case RO_SKILL_MAMMONITE:       ok = ro_cast_mammonite(w, -1, lv); break;
-    case RO_SKILL_ADRENALINE_RUSH: ok = ro_cast_adrenaline_rush(w, lv); break;
-    default:                       return 0;
+    case RO_SKILL_MAGNUM_BREAK:       ok = ro_cast_magnum_break(w, lv); break;
+    case RO_SKILL_ENDURE:             ok = ro_cast_endure(w, lv); break;
+    case RO_SKILL_TWOHAND_QUICKEN:    ok = ro_cast_twohand_quicken(w, lv); break;
+    case RO_SKILL_BOWLING_BASH:       ok = ro_cast_bowling_bash(w, -1, lv); break;
+    case RO_SKILL_PIERCE:             ok = ro_cast_pierce(w, -1, lv); break;
+    case RO_SKILL_HOLY_CROSS:         ok = ro_cast_holy_cross(w, -1, lv); break;
+    case RO_SKILL_FIRE_BOLT:          ok = ro_cast_bolt(w, -1, RO_ELE_FIRE, lv); break;
+    case RO_SKILL_COLD_BOLT:          ok = ro_cast_bolt(w, -1, RO_ELE_WATER, lv); break;
+    case RO_SKILL_LIGHTNING_BOLT:     ok = ro_cast_bolt(w, -1, RO_ELE_WIND, lv); break;
+    case RO_SKILL_JUPITEL_THUNDER:    ok = ro_cast_jupitel_thunder(w, -1, lv); break;
+    case RO_SKILL_STORM_GUST:         ok = ro_cast_storm_gust(w, lv); break;
+    case RO_SKILL_HEAL:               ok = ro_cast_heal(w, lv); break;
+    case RO_SKILL_BLESSING:           ok = ro_cast_blessing(w, lv); break;
+    case RO_SKILL_INC_AGI:            ok = ro_cast_inc_agi(w, lv); break;
+    case RO_SKILL_KYRIE:              ok = ro_cast_kyrie(w, lv); break;
+    case RO_SKILL_MAGNIFICAT:         ok = ro_cast_magnificat(w, lv); break;
+    case RO_SKILL_ASURA_STRIKE:       ok = ro_cast_asura_strike(w, -1, lv); break;
+    case RO_SKILL_DOUBLE_STRAFE:      ok = ro_cast_double_strafe(w, -1, lv); break;
+    case RO_SKILL_BLITZ_BEAT:         ok = ro_cast_blitz_beat(w, -1, lv); break;
+    case RO_SKILL_ENVENOM:            ok = ro_cast_envenom(w, -1, lv); break;
+    case RO_SKILL_SONIC_BLOW:         ok = ro_cast_sonic_blow(w, -1, lv); break;
+    case RO_SKILL_BACKSTAB:           ok = ro_cast_backstab(w, -1, lv); break;
+    case RO_SKILL_MAMMONITE:          ok = ro_cast_mammonite(w, -1, lv); break;
+    case RO_SKILL_ADRENALINE_RUSH:    ok = ro_cast_adrenaline_rush(w, lv); break;
+    case RO_SKILL_HEAVENS_DRIVE:      ok = ro_cast_heavens_drive(w, lv); break;
+    case RO_SKILL_ACID_TERROR:        ok = ro_cast_acid_terror(w, -1, lv); break;
+    case RO_SKILL_MUSICAL_STRIKE:     ok = ro_cast_musical_strike(w, -1, lv); break;
+    case RO_SKILL_THROW_ARROW:        ok = ro_cast_throw_arrow(w, -1, lv); break;
+    case RO_SKILL_SPIRAL_PIERCE:      ok = ro_cast_spiral_pierce(w, -1, lv); break;
+    case RO_SKILL_NAPALM_VULCAN:      ok = ro_cast_napalm_vulcan(w, -1, lv); break;
+    case RO_SKILL_SHARPSHOOTING:      ok = ro_cast_sharpshooting(w, -1, lv); break;
+    case RO_SKILL_ASSUMPTIO:          ok = ro_cast_assumptio(w, lv); break;
+    case RO_SKILL_CART_TERMINATION:   ok = ro_cast_cart_termination(w, -1, lv); break;
+    case RO_SKILL_METEOR_ASSAULT:     ok = ro_cast_meteor_assault(w, lv); break;
+    case RO_SKILL_SHIELD_CHAIN:       ok = ro_cast_shield_chain(w, -1, lv); break;
+    case RO_SKILL_PALM_PUSH_STRIKE:   ok = ro_cast_palm_push_strike(w, -1, lv); break;
+    case RO_SKILL_SOUL_BURN:          ok = ro_cast_soul_burn(w, -1, lv); break;
+    case RO_SKILL_RAID:               ok = ro_cast_raid(w, lv); break;
+    case RO_SKILL_ACID_DEMONSTRATION: ok = ro_cast_acid_demonstration(w, -1, lv); break;
+    case RO_SKILL_ARROW_VULCAN:       ok = ro_cast_arrow_vulcan(w, -1, lv); break;
+    case RO_SKILL_FLYING_KICK:        ok = ro_cast_flying_kick(w, -1, lv); break;
+    case RO_SKILL_SOLAR_HEAT:         ok = ro_cast_solar_heat(w, lv); break;
+    case RO_SKILL_ESMA:               ok = ro_cast_esma(w, -1, lv); break;
+    case RO_SKILL_THROW_KUNAI:        ok = ro_cast_throw_kunai(w, -1, lv); break;
+    case RO_SKILL_CRIMSON_FIRE:       ok = ro_cast_crimson_fire(w, -1, lv); break;
+    case RO_SKILL_DESPERADO:          ok = ro_cast_desperado(w, lv); break;
+    case RO_SKILL_TRACKING:           ok = ro_cast_tracking(w, -1, lv); break;
+    default:                          return 0;
     }
     if (ok && p->skill_cd < 15) p->skill_cd = 15;
     return ok;
@@ -3818,6 +4472,7 @@ static int ro_boss_try_skill(RoWorld *w, int idx, float dist) {
                 dmg -= 5;
                 if (--q->endure_hits <= 0) q->endure_t = 0;
             }
+            if (q->assumptio_t > 0) dmg = (dmg + 1) / 2;
             if (dmg < 1) dmg = 1;
             q->hp -= dmg;
             ro_dmg_pop(w, q->pos, dmg, 3);
@@ -4058,6 +4713,7 @@ static void tick_player(RoWorld *w, const RoInput *in) {
     if (p->blessing_t > 0 && --p->blessing_t == 0) { p->blessing_lv = 0; need_recalc = 1; }
     if (p->inc_agi_t > 0 && --p->inc_agi_t == 0) { p->inc_agi_lv = 0; need_recalc = 1; }
     if (p->kyrie_t > 0 && --p->kyrie_t == 0) { p->kyrie_hits = 0; p->kyrie_hp = 0; }
+    if (p->assumptio_t > 0) p->assumptio_t--;
     if (p->magnificat_t > 0) p->magnificat_t--;
     if (p->aspd_buff_t > 0 && --p->aspd_buff_t == 0) p->aspd_buff_pct = 0;
     if (p->status_poison_t > 0) {

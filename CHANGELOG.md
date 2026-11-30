@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30 — 23 Transcendent, Expanded & 2nd-class signature active skills (25 -> 48) (#165)
+
+- Added 23 playable pre-renewal active skills to `engine/core.h` and `engine/core.c` (all castable via `X` / `in.skill` and selectable in the `Skills` menu tab, raising playable active skills from 25 to 48):
+  - 2nd-class skills: `Heaven's Drive`, `Acid Terror`, `Musical Strike`, `Throw Arrow`.
+  - Transcendent 2nd-class signature skills for all 13 Transcendent classes: `Spiral Pierce`, `Napalm Vulcan`, `Sharpshooting`, `Assumptio` (halving incoming physical & boss AoE damage), `Cart Termination`, `Meteor Assault`, `Shield Chain`, `Palm Push Strike`, `Soul Burn`, `Raid`, `Acid Demonstration`, `Arrow Vulcan`.
+  - Expanded class signature skills for all 5 Expanded classes: `Flying Kick` (7-cell gap-closing leap), `Warmth of the Sun`, `Esma`, `Throw Kunai`, `Crimson Fire Blossom`, `Desperado`, `Tracking`.
+- Expanded `engine/test_skills.c` to functionally execute all 48 active skills through `in.skill` across all 39 pre-renewal classes.
+
 ## 2026-11-30 — Boss/MVP skill AI, monster status DoT/stun & MVP rewards (#162)
 
 - Added Boss/MVP skill AI in `engine/core.c`: slave summoning below 65% HP (dismissed on boss death, skipped in v9 save to keep map spawn counts exact), boss self-heal below 50% HP, and 5-cell MVP AoE attacks respecting Kyrie Eleison and Endure.

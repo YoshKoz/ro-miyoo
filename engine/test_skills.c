@@ -401,6 +401,265 @@ static void test_every_active_skill_via_x(void) {
     tested[RO_SKILL_ADRENALINE_RUSH] = 1;
     ro_world_free(&w);
 
+    /* 9. Missing 2nd-class signature skills: Heaven's Drive, Acid Terror, Musical Strike, Throw Arrow */
+    setup_job(&w, RO_JOB_SAGE, 70, 40);
+    p = RO_PL(&w); p->sp = p->max_sp = 600;
+    put_dummy(&w, 0, 2, 0, 5000); put_dummy(&w, 1, 0, 2, 5000);
+    CHECK(ro_player_set_skill(&w, RO_SKILL_HEAVENS_DRIVE), "Sage binds Heaven's Drive");
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_HEAVENS_DRIVE) && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Sage X=Heaven's Drive Earth AoE hits 2 targets");
+    tested[RO_SKILL_HEAVENS_DRIVE] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_ALCHEMIST, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 5, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 15 && w.mons[0].hp < hp0, "Alchemist default X=Acid Terror hits at 5-cell range");
+    tested[RO_SKILL_ACID_TERROR] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_BARD, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 5, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_MUSICAL_STRIKE) && w.mons[0].hp < hp0,
+          "Bard default X=Musical Strike hits at 5-cell range");
+    tested[RO_SKILL_MUSICAL_STRIKE] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_DANCER, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 5, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_THROW_ARROW) && w.mons[0].hp < hp0,
+          "Dancer default X=Throw Arrow hits at 5-cell range");
+    tested[RO_SKILL_THROW_ARROW] = 1;
+    ro_world_free(&w);
+
+    /* 10. All 13 Transcendent 2nd-class signature skills */
+    setup_job(&w, RO_JOB_LORD_KNIGHT, 80, 50);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 3, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_SPIRAL_PIERCE) && w.mons[0].hp < hp0,
+          "Lord Knight default X=Spiral Pierce hits at 3-cell range");
+    tested[RO_SKILL_SPIRAL_PIERCE] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_HIGH_WIZARD, 80, 50);
+    p = RO_PL(&w); p->sp = p->max_sp = 800;
+    put_dummy(&w, 0, 5, 0, 5000); put_dummy(&w, 1, 6, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_NAPALM_VULCAN) && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "High Wizard default X=Napalm Vulcan Ghost AoE hits 2 targets");
+    tested[RO_SKILL_NAPALM_VULCAN] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_SNIPER, 80, 50);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 9, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_SHARPSHOOTING) && w.mons[0].hp < hp0,
+          "Sniper default X=Sharpshooting hits at 9-cell range");
+    tested[RO_SKILL_SHARPSHOOTING] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_HIGH_PRIEST, 80, 50);
+    p = RO_PL(&w); p->sp = p->max_sp = 600;
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_ASSUMPTIO) && p->assumptio_t > 0,
+          "High Priest default X=Assumptio activates damage-halving buff (%d ticks)", p->assumptio_t);
+    /* Verify Assumptio halves incoming physical damage vs unbuffed baseline */
+    put_dummy(&w, 0, 1, 0, 5000);
+    w.mons[0].atk_min = w.mons[0].atk_max = 200;
+    w.mons[0].dex = 200;
+    w.mons[0].state = RO_MON_ATTACK;
+    p->vit = 1; p->agi = 1; p->flee = 1; p->flee2 = 0; p->def = 1; p->armor_def = 0;
+    p->hp = p->max_hp = 5000;
+    w.mons[0].attack_cd = 0;
+    idle_ticks(&w, 1);
+    int dmg_assump = 5000 - p->hp;
+    p->assumptio_t = 0;
+    p->hp = 5000;
+    w.mons[0].attack_cd = 0;
+    idle_ticks(&w, 1);
+    int dmg_plain = 5000 - p->hp;
+    CHECK(dmg_assump > 0 && dmg_plain > dmg_assump && dmg_assump <= (dmg_plain + 1) / 2 + 2,
+          "Assumptio halves incoming monster damage (%d vs %d plain)", dmg_assump, dmg_plain);
+    tested[RO_SKILL_ASSUMPTIO] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_WHITESMITH, 80, 50);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 1, 0, 5000);
+    p->gold = 100;
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 && w.mons[0].hp == 5000, "Cart Termination blocked without enough zeny");
+    p->gold = 5000; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 15 && p->gold < 5000 && w.mons[0].hp < hp0,
+          "Whitesmith default X=Cart Termination spends zeny and deals damage");
+    tested[RO_SKILL_CART_TERMINATION] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_ASSASSIN_CROSS, 80, 50);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 2, 0, 5000); put_dummy(&w, 1, 0, 2, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_METEOR_ASSAULT) && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Assassin Cross default X=Meteor Assault AoE hits 2 targets");
+    tested[RO_SKILL_METEOR_ASSAULT] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_PALADIN, 80, 50);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 3, 0, 5000);
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 && w.mons[0].hp == 5000, "Shield Chain blocked without equipped Shield");
+    ro_inv_add(p, ITEM_SHIELD, 1); ro_equip_item(&w, ITEM_SHIELD);
+    hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_SHIELD_CHAIN) && w.mons[0].hp < hp0,
+          "Paladin default X=Shield Chain hits at 3-cell range with Shield");
+    tested[RO_SKILL_SHIELD_CHAIN] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_CHAMPION, 80, 50);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 1, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_PALM_PUSH_STRIKE) && p->sp > 0 && w.mons[0].hp < hp0,
+          "Champion default X=Palm Push Strike deals melee burst without draining SP");
+    tested[RO_SKILL_PALM_PUSH_STRIKE] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_PROFESSOR, 80, 50);
+    p = RO_PL(&w); p->sp = 200; p->max_sp = 600;
+    put_dummy(&w, 0, 5, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    int sb_lv = ro_skill_level(p, RO_SKILL_SOUL_BURN);
+    int sb_cost = ro_skill_sp_cost(p, RO_SKILL_SOUL_BURN);
+    press_x(&w);
+    CHECK(p->sp == sp0 - sb_cost + 10 * sb_lv && w.mons[0].hp < hp0,
+          "Professor default X=Soul Burn deals magic damage and recovers SP");
+    tested[RO_SKILL_SOUL_BURN] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_STALKER, 80, 50);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 2, 0, 5000); put_dummy(&w, 1, 0, 2, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 20 && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Stalker default X=Raid AoE hits 2 targets");
+    tested[RO_SKILL_RAID] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_CREATOR, 80, 50);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 5, 0, 50000);
+    w.mons[0].vit = 80;
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 30 && w.mons[0].hp < hp0,
+          "Creator default X=Acid Demonstration deals %d VIT-scaled damage", hp0 - w.mons[0].hp);
+    tested[RO_SKILL_ACID_DEMONSTRATION] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_CLOWN, 80, 50);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 5, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_ARROW_VULCAN) && w.mons[0].hp < hp0,
+          "Clown default X=Arrow Vulcan hits at 5-cell range");
+    tested[RO_SKILL_ARROW_VULCAN] = 1;
+    ro_world_free(&w);
+
+    /* 11. All 5 Expanded classes: Taekwon, Star Gladiator, Soul Linker, Ninja, Gunslinger */
+    setup_job(&w, RO_JOB_TAEKWON, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 5, 0, 5000);
+    float x0 = p->pos.x;
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_FLYING_KICK) && p->pos.x > x0 && w.mons[0].hp < hp0,
+          "Taekwon default X=Flying Kick leaps across 5 cells and hits target");
+    tested[RO_SKILL_FLYING_KICK] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_STAR_GLADIATOR, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 1, 0, 5000); put_dummy(&w, 1, 0, 1, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 20 && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Star Gladiator default X=Warmth of Sun Fire AoE hits 2 targets");
+    tested[RO_SKILL_SOLAR_HEAT] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_SOUL_LINKER, 70, 40);
+    p = RO_PL(&w); p->sp = p->max_sp = 600;
+    put_dummy(&w, 0, 5, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_ESMA) && w.mons[0].hp < hp0,
+          "Soul Linker default X=Esma deals 10-hit ranged magic (%d dmg)", hp0 - w.mons[0].hp);
+    tested[RO_SKILL_ESMA] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_NINJA, 70, 40);
+    p = RO_PL(&w); p->sp = p->max_sp = 600;
+    put_dummy(&w, 0, 5, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_THROW_KUNAI) && w.mons[0].hp < hp0,
+          "Ninja default X=Throw Kunai hits at 5-cell range");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_THROW_KUNAI] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_CRIMSON_FIRE), "Ninja binds Crimson Fire Blossom");
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_CRIMSON_FIRE) && w.mons[0].hp < hp0,
+          "Ninja X=Crimson Fire Blossom hits with Fire magic");
+    tested[RO_SKILL_CRIMSON_FIRE] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_GUNSLINGER, 70, 40);
+    p = RO_PL(&w); p->sp = p->max_sp = 600;
+    put_dummy(&w, 0, 2, 0, 5000); put_dummy(&w, 1, 0, 2, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_DESPERADO) && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Gunslinger default X=Desperado 7x7 AoE hits 2 targets");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_DESPERADO] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_TRACKING), "Gunslinger binds Tracking");
+    w.n_mons = 1;
+    put_dummy(&w, 0, 9, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_TRACKING) && w.mons[0].hp < hp0,
+          "Gunslinger X=Tracking hits at 9-cell range");
+    tested[RO_SKILL_TRACKING] = 1;
+    ro_world_free(&w);
+
     int all_tested = 1;
     for (int s = RO_SKILL_BASH; s < RO_SKILL_COUNT; s++) if (!tested[s]) all_tested = 0;
     CHECK(all_tested, "all %d active skills functionally executed and verified through in.skill", RO_SKILL_COUNT - 1);
