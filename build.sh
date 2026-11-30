@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ro-miyoo. Usage: ./build.sh [assets|test|content|host|ui|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
+# Build ro-miyoo. Usage: ./build.sh [assets|test|content|route|shops|host|ui|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
 #
 # Paths are configurable through the environment (defaults in brackets):
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
@@ -164,6 +164,11 @@ test_() {
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_npcvm engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c \
         engine/test_npcvm.c -lm
     build/ro_npcvm build/npcvm/conv/maps/testmap.rmap
+    rm -rf build/route_fix
+    python3 tools/gen_route_fixture.py build/route_fix
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_route engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c \
+        engine/test_route.c -lm
+    build/ro_route --fixture build/route_fix
     python3 tools/test_mob_scan.py
     python3 tools/test_ro_world.py
     python3 tools/test_world_graph.py
@@ -192,6 +197,16 @@ test_() {
     else
         echo "decor cache: NOT RUN (needs host SDL2/TTF and Pillow)"
     fi
+}
+
+# Complete early-game Prontera route on converted assets (prontera -> prt_fild08 -> prontera -> prt_in). Exit 77 = NOT RUN.
+route() {
+    local dir="${1:-assets}"
+    mkdir -p build
+    local san; sanitizers
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_route engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c \
+        engine/test_route.c -lm
+    ./build/ro_route --real "$dir"
 }
 
 # Packaged-content tests: the real maps and db staged in assets/ (run `assets` first). Exit 77 = NOT RUN.
@@ -437,6 +452,7 @@ case "${1:-all}" in
     assets) assets ;;
     test) test_ ;;
     content) content ;;
+    route) shift; route "$@" ;;
     shops) shift; shops "$@" ;;
     host) host ;;
     playtest-fixtures) playtest_fixtures ;;
