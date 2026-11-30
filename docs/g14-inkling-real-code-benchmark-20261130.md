@@ -80,3 +80,53 @@ These earlier local observations complement the tooling merged in #186 but are
 These are user-supplied local run observations; their full JSON reports have not
 been attached to this PR. LAB-004A/B, LAB-005, additional hardware runs and
 unreported scenarios remain **NOT VERIFIED** here.
+
+## Swift 27B MTP follow-up: same three RO-Miyoo tasks
+
+A second G14 run on 2026-11-30 used **Swift-1.5-Qwen3.8-27B
+GSQ-RCO IQ3_S-mtp** via the same llama.cpp b12845 + Aider workflow,
+with a *model-optimized* profile: MTP speculative decoding (max 3 draft
+tokens), Q8_0 key/value KV cache, Flash Attention, 16,384-token slot,
+medium reasoning effort, and `-ngl 99` CUDA offload. This was intended
+to find the **best practical local Lead AI**, not to force identical
+inference settings across architectures.
+
+Local Swift report:
+`~/miyoo-real3-runs/20261130-110254-acab51/RESULTS.md`.
+Reported run state: **COMPLETE**; repository commit:
+`5ef21efac7679952c05834e5ed1ca60d00135220`;
+ASan sanity probe PASS; selected sanitizer mode `asan-nopie`;
+initial repository tests PASS.
+
+| Task | Inkling (seconds) | Swift optimized (seconds) | Both full-suite |
+| --- | ---: | ---: | --- |
+| 01 — job HP/SP overflow | 84.8 | 108.9 | PASS |
+| 02 — truncated ROMS save | 130.1 | 141.0 | PASS |
+| 03 — malformed region/NPC metadata | 121.2 | 57.1 | PASS |
+| **Sum of task durations** | **336.1** | **307.0** | **3/3 each** |
+
+Swift's reported sum was 29.1 seconds less, a reduction of 8.7%
+relative to Inkling's time. Inkling was faster on two tasks;
+Swift was markedly faster on the third. These times include the
+benchmark task workflows, not isolated token-generation throughput.
+
+The Swift check found that each baseline failed, each run edited exactly
+one permitted tracked source file, each independent offline-Podman oracle
+passed, and the existing ASan-enabled repository suite passed.
+Aider exited 0 on all three. No Reviewer/Codex, automated commits, push,
+merge, or physical Miyoo tests. The observed RTX 5080 load was
+approximately 93% with 12,786 MiB VRAM allocated while the model
+was working. This confirms GPU activity but **does not alone prove**
+all layers were offloaded or quantify MTP acceptance/speedup.
+
+**Interpretation:** Two strong candidates, not an established winner
+in code quality or robustness. Three small real-code repair tasks
+at one attempt per model are insufficient for an overall ranking.
+Additional unseen, harder multi-file and regression-focused tasks,
+repeated trials, review quality and wall-clock measurements are needed.
+
+The Swift-generated patches also remain **local benchmark artifacts**
+and are **not submitted by this evidence PR**. The code PRs #197–#199
+represent the *previous Inkling-generated* source fixes; independent
+review and PR-branch tests are required before merge. This benchmark
+does not demonstrate gameplay/device correctness.
