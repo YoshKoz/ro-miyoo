@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — Monster Assist/NoRandomWalk/MVP AI and 12-species combat suite (#162)
+
+- Support rAthena `RO_MD_ASSIST` pack alerts, `RO_MD_NORANDOMWALK` idle behavior, `RO_MD_MVP` boss recognition for all converted MVPs, and exact range boundary checks for stationary/ranged monsters in `engine/core.c`.
+- Add deterministic 12-species monster AI, combat, Boss/MVP, map-transition, and save/reload test suite (`engine/test_monsters.c`) wired into `build.sh test` (#162).
+
 ## 2026-11-30 — Full-world monster/item DB capacity & O(1) lookup (#161, #162, #166)
 
 - Raised `RO_MAX_MOB_DEFS` (`64 -> 1024`, full pre-renewal world has 526 spawned species) and `RO_MAX_ITEM_DEFS` (`1024 -> 8192`) in `engine/core.h`.
@@ -20,7 +25,6 @@
 - Clear `r->npc[]` sprite cache on map transitions and replace slot-0 eviction with LRU.
 - Write `warpfx_build` directly to RGB565, removing the 3.74 MiB temporary RGBA startup buffer.
 - Load monster sprites on first visible draw under an 8 MiB LRU byte budget (`MOB_SPR_BUDGET`) to bound dense-map RAM usage such as `prt_maze01` (#160).
-
 ## 2026-11-30 — Job stat overflow boundary
 - Clamp HP/SP calculations at `INT_MAX` for extreme VIT/INT inputs, using 64-bit intermediates without changing normal pre-renewal calculations.
 

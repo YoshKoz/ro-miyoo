@@ -1182,7 +1182,9 @@ int ro_mon_race(int mon_type) {
 }
 
 int ro_mon_is_boss(int mon_type) {
-    int id = ro_mon_def(mon_type)->id;
+    const RoMonDef *d = ro_mon_def(mon_type);
+    if (d->mode & RO_MD_MVP) return 1;
+    int id = d->id;
     return (id == 1038 || id == 1039 || id == 1086) ? 1 : 0;
 }
 
@@ -1684,6 +1686,23 @@ static void ro_dmg_pop(RoWorld *w, RVec2 pos, int value, int kind) {
     slot->pos = pos; slot->value = value; slot->kind = kind; slot->t = RO_DMG_POP_TICKS;
 }
 
+/* Turn a hit monster on the player (if mobile or able to attack), and alert nearby idle same-species
+ * monsters when RO_MD_ASSIST is set (rAthena pre-renewal assist pack behavior). */
+static void alert_monster_hit(RoWorld *w, RoMonster *m) {
+    const RoMonDef *d = ro_mon_def(m->type);
+    if (d->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
+    if (!(d->mode & RO_MD_ASSIST)) return;
+    int cells = d->skill_range > 0 ? d->skill_range : 11;
+    float r2 = (float)(cells * RO_TILE) * (float)(cells * RO_TILE);
+    for (int i = 0; i < w->n_mons; i++) {
+        RoMonster *o = &w->mons[i];
+        if (o == m || o->state != RO_MON_IDLE || o->type != m->type) continue;
+        float dx = o->pos.x - m->pos.x, dy = o->pos.y - m->pos.y;
+        if (dx * dx + dy * dy <= r2 && (d->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)))
+            o->state = RO_MON_CHASE;
+    }
+}
+
 enum HitModifier { FLAT_HIT, BASH_ACCURACY };
 /* Bash scales the final HIT/FLEE rate before clamping, and cannot critical (pre-re SM_BASH). */
 static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, enum HitModifier modifier, const char *skill) {
@@ -1694,7 +1713,7 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, e
     int rate = 80 + p->hit - (m->mlevel + m->agi);
     rate += modifier == BASH_ACCURACY ? rate * hit_bonus / 100 : hit_bonus;
     /* a hit monster turns on the player (passive monsters only fight back) if it can move or attack */
-    if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
+    alert_monster_hit(w, m);
     if (!crit && !ro_hit_roll(w, rate)) {
         ro_msg(w, "You missed %s.", ro_mon_def(m->type)->name);
         ro_dmg_pop(w, m->pos, 0, 2);
@@ -2247,7 +2266,7 @@ static int find_ranged_target(RoWorld *w, int cells) {
 static void apply_magic_hit(RoWorld *w, int target, int hits, int matk_pct, int ele, const char *name) {
     RoPlayer *p = RO_PL(w);
     RoMonster *m = &w->mons[target];
-    if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
+    alert_monster_hit(w, m);
     int mmin = p->matk_min > 0 ? p->matk_min : 1;
     int mmax = p->matk_max >= mmin ? p->matk_max : mmin;
     int total = 0;
@@ -2564,7 +2583,7 @@ int ro_cast_blitz_beat(RoWorld *w, int target, int lv) {
     int per_hit = (dex / 10 + intel / 2 + 40) * 2;
     int total = per_hit * lv;
     RoMonster *m = &w->mons[target];
-    if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
+    alert_monster_hit(w, m);
     m->hp -= total;
     ro_dmg_pop(w, m->pos, total, 0);
     sfx(w, RO_SFX_BASH, m->type);
@@ -2621,7 +2640,7 @@ int ro_cast_asura_strike(RoWorld *w, int target, int lv) {
     int base = p->weapon_atk + p->atk;
     int d = base * (8 + sp_used / 10) + 250 + 150 * lv;
     RoMonster *m = &w->mons[target];
-    if (ro_mon_def(m->type)->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK)) m->state = RO_MON_CHASE;
+    alert_monster_hit(w, m);
     m->hp -= d;
     ro_dmg_pop(w, m->pos, d, 0);
     sfx(w, RO_SFX_BASH, m->type);
@@ -3200,7 +3219,7 @@ static void ro_monster_tick(RoWorld *w, int i) {
     case RO_MON_IDLE:
         if ((d->mode & RO_MD_AGGRESSIVE) && dist < view && (can_move || can_attack)) {
             m->state = RO_MON_CHASE;
-        } else if (!can_move) {
+        } else if (!can_move || (d->mode & RO_MD_NORANDOMWALK)) {
             break;
         } else if (m->wander_t > 0) {
             m->wander_t--;
@@ -3213,7 +3232,7 @@ static void ro_monster_tick(RoWorld *w, int i) {
         }
         break;
     case RO_MON_CHASE:
-        if (dist < atk_range && can_attack) {
+        if (dist <= atk_range + 4.0f && can_attack) {
             m->state = RO_MON_ATTACK;
         } else if (dist > chase || !can_move) {
             m->state = RO_MON_IDLE;
