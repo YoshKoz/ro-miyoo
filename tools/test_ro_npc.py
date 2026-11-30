@@ -18,7 +18,7 @@ import ro_npc  # noqa: E402
 
 SCRIPT_CPP = "".join(f"\tBUILDIN_DEF({c},\"*\"),\n" for c in [
     "mes", "next", "close", "close2", "select", "menu", "warp", "strcharinfo", "countitem", "getitem", "setarray",
-    "getarraysize", "callfunc", "getarg", "return", "end", "goto", "sc_start", "rand", "enablenpc", "disablenpc",
+    "getarraysize", "callfunc", "getarg", "return", "end", "goto", "guildopenstorage", "rand", "enablenpc", "disablenpc",
     "checkquest", "setquest", "completequest"]) + "\tBUILDIN_DEF2(__setr,\"set\",\"rv?\"),\n"
 
 CONSTANTS = """\
@@ -79,7 +79,7 @@ testmap,10,10,4\tscript\tBroken\t4_M_01,{
 }
 testmap,12,10,4\tscript\tGap\t4_M_01,{
 \tmes "before";
-\tsc_start SC_BLESSING, 1000, 1;
+\tguildopenstorage;
 \tmes "after";
 \tclose;
 }
@@ -181,7 +181,7 @@ class Compile(unittest.TestCase):
         why = {s["script"].split()[-1]: s["why"] for s in self.report["skipped"]}
         self.assertIn("Broken", why)
         self.assertIn("expected ';'", why["Broken"])
-        self.assertEqual(self.report["unsupported_commands"], {"sc_start": 1})
+        self.assertEqual(self.report["unsupported_commands"], {"guildopenstorage": 1})
         self.assertEqual(self.report["maps"]["testmap"]["npcs"], 5)
 
     def test_sprite_list_merged(self):
@@ -236,8 +236,8 @@ class Language(unittest.TestCase):
         self.assertIn("F_Double", env.fn_addr)
 
     def test_unknown_command_compiles_to_unsup(self):
-        code, env = self.compile("sc_start SC_BLESSING, 1, 1; end;")
-        self.assertEqual(env.unsup["sc_start"], 1)
+        code, env = self.compile("guildopenstorage; end;")
+        self.assertEqual(env.unsup["guildopenstorage"], 1)
         self.assertIn(ro_npc.OP["UNSUP"], code.b)
 
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — 13 rAthena NPC VM commands (sc_start/monster/itemskill/look/getitem2) & Culvert/Buffer e2e quests (#163, #164)
+
+- Implemented 13 additional pre-renewal rAthena NPC VM commands in `tools/ro_npc.py` and `engine/npcvm.c`: `sc_start`, `sc_end`, `getitem2`, `delitem2`, `countitem2`, `itemskill`, `monster`, `killmonster`, `mobcount`, `getlook`, `setlook`, `npctalk`, `sleep2`, plus `strcharinfo(3)` (current map name).
+- Added dynamic NPC quest-monster helpers (`ro_spawn_quest_mob`, `ro_clear_quest_mobs`, `ro_count_quest_mobs`) in `engine/core.h`/`engine/core.c` yielding full EXP/drops/kills while staying excluded from v9 map monster save counts.
+- Expanded `tools/gen_quest_fixture.py` and `engine/test_quests.c` (`ro_quests`, 41 checks) with end-to-end Prontera Buffer/Stylist and Culvert Access Ambush trial quest chains.
+
 ## 2026-11-30 — Pre-renewal Pet Companion system (taming, eggs, feeding, bonuses & v9 save) (#166)
 
 - Added pre-renewal pet taming, egg hatching, feeding, intimacy tiers (`Awkward`..`Loyal`), hunger/starvation decay, and passive Cordial/Loyal stat bonuses for 8 pre-renewal pets (`Poring`, `Drops`, `Lunatic`, `Chonchon`, `Picky`, `Savage Babe`, `Desert Wolf Baby`, `Isis`) in `engine/core.h` and `engine/core.c`.

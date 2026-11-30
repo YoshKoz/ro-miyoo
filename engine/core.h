@@ -662,6 +662,9 @@ int  ro_mon_element(int mon_type);                        /* RO_ELE_NEUTRAL .. R
 int  ro_mon_race(int mon_type);                           /* RO_RACE_FORMLESS .. RO_RACE_DRAGON */
 int  ro_mon_is_boss(int mon_type);                        /* 1 if MVP boss (Osiris, Baphomet), 0 otherwise */
 int  ro_mon_apply_status(RoMonster *m, int poison_t, int stun_t); /* apply Poison/Stun (bosses are immune) */
+int  ro_spawn_quest_mob(RoWorld *w, int mob_id, int tx, int ty, int count); /* NPC `monster` command (#163) */
+int  ro_clear_quest_mobs(RoWorld *w);                     /* NPC `killmonster` command (#163) */
+int  ro_count_quest_mobs(const RoWorld *w);               /* NPC `mobcount` command (#163) */
 int  ro_ele_mod(int atk_ele, int def_ele);                /* pre-renewal elemental modifier % (0..200) */
 int  ro_weapon_size_mod(int weapon_id, int size);         /* pre-renewal weapon size modifier % (50, 75, or 100) */
 int  ro_player_atk_cd(const RoPlayer *p);                 /* player attack cooldown in ticks (ASPD + Quicken + Potions) */

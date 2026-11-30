@@ -137,7 +137,7 @@ int main(int argc, char **argv) {
     /* Gap: a command the VM lacks shows up in the dialog and stops the script there */
     talk(&w, npc_named(&w, "Gap", 0));
     CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && ro_vm_lines(w.vm) == 2 && line_is(&w, 0, "before") &&
-          strstr(ro_vm_line(w.vm, 1), "sc_start") != NULL, "an unimplemented command is named, the rest is not run");
+          strstr(ro_vm_line(w.vm, 1), "guildopenstorage") != NULL, "an unimplemented command is named, the rest is not run");
     ro_vm_resume(&w, 0);
     CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "closing that dialog ends the script");
 

@@ -67,6 +67,8 @@ VM_COMMANDS = {
     "getcharid", "playerattached", "strnpcinfo", "checkre",
     "emotion", "specialeffect", "specialeffect2", "cutin", "soundeffect", "misceffect",
     "mapannounce", "announce", "message", "dispbottom", "viewpoint", "getitemname", "compare",
+    "sc_start", "sc_end", "getitem2", "delitem2", "countitem2", "itemskill",
+    "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
 }
 # Handled here, they never reach the VM as a command.
 COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",

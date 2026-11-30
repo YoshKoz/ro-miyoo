@@ -109,9 +109,10 @@ int main(int argc, char **argv) {
     if (slash) { strcpy(slash, "/db"); ro_db_load(db_dir); }
     static RoWorld w;
     CHECK(ro_world_new(&w, argv[1]) == 1 && w.vm != NULL, "quest fixture town loads with compiled .rnpc");
-    CHECK(w.map.n_npcs == 4 && npc_named(&w, "Kafra Employee") >= 0 && npc_named(&w, "Innkeeper") >= 0 &&
-          npc_named(&w, "Hollgrehenn") >= 0 && npc_named(&w, "Swordman Master") >= 0,
-          "all 4 pre-renewal service/quest NPCs placed on town map");
+    CHECK(w.map.n_npcs == 6 && npc_named(&w, "Kafra Employee") >= 0 && npc_named(&w, "Innkeeper") >= 0 &&
+          npc_named(&w, "Hollgrehenn") >= 0 && npc_named(&w, "Swordman Master") >= 0 &&
+          npc_named(&w, "Prontera Buffer") >= 0 && npc_named(&w, "Culvert Recruiter") >= 0,
+          "all 6 pre-renewal service/quest NPCs placed on town map");
 
     RoUi ui;
     ro_ui_init(&ui);
@@ -251,6 +252,52 @@ int main(int argc, char **argv) {
           strstr(ro_vm_line(w3.vm, 1), "Welcome back, Swordman") != NULL,
           "Swordman Master recognizes completed quest & Swordman class after restart");
     ui_press_a(&ui, &w3);
+
+    /* ---------------- 5. Prontera Buffer & Stylist: sc_start/sc_end/itemskill/setlook/getitem2/strcharinfo(3) */
+    RoPlayer *p3 = RO_PL(&w3);
+    p3->status_poison_t = 200;
+    int pot0 = ro_inv_count(p3, 501);
+    talk_to(&w3, &ui, "Prontera Buffer");
+    CHECK(ro_vm_state(w3.vm) == RO_VM_CLOSE &&
+          strstr(ro_vm_line(w3.vm, 1), "Map: town") != NULL &&
+          strstr(ro_vm_line(w3.vm, 2), "Look 3/2") != NULL,
+          "Prontera Buffer reports strcharinfo(3)=town and setlook/getlook 3/2");
+    CHECK(p3->status_poison_t == 0 && p3->blessing_t > 0 && p3->blessing_lv == 10 &&
+          p3->inc_agi_t > 0 && p3->inc_agi_lv == 10 && p3->assumptio_t > 0,
+          "sc_end clears Poison; sc_start applies Blessing/IncAGI; itemskill applies Assumptio");
+    CHECK(p3->body_pal == 3 && p3->head_pal == 2 && ro_inv_count(p3, 501) == pot0 + 1,
+          "setlook updated palettes (3/2) and getitem2(+2)/delitem2(-1) netted +1 Red Potion");
+    ui_press_a(&ui, &w3);
+
+    /* ---------------- 6. Culvert Recruiter: dynamic `monster` spawn, real combat, `mobcount` & quest 2001 */
+    talk_to(&w3, &ui, "Culvert Recruiter");
+    CHECK(ro_vm_state(w3.vm) == RO_VM_CLOSE && ro_count_quest_mobs(&w3) == 1 &&
+          strstr(ro_vm_line(w3.vm, 1), "Remaining: 1") != NULL,
+          "Culvert Recruiter spawns dynamic quest Poring via `monster` (mobcount=1)");
+    ui_press_a(&ui, &w3);
+
+    talk_to(&w3, &ui, "Culvert Recruiter");
+    CHECK(strstr(ro_vm_line(w3.vm, 1), "still alive") != NULL,
+          "Culvert Recruiter blocks completion while spawned monster lives");
+    ui_press_a(&ui, &w3);
+
+    CHECK(kill_nearest_poring(&w3) == 1 && ro_count_quest_mobs(&w3) == 0,
+          "defeated dynamically spawned Culvert Poring in real combat (mobcount=0)");
+
+    talk_to(&w3, &ui, "Culvert Recruiter");
+    CHECK(ro_vm_state(w3.vm) == RO_VM_CLOSE &&
+          strstr(ro_vm_line(w3.vm, 1), "Culvert unlocked") != NULL &&
+          ro_vm_get_int(w3.vm, RO_VS_CHAR, "__quest", 2001) == 2,
+          "Culvert Recruiter completes quest 2001 after spawned monster defeated");
+    ui_press_a(&ui, &w3);
+
+    /* Confirm Culvert quest 2001 persists cleanly across v9 save/reload even after dynamic spawn */
+    CHECK(ro_save(&w3, "quests_e2e.sav") == 1, "saved v9 state after Culvert trial");
+    static RoWorld w4;
+    CHECK(ro_load(&w4, "quests_e2e.sav", argv[1]) == 1 &&
+          ro_vm_get_int(w4.vm, RO_VS_CHAR, "__quest", 2001) == 2,
+          "Culvert quest 2001 persists across cold v9 reload cleanly");
+    ro_world_free(&w4);
 
     remove("quests_e2e.sav");
     ro_world_free(&w3);

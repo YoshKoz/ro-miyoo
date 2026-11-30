@@ -1758,8 +1758,9 @@ static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     m->status_stun_t = 0;
     m->respawn_cd = m->is_slave ? 0 : respawn_ticks(w, m->id);
     sfx(w, RO_SFX_MON_DIE, m->type);
-    /* Pre-renewal RO rule: summoned boss slaves yield no EXP, drops, or kill-count credit. */
-    if (m->is_slave) {
+    /* Pre-renewal RO rule: boss-summoned slaves (is_slave==1) yield no EXP, drops, or kill-count credit.
+     * NPC quest-spawned mobs (is_slave==2) yield full EXP, drops, and kill-count credit, but never respawn. */
+    if (m->is_slave == 1) {
         ro_msg(w, "%s minion defeated.", d->name);
         return;
     }
@@ -4670,6 +4671,56 @@ static int ro_boss_try_skill(RoWorld *w, int idx, float dist) {
         }
     }
     return 0;
+}
+
+/* NPC script dynamic monster spawning (`monster`, `killmonster`, `mobcount`, #163).
+ * Quest-spawned mobs use is_slave == 2: full EXP/drops/kills, excluded from v9 map monster saves, never respawn. */
+int ro_spawn_quest_mob(RoWorld *w, int mob_id, int tx, int ty, int count) {
+    if (!w || count <= 0) return 0;
+    int mtype = ro_mon_index(mob_id);
+    if (mtype < 0) mtype = 0;
+    if (tx <= 0 && ty <= 0) {
+        tx = (int)((RO_PL(w)->pos.x + 24) / RO_TILE) + 2;
+        ty = (int)((RO_PL(w)->pos.y + 36) / RO_TILE);
+    }
+    int spawned = 0;
+    for (int k = 0; k < count && w->n_mons < RO_MAX_MONSTERS; k++) {
+        int sx = tx + (k % 3) - (k > 0 ? 1 : 0);
+        int sy = ty + (k / 3);
+        if (!ro_map_walkable(w, sx, sy)) {
+            sx = tx; sy = ty;
+            if (!ro_map_walkable(w, sx, sy)) {
+                sx = (int)((RO_PL(w)->pos.x + 24) / RO_TILE);
+                sy = (int)((RO_PL(w)->pos.y + 36) / RO_TILE);
+            }
+        }
+        spawn_monster_def(w, w->n_mons, mtype, sx, sy, 2, -1);
+        w->n_mons++;
+        spawned++;
+    }
+    return spawned;
+}
+
+int ro_clear_quest_mobs(RoWorld *w) {
+    if (!w) return 0;
+    int cleared = 0;
+    for (int i = 0; i < w->n_mons; i++) {
+        if (w->mons[i].is_slave == 2 && w->mons[i].state != RO_MON_DEAD) {
+            w->mons[i].hp = 0;
+            w->mons[i].state = RO_MON_DEAD;
+            w->mons[i].respawn_cd = 0;
+            cleared++;
+        }
+    }
+    return cleared;
+}
+
+int ro_count_quest_mobs(const RoWorld *w) {
+    if (!w) return 0;
+    int n = 0;
+    for (int i = 0; i < w->n_mons; i++)
+        if (w->mons[i].is_slave == 2 && w->mons[i].state != RO_MON_DEAD) n++;
+    return n;
 }
 
 /* AI by rAthena mode bits: only RO_MD_AGGRESSIVE monsters start a fight; passive ones chase after being hit

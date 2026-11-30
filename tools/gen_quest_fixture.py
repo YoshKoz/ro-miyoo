@@ -30,6 +30,8 @@ COMMANDS = [
     "successrefitem", "failedrefitem", "getbrokenid", "getiteminfo",
     "checkriding", "checkfalcon", "checkcart", "gettimetick",
     "getcharid", "playerattached", "strnpcinfo", "checkre", "getitemname", "compare",
+    "sc_start", "sc_end", "getitem2", "delitem2", "countitem2", "itemskill",
+    "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
     "setarray", "getarraysize", "callfunc", "getarg", "return", "end", "goto",
 ]
 
@@ -51,6 +53,11 @@ CONSTANTS = """\
 \texport_constant2("ITEMINFO_BUY", 0);
 \texport_constant2("ITEMINFO_SELL", 1);
 \texport_constant2("ITEMINFO_WEIGHT", 6);
+\texport_constant2("SC_ALL", -1);
+\texport_constant2("SC_BLESSING", 10);
+\texport_constant2("SC_INCREASEAGI", 12);
+\texport_constant2("LOOK_HAIR_COLOR", 6);
+\texport_constant2("LOOK_CLOTHES_COLOR", 7);
 \texport_parameter("Zeny", SP_ZENY);
 \texport_parameter("BaseLevel", SP_BASELEVEL);
 \texport_parameter("JobLevel", SP_JOBLEVEL);
@@ -224,6 +231,48 @@ town,18,12,4\tscript\tSwordman Master#prt::Master\t4_M_JOB_KNIGHT1,{
 \tjobchange Job_Swordman;
 \tgetexp 100, 50;
 \tmes "Congratulations! You are now a Swordman!";
+\tclose;
+}
+
+town,10,16,4\tscript\tProntera Buffer#prt::Buffer\t4_F_02,{
+\tnpctalk "Blessings of Rune-Midgarts!";
+\tmes "[Prontera Buffer]";
+\tmes "Map: " + strcharinfo(3);
+\tsc_end SC_ALL;
+\tsc_start SC_BLESSING, 120000, 10;
+\tsc_start SC_INCREASEAGI, 120000, 10;
+\titemskill "HP_ASSUMPTIO", 5;
+\tsetlook LOOK_CLOTHES_COLOR, 3;
+\tsetlook LOOK_HAIR_COLOR, 2;
+\tgetitem2 501, 2, 1, 0, 0, 0, 0, 0, 0;
+\tsleep2 100;
+\tif (countitem2(501, 1, 0, 0, 0, 0, 0, 0) >= 1) {
+\t\tdelitem2 501, 1, 1, 0, 0, 0, 0, 0, 0;
+\t}
+\tmes "Look " + getlook(LOOK_CLOTHES_COLOR) + "/" + getlook(LOOK_HAIR_COLOR);
+\tclose;
+}
+
+town,14,16,4\tscript\tCulvert Recruiter#prt::Culvert\t4_M_JOB_KNIGHT1,{
+\tmes "[Culvert Recruiter]";
+\tif (checkquest(2001) == 2) {
+\t\tmes "Culvert access granted!";
+\t\tclose;
+\t}
+\tif (checkquest(2001) == -1) {
+\t\tsetquest 2001;
+\t\tmonster "this", 15, 16, "Culvert Poring", 1002, 1;
+\t\tmes "Defeat the spawned trial Poring! Remaining: " + mobcount("this", "");
+\t\tclose;
+\t}
+\tif (mobcount("this", "") > 0) {
+\t\tmes "Trial monster still alive!";
+\t\tclose;
+\t}
+\tkillmonster "this", "";
+\tcompletequest 2001;
+\tgetexp 50, 25;
+\tmes "Trial cleared! Culvert unlocked!";
 \tclose;
 }
 """

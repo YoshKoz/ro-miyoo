@@ -36,7 +36,9 @@ enum {
     C_SUCCESSREFITEM, C_FAILEDREFITEM, C_GETBROKENID, C_GETITEMINFO, C_CHECKRIDING, C_CHECKFALCON, C_CHECKCART,
     C_GETTIMETICK, C_GETCHARID, C_PLAYERATTACHED, C_STRNPCINFO, C_CHECKRE, C_EMOTION,
     C_SPECIALEFFECT, C_SPECIALEFFECT2, C_CUTIN, C_SOUNDEFFECT, C_MISCEFFECT, C_MAPANNOUNCE, C_ANNOUNCE, C_MESSAGE,
-    C_DISPBOTTOM, C_VIEWPOINT, C_GETITEMNAME, C_COMPARE, C_COUNT
+    C_DISPBOTTOM, C_VIEWPOINT, C_GETITEMNAME, C_COMPARE,
+    C_SC_START, C_SC_END, C_GETITEM2, C_DELITEM2, C_COUNTITEM2, C_ITEMSKILL,
+    C_MONSTER, C_KILLMONSTER, C_MOBCOUNT, C_GETLOOK, C_SETLOOK, C_NPCTALK, C_SLEEP2, C_COUNT
 };
 static const char *const CMD_NAMES[C_COUNT] = {
     "mes", "next", "close", "close2", "select", "prompt", "menu", "warp", "strcharinfo", "countitem", "delitem",
@@ -48,6 +50,8 @@ static const char *const CMD_NAMES[C_COUNT] = {
     "gettimetick", "getcharid", "playerattached", "strnpcinfo", "checkre", "emotion",
     "specialeffect", "specialeffect2", "cutin", "soundeffect", "misceffect", "mapannounce", "announce", "message",
     "dispbottom", "viewpoint", "getitemname", "compare",
+    "sc_start", "sc_end", "getitem2", "delitem2", "countitem2", "itemskill",
+    "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
 };
 
 struct RoNpcVm {
@@ -570,6 +574,7 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
     }
     case C_STRCHARINFO:
         if (ARGI(0) == 0) set_str(res, "Adventurer");   /* the game has no character names */
+        else if (ARGI(0) == 3) set_str(res, w->map.name); /* current map name */
         else set_str(res, "");                          /* party / guild: none offline */
         return 1;
     case C_COUNTITEM:
@@ -845,6 +850,126 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         set_int(res, strstr(hay, needle) != NULL);
         return 1;
     }
+    case C_SC_START: {
+        int sc = ARGI(0), ms = ARGI(1), lv = argc >= 3 ? ARGI(2) : 1;
+        int ticks = ms > 0 ? ms / RO_TICK_MS : 120 * RO_TICKS_PER_SEC;
+        if (ticks < 40) ticks = 40;
+        if (lv < 1) lv = 1;
+        if (lv > 10) lv = 10;
+        switch (sc) {
+        case 1:   p->endure_t = ticks; p->endure_hits = 7; break;                     /* SC_ENDURE */
+        case 2:   p->status_poison_t = ticks; break;                                  /* SC_POISON */
+        case 4:   p->status_blind_t = ticks; break;                                   /* SC_BLIND */
+        case 5:   p->status_stun_t = ticks; break;                                    /* SC_STUN */
+        case 6:   p->status_curse_t = ticks; break;                                   /* SC_CURSE */
+        case 10:  p->blessing_t = ticks; p->blessing_lv = lv; break;                  /* SC_BLESSING */
+        case 12:  p->inc_agi_t = ticks; p->inc_agi_lv = lv; break;                    /* SC_INCREASEAGI */
+        case 110: p->assumptio_t = ticks; break;                                      /* SC_ASSUMPTIO */
+        default:  break;
+        }
+        ro_recalc_stats(p);
+        return 1;
+    }
+    case C_SC_END: {
+        int sc = ARGI(0);
+        if (sc < 0) { /* SC_ALL: clear negative ailments */
+            p->status_poison_t = p->status_blind_t = p->status_curse_t = p->status_stun_t = 0;
+        } else {
+            switch (sc) {
+            case 1:   p->endure_t = 0; p->endure_hits = 0; break;
+            case 2:   p->status_poison_t = 0; break;
+            case 4:   p->status_blind_t = 0; break;
+            case 5:   p->status_stun_t = 0; break;
+            case 6:   p->status_curse_t = 0; break;
+            case 10:  p->blessing_t = 0; p->blessing_lv = 0; break;
+            case 12:  p->inc_agi_t = 0; p->inc_agi_lv = 0; break;
+            case 110: p->assumptio_t = 0; break;
+            default:  break;
+            }
+        }
+        ro_recalc_stats(p);
+        return 1;
+    }
+    case C_GETITEM2: {
+        int id = ARGI(0), n = ARGI(1);
+        if (n <= 0) return 1;
+        if (!ro_item_known(id)) { ro_msg(w, "Item %d is not in this build's item database.", id); return 1; }
+        if (!ro_inv_add(p, id, n)) ro_msg(w, "Inventory full: %d x %s not received.", n, ro_item_def(id)->name);
+        else ro_msg(w, "Received %d x %s.", n, ro_item_def(id)->name);
+        return 1;
+    }
+    case C_DELITEM2: {
+        int id = ARGI(0), n = ARGI(1);
+        if (n <= 0) return 1;
+        if (ro_inv_count(p, id) < n) {
+            fprintf(stderr, "npc script: delitem2 %d x%d but only %d carried\n", id, n, ro_inv_count(p, id));
+            return 0;
+        }
+        for (int k = 0; k < n; k++) ro_inv_take(p, id);
+        ro_recalc_stats(p);
+        return 1;
+    }
+    case C_COUNTITEM2:
+        set_int(res, ro_inv_count(p, ARGI(0)));
+        return 1;
+    case C_ITEMSKILL: {
+        const char *sk = ARGS(0);
+        int id = argc && !args[0].s ? ARGI(0) : -1;
+        int lv = argc >= 2 ? ARGI(1) : 1;
+        if (lv < 1) lv = 1;
+        if (lv > 10) lv = 10;
+        if (id == 28 || strcmp(sk, "AL_HEAL") == 0) {
+            p->hp = p->max_hp;
+        } else if (id == 34 || strcmp(sk, "AL_BLESSING") == 0) {
+            p->blessing_lv = lv; p->blessing_t = (40 + 20 * lv) * RO_TICKS_PER_SEC;
+            p->status_curse_t = 0; ro_recalc_stats(p);
+        } else if (id == 29 || strcmp(sk, "AL_INCAGI") == 0) {
+            p->inc_agi_lv = lv; p->inc_agi_t = (40 + 20 * lv) * RO_TICKS_PER_SEC;
+            ro_recalc_stats(p);
+        } else if (id == 73 || strcmp(sk, "PR_KYRIE") == 0) {
+            p->kyrie_t = 120 * RO_TICKS_PER_SEC; p->kyrie_hits = 5 + lv / 2;
+            p->kyrie_hp = (p->max_hp * (12 + 2 * lv)) / 100;
+        } else if (id == 361 || strcmp(sk, "HP_ASSUMPTIO") == 0) {
+            p->assumptio_t = (20 + 20 * lv) * RO_TICKS_PER_SEC;
+        }
+        return 1;
+    }
+    case C_MONSTER: {
+        /* monster map$, x, y, name$, mob_id, amount */
+        const char *m = ARGS(0);
+        if (strcmp(m, "this") == 0 || strcmp(m, w->map.name) == 0 || m[0] == 0) {
+            int x = ARGI(1), y = ARGI(2), mob_id = ARGI(4), amt = ARGI(5);
+            int ey = (y > 0 && w->map.h > 0) ? ro_row_from_ra(w, y) : 0;
+            ro_spawn_quest_mob(w, mob_id, x, ey, amt > 0 ? amt : 1);
+        }
+        return 1;
+    }
+    case C_KILLMONSTER:
+        ro_clear_quest_mobs(w);
+        return 1;
+    case C_MOBCOUNT:
+        set_int(res, ro_count_quest_mobs(w));
+        return 1;
+    case C_GETLOOK: {
+        int lk = ARGI(0);
+        if (lk == 6) set_int(res, p->head_pal);       /* LOOK_HAIR_COLOR */
+        else if (lk == 7) set_int(res, p->body_pal);  /* LOOK_CLOTHES_COLOR */
+        else set_int(res, 0);
+        return 1;
+    }
+    case C_SETLOOK: {
+        int lk = ARGI(0), v = ARGI(1);
+        if (v < 0) v = 0;
+        if (v >= RO_MAX_PAL) v = RO_MAX_PAL - 1;
+        if (lk == 6) p->head_pal = v;
+        else if (lk == 7) p->body_pal = v;
+        return 1;
+    }
+    case C_NPCTALK:
+        ro_msg(w, "%s", ARGS(0));
+        return 1;
+    case C_SLEEP2:
+        return 1;
     }
 #undef ARGI
 #undef ARGS
