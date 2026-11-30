@@ -180,6 +180,7 @@ test_() {
     (cd build && ./ro_quests quests/conv/maps/town.rmap)
     python3 tools/test_mob_scan.py
     python3 tools/test_ro_world.py
+    python3 tools/test_mapcheck_reachability.py
     python3 tools/test_world_graph.py
     python3 tools/test_ro_regions.py
     python3 tools/test_save_dump.py
