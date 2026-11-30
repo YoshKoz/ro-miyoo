@@ -41,3 +41,30 @@ failed to link. This PR adds the missing file to the command.
 `bash build.sh test` passed on the same source tree. The ARM core soak was also
 run directly on the Miyoo and passed as described above. No full device-game
 test was run.
+
+## Additional converted maze soak — partial
+
+**PASS (core-only soak using converted `prt_maze01` data).** On 2026-11-30,
+the ARM core-only soak built from current `main` at `ee6ead2` loaded and freed
+the converted maze 800 times on the Miyoo Mini Plus. Warm and final RSS were
+996 KiB, RSS growth was 0 KiB, peak HWM was 996 KiB, and the process exited 0.
+The run completed in about one second at the shell's one-second resolution.
+
+- The source was a local Warpgate GRF; conversion used `tools/ro_assets.sh`,
+  the local extractor, and rAthena source at
+  `1ca3e7700939ea40120cb51a777f8681ba5e84ae`.
+- Converted `prt_maze01.rmap` SHA-256:
+  `f0935c544df1ab440bcef1c4ba428f44e881589c0f8a5b4b2cef73bea8d50169`.
+- Test binary SHA-256:
+  `4b5ea3694905c3e1c1f9b77f27b7f86929e90a29cc9469bda4880d4834f7729b`.
+- The soak's eight map-name slots all contained copies of this same maze file.
+  This exercises repeated loading of the maze, not transitions among eight
+  distinct maps. The converted maze is 200x200 cells and its info lists 147
+  monsters.
+- Both the binary and copied assets were placed in a unique `/tmp` directory
+  and removed after the run. The installed game and saves were untouched; the
+  pre-existing Tweaks app remained running.
+
+This remains a core-loader measurement. It does not include SDL, the renderer,
+atlas/decor cache, camera movement, full-game memory, or FPS. The maze soak
+does not close #160 or satisfy the full-world device acceptance.
