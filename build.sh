@@ -191,6 +191,7 @@ test_() {
     python3 tools/test_region_gate_io.py
     python3 tools/test_atlas_storage.py
     python3 tools/test_atlas_catalog.py
+    python3 tools/test_atlas_summary.py
     python3 tools/test_world_graph.py
     python3 tools/test_ro_regions.py
     python3 tools/test_save_dump.py
