@@ -4,6 +4,10 @@
 
 - Clamp HP/SP calculations at `INT_MAX` for extreme VIT/INT inputs, using 64-bit intermediates without changing normal pre-renewal calculations.
 
+## 2026-11-30 — Robust save inspector
+
+- `tools/ro_save_dump.py` now reports incomplete ROMS headers and truncated save payload fields without an uncaught `struct.error` traceback.
+
 ## LAB-001–005
 
 - Eén ontwikkelcommando bundelt bestaande controles en schrijft lokale testlogs en rapporten (`tools/dev_validate.py`, LAB-001–005).
