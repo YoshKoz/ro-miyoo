@@ -15,15 +15,34 @@
 # data/conv/; neither is committed. Music is not in the GRF: BGM_DIR=<client>/BGM copies the tracks the maps play
 # (the engine runs silent without them).
 set -euo pipefail
+script_dir=$(cd "$(dirname "$0")" && pwd)
 default_maps=(prontera prt_fild00 prt_fild01 prt_fild02 prt_fild03 prt_fild04 prt_fild05 prt_fild06 prt_fild07 prt_fild08 prt_fild09 prt_in izlude izlude_in prt_church prt_castle prt_monk prt_gld prt_maze01 gef_fild01 gef_fild02 mjolnir_09 mjolnir_10 mjolnir_11 moc_fild01)
-if [[ $# -eq 1 && $1 = --list-maps ]]; then
-    printf '%s\n' "${default_maps[@]}"
-    exit 0
+region=""
+if [[ $# -ge 1 && $1 = --list-maps ]]; then
+    if [[ $# -eq 3 && $2 = --region ]]; then
+        exec python3 "$script_dir/ro_regions.py" --region "$3"
+    elif [[ $# -eq 1 ]]; then
+        printf '%s\n' "${default_maps[@]}"
+        exit 0
+    else
+        echo "usage: $0 --list-maps [--region prontera|geffen|payon|aldebaran|midgard]" >&2
+        exit 2
+    fi
+fi
+if [[ $# -ge 2 && $1 = --region ]]; then
+    region=$2
+    shift 2
 fi
 grf=$1 ex=$2 ra=$3
 shift 3
 maps=("$@")
-[ ${#maps[@]} -gt 0 ] || maps=("${default_maps[@]}")
+if [ ${#maps[@]} -eq 0 ]; then
+    if [ -n "$region" ]; then
+        mapfile -t maps < <(python3 "$script_dir/ro_regions.py" --region "$region")
+    else
+        maps=("${default_maps[@]}")
+    fi
+fi
 cd "$(dirname "$0")/.."
 mkdir -p data/conv/maps data/conv/sprites data/conv/db data/conv/icons data/conv/wav data/conv/bgm
 

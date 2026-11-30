@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Named connected region expansion profiles (#161)
+
+- Added `tools/ro_regions.py`, `tools/test_ro_regions.py`, and `--region prontera|geffen|payon|aldebaran|midgard` support to `tools/ro_assets.sh` (scaling cleanly from 25 Prontera maps up to a 68-map connected Rune-Midgarts slice covering Prontera, Izlude, Geffen, Payon, Aldebaran, and Alberta with 100% Prontera reachability and 0 one-way traps).
+
 ## 2026-11-30 — World warp graph & expansion-ring audit (#161)
 
 - Added `tools/world_graph.py` and `tools/test_world_graph.py` to audit static warp reachability from Prontera, detect one-way traps (such as `moc_fild20`), report engine capacity headroom (`RO_MAX_MOB_DEFS`, `RO_MAX_WARPS`, `RO_MAX_MONSTERS`, `RO_MAX_NPCS`), and list the 1-hop expansion ring beyond the active map slice (catalog or converted `.rmap`/`.rinfo` mode).

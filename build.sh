@@ -167,6 +167,7 @@ test_() {
     python3 tools/test_mob_scan.py
     python3 tools/test_ro_world.py
     python3 tools/test_world_graph.py
+    python3 tools/test_ro_regions.py
     python3 tools/test_save_dump.py
     python3 tools/test_release_guard.py
     playtest_fixtures
