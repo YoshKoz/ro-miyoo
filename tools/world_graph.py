@@ -37,7 +37,7 @@ from ro_world import RENEWAL_LAYOUT  # noqa: E402
 
 # Engine static limits from engine/core.h (audited against catalog slices).
 ENGINE_LIMITS = {
-    "RO_MAX_MOB_DEFS": 64,
+    "RO_MAX_MOB_DEFS": 1024,
     "RO_MAX_WARPS": 128,
     "RO_MAX_MONSTERS": 384,
     "RO_MAX_NPCS": 128,

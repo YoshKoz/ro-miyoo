@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Full-world monster/item DB capacity & O(1) lookup (#161, #162, #166)
+
+- Raised `RO_MAX_MOB_DEFS` (`64 -> 1024`, full pre-renewal world has 526 spawned species) and `RO_MAX_ITEM_DEFS` (`1024 -> 8192`) in `engine/core.h`.
+- Replaced O(N) linear scans in `ro_item_def`/`ro_mon_index` and O(N²) validation in `ro_db_parse` with O(1) ID lookup tables and temporary staging buffers (atomic rollback without doubling permanent static BSS).
+- Added `engine/test_db_scale.c` (`ro_db_scale`, 16 checks) verifying 1024-mob / 8192-item parsing, O(1) lookups, atomic rejection of duplicates/unknown drops/overflow, and built-in reset.
+
 ## 2026-11-30 — Named connected region expansion profiles (#161)
 
 - Added `tools/ro_regions.py`, `tools/test_ro_regions.py`, and `--region prontera|geffen|payon|aldebaran|midgard` support to `tools/ro_assets.sh` (scaling cleanly from 25 Prontera maps up to a 68-map connected Rune-Midgarts slice covering Prontera, Izlude, Geffen, Payon, Aldebaran, and Alberta with 100% Prontera reachability and 0 one-way traps).
