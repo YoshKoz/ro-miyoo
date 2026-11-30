@@ -84,7 +84,20 @@ def dropped(catalogue_dests: list[str], kept: list[str]) -> Counter:
 def check_conv(cat: dict, conv: Path) -> tuple[list[dict], list[str]]:
     maps = cat["maps"]
     rows, errors = [], []
-    for f in sorted((conv / "maps").glob("*.rinfo")):
+    maps_dir = conv / "maps"
+    if not maps_dir.is_dir():
+        return [], [f"{maps_dir}: missing maps directory"]
+    rmaps = sorted(maps_dir.glob("*.rmap"))
+    rinfos = sorted(maps_dir.glob("*.rinfo"))
+    if not rmaps and not rinfos:
+        return [], [f"{maps_dir}: empty map inventory"]
+    for rmap in rmaps:
+        m = rmap.stem
+        rinfo_path = maps_dir / f"{m}.rinfo"
+        if not rinfo_path.is_file():
+            errors.append(f"{rinfo_path.name}: missing for {rmap.name}")
+    errors.sort()
+    for f in rinfos:
         m = f.stem
         e = maps.get(m)
         if e is None:
