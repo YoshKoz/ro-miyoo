@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Job stat overflow boundary
+
+- Clamp HP/SP calculations at `INT_MAX` for extreme VIT/INT inputs, using 64-bit intermediates without changing normal pre-renewal calculations.
+
 ## LAB-001–005
 
 - Eén ontwikkelcommando bundelt bestaande controles en schrijft lokale testlogs en rapporten (`tools/dev_validate.py`, LAB-001–005).
