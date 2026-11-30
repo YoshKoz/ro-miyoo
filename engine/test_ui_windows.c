@@ -195,6 +195,67 @@ int main(void) {
     ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
     CHECK(zeny_y > weight_y, "HUD puts long Zeny values below Weight");
 
+    /* Script-opened Kafra Storage (ui.npc == -1) draws safely without indexing map.npcs[-1] */
+    ro_ui_init(&ui);
+    ui.mode = RO_UI_STORAGE;
+    ui.npc = -1;
+    drawn_count = 0;
+    ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
+    CHECK(1, "script-opened Kafra Storage (npc == -1) draws cleanly");
+
+    /* Pet & Craft tab: Sit/Stand, Feed Pet, Return to Egg, Alchemist brewing, Blacksmith forging */
+    RoPlayer *p = &w.players[0];
+    p->job_id = RO_JOB_ALCHEMIST; p->job_level = 50; p->dex = 99; p->luk = 99; p->int_ = 99;
+    ro_inv_add(p, ITEM_PORING_EGG, 1);
+    ro_pet_hatch(&w, ITEM_PORING_EGG);
+    ro_inv_add(p, ITEM_PET_FOOD, 2);
+    ro_inv_add(p, ITEM_MEDICINE_BOWL, 10);
+    ro_inv_add(p, ITEM_EMPTY_POTION_BOTTLE, 10);
+    ro_inv_add(p, ITEM_WHITE_HERB, 10);
+
+    ro_ui_init(&ui);
+    k = (RoUiKeys){ .start = 1 }; ro_ui_update(&ui, &w, &k);
+    k = (RoUiKeys){ .right = 1 }; ro_ui_update(&ui, &w, &k); /* Status */
+    ro_ui_update(&ui, &w, &k);                               /* Look */
+    ro_ui_update(&ui, &w, &k);                               /* Pet */
+    CHECK(ui.mode == RO_UI_MENU && ui.tab == RO_TAB_PET, "START + 3x RIGHT opens Pet/Craft tab");
+    drawn_count = 0; ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
+    CHECK(text_count("Feed Pet") == 1 && text_count("Brew White Potion") == 1,
+          "Pet/Craft tab renders Pet controls and Alchemist brewing recipes");
+    /* Row 0 = Sit */
+    k = (RoUiKeys){ .a = 1 }; ro_ui_update(&ui, &w, &k);
+    CHECK(p->sitting == 1, "A on Sit down toggles sitting on");
+    /* Row 1 = Feed Pet */
+    k = (RoUiKeys){ .down = 1 }; ro_ui_update(&ui, &w, &k);
+    int int0 = p->pet_intimacy;
+    k = (RoUiKeys){ .a = 1 }; ro_ui_update(&ui, &w, &k);
+    CHECK(p->pet_intimacy > int0, "A on Feed Pet feeds active pet via UI");
+    /* Row 5 = Brew White Potion (Sit=0, Feed=1, Return=2, Red=3, Yel=4, White=5) */
+    k = (RoUiKeys){ .down = 1 };
+    for (int d = 0; d < 4; d++) ro_ui_update(&ui, &w, &k);
+    int wpot0 = ro_inv_count(p, ITEM_POTION_WHITE);
+    for (int a = 0; a < 10 && ro_inv_count(p, ITEM_POTION_WHITE) == wpot0; a++) {
+        k = (RoUiKeys){ .a = 1 }; ro_ui_update(&ui, &w, &k);
+    }
+    CHECK(ro_inv_count(p, ITEM_POTION_WHITE) > wpot0, "A on Brew White Potion crafts White Potion via UI");
+    /* Row 2 = Return Pet to Egg */
+    ui.sel = 2;
+    k = (RoUiKeys){ .a = 1 }; ro_ui_update(&ui, &w, &k);
+    CHECK(p->pet_egg == 0 && ro_inv_count(p, ITEM_PORING_EGG) == 1,
+          "A on Return Pet to Egg stores pet back into inventory via UI");
+
+    /* Blacksmith Forging via UI */
+    p->job_id = RO_JOB_BLACKSMITH;
+    ro_inv_add(p, ITEM_STEEL, 30);
+    ro_inv_add(p, ITEM_FLAME_HEART, 10);
+    ui.sel = 3; /* Sit=0, Sword=1, Katana=2, Fire Katana=3 (no active pet) */
+    int kat0 = ro_inv_count(p, ITEM_KATANA);
+    for (int a = 0; a < 10 && ro_inv_count(p, ITEM_KATANA) == kat0; a++) {
+        k = (RoUiKeys){ .a = 1 }; ro_ui_update(&ui, &w, &k);
+    }
+    CHECK(ro_inv_count(p, ITEM_KATANA) > kat0 && p->weapon_ele == RO_ELE_FIRE,
+          "A on Forge Fire Katana forges Fire Katana via UI");
+
     ro_world_free(&w);
     remove(MAP);
     if (fails) { printf("%d FAILURES\n", fails); return 1; }

@@ -7,7 +7,7 @@
 #include <string.h>
 
 static const char *STAT_NAMES[6] = { "STR", "AGI", "VIT", "INT", "DEX", "LUK" };
-static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look", "Skills" };
+static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look", "Pet", "Skills" };
 static const char *ELE_NAMES[RO_ELE_COUNT] = { "Neutral", "Water", "Earth", "Fire", "Wind", "Poison", "Holy",
                                                "Shadow", "Ghost", "Undead" };
 
@@ -54,6 +54,22 @@ int ro_ui_rows(const RoUi *ui, const RoWorld *w, int *ids, int max) {
         for (int i = 0; i < 6 && n < max; i++) ids[n++] = i;
     } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_LOOK) {
         for (int i = 0; i < 2 && n < max; i++) ids[n++] = i;
+    } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_PET) {
+        if (n < max) ids[n++] = RO_PET_ACT_SIT;
+        if (p->pet_egg > 0) {
+            if (n < max) ids[n++] = RO_PET_ACT_FEED;
+            if (n < max) ids[n++] = RO_PET_ACT_RETURN;
+        }
+        if (p->job_id == RO_JOB_ALCHEMIST || p->job_id == RO_JOB_CREATOR) {
+            static const int BREW[4] = { RO_PET_ACT_BREW_RED, RO_PET_ACT_BREW_YELLOW,
+                                         RO_PET_ACT_BREW_WHITE, RO_PET_ACT_BREW_BLUE };
+            for (int i = 0; i < 4 && n < max; i++) ids[n++] = BREW[i];
+        }
+        if (p->job_id == RO_JOB_BLACKSMITH || p->job_id == RO_JOB_WHITESMITH) {
+            static const int FORGE[4] = { RO_PET_ACT_FORGE_SWORD, RO_PET_ACT_FORGE_KATANA,
+                                          RO_PET_ACT_FORGE_FIRE_KATANA, RO_PET_ACT_FORGE_TWOHAND };
+            for (int i = 0; i < 4 && n < max; i++) ids[n++] = FORGE[i];
+        }
     } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_SKILLS) {
         n = ro_player_skills(p, ids, max);
     } else if (ui->mode == RO_UI_SHOP && ui->tab == RO_SHOP_BUY) {
@@ -251,6 +267,36 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
             if (ro_raise_stat(RO_PL(w), id)) ro_msg(w, "%s raised to %d.", STAT_NAMES[id], ro_stat(RO_PL(w), id));
             else if (ro_stat(RO_PL(w), id) >= RO_MAX_STAT) ro_msg(w, "%s is at its maximum.", STAT_NAMES[id]);
             else ro_msg(w, "Need %d status points for %s.", cost, STAT_NAMES[id]);
+        } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_PET) {
+            if (id == RO_PET_ACT_SIT) {
+                ro_toggle_sit(w);
+            } else if (id == RO_PET_ACT_FEED) {
+                const RoPlayer *pl = RO_PL(w);
+                static const int FOODS[5] = { ITEM_PET_FOOD, ITEM_APPLE_JUICE, ITEM_CARROT_JUICE,
+                                              ITEM_RED_HERB, ITEM_YELLOW_HERB };
+                int fed = 0;
+                for (int f = 0; f < 5 && !fed; f++)
+                    if (ro_inv_count(pl, FOODS[f]) > 0) fed = ro_pet_feed(w, FOODS[f]);
+                if (!fed) ro_msg(w, "No pet food in inventory.");
+            } else if (id == RO_PET_ACT_RETURN) {
+                ro_pet_return_egg(w);
+            } else if (id == RO_PET_ACT_BREW_RED) {
+                ro_craft_potion(w, ITEM_POTION);
+            } else if (id == RO_PET_ACT_BREW_YELLOW) {
+                ro_craft_potion(w, ITEM_POTION_HIGH);
+            } else if (id == RO_PET_ACT_BREW_WHITE) {
+                ro_craft_potion(w, ITEM_POTION_WHITE);
+            } else if (id == RO_PET_ACT_BREW_BLUE) {
+                ro_craft_potion(w, ITEM_BLUE_POTION);
+            } else if (id == RO_PET_ACT_FORGE_SWORD) {
+                ro_craft_weapon(w, ITEM_SWORD, 0);
+            } else if (id == RO_PET_ACT_FORGE_KATANA) {
+                ro_craft_weapon(w, ITEM_KATANA, 0);
+            } else if (id == RO_PET_ACT_FORGE_FIRE_KATANA) {
+                ro_craft_weapon(w, ITEM_KATANA, ITEM_FLAME_HEART);
+            } else if (id == RO_PET_ACT_FORGE_TWOHAND) {
+                ro_craft_weapon(w, ITEM_TWOHAND_SWORD, 0);
+            }
         } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_SKILLS) {
             ro_player_set_skill(w, (RoSkillId)id);
         } else if (ui->mode == RO_UI_MENU && rows[ui->sel] != RO_ROW_INV) {
@@ -280,7 +326,7 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
 /* The client's own chrome (data/texture/유저인터페이스/basic_interface): menu_icon\bt_* for the tabs and the
  * tab/button slices for their frames. Everything falls back to the plain rectangles when the bitmaps are not
  * installed, so the menu still works without converted assets. */
-static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status", NULL, "menu_icon/bt_skill" };
+static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status", NULL, NULL, "menu_icon/bt_skill" };
 static const char *SHOP_TAB_ICONS[2] = { "menu_icon/bt_shop", "menu_icon/bt_item" };
 
 /* The client's list area: a white inset under a 1 px rule, so rows and 24 px icons sit on light ground the way they
@@ -468,6 +514,51 @@ static void draw_look(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     ro_draw_text(r, line, x, y + 26, 60, 64, 90);
 }
 
+static void draw_pet_craft(const RoUi *ui, const RoWorld *w, RoRenderer *r, const int *ids, int n) {
+    const RoPlayer *p = RO_PL(w);
+    char line[128];
+    if (p->pet_egg > 0) {
+        snprintf(line, sizeof line, "Pet: %s   %s (%d)   Hunger %d%%",
+                 ro_item_def(p->pet_egg)->name, ro_pet_intimacy_name(p->pet_intimacy),
+                 p->pet_intimacy, p->pet_hunger);
+    } else {
+        snprintf(line, sizeof line, "No active pet (use Taming Item or Egg in Items)");
+    }
+    ro_draw_text(r, line, PX + 16, PY + 56, 40, 52, 80);
+    for (int row = 0; row < RO_UI_ROWS - 1 && ui->scroll + row < n; row++) {
+        int i = ui->scroll + row;
+        int act = ids[i];
+        int y = PY + 82 + row * ROW_H;
+        draw_row_bg(r, row + 1, i == ui->sel);
+        const char *label = "Action";
+        const char *note = "";
+        switch (act) {
+        case RO_PET_ACT_SIT:
+            label = p->sitting ? "Stand up" : "Sit down";
+            note = p->sitting ? "Sitting (2x regen)" : "2x HP/SP regen";
+            break;
+        case RO_PET_ACT_FEED:
+            label = "Feed Pet";
+            note = "Pet Food / Juice";
+            break;
+        case RO_PET_ACT_RETURN:
+            label = "Return Pet to Egg";
+            note = "Store in inventory";
+            break;
+        case RO_PET_ACT_BREW_RED:    label = "Brew Red Potion";    note = "Bowl+Bottle+Red Herb"; break;
+        case RO_PET_ACT_BREW_YELLOW: label = "Brew Yellow Potion"; note = "Bowl+Bottle+Yel Herb"; break;
+        case RO_PET_ACT_BREW_WHITE:  label = "Brew White Potion";  note = "Bowl+Bottle+Wht Herb"; break;
+        case RO_PET_ACT_BREW_BLUE:   label = "Brew Blue Potion";   note = "Bowl+Bottle+Blue Herb"; break;
+        case RO_PET_ACT_FORGE_SWORD:       label = "Forge Sword";       note = "2x Iron"; break;
+        case RO_PET_ACT_FORGE_KATANA:      label = "Forge Katana";      note = "3x Steel"; break;
+        case RO_PET_ACT_FORGE_FIRE_KATANA: label = "Forge Fire Katana"; note = "3x Steel + Flame Heart"; break;
+        case RO_PET_ACT_FORGE_TWOHAND:     label = "Forge 2H Sword";    note = "5x Steel"; break;
+        }
+        ro_draw_text(r, label, PX + 20, y + 4, 30, 34, 50);
+        if (note[0]) ro_draw_text(r, note, PX + PW - 24 - ro_text_width(r, note), y + 4, 60, 64, 90);
+    }
+}
+
 static void draw_skills(const RoUi *ui, const RoWorld *w, RoRenderer *r, const int *ids, int n) {
     const RoPlayer *p = RO_PL(w);
     RoSkillId active = ro_player_active_skill(p);
@@ -483,6 +574,7 @@ static void draw_skills(const RoUi *ui, const RoWorld *w, RoRenderer *r, const i
         int sp = ro_skill_sp_cost(p, id);
         if (id == RO_SKILL_ASURA_STRIKE) snprintf(line, sizeof line, "Lv %d   All SP", lv);
         else if (id == RO_SKILL_MAMMONITE) snprintf(line, sizeof line, "Lv %d   %d SP + %dz", lv, sp, 100 * lv);
+        else if (id == RO_SKILL_CART_TERMINATION) snprintf(line, sizeof line, "Lv %d   %d SP + %dz", lv, sp, 500 + 100 * lv);
         else if (id == RO_SKILL_BASH && lv == 0) snprintf(line, sizeof line, "Base   %d SP", sp);
         else snprintf(line, sizeof line, "Lv %d   %d SP", lv, sp);
         ro_draw_text(r, line, PX + PW - 24 - ro_text_width(r, line), y + 4, 60, 64, 90);
@@ -602,7 +694,8 @@ static void draw_storage(const RoUi *ui, const RoWorld *w, RoRenderer *r, const 
     char line[128];
     int used = 0;
     for (int i = 0; i < RO_MAX_STORAGE; i++) if (RO_PL(w)->storage[i] != ITEM_NONE) used++;
-    ro_draw_panel(r, PX, PY, PW, PH, w->map.npcs[ui->npc].name);
+    const char *title = (ui->npc >= 0 && ui->npc < w->map.n_npcs) ? w->map.npcs[ui->npc].name : "Kafra Storage";
+    ro_draw_panel(r, PX, PY, PW, PH, title);
     snprintf(line, sizeof line, "%s%s     %d / %d slots used",
              ui->pane == RO_STORE_PANE_INV ? "> Inventory" : "Inventory",
              ui->pane == RO_STORE_PANE_STORE ? " > Storage" : "  Storage",
@@ -826,6 +919,7 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
         draw_list_bg(r, PX + 8, LIST_Y, PW - 16, LIST_H);
         if (ui->tab == RO_TAB_STATUS) draw_status(ui, w, r);
         else if (ui->tab == RO_TAB_LOOK) draw_look(ui, w, r);
+        else if (ui->tab == RO_TAB_PET) draw_pet_craft(ui, w, r, ids, n);
         else if (ui->tab == RO_TAB_SKILLS) draw_skills(ui, w, r, ids, n);
         else {
             n = ro_ui_item_rows(ui, w, ids, rows, 64);
@@ -833,6 +927,7 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
         }
         const char *hint = ui->tab == RO_TAB_STATUS ? "A raise   </> tab   B close   SELECT save + quit"
                          : ui->tab == RO_TAB_LOOK   ? "A change colour   </> tab   B close   SELECT save + quit"
+                         : ui->tab == RO_TAB_PET    ? "A act / craft   </> tab   B close   SELECT save + quit"
                          : ui->tab == RO_TAB_SKILLS ? "A bind to X   </> tab   B close   SELECT save + quit"
                                                     : "A use / take off   </> tab   B close   SELECT save + quit";
         ro_draw_text(r, hint, PX + 12, PY + PH - 24, 40, 52, 80);

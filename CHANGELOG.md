@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Pet, Sit & Alchemist/Blacksmith Crafting tab in START menu (#166)
+
+- Added a **Pet** tab (`RO_TAB_PET`, placed before Skills so `START + LEFT` still jumps directly to Skills) in `engine/ui.h` and `engine/ui.c` with live pet status/intimacy/hunger readout, Sit/Stand toggle, Feed Pet, Return Pet to Egg, and job-specific Alchemist Pharmacy & Blacksmith Forging actions.
+- Fixed a latent out-of-bounds read in `draw_storage()` when `openstorage` opened Kafra Storage from a script (`ui->npc == -1`).
+- Expanded `engine/test_ui_windows.c` (`ro_uiwin`, 34 checks) verifying Pet/Craft UI interactions and script-opened storage rendering.
+
 ## 2026-11-30 — 13 rAthena NPC VM commands (sc_start/monster/itemskill/look/getitem2) & Culvert/Buffer e2e quests (#163, #164)
 
 - Implemented 13 additional pre-renewal rAthena NPC VM commands in `tools/ro_npc.py` and `engine/npcvm.c`: `sc_start`, `sc_end`, `getitem2`, `delitem2`, `countitem2`, `itemskill`, `monster`, `killmonster`, `mobcount`, `getlook`, `setlook`, `npctalk`, `sleep2`, plus `strcharinfo(3)` (current map name).
