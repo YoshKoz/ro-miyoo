@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Elemental Converters, 10 Monster Cards & Crafting (#166)
+
+- Added pre-renewal Elemental Converters (Fire/Water/Earth/Wind) and Cursed Water weapon endow plus Holy Water and Panacea ailment cures to `ro_use_item()` in `engine/core.c`.
+- Added 10 pre-renewal monster cards (`Drops`, `Willow`, `Picky`, `Peco Peco`, `Mandragora`, `Vadon`, `Drainliar`, `Kaho`, `Desert Wolf`, `Minorous`) with stat, MaxHP%, MaxSP, HIT, and elemental/size combat damage modifiers plus v9 save/load persistence.
+- Added pre-renewal Alchemist `ro_craft_potion()` and Blacksmith `ro_craft_weapon()` crafting plus `engine/test_items_systems.c` (`ro_items_sys`, 23 checks).
+
 ## 2026-11-30 — Job stat overflow boundary
 
 - Clamp HP/SP calculations at `INT_MAX` for extreme VIT/INT inputs, using 64-bit intermediates without changing normal pre-renewal calculations.
