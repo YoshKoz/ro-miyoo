@@ -2841,7 +2841,8 @@ int ro_job_can_use_skill(int job_id, RoSkillId id) {
     switch (id) {
     case RO_SKILL_BASH:
         return job_id == RO_JOB_NOVICE || job_id == RO_JOB_SWORDMAN || job_id == RO_JOB_KNIGHT ||
-               job_id == RO_JOB_CRUSADER || job_id == RO_JOB_SUPERNOVICE;
+               job_id == RO_JOB_CRUSADER || job_id == RO_JOB_SUPERNOVICE ||
+               job_id == RO_JOB_TAEKWON || job_id == RO_JOB_STAR_GLADIATOR;
     case RO_SKILL_MAGNUM_BREAK:
     case RO_SKILL_ENDURE:
         return job_id == RO_JOB_SWORDMAN || job_id == RO_JOB_KNIGHT || job_id == RO_JOB_CRUSADER;
@@ -2855,14 +2856,16 @@ int ro_job_can_use_skill(int job_id, RoSkillId id) {
     case RO_SKILL_COLD_BOLT:
     case RO_SKILL_LIGHTNING_BOLT:
         return job_id == RO_JOB_MAGE || job_id == RO_JOB_WIZARD ||
-               job_id == RO_JOB_SAGE || job_id == RO_JOB_SUPERNOVICE;
+               job_id == RO_JOB_SAGE || job_id == RO_JOB_SUPERNOVICE ||
+               job_id == RO_JOB_SOUL_LINKER || job_id == RO_JOB_NINJA;
     case RO_SKILL_JUPITEL_THUNDER:
         return job_id == RO_JOB_WIZARD || job_id == RO_JOB_SAGE;
     case RO_SKILL_STORM_GUST:
         return job_id == RO_JOB_WIZARD;
     case RO_SKILL_HEAL:
         return job_id == RO_JOB_ACOLYTE || job_id == RO_JOB_PRIEST || job_id == RO_JOB_MONK ||
-               job_id == RO_JOB_CRUSADER || job_id == RO_JOB_SUPERNOVICE;
+               job_id == RO_JOB_CRUSADER || job_id == RO_JOB_SUPERNOVICE ||
+               job_id == RO_JOB_SOUL_LINKER;
     case RO_SKILL_BLESSING:
     case RO_SKILL_INC_AGI:
         return job_id == RO_JOB_ACOLYTE || job_id == RO_JOB_PRIEST ||
@@ -2874,12 +2877,12 @@ int ro_job_can_use_skill(int job_id, RoSkillId id) {
         return job_id == RO_JOB_MONK;
     case RO_SKILL_DOUBLE_STRAFE:
         return job_id == RO_JOB_ARCHER || job_id == RO_JOB_HUNTER || job_id == RO_JOB_BARD ||
-               job_id == RO_JOB_DANCER || job_id == RO_JOB_ROGUE;
+               job_id == RO_JOB_DANCER || job_id == RO_JOB_ROGUE || job_id == RO_JOB_GUNSLINGER;
     case RO_SKILL_BLITZ_BEAT:
         return job_id == RO_JOB_HUNTER;
     case RO_SKILL_ENVENOM:
         return job_id == RO_JOB_THIEF || job_id == RO_JOB_ASSASSIN ||
-               job_id == RO_JOB_ROGUE || job_id == RO_JOB_SUPERNOVICE;
+               job_id == RO_JOB_ROGUE || job_id == RO_JOB_SUPERNOVICE || job_id == RO_JOB_NINJA;
     case RO_SKILL_SONIC_BLOW:
         return job_id == RO_JOB_ASSASSIN;
     case RO_SKILL_BACKSTAB:
@@ -2896,24 +2899,27 @@ int ro_job_can_use_skill(int job_id, RoSkillId id) {
 
 RoSkillId ro_job_default_skill(int job_id) {
     switch (effective_job(job_id)) {
-    case RO_JOB_CRUSADER:   return RO_SKILL_HOLY_CROSS;
-    case RO_JOB_MAGE:       return RO_SKILL_FIRE_BOLT;
+    case RO_JOB_CRUSADER:    return RO_SKILL_HOLY_CROSS;
+    case RO_JOB_MAGE:
+    case RO_JOB_SOUL_LINKER: return RO_SKILL_FIRE_BOLT;
     case RO_JOB_WIZARD:
-    case RO_JOB_SAGE:       return RO_SKILL_JUPITEL_THUNDER;
+    case RO_JOB_SAGE:        return RO_SKILL_JUPITEL_THUNDER;
     case RO_JOB_ACOLYTE:
-    case RO_JOB_PRIEST:     return RO_SKILL_HEAL;
-    case RO_JOB_MONK:       return RO_SKILL_ASURA_STRIKE;
+    case RO_JOB_PRIEST:      return RO_SKILL_HEAL;
+    case RO_JOB_MONK:        return RO_SKILL_ASURA_STRIKE;
     case RO_JOB_ARCHER:
     case RO_JOB_HUNTER:
     case RO_JOB_BARD:
-    case RO_JOB_DANCER:     return RO_SKILL_DOUBLE_STRAFE;
-    case RO_JOB_THIEF:      return RO_SKILL_ENVENOM;
-    case RO_JOB_ASSASSIN:   return RO_SKILL_SONIC_BLOW;
-    case RO_JOB_ROGUE:      return RO_SKILL_BACKSTAB;
+    case RO_JOB_DANCER:
+    case RO_JOB_GUNSLINGER:  return RO_SKILL_DOUBLE_STRAFE;
+    case RO_JOB_THIEF:
+    case RO_JOB_NINJA:       return RO_SKILL_ENVENOM;
+    case RO_JOB_ASSASSIN:    return RO_SKILL_SONIC_BLOW;
+    case RO_JOB_ROGUE:       return RO_SKILL_BACKSTAB;
     case RO_JOB_MERCHANT:
     case RO_JOB_BLACKSMITH:
-    case RO_JOB_ALCHEMIST:  return RO_SKILL_MAMMONITE;
-    default:                return RO_SKILL_BASH;
+    case RO_JOB_ALCHEMIST:   return RO_SKILL_MAMMONITE;
+    default:                 return RO_SKILL_BASH;
     }
 }
 

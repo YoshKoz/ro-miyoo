@@ -121,7 +121,7 @@ static void test_all_jobs_and_eligibility(void) {
               "job %s (%d): %d skill(s), default=%s", ro_job_name((RoJobId)j), j, n, ro_skill_name(def));
         for (int i = 0; i < n; i++) covered[list[i]] = 1;
         /* Binding an ineligible skill must be refused. */
-        RoSkillId bad = (j == RO_JOB_WIZARD) ? RO_SKILL_ASURA_STRIKE : RO_SKILL_STORM_GUST;
+        RoSkillId bad = (j == RO_JOB_WIZARD || j == RO_JOB_HIGH_WIZARD) ? RO_SKILL_ASURA_STRIKE : RO_SKILL_STORM_GUST;
         CHECK(!ro_player_set_skill(&w, bad) && ro_player_active_skill(p) == def,
               "job %s: refuses forbidden skill %s", ro_job_name((RoJobId)j), ro_skill_name(bad));
         ro_world_free(&w);
