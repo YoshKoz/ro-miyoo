@@ -198,5 +198,60 @@ class Walls(unittest.TestCase):
         self.assertEqual(ro_decor.gnd_walls(self.gnd, self.tex, blocked), [])
 
 
+def _engine_rgb565(arr: np.ndarray) -> np.ndarray:
+    """Mirror of engine/render.c surf_from_rgba() (KEY = 0xF81F)."""
+    r = (arr[..., 0].astype(np.uint16) >> 3) << 11
+    g = (arr[..., 1].astype(np.uint16) >> 2) << 5
+    b = (arr[..., 2].astype(np.uint16) >> 3)
+    px = r | g | b
+    opaque = arr[..., 3] >= 128
+    px = np.where(opaque & (px == 0xF81F), np.uint16(0xF81E), px)
+    return np.where(opaque, px, np.uint16(0xF81F))
+
+
+class DecorStorage(unittest.TestCase):
+    def test_rgb565_exact_saves_space_and_preserves_engine_pixels(self):
+        rng = np.random.default_rng(42)
+        arr = rng.integers(0, 256, size=(96, 96, 4), dtype=np.uint8)
+        arr[:32, :, 3] = 0          # transparent sky
+        arr[32:40, :, 3] = 127      # below engine alpha threshold -> transparent
+        arr[40:, :, 3] = 255        # opaque billboard body
+        arr[50, 50] = [255, 0, 255, 255]  # opaque magenta edge case
+        im = Image.fromarray(arr, "RGBA")
+        with tempfile.TemporaryDirectory() as tmp:
+            p_raw = Path(tmp) / "raw.png"
+            p_opt = Path(tmp) / "opt.png"
+            im.save(p_raw)
+            written = ro_decor.save_decor_png(im, p_opt, rgb565_exact=True)
+            self.assertEqual(written, p_opt.stat().st_size)
+            self.assertLess(written, p_raw.stat().st_size)
+            rt = np.array(Image.open(p_opt).convert("RGBA"))
+            self.assertEqual(rt.shape, arr.shape)
+            np.testing.assert_array_equal(_engine_rgb565(arr), _engine_rgb565(rt))
+
+    def test_lossless_rgba_mode_is_bit_exact_for_palette_and_opaque_rgb(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1) <=256-colour textured RGBA with transparency -> indexed P+tRNS, exact RGBA round-trip
+            rng = np.random.default_rng(7)
+            palette = np.array([[0, 0, 0, 0], [211, 137, 63, 255], [45, 99, 181, 200], [90, 170, 80, 255]], dtype=np.uint8)
+            arr = palette[rng.integers(0, len(palette), size=(64, 64))]
+            p1 = Path(tmp) / "pal.png"
+            ro_decor.save_decor_png(Image.fromarray(arr, "RGBA"), p1, rgb565_exact=False)
+            with Image.open(p1) as im_p:
+                self.assertEqual(im_p.mode, "P")
+                rt1 = np.array(im_p.convert("RGBA"))
+            np.testing.assert_array_equal(arr, rt1)
+
+            # 2) Fully opaque image -> exact RGBA round-trip
+            arr2 = np.full((32, 32, 4), 255, dtype=np.uint8)
+            arr2[:, :, 0] = np.arange(32, dtype=np.uint8)[None, :] * 8
+            arr2[:, :, 1] = np.arange(32, dtype=np.uint8)[:, None] * 8
+            p2 = Path(tmp) / "opaque.png"
+            ro_decor.save_decor_png(Image.fromarray(arr2, "RGBA"), p2, rgb565_exact=False)
+            with Image.open(p2) as im_o:
+                rt2 = np.array(im_o.convert("RGBA"))
+            np.testing.assert_array_equal(arr2, rt2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

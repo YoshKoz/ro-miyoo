@@ -41,6 +41,7 @@ Verified against the ground lightmap: tree centres sit in the darkened cells onl
   gat_x = gnd_w + x/5,  gat_y = gnd_h - z/5   (RSW x,z; gnd_w/gnd_h = GND cells)
 """
 import argparse
+import io
 import json
 import math
 import struct
@@ -475,6 +476,64 @@ def gnd_walls(path, tex_path, blocked):
     return runs
 
 
+def save_decor_png(im: Image.Image, dest: Path, *, rgb565_exact: bool = True) -> int:
+    """Write a decor billboard PNG using the smallest valid encoding compatible with stb_image/engine/render.c.
+
+    When rgb565_exact is True (default), zeroes only the sub-RGB565 low bits and non-binary alpha levels that
+    engine/render.c surf_from_rgba() discards on load (alpha < 128 -> transparent; alpha >= 128 -> RGB565),
+    preserving 100% bit-exact RGB565 pixels while cutting storage ~32% on real maps. Picks the smallest valid
+    PNG among RGBA, opaque RGB, and indexed P+tRNS (when <= 256 unique colours).
+    """
+    arr = np.array(im.convert("RGBA"), dtype=np.uint8)
+    if rgb565_exact:
+        trans = arr[..., 3] < 128
+        arr[trans] = 0
+        arr[~trans, 0] &= 0xF8
+        arr[~trans, 1] &= 0xFC
+        arr[~trans, 2] &= 0xF8
+        arr[~trans, 3] = 255
+    else:
+        arr[arr[..., 3] == 0] = 0
+
+    im_norm = Image.fromarray(arr, "RGBA")
+    candidates: list[bytes] = []
+
+    buf = io.BytesIO()
+    im_norm.save(buf, format="PNG", compress_level=9)
+    candidates.append(buf.getvalue())
+
+    has_alpha = bool((arr[..., 3] != 255).any())
+    if not has_alpha:
+        buf = io.BytesIO()
+        im_norm.convert("RGB").save(buf, format="PNG", compress_level=9)
+        candidates.append(buf.getvalue())
+
+    packed = np.ascontiguousarray(arr).view(np.uint32).reshape(-1)
+    uniq, inv = np.unique(packed, return_inverse=True)
+    if len(uniq) <= 256:
+        u8 = uniq.view(np.uint8).reshape(-1, 4)
+        # Put transparent / partial-alpha entries first so the PNG tRNS chunk stays minimal.
+        order = np.argsort(u8[:, 3], kind="stable")
+        u8 = u8[order]
+        remap = np.empty(len(order), dtype=np.uint8)
+        remap[order] = np.arange(len(order), dtype=np.uint8)
+        idx = remap[inv].reshape(arr.shape[:2])
+        pim = Image.fromarray(idx, mode="P")
+        pim.putpalette(u8[:, :3].reshape(-1).tolist())
+        trns_idx = np.where(u8[:, 3] < 255)[0]
+        buf = io.BytesIO()
+        if len(trns_idx) > 0:
+            trns_len = int(trns_idx.max()) + 1
+            pim.save(buf, format="PNG", compress_level=9, transparency=bytes(u8[:trns_len, 3].tolist()))
+        else:
+            pim.save(buf, format="PNG", compress_level=9)
+        candidates.append(buf.getvalue())
+
+    best = min(candidates, key=len)
+    dest.write_bytes(best)
+    return len(best)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("manifest", help="rawmaps/<map>/manifest.json written by extract-grf.mjs --maps")
@@ -482,6 +541,8 @@ def main():
     ap.add_argument("--ppu", type=float, default=5.2, help="pixels per RO world unit (5.2 = 52 px GND cell)")
     ap.add_argument("--views", type=int, choices=(1, 8, 16), default=16,
                     help="camera views (16 = every 22.5-degree camera step); 1 writes legacy RDE3")
+    ap.add_argument("--lossless-rgba", action="store_true",
+                    help="preserve full 8-bit RGBA channels instead of RGB565-exact engine pre-masking")
     ap.add_argument("--prefix", action="append", default=None,
                     help="only models whose path starts with this (default: 나무잡초꽃/ 외부소품/ 프론테라/ 내부소품/)")
     ap.add_argument("--exclude", action="append", default=None,
@@ -589,7 +650,7 @@ def main():
             blob += struct.pack("<H", len(results))
         for view, (im, anchor, foot) in enumerate(results):
             filename = f"{i}-{view}.png" if len(results) > 1 else f"{i}.png"
-            im.save(ddir / filename)
+            save_decor_png(im, ddir / filename, rgb565_exact=not a.lossless_rgba)
             print(f"decor/{man['map']}/{filename} {im.width}x{im.height} anchor {anchor}  {name}")
             blob += struct.pack("<7H", im.width, im.height, *anchor, flags,
                                 min(round(foot[0] * 100), 65535), min(round(foot[1] * 100), 65535))

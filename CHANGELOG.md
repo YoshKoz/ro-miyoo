@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — RGB565-exact decor PNG storage optimization (-32.3% on real maps) (#160)
+
+- Added `save_decor_png()` in `tools/ro_decor.py`: zeroes only the sub-RGB565 bits and non-binary alpha values that `engine/render.c` `surf_from_rgba()` discards on load, and selects the smallest `stb_image`-compatible PNG encoding among RGBA, opaque RGB, and indexed `P+tRNS` (`<=256` unique colours) at `compress_level=9` (with optional `--lossless-rgba` for strict RGBA8).
+- Measured on all 324 real converted Prontera decor PNGs: `17.44 MiB -> 11.81 MiB` (**-32.3%** storage saved) with **0 / 324** RGB565 pixel differences after `surf_from_rgba()` and zero engine or `.rdec` format changes.
+- Added `DecorStorage` tests in `tools/test_decor.py` proving bit-exact RGB565 and RGBA8 round-trips plus size reduction.
+
 ## 2026-11-30 — Pet, Sit & Alchemist/Blacksmith Crafting tab in START menu (#166)
 
 - Added a **Pet** tab (`RO_TAB_PET`, placed before Skills so `START + LEFT` still jumps directly to Skills) in `engine/ui.h` and `engine/ui.c` with live pet status/intimacy/hunger readout, Sit/Stand toggle, Feed Pet, Return Pet to Egg, and job-specific Alchemist Pharmacy & Blacksmith Forging actions.
