@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — Full-world 213-map SCC, Glast Heim & Juno region profiles + inter-city Kafra network (#161)
+
+- Expanded `tools/ro_regions.py` and `tools/test_ro_regions.py` with `glastheim` (53 maps), `juno` (58 maps), and `world` (all **213** Prontera-reachable strongly connected single-player maps across 13 cities/hubs: Prontera, Izlude, Geffen, Payon, Aldebaran, Alberta, Glast Heim, Juno, Einbroch, Einbech, Lighthalzen, Hugel, Rachel — 1,457 warps, 252 unique monster species, 0 one-way traps).
+- Added canonical pre-renewal inter-city Kafra Teleport destination table (`ro_kafra_dest_count`, `ro_kafra_dest`, `ro_kafra_warp_town`) in `engine/core.h` and `engine/core.c` covering Prontera, Izlude, Geffen, Payon, Morroc, Alberta, Aldebaran, and Juno.
+
 ## 2026-11-30 — 16 more classic pre-renewal active skills (48 -> 64 playable X-skills) (#165)
 
 - Added 16 classic pre-renewal active skills in `engine/core.h` and `engine/core.c` (all playable via `X` / `Skills` tab, bringing total playable `X`-skills to **64**): `Meteor Storm`, `Lord of Vermilion`, `Frost Diver`, `Lex Aeterna` (doubles next physical/magic damage dealt to target), `Gloria` (+30 LUK buff), `Turn Undead`, `Occult Impaction` (DEF-scaling), `Finger Offensive`, `Brandish Spear`, `Grand Cross`, `Shield Boomerang`, `Arrow Shower`, `Grimtooth`, `Steal` (steals monster drop directly into inventory), `Hammer Fall`, and `Maximize Power` (forces max weapon ATK rolls).

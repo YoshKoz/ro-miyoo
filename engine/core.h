@@ -606,9 +606,13 @@ int  ro_npc_job_target(const RoNpc *npc, int current_job);
 /* Monster a normal attack would hit now (nearest live one within 64 px), -1 none; the renderer marks it. */
 int  ro_attack_target(const RoWorld *w);
 /* Kafra, Refiner, Healer & Culvert Guard NPC detection & services */
+typedef struct { const char *name; const char *map; int ra_x, ra_y, fee; } RoKafraDest;
 int  ro_npc_is_kafra(const RoNpc *npc);
 int  ro_kafra_use(RoWorld *w);
 int  ro_kafra_warp(RoWorld *w, const char *dest_map, int x, int y, int fee);
+int  ro_kafra_dest_count(void);
+const RoKafraDest *ro_kafra_dest(int idx);
+int  ro_kafra_warp_town(RoWorld *w, int idx);
 int  ro_npc_is_refiner(const RoNpc *npc);
 int  ro_npc_is_healer(const RoNpc *npc);
 int  ro_npc_is_culvert_guard(const RoNpc *npc);

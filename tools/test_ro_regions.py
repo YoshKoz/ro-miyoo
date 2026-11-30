@@ -59,6 +59,19 @@ class RegionProfilesTests(unittest.TestCase):
             self.assertIn(city, mid)
         self.assertEqual(len(mid), 68)
 
+        # Glast Heim, Juno, and full 213-map single-player World SCC all verify with 0 one-way traps
+        self.assertIn("glast_01", ro_regions.REGIONS["glastheim"])
+        self.assertIn("yuno", ro_regions.REGIONS["juno"])
+        wrep = ro_regions.verify_profile(cat, "world")
+        self.assertTrue(wrep["ok"], f"world profile failed: {wrep}")
+        self.assertGreaterEqual(wrep["reachable"], 200)
+        self.assertEqual(wrep["one_way"], [])
+        world_set = set(ro_regions.resolve_region("world", cat))
+        for city in ("prontera", "geffen", "payon", "aldebaran", "alberta", "glast_01", "yuno",
+                     "einbroch", "lighthalzen", "hugel", "rachel"):
+            self.assertIn(city, world_set)
+        self.assertNotIn("moc_fild20", world_set)
+
 
 if __name__ == "__main__":
     unittest.main()

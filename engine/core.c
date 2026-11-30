@@ -4801,6 +4801,40 @@ int ro_kafra_use(RoWorld *w) {
     return 1;
 }
 
+/* Pre-renewal inter-city Kafra Teleport network (rAthena npc/kafras/functions_kafras.txt, #161). */
+static const RoKafraDest KAFRA_DESTS[] = {
+    { "Prontera",  "prontera",  116,  72,  600 },
+    { "Izlude",    "izlude",    128,  98,  600 },
+    { "Geffen",    "geffen",    120,  39, 1200 },
+    { "Payon",     "payon",     161,  58, 1200 },
+    { "Morroc",    "morocc",    156,  46, 1200 },
+    { "Alberta",   "alberta",   117,  56, 1800 },
+    { "Aldebaran", "aldebaran", 168, 112, 1800 },
+    { "Juno",      "yuno",      158, 125, 1800 },
+};
+
+int ro_kafra_dest_count(void) { return (int)(sizeof KAFRA_DESTS / sizeof KAFRA_DESTS[0]); }
+
+const RoKafraDest *ro_kafra_dest(int idx) {
+    if (idx < 0 || idx >= ro_kafra_dest_count()) return NULL;
+    return &KAFRA_DESTS[idx];
+}
+
+int ro_kafra_warp_town(RoWorld *w, int idx) {
+    const RoKafraDest *d = ro_kafra_dest(idx);
+    if (!w || !d) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->gold < d->fee) { ro_msg(w, "Need %d zeny to warp to %s.", d->fee, d->name); return 0; }
+    if (!ro_world_goto_ra(w, d->map, d->ra_x, d->ra_y)) {
+        ro_msg(w, "Kafra cannot warp to %s (map not installed).", d->name);
+        return 0;
+    }
+    p->gold -= d->fee;
+    sfx(w, RO_SFX_WARP, 0);
+    ro_msg(w, "Kafra warped you to %s (-%d zeny).", d->name, d->fee);
+    return 1;
+}
+
 int ro_kafra_warp(RoWorld *w, const char *dest_map, int x, int y, int fee) {
     if (!w || !dest_map || !*dest_map || fee < 0) return 0;
     RoPlayer *p = RO_PL(w);
