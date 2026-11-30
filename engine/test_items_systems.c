@@ -188,6 +188,94 @@ int main(void) {
           ro_inv_count(p, ITEM_STEEL) == 0 && p->weapon_ele == RO_ELE_FIRE,
           "Blacksmith forges Fire Katana from Steel + Flame Heart");
 
+    /* 5. Pre-renewal Pet Companion System (taming, hatching, feeding, intimacy, bonuses & v9 save/load) */
+    p->card_weapon = 0; p->card_armor = 0; p->equip_weapon = 0; p->equip_armor = 0;
+    p->level = 50; p->str = 20; p->agi = 20; p->vit = 20; p->int_ = 40; p->dex = 20; p->luk = 20;
+    ro_recalc_stats(p);
+    int base_cri = p->cri, pet_base_hp = p->max_hp, base_matk = p->matk_max;
+
+    /* Tame a weakened Poring via ro_use_item(ITEM_UNRIPE_APPLE) */
+    w.n_mons = 1;
+    w.mons[0].type = MON_PORING;
+    w.mons[0].pos.x = p->pos.x + (float)RO_TILE;
+    w.mons[0].pos.y = p->pos.y;
+    w.mons[0].max_hp = 50;
+    w.mons[0].hp = 1; /* 2% HP -> 94% tame chance */
+    w.mons[0].state = RO_MON_IDLE;
+    ro_inv_add(p, ITEM_UNRIPE_APPLE, 10);
+    int tamed = 0;
+    for (int i = 0; i < 10 && !tamed; i++) {
+        w.mons[0].state = RO_MON_IDLE;
+        w.mons[0].hp = 1;
+        ro_use_item(&w, ITEM_UNRIPE_APPLE);
+        if (ro_inv_count(p, ITEM_PORING_EGG) > 0) tamed = 1;
+    }
+    CHECK(tamed && ro_inv_count(p, ITEM_PORING_EGG) == 1 && w.mons[0].state == RO_MON_DEAD,
+          "Unripe Apple tames weakened Poring via ro_use_item -> Poring Egg");
+
+    /* Hatch Poring Egg via ro_use_item; refuses hatching a second egg while active */
+    CHECK(ro_use_item(&w, ITEM_PORING_EGG) == 1 && p->pet_egg == ITEM_PORING_EGG &&
+          p->pet_intimacy == 250 && strcmp(ro_pet_intimacy_name(p->pet_intimacy), "Neutral") == 0,
+          "Poring Egg hatches into Neutral pet (intimacy=250)");
+    ro_inv_add(p, ITEM_SAVAGE_BABE_EGG, 1);
+    CHECK(ro_pet_hatch(&w, ITEM_SAVAGE_BABE_EGG) == 0 && p->pet_egg == ITEM_PORING_EGG,
+          "Cannot hatch second pet while one is already active");
+
+    /* Overfeeding penalty (>75 hunger) vs optimal feeding (<=75 hunger) up to Cordial/Loyal */
+    p->pet_hunger = 85;
+    ro_inv_add(p, ITEM_PET_FOOD, 20);
+    CHECK(ro_use_item(&w, ITEM_PET_FOOD) == 1 && p->pet_intimacy == 225,
+          "Overfeeding (>75 hunger) lowers pet intimacy (250 -> 225)");
+    while (p->pet_intimacy < 750) {
+        p->pet_hunger = 50;
+        ro_use_item(&w, ITEM_PET_FOOD);
+    }
+    CHECK(p->pet_intimacy >= 750 && strcmp(ro_pet_intimacy_name(p->pet_intimacy), "Cordial") == 0 &&
+          p->cri > base_cri,
+          "Feeding to Cordial (>=750) activates Poring bonus (+2 LUK, +1 CRI)");
+
+    /* Cold v9 save/reload preserves active pet, intimacy, hunger & active stat bonuses */
+    int cri_with_pet = p->cri, int_saved = p->pet_intimacy, hun_saved = p->pet_hunger;
+    CHECK(ro_save(&w, sav_path) == 1, "saved v9 state with Cordial Poring pet");
+    static RoWorld wpet;
+    CHECK(ro_load(&wpet, sav_path, map_path) == 1 &&
+          RO_PL(&wpet)->pet_egg == ITEM_PORING_EGG &&
+          RO_PL(&wpet)->pet_intimacy == int_saved &&
+          RO_PL(&wpet)->pet_hunger == hun_saved &&
+          RO_PL(&wpet)->cri == cri_with_pet,
+          "cold v9 reload restores active Poring pet, intimacy, hunger, and CRI bonus");
+    ro_world_free(&wpet);
+
+    /* Hunger & starvation tick decay in ro_tick */
+    p->pet_hunger = 1;
+    RoInput idle = { 0 };
+    w.tick = 599;
+    ro_tick(&w, &idle);
+    CHECK(p->pet_hunger == 0, "pet hunger decays on 600-tick interval (1 -> 0)");
+    int int_before_starve = p->pet_intimacy;
+    w.tick = 1199;
+    ro_tick(&w, &idle);
+    CHECK(p->pet_intimacy == int_before_starve - 10, "starving pet loses 10 intimacy per hunger interval");
+
+    /* Return Poring to egg removes bonuses; hatch Savage Babe (+1 VIT, +50 MaxHP) and Isis (+1 INT, +3% MATK) */
+    CHECK(ro_pet_return_egg(&w) == 1 && p->pet_egg == 0 && ro_inv_count(p, ITEM_PORING_EGG) == 1 &&
+          p->cri == base_cri,
+          "returning Poring to egg removes bonus and restores Poring Egg to inventory");
+
+    CHECK(ro_use_item(&w, ITEM_SAVAGE_BABE_EGG) == 1 && p->pet_egg == ITEM_SAVAGE_BABE_EGG,
+          "hatched Savage Babe Egg");
+    p->pet_intimacy = 910;
+    ro_recalc_stats(p);
+    CHECK(strcmp(ro_pet_intimacy_name(p->pet_intimacy), "Loyal") == 0 && p->max_hp >= pet_base_hp + 50,
+          "Loyal Savage Babe grants +1 VIT and +50 MaxHP");
+    ro_pet_return_egg(&w);
+
+    ro_inv_add(p, ITEM_ISIS_EGG, 1);
+    CHECK(ro_use_item(&w, ITEM_ISIS_EGG) == 1 && p->pet_egg == ITEM_ISIS_EGG, "hatched Isis Egg");
+    p->pet_intimacy = 910;
+    ro_recalc_stats(p);
+    CHECK(p->matk_max > base_matk, "Loyal Isis grants +1 INT and +3%% MATK");
+
     remove(sav_path);
     remove(map_path);
     ro_world_free(&w);

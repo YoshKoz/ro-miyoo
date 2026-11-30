@@ -125,6 +125,26 @@ enum {
 #define ITEM_CONV_WATER 12115         /* Water Elemental Converter */
 #define ITEM_CONV_EARTH 12116         /* Earth Elemental Converter */
 #define ITEM_CONV_WIND 12117          /* Wind Elemental Converter */
+/* Pre-renewal Pet Food, Taming Items & Pet Eggs (db/pre-re/pet_db.yml, #166) */
+#define ITEM_APPLE_JUICE 531          /* Apple Juice (Poring pet food) */
+#define ITEM_CARROT_JUICE 534         /* Carrot Juice (Lunatic pet food) */
+#define ITEM_PET_FOOD 537             /* Pet Food (universal pet food) */
+#define ITEM_UNRIPE_APPLE 619         /* Tames Poring -> Poring Egg */
+#define ITEM_ORANGE_JUICE 620         /* Tames Drops -> Drops Egg */
+#define ITEM_RAINBOW_CARROT 622       /* Tames Lunatic -> Lunatic Egg */
+#define ITEM_EARTHWORM_THE_DUDE 623   /* Tames Picky -> Picky Egg */
+#define ITEM_ROTTEN_FISH 624          /* Tames Chonchon -> Chonchon Egg */
+#define ITEM_SWEET_MILK 627           /* Tames Savage Babe -> Savage Babe Egg */
+#define ITEM_WELL_BAKED_COOKIE 628    /* Tames Desert Wolf Baby -> Desert Wolf Egg */
+#define ITEM_ARMLET_OF_OBEDIENCE 636  /* Tames Isis -> Isis Egg */
+#define ITEM_PORING_EGG 9001          /* Poring Egg (+2 LUK, +1 CRI when Cordial/Loyal) */
+#define ITEM_DROPS_EGG 9002           /* Drops Egg (+3 HIT, +3 ATK when Cordial/Loyal) */
+#define ITEM_CHONCHON_EGG 9004        /* Chonchon Egg (+1 AGI, +2 FLEE when Cordial/Loyal) */
+#define ITEM_LUNATIC_EGG 9006         /* Lunatic Egg (+2 CRI, +2 ATK when Cordial/Loyal) */
+#define ITEM_PICKY_EGG 9007           /* Picky Egg (+1 STR, +5 ATK when Cordial/Loyal) */
+#define ITEM_SAVAGE_BABE_EGG 9012     /* Savage Babe Egg (+1 VIT, +50 MaxHP when Cordial/Loyal) */
+#define ITEM_DESERT_WOLF_EGG 9013     /* Desert Wolf Egg (+1 INT, +50 MaxSP when Cordial/Loyal) */
+#define ITEM_ISIS_EGG 9021            /* Isis Egg (+1 INT, +3% MATK when Cordial/Loyal) */
 /* Pre-renewal weapons & armors (rAthena db/pre-re/item_db_equip.yml) */
 #define ITEM_SWORD 1101               /* Sword: ATK 25, WLv 1 */
 #define ITEM_FALCHION 1104            /* Falchion: ATK 39, WLv 1 */
@@ -414,6 +434,9 @@ typedef struct {
     int refine_armor;              /* body armor refinement level 0..RO_MAX_REFINE (+0..+10) */
     int card_weapon;               /* compounded weapon card item id (4001..4099), 0 = none */
     int card_armor;                /* compounded armor card item id (4001..4099), 0 = none */
+    int pet_egg;                   /* active hatched pet egg item id (9001..), 0 = none (saved via v9 vars) */
+    int pet_intimacy;              /* 0..1000 (>=750 Cordial, >=910 Loyal grants passive pet stat bonuses) */
+    int pet_hunger;                /* 0..100 (0 = starving, 100 = stuffed; optimal feed <=75) */
 } RoPlayer;
 
 /* Colour variants a player sprite may be staged in (tools/ro_assets.sh --palette): the save keeps the index
@@ -557,6 +580,12 @@ int  ro_mon_card_id(int mon_type);                        /* monster's signature
  * Returns 1 on craft success, -1 on craft failure (materials consumed), 0 if job/materials/recipe invalid. */
 int  ro_craft_potion(RoWorld *w, int target_potion);
 int  ro_craft_weapon(RoWorld *w, int weapon_id, int elem_stone);
+/* Pre-renewal pet companion system (db/pre-re/pet_db.yml, #166). */
+int  ro_pet_tame(RoWorld *w, int tame_item_id);           /* 1 tamed -> egg, -1 failed (item used), 0 invalid */
+int  ro_pet_hatch(RoWorld *w, int egg_id);                /* 1 hatched, 0 invalid or pet already active */
+int  ro_pet_feed(RoWorld *w, int food_id);                /* 1 fed, 0 invalid/no pet */
+int  ro_pet_return_egg(RoWorld *w);                       /* 1 returned to inventory egg, 0 no pet/full inv */
+const char *ro_pet_intimacy_name(int intimacy);           /* Awkward / Shy / Neutral / Cordial / Loyal */
 
 /* Shops & NPCs: buy at the item's Buy price (with MC_DISCOUNT), sell at half (with MC_OVERCHARGE). 1 on success. */
 int  ro_sell_price(int id);

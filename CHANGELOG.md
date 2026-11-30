@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Pre-renewal Pet Companion system (taming, eggs, feeding, bonuses & v9 save) (#166)
+
+- Added pre-renewal pet taming, egg hatching, feeding, intimacy tiers (`Awkward`..`Loyal`), hunger/starvation decay, and passive Cordial/Loyal stat bonuses for 8 pre-renewal pets (`Poring`, `Drops`, `Lunatic`, `Chonchon`, `Picky`, `Savage Babe`, `Desert Wolf Baby`, `Isis`) in `engine/core.h` and `engine/core.c`.
+- Wired taming items, pet eggs, and pet food directly into `ro_use_item()` and persisted active pet state across v9 save/load via permanent character variables (`__pet_egg`, `__pet_intimacy`, `__pet_hunger`) with 100% v4–v9 save backward compatibility.
+- Expanded `engine/test_items_systems.c` (`ro_items_sys`) to verify full pet lifecycle, overfeeding/starvation rules, passive stat bonuses, egg return, and v9 cold reload.
+
 ## 2026-11-30 — 23 Transcendent, Expanded & 2nd-class signature active skills (25 -> 48) (#165)
 
 - Added 23 playable pre-renewal active skills to `engine/core.h` and `engine/core.c` (all castable via `X` / `in.skill` and selectable in the `Skills` menu tab, raising playable active skills from 25 to 48):

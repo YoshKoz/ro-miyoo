@@ -165,8 +165,59 @@ static const RoItemDef ITEM_BUILTIN[] = {
     { ITEM_DESERT_WOLF_CARD, "Desert Wolf Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
     { ITEM_PECO_PECO_CARD, "Peco Peco Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
     { ITEM_MINOROUS_CARD, "Minorous Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    /* Pre-renewal Pet Food, Taming Items & Pet Eggs (#166) */
+    { ITEM_APPLE_JUICE, "Apple Juice", RO_ITEM_HEALING, 25, 35, 0, 0, 20, 40 },
+    { ITEM_CARROT_JUICE, "Carrot Juice", RO_ITEM_HEALING, 25, 35, 0, 0, 20, 40 },
+    { ITEM_PET_FOOD, "Pet Food", RO_ITEM_USABLE, 0, 0, 0, 0, 1000, 10 },
+    { ITEM_UNRIPE_APPLE, "Unripe Apple", RO_ITEM_USABLE, 0, 0, 0, 0, 1000, 50 },
+    { ITEM_ORANGE_JUICE, "Orange Juice", RO_ITEM_USABLE, 0, 0, 0, 0, 1500, 50 },
+    { ITEM_RAINBOW_CARROT, "Rainbow Carrot", RO_ITEM_USABLE, 0, 0, 0, 0, 1500, 50 },
+    { ITEM_EARTHWORM_THE_DUDE, "Earthworm the Dude", RO_ITEM_USABLE, 0, 0, 0, 0, 1500, 50 },
+    { ITEM_ROTTEN_FISH, "Rotten Fish", RO_ITEM_USABLE, 0, 0, 0, 0, 1500, 50 },
+    { ITEM_SWEET_MILK, "Sweet Milk", RO_ITEM_USABLE, 0, 0, 0, 0, 2000, 50 },
+    { ITEM_WELL_BAKED_COOKIE, "Well-Baked Cookie", RO_ITEM_USABLE, 0, 0, 0, 0, 2000, 50 },
+    { ITEM_ARMLET_OF_OBEDIENCE, "Armlet of Obedience", RO_ITEM_USABLE, 0, 0, 0, 0, 3000, 50 },
+    { ITEM_PORING_EGG, "Poring Egg", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 10 },
+    { ITEM_DROPS_EGG, "Drops Egg", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 10 },
+    { ITEM_CHONCHON_EGG, "Chonchon Egg", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 10 },
+    { ITEM_LUNATIC_EGG, "Lunatic Egg", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 10 },
+    { ITEM_PICKY_EGG, "Picky Egg", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 10 },
+    { ITEM_SAVAGE_BABE_EGG, "Savage Babe Egg", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 10 },
+    { ITEM_DESERT_WOLF_EGG, "Desert Wolf Egg", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 10 },
+    { ITEM_ISIS_EGG, "Isis Egg", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 10 },
 };
 static const RoItemDef ITEM_UNKNOWN = { 0, "Unknown Item", RO_ITEM_OTHER, 0, 0, 0, 0, 0, 0 };
+
+/* Pre-renewal pet table (rAthena db/pre-re/pet_db.yml, #166). */
+typedef struct {
+    int mob_id, tame_item, egg_item, food_item, base_rate;
+    const char *name;
+    int str, agi, vit, intel, dex, luk;
+    int max_hp, max_sp, atk, matk_pct, hit, flee, cri;
+} RoPetSpec;
+
+static const RoPetSpec PET_SPECS[] = {
+    { 1002, ITEM_UNRIPE_APPLE,       ITEM_PORING_EGG,      ITEM_APPLE_JUICE,  45, "Poring",           0,0,0,0,0,2,  0,  0, 0, 0, 0, 0, 10 },
+    { 1113, ITEM_ORANGE_JUICE,       ITEM_DROPS_EGG,       ITEM_YELLOW_HERB,  40, "Drops",            0,0,0,0,0,0,  0,  0, 3, 0, 3, 0,  0 },
+    { 1063, ITEM_RAINBOW_CARROT,     ITEM_LUNATIC_EGG,     ITEM_CARROT_JUICE, 40, "Lunatic",          0,0,0,0,0,0,  0,  0, 2, 0, 0, 0, 20 },
+    { 1011, ITEM_ROTTEN_FISH,        ITEM_CHONCHON_EGG,    ITEM_PET_FOOD,     35, "Chonchon",         0,1,0,0,0,0,  0,  0, 0, 0, 0, 2,  0 },
+    { 1049, ITEM_EARTHWORM_THE_DUDE, ITEM_PICKY_EGG,       ITEM_RED_HERB,     40, "Picky",            1,0,0,0,0,0,  0,  0, 5, 0, 0, 0,  0 },
+    { 1167, ITEM_SWEET_MILK,         ITEM_SAVAGE_BABE_EGG, ITEM_PET_FOOD,     35, "Savage Babe",      0,0,1,0,0,0, 50,  0, 0, 0, 0, 0,  0 },
+    { 1107, ITEM_WELL_BAKED_COOKIE,  ITEM_DESERT_WOLF_EGG, ITEM_PET_FOOD,     30, "Desert Wolf Baby", 0,0,0,1,0,0,  0, 50, 0, 0, 0, 0,  0 },
+    { 1029, ITEM_ARMLET_OF_OBEDIENCE,ITEM_ISIS_EGG,        ITEM_PET_FOOD,     25, "Isis",             0,0,0,1,0,0,  0,  0, 0, 3, 0, 0,  0 },
+};
+
+static const RoPetSpec *find_pet_by_egg(int egg_id) {
+    for (size_t i = 0; i < sizeof PET_SPECS / sizeof PET_SPECS[0]; i++)
+        if (PET_SPECS[i].egg_item == egg_id) return &PET_SPECS[i];
+    return NULL;
+}
+
+static const RoPetSpec *find_pet_by_tame(int tame_id) {
+    for (size_t i = 0; i < sizeof PET_SPECS / sizeof PET_SPECS[0]; i++)
+        if (PET_SPECS[i].tame_item == tame_id) return &PET_SPECS[i];
+    return NULL;
+}
 
 /* Pre-renewal equipment table (rAthena db/pre-re/item_db_equip.yml & size_fix.yml @ 1ca3e77009).
  * job_mask bit j = (UINT64_C(1) << RO_JOB_*) covering all 39 pre-renewal classes. */
@@ -1096,6 +1147,13 @@ void ro_recalc_stats(RoPlayer *p) {
     if (p->card_armor == ITEM_THIEF_BUG_CARD) agi += 1;
     if (p->card_weapon == ITEM_LUNATIC_CARD) luk += 1;
 
+    /* Active Cordial/Loyal pet stat bonuses (intimacy >= 750, #166) */
+    const RoPetSpec *pet = (p->pet_egg > 0 && p->pet_intimacy >= 750) ? find_pet_by_egg(p->pet_egg) : NULL;
+    if (pet) {
+        str += pet->str; agi += pet->agi; vit += pet->vit;
+        intel += pet->intel; dex += pet->dex; luk += pet->luk;
+    }
+
     /* Status ailment Curse: LUK becomes 0 (WP-A49) */
     if (p->status_curse_t > 0) luk = 0;
 
@@ -1106,6 +1164,7 @@ void ro_recalc_stats(RoPlayer *p) {
     if (p->card_weapon == ITEM_FABRE_CARD) p->max_hp += 100;
     if (p->card_armor == ITEM_WILLOW_CARD) p->max_sp += 80;
     if (p->card_armor == ITEM_PECO_PECO_CARD) p->max_hp += p->max_hp / 10;
+    if (pet) { p->max_hp += pet->max_hp; p->max_sp += pet->max_sp; }
 
     int dstr = str / 10;
     p->atk = str + dstr * dstr + dex / 5 + luk / 5;
@@ -1117,13 +1176,14 @@ void ro_recalc_stats(RoPlayer *p) {
     if (p->card_weapon == ITEM_ANDRE_CARD) p->atk += 20;
     if (p->card_weapon == ITEM_SKEL_WORKER_CARD || p->card_weapon == ITEM_DESERT_WOLF_CARD ||
         p->card_weapon == ITEM_MINOROUS_CARD) p->atk += 5;
+    if (pet) p->atk += pet->atk;
     if (p->status_curse_t > 0) p->atk = (p->atk * 75) / 100;
 
     /* Pre-renewal MATK & soft MDEF (WP-A16) */
     int i7 = intel / 7, i5 = intel / 5;
     int mmin = intel + i7 * i7;
     int mmax = intel + i5 * i5;
-    int matk_pct = ro_item_weapon_matk_pct(p->equip_weapon);
+    int matk_pct = ro_item_weapon_matk_pct(p->equip_weapon) + (pet ? pet->matk_pct : 0);
     if (matk_pct > 0) {
         mmin = (mmin * (100 + matk_pct)) / 100;
         mmax = (mmax * (100 + matk_pct)) / 100;
@@ -1133,14 +1193,15 @@ void ro_recalc_stats(RoPlayer *p) {
     p->mdef = intel + vit / 2;
 
     p->def = vit;
-    p->hit = p->level + dex + (p->card_weapon == ITEM_DROPS_CARD ? 3 : 0);
-    p->flee = p->level + agi + ro_improve_dodge_bonus(p);
+    p->hit = p->level + dex + (p->card_weapon == ITEM_DROPS_CARD ? 3 : 0) + (pet ? pet->hit : 0);
+    p->flee = p->level + agi + ro_improve_dodge_bonus(p) + (pet ? pet->flee : 0);
     if (p->status_blind_t > 0) {
         p->hit = (p->hit * 75) / 100;
         p->flee = (p->flee * 75) / 100;
     }
     p->cri = 10 + luk * 10 / 3;
     if (p->card_weapon == ITEM_LUNATIC_CARD) p->cri += 10;
+    if (pet) p->cri += pet->cri;
     /* Assassin with Katar doubles critical rate (pre-renewal battle.cpp, WP-A24) */
     const RoEquipSpec *wes = find_equip_spec(p->equip_weapon);
     if (wes && wes->wclass == WC_KATAR) p->cri *= 2;
@@ -3802,13 +3863,134 @@ int ro_cast_active_skill(RoWorld *w) {
     return ok;
 }
 
-/* WP-A46..WP-A49: Usable items, Wings, ASPD Potions, Cards, and Status-Curing Healing Items. */
+/* Pre-renewal pet companion system (db/pre-re/pet_db.yml, #166). */
+const char *ro_pet_intimacy_name(int intimacy) {
+    if (intimacy >= 910) return "Loyal";
+    if (intimacy >= 750) return "Cordial";
+    if (intimacy >= 250) return "Neutral";
+    if (intimacy >= 100) return "Shy";
+    return "Awkward";
+}
+
+static void pet_sync_vm(RoWorld *w, const RoPlayer *p) {
+    if (!w || !w->vm || !p) return;
+    ro_vm_set_int(w->vm, RO_VS_CHAR, "__pet_egg", 0, p->pet_egg);
+    ro_vm_set_int(w->vm, RO_VS_CHAR, "__pet_intimacy", 0, p->pet_intimacy);
+    ro_vm_set_int(w->vm, RO_VS_CHAR, "__pet_hunger", 0, p->pet_hunger);
+}
+
+int ro_pet_tame(RoWorld *w, int tame_item_id) {
+    if (!w) return 0;
+    const RoPetSpec *ps = find_pet_by_tame(tame_item_id);
+    if (!ps) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (ro_inv_count(p, tame_item_id) <= 0) { ro_msg(w, "No %s to tame with.", ro_item_def(tame_item_id)->name); return 0; }
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 6) * (float)(RO_TILE * 6);
+    int best = -1;
+    float best_d2 = r2 + 1.0f;
+    for (int i = 0; i < w->n_mons; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD || ro_mon_is_boss(m->type)) continue;
+        if (ro_mon_def(m->type)->id != ps->mob_id) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py, d2 = dx * dx + dy * dy;
+        if (d2 <= r2 && d2 < best_d2) { best_d2 = d2; best = i; }
+    }
+    if (best < 0) { ro_msg(w, "No %s nearby to tame.", ps->name); return 0; }
+    if (!ro_inv_take(p, tame_item_id)) return 0;
+    RoMonster *m = &w->mons[best];
+    int hp_pct = m->max_hp > 0 ? (m->hp * 100) / m->max_hp : 100;
+    if (hp_pct < 1) hp_pct = 1;
+    if (hp_pct > 100) hp_pct = 100;
+    int chance = ps->base_rate + (100 - hp_pct) / 2;
+    if (chance < 5) chance = 5;
+    if (chance > 95) chance = 95;
+    if (ro_rand_range(w, 0, 99) < chance) {
+        m->state = RO_MON_DEAD;
+        m->hp = 0;
+        m->respawn_cd = m->is_slave ? 0 : respawn_ticks(w, m->id);
+        if (!ro_inv_add(p, ps->egg_item, 1)) drop_item(w, ps->egg_item, p->pos);
+        sfx(w, RO_SFX_LEVELUP, 0);
+        ro_msg(w, "Tamed %s! Received %s Egg.", ps->name, ps->name);
+        return 1;
+    }
+    alert_monster_hit(w, m);
+    ro_msg(w, "Failed to tame %s.", ps->name);
+    return -1;
+}
+
+int ro_pet_hatch(RoWorld *w, int egg_id) {
+    if (!w) return 0;
+    const RoPetSpec *ps = find_pet_by_egg(egg_id);
+    if (!ps) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->pet_egg > 0) { ro_msg(w, "Return your current pet to its egg first."); return 0; }
+    if (!ro_inv_take(p, egg_id)) return 0;
+    p->pet_egg = egg_id;
+    p->pet_intimacy = 250; /* Neutral default */
+    p->pet_hunger = 70;
+    pet_sync_vm(w, p);
+    ro_recalc_stats(p);
+    sfx(w, RO_SFX_LEVELUP, 0);
+    ro_msg(w, "Hatched %s (%s)!", ps->name, ro_pet_intimacy_name(p->pet_intimacy));
+    return 1;
+}
+
+int ro_pet_feed(RoWorld *w, int food_id) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->pet_egg <= 0) { ro_msg(w, "No active pet to feed."); return 0; }
+    const RoPetSpec *ps = find_pet_by_egg(p->pet_egg);
+    if (!ps) return 0;
+    if (food_id != ITEM_PET_FOOD && food_id != ps->food_item) {
+        ro_msg(w, "%s does not eat %s.", ps->name, ro_item_def(food_id)->name);
+        return 0;
+    }
+    if (!ro_inv_take(p, food_id)) return 0;
+    if (p->pet_hunger <= 75) {
+        p->pet_hunger += 40;
+        if (p->pet_hunger > 100) p->pet_hunger = 100;
+        p->pet_intimacy += 50;
+        if (p->pet_intimacy > 1000) p->pet_intimacy = 1000;
+        ro_msg(w, "Fed %s! Intimacy: %s (%d).", ps->name, ro_pet_intimacy_name(p->pet_intimacy), p->pet_intimacy);
+    } else {
+        p->pet_hunger += 20;
+        if (p->pet_hunger > 100) p->pet_hunger = 100;
+        p->pet_intimacy -= 25;
+        if (p->pet_intimacy < 0) p->pet_intimacy = 0;
+        ro_msg(w, "Overfed %s! Intimacy: %s (%d).", ps->name, ro_pet_intimacy_name(p->pet_intimacy), p->pet_intimacy);
+    }
+    pet_sync_vm(w, p);
+    ro_recalc_stats(p);
+    sfx(w, RO_SFX_HEAL, 0);
+    return 1;
+}
+
+int ro_pet_return_egg(RoWorld *w) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->pet_egg <= 0) return 0;
+    const RoPetSpec *ps = find_pet_by_egg(p->pet_egg);
+    if (!ro_inv_add(p, p->pet_egg, 1)) { ro_msg(w, "Inventory full; cannot return pet to egg."); return 0; }
+    p->pet_egg = 0;
+    p->pet_intimacy = 0;
+    p->pet_hunger = 0;
+    pet_sync_vm(w, p);
+    ro_recalc_stats(p);
+    ro_msg(w, "Returned %s to its egg.", ps ? ps->name : "pet");
+    return 1;
+}
+
+/* WP-A46..WP-A49: Usable items, Wings, ASPD Potions, Cards, Pets, and Status-Curing Healing Items. */
 int ro_use_item(RoWorld *w, int id) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
     const RoItemDef *d = ro_item_def(id);
     if (d->type == RO_ITEM_WEAPON || d->type == RO_ITEM_ARMOR) return ro_equip_item(w, id);
     if (d->type == RO_ITEM_CARD) return ro_compound_card(w, id);
+    if (find_pet_by_tame(id)) return ro_pet_tame(w, id) != 0;
+    if (find_pet_by_egg(id)) return ro_pet_hatch(w, id);
+    if (id == ITEM_PET_FOOD) return ro_pet_feed(w, id);
     if (d->type == RO_ITEM_USABLE) {
         if (id == ITEM_AWAKENING_POTION && p->level < 40) {
             ro_msg(w, "Need Base Level 40 to use Awakening Potion.");
@@ -4725,6 +4907,17 @@ static void tick_player(RoWorld *w, const RoInput *in) {
     }
     if (p->status_blind_t > 0 && --p->status_blind_t == 0) need_recalc = 1;
     if (p->status_curse_t > 0 && --p->status_curse_t == 0) need_recalc = 1;
+    /* Pet hunger ticks every 15s (600 ticks); starving pets lose intimacy. */
+    if (p->pet_egg > 0 && w->tick > 0 && (w->tick % 600) == 0) {
+        if (p->pet_hunger > 0) p->pet_hunger--;
+        else if (p->pet_intimacy > 0) {
+            int was_bonus = p->pet_intimacy >= 750;
+            p->pet_intimacy -= 10;
+            if (p->pet_intimacy < 0) p->pet_intimacy = 0;
+            if (was_bonus && p->pet_intimacy < 750) need_recalc = 1;
+        }
+        pet_sync_vm(w, p);
+    }
     if (need_recalc) ro_recalc_stats(p);
 
     int wt = ro_player_weight(p), max_wt = ro_player_max_weight(p);
@@ -5335,6 +5528,26 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
     fclose(f);
 
     if (!ok || tick > 0x7FFFFFFFu || kills > 0x7FFFFFFFu) { ro_world_free(&t); memset(&t, 0, sizeof t); return 0; }
+    /* Restore active pet state from v9 permanent char variables when present (#166). */
+    if (t.vm) {
+        int pegg = ro_vm_get_int(t.vm, RO_VS_CHAR, "__pet_egg", 0);
+        if (pegg > 0 && find_pet_by_egg(pegg)) {
+            RoPlayer *tp = &t.players[0];
+            int pint = ro_vm_get_int(t.vm, RO_VS_CHAR, "__pet_intimacy", 0);
+            int phun = ro_vm_get_int(t.vm, RO_VS_CHAR, "__pet_hunger", 0);
+            if (pint < 0) pint = 0;
+            if (pint > 1000) pint = 1000;
+            if (phun < 0) phun = 0;
+            if (phun > 100) phun = 100;
+            tp->pet_egg = pegg;
+            tp->pet_intimacy = pint;
+            tp->pet_hunger = phun;
+            int shp = tp->hp, ssp = tp->sp;
+            ro_recalc_stats(tp);
+            tp->hp = shp > tp->max_hp ? tp->max_hp : shp;
+            tp->sp = ssp > tp->max_sp ? tp->max_sp : ssp;
+        }
+    }
     t.tick = (int)tick;
     t.kills = (int)kills;
     *w = t;
