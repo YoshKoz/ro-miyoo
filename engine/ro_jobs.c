@@ -4,6 +4,8 @@
  * Pure C99, zero dynamic allocations, static const tables in .rodata.
  */
 
+#include <limits.h>
+
 #include "ro_jobs.h"
 
 static const RoJobSpec JOB_SPECS[RO_JOB_COUNT] = {
@@ -251,14 +253,18 @@ int ro_job_calc_max_hp(RoJobId job, int base_lv, int total_vit)
     int32_t base_hp;
     int32_t sigma = 0;
     int i;
+    int64_t result;
 
     for (i = 2; i <= lv; ++i) {
         sigma += ((int32_t)spec->hp_factor * (int32_t)i + 50) / 100;
     }
 
     base_hp = 35 + ((int32_t)lv * (int32_t)spec->hp_increase) / 100 + sigma;
-    base_hp = (int32_t)(((int64_t)base_hp * (int64_t)(100 + vit)) / 100);
-    return base_hp < 1 ? 1 : (int)base_hp;
+    result = ((int64_t)base_hp * ((int64_t)vit + 100)) / 100;
+    if (result > INT_MAX) {
+        return INT_MAX;
+    }
+    return result < 1 ? 1 : (int)result;
 }
 
 int ro_job_calc_max_sp(RoJobId job, int base_lv, int total_int)
@@ -267,10 +273,14 @@ int ro_job_calc_max_sp(RoJobId job, int base_lv, int total_int)
     int lv = clamp_int(base_lv, 1, RO_MAX_BASE_LEVEL);
     int intel = total_int < 0 ? 0 : total_int;
     int32_t base_sp;
+    int64_t result;
 
     base_sp = 10 + ((int32_t)lv * (int32_t)spec->sp_factor) / 100;
-    base_sp = (int32_t)(((int64_t)base_sp * (int64_t)(100 + intel)) / 100);
-    return base_sp < 1 ? 1 : (int)base_sp;
+    result = ((int64_t)base_sp * ((int64_t)intel + 100)) / 100;
+    if (result > INT_MAX) {
+        return INT_MAX;
+    }
+    return result < 1 ? 1 : (int)result;
 }
 
 int ro_job_can_advance(RoJobId current_job, int job_lv, RoJobId target_job)
