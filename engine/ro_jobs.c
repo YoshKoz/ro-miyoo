@@ -28,9 +28,29 @@ static const RoJobSpec JOB_SPECS[RO_JOB_COUNT] = {
     { RO_JOB_SAGE,        "Sage",         RO_JOB_MAGE,     RO_TIER_SECOND,  50,     75,    500,    800,  24000 },
     { RO_JOB_ROGUE,       "Rogue",        RO_JOB_THIEF,    RO_TIER_SECOND,  50,     85,    500,    500,  24000 },
     { RO_JOB_ALCHEMIST,   "Alchemist",    RO_JOB_MERCHANT, RO_TIER_SECOND,  50,     90,    500,    400,  30000 },
-    { RO_JOB_BARD,        "Bard",         RO_JOB_ARCHER,   RO_TIER_SECOND,  50,     75,    500,    600,  27000 },
-    { RO_JOB_DANCER,      "Dancer",       RO_JOB_ARCHER,   RO_TIER_SECOND,  50,     75,    500,    600,  27000 },
-    { RO_JOB_SUPERNOVICE, "Super Novice", RO_JOB_NOVICE,   RO_TIER_FIRST,   99,      0,    500,    100,  20000 }
+    { RO_JOB_BARD,           "Bard",           RO_JOB_ARCHER,     RO_TIER_SECOND, 50,  75, 500, 600, 27000 },
+    { RO_JOB_DANCER,         "Dancer",         RO_JOB_ARCHER,     RO_TIER_SECOND, 50,  75, 500, 600, 27000 },
+    { RO_JOB_SUPERNOVICE,    "Super Novice",   RO_JOB_NOVICE,     RO_TIER_FIRST,  99,   0, 500, 100, 20000 },
+    /* Transcendent 2nd classes (db/pre-re/job_stats.yml @ 1ca3e77009: +25% HP/SP, Max JLv 70) */
+    { RO_JOB_LORD_KNIGHT,    "Lord Knight",    RO_JOB_KNIGHT,     RO_TIER_TRANS,  70, 150, 500, 300, 28000 },
+    { RO_JOB_HIGH_WIZARD,    "High Wizard",    RO_JOB_WIZARD,     RO_TIER_TRANS,  70,  55, 500, 900, 24000 },
+    { RO_JOB_SNIPER,         "Sniper",         RO_JOB_HUNTER,     RO_TIER_TRANS,  70,  85, 500, 400, 27000 },
+    { RO_JOB_HIGH_PRIEST,    "High Priest",    RO_JOB_PRIEST,     RO_TIER_TRANS,  70,  75, 500, 800, 26000 },
+    { RO_JOB_WHITESMITH,     "Whitesmith",     RO_JOB_BLACKSMITH, RO_TIER_TRANS,  70,  90, 500, 400, 30000 },
+    { RO_JOB_ASSASSIN_CROSS, "Assassin Cross", RO_JOB_ASSASSIN,   RO_TIER_TRANS,  70, 110, 500, 400, 24000 },
+    { RO_JOB_PALADIN,        "Paladin",        RO_JOB_CRUSADER,   RO_TIER_TRANS,  70, 110, 500, 470, 28000 },
+    { RO_JOB_CHAMPION,       "Champion",       RO_JOB_MONK,       RO_TIER_TRANS,  70,  90, 500, 470, 26000 },
+    { RO_JOB_PROFESSOR,      "Professor",      RO_JOB_SAGE,       RO_TIER_TRANS,  70,  75, 500, 800, 24000 },
+    { RO_JOB_STALKER,        "Stalker",        RO_JOB_ROGUE,      RO_TIER_TRANS,  70,  85, 500, 500, 24000 },
+    { RO_JOB_CREATOR,        "Creator",        RO_JOB_ALCHEMIST,  RO_TIER_TRANS,  70,  90, 500, 400, 30000 },
+    { RO_JOB_CLOWN,          "Clown",          RO_JOB_BARD,       RO_TIER_TRANS,  70,  75, 500, 600, 27000 },
+    { RO_JOB_GYPSY,          "Gypsy",          RO_JOB_DANCER,     RO_TIER_TRANS,  70,  75, 500, 600, 27000 },
+    /* Expanded pre-renewal classes (db/pre-re/job_stats.yml @ 1ca3e77009) */
+    { RO_JOB_TAEKWON,        "Taekwon",        RO_JOB_NOVICE,     RO_TIER_FIRST,  50,  70, 500, 200, 24000 },
+    { RO_JOB_STAR_GLADIATOR, "Star Gladiator", RO_JOB_TAEKWON,    RO_TIER_SECOND, 50,  90, 500, 400, 24000 },
+    { RO_JOB_SOUL_LINKER,    "Soul Linker",    RO_JOB_TAEKWON,    RO_TIER_SECOND, 50,  75, 500, 900, 24000 },
+    { RO_JOB_NINJA,          "Ninja",          RO_JOB_NOVICE,     RO_TIER_FIRST,  70,  65, 500, 375, 26000 },
+    { RO_JOB_GUNSLINGER,     "Gunslinger",     RO_JOB_NOVICE,     RO_TIER_FIRST,  70,  65, 500, 375, 26000 }
 };
 
 /*
@@ -169,7 +189,27 @@ static const RoJobStatBonus JOB_LV50_BONUSES[RO_JOB_COUNT] = {
     { 5,  6,  3,  7,  9, 0 }, /* Alchemist (WP-A13) */
     { 2,  7,  3,  5,  9, 4 }, /* Bard (WP-A13) */
     { 2,  7,  3,  5,  5, 8 }, /* Dancer (WP-A13) */
-    { 5,  5,  5,  5,  5, 5 }  /* Super Novice JLv 99 (WP-A14) */
+    { 5,  5,  5,  5,  5, 5 }, /* Super Novice JLv 99 (WP-A14) */
+    /* Transcendent 2nd classes (JLv 70 totals, db/pre-re/job_stats.yml) */
+    { 15,  8,  8,  2,  9, 3 }, /* Lord Knight */
+    {  1,  9,  5, 17, 10, 3 }, /* High Wizard */
+    {  6, 11,  3,  5, 14, 8 }, /* Sniper */
+    {  7,  8,  7, 13,  9, 3 }, /* High Priest */
+    { 11,  7,  7,  6, 12, 8 }, /* Whitesmith */
+    {  9, 15,  3,  0, 10, 8 }, /* Assassin Cross */
+    {  9,  8, 10,  7,  8, 3 }, /* Paladin */
+    {  9,  7,  7,  7, 10, 3 }, /* Champion */
+    {  3,  8,  5, 13, 11, 2 }, /* Professor */
+    {  7, 12,  3,  7, 10, 7 }, /* Stalker */
+    {  6,  9,  4, 13, 12, 2 }, /* Creator */
+    {  8, 12,  2,  8, 14, 4 }, /* Clown */
+    {  5, 14,  3,  6, 15, 5 }, /* Gypsy */
+    /* Expanded pre-renewal classes (JLv 50/70 totals) */
+    {  6,  6,  3,  0,  6, 0 }, /* Taekwon JLv 50 */
+    { 12,  9,  0,  0,  9, 0 }, /* Star Gladiator JLv 50 */
+    {  0, 12,  0, 12,  6, 0 }, /* Soul Linker JLv 50 */
+    {  8,  8,  1,  6,  6, 1 }, /* Ninja JLv 70 */
+    {  4,  9,  1,  4, 11, 4 }  /* Gunslinger JLv 70 */
 };
 
 static int clamp_int(int val, int lo, int hi)
@@ -260,6 +300,9 @@ int ro_job_calc_max_hp(RoJobId job, int base_lv, int total_vit)
     }
 
     base_hp = 35 + ((int32_t)lv * (int32_t)spec->hp_increase) / 100 + sigma;
+    if (spec->tier == RO_TIER_TRANS) {
+        base_hp = (int32_t)(((int64_t)base_hp * 125) / 100);
+    }
     result = ((int64_t)base_hp * ((int64_t)vit + 100)) / 100;
     if (result > INT_MAX) {
         return INT_MAX;
@@ -276,6 +319,9 @@ int ro_job_calc_max_sp(RoJobId job, int base_lv, int total_int)
     int64_t result;
 
     base_sp = 10 + ((int32_t)lv * (int32_t)spec->sp_factor) / 100;
+    if (spec->tier == RO_TIER_TRANS) {
+        base_sp = (int32_t)(((int64_t)base_sp * 125) / 100);
+    }
     result = ((int64_t)base_sp * ((int64_t)intel + 100)) / 100;
     if (result > INT_MAX) {
         return INT_MAX;
@@ -305,6 +351,9 @@ int ro_job_can_advance(RoJobId current_job, int job_lv, RoJobId target_job)
     if (JOB_SPECS[current_job].tier == RO_TIER_FIRST && target->tier == RO_TIER_SECOND) {
         return job_lv >= 40;
     }
+    if (JOB_SPECS[current_job].tier == RO_TIER_SECOND && target->tier == RO_TIER_TRANS) {
+        return job_lv >= RO_CLASS_MAX_JOB_LEVEL;
+    }
 
     return 0;
 }
@@ -318,6 +367,7 @@ RoJobId ro_job_branch_2_1(RoJobId first_job)
         case RO_JOB_ACOLYTE:  return RO_JOB_PRIEST;
         case RO_JOB_MERCHANT: return RO_JOB_BLACKSMITH;
         case RO_JOB_THIEF:    return RO_JOB_ASSASSIN;
+        case RO_JOB_TAEKWON:  return RO_JOB_STAR_GLADIATOR;
         default:              return RO_JOB_NOVICE;
     }
 }
@@ -331,6 +381,27 @@ RoJobId ro_job_branch_2_2(RoJobId first_job)
         case RO_JOB_ACOLYTE:  return RO_JOB_MONK;
         case RO_JOB_MERCHANT: return RO_JOB_ALCHEMIST;
         case RO_JOB_THIEF:    return RO_JOB_ROGUE;
+        case RO_JOB_TAEKWON:  return RO_JOB_SOUL_LINKER;
         default:              return RO_JOB_NOVICE;
+    }
+}
+
+RoJobId ro_job_transcendent(RoJobId second_job)
+{
+    switch (second_job) {
+        case RO_JOB_KNIGHT:     return RO_JOB_LORD_KNIGHT;
+        case RO_JOB_WIZARD:     return RO_JOB_HIGH_WIZARD;
+        case RO_JOB_HUNTER:     return RO_JOB_SNIPER;
+        case RO_JOB_PRIEST:     return RO_JOB_HIGH_PRIEST;
+        case RO_JOB_BLACKSMITH: return RO_JOB_WHITESMITH;
+        case RO_JOB_ASSASSIN:   return RO_JOB_ASSASSIN_CROSS;
+        case RO_JOB_CRUSADER:   return RO_JOB_PALADIN;
+        case RO_JOB_MONK:       return RO_JOB_CHAMPION;
+        case RO_JOB_SAGE:       return RO_JOB_PROFESSOR;
+        case RO_JOB_ROGUE:      return RO_JOB_STALKER;
+        case RO_JOB_ALCHEMIST:  return RO_JOB_CREATOR;
+        case RO_JOB_BARD:       return RO_JOB_CLOWN;
+        case RO_JOB_DANCER:     return RO_JOB_GYPSY;
+        default:                return RO_JOB_NOVICE;
     }
 }

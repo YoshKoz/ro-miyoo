@@ -17,37 +17,59 @@ extern "C" {
 #define RO_MAX_BASE_LEVEL 99
 #define RO_NOVICE_MAX_JOB_LEVEL 10
 #define RO_CLASS_MAX_JOB_LEVEL 50
+#define RO_TRANS_MAX_JOB_LEVEL 70
 #define RO_SUPERNOVICE_MAX_JOB_LEVEL 99
 
 typedef enum RoJobId {
-    RO_JOB_NOVICE      = 0,
-    RO_JOB_SWORDMAN    = 1,
-    RO_JOB_MAGE        = 2,
-    RO_JOB_ARCHER      = 3,
-    RO_JOB_ACOLYTE     = 4,
-    RO_JOB_MERCHANT    = 5,
-    RO_JOB_THIEF       = 6,
-    RO_JOB_KNIGHT      = 7,
-    RO_JOB_WIZARD      = 8,
-    RO_JOB_HUNTER      = 9,
-    RO_JOB_PRIEST      = 10,
-    RO_JOB_BLACKSMITH  = 11,
-    RO_JOB_ASSASSIN    = 12,
-    RO_JOB_CRUSADER    = 13,
-    RO_JOB_MONK        = 14,
-    RO_JOB_SAGE        = 15,
-    RO_JOB_ROGUE       = 16,
-    RO_JOB_ALCHEMIST   = 17,
-    RO_JOB_BARD        = 18,
-    RO_JOB_DANCER      = 19,
-    RO_JOB_SUPERNOVICE = 20,
+    RO_JOB_NOVICE         = 0,
+    RO_JOB_SWORDMAN       = 1,
+    RO_JOB_MAGE           = 2,
+    RO_JOB_ARCHER         = 3,
+    RO_JOB_ACOLYTE        = 4,
+    RO_JOB_MERCHANT       = 5,
+    RO_JOB_THIEF          = 6,
+    RO_JOB_KNIGHT         = 7,
+    RO_JOB_WIZARD         = 8,
+    RO_JOB_HUNTER         = 9,
+    RO_JOB_PRIEST         = 10,
+    RO_JOB_BLACKSMITH     = 11,
+    RO_JOB_ASSASSIN       = 12,
+    RO_JOB_CRUSADER       = 13,
+    RO_JOB_MONK           = 14,
+    RO_JOB_SAGE           = 15,
+    RO_JOB_ROGUE          = 16,
+    RO_JOB_ALCHEMIST      = 17,
+    RO_JOB_BARD           = 18,
+    RO_JOB_DANCER         = 19,
+    RO_JOB_SUPERNOVICE    = 20,
+    /* Transcendent 2nd classes (pre-renewal rebirth: +25% HP/SP, Max JLv 70) */
+    RO_JOB_LORD_KNIGHT    = 21,
+    RO_JOB_HIGH_WIZARD    = 22,
+    RO_JOB_SNIPER         = 23,
+    RO_JOB_HIGH_PRIEST    = 24,
+    RO_JOB_WHITESMITH     = 25,
+    RO_JOB_ASSASSIN_CROSS = 26,
+    RO_JOB_PALADIN        = 27,
+    RO_JOB_CHAMPION       = 28,
+    RO_JOB_PROFESSOR      = 29,
+    RO_JOB_STALKER        = 30,
+    RO_JOB_CREATOR        = 31,
+    RO_JOB_CLOWN          = 32,
+    RO_JOB_GYPSY          = 33,
+    /* Expanded pre-renewal classes */
+    RO_JOB_TAEKWON        = 34,
+    RO_JOB_STAR_GLADIATOR = 35,
+    RO_JOB_SOUL_LINKER    = 36,
+    RO_JOB_NINJA          = 37,
+    RO_JOB_GUNSLINGER     = 38,
     RO_JOB_COUNT
 } RoJobId;
 
 typedef enum RoJobTier {
     RO_TIER_NOVICE = 0,
     RO_TIER_FIRST  = 1,
-    RO_TIER_SECOND = 2
+    RO_TIER_SECOND = 2,
+    RO_TIER_TRANS  = 3
 } RoJobTier;
 
 typedef struct RoJobStatBonus {
@@ -126,6 +148,9 @@ RoJobId ro_job_branch_2_1(RoJobId first_job);
 
 /* Returns the 2-2 job for a 1st job (e.g. Swordman -> Crusader, Archer -> Bard), or RO_JOB_NOVICE if none. */
 RoJobId ro_job_branch_2_2(RoJobId first_job);
+
+/* Returns the Transcendent counterpart of a 2nd job (e.g. Knight -> Lord Knight), or RO_JOB_NOVICE if none. */
+RoJobId ro_job_transcendent(RoJobId second_job);
 
 #ifdef __cplusplus
 }

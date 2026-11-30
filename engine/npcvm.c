@@ -398,8 +398,12 @@ static int stop_unsupported(RoWorld *w, const char *fmt, ...) {
 
 /* ---------------------------------------------------------------- game state the scripts read */
 
-/* engine RoJobId -> rAthena Job_* id (src/map/map.hpp enum e_job) */
-static const int RA_JOB[RO_JOB_COUNT] = { 0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 8, 10, 12, 14, 15, 16, 17, 18, 19, 20, 23 };
+/* engine RoJobId -> rAthena Job_* id (src/map/map.hpp enum e_job) across all 39 pre-renewal classes */
+static const int RA_JOB[RO_JOB_COUNT] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 8, 10, 12, 14, 15, 16, 17, 18, 19, 20, 23,
+    4008, 4010, 4012, 4009, 4011, 4013, 4015, 4016, 4017, 4018, 4019, 4020, 4021,
+    4046, 4047, 4049, 25, 24
+};
 
 static int job_from_ra(int ra) {
     for (int j = 0; j < RO_JOB_COUNT; j++) if (RA_JOB[j] == ra) return j;
@@ -419,9 +423,13 @@ static int read_param(RoWorld *w, int id, int *out) {
     case P_JOBLEVEL: *out = p->job_level; return 1;
     case P_CLASS: case P_BASEJOB: *out = RA_JOB[job]; return 1;
     case P_BASECLASS: {
-        const RoJobSpec *s = ro_job_spec((RoJobId)job);
-        /* a 2nd class's first class; a first class or Novice is its own */
-        *out = RA_JOB[s && s->base_job != RO_JOB_NOVICE ? (int)s->base_job : job];
+        int cur = job;
+        const RoJobSpec *s = ro_job_spec((RoJobId)cur);
+        while (s && s->base_job != RO_JOB_NOVICE && (int)s->base_job != cur) {
+            cur = (int)s->base_job;
+            s = ro_job_spec((RoJobId)cur);
+        }
+        *out = RA_JOB[cur];
         return 1;
     }
     case P_SEX: *out = 1; return 1;          /* the player sprite is the male novice */
@@ -434,7 +442,7 @@ static int read_param(RoWorld *w, int id, int *out) {
     case P_STATUSPOINT: *out = p->status_points; return 1;
     case P_BASEEXP: *out = p->exp; return 1;
     case P_JOBEXP: *out = p->job_exp; return 1;
-    case P_UPPER: *out = 0; return 1;        /* no rebirth or baby classes */
+    case P_UPPER: *out = ro_job_spec((RoJobId)job)->tier == RO_TIER_TRANS ? 1 : 0; return 1;
     default: return 0;                       /* SkillPoint: the engine has no skill tree yet */
     }
 }
