@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Class active skills on X and Skills menu tab (#165)
+
+- All implemented pre-renewal jobs (including Transcendent classes via base-class inheritance) can now cast their active class skills through `X` (`in.skill`) and switch their bound skill in a new **Skills** tab in the character menu (`START`), keeping Novice/Swordman/Knight default Bash behavior and v9 save compatibility unchanged (#165).
+
 ## 2026-11-30 — All 39 pre-renewal job classes (#165)
 
 - Expanded `engine/ro_jobs.h` and `engine/ro_jobs.c` from 21 to all 39 pre-renewal classes: added all 13 Transcendent 2nd classes (Lord Knight through Gypsy with +25% HP/SP rebirth scaling, Max JLv 70, JLv 70 stat bonuses, and BaseLv 99 / JLv 50 advancement) plus the 5 Expanded classes (Taekwon, Star Gladiator, Soul Linker, Ninja, Gunslinger).
