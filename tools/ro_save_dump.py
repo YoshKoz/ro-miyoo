@@ -38,6 +38,10 @@ def const(src, name):
     return int(re.search(r"#define %s\s+(\d+)" % name, src).group(1))
 
 
+class TruncatedError(Exception):
+    """Raised when the save payload ends before a field can be read."""
+
+
 class Reader:
     """Little-endian cursor over the file bytes (mirrors Io in engine/core.c)."""
 
@@ -45,11 +49,20 @@ class Reader:
         self.b, self.o = b, 0
 
     def take(self, fmt):
+        size = struct.calcsize("<" + fmt)
+        if self.o + size > len(self.b):
+            raise TruncatedError(
+                "need %d bytes at offset %d, only %d available" % (
+                    size, self.o, len(self.b) - self.o))
         v = struct.unpack_from("<" + fmt, self.b, self.o)
-        self.o += struct.calcsize("<" + fmt)
+        self.o += size
         return v[0] if len(v) == 1 else v
 
     def name(self, n):
+        if self.o + n > len(self.b):
+            raise TruncatedError(
+                "need %d bytes at offset %d, only %d available" % (
+                    n, self.o, len(self.b) - self.o))
         raw = self.b[self.o:self.o + n]
         self.o += n
         return raw.split(b"\0")[0].decode("ascii", "replace")
@@ -61,67 +74,76 @@ def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT):
             b = f.read()
     except OSError as e:
         return "%s: %s" % (path, e)
+    if len(b) < 4:
+        return "%s: truncated ROMS header" % path
     if b[:4] != b"ROMS":
         return "%s: not a ROMS save" % path
+    if len(b) < 8:
+        return "%s: truncated ROMS header" % path
     ver = struct.unpack_from("<I", b, 4)[0]
     if ver < 2:
         return "%s: save version %d is older than v2 (not loadable)" % (path, ver)
     r = Reader(b)
-    r.take("4s")                     # magic
-    r.take("I")                      # version, read above
-    map_name = r.name(name_len) if ver >= 3 else "(v2: map from the load path)"
-    tick = r.take("I")
-    kills = r.take("I")
-    x = r.take("f")
-    y = r.take("f")
-    r.take("B")                      # facing
-    level = r.take("H")
-    job_level = r.take("H")
-    exp = r.take("I")
-    for _ in range(6):               # str agi vit int dex luk
-        r.take("H")
-    hp = r.take("I")
-    sp = r.take("I")
-    gold = r.take("I")
-    if ver >= 3:
-        r.take("H")                  # status points
-    if ver >= 4:
-        r.take("B")                  # body colour
-        r.take("B")                  # head colour
-    watk = adef = None
-    if ver >= 5:
-        watk = r.take("H")
-        adef = r.take("H")
-    job = jexp = bash = eq_w = eq_a = None
-    if ver >= 6:
-        job = r.take("B")
-        jexp = r.take("I")
-        bash = r.take("B")
-        eq_w = r.take("H")
-        eq_a = r.take("H")
-    extra = None
-    if ver >= 7:
-        # v7: shield, headgear, garment, footgear, accessory (RO_EQUIP_SHIELD..RO_EQUIP_ACC)
-        extra = [r.take("H") for _ in range(5)]
-    v8 = None
-    if ver >= 8:
-        # v8: refinement, compounded cards, weapon endow, sitting, ailment ticks, then Kafra storage
-        v8 = {"refine_weapon": r.take("B"), "refine_armor": r.take("B"),
-              "card_weapon": r.take("H"), "card_armor": r.take("H"),
-              "weapon_ele": r.take("B"), "sitting": r.take("B"),
-              "ailments": [r.take("H") for _ in range(4)]}
-        storage = []
-        for _ in range(max_storage):
-            sid, sn = r.take("H"), r.take("H")
-            if sid:
-                storage.append("%dx%d" % (sid, sn))
-        v8["storage"] = storage
-    inv = []
-    for i in range(max_inv):
-        item = r.take("H") if ver >= 3 else V2_ITEMS.get(r.take("B"), 0)
-        n = r.take("H")
-        if item:
-            inv.append("%d:%dx%d" % (i, item, n))
+    try:
+        r.take("4s")                     # magic
+        r.take("I")                      # version, read above
+        map_name = r.name(name_len) if ver >= 3 else "(v2: map from the load path)"
+        tick = r.take("I")
+        kills = r.take("I")
+        x = r.take("f")
+        y = r.take("f")
+        r.take("B")                      # facing
+        level = r.take("H")
+        job_level = r.take("H")
+        exp = r.take("I")
+        for _ in range(6):               # str agi vit int dex luk
+            r.take("H")
+        hp = r.take("I")
+        sp = r.take("I")
+        gold = r.take("I")
+        if ver >= 3:
+            r.take("H")                  # status points
+        if ver >= 4:
+            r.take("B")                  # body colour
+            r.take("B")                  # head colour
+        watk = adef = None
+        if ver >= 5:
+            watk = r.take("H")
+            adef = r.take("H")
+        job = jexp = bash = eq_w = eq_a = None
+        if ver >= 6:
+            job = r.take("B")
+            jexp = r.take("I")
+            bash = r.take("B")
+            eq_w = r.take("H")
+            eq_a = r.take("H")
+        extra = None
+        if ver >= 7:
+            # v7: shield, headgear, garment, footgear, accessory (RO_EQUIP_SHIELD..RO_EQUIP_ACC)
+            extra = [r.take("H") for _ in range(5)]
+        v8 = None
+        if ver >= 8:
+            # v8: refinement, compounded cards, weapon endow, sitting, ailment ticks, then Kafra storage
+            v8 = {"refine_weapon": r.take("B"), "refine_armor": r.take("B"),
+                  "card_weapon": r.take("H"), "card_armor": r.take("H"),
+                  "weapon_ele": r.take("B"), "sitting": r.take("B"),
+                  "ailments": [r.take("H") for _ in range(4)]}
+            storage = []
+            for _ in range(max_storage):
+                sid, sn = r.take("H"), r.take("H")
+                if sid:
+                    storage.append("%dx%d" % (sid, sn))
+            v8["storage"] = storage
+        inv = []
+        for i in range(max_inv):
+            item = r.take("H") if ver >= 3 else V2_ITEMS.get(r.take("B"), 0)
+            n = r.take("H")
+            if item:
+                inv.append("%d:%dx%d" % (i, item, n))
+    except TruncatedError as e:
+        return "%s: truncated save payload (%s)" % (path, e)
+    except struct.error as e:
+        return "%s: truncated save payload (%s)" % (path, e)
 
     out = ["%s: v%d map=%s zeny=%d hp=%d sp=%d lv=%d jlv=%d exp=%d" % (
         os.path.basename(path), ver, map_name, gold, hp, sp, level, job_level, exp)]
