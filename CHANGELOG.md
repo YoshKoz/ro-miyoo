@@ -8,6 +8,10 @@
 
 - `tools/ro_save_dump.py` now reports incomplete ROMS headers and truncated save payload fields without an uncaught `struct.error` traceback.
 
+## 2026-11-30 — Robust region metadata validation
+
+- `tools/region_gate.py` rejects truncated NPC records and start maps without walkable cells with explicit errors instead of unhandled exceptions.
+
 ## LAB-001–005
 
 - Eén ontwikkelcommando bundelt bestaande controles en schrijft lokale testlogs en rapporten (`tools/dev_validate.py`, LAB-001–005).
