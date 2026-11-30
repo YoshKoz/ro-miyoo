@@ -95,6 +95,12 @@ enum {
 #define ITEM_POTION_WHITE 504
 #define ITEM_BLUE_POTION 505          /* Blue Potion (+40..60 SP) */
 #define ITEM_GREEN_POTION 506         /* Green Potion (cures Poison/Blind) */
+#define ITEM_RED_HERB 507             /* Red Herb (Alchemist brewing) */
+#define ITEM_YELLOW_HERB 508          /* Yellow Herb (Alchemist brewing) */
+#define ITEM_WHITE_HERB 509           /* White Herb (Alchemist brewing) */
+#define ITEM_BLUE_HERB 510            /* Blue Herb (Alchemist brewing) */
+#define ITEM_HOLY_WATER 523           /* Holy Water (cures Curse) */
+#define ITEM_PANACEA 525              /* Panacea (cures Poison/Blind/Curse/Stun) */
 #define ITEM_ROYAL_JELLY 526          /* Royal Jelly (HP/SP + cures ailments) */
 #define ITEM_FLY_WING 601             /* Fly Wing (random teleport on current map) */
 #define ITEM_BUTTERFLY_WING 602       /* Butterfly Wing (warp to save_map) */
@@ -103,6 +109,20 @@ enum {
 #define ITEM_CONCENTRATION_POTION 645 /* Concentration Potion (-10% atk cd) */
 #define ITEM_AWAKENING_POTION 656     /* Awakening Potion (Lv 40+, -15% atk cd) */
 #define ITEM_BERSERK_POTION 657       /* Berserk Potion (Lv 85+, -20% atk cd) */
+/* Crafting materials & Elemental Converters (#166) */
+#define ITEM_FLAME_HEART 994          /* Fire elemental stone */
+#define ITEM_MYSTIC_FROZEN 995        /* Water elemental stone */
+#define ITEM_ROUGH_WIND 996           /* Wind elemental stone */
+#define ITEM_GREAT_NATURE 997         /* Earth elemental stone */
+#define ITEM_IRON 998                 /* Blacksmith forging ore */
+#define ITEM_STEEL 999                /* Blacksmith forging steel */
+#define ITEM_EMPTY_POTION_BOTTLE 1093 /* Alchemist brewing bottle */
+#define ITEM_MEDICINE_BOWL 7134       /* Alchemist brewing bowl */
+#define ITEM_CURSED_WATER 12020       /* Cursed Water (Shadow/Dark weapon endow) */
+#define ITEM_CONV_FIRE 12114          /* Fire Elemental Converter */
+#define ITEM_CONV_WATER 12115         /* Water Elemental Converter */
+#define ITEM_CONV_EARTH 12116         /* Earth Elemental Converter */
+#define ITEM_CONV_WIND 12117          /* Wind Elemental Converter */
 /* Pre-renewal weapons & armors (rAthena db/pre-re/item_db_equip.yml) */
 #define ITEM_SWORD 1101               /* Sword: ATK 25, WLv 1 */
 #define ITEM_FALCHION 1104            /* Falchion: ATK 39, WLv 1 */
@@ -183,17 +203,27 @@ enum {
 #define ITEM_BROOCH 2625              /* Brooch: DEF 0, +2 AGI (Accessory) */
 #define ITEM_ROSARY 2626              /* Rosary: DEF 0, +2 LUK (Accessory) */
 #define ITEM_BELT 2627                /* Belt: DEF 0 (Accessory) */
-/* Pre-renewal Monster Cards (WP-A41..WP-A45) */
+/* Pre-renewal Monster Cards (WP-A41..WP-A45, #166) */
 #define ITEM_PORING_CARD 4001         /* Armor: +2 LUK, +1 Perfect Dodge */
 #define ITEM_FABRE_CARD 4002          /* Weapon: +1 VIT, +100 MaxHP */
 #define ITEM_PUPA_CARD 4003           /* Armor: +700 MaxHP */
+#define ITEM_DROPS_CARD 4004          /* Weapon: +1 DEX, +3 HIT */
 #define ITEM_LUNATIC_CARD 4006        /* Weapon: +1 LUK, +1 CRI, +1 Perfect Dodge */
+#define ITEM_WILLOW_CARD 4010         /* Armor: +80 MaxSP */
+#define ITEM_PICKY_CARD 4011          /* Armor: +1 STR, +10 ATK */
 #define ITEM_ROCKER_CARD 4013         /* Armor: +1 DEX, +5 ATK */
 #define ITEM_SPORE_CARD 4014          /* Armor: +2 VIT */
 #define ITEM_THIEF_BUG_CARD 4016      /* Armor: +1 AGI */
 #define ITEM_ANDRE_CARD 4023          /* Weapon: +20 ATK */
 #define ITEM_HYDRA_CARD 4035          /* Weapon: +20% damage vs Demi-Human */
+#define ITEM_MANDRAGORA_CARD 4050     /* Weapon: +20% damage vs Wind element */
+#define ITEM_VADON_CARD 4058          /* Weapon: +20% damage vs Fire element */
+#define ITEM_DRAINLIAR_CARD 4059      /* Weapon: +20% damage vs Water element */
+#define ITEM_KAHO_CARD 4067           /* Weapon: +20% damage vs Earth element */
 #define ITEM_SKEL_WORKER_CARD 4092    /* Weapon: +15% damage vs Medium, +5 ATK */
+#define ITEM_DESERT_WOLF_CARD 4106    /* Weapon: +15% damage vs Small, +5 ATK */
+#define ITEM_PECO_PECO_CARD 4119      /* Armor: +10% MaxHP */
+#define ITEM_MINOROUS_CARD 4126       /* Weapon: +15% damage vs Large, +5 ATK */
 
 #define RO_MAX_STORAGE 32
 #define RO_MAX_REFINE 10
@@ -515,6 +545,10 @@ int  ro_refine_success_rate(int weapon_lv, int next_ref); /* pre-renewal Hollgre
 int  ro_refine_equip(RoWorld *w, int slot);               /* refine equipped weapon or armor (+1..+10) */
 int  ro_compound_card(RoWorld *w, int card_id);           /* compound a monster card into equipped weapon or armor */
 int  ro_mon_card_id(int mon_type);                        /* monster's signature pre-renewal card item id, or 0 */
+/* Pre-renewal crafting (#166): Alchemist pharmacy potion brewing & Blacksmith weapon forging.
+ * Returns 1 on craft success, -1 on craft failure (materials consumed), 0 if job/materials/recipe invalid. */
+int  ro_craft_potion(RoWorld *w, int target_potion);
+int  ro_craft_weapon(RoWorld *w, int weapon_id, int elem_stone);
 
 /* Shops & NPCs: buy at the item's Buy price (with MC_DISCOUNT), sell at half (with MC_OVERCHARGE). 1 on success. */
 int  ro_sell_price(int id);

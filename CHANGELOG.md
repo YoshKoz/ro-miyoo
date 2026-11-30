@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Elemental Converters, 10 Monster Cards & Crafting (#166)
+
+- Added pre-renewal Elemental Converters (Fire/Water/Earth/Wind) and Cursed Water weapon endow plus Holy Water and Panacea ailment cures to `ro_use_item()` in `engine/core.c`.
+- Added 10 pre-renewal monster cards (`Drops`, `Willow`, `Picky`, `Peco Peco`, `Mandragora`, `Vadon`, `Drainliar`, `Kaho`, `Desert Wolf`, `Minorous`) with stat, MaxHP%, MaxSP, HIT, and elemental/size combat damage modifiers plus v9 save/load persistence.
+- Added pre-renewal Alchemist `ro_craft_potion()` and Blacksmith `ro_craft_weapon()` crafting plus `engine/test_items_systems.c` (`ro_items_sys`, 24 checks).
+
 ## 2026-11-30 — NPC services, Kafra storage, refiner & job/hunting quests (#163, #164)
 
 - Implemented `openstorage` (automatically transitions UI into `RO_UI_STORAGE`), `heal`, `SkillPoint` parameter, equipment/refiner commands (`getequipisequiped`, `getequipid`, `getequipname`, `getequiprefinerycnt`, `getequipisenableref`, `getequipweaponlv`, `getequippercentrefinery`, `successrefitem`, `failedrefitem`, `getbrokenid`), `getiteminfo`, `checkriding`/`checkfalcon`/`checkcart`, `gettimetick`, safe `getskilllv` fallback, and `checkquest(id, PLAYTIME|HUNTING)` kill tracking in `engine/npcvm.c` + `tools/ro_npc.py`.
