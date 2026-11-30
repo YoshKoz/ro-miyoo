@@ -37,25 +37,39 @@ def read_rinfo(path: Path) -> dict:
     if b[:4] != b"RINF":
         raise ValueError(f"{path}: not a RINF file")
     o = 4 + 16
+    if o + 2 > len(b):
+        raise ValueError(f"{path}: truncated spawn count")
     (n,) = struct.unpack_from("<H", b, o)
     o += 2
     spawns = []
     for _ in range(n):
+        if o + 20 > len(b):
+            raise ValueError(f"{path}: truncated spawn record")
         mob, count = struct.unpack_from("<HH", b, o)
         spawns.append([mob, count])
         o += 20
+    if o + 2 > len(b):
+        raise ValueError(f"{path}: truncated warp count")
     (n,) = struct.unpack_from("<H", b, o)
     o += 2
     warps = []
     for _ in range(n):
+        if o + 28 > len(b):
+            raise ValueError(f"{path}: truncated warp record")
         dest = b[o + 8:o + 24].split(b"\0")[0].decode("ascii", "replace")
         warps.append(dest)
         o += 28
+    if o + 2 > len(b):
+        raise ValueError(f"{path}: truncated NPC count")
     (n,) = struct.unpack_from("<H", b, o)
     o += 2
     shops = 0
     for _ in range(n):
+        if o + 54 > len(b):
+            raise ValueError(f"{path}: truncated NPC record")
         n_shop = b[o + 53]
+        if o + 54 + 2 * n_shop > len(b):
+            raise ValueError(f"{path}: truncated shop items")
         shops += 1
         o += 54 + 2 * n_shop
     if o != len(b):
@@ -78,7 +92,7 @@ def check_conv(cat: dict, conv: Path) -> tuple[list[dict], list[str]]:
             continue
         try:
             r = read_rinfo(f)
-        except (ValueError, struct.error) as ex:
+        except (ValueError, struct.error, OSError) as ex:
             errors.append(str(ex))
             continue
         dests = [w[2] for w in e["warps_out"]]
