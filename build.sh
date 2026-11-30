@@ -166,6 +166,7 @@ test_() {
     build/ro_npcvm build/npcvm/conv/maps/testmap.rmap
     python3 tools/test_mob_scan.py
     python3 tools/test_ro_world.py
+    python3 tools/test_ro_regions.py
     python3 tools/test_save_dump.py
     python3 tools/test_release_guard.py
     playtest_fixtures

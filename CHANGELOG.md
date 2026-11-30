@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Named connected region expansion profiles (#161)
+
+- Added `tools/ro_regions.py`, `tools/test_ro_regions.py`, and `--region prontera|geffen|payon|aldebaran|midgard` support to `tools/ro_assets.sh` (scaling cleanly from 25 Prontera maps up to a 68-map connected Rune-Midgarts slice covering Prontera, Izlude, Geffen, Payon, Aldebaran, and Alberta with 100% Prontera reachability and 0 one-way traps).
+
 ## 2026-11-30 — Job stat overflow boundary
 
 - Clamp HP/SP calculations at `INT_MAX` for extreme VIT/INT inputs, using 64-bit intermediates without changing normal pre-renewal calculations.
