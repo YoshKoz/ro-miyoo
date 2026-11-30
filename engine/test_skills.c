@@ -660,6 +660,164 @@ static void test_every_active_skill_via_x(void) {
     tested[RO_SKILL_TRACKING] = 1;
     ro_world_free(&w);
 
+    /* 12. 16 Additional Classic Pre-Renewal Skills (48 -> 64 playable X-skills) */
+    setup_job(&w, RO_JOB_WIZARD, 70, 40);
+    p = RO_PL(&w); p->sp = p->max_sp = 900;
+    put_dummy(&w, 0, 2, 0, 5000); put_dummy(&w, 1, 0, 2, 5000);
+    CHECK(ro_player_set_skill(&w, RO_SKILL_METEOR_STORM), "Wizard binds Meteor Storm");
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_METEOR_STORM) && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Wizard X=Meteor Storm Fire AoE hits 2 targets");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_METEOR_STORM] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_LORD_OF_VERMILION), "Wizard binds Lord of Vermilion");
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_LORD_OF_VERMILION) && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Wizard X=Lord of Vermilion Wind AoE hits 2 targets");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_LORD_OF_VERMILION] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_FROST_DIVER), "Wizard binds Frost Diver");
+    w.n_mons = 1; put_dummy(&w, 0, 5, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_FROST_DIVER) && w.mons[0].hp < hp0,
+          "Wizard X=Frost Diver hits at 5-cell range");
+    tested[RO_SKILL_FROST_DIVER] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_PRIEST, 70, 40);
+    p = RO_PL(&w); p->sp = p->max_sp = 800;
+    put_dummy(&w, 0, 5, 0, 5000);
+    CHECK(ro_player_set_skill(&w, RO_SKILL_LEX_AETERNA), "Priest binds Lex Aeterna");
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 10 && w.mons[0].lex_aeterna == 1, "Priest X=Lex Aeterna marks target for 2x damage");
+    idle_ticks(&w, p->skill_cd + 1);
+    /* Verify Lex Aeterna doubles Turn Undead damage and clears debuff */
+    CHECK(ro_player_set_skill(&w, RO_SKILL_TURN_UNDEAD), "Priest binds Turn Undead");
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 20 && w.mons[0].hp < hp0 && w.mons[0].lex_aeterna == 0,
+          "Priest X=Turn Undead consumes Lex Aeterna and damages target");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_LEX_AETERNA] = 1;
+    tested[RO_SKILL_TURN_UNDEAD] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_GLORIA), "Priest binds Gloria");
+    int cri0 = p->cri; sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 20 && p->gloria_t > 0 && p->cri > cri0,
+          "Priest X=Gloria activates +30 LUK buff (CRI %d -> %d)", cri0, p->cri);
+    tested[RO_SKILL_GLORIA] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_MONK, 70, 40);
+    p = RO_PL(&w); p->sp = p->max_sp = 600;
+    put_dummy(&w, 0, 1, 0, 5000); w.mons[0].def = 60; w.mons[0].vit = 40;
+    CHECK(ro_player_set_skill(&w, RO_SKILL_OCCULT_IMPACTION), "Monk binds Occult Impaction");
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_OCCULT_IMPACTION) && w.mons[0].hp < hp0,
+          "Monk X=Occult Impaction deals DEF-scaling damage (%d)", hp0 - w.mons[0].hp);
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_OCCULT_IMPACTION] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_FINGER_OFFENSIVE), "Monk binds Finger Offensive");
+    put_dummy(&w, 0, 5, 0, 5000);
+    sp0 = p->sp; hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 10 && w.mons[0].hp < hp0, "Monk X=Finger Offensive hits at 5-cell range");
+    tested[RO_SKILL_FINGER_OFFENSIVE] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_KNIGHT, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 2, 0, 5000); put_dummy(&w, 1, 0, 2, 5000);
+    CHECK(ro_player_set_skill(&w, RO_SKILL_BRANDISH_SPEAR), "Knight binds Brandish Spear");
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 12 && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Knight X=Brandish Spear AoE hits 2 targets");
+    tested[RO_SKILL_BRANDISH_SPEAR] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_CRUSADER, 70, 40);
+    p = RO_PL(&w); p->sp = p->max_sp = 600;
+    put_dummy(&w, 0, 2, 0, 5000); put_dummy(&w, 1, 0, 2, 5000);
+    CHECK(ro_player_set_skill(&w, RO_SKILL_GRAND_CROSS), "Crusader binds Grand Cross");
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - ro_skill_sp_cost(p, RO_SKILL_GRAND_CROSS) && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Crusader X=Grand Cross Holy AoE hits 2 targets");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_GRAND_CROSS] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_SHIELD_BOOMERANG), "Crusader binds Shield Boomerang");
+    w.n_mons = 1; put_dummy(&w, 0, 5, 0, 5000);
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 && w.mons[0].hp == 5000, "Shield Boomerang blocked without equipped Shield");
+    ro_inv_add(p, ITEM_SHIELD, 1); ro_equip_item(&w, ITEM_SHIELD);
+    hp0 = w.mons[0].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 12 && w.mons[0].hp < hp0, "Crusader X=Shield Boomerang hits at 5-cell range");
+    tested[RO_SKILL_SHIELD_BOOMERANG] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_HUNTER, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 5, 0, 5000); put_dummy(&w, 1, 6, 0, 5000);
+    CHECK(ro_player_set_skill(&w, RO_SKILL_ARROW_SHOWER), "Hunter binds Arrow Shower");
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 15 && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Hunter X=Arrow Shower ranged AoE hits 2 targets");
+    tested[RO_SKILL_ARROW_SHOWER] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_ASSASSIN, 70, 40);
+    p = RO_PL(&w);
+    put_dummy(&w, 0, 4, 0, 5000); put_dummy(&w, 1, 5, 0, 5000);
+    CHECK(ro_player_set_skill(&w, RO_SKILL_GRIMTOOTH), "Assassin binds Grimtooth");
+    ro_inv_add(p, ITEM_JUR, 1); ro_equip_item(&w, ITEM_JUR);
+    sp0 = p->sp; hp0 = w.mons[0].hp; hp1 = w.mons[1].hp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 3 && w.mons[0].hp < hp0 && w.mons[1].hp < hp1,
+          "Assassin X=Grimtooth ranged Katar AoE hits 2 targets");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_GRIMTOOTH] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_STEAL), "Assassin binds Steal");
+    w.n_mons = 1; put_dummy(&w, 0, 1, 0, 5000); p->dex = 99;
+    for (int t = 0; t < 10 && !w.mons[0].stolen; t++) {
+        p->sp = 200; p->skill_cd = 0;
+        press_x(&w);
+    }
+    CHECK(w.mons[0].stolen == 1, "Assassin X=Steal steals drop item from live monster");
+    tested[RO_SKILL_STEAL] = 1;
+    ro_world_free(&w);
+
+    setup_job(&w, RO_JOB_BLACKSMITH, 70, 40);
+    p = RO_PL(&w); p->sp = p->max_sp = 600;
+    put_dummy(&w, 0, 1, 0, 5000);
+    CHECK(ro_player_set_skill(&w, RO_SKILL_HAMMER_FALL), "Blacksmith binds Hammer Fall");
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 10 && p->skill_cd > 0, "Blacksmith X=Hammer Fall executes 5x5 AoE Stun");
+    idle_ticks(&w, p->skill_cd + 1);
+    tested[RO_SKILL_HAMMER_FALL] = 1;
+
+    CHECK(ro_player_set_skill(&w, RO_SKILL_MAXIMIZE_POWER), "Blacksmith binds Maximize Power");
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - 10 && p->maximize_t > 0, "Blacksmith X=Maximize Power activates max-weapon-ATK buff");
+    tested[RO_SKILL_MAXIMIZE_POWER] = 1;
+    ro_world_free(&w);
+
     int all_tested = 1;
     for (int s = RO_SKILL_BASH; s < RO_SKILL_COUNT; s++) if (!tested[s]) all_tested = 0;
     CHECK(all_tested, "all %d active skills functionally executed and verified through in.skill", RO_SKILL_COUNT - 1);

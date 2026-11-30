@@ -1126,6 +1126,7 @@ void ro_recalc_stats(RoPlayer *p) {
     if (p->inc_agi_t > 0 && p->inc_agi_lv > 0) {
         agi += 2 + p->inc_agi_lv;
     }
+    if (p->gloria_t > 0) luk += 30;
 
     /* Archer / Hunter / Bard / Dancer (+ Transcendent) Owl's Eye passive (+1..+10 DEX, WP-A23) */
     int ej_owl = effective_job(p->job_id);
@@ -1897,7 +1898,8 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, e
     int dex = p->dex + ro_job_bonus_stats((RoJobId)p->job_id, p->job_level).dex;
     int wmin = dex * (80 + wlv * 20) / 100;
     if (wmin > wmax) wmin = wmax;
-    int weapon = crit ? wmax : wmin + (wmax > wmin ? (int)(ro_rng(w) % (uint32_t)(wmax - wmin)) : 0);
+    int weapon = (crit || p->maximize_t > 0) ? wmax
+               : wmin + (wmax > wmin ? (int)(ro_rng(w) % (uint32_t)(wmax - wmin)) : 0);
     if (p->refine_weapon > 0) {
         weapon += ro_refine_weapon_atk(wlv, p->refine_weapon);
         int omax = ro_refine_overupgrade_max(wlv, p->refine_weapon);
@@ -1934,6 +1936,7 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, e
     }
     d = d * (100 - m->def) / 100 - ro_mob_vit_def(w, m->vit);
     if (d < 1) d = 1;
+    if (m->lex_aeterna) { d *= 2; m->lex_aeterna = 0; }
     m->hp -= d;
     ro_dmg_pop(w, m->pos, d, crit ? 1 : 0);
     sfx(w, mult_pct > 100 ? RO_SFX_BASH : RO_SFX_HIT, m->type);
@@ -2505,6 +2508,7 @@ static void apply_magic_hit(RoWorld *w, int target, int hits, int matk_pct, int 
         if (d < 1) d = 1;
         total += d;
     }
+    if (m->lex_aeterna) { total *= 2; m->lex_aeterna = 0; }
     m->hp -= total;
     ro_dmg_pop(w, m->pos, total, 0);
     sfx(w, RO_SFX_BASH, m->type);
@@ -3453,6 +3457,390 @@ int ro_cast_tracking(RoWorld *w, int target, int lv) {
     return 1;
 }
 
+/* Additional iconic pre-renewal class skills (#165): WZ_METEOR, WZ_VERMILION, MG_FROSTDIVER, PR_LEXAETERNA,
+ * PR_GLORIA, PR_TURNUNDEAD, MO_INVESTIGATE, MO_FINGEROFFENSIVE, KN_BRANDISHSPEAR, CR_GRANDCROSS,
+ * CR_SHIELDBOOMERANG, AC_ARROWSHOWER, AS_GRIMTOOTH, TF_STEAL, BS_HAMMERFALL, BS_MAXIMIZE. */
+int ro_cast_meteor_storm(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_WIZARD) { ro_msg(w, "Only Wizard can cast Meteor Storm."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 20 + 4 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Meteor Storm (%d/%d).", p->sp, sp_cost); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 55;
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 4) * (float)(RO_TILE * 4);
+    int hits = 0, gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            apply_magic_hit(w, i, 2 + lv / 2, 125, RO_ELE_FIRE, "Meteor Storm");
+            if (m->state != RO_MON_DEAD && ro_rand_range(w, 0, 99) < 3 * lv) ro_mon_apply_status(m, 0, 100);
+            hits++;
+        }
+    }
+    if (hits == 0) ro_msg(w, "Meteor Storm cast!");
+    return 1;
+}
+
+int ro_cast_lord_of_vermilion(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_WIZARD) { ro_msg(w, "Only Wizard can cast Lord of Vermilion."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 40 + 4 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Lord of Vermilion (%d/%d).", p->sp, sp_cost); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 55;
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 4) * (float)(RO_TILE * 4);
+    int hits = 0, gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            apply_magic_hit(w, i, 4, 80 + 20 * lv, RO_ELE_WIND, "Lord of Vermilion");
+            hits++;
+        }
+    }
+    if (hits == 0) ro_msg(w, "Lord of Vermilion cast!");
+    return 1;
+}
+
+int ro_cast_frost_diver(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_MAGE && ej != RO_JOB_WIZARD && ej != RO_JOB_SAGE && ej != RO_JOB_SUPERNOVICE) {
+        ro_msg(w, "Cannot cast Frost Diver.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 26 - lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Frost Diver (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Frost Diver."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 30;
+    apply_magic_hit(w, target, 1, 100 + 10 * lv, RO_ELE_WATER, "Frost Diver");
+    if (w->mons[target].state != RO_MON_DEAD && ro_rand_range(w, 0, 99) < 35 + 3 * lv)
+        ro_mon_apply_status(&w->mons[target], 0, 120);
+    return 1;
+}
+
+int ro_cast_lex_aeterna(RoWorld *w, int target) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Lex Aeterna."); return 0; }
+    if (p->sp < 10) { ro_msg(w, "Not enough SP for Lex Aeterna (%d/10).", p->sp); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Lex Aeterna."); return 0; }
+    p->sp -= 10;
+    p->skill_cd = 30;
+    w->mons[target].lex_aeterna = 1;
+    alert_monster_hit(w, &w->mons[target]);
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Lex Aeterna on %s (next hit 2x damage)!", ro_mon_def(w->mons[target].type)->name);
+    return 1;
+}
+
+int ro_cast_gloria(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Gloria."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    if (p->sp < 20) { ro_msg(w, "Not enough SP for Gloria (%d/20).", p->sp); return 0; }
+    p->sp -= 20;
+    p->gloria_t = (5 + 5 * lv) * RO_TICKS_PER_SEC;
+    ro_recalc_stats(p);
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Gloria active (+30 LUK)!");
+    return 1;
+}
+
+int ro_cast_turn_undead(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Turn Undead."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    if (p->sp < 20) { ro_msg(w, "Not enough SP for Turn Undead (%d/20).", p->sp); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Turn Undead."); return 0; }
+    p->sp -= 20;
+    p->skill_cd = 35;
+    RoMonster *m = &w->mons[target];
+    alert_monster_hit(w, m);
+    int undead = ro_mon_race(m->type) == RO_RACE_UNDEAD || ro_mon_element(m->type) == RO_ELE_UNDEAD;
+    if (undead && !ro_mon_is_boss(m->type)) {
+        int chance = 2 * lv + (p->level + p->int_ + p->luk) / 10;
+        if (chance > 70) chance = 70;
+        int dmg = (ro_rand_range(w, 0, 99) < chance) ? m->hp : (p->level + p->int_ + lv * 10) * 3;
+        if (m->lex_aeterna && dmg < m->hp) { dmg *= 2; m->lex_aeterna = 0; }
+        m->hp -= dmg;
+        ro_dmg_pop(w, m->pos, dmg, 0);
+        sfx(w, RO_SFX_BASH, m->type);
+        ro_msg(w, "Turn Undead hit %s for %d!", ro_mon_def(m->type)->name, dmg);
+        if (m->hp <= 0) ro_kill_monster(w, m);
+    } else {
+        apply_magic_hit(w, target, 1, 100 + 20 * lv, RO_ELE_HOLY, "Turn Undead");
+    }
+    return 1;
+}
+
+int ro_cast_occult_impaction(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_MONK) { ro_msg(w, "Only Monk can use Occult Impaction."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    int sp_cost = 10 + 2 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Occult Impaction (%d/%d).", p->sp, sp_cost); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = ro_find_attack_target(w);
+    if (target < 0) { ro_msg(w, "Nothing to hit with Occult Impaction."); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 25;
+    RoMonster *m = &w->mons[target];
+    alert_monster_hit(w, m);
+    int tdef = m->def + m->vit;
+    if (tdef < 10) tdef = 10;
+    int base = (p->weapon_atk > 0 ? p->weapon_atk : 10) + p->atk;
+    int dmg = (base * (100 + 75 * lv) * tdef) / 5000;
+    if (dmg < base) dmg = base;
+    if (m->lex_aeterna) { dmg *= 2; m->lex_aeterna = 0; }
+    m->hp -= dmg;
+    ro_dmg_pop(w, m->pos, dmg, 0);
+    sfx(w, RO_SFX_BASH, m->type);
+    ro_msg(w, "Occult Impaction hit %s for %d!", ro_mon_def(m->type)->name, dmg);
+    if (m->hp <= 0) ro_kill_monster(w, m);
+    return 1;
+}
+
+int ro_cast_finger_offensive(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_MONK) { ro_msg(w, "Only Monk can use Finger Offensive."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    if (p->sp < 10) { ro_msg(w, "Not enough SP for Finger Offensive (%d/10).", p->sp); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 9);
+    if (target < 0) { ro_msg(w, "No target in range for Finger Offensive."); return 0; }
+    p->sp -= 10;
+    p->skill_cd = 30;
+    ro_player_hit(w, target, lv * (100 + 25 * lv), 15, FLAT_HIT, "Finger Offensive");
+    return 1;
+}
+
+int ro_cast_brandish_spear(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_KNIGHT) { ro_msg(w, "Only Knight can use Brandish Spear."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    if (p->sp < 12) { ro_msg(w, "Not enough SP for Brandish Spear (%d/12).", p->sp); return 0; }
+    p->sp -= 12;
+    p->skill_cd = 30;
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 3) * (float)(RO_TILE * 3);
+    int hits = 0, gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            ro_player_hit(w, i, 100 + 20 * lv, 15, FLAT_HIT, "Brandish Spear");
+            hits++;
+        }
+    }
+    if (hits == 0) ro_msg(w, "Brandish Spear missed!");
+    return 1;
+}
+
+int ro_cast_grand_cross(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_CRUSADER) { ro_msg(w, "Only Crusader can cast Grand Cross."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    int sp_cost = 25 + 5 * lv;
+    if (p->sp < sp_cost) { ro_msg(w, "Not enough SP for Grand Cross (%d/%d).", p->sp, sp_cost); return 0; }
+    p->sp -= sp_cost;
+    p->skill_cd = 50;
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 3) * (float)(RO_TILE * 3);
+    int hits = 0, gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            apply_magic_hit(w, i, 3, 100 + 40 * lv, RO_ELE_HOLY, "Grand Cross");
+            hits++;
+        }
+    }
+    if (hits == 0) ro_msg(w, "Grand Cross cast!");
+    return 1;
+}
+
+int ro_cast_shield_boomerang(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_CRUSADER) { ro_msg(w, "Only Crusader can use Shield Boomerang."); return 0; }
+    if (p->equip_shield == ITEM_NONE) { ro_msg(w, "Shield Boomerang requires an equipped Shield."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    if (p->sp < 12) { ro_msg(w, "Not enough SP for Shield Boomerang (%d/12).", p->sp); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = find_ranged_target(w, 3 + lv);
+    if (target < 0) { ro_msg(w, "No target in range for Shield Boomerang."); return 0; }
+    p->sp -= 12;
+    p->skill_cd = 25;
+    ro_player_hit(w, target, 100 + 30 * lv + ro_item_armor_def(p->equip_shield) * 10, 20, FLAT_HIT, "Shield Boomerang");
+    return 1;
+}
+
+int ro_cast_arrow_shower(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_ARCHER && ej != RO_JOB_HUNTER && ej != RO_JOB_BARD && ej != RO_JOB_DANCER) {
+        ro_msg(w, "Cannot use Arrow Shower.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    if (p->sp < 15) { ro_msg(w, "Not enough SP for Arrow Shower (%d/15).", p->sp); return 0; }
+    int anchor = find_ranged_target(w, 9);
+    if (anchor < 0) { ro_msg(w, "No target in range for Arrow Shower."); return 0; }
+    p->sp -= 15;
+    p->skill_cd = 30;
+    float cx = w->mons[anchor].pos.x + 24, cy = w->mons[anchor].pos.y + 24;
+    float r2 = (float)(RO_TILE * 3) * (float)(RO_TILE * 3);
+    int gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - cx, dy = (m->pos.y + 24) - cy;
+        if (dx * dx + dy * dy <= r2) ro_player_hit(w, i, 75 + 5 * lv, 10, FLAT_HIT, "Arrow Shower");
+    }
+    return 1;
+}
+
+int ro_cast_grimtooth(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_ASSASSIN) { ro_msg(w, "Only Assassin can use Grimtooth."); return 0; }
+    const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
+    if (!es || es->wclass != WC_KATAR) { ro_msg(w, "Grimtooth requires a Katar."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    if (p->sp < 3) { ro_msg(w, "Not enough SP for Grimtooth (%d/3).", p->sp); return 0; }
+    int anchor = find_ranged_target(w, 2 + lv);
+    if (anchor < 0) { ro_msg(w, "No target in range for Grimtooth."); return 0; }
+    p->sp -= 3;
+    p->skill_cd = 20;
+    float cx = w->mons[anchor].pos.x + 24, cy = w->mons[anchor].pos.y + 24;
+    float r2 = (float)(RO_TILE * 2) * (float)(RO_TILE * 2);
+    int gen = w->map_gen;
+    for (int i = 0; i < w->n_mons && w->map_gen == gen; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - cx, dy = (m->pos.y + 24) - cy;
+        if (dx * dx + dy * dy <= r2) ro_player_hit(w, i, 100 + 20 * lv, 15, FLAT_HIT, "Grimtooth");
+    }
+    return 1;
+}
+
+int ro_cast_steal(RoWorld *w, int target, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_THIEF && ej != RO_JOB_ASSASSIN && ej != RO_JOB_ROGUE && ej != RO_JOB_SUPERNOVICE) {
+        ro_msg(w, "Cannot use Steal.");
+        return 0;
+    }
+    if (lv < 1) lv = 1;
+    if (lv > 10) lv = 10;
+    if (p->sp < 10) { ro_msg(w, "Not enough SP for Steal (%d/10).", p->sp); return 0; }
+    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD)
+        target = ro_find_attack_target(w);
+    if (target < 0) { ro_msg(w, "Nothing to Steal from nearby."); return 0; }
+    p->sp -= 10;
+    p->skill_cd = 20;
+    RoMonster *m = &w->mons[target];
+    if (ro_mon_is_boss(m->type) || m->stolen) {
+        ro_msg(w, "Nothing to steal from %s.", ro_mon_def(m->type)->name);
+        return 1;
+    }
+    const RoMonDef *d = ro_mon_def(m->type);
+    int item = d->n_drops > 0 ? d->drops[0].item : ITEM_POTION;
+    int chance = 15 + 5 * lv + (p->dex - m->dex) / 2;
+    if (chance < 10) chance = 10;
+    if (chance > 95) chance = 95;
+    if (ro_rand_range(w, 0, 99) < chance && ro_item_known(item)) {
+        m->stolen = 1;
+        if (!ro_inv_add(p, item, 1)) drop_item(w, item, p->pos);
+        sfx(w, RO_SFX_HEAL, 0);
+        ro_msg(w, "Stole %s from %s!", ro_item_def(item)->name, d->name);
+    } else {
+        ro_msg(w, "Failed to steal from %s.", d->name);
+    }
+    return 1;
+}
+
+int ro_cast_hammer_fall(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_BLACKSMITH) { ro_msg(w, "Only Blacksmith can use Hammer Fall."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    if (p->sp < 10) { ro_msg(w, "Not enough SP for Hammer Fall (%d/10).", p->sp); return 0; }
+    p->sp -= 10;
+    p->skill_cd = 30;
+    float px = p->pos.x + 24, py = p->pos.y + 24;
+    float r2 = (float)(RO_TILE * 3) * (float)(RO_TILE * 3);
+    int stunned = 0;
+    for (int i = 0; i < w->n_mons; i++) {
+        RoMonster *m = &w->mons[i];
+        if (m->state == RO_MON_DEAD) continue;
+        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
+        if (dx * dx + dy * dy <= r2) {
+            alert_monster_hit(w, m);
+            if (ro_rand_range(w, 0, 99) < 20 + 10 * lv && ro_mon_apply_status(m, 0, 160)) stunned++;
+        }
+    }
+    sfx(w, RO_SFX_BASH, 0);
+    ro_msg(w, "Hammer Fall! Stunned %d monster(s).", stunned);
+    return 1;
+}
+
+int ro_cast_maximize_power(RoWorld *w, int lv) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (effective_job(p->job_id) != RO_JOB_BLACKSMITH) { ro_msg(w, "Only Blacksmith can use Maximize Power."); return 0; }
+    if (lv < 1) lv = 1;
+    if (lv > 5) lv = 5;
+    if (p->sp < 10) { ro_msg(w, "Not enough SP for Maximize Power (%d/10).", p->sp); return 0; }
+    p->sp -= 10;
+    p->maximize_t = (30 + 30 * lv) * RO_TICKS_PER_SEC;
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Maximize Power active (max weapon ATK)!");
+    return 1;
+}
+
 const char *ro_skill_name(RoSkillId id) {
     switch (id) {
     case RO_SKILL_BASH:               return "Bash";
@@ -3503,12 +3891,30 @@ const char *ro_skill_name(RoSkillId id) {
     case RO_SKILL_CRIMSON_FIRE:       return "Crimson Fire";
     case RO_SKILL_DESPERADO:          return "Desperado";
     case RO_SKILL_TRACKING:           return "Tracking";
+    case RO_SKILL_METEOR_STORM:       return "Meteor Storm";
+    case RO_SKILL_LORD_OF_VERMILION:  return "Lord of Vermilion";
+    case RO_SKILL_FROST_DIVER:        return "Frost Diver";
+    case RO_SKILL_LEX_AETERNA:        return "Lex Aeterna";
+    case RO_SKILL_GLORIA:             return "Gloria";
+    case RO_SKILL_TURN_UNDEAD:        return "Turn Undead";
+    case RO_SKILL_OCCULT_IMPACTION:   return "Occult Impaction";
+    case RO_SKILL_FINGER_OFFENSIVE:   return "Finger Offensive";
+    case RO_SKILL_BRANDISH_SPEAR:     return "Brandish Spear";
+    case RO_SKILL_GRAND_CROSS:        return "Grand Cross";
+    case RO_SKILL_SHIELD_BOOMERANG:   return "Shield Boomerang";
+    case RO_SKILL_ARROW_SHOWER:       return "Arrow Shower";
+    case RO_SKILL_GRIMTOOTH:          return "Grimtooth";
+    case RO_SKILL_STEAL:              return "Steal";
+    case RO_SKILL_HAMMER_FALL:        return "Hammer Fall";
+    case RO_SKILL_MAXIMIZE_POWER:     return "Maximize Power";
     default:                          return "Skill";
     }
 }
 
 int ro_skill_max_level(RoSkillId id) {
     switch (id) {
+    case RO_SKILL_LEX_AETERNA:
+        return 1;
     case RO_SKILL_SOLAR_HEAT:
         return 3;
     case RO_SKILL_BLITZ_BEAT:
@@ -3528,6 +3934,13 @@ int ro_skill_max_level(RoSkillId id) {
     case RO_SKILL_SOUL_BURN:
     case RO_SKILL_RAID:
     case RO_SKILL_THROW_KUNAI:
+    case RO_SKILL_GLORIA:
+    case RO_SKILL_OCCULT_IMPACTION:
+    case RO_SKILL_FINGER_OFFENSIVE:
+    case RO_SKILL_SHIELD_BOOMERANG:
+    case RO_SKILL_GRIMTOOTH:
+    case RO_SKILL_HAMMER_FALL:
+    case RO_SKILL_MAXIMIZE_POWER:
         return 5;
     case RO_SKILL_FLYING_KICK:
         return 7;
@@ -3633,6 +4046,32 @@ int ro_job_can_use_skill(int job_id, RoSkillId id) {
     case RO_SKILL_DESPERADO:
     case RO_SKILL_TRACKING:
         return orig == RO_JOB_GUNSLINGER;
+    case RO_SKILL_METEOR_STORM:
+    case RO_SKILL_LORD_OF_VERMILION:
+        return ej == RO_JOB_WIZARD;
+    case RO_SKILL_FROST_DIVER:
+        return ej == RO_JOB_MAGE || ej == RO_JOB_WIZARD || ej == RO_JOB_SAGE || ej == RO_JOB_SUPERNOVICE;
+    case RO_SKILL_LEX_AETERNA:
+    case RO_SKILL_GLORIA:
+    case RO_SKILL_TURN_UNDEAD:
+        return ej == RO_JOB_PRIEST;
+    case RO_SKILL_OCCULT_IMPACTION:
+    case RO_SKILL_FINGER_OFFENSIVE:
+        return ej == RO_JOB_MONK;
+    case RO_SKILL_BRANDISH_SPEAR:
+        return ej == RO_JOB_KNIGHT;
+    case RO_SKILL_GRAND_CROSS:
+    case RO_SKILL_SHIELD_BOOMERANG:
+        return ej == RO_JOB_CRUSADER;
+    case RO_SKILL_ARROW_SHOWER:
+        return ej == RO_JOB_ARCHER || ej == RO_JOB_HUNTER || ej == RO_JOB_BARD || ej == RO_JOB_DANCER;
+    case RO_SKILL_GRIMTOOTH:
+        return ej == RO_JOB_ASSASSIN;
+    case RO_SKILL_STEAL:
+        return ej == RO_JOB_THIEF || ej == RO_JOB_ASSASSIN || ej == RO_JOB_ROGUE || ej == RO_JOB_SUPERNOVICE;
+    case RO_SKILL_HAMMER_FALL:
+    case RO_SKILL_MAXIMIZE_POWER:
+        return ej == RO_JOB_BLACKSMITH;
     default:
         return 0;
     }
@@ -3750,6 +4189,22 @@ int ro_skill_sp_cost(const RoPlayer *p, RoSkillId id) {
     case RO_SKILL_CRIMSON_FIRE:       return 18 + 2 * lv;
     case RO_SKILL_DESPERADO:          return 30 + 2 * lv;
     case RO_SKILL_TRACKING:           return 15 + 3 * lv;
+    case RO_SKILL_METEOR_STORM:       return 20 + 4 * lv;
+    case RO_SKILL_LORD_OF_VERMILION:  return 40 + 4 * lv;
+    case RO_SKILL_FROST_DIVER:        return 26 - lv;
+    case RO_SKILL_LEX_AETERNA:        return 10;
+    case RO_SKILL_GLORIA:             return 20;
+    case RO_SKILL_TURN_UNDEAD:        return 20;
+    case RO_SKILL_OCCULT_IMPACTION:   return 10 + 2 * lv;
+    case RO_SKILL_FINGER_OFFENSIVE:   return 10;
+    case RO_SKILL_BRANDISH_SPEAR:     return 12;
+    case RO_SKILL_GRAND_CROSS:        return 25 + 5 * lv;
+    case RO_SKILL_SHIELD_BOOMERANG:   return 12;
+    case RO_SKILL_ARROW_SHOWER:       return 15;
+    case RO_SKILL_GRIMTOOTH:          return 3;
+    case RO_SKILL_STEAL:              return 10;
+    case RO_SKILL_HAMMER_FALL:        return 10;
+    case RO_SKILL_MAXIMIZE_POWER:     return 10;
     default:                          return 0;
     }
 }
@@ -3858,6 +4313,22 @@ int ro_cast_active_skill(RoWorld *w) {
     case RO_SKILL_CRIMSON_FIRE:       ok = ro_cast_crimson_fire(w, -1, lv); break;
     case RO_SKILL_DESPERADO:          ok = ro_cast_desperado(w, lv); break;
     case RO_SKILL_TRACKING:           ok = ro_cast_tracking(w, -1, lv); break;
+    case RO_SKILL_METEOR_STORM:       ok = ro_cast_meteor_storm(w, lv); break;
+    case RO_SKILL_LORD_OF_VERMILION:  ok = ro_cast_lord_of_vermilion(w, lv); break;
+    case RO_SKILL_FROST_DIVER:        ok = ro_cast_frost_diver(w, -1, lv); break;
+    case RO_SKILL_LEX_AETERNA:        ok = ro_cast_lex_aeterna(w, -1); break;
+    case RO_SKILL_GLORIA:             ok = ro_cast_gloria(w, lv); break;
+    case RO_SKILL_TURN_UNDEAD:        ok = ro_cast_turn_undead(w, -1, lv); break;
+    case RO_SKILL_OCCULT_IMPACTION:   ok = ro_cast_occult_impaction(w, -1, lv); break;
+    case RO_SKILL_FINGER_OFFENSIVE:   ok = ro_cast_finger_offensive(w, -1, lv); break;
+    case RO_SKILL_BRANDISH_SPEAR:     ok = ro_cast_brandish_spear(w, lv); break;
+    case RO_SKILL_GRAND_CROSS:        ok = ro_cast_grand_cross(w, lv); break;
+    case RO_SKILL_SHIELD_BOOMERANG:   ok = ro_cast_shield_boomerang(w, -1, lv); break;
+    case RO_SKILL_ARROW_SHOWER:       ok = ro_cast_arrow_shower(w, lv); break;
+    case RO_SKILL_GRIMTOOTH:          ok = ro_cast_grimtooth(w, lv); break;
+    case RO_SKILL_STEAL:              ok = ro_cast_steal(w, -1, lv); break;
+    case RO_SKILL_HAMMER_FALL:        ok = ro_cast_hammer_fall(w, lv); break;
+    case RO_SKILL_MAXIMIZE_POWER:     ok = ro_cast_maximize_power(w, lv); break;
     default:                          return 0;
     }
     if (ok && p->skill_cd < 15) p->skill_cd = 15;
@@ -4947,6 +5418,8 @@ static void tick_player(RoWorld *w, const RoInput *in) {
     if (p->inc_agi_t > 0 && --p->inc_agi_t == 0) { p->inc_agi_lv = 0; need_recalc = 1; }
     if (p->kyrie_t > 0 && --p->kyrie_t == 0) { p->kyrie_hits = 0; p->kyrie_hp = 0; }
     if (p->assumptio_t > 0) p->assumptio_t--;
+    if (p->gloria_t > 0 && --p->gloria_t == 0) need_recalc = 1;
+    if (p->maximize_t > 0) p->maximize_t--;
     if (p->magnificat_t > 0) p->magnificat_t--;
     if (p->aspd_buff_t > 0 && --p->aspd_buff_t == 0) p->aspd_buff_pct = 0;
     if (p->status_poison_t > 0) {

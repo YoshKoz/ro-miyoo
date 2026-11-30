@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — 16 more classic pre-renewal active skills (48 -> 64 playable X-skills) (#165)
+
+- Added 16 classic pre-renewal active skills in `engine/core.h` and `engine/core.c` (all playable via `X` / `Skills` tab, bringing total playable `X`-skills to **64**): `Meteor Storm`, `Lord of Vermilion`, `Frost Diver`, `Lex Aeterna` (doubles next physical/magic damage dealt to target), `Gloria` (+30 LUK buff), `Turn Undead`, `Occult Impaction` (DEF-scaling), `Finger Offensive`, `Brandish Spear`, `Grand Cross`, `Shield Boomerang`, `Arrow Shower`, `Grimtooth`, `Steal` (steals monster drop directly into inventory), `Hammer Fall`, and `Maximize Power` (forces max weapon ATK rolls).
+- Expanded `engine/test_skills.c` to functionally execute and verify all 64 active skills through `in.skill` across all 39 pre-renewal classes.
+
 ## 2026-11-30 — RGB565-exact decor PNG storage optimization (-32.3% on real maps) (#160)
 
 - Added `save_decor_png()` in `tools/ro_decor.py`: zeroes only the sub-RGB565 bits and non-binary alpha values that `engine/render.c` `surf_from_rgba()` discards on load, and selects the smallest `stb_image`-compatible PNG encoding among RGBA, opaque RGB, and indexed `P+tRNS` (`<=256` unique colours) at `compress_level=9` (with optional `--lossless-rgba` for strict RGBA8).

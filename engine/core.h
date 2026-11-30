@@ -365,6 +365,8 @@ typedef struct {
     int slave_summoned;            /* 1 once a boss has summoned minions this life (not saved) */
     int is_slave;                  /* 1 if dynamically summoned by a boss (never respawns, not saved) */
     int master_idx;                /* monster index of boss master, or -1 (not saved) */
+    int lex_aeterna;               /* 1 when PR_LEXAETERNA debuff active: next damage doubled (not saved) */
+    int stolen;                    /* 1 once TF_STEAL succeeded on this monster (not saved) */
 } RoMonster;
 
 typedef struct {
@@ -410,6 +412,8 @@ typedef struct {
     int inc_agi_t, inc_agi_lv;     /* AL_INCAGI active buff ticks & skill level (+2+lv AGI, +25% move speed) */
     int kyrie_t, kyrie_hp, kyrie_hits; /* PR_KYRIE barrier ticks, remaining HP and hit count */
     int assumptio_t;               /* HP_ASSUMPTIO active damage-halving buff ticks (not saved) */
+    int gloria_t;                  /* PR_GLORIA active +30 LUK buff ticks (not saved) */
+    int maximize_t;                /* BS_MAXIMIZE active max-weapon-damage buff ticks (not saved) */
     int magnificat_t;              /* PR_MAGNIFICAT active 2x SP regen buff ticks */
     int aspd_buff_t, aspd_buff_pct;/* Concentration/Awakening/Berserk potion buff ticks & % cooldown reduction */
     int status_poison_t;           /* Poison ailment ticks remaining */
@@ -714,6 +718,23 @@ int  ro_cast_throw_kunai(RoWorld *w, int target, int lv);        /* NJ_KUNAI Lv 
 int  ro_cast_crimson_fire(RoWorld *w, int target, int lv);       /* NJ_KOUENKA Lv 1..10 (Ninja Fire magic) */
 int  ro_cast_desperado(RoWorld *w, int lv);                      /* GS_DESPERADO Lv 1..10 (Gunslinger 7x7 AoE) */
 int  ro_cast_tracking(RoWorld *w, int target, int lv);           /* GS_TRACKING Lv 1..10 (Gunslinger sniper shot) */
+/* Additional iconic pre-renewal class skills (#165) */
+int  ro_cast_meteor_storm(RoWorld *w, int lv);                   /* WZ_METEOR Lv 1..10 (9x9 Fire AoE + Stun) */
+int  ro_cast_lord_of_vermilion(RoWorld *w, int lv);              /* WZ_VERMILION Lv 1..10 (9x9 Wind AoE) */
+int  ro_cast_frost_diver(RoWorld *w, int target, int lv);        /* MG_FROSTDIVER Lv 1..10 (Water magic + Freeze/Stun) */
+int  ro_cast_lex_aeterna(RoWorld *w, int target);                /* PR_LEXAETERNA Lv 1 (next damage 2x) */
+int  ro_cast_gloria(RoWorld *w, int lv);                         /* PR_GLORIA Lv 1..5 (+30 LUK buff) */
+int  ro_cast_turn_undead(RoWorld *w, int target, int lv);        /* PR_TURNUNDEAD Lv 1..10 (Holy burst vs Undead) */
+int  ro_cast_occult_impaction(RoWorld *w, int target, int lv);   /* MO_INVESTIGATE Lv 1..5 (DEF-scaling melee) */
+int  ro_cast_finger_offensive(RoWorld *w, int target, int lv);   /* MO_FINGEROFFENSIVE Lv 1..5 (ranged 5-sphere) */
+int  ro_cast_brandish_spear(RoWorld *w, int lv);                 /* KN_BRANDISHSPEAR Lv 1..10 (5x5 Spear AoE) */
+int  ro_cast_grand_cross(RoWorld *w, int lv);                    /* CR_GRANDCROSS Lv 1..10 (Crusader Holy AoE) */
+int  ro_cast_shield_boomerang(RoWorld *w, int target, int lv);   /* CR_SHIELDBOOMERANG Lv 1..5 (ranged Shield) */
+int  ro_cast_arrow_shower(RoWorld *w, int lv);                   /* AC_ARROWSHOWER Lv 1..10 (ranged 5x5 AoE) */
+int  ro_cast_grimtooth(RoWorld *w, int lv);                      /* AS_GRIMTOOTH Lv 1..5 (ranged Katar AoE) */
+int  ro_cast_steal(RoWorld *w, int target, int lv);              /* TF_STEAL Lv 1..10 (steal monster drop item) */
+int  ro_cast_hammer_fall(RoWorld *w, int lv);                    /* BS_HAMMERFALL Lv 1..5 (5x5 AoE Stun) */
+int  ro_cast_maximize_power(RoWorld *w, int lv);                 /* BS_MAXIMIZE Lv 1..5 (max weapon ATK roll) */
 
 /* Active skills playable via X (in.skill) and selectable in the Skills menu tab. */
 typedef enum {
@@ -766,6 +787,22 @@ typedef enum {
     RO_SKILL_CRIMSON_FIRE,
     RO_SKILL_DESPERADO,
     RO_SKILL_TRACKING,
+    RO_SKILL_METEOR_STORM,
+    RO_SKILL_LORD_OF_VERMILION,
+    RO_SKILL_FROST_DIVER,
+    RO_SKILL_LEX_AETERNA,
+    RO_SKILL_GLORIA,
+    RO_SKILL_TURN_UNDEAD,
+    RO_SKILL_OCCULT_IMPACTION,
+    RO_SKILL_FINGER_OFFENSIVE,
+    RO_SKILL_BRANDISH_SPEAR,
+    RO_SKILL_GRAND_CROSS,
+    RO_SKILL_SHIELD_BOOMERANG,
+    RO_SKILL_ARROW_SHOWER,
+    RO_SKILL_GRIMTOOTH,
+    RO_SKILL_STEAL,
+    RO_SKILL_HAMMER_FALL,
+    RO_SKILL_MAXIMIZE_POWER,
     RO_SKILL_COUNT
 } RoSkillId;
 
