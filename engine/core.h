@@ -82,7 +82,10 @@ enum {
 #define RO_MD_CANMOVE 0x1
 #define RO_MD_LOOTER 0x2
 #define RO_MD_AGGRESSIVE 0x4
+#define RO_MD_ASSIST 0x8
+#define RO_MD_NORANDOMWALK 0x20
 #define RO_MD_CANATTACK 0x80
+#define RO_MD_MVP 0x80000
 
 /* Items are rAthena item ids (0 = empty slot). */
 #define ITEM_NONE 0

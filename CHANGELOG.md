@@ -1,15 +1,16 @@
 # Changelog
 
-## 2026-11-30 — Job stat overflow boundary
+## 2026-11-30 — Monster Assist/NoRandomWalk/MVP AI and 12-species combat suite (#162)
+- Support rAthena `RO_MD_ASSIST` pack alerts, `RO_MD_NORANDOMWALK` idle behavior, `RO_MD_MVP` boss recognition for all converted MVPs, and exact range boundary checks for stationary/ranged monsters in `engine/core.c`.
+- Add deterministic 12-species monster AI, combat, Boss/MVP, map-transition, and save/reload test suite (`engine/test_monsters.c`) wired into `build.sh test` (#162).
 
+## 2026-11-30 — Job stat overflow boundary
 - Clamp HP/SP calculations at `INT_MAX` for extreme VIT/INT inputs, using 64-bit intermediates without changing normal pre-renewal calculations.
 
 ## 2026-11-30 — Robust save inspector
-
 - `tools/ro_save_dump.py` now reports incomplete ROMS headers and truncated save payload fields without an uncaught `struct.error` traceback.
 
 ## 2026-11-30 — Robust region metadata validation
-
 - `tools/region_gate.py` rejects truncated NPC records and start maps without walkable cells with explicit errors instead of unhandled exceptions.
 
 ## LAB-001–005
@@ -33,6 +34,7 @@
 - `RO_MAX_MONSTERS` 160 -> 384 (drukste pre-re-kaart: 332) en `RO_MAX_ITEM_DEFS` 256 -> 1024 (de 25 kaarten gebruiken 377 items; boven de grens laadde de database niet).
 - A02 in `engine/test_content.c` parkeert monsters tijdens de warpcontrole: een level-1-speler stierf op agressieve kaarten, geen warpfout.
 - Host getest: region_gate PASS (25 kaarten), mapcheck 0 fouten, `build.sh test` exit 0, content 350/355. De vijf content-fouten en de link-fout van `build.sh soak` zitten ook op main (54e054b, 14 kaarten: 219/224). De renderer laadt alleen nog de monstersprites van de huidige kaart: alle 57 tegelijk gaf 80 MB piek op de PC-build (main: 45 MB), nu 55 MB op prt_maze01 (44 soorten) en hoogstens 45 MB op de andere 24 kaarten. Apparaat NIET GEDAAN; 25 kaarten kosten 1.369 MB aan assets.
+
 ## 2026-11-24 — release-guard weigert NPC-scripts (#141)
 
 - `tools/release_guard.py` weigert nu ook `.rnpc` (NPC-scripts die `tools/ro_npc.py` uit rAthena compileert). De release-ZIP bevat dus nooit scripttekst; spelers maken die zelf met `tools/ro_assets.sh`. rAthena en deze engine zijn allebei GPL-3.0.
@@ -134,7 +136,6 @@ Selected changes from git history and the recorded tests. No release has been pu
 - **Kafra storage window (`RO_UI_STORAGE`):** inventory on the left, storage on the right, `</>` switches pane, `A` moves one item each way. Kafra NPCs keep setting the respawn point and healing.
 - New SDL-free `engine/test_ui_windows.c` (17 checks: equipped rows, take-off, confirm accept/decline, storage both ways) runs in `build.sh test`; golden-frame baselines regenerated for the new Status/HUD drawing (0/128 blocks off); `tools/hostcheck.sh` still passes all 48 UI edge scenarios.
 
-
 ## 2026-11-16 — Monster size/race/element come from `mobs.rdb`, not from per-id switches
 - `RoMonDef` now carries `size`, `race`, `element` and `element_level`, filled from the `mobs.rdb` record (the format already stored them since the first converter run — the engine was ignoring them) and from the built-in rows for the asset-free monsters.
 - `ro_mon_size()`, `ro_mon_element()` and `ro_mon_race()` return the definition's data; the three hand-written switch tables (~150 lines of ids) are gone, so a monster the engine has never heard of can no longer be silently misclassified, and the maps' monsters get exactly what `db/pre-re/mob_db.yml` says. `ro_db_parse` validates the new bytes (size ≤ Large, race/element in range, element level ≤ 4).
@@ -235,6 +236,7 @@ Selected changes from git history and the recorded tests. No release has been pu
 ## 2026-11-15 — Warp portal cap (TASK-01)
 - Warp portals are capped at the 8 nearest the player per frame (`MAX_VIS_WARPS` in `engine/render.c`). A map such as `prt_in` carries 27 warps, and each on-screen portal costs a sprite blit or two blended ellipses, so standing in the middle of a warp-heavy interior spent frame time on portals the player cannot tell apart. Only on-screen warps are candidates, and they are ranked by world distance rather than screen distance so the selection does not flicker while the camera drifts. The ranking is an insertion sort over two fixed arrays: no allocation in the render loop.
 - Host suites after the change: `build.sh test` green with 0 warnings, `tools/hostcheck.sh` green (15+15 integration blocks, GCC). Device and visual appearance: **NOT RUN**.
+
 ## 2026-11-14 — Evidence trace, golden frames, colour variants, and CI that runs both compilers
 - `--trace <file>` (device launcher: `trace.jsonl`, previous sessions kept as `trace.<n>.jsonl`): one JSON line per player-visible event with tick, map, position, camera step, level, HP/SP and zeny. Every event already funnelled through `ro_msg` and every warp through `ro_world_goto`, so the hook is one function and the normal build pays nothing when `--trace` is absent. This is the evidence QA-001..003 and DEV-004..006 ask for, collected by a hand-play session instead of a stopwatch. Covered by eight checks in `test_gameplay.c`.
 - Golden frames: `build.sh ui` now compares a 16x8 grid of block-mean levels per shot against `engine/test_ui_golden.h`. Block means survive compiler and FreeType differences (GCC and Clang produce identical values here) while catching a missing sprite, a wrong camera angle or a black gap, which no host check covered before. Baselines are regenerated with `RO_GOLDEN_UPDATE=1 bash build.sh ui`; the check reports the shot name, how many blocks moved and the worst delta (verified against a deliberately broken baseline: 9/128 blocks, worst 26).
@@ -254,6 +256,7 @@ Selected changes from git history and the recorded tests. No release has been pu
 - Host suites green after the packaging change: 181 core checks, 63 content checks, 30 UI checks, 54 hostcheck blocks per compiler.
 - `docs/sources.md` recorded the tarball names from before the upstream rename (`libsdl-org/SDL2_image` -> `SDL_image`): the old URL answers `404` with a 9-byte body, and the pin refused it before anything was built. The working URLs hash-match `toolchain/pins.sh`.
 - Device, audio and physical checks: **NOT RUN** (the handheld was off the network). The OpenGL benchmark is the only binary that touches GL and has not been run against the firmware's EGL/GLES.
+
 ## 2026-11-14 — Warp fade, and checks for the placement bugs that survived
 
 - The world now fades in from black after a map change, the way the client cuts: `FADE_MS` (280 ms) on the `SDL_GetTicks64` clock, drawn after the HUD and before the menu so the menu is not dimmed. The first frame of a new map is fully black, which also hides the frame between two maps that a warp used to show. Keeping it on `SDL_GetTicks64` rather than real time means the test harness can drive it.
