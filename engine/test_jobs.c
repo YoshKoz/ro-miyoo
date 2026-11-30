@@ -184,7 +184,8 @@ static void test_advancement_rules(void)
     CHECK(ro_job_branch_2_1(RO_JOB_THIEF) == RO_JOB_ASSASSIN &&
           ro_job_branch_2_2(RO_JOB_THIEF) == RO_JOB_ROGUE, "Thief 2-1/2-2 branches");
 
-    /* Monotonicity & positive HP/SP/weight across all 21 jobs (WP-A56) */
+    /* Monotonicity & positive HP/SP/weight across all 39 pre-renewal jobs (#165) */
+    CHECK(RO_JOB_COUNT == 39, "All 39 pre-renewal job classes defined");
     for (int j = 0; j < RO_JOB_COUNT; j++) {
         int hp1 = ro_job_calc_max_hp((RoJobId)j, 1, 0);
         int hp99 = ro_job_calc_max_hp((RoJobId)j, 99, 99);
@@ -192,8 +193,53 @@ static void test_advancement_rules(void)
         int sp99 = ro_job_calc_max_sp((RoJobId)j, 99, 99);
         int wt = ro_job_max_weight((RoJobId)j, 99);
         CHECK(hp1 >= 40 && hp99 > hp1 && sp1 >= 11 && sp99 > sp1 && wt >= 49700,
-              "All 21 jobs have positive monotonic HP/SP/MaxWeight curves");
+              "All 39 jobs have positive monotonic HP/SP/MaxWeight curves");
     }
+
+    /* Transcendent 2nd classes: +25% HP/SP rebirth bonus, Max JLv 70, JLv 50 advancement (#165) */
+    CHECK(strcmp(ro_job_name(RO_JOB_LORD_KNIGHT), "Lord Knight") == 0 &&
+          ro_job_max_job_lv(RO_JOB_LORD_KNIGHT) == 70, "Lord Knight spec (Max JLv 70)");
+    CHECK(ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, 99, 0) == (ro_job_calc_max_hp(RO_JOB_KNIGHT, 99, 0) * 125) / 100,
+          "Lord Knight gets exact +25% pre-renewal transcendent MaxHP");
+    CHECK(ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, 99, 0) == (ro_job_calc_max_sp(RO_JOB_WIZARD, 99, 0) * 125) / 100,
+          "High Wizard gets exact +25% pre-renewal transcendent MaxSP");
+    CHECK(ro_job_can_advance(RO_JOB_KNIGHT, 49, RO_JOB_LORD_KNIGHT) == 0 &&
+          ro_job_can_advance(RO_JOB_KNIGHT, 50, RO_JOB_LORD_KNIGHT) == 1,
+          "Knight requires JLv 50 to transcend to Lord Knight");
+    CHECK(ro_job_can_advance(RO_JOB_LORD_KNIGHT, 70, RO_JOB_KNIGHT) == 0,
+          "Transcendent class cannot regress");
+
+    static const RoJobId sec_jobs[13] = {
+        RO_JOB_KNIGHT, RO_JOB_WIZARD, RO_JOB_HUNTER, RO_JOB_PRIEST, RO_JOB_BLACKSMITH,
+        RO_JOB_ASSASSIN, RO_JOB_CRUSADER, RO_JOB_MONK, RO_JOB_SAGE, RO_JOB_ROGUE,
+        RO_JOB_ALCHEMIST, RO_JOB_BARD, RO_JOB_DANCER
+    };
+    for (int i = 0; i < 13; i++) {
+        RoJobId tr = ro_job_transcendent(sec_jobs[i]);
+        CHECK(tr != RO_JOB_NOVICE && ro_job_spec(tr)->tier == RO_TIER_TRANS &&
+              ro_job_can_advance(sec_jobs[i], 50, tr) == 1,
+              "Every 2nd job maps to its Transcendent counterpart at JLv 50");
+    }
+
+    /* Expanded classes: Taekwon -> Star Gladiator / Soul Linker, Ninja, Gunslinger */
+    CHECK(ro_job_can_advance(RO_JOB_NOVICE, 10, RO_JOB_TAEKWON) == 1 &&
+          ro_job_can_advance(RO_JOB_NOVICE, 10, RO_JOB_NINJA) == 1 &&
+          ro_job_can_advance(RO_JOB_NOVICE, 10, RO_JOB_GUNSLINGER) == 1,
+          "Novice JLv 10 can advance to Taekwon, Ninja, and Gunslinger");
+    CHECK(ro_job_can_advance(RO_JOB_TAEKWON, 39, RO_JOB_STAR_GLADIATOR) == 0 &&
+          ro_job_can_advance(RO_JOB_TAEKWON, 40, RO_JOB_STAR_GLADIATOR) == 1 &&
+          ro_job_can_advance(RO_JOB_TAEKWON, 40, RO_JOB_SOUL_LINKER) == 1 &&
+          ro_job_branch_2_1(RO_JOB_TAEKWON) == RO_JOB_STAR_GLADIATOR &&
+          ro_job_branch_2_2(RO_JOB_TAEKWON) == RO_JOB_SOUL_LINKER,
+          "Taekwon JLv 40 advances to Star Gladiator (2-1) or Soul Linker (2-2)");
+    CHECK(ro_job_max_job_lv(RO_JOB_NINJA) == 70 && ro_job_max_job_lv(RO_JOB_GUNSLINGER) == 70,
+          "Ninja and Gunslinger have Max JLv 70");
+    RoJobStatBonus lkb = ro_job_bonus_stats(RO_JOB_LORD_KNIGHT, 70);
+    CHECK(lkb.str == 15 && lkb.dex == 9, "Lord Knight JLv 70 bonuses (+15 STR, +9 DEX)");
+    RoJobStatBonus hwb = ro_job_bonus_stats(RO_JOB_HIGH_WIZARD, 70);
+    CHECK(hwb.intel == 17 && hwb.dex == 10, "High Wizard JLv 70 bonuses (+17 INT, +10 DEX)");
+    RoJobStatBonus slb = ro_job_bonus_stats(RO_JOB_SOUL_LINKER, 50);
+    CHECK(slb.intel == 12 && slb.agi == 12, "Soul Linker JLv 50 bonuses (+12 INT, +12 AGI)");
 }
 
 int main(void)

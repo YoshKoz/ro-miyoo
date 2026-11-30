@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — All 39 pre-renewal job classes (#165)
+
+- Expanded `engine/ro_jobs.h` and `engine/ro_jobs.c` from 21 to all 39 pre-renewal classes: added all 13 Transcendent 2nd classes (Lord Knight through Gypsy with +25% HP/SP rebirth scaling, Max JLv 70, JLv 70 stat bonuses, and BaseLv 99 / JLv 50 advancement) plus the 5 Expanded classes (Taekwon, Star Gladiator, Soul Linker, Ninja, Gunslinger).
+- Widened `RoEquipSpec.job_mask` to `uint64_t` and inherited base 2nd-class equipment, passive, and active skill eligibility for all 13 Transcendent classes in `engine/core.c`; expanded `RA_JOB[]`, `BaseClass`, and `Upper` in `engine/npcvm.c` to all 39 classes.
+- Expanded `engine/test_jobs.c` to cover all 39 classes, transcendent HP/SP scaling, expanded branches, and advancement rules.
+
 ## 2026-11-30 — Elemental Converters, 10 Monster Cards & Crafting (#166)
 
 - Added pre-renewal Elemental Converters (Fire/Water/Earth/Wind) and Cursed Water weapon endow plus Holy Water and Panacea ailment cures to `ro_use_item()` in `engine/core.c`.

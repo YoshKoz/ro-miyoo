@@ -169,23 +169,32 @@ static const RoItemDef ITEM_BUILTIN[] = {
 static const RoItemDef ITEM_UNKNOWN = { 0, "Unknown Item", RO_ITEM_OTHER, 0, 0, 0, 0, 0, 0 };
 
 /* Pre-renewal equipment table (rAthena db/pre-re/item_db_equip.yml & size_fix.yml @ 1ca3e77009).
- * job_mask bit j = (1u << RO_JOB_*). */
-#define JM_NOV ((1u << RO_JOB_NOVICE) | (1u << RO_JOB_SUPERNOVICE))
-#define JM_SWO (1u << RO_JOB_SWORDMAN)
-#define JM_MAG ((1u << RO_JOB_MAGE) | (1u << RO_JOB_WIZARD) | (1u << RO_JOB_SAGE))
-#define JM_ARC ((1u << RO_JOB_ARCHER) | (1u << RO_JOB_HUNTER) | (1u << RO_JOB_BARD) | (1u << RO_JOB_DANCER))
-#define JM_ACO ((1u << RO_JOB_ACOLYTE) | (1u << RO_JOB_PRIEST) | (1u << RO_JOB_MONK))
-#define JM_MER ((1u << RO_JOB_MERCHANT) | (1u << RO_JOB_BLACKSMITH) | (1u << RO_JOB_ALCHEMIST))
-#define JM_THI ((1u << RO_JOB_THIEF) | (1u << RO_JOB_ASSASSIN) | (1u << RO_JOB_ROGUE))
-#define JM_KNI ((1u << RO_JOB_KNIGHT) | (1u << RO_JOB_CRUSADER))
-#define JM_ASS (1u << RO_JOB_ASSASSIN)
-#define JM_MNK ((1u << RO_JOB_PRIEST) | (1u << RO_JOB_MONK))
-#define JM_BOOK ((1u << RO_JOB_PRIEST) | (1u << RO_JOB_SAGE))
-#define JM_BRD (1u << RO_JOB_BARD)
-#define JM_DNC (1u << RO_JOB_DANCER)
-#define JM_ALL (JM_NOV | JM_SWO | JM_MAG | JM_ARC | JM_ACO | JM_MER | JM_THI | JM_KNI)
-#define JM_NONOV (JM_ALL & ~(1u << RO_JOB_NOVICE))
-#define JM_DAGGER (JM_NOV | JM_SWO | JM_MAG | JM_ARC | JM_MER | JM_THI | JM_KNI)
+ * job_mask bit j = (UINT64_C(1) << RO_JOB_*) covering all 39 pre-renewal classes. */
+#define JB(j) (UINT64_C(1) << (j))
+#define JM_NOV (JB(RO_JOB_NOVICE) | JB(RO_JOB_SUPERNOVICE))
+#define JM_SWO JB(RO_JOB_SWORDMAN)
+#define JM_MAG (JB(RO_JOB_MAGE) | JB(RO_JOB_WIZARD) | JB(RO_JOB_SAGE) | JB(RO_JOB_HIGH_WIZARD) | JB(RO_JOB_PROFESSOR))
+#define JM_ARC (JB(RO_JOB_ARCHER) | JB(RO_JOB_HUNTER) | JB(RO_JOB_BARD) | JB(RO_JOB_DANCER) | \
+                JB(RO_JOB_SNIPER) | JB(RO_JOB_CLOWN) | JB(RO_JOB_GYPSY))
+#define JM_ACO (JB(RO_JOB_ACOLYTE) | JB(RO_JOB_PRIEST) | JB(RO_JOB_MONK) | JB(RO_JOB_HIGH_PRIEST) | JB(RO_JOB_CHAMPION))
+#define JM_MER (JB(RO_JOB_MERCHANT) | JB(RO_JOB_BLACKSMITH) | JB(RO_JOB_ALCHEMIST) | \
+                JB(RO_JOB_WHITESMITH) | JB(RO_JOB_CREATOR))
+#define JM_THI (JB(RO_JOB_THIEF) | JB(RO_JOB_ASSASSIN) | JB(RO_JOB_ROGUE) | \
+                JB(RO_JOB_ASSASSIN_CROSS) | JB(RO_JOB_STALKER))
+#define JM_KNI (JB(RO_JOB_KNIGHT) | JB(RO_JOB_CRUSADER) | JB(RO_JOB_LORD_KNIGHT) | JB(RO_JOB_PALADIN))
+#define JM_EXP (JB(RO_JOB_TAEKWON) | JB(RO_JOB_STAR_GLADIATOR) | JB(RO_JOB_SOUL_LINKER) | \
+                JB(RO_JOB_NINJA) | JB(RO_JOB_GUNSLINGER))
+#define JM_ASS (JB(RO_JOB_ASSASSIN) | JB(RO_JOB_ASSASSIN_CROSS))
+#define JM_HUN (JB(RO_JOB_HUNTER) | JB(RO_JOB_SNIPER))
+#define JM_MNK (JB(RO_JOB_PRIEST) | JB(RO_JOB_MONK) | JB(RO_JOB_HIGH_PRIEST) | JB(RO_JOB_CHAMPION))
+#define JM_MNK_ONLY (JB(RO_JOB_MONK) | JB(RO_JOB_CHAMPION))
+#define JM_BOOK (JB(RO_JOB_PRIEST) | JB(RO_JOB_SAGE) | JB(RO_JOB_HIGH_PRIEST) | \
+                 JB(RO_JOB_PROFESSOR) | JB(RO_JOB_STAR_GLADIATOR))
+#define JM_BRD (JB(RO_JOB_BARD) | JB(RO_JOB_CLOWN))
+#define JM_DNC (JB(RO_JOB_DANCER) | JB(RO_JOB_GYPSY))
+#define JM_ALL (JM_NOV | JM_SWO | JM_MAG | JM_ARC | JM_ACO | JM_MER | JM_THI | JM_KNI | JM_EXP)
+#define JM_NONOV (JM_ALL & ~JB(RO_JOB_NOVICE))
+#define JM_DAGGER (JM_NOV | JM_SWO | JM_MAG | JM_ARC | JM_MER | JM_THI | JM_KNI | JB(RO_JOB_NINJA) | JB(RO_JOB_SOUL_LINKER))
 #define JM_1HSWORD (JM_NOV | JM_SWO | JM_MER | JM_THI | JM_KNI)
 #define JM_SWO_KNI (JM_SWO | JM_KNI)
 #define JM_HEAVY (JM_SWO | JM_MER | JM_THI | JM_KNI | JM_ACO)
@@ -219,7 +228,7 @@ typedef struct {
     uint8_t two_handed;  /* 1 for 2H weapons (incompatible with shields) */
     uint8_t wclass;      /* WC_* weapon class for pre-renewal size modifiers */
     uint16_t val;        /* Attack for weapons, Defense for armors */
-    uint32_t job_mask;   /* bitmask of allowed RoJobId */
+    uint64_t job_mask;   /* bitmask of allowed RoJobId (0..38) */
 } RoEquipSpec;
 
 static const RoEquipSpec EQUIP_SPECS[] = {
@@ -290,11 +299,11 @@ static const RoEquipSpec EQUIP_SPECS[] = {
     { 1707, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_BOW,      50, JM_ARC | JM_THI },          /* Great Bow */
     { 1710, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 1, WC_BOW,      65, JM_ARC | JM_THI },          /* Crossbow */
     { 1713, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_BOW,      90, JM_ARC | JM_THI },          /* Arbalest */
-    { 1718, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_BOW,     125, (1u << RO_JOB_HUNTER) },    /* Hunter Bow */
+    { 1718, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 1, WC_BOW,     125, JM_HUN },    /* Hunter Bow */
     /* Knuckles (Priest/Monk, WP-A32) */
     { 1801, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_KNUCKLE,  30, JM_MNK },     /* Waghnak */
     { 1803, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_KNUCKLE,  50, JM_MNK },     /* Knuckle Duster */
-    { 1807, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_KNUCKLE, 115, (1u << RO_JOB_MONK) }, /* Fist */
+    { 1807, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 3, 0, WC_KNUCKLE, 115, JM_MNK_ONLY }, /* Fist */
     /* Instruments (Bard, WP-A34) & Whips (Dancer, WP-A34) */
     { 1901, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 1, 0, WC_INSTRUMENT,  50, JM_BRD },  /* Violin */
     { 1903, RO_ITEM_WEAPON, RO_EQUIP_WEAPON, 2, 0, WC_INSTRUMENT,  70, JM_BRD },  /* Mandolin */
@@ -475,7 +484,7 @@ int ro_mon_card_id(int mon_type) {
 int ro_job_can_equip(int job_id, int item_id) {
     if (!ro_job_is_valid(job_id) || !ro_item_known(item_id)) return 0;
     const RoEquipSpec *es = find_equip_spec(item_id);
-    if (es) return (es->job_mask & (1u << job_id)) != 0;
+    if (es) return (es->job_mask & JB(job_id)) != 0;
     const RoItemDef *d = ro_item_def(item_id);
     return d->type == RO_ITEM_WEAPON || d->type == RO_ITEM_ARMOR;
 }
@@ -988,6 +997,12 @@ int ro_exp_next(int level) {
     return BASE_EXP[level - 1];
 }
 
+/* Transcendent classes inherit their base 2nd class for passive and active skill eligibility. */
+static int effective_job(int job_id) {
+    const RoJobSpec *s = ro_job_spec((RoJobId)job_id);
+    return (s->tier == RO_TIER_TRANS) ? (int)s->base_job : job_id;
+}
+
 int ro_job_exp_next(int job_id, int job_level) {
     const RoJobSpec *spec = ro_job_spec((RoJobId)job_id);
     int max_lv = (int)spec->max_job_lv;
@@ -995,6 +1010,7 @@ int ro_job_exp_next(int job_id, int job_level) {
     if (job_level >= max_lv) return 99999999;
     int idx = job_level - 1;
     if (idx >= RO_CLASS_MAX_JOB_LEVEL - 1) idx = RO_CLASS_MAX_JOB_LEVEL - 2;
+    if (spec->tier == RO_TIER_TRANS) return SECOND_JOB_EXP[idx] + SECOND_JOB_EXP[idx] / 2;
     if (spec->tier == RO_TIER_SECOND) return SECOND_JOB_EXP[idx];
     if (spec->tier == RO_TIER_FIRST) return FIRST_JOB_EXP[idx];
     return NOVICE_JOB_EXP[job_level - 1];
@@ -1005,7 +1021,8 @@ int ro_job_exp_next(int job_id, int job_level) {
  * +1 every 4 job levels, Lv 10 from JLv 21. Called from ro_recalc_stats so a save, a level-up and a job change
  * all land on the same value. */
 static void sync_class_skills(RoPlayer *p) {
-    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT && p->job_id != RO_JOB_CRUSADER) return;
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_SWORDMAN && ej != RO_JOB_KNIGHT && ej != RO_JOB_CRUSADER) return;
     int want = 5 + (p->job_level - 1) / 4;
     if (want > 10) want = 10;
     if (want > p->bash_lv) p->bash_lv = want;
@@ -1013,11 +1030,12 @@ static void sync_class_skills(RoPlayer *p) {
 
 int ro_improve_dodge_bonus(const RoPlayer *p) {
     if (!p) return 0;
-    if (p->job_id != RO_JOB_THIEF && p->job_id != RO_JOB_ASSASSIN && p->job_id != RO_JOB_ROGUE) return 0;
-    int lv = p->job_id == RO_JOB_THIEF ? (p->job_level + 4) / 5 : 10;
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_THIEF && ej != RO_JOB_ASSASSIN && ej != RO_JOB_ROGUE) return 0;
+    int lv = ej == RO_JOB_THIEF ? (p->job_level + 4) / 5 : 10;
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
-    int mult = (p->job_id == RO_JOB_ASSASSIN || p->job_id == RO_JOB_ROGUE) ? 4 : 3;
+    int mult = (ej == RO_JOB_ASSASSIN || ej == RO_JOB_ROGUE) ? 4 : 3;
     return lv * mult;
 }
 
@@ -1058,10 +1076,11 @@ void ro_recalc_stats(RoPlayer *p) {
         agi += 2 + p->inc_agi_lv;
     }
 
-    /* Archer / Hunter / Bard / Dancer Owl's Eye passive (+1..+10 DEX, WP-A23) */
-    if (p->job_id == RO_JOB_ARCHER || p->job_id == RO_JOB_HUNTER ||
-        p->job_id == RO_JOB_BARD   || p->job_id == RO_JOB_DANCER) {
-        int owl = p->job_id == RO_JOB_ARCHER ? (p->job_level + 4) / 5 : 10;
+    /* Archer / Hunter / Bard / Dancer (+ Transcendent) Owl's Eye passive (+1..+10 DEX, WP-A23) */
+    int ej_owl = effective_job(p->job_id);
+    if (ej_owl == RO_JOB_ARCHER || ej_owl == RO_JOB_HUNTER ||
+        ej_owl == RO_JOB_BARD   || ej_owl == RO_JOB_DANCER) {
+        int owl = ej_owl == RO_JOB_ARCHER ? (p->job_level + 4) / 5 : 10;
         if (owl < 1) owl = 1;
         if (owl > 10) owl = 10;
         dex += owl;
@@ -1158,8 +1177,9 @@ int ro_bash_hit_bonus(int bash_lv) {
 
 int ro_hp_recovery_lv(const RoPlayer *p) {
     if (!p) return 0;
-    if (p->job_id == RO_JOB_KNIGHT || p->job_id == RO_JOB_CRUSADER) return 10;
-    if (p->job_id == RO_JOB_SWORDMAN) {
+    int ej = effective_job(p->job_id);
+    if (ej == RO_JOB_KNIGHT || ej == RO_JOB_CRUSADER) return 10;
+    if (ej == RO_JOB_SWORDMAN) {
         int lv = (p->job_level + 4) / 5;
         return lv < 1 ? 1 : (lv > 10 ? 10 : lv);
     }
@@ -1168,8 +1188,9 @@ int ro_hp_recovery_lv(const RoPlayer *p) {
 
 int ro_sp_recovery_lv(const RoPlayer *p) {
     if (!p) return 0;
-    if (p->job_id == RO_JOB_WIZARD || p->job_id == RO_JOB_SAGE || p->job_id == RO_JOB_PRIEST) return 10;
-    if (p->job_id == RO_JOB_MAGE) {
+    int ej = effective_job(p->job_id);
+    if (ej == RO_JOB_WIZARD || ej == RO_JOB_SAGE || ej == RO_JOB_PRIEST) return 10;
+    if (ej == RO_JOB_MAGE) {
         int lv = (p->job_level + 4) / 5;
         return lv < 1 ? 1 : (lv > 10 ? 10 : lv);
     }
@@ -1178,17 +1199,18 @@ int ro_sp_recovery_lv(const RoPlayer *p) {
 
 int ro_double_attack_chance(const RoPlayer *p) {
     if (!p) return 0;
-    if (p->job_id != RO_JOB_THIEF && p->job_id != RO_JOB_ASSASSIN && p->job_id != RO_JOB_ROGUE) return 0;
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_THIEF && ej != RO_JOB_ASSASSIN && ej != RO_JOB_ROGUE) return 0;
     const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
     if (p->equip_weapon > 0 && (!es || es->wclass != WC_DAGGER)) return 0;
-    int lv = p->job_id == RO_JOB_THIEF ? (p->job_level + 4) / 5 : 10;
+    int lv = ej == RO_JOB_THIEF ? (p->job_level + 4) / 5 : 10;
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
     return lv * 5;
 }
 
 int ro_auto_guard_chance(const RoPlayer *p) {
-    if (!p || p->job_id != RO_JOB_CRUSADER || p->equip_shield <= 0) return 0;
+    if (!p || effective_job(p->job_id) != RO_JOB_CRUSADER || p->equip_shield <= 0) return 0;
     int lv = (p->job_level + 4) / 5;
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
@@ -1198,13 +1220,14 @@ int ro_auto_guard_chance(const RoPlayer *p) {
 
 int ro_weapon_mastery_atk(const RoPlayer *p) {
     if (!p) return 0;
-    if (p->job_id == RO_JOB_SWORDMAN) {
+    int ej = effective_job(p->job_id);
+    if (ej == RO_JOB_SWORDMAN) {
         int lv = (p->job_level + 4) / 5;
         if (lv < 1) lv = 1;
         if (lv > 10) lv = 10;
         return 4 * lv;
     }
-    if (p->job_id == RO_JOB_KNIGHT || p->job_id == RO_JOB_CRUSADER) return 40;
+    if (ej == RO_JOB_KNIGHT || ej == RO_JOB_CRUSADER) return 40;
     return 0;
 }
 
@@ -2223,7 +2246,8 @@ int ro_unequip_item(RoWorld *w, int slot) {
 int ro_cast_magnum_break(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT && p->job_id != RO_JOB_CRUSADER) {
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_SWORDMAN && ej != RO_JOB_KNIGHT && ej != RO_JOB_CRUSADER) {
         ro_msg(w, "Only Swordman/Knight/Crusader can use Magnum Break.");
         return 0;
     }
@@ -2258,7 +2282,8 @@ int ro_cast_magnum_break(RoWorld *w, int lv) {
 int ro_cast_endure(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT && p->job_id != RO_JOB_CRUSADER) {
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_SWORDMAN && ej != RO_JOB_KNIGHT && ej != RO_JOB_CRUSADER) {
         ro_msg(w, "Only Swordman/Knight/Crusader can use Endure.");
         return 0;
     }
@@ -2279,7 +2304,7 @@ int ro_cast_endure(RoWorld *w, int lv) {
 int ro_cast_twohand_quicken(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_KNIGHT) {
+    if (effective_job(p->job_id) != RO_JOB_KNIGHT) {
         ro_msg(w, "Only Knight can use Two-Hand Quicken.");
         return 0;
     }
@@ -2345,8 +2370,9 @@ static void apply_magic_hit(RoWorld *w, int target, int hits, int matk_pct, int 
 int ro_cast_bolt(RoWorld *w, int target, int ele, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_MAGE && p->job_id != RO_JOB_WIZARD &&
-        p->job_id != RO_JOB_SAGE && p->job_id != RO_JOB_SUPERNOVICE) {
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_MAGE && ej != RO_JOB_WIZARD &&
+        ej != RO_JOB_SAGE && ej != RO_JOB_SUPERNOVICE) {
         ro_msg(w, "Only Mage classes can cast Elemental Bolts.");
         return 0;
     }
@@ -2369,9 +2395,10 @@ int ro_cast_bolt(RoWorld *w, int target, int ele, int lv) {
 int ro_cast_heal(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_ACOLYTE && p->job_id != RO_JOB_PRIEST &&
-        p->job_id != RO_JOB_MONK    && p->job_id != RO_JOB_CRUSADER &&
-        p->job_id != RO_JOB_SUPERNOVICE) {
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_ACOLYTE && ej != RO_JOB_PRIEST &&
+        ej != RO_JOB_MONK    && ej != RO_JOB_CRUSADER &&
+        ej != RO_JOB_SUPERNOVICE) {
         ro_msg(w, "Cannot cast Heal.");
         return 0;
     }
@@ -2394,8 +2421,9 @@ int ro_cast_heal(RoWorld *w, int lv) {
 int ro_cast_blessing(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_ACOLYTE && p->job_id != RO_JOB_PRIEST &&
-        p->job_id != RO_JOB_MONK    && p->job_id != RO_JOB_SUPERNOVICE) {
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_ACOLYTE && ej != RO_JOB_PRIEST &&
+        ej != RO_JOB_MONK    && ej != RO_JOB_SUPERNOVICE) {
         ro_msg(w, "Cannot cast Blessing.");
         return 0;
     }
@@ -2416,8 +2444,9 @@ int ro_cast_blessing(RoWorld *w, int lv) {
 int ro_cast_inc_agi(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_ACOLYTE && p->job_id != RO_JOB_PRIEST &&
-        p->job_id != RO_JOB_MONK    && p->job_id != RO_JOB_SUPERNOVICE) {
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_ACOLYTE && ej != RO_JOB_PRIEST &&
+        ej != RO_JOB_MONK    && ej != RO_JOB_SUPERNOVICE) {
         ro_msg(w, "Cannot cast Increase AGI.");
         return 0;
     }
@@ -2438,9 +2467,10 @@ int ro_cast_inc_agi(RoWorld *w, int lv) {
 int ro_cast_double_strafe(RoWorld *w, int target, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_ARCHER && p->job_id != RO_JOB_HUNTER &&
-        p->job_id != RO_JOB_BARD   && p->job_id != RO_JOB_DANCER &&
-        p->job_id != RO_JOB_ROGUE) {
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_ARCHER && ej != RO_JOB_HUNTER &&
+        ej != RO_JOB_BARD   && ej != RO_JOB_DANCER &&
+        ej != RO_JOB_ROGUE) {
         ro_msg(w, "Cannot use Double Strafe.");
         return 0;
     }
@@ -2461,8 +2491,9 @@ int ro_cast_double_strafe(RoWorld *w, int target, int lv) {
 int ro_cast_envenom(RoWorld *w, int target, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_THIEF && p->job_id != RO_JOB_ASSASSIN &&
-        p->job_id != RO_JOB_ROGUE && p->job_id != RO_JOB_SUPERNOVICE) {
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_THIEF && ej != RO_JOB_ASSASSIN &&
+        ej != RO_JOB_ROGUE && ej != RO_JOB_SUPERNOVICE) {
         ro_msg(w, "Cannot use Envenom.");
         return 0;
     }
@@ -2485,8 +2516,9 @@ int ro_cast_envenom(RoWorld *w, int target, int lv) {
 int ro_cast_mammonite(RoWorld *w, int target, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_MERCHANT && p->job_id != RO_JOB_BLACKSMITH &&
-        p->job_id != RO_JOB_ALCHEMIST && p->job_id != RO_JOB_SUPERNOVICE) {
+    int ej = effective_job(p->job_id);
+    if (ej != RO_JOB_MERCHANT && ej != RO_JOB_BLACKSMITH &&
+        ej != RO_JOB_ALCHEMIST && ej != RO_JOB_SUPERNOVICE) {
         ro_msg(w, "Cannot use Mammonite.");
         return 0;
     }
@@ -2510,7 +2542,7 @@ int ro_cast_bowling_bash(RoWorld *w, int target, int lv) {
     (void)target;
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_KNIGHT) { ro_msg(w, "Only Knight can use Bowling Bash."); return 0; }
+    if (effective_job(p->job_id) != RO_JOB_KNIGHT) { ro_msg(w, "Only Knight can use Bowling Bash."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
     int sp_cost = 12 + lv;
@@ -2537,7 +2569,7 @@ int ro_cast_bowling_bash(RoWorld *w, int target, int lv) {
 int ro_cast_pierce(RoWorld *w, int target, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_KNIGHT) { ro_msg(w, "Only Knight can use Pierce."); return 0; }
+    if (effective_job(p->job_id) != RO_JOB_KNIGHT) { ro_msg(w, "Only Knight can use Pierce."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
     if (p->sp < 7) { ro_msg(w, "Not enough SP for Pierce (%d/7).", p->sp); return 0; }
@@ -2555,7 +2587,7 @@ int ro_cast_pierce(RoWorld *w, int target, int lv) {
 int ro_cast_holy_cross(RoWorld *w, int target, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_CRUSADER) { ro_msg(w, "Only Crusader can use Holy Cross."); return 0; }
+    if (effective_job(p->job_id) != RO_JOB_CRUSADER) { ro_msg(w, "Only Crusader can use Holy Cross."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
     int sp_cost = 10 + lv;
@@ -2576,7 +2608,7 @@ int ro_cast_holy_cross(RoWorld *w, int target, int lv) {
 int ro_cast_jupitel_thunder(RoWorld *w, int target, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_WIZARD && p->job_id != RO_JOB_SAGE) {
+    if (effective_job(p->job_id) != RO_JOB_WIZARD && effective_job(p->job_id) != RO_JOB_SAGE) {
         ro_msg(w, "Only Wizard/Sage can cast Jupitel Thunder.");
         return 0;
     }
@@ -2596,7 +2628,7 @@ int ro_cast_jupitel_thunder(RoWorld *w, int target, int lv) {
 int ro_cast_storm_gust(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_WIZARD) { ro_msg(w, "Only Wizard can cast Storm Gust."); return 0; }
+    if (effective_job(p->job_id) != RO_JOB_WIZARD) { ro_msg(w, "Only Wizard can cast Storm Gust."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
     if (p->sp < 78) { ro_msg(w, "Not enough SP for Storm Gust (%d/78).", p->sp); return 0; }
@@ -2622,7 +2654,7 @@ int ro_cast_storm_gust(RoWorld *w, int lv) {
 int ro_cast_blitz_beat(RoWorld *w, int target, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_HUNTER) { ro_msg(w, "Only Hunter can use Blitz Beat."); return 0; }
+    if (effective_job(p->job_id) != RO_JOB_HUNTER) { ro_msg(w, "Only Hunter can use Blitz Beat."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 5) lv = 5;
     int sp_cost = 10 + 3 * lv;
@@ -2651,7 +2683,7 @@ int ro_cast_blitz_beat(RoWorld *w, int target, int lv) {
 int ro_cast_kyrie(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Kyrie Eleison."); return 0; }
+    if (effective_job(p->job_id) != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Kyrie Eleison."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
     int sp_cost = 20 + (lv > 5 ? 15 : (lv - 1) * 3);
@@ -2668,7 +2700,7 @@ int ro_cast_kyrie(RoWorld *w, int lv) {
 int ro_cast_magnificat(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Magnificat."); return 0; }
+    if (effective_job(p->job_id) != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Magnificat."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 5) lv = 5;
     if (p->sp < 40) { ro_msg(w, "Not enough SP for Magnificat (%d/40).", p->sp); return 0; }
@@ -2682,7 +2714,7 @@ int ro_cast_magnificat(RoWorld *w, int lv) {
 int ro_cast_asura_strike(RoWorld *w, int target, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_MONK) { ro_msg(w, "Only Monk can use Asura Strike."); return 0; }
+    if (effective_job(p->job_id) != RO_JOB_MONK) { ro_msg(w, "Only Monk can use Asura Strike."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 5) lv = 5;
     if (p->sp <= 0) { ro_msg(w, "Need SP for Asura Strike."); return 0; }
@@ -2708,7 +2740,7 @@ int ro_cast_asura_strike(RoWorld *w, int target, int lv) {
 int ro_cast_adrenaline_rush(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_BLACKSMITH) { ro_msg(w, "Only Blacksmith can use Adrenaline Rush."); return 0; }
+    if (effective_job(p->job_id) != RO_JOB_BLACKSMITH) { ro_msg(w, "Only Blacksmith can use Adrenaline Rush."); return 0; }
     const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
     if (!es || (es->wclass != WC_AXE && es->wclass != WC_MACE)) {
         ro_msg(w, "Adrenaline Rush requires an Axe or Mace.");
@@ -2728,7 +2760,7 @@ int ro_cast_adrenaline_rush(RoWorld *w, int lv) {
 int ro_cast_sonic_blow(RoWorld *w, int target, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_ASSASSIN) { ro_msg(w, "Only Assassin can use Sonic Blow."); return 0; }
+    if (effective_job(p->job_id) != RO_JOB_ASSASSIN) { ro_msg(w, "Only Assassin can use Sonic Blow."); return 0; }
     const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
     if (!es || es->wclass != WC_KATAR) { ro_msg(w, "Sonic Blow requires a Katar."); return 0; }
     if (lv < 1) lv = 1;
@@ -2747,7 +2779,7 @@ int ro_cast_sonic_blow(RoWorld *w, int target, int lv) {
 int ro_cast_backstab(RoWorld *w, int target, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_ROGUE) { ro_msg(w, "Only Rogue can use Backstab."); return 0; }
+    if (effective_job(p->job_id) != RO_JOB_ROGUE) { ro_msg(w, "Only Rogue can use Backstab."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
     if (p->sp < 16) { ro_msg(w, "Not enough SP for Backstab (%d/16).", p->sp); return 0; }
@@ -2772,9 +2804,10 @@ int ro_use_item(RoWorld *w, int id) {
             ro_msg(w, "Need Base Level 40 to use Awakening Potion.");
             return 0;
         }
+        int ej_b = effective_job(p->job_id);
         if (id == ITEM_BERSERK_POTION && (p->level < 85 ||
-            (p->job_id != RO_JOB_SWORDMAN && p->job_id != RO_JOB_KNIGHT && p->job_id != RO_JOB_CRUSADER &&
-             p->job_id != RO_JOB_MERCHANT && p->job_id != RO_JOB_BLACKSMITH && p->job_id != RO_JOB_ALCHEMIST))) {
+            (ej_b != RO_JOB_SWORDMAN && ej_b != RO_JOB_KNIGHT && ej_b != RO_JOB_CRUSADER &&
+             ej_b != RO_JOB_MERCHANT && ej_b != RO_JOB_BLACKSMITH && ej_b != RO_JOB_ALCHEMIST))) {
             ro_msg(w, "Cannot use Berserk Potion.");
             return 0;
         }
@@ -2879,7 +2912,7 @@ int ro_use_item(RoWorld *w, int id) {
 int ro_craft_potion(RoWorld *w, int target_potion) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_ALCHEMIST) {
+    if (effective_job(p->job_id) != RO_JOB_ALCHEMIST) {
         ro_msg(w, "Only Alchemist can brew potions.");
         return 0;
     }
@@ -2917,7 +2950,7 @@ int ro_craft_potion(RoWorld *w, int target_potion) {
 int ro_craft_weapon(RoWorld *w, int weapon_id, int elem_stone) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
-    if (p->job_id != RO_JOB_BLACKSMITH) {
+    if (effective_job(p->job_id) != RO_JOB_BLACKSMITH) {
         ro_msg(w, "Only Blacksmith can forge weapons.");
         return 0;
     }
@@ -2968,8 +3001,9 @@ int ro_craft_weapon(RoWorld *w, int weapon_id, int elem_stone) {
 /* WP-A25: Merchant / Blacksmith / Alchemist / Super Novice Discount & Overcharge. */
 static int merchant_trade_lv(const RoPlayer *p) {
     if (!p) return 0;
-    if (p->job_id == RO_JOB_BLACKSMITH || p->job_id == RO_JOB_ALCHEMIST) return 10;
-    if (p->job_id == RO_JOB_MERCHANT || p->job_id == RO_JOB_SUPERNOVICE) {
+    int ej = effective_job(p->job_id);
+    if (ej == RO_JOB_BLACKSMITH || ej == RO_JOB_ALCHEMIST) return 10;
+    if (ej == RO_JOB_MERCHANT || ej == RO_JOB_SUPERNOVICE) {
         int lv = (p->job_level + 4) / 5;
         return lv < 1 ? 1 : (lv > 10 ? 10 : lv);
     }
@@ -3127,6 +3161,16 @@ int ro_toggle_sit(RoWorld *w) {
 
 int ro_npc_job_target(const RoNpc *npc, int current_job) {
     if (!npc || npc->n_shop > 0 || ro_npc_is_kafra(npc)) return -1;
+    if (has_substr_ci(npc->name, "valkyrie") || has_substr_ci(npc->name, "rebirth") ||
+        has_substr_ci(npc->name, "transcend")) {
+        int tr = (int)ro_job_transcendent((RoJobId)current_job);
+        if (tr != RO_JOB_NOVICE) return tr;
+    }
+    if (has_substr_ci(npc->name, "star gladiator")) return RO_JOB_STAR_GLADIATOR;
+    if (has_substr_ci(npc->name, "soul linker"))    return RO_JOB_SOUL_LINKER;
+    if (has_substr_ci(npc->name, "taekwon"))        return RO_JOB_TAEKWON;
+    if (has_substr_ci(npc->name, "ninja"))          return RO_JOB_NINJA;
+    if (has_substr_ci(npc->name, "gunslinger"))     return RO_JOB_GUNSLINGER;
     if (has_substr_ci(npc->name, "super novice") || has_substr_ci(npc->name, "tzerero"))
         return RO_JOB_SUPERNOVICE;
     if (has_substr_ci(npc->name, "crusader")) return RO_JOB_CRUSADER;
@@ -3179,14 +3223,19 @@ int ro_npc_job_target(const RoNpc *npc, int current_job) {
 int ro_job_change(RoWorld *w, int target_job) {
     if (!w || !ro_job_is_valid(target_job)) return 0;
     RoPlayer *p = RO_PL(w);
+    const RoJobSpec *ts = ro_job_spec((RoJobId)target_job);
     if (target_job == RO_JOB_SUPERNOVICE && p->level < 45) {
         ro_msg(w, "Need Base Level 45 to become a Super Novice (now %d).", p->level);
         return 0;
     }
+    if (ts->tier == RO_TIER_TRANS && p->level < RO_MAX_LEVEL) {
+        ro_msg(w, "Need Base Level %d to transcend to %s (now %d).", RO_MAX_LEVEL, ts->name, p->level);
+        return 0;
+    }
     if (!ro_job_can_advance((RoJobId)p->job_id, p->job_level, (RoJobId)target_job)) {
-        const RoJobSpec *ts = ro_job_spec((RoJobId)target_job);
         if (ts->base_job == (RoJobId)p->job_id && p->job_id != target_job) {
-            int req = (p->job_id == RO_JOB_NOVICE) ? RO_NOVICE_MAX_JOB_LEVEL : 40;
+            int req = (p->job_id == RO_JOB_NOVICE) ? RO_NOVICE_MAX_JOB_LEVEL
+                    : (ts->tier == RO_TIER_TRANS ? RO_CLASS_MAX_JOB_LEVEL : 40);
             ro_msg(w, "Need Job Level %d to become a %s (now %d).", req, ts->name, p->job_level);
         } else {
             ro_msg(w, "Cannot change job from %s to %s.", ro_job_name((RoJobId)p->job_id), ts->name);
@@ -3197,8 +3246,8 @@ int ro_job_change(RoWorld *w, int target_job) {
     p->job_level = 1;
     p->job_exp = 0;
     p->job_exp_next = ro_job_exp_next(p->job_id, 1);
-    if (target_job == RO_JOB_SWORDMAN && p->bash_lv < 5) p->bash_lv = 5;
-    if ((target_job == RO_JOB_KNIGHT || target_job == RO_JOB_CRUSADER) && p->bash_lv < 5) p->bash_lv = 5;
+    int ej = effective_job(target_job);
+    if ((ej == RO_JOB_SWORDMAN || ej == RO_JOB_KNIGHT || ej == RO_JOB_CRUSADER) && p->bash_lv < 5) p->bash_lv = 5;
     ro_recalc_stats(p);
     p->hp = p->max_hp;
     p->sp = p->max_sp;
