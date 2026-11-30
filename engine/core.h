@@ -110,6 +110,8 @@ enum {
 #define ITEM_AWAKENING_POTION 656     /* Awakening Potion (Lv 40+, -15% atk cd) */
 #define ITEM_BERSERK_POTION 657       /* Berserk Potion (Lv 85+, -20% atk cd) */
 /* Crafting materials & Elemental Converters (#166) */
+#define ITEM_ORIDECON 984             /* Oridecon (Lv 3/4 weapon refining & MVP drop) */
+#define ITEM_ELUNIUM 985              /* Elunium (armor refining & MVP drop) */
 #define ITEM_FLAME_HEART 994          /* Fire elemental stone */
 #define ITEM_MYSTIC_FROZEN 995        /* Water elemental stone */
 #define ITEM_ROUGH_WIND 996           /* Wind elemental stone */
@@ -339,6 +341,10 @@ typedef struct {
     int status_poison_t;           /* poison ticks remaining on monster (not saved) */
     int status_stun_t;             /* stun ticks remaining on monster (not saved) */
     int loot_item;                 /* item id swallowed by RO_MD_LOOTER monster, dropped on death */
+    int skill_cd;                  /* ticks until next boss/monster skill (not saved) */
+    int slave_summoned;            /* 1 once a boss has summoned minions this life (not saved) */
+    int is_slave;                  /* 1 if dynamically summoned by a boss (never respawns, not saved) */
+    int master_idx;                /* monster index of boss master, or -1 (not saved) */
 } RoMonster;
 
 typedef struct {
@@ -625,6 +631,7 @@ int  ro_mon_size(int mon_type);                           /* RO_SIZE_SMALL, RO_S
 int  ro_mon_element(int mon_type);                        /* RO_ELE_NEUTRAL .. RO_ELE_UNDEAD */
 int  ro_mon_race(int mon_type);                           /* RO_RACE_FORMLESS .. RO_RACE_DRAGON */
 int  ro_mon_is_boss(int mon_type);                        /* 1 if MVP boss (Osiris, Baphomet), 0 otherwise */
+int  ro_mon_apply_status(RoMonster *m, int poison_t, int stun_t); /* apply Poison/Stun (bosses are immune) */
 int  ro_ele_mod(int atk_ele, int def_ele);                /* pre-renewal elemental modifier % (0..200) */
 int  ro_weapon_size_mod(int weapon_id, int size);         /* pre-renewal weapon size modifier % (50, 75, or 100) */
 int  ro_player_atk_cd(const RoPlayer *p);                 /* player attack cooldown in ticks (ASPD + Quicken + Potions) */

@@ -1386,12 +1386,12 @@ static void sfx(RoWorld *w, int kind, int mon_type) {
 
 /* ---------------- world lifecycle ---------------- */
 
-static void spawn_monster_at(RoWorld *w, int i, int tx, int ty) {
+static void spawn_monster_def(RoWorld *w, int i, int mon_type, int tx, int ty, int is_slave, int master_idx) {
     RoMonster *m = &w->mons[i];
-    const RoMonDef *d = ro_mon_def(w->map.mon_type[i]);
+    const RoMonDef *d = ro_mon_def(mon_type);
     memset(m, 0, sizeof *m);
     m->id = i;
-    m->type = w->map.mon_type[i];
+    m->type = mon_type;
     m->pos.x = (float)(tx * RO_TILE);
     m->pos.y = (float)(ty * RO_TILE);
     m->facing = 0;
@@ -1400,10 +1400,16 @@ static void spawn_monster_at(RoWorld *w, int i, int tx, int ty) {
     m->def = d->def; m->agi = d->agi; m->vit = d->vit; m->dex = d->dex; m->luk = d->luk;
     m->mlevel = d->level;
     m->exp = d->exp;
-    m->state = RO_MON_IDLE;
+    m->state = is_slave ? RO_MON_CHASE : RO_MON_IDLE;
     m->spawn_tx = tx; m->spawn_ty = ty;
     m->wander_t = ro_rand_range(w, 120, 480);
     m->wander_dir = ro_rand_range(w, 0, 7);
+    m->is_slave = is_slave;
+    m->master_idx = master_idx;
+}
+
+static void spawn_monster_at(RoWorld *w, int i, int tx, int ty) {
+    spawn_monster_def(w, i, w->map.mon_type[i], tx, ty, 0, -1);
 }
 
 /* Script NPCs of w->map from <dir>/<map>.rnpc: the visible ones join map.npcs after the shops, then every
@@ -1661,24 +1667,61 @@ static int respawn_ticks(RoWorld *w, int i) {
     return (int)(ms / RO_TICK_MS);
 }
 
+/* Pre-renewal status application on monsters: Boss/MVP monsters are immune to Poison and Stun. */
+int ro_mon_apply_status(RoMonster *m, int poison_t, int stun_t) {
+    if (!m || m->state == RO_MON_DEAD || ro_mon_is_boss(m->type)) return 0;
+    int applied = 0;
+    if (poison_t > 0 && poison_t > m->status_poison_t) { m->status_poison_t = poison_t; applied = 1; }
+    if (stun_t > 0 && stun_t > m->status_stun_t) { m->status_stun_t = stun_t; applied = 1; }
+    return applied;
+}
+
+static int pick_mvp_reward_item(RoWorld *w) {
+    static const int POOL[] = { ITEM_YGGDRASIL_BERRY, ITEM_ORIDECON, ITEM_ELUNIUM, ITEM_ROYAL_JELLY };
+    int valid[4], n = 0;
+    for (int k = 0; k < 4; k++)
+        if (ro_item_known(POOL[k])) valid[n++] = POOL[k];
+    if (n > 0) return valid[ro_rand_range(w, 0, n - 1)];
+    return ro_item_known(ITEM_POTION) ? ITEM_POTION : 0;
+}
+
 /* Kill: base EXP, job EXP and the rAthena drop table (each entry rolls Rate/10000). RO monsters drop no zeny; it
- * comes from selling loot. Boss monsters (RO_MD_BOSS) grant +50% MVP bonus EXP (WP-A54). */
+ * comes from selling loot. Boss monsters (RO_MD_BOSS / RO_MD_MVP) grant +50% MVP bonus EXP, a guaranteed MVP
+ * reward drop, and dismiss their summoned slaves (WP-A54, #162). */
 static void ro_kill_monster(RoWorld *w, RoMonster *m) {
     const RoMonDef *d = ro_mon_def(m->type);
+    int boss = ro_mon_is_boss(m->type);
+    int midx = (int)(m - w->mons);
     m->state = RO_MON_DEAD;
-    m->respawn_cd = respawn_ticks(w, m->id);
-    w->kills++;
+    m->status_poison_t = 0;
+    m->status_stun_t = 0;
+    m->respawn_cd = m->is_slave ? 0 : respawn_ticks(w, m->id);
     sfx(w, RO_SFX_MON_DIE, m->type);
+    /* Pre-renewal RO rule: summoned boss slaves yield no EXP, drops, or kill-count credit. */
+    if (m->is_slave) {
+        ro_msg(w, "%s minion defeated.", d->name);
+        return;
+    }
+    w->kills++;
     int bexp = m->exp;
     int jexp = d->job_exp;
-    if (ro_mon_is_boss(m->type)) {
+    if (boss) {
         bexp += bexp / 2;
         jexp += jexp / 2;
-    }
-    if (ro_mon_is_boss(m->type))
+        sfx(w, RO_SFX_LEVELUP, 0);
+        int reward = pick_mvp_reward_item(w);
+        if (reward > 0) drop_item(w, reward, m->pos);
+        for (int k = 0; k < w->n_mons; k++) {
+            if (w->mons[k].is_slave && w->mons[k].master_idx == midx && w->mons[k].state != RO_MON_DEAD) {
+                w->mons[k].hp = 0;
+                w->mons[k].state = RO_MON_DEAD;
+                w->mons[k].respawn_cd = 0;
+            }
+        }
         ro_msg(w, "MVP! %s defeated! +%d EXP", d->name, bexp);
-    else
+    } else {
         ro_msg(w, "%s defeated! +%d EXP", d->name, bexp);
+    }
     for (int k = 0; k < d->n_drops; k++)
         if (ro_rand_range(w, 0, 9999) < d->drops[k].rate) drop_item(w, d->drops[k].item, m->pos);
     if (m->loot_item > 0) {
@@ -1878,7 +1921,48 @@ static void ro_monster_attack(RoWorld *w, RoMonster *m) {
     p->hp -= d;
     ro_dmg_pop(w, p->pos, d, 3);
     ro_msg(w, "%s hit you for %d", ro_mon_def(m->type)->name, d);
-    if (p->hp <= 0) ro_player_die(w);
+    if (p->hp <= 0) {
+        ro_player_die(w);
+        return;
+    }
+    /* Pre-renewal monster status infliction (#162): bosses and mid/high-level elemental monsters can apply
+     * Poison, Curse, Blind, or Stun, resisted by player VIT / LUK / INT. */
+    int boss = ro_mon_is_boss(m->type);
+    if (boss || m->mlevel >= 15) {
+        int ele = ro_mon_element(m->type);
+        int applied = 0;
+        if (ele == RO_ELE_POISON && p->status_poison_t == 0) {
+            int rate = 15 * (100 - (p->vit > 95 ? 95 : p->vit)) / 100;
+            if (rate > 0 && ro_rand_range(w, 0, 99) < rate) {
+                p->status_poison_t = 400;
+                applied = 1;
+                ro_msg(w, "%s poisoned you!", ro_mon_def(m->type)->name);
+            }
+        } else if ((ele == RO_ELE_UNDEAD || ele == RO_ELE_SHADOW) && p->status_curse_t == 0) {
+            int rate = 10 * (100 - (p->luk > 95 ? 95 : p->luk)) / 100;
+            if (rate > 0 && ro_rand_range(w, 0, 99) < rate) {
+                p->status_curse_t = 400;
+                applied = 1;
+                ro_msg(w, "%s cursed you!", ro_mon_def(m->type)->name);
+            }
+        } else if (ele == RO_ELE_SHADOW && p->status_blind_t == 0) {
+            int rate = 10 * (100 - (p->int_ > 95 ? 95 : p->int_)) / 100;
+            if (rate > 0 && ro_rand_range(w, 0, 99) < rate) {
+                p->status_blind_t = 400;
+                applied = 1;
+                ro_msg(w, "%s blinded you!", ro_mon_def(m->type)->name);
+            }
+        }
+        if (boss && p->status_stun_t == 0) {
+            int rate = 12 * (100 - (p->vit > 95 ? 95 : p->vit)) / 100;
+            if (rate > 0 && ro_rand_range(w, 0, 99) < rate) {
+                p->status_stun_t = 80;
+                applied = 1;
+                ro_msg(w, "%s stunned you!", ro_mon_def(m->type)->name);
+            }
+        }
+        if (applied) ro_recalc_stats(p);
+    }
 }
 
 /* ---------------- items, storage, refinement & cards ---------------- */
@@ -2493,7 +2577,7 @@ int ro_cast_envenom(RoWorld *w, int target, int lv) {
     RoPlayer *p = RO_PL(w);
     int ej = effective_job(p->job_id);
     if (ej != RO_JOB_THIEF && ej != RO_JOB_ASSASSIN &&
-        ej != RO_JOB_ROGUE && ej != RO_JOB_SUPERNOVICE) {
+        ej != RO_JOB_ROGUE && ej != RO_JOB_SUPERNOVICE && ej != RO_JOB_NINJA) {
         ro_msg(w, "Cannot use Envenom.");
         return 0;
     }
@@ -2509,6 +2593,8 @@ int ro_cast_envenom(RoWorld *w, int target, int lv) {
     p->weapon_ele = RO_ELE_POISON;
     ro_player_hit(w, target, 100 + 15 * lv, 15, FLAT_HIT, "Envenom");
     p->weapon_ele = prev_ele;
+    if (w->mons[target].state != RO_MON_DEAD && ro_rand_range(w, 0, 99) < 10 + 4 * lv)
+        ro_mon_apply_status(&w->mons[target], 400, 0);
     return 1;
 }
 
@@ -3652,6 +3738,103 @@ static void respawn(RoWorld *w, int i) {
     spawn_monster_at(w, i, x, y);
 }
 
+/* Boss/MVP skill AI (#162): Summon Slaves (<=65% HP), Self-Heal (<50% HP), and 5-cell AoE Slam. */
+static int pick_boss_slave_type(int boss_type) {
+    int n = ro_mon_count();
+    for (int t = 0; t < n; t++)
+        if (t != boss_type && !ro_mon_is_boss(t)) return t;
+    return 0;
+}
+
+static int ro_boss_try_skill(RoWorld *w, int idx, float dist) {
+    RoMonster *m = &w->mons[idx];
+    const RoMonDef *d = ro_mon_def(m->type);
+    if (!ro_mon_is_boss(m->type) || m->skill_cd > 0) return 0;
+    if (m->state != RO_MON_CHASE && m->state != RO_MON_ATTACK) return 0;
+    if (!(d->mode & RO_MD_CANATTACK)) return 0;
+
+    /* 1. Summon Slaves once per life below 65% HP (NPC_SUMMONSLAVE). */
+    if (!m->slave_summoned && m->max_hp > 0 && m->hp * 100 <= m->max_hp * 65) {
+        int btx = (int)((m->pos.x + 24) / RO_TILE);
+        int bty = (int)((m->pos.y + 36) / RO_TILE);
+        int stype = pick_boss_slave_type(m->type);
+        static const int OFF[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+        int spawned = 0;
+        for (int k = 0; k < 4 && spawned < 2 && w->n_mons < RO_MAX_MONSTERS; k++) {
+            int tx = btx + OFF[k][0], ty = bty + OFF[k][1];
+            if (!ro_map_walkable(w, tx, ty)) continue;
+            spawn_monster_def(w, w->n_mons, stype, tx, ty, 1, idx);
+            w->n_mons++;
+            spawned++;
+        }
+        m->slave_summoned = 1;
+        m->skill_cd = 160;
+        if (spawned > 0) ro_msg(w, "%s summoned %d minion(s)!", d->name, spawned);
+        return spawned > 0;
+    }
+
+    /* 2. Boss Self-Heal below 50% HP (AL_HEAL). */
+    if (m->max_hp > 0 && m->hp * 100 < m->max_hp * 50) {
+        int heal = m->max_hp / 10;
+        if (heal < 50) heal = 50;
+        if (m->hp + heal > m->max_hp) heal = m->max_hp - m->hp;
+        if (heal > 0) {
+            m->hp += heal;
+            m->skill_cd = 240;
+            ro_dmg_pop(w, m->pos, heal, 0);
+            sfx(w, RO_SFX_HEAL, 0);
+            ro_msg(w, "%s cast Heal (+%d HP)!", d->name, heal);
+            return 1;
+        }
+    }
+
+    /* 3. Boss 5-cell Elemental AoE Slam hitting all live players in range. */
+    float aoe_r = (float)(5 * RO_TILE);
+    if (dist <= aoe_r) {
+        int hit_any = 0;
+        int saved_pl = w->pl;
+        for (int k = 0; k < w->n_players; k++) {
+            RoPlayer *q = &w->players[k];
+            if (q->hp <= 0) continue;
+            float qdx = (q->pos.x + 24) - (m->pos.x + 24);
+            float qdy = (q->pos.y + 24) - (m->pos.y + 24);
+            if (qdx * qdx + qdy * qdy > aoe_r * aoe_r) continue;
+            w->pl = k;
+            q->sitting = 0;
+            if (q->kyrie_t > 0 && q->kyrie_hits > 0 && q->kyrie_hp > 0) {
+                int raw = (m->atk_max > 0 ? m->atk_max : 20) * 3 / 2;
+                q->kyrie_hp -= raw;
+                q->kyrie_hits--;
+                if (q->kyrie_hp <= 0 || q->kyrie_hits <= 0) {
+                    q->kyrie_t = q->kyrie_hits = q->kyrie_hp = 0;
+                }
+                hit_any = 1;
+                continue;
+            }
+            int base = m->atk_min + (m->atk_max > m->atk_min
+                ? (int)(ro_rng(w) % (uint32_t)(m->atk_max - m->atk_min)) : 0);
+            int dmg = (base * 150) / 100 - ro_pc_vit_def(w, q->def) - q->armor_def - q->mdef / 2;
+            if (q->endure_t > 0 && q->endure_hits > 0) {
+                dmg -= 5;
+                if (--q->endure_hits <= 0) q->endure_t = 0;
+            }
+            if (dmg < 1) dmg = 1;
+            q->hp -= dmg;
+            ro_dmg_pop(w, q->pos, dmg, 3);
+            if (q->hp <= 0) ro_player_die(w);
+            hit_any = 1;
+        }
+        w->pl = saved_pl;
+        if (hit_any) {
+            m->skill_cd = 180;
+            sfx(w, RO_SFX_MON_ATTACK, m->type);
+            ro_msg(w, "%s unleashed an MVP AoE attack!", d->name);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* AI by rAthena mode bits: only RO_MD_AGGRESSIVE monsters start a fight; passive ones chase after being hit
  * (ro_player_hit). Without CANMOVE a monster stays put, without CANATTACK it never attacks. Speeds and attack
  * rates come from WalkSpeed (ms per cell) and AttackDelay; ranges are in cells. */
@@ -3660,8 +3843,23 @@ static void ro_monster_tick(RoWorld *w, int i) {
     const RoMonDef *d = ro_mon_def(m->type);
 
     if (m->state == RO_MON_DEAD) {
+        if (m->is_slave) return;
         if (m->respawn_cd > 0) m->respawn_cd--;
         else respawn(w, i);
+        return;
+    }
+    if (m->status_poison_t > 0) {
+        m->status_poison_t--;
+        if ((m->status_poison_t % 40) == 0 && m->hp > 1) {
+            int pdmg = m->max_hp / 50;
+            if (pdmg < 1) pdmg = 1;
+            if (m->hp - pdmg < 1) pdmg = m->hp - 1;
+            m->hp -= pdmg;
+            ro_dmg_pop(w, m->pos, pdmg, 0);
+        }
+    }
+    if (m->status_stun_t > 0) {
+        m->status_stun_t--;
         return;
     }
     /* Target: the nearest live player, lowest index on a tie. ro_monster_attack hits RO_PL(w), so the target is
@@ -3677,10 +3875,16 @@ static void ro_monster_tick(RoWorld *w, int i) {
     w->pl = tgt;
     RoPlayer *p = RO_PL(w);
     if (m->attack_cd > 0) m->attack_cd--;
+    if (m->skill_cd > 0) m->skill_cd--;
 
     float dx = (p->pos.x + 24) - (m->pos.x + 24);
     float dy = (p->pos.y + 24) - (m->pos.y + 24);
     float dist = sqrtf(dx * dx + dy * dy);
+
+    if (ro_boss_try_skill(w, i, dist)) {
+        w->pl = me;
+        return;
+    }
 
     int can_move = (d->mode & RO_MD_CANMOVE) != 0, can_attack = (d->mode & RO_MD_CANATTACK) != 0;
     float speed = (float)(RO_TILE * RO_TICK_MS) / (float)d->walk_ms;
@@ -4197,9 +4401,12 @@ int ro_save(const RoWorld *w, const char *path) {
     }
     put_name(&io, w->save_map);
     put_u16(&io, clamp_u32(w->save_x)); put_u16(&io, clamp_u32(w->save_y));
-    put_u16(&io, clamp_u32(w->n_mons));
+    int save_nm = 0;
+    for (int i = 0; i < w->n_mons; i++) if (!w->mons[i].is_slave) save_nm++;
+    put_u16(&io, clamp_u32(save_nm));
     for (int i = 0; i < w->n_mons; i++) {
         const RoMonster *m = &w->mons[i];
+        if (m->is_slave) continue;
         put_u16(&io, clamp_u32(m->type));
         put_f32(&io, m->pos.x); put_f32(&io, m->pos.y);
         put_u32(&io, clamp_u32(m->hp));
