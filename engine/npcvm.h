@@ -62,6 +62,8 @@ int  ro_vm_start(RoWorld *w, int npc, int event);
 /* Answer the wait: NEXT/CLOSE ignore choice; MENU takes the 1-based option, or 0 to cancel (the script ends). */
 int  ro_vm_resume(RoWorld *w, int choice);
 void ro_vm_abort(RoNpcVm *vm);   /* drop the running script (map change, death) */
+/* Returns 1 once if the finished script requested Kafra storage via openstorage; clears the pending flag. */
+int  ro_vm_take_storage(RoNpcVm *vm);
 
 int  ro_vm_state(const RoNpcVm *vm);
 int  ro_vm_talker(const RoNpcVm *vm);              /* script NPC the dialog belongs to, -1 none */

@@ -171,6 +171,11 @@ test_() {
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_route engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c \
         engine/test_route.c -lm
     build/ro_route --fixture build/route_fix
+    rm -rf build/quests
+    python3 tools/gen_quest_fixture.py build/quests
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_quests engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c \
+        engine/test_quests.c -lm
+    (cd build && ./ro_quests quests/conv/maps/town.rmap)
     python3 tools/test_mob_scan.py
     python3 tools/test_ro_world.py
     python3 tools/test_world_graph.py

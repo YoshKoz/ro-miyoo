@@ -57,9 +57,14 @@ VS_LOCAL, VS_NPC, VS_TEMP, VS_CHAR, VS_ACCOUNT, VS_GLOBAL, VS_GTEMP = range(7)
 VM_COMMANDS = {
     "mes", "next", "close", "close2", "select", "prompt", "menu",
     "warp", "strcharinfo", "countitem", "delitem", "getitem", "rand", "checkweight",
-    "getexp", "percentheal", "savepoint", "enablenpc", "disablenpc", "hideonnpc", "hideoffnpc",
+    "getexp", "percentheal", "heal", "savepoint", "openstorage",
+    "enablenpc", "disablenpc", "hideonnpc", "hideoffnpc",
     "jobchange", "getskilllv", "checkquest", "setquest", "changequest", "completequest", "erasequest",
-    "isequipped", "getcharid", "playerattached", "strnpcinfo", "checkre",
+    "isequipped", "getequipisequiped", "getequipid", "getequipname", "getequiprefinerycnt",
+    "getequipisenableref", "getequipweaponlv", "getequippercentrefinery",
+    "successrefitem", "failedrefitem", "getbrokenid", "getiteminfo",
+    "checkriding", "checkfalcon", "checkcart", "gettimetick",
+    "getcharid", "playerattached", "strnpcinfo", "checkre",
     "emotion", "specialeffect", "specialeffect2", "cutin", "soundeffect", "misceffect",
     "mapannounce", "announce", "message", "dispbottom", "viewpoint", "getitemname", "compare",
 }

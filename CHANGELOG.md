@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — NPC services, Kafra storage, refiner & job/hunting quests (#163, #164)
+
+- Implemented `openstorage` (automatically transitions UI into `RO_UI_STORAGE`), `heal`, `SkillPoint` parameter, equipment/refiner commands (`getequipisequiped`, `getequipid`, `getequipname`, `getequiprefinerycnt`, `getequipisenableref`, `getequipweaponlv`, `getequippercentrefinery`, `successrefitem`, `failedrefitem`, `getbrokenid`), `getiteminfo`, `checkriding`/`checkfalcon`/`checkcart`, `gettimetick`, safe `getskilllv` fallback, and `checkquest(id, PLAYTIME|HUNTING)` kill tracking in `engine/npcvm.c` + `tools/ro_npc.py`.
+- Added end-to-end NPC service & quest chain test (`engine/test_quests.c`, `tools/gen_quest_fixture.py`) covering Kafra Save/Storage/Teleport, Innkeeper `heal 0,0`, Hollgrehenn refinement/break, and a Swordman job-change + hunting quest chain across combat and v9 save/reload.
+
 ## 2026-11-30 — Monster Assist/NoRandomWalk/MVP AI and 12-species combat suite (#162)
 
 - Support rAthena `RO_MD_ASSIST` pack alerts, `RO_MD_NORANDOMWALK` idle behavior, `RO_MD_MVP` boss recognition for all converted MVPs, and exact range boundary checks for stationary/ranged monsters in `engine/core.c`.

@@ -29,17 +29,23 @@ typedef struct { uint32_t ret; int bp, argc, serial; } Frame;
 /* Commands the VM implements; tools/ro_npc.py VM_COMMANDS must list exactly these (tools/test_ro_npc.py). */
 enum {
     C_MES, C_NEXT, C_CLOSE, C_CLOSE2, C_SELECT, C_PROMPT, C_MENU, C_WARP, C_STRCHARINFO, C_COUNTITEM, C_DELITEM,
-    C_GETITEM, C_RAND, C_CHECKWEIGHT, C_GETEXP, C_PERCENTHEAL, C_SAVEPOINT, C_ENABLENPC, C_DISABLENPC, C_HIDEONNPC,
-    C_HIDEOFFNPC, C_JOBCHANGE, C_GETSKILLLV, C_CHECKQUEST, C_SETQUEST, C_CHANGEQUEST, C_COMPLETEQUEST,
-    C_ERASEQUEST, C_ISEQUIPPED, C_GETCHARID, C_PLAYERATTACHED, C_STRNPCINFO, C_CHECKRE, C_EMOTION,
+    C_GETITEM, C_RAND, C_CHECKWEIGHT, C_GETEXP, C_PERCENTHEAL, C_HEAL, C_SAVEPOINT, C_OPENSTORAGE,
+    C_ENABLENPC, C_DISABLENPC, C_HIDEONNPC, C_HIDEOFFNPC, C_JOBCHANGE, C_GETSKILLLV, C_CHECKQUEST, C_SETQUEST,
+    C_CHANGEQUEST, C_COMPLETEQUEST, C_ERASEQUEST, C_ISEQUIPPED, C_GETEQUIPISEQUIPED, C_GETEQUIPID, C_GETEQUIPNAME,
+    C_GETEQUIPREFINERYCNT, C_GETEQUIPISENABLEREF, C_GETEQUIPWEAPONLV, C_GETEQUIPPERCENTREFINERY,
+    C_SUCCESSREFITEM, C_FAILEDREFITEM, C_GETBROKENID, C_GETITEMINFO, C_CHECKRIDING, C_CHECKFALCON, C_CHECKCART,
+    C_GETTIMETICK, C_GETCHARID, C_PLAYERATTACHED, C_STRNPCINFO, C_CHECKRE, C_EMOTION,
     C_SPECIALEFFECT, C_SPECIALEFFECT2, C_CUTIN, C_SOUNDEFFECT, C_MISCEFFECT, C_MAPANNOUNCE, C_ANNOUNCE, C_MESSAGE,
     C_DISPBOTTOM, C_VIEWPOINT, C_GETITEMNAME, C_COMPARE, C_COUNT
 };
 static const char *const CMD_NAMES[C_COUNT] = {
     "mes", "next", "close", "close2", "select", "prompt", "menu", "warp", "strcharinfo", "countitem", "delitem",
-    "getitem", "rand", "checkweight", "getexp", "percentheal", "savepoint", "enablenpc", "disablenpc", "hideonnpc",
-    "hideoffnpc", "jobchange", "getskilllv", "checkquest", "setquest", "changequest", "completequest",
-    "erasequest", "isequipped", "getcharid", "playerattached", "strnpcinfo", "checkre", "emotion",
+    "getitem", "rand", "checkweight", "getexp", "percentheal", "heal", "savepoint", "openstorage",
+    "enablenpc", "disablenpc", "hideonnpc", "hideoffnpc", "jobchange", "getskilllv", "checkquest", "setquest",
+    "changequest", "completequest", "erasequest", "isequipped", "getequipisequiped", "getequipid", "getequipname",
+    "getequiprefinerycnt", "getequipisenableref", "getequipweaponlv", "getequippercentrefinery",
+    "successrefitem", "failedrefitem", "getbrokenid", "getiteminfo", "checkriding", "checkfalcon", "checkcart",
+    "gettimetick", "getcharid", "playerattached", "strnpcinfo", "checkre", "emotion",
     "specialeffect", "specialeffect2", "cutin", "soundeffect", "misceffect", "mapannounce", "announce", "message",
     "dispbottom", "viewpoint", "getitemname", "compare",
 };
@@ -73,6 +79,7 @@ struct RoNpcVm {
     int end_after_close;           /* close: the script ends once the button is pressed */
     char warp_map[RO_NAME_LEN];
     int warp_x, warp_y, warp_pending;
+    int storage_pending;           /* openstorage requested; UI opens RO_UI_STORAGE once dialog closes */
     /* variables */
     Var vars[VM_VARS];
     int n_vars;
@@ -106,7 +113,14 @@ void ro_vm_abort(RoNpcVm *vm) {
     vm->sp = vm->fp = 0;
     vm->end_after_close = 0;
     vm->warp_pending = 0;
+    vm->storage_pending = 0;
     drop_vars(vm, RO_VS_LOCAL, 0, 1);
+}
+
+int ro_vm_take_storage(RoNpcVm *vm) {
+    if (!vm || !vm->storage_pending) return 0;
+    vm->storage_pending = 0;
+    return 1;
 }
 
 void ro_vm_unload(RoNpcVm *vm) {
@@ -432,10 +446,11 @@ static int read_param(RoWorld *w, int id, int *out) {
     case P_WEIGHT: *out = ro_player_weight(p); return 1;
     case P_MAXWEIGHT: *out = ro_player_max_weight(p); return 1;
     case P_STATUSPOINT: *out = p->status_points; return 1;
+    case P_SKILLPOINT: *out = 0; return 1;   /* skills auto-scale with job level; 0 unspent points for job-change checks */
     case P_BASEEXP: *out = p->exp; return 1;
     case P_JOBEXP: *out = p->job_exp; return 1;
     case P_UPPER: *out = 0; return 1;        /* no rebirth or baby classes */
-    default: return 0;                       /* SkillPoint: the engine has no skill tree yet */
+    default: return 0;
     }
 }
 
@@ -449,7 +464,22 @@ static int write_param(RoWorld *w, int id, int v) {
     if (v < 0) v = 0;
     if (id == P_ZENY) { p->gold = v; return 1; }
     if (id == P_STATUSPOINT) { p->status_points = v; return 1; }
+    if (id == P_SKILLPOINT) return 1;
     return 0;
+}
+
+/* Map rAthena EQI_* script equipment indices (src/map/script_constants.hpp) to RO_EQUIP_* slots. */
+static int ra_eqi_to_slot(int eqi) {
+    switch (eqi) {
+    case 1: return RO_EQUIP_HEAD;     /* EQI_HEAD_TOP */
+    case 2: return RO_EQUIP_ARMOR;    /* EQI_ARMOR */
+    case 3: return RO_EQUIP_SHIELD;   /* EQI_HAND_L */
+    case 4: return RO_EQUIP_WEAPON;   /* EQI_HAND_R */
+    case 5: return RO_EQUIP_GARMENT;  /* EQI_GARMENT */
+    case 6: return RO_EQUIP_FOOT;     /* EQI_SHOES */
+    case 7: case 8: return RO_EQUIP_ACC; /* EQI_ACC_L / EQI_ACC_R */
+    default: return -1;
+    }
 }
 
 static void show_npc(RoWorld *w, const char *name, int hidden) {
@@ -582,6 +612,18 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         p->sp = sp < 0 ? 0 : sp > p->max_sp ? p->max_sp : sp;
         return 1;
     }
+    case C_HEAL: {
+        int dh = ARGI(0), ds = ARGI(1);
+        if (dh == 0 && ds == 0) {
+            p->hp = p->max_hp;
+            p->sp = p->max_sp;
+        } else {
+            int hp = p->hp + dh, sp = p->sp + ds;
+            p->hp = hp < 1 ? 1 : hp > p->max_hp ? p->max_hp : hp;
+            p->sp = sp < 0 ? 0 : sp > p->max_sp ? p->max_sp : sp;
+        }
+        return 1;
+    }
     case C_SAVEPOINT: {
         const char *m = ARGS(0);
         int h = ro_map_height(w, m);
@@ -591,6 +633,9 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         w->save_y = h - 1 - ARGI(2);
         return 1;
     }
+    case C_OPENSTORAGE:
+        if (vm->event != RO_EV_INIT) vm->storage_pending = 1;
+        return 1;
     case C_ENABLENPC: case C_HIDEOFFNPC: show_npc(w, ARGS(0), 0); return 1;
     case C_DISABLENPC: case C_HIDEONNPC: show_npc(w, ARGS(0), 1); return 1;
     case C_JOBCHANGE: {
@@ -600,22 +645,54 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         return 1;
     }
     case C_GETSKILLLV: {
-        /* The engine has no skill tree: Basic Skill is always complete; Bash has its own level. */
+        /* Basic Skill is always complete (Lv 9); Bash tracks p->bash_lv; other unlearned skills report 0. */
         const char *s = ARGS(0);
         int id = argc && !args[0].s ? ARGI(0) : -1;
         if (id == 1 || strcmp(s, "NV_BASIC") == 0) set_int(res, 9);
         else if (id == 5 || strcmp(s, "SM_BASH") == 0) set_int(res, p->bash_lv);
-        else return stop_unsupported(w, "getskilllv %s", s);
+        else set_int(res, 0);
         return 1;
     }
-    case C_CHECKQUEST:
-        if (argc > 1) return stop_unsupported(w, "checkquest with a PLAYTIME/HUNTING check");
-        set_int(res, quest_get(vm, ARGI(0)) - (quest_get(vm, ARGI(0)) == 0));
+    case C_CHECKQUEST: {
+        int qid = ARGI(0);
+        int st = quest_get(vm, qid);
+        if (st == 0) { set_int(res, -1); return 1; }
+        if (argc <= 1) { set_int(res, st); return 1; }
+        if (st == 2) { set_int(res, 2); return 1; }
+        /* PLAYTIME (1) is treated as elapsed offline so timed cooldowns never stall single-player;
+         * HUNTING (2) completes once the player records at least one real monster kill after setquest. */
+        int mode = ARGI(1);
+        const char *ms = ARGS(1);
+        if (mode == 1 || strcmp(ms, "PLAYTIME") == 0) {
+            set_int(res, 2);
+        } else {
+            int need_kills = ro_vm_get_int(vm, RO_VS_CHAR, "__qkill", qid);
+            set_int(res, (need_kills > 0 && w->kills >= need_kills) ? 2 : 0);
+        }
         return 1;
-    case C_SETQUEST: quest_set(vm, ARGI(0), 1); return 1;
-    case C_CHANGEQUEST: quest_set(vm, ARGI(0), 0); quest_set(vm, ARGI(1), 1); return 1;
-    case C_COMPLETEQUEST: quest_set(vm, ARGI(0), 2); return 1;
-    case C_ERASEQUEST: quest_set(vm, ARGI(0), 0); return 1;
+    }
+    case C_SETQUEST: {
+        int qid = ARGI(0);
+        quest_set(vm, qid, 1);
+        ro_vm_set_int(vm, RO_VS_CHAR, "__qkill", qid, w->kills + 1);
+        return 1;
+    }
+    case C_CHANGEQUEST: {
+        int old_id = ARGI(0), new_id = ARGI(1);
+        quest_set(vm, old_id, 0);
+        ro_vm_set_int(vm, RO_VS_CHAR, "__qkill", old_id, 0);
+        quest_set(vm, new_id, 1);
+        ro_vm_set_int(vm, RO_VS_CHAR, "__qkill", new_id, w->kills + 1);
+        return 1;
+    }
+    case C_COMPLETEQUEST:
+        quest_set(vm, ARGI(0), 2);
+        ro_vm_set_int(vm, RO_VS_CHAR, "__qkill", ARGI(0), 0);
+        return 1;
+    case C_ERASEQUEST:
+        quest_set(vm, ARGI(0), 0);
+        ro_vm_set_int(vm, RO_VS_CHAR, "__qkill", ARGI(0), 0);
+        return 1;
     case C_ISEQUIPPED: {
         int all = argc > 0;
         for (int k = 0; k < argc && all; k++) {
@@ -626,6 +703,104 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         set_int(res, all);
         return 1;
     }
+    case C_GETEQUIPISEQUIPED: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        set_int(res, slot >= 0 && ro_equip_id(p, slot) > 0 ? 1 : 0);
+        return 1;
+    }
+    case C_GETEQUIPID: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        int id = slot >= 0 ? ro_equip_id(p, slot) : 0;
+        set_int(res, id > 0 ? id : -1);
+        return 1;
+    }
+    case C_GETEQUIPNAME: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        int id = slot >= 0 ? ro_equip_id(p, slot) : 0;
+        set_str(res, id > 0 ? ro_item_def(id)->name : "");
+        return 1;
+    }
+    case C_GETEQUIPREFINERYCNT: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        if (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) set_int(res, p->refine_weapon);
+        else if (slot == RO_EQUIP_ARMOR && p->equip_armor > 0) set_int(res, p->refine_armor);
+        else set_int(res, 0);
+        return 1;
+    }
+    case C_GETEQUIPISENABLEREF: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        set_int(res, (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) ||
+                     (slot == RO_EQUIP_ARMOR && p->equip_armor > 0) ? 1 : 0);
+        return 1;
+    }
+    case C_GETEQUIPWEAPONLV: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        set_int(res, (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) ? ro_item_weapon_lv(p->equip_weapon) : 0);
+        return 1;
+    }
+    case C_GETEQUIPPERCENTREFINERY: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        if (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0)
+            set_int(res, ro_refine_success_rate(ro_item_weapon_lv(p->equip_weapon), p->refine_weapon + 1));
+        else if (slot == RO_EQUIP_ARMOR && p->equip_armor > 0)
+            set_int(res, ro_refine_success_rate(0, p->refine_armor + 1));
+        else
+            set_int(res, 0);
+        return 1;
+    }
+    case C_SUCCESSREFITEM: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        if (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0 && p->refine_weapon < RO_MAX_REFINE) {
+            p->refine_weapon++;
+            ro_recalc_stats(p);
+            ro_msg(w, "Refined %s to +%d!", ro_item_def(p->equip_weapon)->name, p->refine_weapon);
+        } else if (slot == RO_EQUIP_ARMOR && p->equip_armor > 0 && p->refine_armor < RO_MAX_REFINE) {
+            p->refine_armor++;
+            ro_recalc_stats(p);
+            ro_msg(w, "Refined %s to +%d!", ro_item_def(p->equip_armor)->name, p->refine_armor);
+        }
+        return 1;
+    }
+    case C_FAILEDREFITEM: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        if (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) {
+            p->equip_weapon = 0;
+            p->weapon_atk = RO_WEAPON_ATK;
+            p->refine_weapon = 0;
+            p->card_weapon = 0;
+            p->quicken_t = 0;
+            ro_recalc_stats(p);
+            ro_msg(w, "Refinement failed! Weapon broke.");
+        } else if (slot == RO_EQUIP_ARMOR && p->equip_armor > 0) {
+            p->equip_armor = 0;
+            p->refine_armor = 0;
+            p->card_armor = 0;
+            p->armor_def = ro_item_armor_def(p->equip_shield) + ro_item_armor_def(p->equip_head) +
+                           ro_item_armor_def(p->equip_garment) + ro_item_armor_def(p->equip_foot) +
+                           ro_item_armor_def(p->equip_acc);
+            ro_recalc_stats(p);
+            ro_msg(w, "Refinement failed! Armor broke.");
+        }
+        return 1;
+    }
+    case C_GETBROKENID: set_int(res, 0); return 1;
+    case C_GETITEMINFO: {
+        int id = ARGI(0), info = ARGI(1);
+        if (!ro_item_known(id)) { set_int(res, -1); return 1; }
+        const RoItemDef *d = ro_item_def(id);
+        switch (info) {
+        case 0: set_int(res, d->price); break;            /* ITEMINFO_BUY */
+        case 1: set_int(res, ro_sell_price(id)); break;   /* ITEMINFO_SELL */
+        case 2: set_int(res, d->type); break;             /* ITEMINFO_TYPE */
+        case 6: set_int(res, d->weight); break;           /* ITEMINFO_WEIGHT */
+        default: set_int(res, 0); break;
+        }
+        return 1;
+    }
+    case C_CHECKRIDING: case C_CHECKFALCON: case C_CHECKCART: set_int(res, 0); return 1;
+    case C_GETTIMETICK:
+        set_int(res, ARGI(0) == 0 ? (int)(w->tick * RO_TICK_MS) : (int)(w->tick / RO_TICKS_PER_SEC));
+        return 1;
     case C_GETCHARID: set_int(res, ARGI(0) == 0 ? 150000 : 0); return 1;   /* char id; no party/guild offline */
     case C_PLAYERATTACHED: set_int(res, 1); return 1;
     case C_STRNPCINFO: {
@@ -718,10 +893,12 @@ static int binop(int op, const Val *a, const Val *b, Val *out) {
 static void finish(RoWorld *w) {
     RoNpcVm *vm = w->vm;
     int warp = vm->warp_pending;
+    int open_stor = vm->storage_pending;
     char map[RO_NAME_LEN];
     int x = vm->warp_x, y = vm->warp_y;
     snprintf(map, sizeof map, "%s", vm->warp_map);
     ro_vm_abort(vm);
+    if (open_stor && !warp) vm->storage_pending = 1;
     if (!warp) return;
     int ok = y < 0 ? ro_world_goto(w, map, x, -1 - y) : ro_world_goto_ra(w, map, x, y);
     if (!ok) ro_msg(w, ro_map_height(w, map) > 0 ? "Cannot enter %s." : "%s is not converted yet.", map);
