@@ -39,6 +39,12 @@ static const RoItemDef ITEM_BUILTIN[] = {
     { ITEM_POTION_WHITE, "White Potion", RO_ITEM_HEALING, 325, 405, 0, 0, 1200, 150 },
     { ITEM_BLUE_POTION, "Blue Potion", RO_ITEM_HEALING, 0, 0, 40, 60, 5000, 150 },
     { ITEM_GREEN_POTION, "Green Potion", RO_ITEM_HEALING, 0, 0, 0, 0, 40, 70 },
+    { ITEM_RED_HERB, "Red Herb", RO_ITEM_HEALING, 18, 28, 0, 0, 18, 30 },
+    { ITEM_YELLOW_HERB, "Yellow Herb", RO_ITEM_HEALING, 38, 58, 0, 0, 40, 50 },
+    { ITEM_WHITE_HERB, "White Herb", RO_ITEM_HEALING, 75, 115, 0, 0, 120, 70 },
+    { ITEM_BLUE_HERB, "Blue Herb", RO_ITEM_HEALING, 0, 0, 15, 30, 60, 70 },
+    { ITEM_HOLY_WATER, "Holy Water", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 30 },
+    { ITEM_PANACEA, "Panacea", RO_ITEM_HEALING, 0, 0, 0, 0, 500, 100 },
     { ITEM_ROYAL_JELLY, "Royal Jelly", RO_ITEM_HEALING, 325, 405, 40, 60, 7000, 150 },
     { ITEM_FLY_WING, "Fly Wing", RO_ITEM_USABLE, 0, 0, 0, 0, 60, 50 },
     { ITEM_BUTTERFLY_WING, "Butterfly Wing", RO_ITEM_USABLE, 0, 0, 0, 0, 300, 50 },
@@ -47,6 +53,19 @@ static const RoItemDef ITEM_BUILTIN[] = {
     { ITEM_CONCENTRATION_POTION, "Concentration Potion", RO_ITEM_USABLE, 0, 0, 0, 0, 800, 100 },
     { ITEM_AWAKENING_POTION, "Awakening Potion", RO_ITEM_USABLE, 0, 0, 0, 0, 1500, 150 },
     { ITEM_BERSERK_POTION, "Berserk Potion", RO_ITEM_USABLE, 0, 0, 0, 0, 3000, 200 },
+    { ITEM_FLAME_HEART, "Flame Heart", RO_ITEM_ETC, 0, 0, 0, 0, 3000, 300 },
+    { ITEM_MYSTIC_FROZEN, "Mystic Frozen", RO_ITEM_ETC, 0, 0, 0, 0, 3000, 300 },
+    { ITEM_ROUGH_WIND, "Rough Wind", RO_ITEM_ETC, 0, 0, 0, 0, 3000, 300 },
+    { ITEM_GREAT_NATURE, "Great Nature", RO_ITEM_ETC, 0, 0, 0, 0, 3000, 300 },
+    { ITEM_IRON, "Iron", RO_ITEM_ETC, 0, 0, 0, 0, 100, 50 },
+    { ITEM_STEEL, "Steel", RO_ITEM_ETC, 0, 0, 0, 0, 1000, 100 },
+    { ITEM_EMPTY_POTION_BOTTLE, "Empty Potion Bottle", RO_ITEM_ETC, 0, 0, 0, 0, 10, 10 },
+    { ITEM_MEDICINE_BOWL, "Medicine Bowl", RO_ITEM_ETC, 0, 0, 0, 0, 8, 10 },
+    { ITEM_CURSED_WATER, "Cursed Water", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 30 },
+    { ITEM_CONV_FIRE, "Fire Converter", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 10 },
+    { ITEM_CONV_WATER, "Water Converter", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 10 },
+    { ITEM_CONV_EARTH, "Earth Converter", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 10 },
+    { ITEM_CONV_WIND, "Wind Converter", RO_ITEM_USABLE, 0, 0, 0, 0, 20, 10 },
     { ITEM_KNIFE, "Knife", RO_ITEM_WEAPON, 0, 0, 0, 0, 50, 400 },
     { ITEM_CUTTER, "Cutter", RO_ITEM_WEAPON, 0, 0, 0, 0, 1250, 500 },
     { ITEM_MAIN_GAUCHE, "Main Gauche", RO_ITEM_WEAPON, 0, 0, 0, 0, 2400, 600 },
@@ -129,13 +148,23 @@ static const RoItemDef ITEM_BUILTIN[] = {
     { ITEM_PORING_CARD, "Poring Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
     { ITEM_FABRE_CARD, "Fabre Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
     { ITEM_PUPA_CARD, "Pupa Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_DROPS_CARD, "Drops Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
     { ITEM_LUNATIC_CARD, "Lunatic Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_WILLOW_CARD, "Willow Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_PICKY_CARD, "Picky Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
     { ITEM_ROCKER_CARD, "Rocker Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
     { ITEM_SPORE_CARD, "Spore Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
     { ITEM_THIEF_BUG_CARD, "Thief Bug Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
     { ITEM_ANDRE_CARD, "Andre Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
     { ITEM_HYDRA_CARD, "Hydra Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_MANDRAGORA_CARD, "Mandragora Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_VADON_CARD, "Vadon Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_DRAINLIAR_CARD, "Drainliar Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_KAHO_CARD, "Kaho Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
     { ITEM_SKEL_WORKER_CARD, "Skeleton Worker Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_DESERT_WOLF_CARD, "Desert Wolf Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_PECO_PECO_CARD, "Peco Peco Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
+    { ITEM_MINOROUS_CARD, "Minorous Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 },
 };
 static const RoItemDef ITEM_UNKNOWN = { 0, "Unknown Item", RO_ITEM_OTHER, 0, 0, 0, 0, 0, 0 };
 
@@ -415,12 +444,22 @@ int ro_mon_card_id(int mon_type) {
     case 1002: return ITEM_PORING_CARD;
     case 1007: return ITEM_FABRE_CARD;
     case 1008: return ITEM_PUPA_CARD;
-    case 1063: return ITEM_LUNATIC_CARD;
-    case 1052: return ITEM_ROCKER_CARD;
+    case 1010: return ITEM_WILLOW_CARD;
     case 1014: return ITEM_SPORE_CARD;
+    case 1019: return ITEM_PECO_PECO_CARD;
+    case 1020: return ITEM_MANDRAGORA_CARD;
+    case 1049: return ITEM_PICKY_CARD;
     case 1051:
     case 1053:
     case 1054: return ITEM_THIEF_BUG_CARD;
+    case 1052: return ITEM_ROCKER_CARD;
+    case 1063: return ITEM_LUNATIC_CARD;
+    case 1066: return ITEM_VADON_CARD;
+    case 1072: return ITEM_KAHO_CARD;
+    case 1106: return ITEM_DESERT_WOLF_CARD;
+    case 1111: return ITEM_DRAINLIAR_CARD;
+    case 1113: return ITEM_DROPS_CARD;
+    case 1149: return ITEM_MINOROUS_CARD;
     default:   return 0;
     }
 }
@@ -994,9 +1033,11 @@ void ro_recalc_stats(RoPlayer *p) {
         dex += owl;
     }
 
-    /* Compounded card stat bonuses (WP-A43) */
+    /* Compounded card stat bonuses (WP-A43, #166) */
     if (p->card_armor == ITEM_PORING_CARD) luk += 2;
     if (p->card_weapon == ITEM_FABRE_CARD) vit += 1;
+    if (p->card_weapon == ITEM_DROPS_CARD) dex += 1;
+    if (p->card_armor == ITEM_PICKY_CARD) str += 1;
     if (p->card_armor == ITEM_ROCKER_CARD) dex += 1;
     if (p->card_armor == ITEM_SPORE_CARD) vit += 2;
     if (p->card_armor == ITEM_THIEF_BUG_CARD) agi += 1;
@@ -1010,15 +1051,19 @@ void ro_recalc_stats(RoPlayer *p) {
     if (p->equip_acc == ITEM_CLIP) p->max_sp += 10;
     if (p->card_armor == ITEM_PUPA_CARD) p->max_hp += 700;
     if (p->card_weapon == ITEM_FABRE_CARD) p->max_hp += 100;
+    if (p->card_armor == ITEM_WILLOW_CARD) p->max_sp += 80;
+    if (p->card_armor == ITEM_PECO_PECO_CARD) p->max_hp += p->max_hp / 10;
 
     int dstr = str / 10;
     p->atk = str + dstr * dstr + dex / 5 + luk / 5;
     if (p->card_armor == ITEM_PORING_CARD) p->flee2 = luk + 10 + 10;
     else if (p->card_weapon == ITEM_LUNATIC_CARD) p->flee2 = luk + 10 + 10;
     else p->flee2 = luk + 10;
+    if (p->card_armor == ITEM_PICKY_CARD) p->atk += 10;
     if (p->card_armor == ITEM_ROCKER_CARD) p->atk += 5;
     if (p->card_weapon == ITEM_ANDRE_CARD) p->atk += 20;
-    if (p->card_weapon == ITEM_SKEL_WORKER_CARD) p->atk += 5;
+    if (p->card_weapon == ITEM_SKEL_WORKER_CARD || p->card_weapon == ITEM_DESERT_WOLF_CARD ||
+        p->card_weapon == ITEM_MINOROUS_CARD) p->atk += 5;
     if (p->status_curse_t > 0) p->atk = (p->atk * 75) / 100;
 
     /* Pre-renewal MATK & soft MDEF (WP-A16) */
@@ -1035,7 +1080,7 @@ void ro_recalc_stats(RoPlayer *p) {
     p->mdef = intel + vit / 2;
 
     p->def = vit;
-    p->hit = p->level + dex;
+    p->hit = p->level + dex + (p->card_weapon == ITEM_DROPS_CARD ? 3 : 0);
     p->flee = p->level + agi + ro_improve_dodge_bonus(p);
     if (p->status_blind_t > 0) {
         p->hit = (p->hit * 75) / 100;
@@ -1686,10 +1731,19 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, e
         int emod = ro_ele_mod(p->weapon_ele, ro_mon_element(m->type));
         d = (d * emod) / 100;
     }
-    /* Racial / Size card modifiers (WP-A44) */
+    /* Racial / Size / Elemental card modifiers (WP-A44, #166) */
     if (p->card_weapon == ITEM_SKEL_WORKER_CARD && ro_mon_size(m->type) == RO_SIZE_MEDIUM)
         d = (d * 115) / 100;
+    if (p->card_weapon == ITEM_DESERT_WOLF_CARD && ro_mon_size(m->type) == RO_SIZE_SMALL)
+        d = (d * 115) / 100;
+    if (p->card_weapon == ITEM_MINOROUS_CARD && ro_mon_size(m->type) == RO_SIZE_LARGE)
+        d = (d * 115) / 100;
     if (p->card_weapon == ITEM_HYDRA_CARD && ro_mon_race(m->type) == RO_RACE_DEMIHUMAN)
+        d = (d * 120) / 100;
+    if ((p->card_weapon == ITEM_MANDRAGORA_CARD && ro_mon_element(m->type) == RO_ELE_WIND) ||
+        (p->card_weapon == ITEM_VADON_CARD      && ro_mon_element(m->type) == RO_ELE_FIRE) ||
+        (p->card_weapon == ITEM_DRAINLIAR_CARD  && ro_mon_element(m->type) == RO_ELE_WATER) ||
+        (p->card_weapon == ITEM_KAHO_CARD       && ro_mon_element(m->type) == RO_ELE_EARTH))
         d = (d * 120) / 100;
     /* Thief / Assassin / Rogue Double Attack on normal attack with dagger (WP-A24) */
     int dbl = 0;
@@ -1930,17 +1984,18 @@ int ro_refine_equip(RoWorld *w, int slot) {
     return 0;
 }
 
-/* Card compounding (WP-A42): weapon cards vs armor cards. */
+/* Card compounding (WP-A42, #166): weapon cards vs armor cards. */
 static int is_weapon_card(int card_id) {
-    return card_id == ITEM_FABRE_CARD || card_id == ITEM_LUNATIC_CARD ||
-           card_id == ITEM_HYDRA_CARD || card_id == ITEM_SKEL_WORKER_CARD ||
-           card_id == ITEM_ANDRE_CARD;
+    return card_id == ITEM_FABRE_CARD || card_id == ITEM_DROPS_CARD || card_id == ITEM_LUNATIC_CARD ||
+           card_id == ITEM_ANDRE_CARD || card_id == ITEM_HYDRA_CARD || card_id == ITEM_MANDRAGORA_CARD ||
+           card_id == ITEM_VADON_CARD || card_id == ITEM_DRAINLIAR_CARD || card_id == ITEM_KAHO_CARD ||
+           card_id == ITEM_SKEL_WORKER_CARD || card_id == ITEM_DESERT_WOLF_CARD || card_id == ITEM_MINOROUS_CARD;
 }
 
 static int is_armor_card(int card_id) {
-    return card_id == ITEM_PORING_CARD || card_id == ITEM_PUPA_CARD ||
-           card_id == ITEM_ROCKER_CARD || card_id == ITEM_SPORE_CARD ||
-           card_id == ITEM_THIEF_BUG_CARD;
+    return card_id == ITEM_PORING_CARD || card_id == ITEM_PUPA_CARD || card_id == ITEM_WILLOW_CARD ||
+           card_id == ITEM_PICKY_CARD || card_id == ITEM_ROCKER_CARD || card_id == ITEM_SPORE_CARD ||
+           card_id == ITEM_THIEF_BUG_CARD || card_id == ITEM_PECO_PECO_CARD;
 }
 
 int ro_compound_card(RoWorld *w, int card_id) {
@@ -2711,13 +2766,32 @@ int ro_use_item(RoWorld *w, int id) {
             ro_msg(w, "Used Berserk Potion (+20%% ASPD)!");
             return 1;
         }
+        if (id == ITEM_HOLY_WATER) {
+            p->status_curse_t = 0;
+            ro_recalc_stats(p);
+            sfx(w, RO_SFX_HEAL, 0);
+            ro_msg(w, "Used Holy Water. Cured Curse!");
+            return 1;
+        }
+        if (id == ITEM_CONV_FIRE || id == ITEM_CONV_WATER || id == ITEM_CONV_EARTH ||
+            id == ITEM_CONV_WIND || id == ITEM_CURSED_WATER) {
+            int ele = id == ITEM_CONV_FIRE ? RO_ELE_FIRE
+                    : id == ITEM_CONV_WATER ? RO_ELE_WATER
+                    : id == ITEM_CONV_EARTH ? RO_ELE_EARTH
+                    : id == ITEM_CONV_WIND ? RO_ELE_WIND : RO_ELE_SHADOW;
+            p->weapon_ele = ele;
+            sfx(w, RO_SFX_HEAL, 0);
+            ro_msg(w, "Endowed weapon with %s!", d->name);
+            return 1;
+        }
         return 1;
     }
     if (d->type != RO_ITEM_HEALING || !ro_inv_take(p, id)) return 0;
-    if (id == ITEM_GREEN_POTION || id == ITEM_ROYAL_JELLY) {
+    if (id == ITEM_GREEN_POTION || id == ITEM_ROYAL_JELLY || id == ITEM_PANACEA) {
         p->status_poison_t = 0;
         p->status_blind_t = 0;
-        if (id == ITEM_ROYAL_JELLY) p->status_curse_t = 0;
+        if (id == ITEM_ROYAL_JELLY || id == ITEM_PANACEA) p->status_curse_t = 0;
+        if (id == ITEM_PANACEA) p->status_stun_t = 0;
         ro_recalc_stats(p);
     }
     if (id == ITEM_YGGDRASIL_BERRY) {
@@ -2742,9 +2816,100 @@ int ro_use_item(RoWorld *w, int id) {
     p->sp = p->sp + sp > p->max_sp ? p->max_sp : p->sp + sp;
     sfx(w, RO_SFX_HEAL, 0);
     if (id == ITEM_GREEN_POTION) ro_msg(w, "Used Green Potion. Cured Poison/Blind!");
+    else if (id == ITEM_PANACEA) ro_msg(w, "Used Panacea. Cured all ailments!");
     else if (sp && !hp) ro_msg(w, "Used %s. +%d SP", d->name, sp);
     else ro_msg(w, "Used %s. +%d HP", d->name, hp);
     return 1;
+}
+
+/* Pre-renewal crafting (#166): Alchemist AM_PHARMACY & Blacksmith Weapon Forging. */
+int ro_craft_potion(RoWorld *w, int target_potion) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_ALCHEMIST) {
+        ro_msg(w, "Only Alchemist can brew potions.");
+        return 0;
+    }
+    int herb = 0, base_rate = 0;
+    switch (target_potion) {
+    case ITEM_POTION:       herb = ITEM_RED_HERB;    base_rate = 60; break;
+    case ITEM_POTION_HIGH:  herb = ITEM_YELLOW_HERB; base_rate = 55; break;
+    case ITEM_POTION_WHITE: herb = ITEM_WHITE_HERB;  base_rate = 50; break;
+    case ITEM_BLUE_POTION:  herb = ITEM_BLUE_HERB;   base_rate = 45; break;
+    default: return 0;
+    }
+    if (ro_inv_count(p, ITEM_MEDICINE_BOWL) < 1 ||
+        ro_inv_count(p, ITEM_EMPTY_POTION_BOTTLE) < 1 ||
+        ro_inv_count(p, herb) < 1) {
+        ro_msg(w, "Missing Pharmacy materials (Medicine Bowl, Empty Bottle, Herb).");
+        return 0;
+    }
+    ro_inv_take(p, ITEM_MEDICINE_BOWL);
+    ro_inv_take(p, ITEM_EMPTY_POTION_BOTTLE);
+    ro_inv_take(p, herb);
+    RoJobStatBonus jb = ro_job_bonus_stats((RoJobId)p->job_id, p->job_level);
+    int rate = base_rate + (p->job_level * 2 + (p->dex + jb.dex) + (p->luk + jb.luk) + (p->int_ + jb.intel) / 2) / 10;
+    if (rate < 5) rate = 5;
+    if (rate > 95) rate = 95;
+    if (ro_rand_range(w, 0, 99) < rate) {
+        ro_inv_add(p, target_potion, 1);
+        sfx(w, RO_SFX_LEVELUP, 0);
+        ro_msg(w, "Brewed %s!", ro_item_def(target_potion)->name);
+        return 1;
+    }
+    ro_msg(w, "Pharmacy brewing failed.");
+    return -1;
+}
+
+int ro_craft_weapon(RoWorld *w, int weapon_id, int elem_stone) {
+    if (!w) return 0;
+    RoPlayer *p = RO_PL(w);
+    if (p->job_id != RO_JOB_BLACKSMITH) {
+        ro_msg(w, "Only Blacksmith can forge weapons.");
+        return 0;
+    }
+    int ore = 0, ore_n = 0, base_rate = 0;
+    switch (weapon_id) {
+    case ITEM_SWORD:      ore = ITEM_IRON;  ore_n = 2; base_rate = 65; break;
+    case ITEM_AXE:        ore = ITEM_IRON;  ore_n = 2; base_rate = 65; break;
+    case ITEM_CLUB:       ore = ITEM_IRON;  ore_n = 2; base_rate = 65; break;
+    case ITEM_BLADE:      ore = ITEM_STEEL; ore_n = 3; base_rate = 55; break;
+    case ITEM_KATANA:     ore = ITEM_STEEL; ore_n = 3; base_rate = 55; break;
+    case ITEM_BATTLE_AXE: ore = ITEM_STEEL; ore_n = 3; base_rate = 55; break;
+    default: return 0;
+    }
+    int ele = RO_ELE_NEUTRAL;
+    if (elem_stone != 0) {
+        if (elem_stone == ITEM_FLAME_HEART) ele = RO_ELE_FIRE;
+        else if (elem_stone == ITEM_MYSTIC_FROZEN) ele = RO_ELE_WATER;
+        else if (elem_stone == ITEM_ROUGH_WIND) ele = RO_ELE_WIND;
+        else if (elem_stone == ITEM_GREAT_NATURE) ele = RO_ELE_EARTH;
+        else return 0;
+        if (ro_inv_count(p, elem_stone) < 1) {
+            ro_msg(w, "Missing elemental stone %s.", ro_item_def(elem_stone)->name);
+            return 0;
+        }
+    }
+    if (ro_inv_count(p, ore) < ore_n) {
+        ro_msg(w, "Need %d x %s to forge %s.", ore_n, ro_item_def(ore)->name, ro_item_def(weapon_id)->name);
+        return 0;
+    }
+    for (int i = 0; i < ore_n; i++) ro_inv_take(p, ore);
+    if (elem_stone != 0) ro_inv_take(p, elem_stone);
+    RoJobStatBonus jb = ro_job_bonus_stats((RoJobId)p->job_id, p->job_level);
+    int penalty = ele != RO_ELE_NEUTRAL ? 15 : 0;
+    int rate = base_rate - penalty + (p->job_level * 2 + (p->dex + jb.dex) + (p->luk + jb.luk)) / 10;
+    if (rate < 5) rate = 5;
+    if (rate > 95) rate = 95;
+    if (ro_rand_range(w, 0, 99) < rate) {
+        ro_inv_add(p, weapon_id, 1);
+        if (ele != RO_ELE_NEUTRAL) p->weapon_ele = ele;
+        sfx(w, RO_SFX_LEVELUP, 0);
+        ro_msg(w, "Forged %s!", ro_item_def(weapon_id)->name);
+        return 1;
+    }
+    ro_msg(w, "Weapon forging failed.");
+    return -1;
 }
 
 /* WP-A25: Merchant / Blacksmith / Alchemist / Super Novice Discount & Overcharge. */
