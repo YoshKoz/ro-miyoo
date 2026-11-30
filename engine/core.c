@@ -324,8 +324,10 @@ static const RoEquipSpec *find_equip_spec(int id) {
 }
 
 static RoMonDef g_mon[RO_MAX_MOB_DEFS];
+static int16_t g_mon_lut[65536];           /* mob_id -> index in g_mon, or -1 */
 static int g_nmon = -1;                    /* -1 = built-in tables */
 static RoItemDef g_item[RO_MAX_ITEM_DEFS];
+static int16_t g_item_lut[65536];          /* item_id -> index in g_item, or -1 */
 static int g_nitem = -1;
 
 void ro_db_reset(void) { g_nmon = -1; g_nitem = -1; }
@@ -338,16 +340,22 @@ const RoMonDef *ro_mon_def(int type) {
 }
 
 int ro_mon_index(int mob_id) {
-    for (int i = 0; i < ro_mon_count(); i++)
-        if (ro_mon_def(i)->id == mob_id) return i;
+    if (mob_id <= 0 || mob_id > 65535) return -1;
+    if (g_nmon >= 0) return (int)g_mon_lut[mob_id];
+    for (int i = 0; i < MON_BUILTIN_COUNT; i++)
+        if (MON_BUILTIN[i].id == mob_id) return i;
     return -1;
 }
 
 const RoItemDef *ro_item_def(int id) {
-    const RoItemDef *t = g_nitem < 0 ? ITEM_BUILTIN : g_item;
-    int n = g_nitem < 0 ? (int)(sizeof ITEM_BUILTIN / sizeof ITEM_BUILTIN[0]) : g_nitem;
+    if (id <= 0 || id > 65535) return &ITEM_UNKNOWN;
+    if (g_nitem >= 0) {
+        int idx = (int)g_item_lut[id];
+        return idx >= 0 ? &g_item[idx] : &ITEM_UNKNOWN;
+    }
+    int n = (int)(sizeof ITEM_BUILTIN / sizeof ITEM_BUILTIN[0]);
     for (int i = 0; i < n; i++)
-        if (t[i].id == id) return &t[i];
+        if (ITEM_BUILTIN[i].id == id) return &ITEM_BUILTIN[i];
     return &ITEM_UNKNOWN;
 }
 
@@ -458,32 +466,48 @@ static int get_name(char *dst, const uint8_t *src, int n, int file_safe) {
 #define ITEM_REC 41
 
 int ro_db_parse(const uint8_t *mb, long ml, const uint8_t *ib, long il) {
-    static RoMonDef mon[RO_MAX_MOB_DEFS];
-    static RoItemDef item[RO_MAX_ITEM_DEFS];
     if (!mb || !ib || ml < 6 || il < 6 || memcmp(mb, "RMOB", 4) != 0 || memcmp(ib, "RITM", 4) != 0) return 0;
     int nm = (int)rd16(mb + 4), ni = (int)rd16(ib + 4);
     if (nm < 1 || nm > RO_MAX_MOB_DEFS || ni < 1 || ni > RO_MAX_ITEM_DEFS) return 0;
     if (ml != 6 + (long)nm * MOB_REC || il != 6 + (long)ni * ITEM_REC) return 0;
-    for (int i = 0; i < ni; i++) {
+    /* Staging buffers allocated only at startup/DB load so failed parses keep the active DB intact
+     * without doubling permanent static BSS on 128 MB handhelds. */
+    RoMonDef *mon = (RoMonDef *)malloc((size_t)nm * sizeof *mon);
+    RoItemDef *item = (RoItemDef *)malloc((size_t)ni * sizeof *item);
+    int16_t *item_lut = (int16_t *)malloc(65536 * sizeof *item_lut);
+    int16_t *mon_lut = (int16_t *)malloc(65536 * sizeof *mon_lut);
+    if (!mon || !item || !item_lut || !mon_lut) {
+        free(mon); free(item); free(item_lut); free(mon_lut);
+        return 0;
+    }
+    memset(item_lut, -1, 65536 * sizeof *item_lut);
+    memset(mon_lut, -1, 65536 * sizeof *mon_lut);
+    int ok = 1;
+    for (int i = 0; i < ni && ok; i++) {
         const uint8_t *q = ib + 6 + (size_t)i * ITEM_REC;
         RoItemDef *d = &item[i];
         d->id = (int)rd16(q);
-        if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, 0)) return 0;
+        if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, 0)) { ok = 0; break; }
         d->type = q[26];
         d->hp_min = (int)rd16(q + 27); d->hp_max = (int)rd16(q + 29);
         d->sp_min = (int)rd16(q + 31); d->sp_max = (int)rd16(q + 33);
         uint32_t price = rd32(q + 35);
         d->weight = (int)rd16(q + 39);
-        if (d->type > RO_ITEM_OTHER || d->hp_min > d->hp_max || d->sp_min > d->sp_max || price > 100000000u) return 0;
+        if (d->type > RO_ITEM_OTHER || d->hp_min > d->hp_max || d->sp_min > d->sp_max || price > 100000000u) {
+            ok = 0; break;
+        }
         d->price = (int)price;
-        for (int k = 0; k < i; k++) if (item[k].id == d->id) return 0;
+        if (item_lut[d->id] >= 0) { ok = 0; break; }
+        item_lut[d->id] = (int16_t)i;
     }
-    for (int i = 0; i < nm; i++) {
+    for (int i = 0; i < nm && ok; i++) {
         const uint8_t *q = mb + 6 + (size_t)i * MOB_REC;
         RoMonDef *d = &mon[i];
         memset(d, 0, sizeof *d);
         d->id = (int)rd16(q);
-        if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, 0) || !get_name(d->sprite, q + 26, RO_NAME_LEN, 1)) return 0;
+        if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, 0) || !get_name(d->sprite, q + 26, RO_NAME_LEN, 1)) {
+            ok = 0; break;
+        }
         d->level = (int)rd16(q + 50);
         uint32_t hp = rd32(q + 52);
         d->atk_min = (int)rd16(q + 56); d->atk_max = (int)rd16(q + 58);
@@ -500,23 +524,33 @@ int ro_db_parse(const uint8_t *mb, long ml, const uint8_t *ib, long il) {
         if (d->level < 1 || d->level > 999 || hp < 1 || hp > 100000000u || d->atk_min > d->atk_max ||
             bexp > 100000000u || jexp > 100000000u || d->walk_ms < 20 || d->walk_ms > 5000 || d->range > 30 ||
             d->skill_range > 30 || d->chase_range > 30 || d->n_drops > RO_MAX_DROPS || d->def > 1000 ||
-            d->size > RO_SIZE_LARGE || d->race >= RO_RACE_COUNT || d->element >= RO_ELE_COUNT || d->element_level > 4)
-            return 0;
+            d->size > RO_SIZE_LARGE || d->race >= RO_RACE_COUNT || d->element >= RO_ELE_COUNT || d->element_level > 4) {
+            ok = 0; break;
+        }
         d->hp = (int)hp; d->exp = (int)bexp; d->job_exp = (int)jexp;
         for (int k = 0; k < d->n_drops; k++) {
             d->drops[k].item = (int)rd16(q + 98 + k * 4);
             d->drops[k].rate = (int)rd16(q + 100 + k * 4);
-            int known = 0;
-            for (int j = 0; j < ni; j++) known |= item[j].id == d->drops[k].item;
-            if (!known || d->drops[k].rate > 10000) return 0;
+            if (d->drops[k].item == 0 || item_lut[d->drops[k].item] < 0 || d->drops[k].rate > 10000) {
+                ok = 0; break;
+            }
         }
-        for (int k = 0; k < i; k++) if (mon[k].id == d->id) return 0;
+        if (!ok || mon_lut[d->id] >= 0) { ok = 0; break; }
+        mon_lut[d->id] = (int16_t)i;
     }
-    memcpy(g_mon, mon, sizeof mon);
-    memcpy(g_item, item, sizeof item);
-    g_nmon = nm;
-    g_nitem = ni;
-    return 1;
+    if (ok) {
+        memcpy(g_mon, mon, (size_t)nm * sizeof *mon);
+        memcpy(g_item, item, (size_t)ni * sizeof *item);
+        memcpy(g_mon_lut, mon_lut, 65536 * sizeof *mon_lut);
+        memcpy(g_item_lut, item_lut, 65536 * sizeof *item_lut);
+        g_nmon = nm;
+        g_nitem = ni;
+    }
+    free(mon);
+    free(item);
+    free(item_lut);
+    free(mon_lut);
+    return ok;
 }
 
 static void *slurp(const char *path, long *len) {
