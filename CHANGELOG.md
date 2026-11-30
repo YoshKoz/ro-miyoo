@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Complete 1st/2nd/Expanded/Transcendent Job-Guild Quest E2E Suite (#163, #164, #165)
+
+- Added `tools/gen_job_quest_fixture.py` and `engine/test_job_quests.c` (`ro_job_quests`, 36 checks) wired into `build.sh test`, proving end-to-end progression through compiled `.rnpc` Guild Master scripts and UI dialogs across all 6 first classes (`Swordman`, `Mage`, `Archer`, `Acolyte`, `Merchant`, `Thief`), 6 second classes (`Knight`..`Assassin`), Valkyrie Transcendent Rebirth (`Lord Knight`..`Assassin Cross` with `Upper=1`, +25% HP scaling, and signature `X`-skills), all 4 Expanded branches (`Taekwon`, `Ninja`, `Gunslinger`, `Super Novice`), and cold v9 save/load.
+
 ## 2026-11-30 — Full-world 213-map SCC, Glast Heim & Juno region profiles + inter-city Kafra network (#161)
 
 - Expanded `tools/ro_regions.py` and `tools/test_ro_regions.py` with `glastheim` (53 maps), `juno` (58 maps), and `world` (all **213** Prontera-reachable strongly connected single-player maps across 13 cities/hubs: Prontera, Izlude, Geffen, Payon, Aldebaran, Alberta, Glast Heim, Juno, Einbroch, Einbech, Lighthalzen, Hugel, Rachel — 1,457 warps, 252 unique monster species, 0 one-way traps).
