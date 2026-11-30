@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-30 — W2 renderer memory cleanup and monster sprite budget (#160)
+
+- Free player palette variant sprites (`r->var[]`) in `ro_render_free`.
+- Clear `r->npc[]` sprite cache on map transitions and replace slot-0 eviction with LRU.
+- Write `warpfx_build` directly to RGB565, removing the 3.74 MiB temporary RGBA startup buffer.
+- Load monster sprites on first visible draw under an 8 MiB LRU byte budget (`MOB_SPR_BUDGET`) to bound dense-map RAM usage such as `prt_maze01` (#160).
+
 ## 2026-11-30 — Job stat overflow boundary
 
 - Clamp HP/SP calculations at `INT_MAX` for extreme VIT/INT inputs, using 64-bit intermediates without changing normal pre-renewal calculations.

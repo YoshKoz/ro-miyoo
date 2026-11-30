@@ -176,6 +176,15 @@ test_() {
     elif command -v uv >/dev/null 2>&1; then uv run --quiet --with numpy --with pillow python tools/test_decor.py
     else echo "test_decor: NOT RUN (needs numpy + pillow, or uv)"; fi
     python3 tools/test_decor_view_matrix.py
+    if pkg-config --exists sdl2 SDL2_ttf; then
+        # shellcheck disable=SC2046  # pkg-config emits separate compiler/linker arguments
+        "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_render_mem \
+            engine/test_render_mem.c engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c \
+            $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
+        (cd build && ./ro_render_mem)
+    else
+        echo "render mem: NOT RUN (needs host SDL2/TTF)"
+    fi
     if pkg-config --exists sdl2 SDL2_ttf && python3 -c 'import PIL' 2>/dev/null; then
         decor_check
     else

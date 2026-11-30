@@ -46,7 +46,7 @@ typedef struct { int id; SgSurf s; long used; } IconSlot;              /* id 0 =
 /* 40 chars: the longest name in use is menu_icon/bt_achievement_new_press (35), and a truncated name would
  * silently collide with another piece. */
 typedef struct { char name[40]; SgSurf s; } UiSlot;                        /* name[0] = free, s.px NULL = missing */
-typedef struct { char name[RO_NAME_LEN]; Spr spr; int ok; } NpcSpr;
+typedef struct { char name[RO_NAME_LEN]; Spr spr; int ok; long used; } NpcSpr;
 
 /* Ground chunk cache. A gnd cell is 2x2 gat cells = 96 world units = exactly 52 screen px, so the ground can be
  * rasterised once per chunk in screen space and then only copied: rasterising 140 tinted cells every frame cost
@@ -67,6 +67,12 @@ typedef struct { SgSurf s; int cx, cy; long used; int valid, cells; } Chunk;
  * consumed draws when necessary; legacy RDE3 retains its soft visible-set bound.
  * PNG decode buffers and non-decor allocations are additional memory. */
 #define DECOR_BUDGET (6L << 20)
+/* Resident RGB565 byte budget for monster sprite atlases on the current map (#160 W2).
+ * Dense maps such as prt_maze01 spawn 44 species; loading all 44 eagerly pushed host VmHWM to 55 MB.
+ * Monsters are loaded on first on-screen draw and evicted least-recently-used to stay within budget. */
+#ifndef MOB_SPR_BUDGET
+#define MOB_SPR_BUDGET (8L << 20)
+#endif
 /* The client's map warp is EF_WARPZONE2: two open cylinders (cones) textured with effect/ring_blue.tga, added to the
  * screen at (0.5, 0.5, 1) x 0.4. Each lives 4 s (animation 3: both radii shrink to nothing, the wall rises to its
  * height at 2 s and sinks again, fading in and out over the first and last second); a new pair starts every second,
@@ -109,13 +115,18 @@ struct RoRenderer {
     IconSlot icon[ICON_CACHE];
     UiSlot ui_img[UI_CACHE];
     NpcSpr npc[NPC_SPR_CACHE];
+    long npc_clock;
+    long npc_loads;
     SgSurf warpfx;                 /* WARPFX_N frames of WARPFX_W x WARPFX_H, stacked vertically */
     Spr spr[SPR_COUNT];
     PalSpr var[SPR_COUNT];         /* colour variants, one per part, loaded on demand */
     int have_spr;                  /* 1 = real player sprites loaded, 0 = procedural placeholder */
     int hud_on;                    /* 0 = draw the world without the gameplay HUD (select/create screens) */
     Spr mspr[RO_MAX_MOB_DEFS];     /* per monster definition (ro_mon_def(i)->sprite); tex.px NULL = placeholder */
-    unsigned char mspr_tried[RO_MAX_MOB_DEFS];
+    unsigned char mspr_bad[RO_MAX_MOB_DEFS];
+    long mspr_used[RO_MAX_MOB_DEFS];
+    long mspr_clock;
+    long mspr_bytes, mspr_loads, mspr_evictions, mspr_peak;
     char asset_dir[256];
     char map_name[RO_NAME_LEN];    /* map whose ground and decor are loaded */
     int map_gen;
@@ -328,6 +339,22 @@ static int load_decor(Decor *d, const char *asset_dir, const char *map_path, int
     return 1;
 }
 
+static void npc_spr_clear(RoRenderer *r) {
+    for (int i = 0; i < NPC_SPR_CACHE; i++) {
+        spr_free(&r->npc[i].spr);
+        memset(&r->npc[i], 0, sizeof r->npc[i]);
+    }
+    r->npc_clock = 0;
+}
+
+static void mob_spr_clear(RoRenderer *r) {
+    for (int i = 0; i < RO_MAX_MOB_DEFS; i++) spr_free(&r->mspr[i]);
+    memset(r->mspr_bad, 0, sizeof r->mspr_bad);
+    memset(r->mspr_used, 0, sizeof r->mspr_used);
+    r->mspr_clock = 0;
+    r->mspr_bytes = 0;
+}
+
 /* Ground, decor and an empty chunk cache for the map at map_path (its folder holds .rgnd / _ground.png;
  * decor comes from <asset_dir>/maps and <asset_dir>/decor). Missing parts fall back to placeholder tiles. */
 static void load_map_assets(RoRenderer *r, const char *map_path) {
@@ -335,6 +362,8 @@ static void load_map_assets(RoRenderer *r, const char *map_path) {
     ro_rgnd_free(&r->gnd.meta);
     memset(&r->gnd, 0, sizeof r->gnd);
     decor_free(&r->dec);
+    npc_spr_clear(r);
+    mob_spr_clear(r);
     for (int i = 0; i < CHUNK_SLOTS; i++) r->chunk[i].valid = 0;
     const char *b = strrchr(map_path, '/');
     snprintf(r->map_name, sizeof r->map_name, "%.*s", (int)strcspn(b ? b + 1 : map_path, "."), b ? b + 1 : map_path);
@@ -416,8 +445,8 @@ static int warpfx_build(SgSurf *out, const char *asset_dir) {
         cs[i] = cosf(a);
     }
     float *acc = (float *)malloc(sizeof(float) * 3 * WARPFX_W * WARPFX_H);
-    uint8_t *rgba = (uint8_t *)malloc((size_t)WARPFX_W * WARPFX_H * WARPFX_N * 4);
-    int ok = acc && rgba;
+    uint16_t *px = (uint16_t *)malloc((size_t)WARPFX_W * WARPFX_H * WARPFX_N * sizeof *px);
+    int ok = acc && px;
     for (int f = 0; ok && f < WARPFX_N; f++) {
         memset(acc, 0, sizeof(float) * 3 * WARPFX_W * WARPFX_H);
         for (int copy = 0; copy < 4; copy++) {         /* duplicate: 4, timeBetweenDupli: 1000 of duration 4000 */
@@ -425,18 +454,25 @@ static int warpfx_build(SgSurf *out, const char *asset_dir) {
             warpfx_cylinder(acc, tex, sn, cs, t, 2.0f, 3.3f, 1.1f);
             warpfx_cylinder(acc, tex, sn, cs, t, 1.9f, 3.2f, 1.1f);
         }
+        uint16_t *dst = px + (long)f * WARPFX_W * WARPFX_H;
         for (long i = 0; i < (long)WARPFX_W * WARPFX_H; i++) {
-            uint8_t *o = rgba + ((long)f * WARPFX_W * WARPFX_H + i) * 4;
+            uint8_t o[3];
             for (int c = 0; c < 3; c++) {
                 float v = acc[i * 3 + c] * 255.0f;
                 o[c] = (uint8_t)(v > 255.0f ? 255.0f : v);
             }
-            o[3] = (o[0] | o[1] | o[2]) > 2 ? 255 : 0;
+            if ((o[0] | o[1] | o[2]) > 2) {
+                uint16_t c = sg_rgb(o[0], o[1], o[2]);
+                if (c == KEY) c ^= 1;
+                dst[i] = c;
+            } else {
+                dst[i] = (uint16_t)KEY;
+            }
         }
     }
-    if (ok) ok = surf_from_rgba(out, rgba, WARPFX_W, WARPFX_H * WARPFX_N);
+    if (ok) *out = (SgSurf){ px, WARPFX_W, WARPFX_H * WARPFX_N, WARPFX_W };
+    else free(px);
     free(acc);
-    free(rgba);
     if (img) stbi_image_free(img);
     return ok;
 }
@@ -491,7 +527,8 @@ void ro_render_free(RoRenderer *r) {
     surf_free(&r->atlas);
     surf_free(&r->warpfx);
     for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->spr[i]);
-    for (int i = 0; i < RO_MAX_MOB_DEFS; i++) spr_free(&r->mspr[i]);
+    for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->var[i].spr);
+    mob_spr_clear(r);
     surf_free(&r->gnd.tex);
     ro_rgnd_free(&r->gnd.meta);
     for (int i = 0; i < CHUNK_SLOTS; i++) surf_free(&r->chunk[i].s);
@@ -772,18 +809,25 @@ void ro_draw_icon(RoRenderer *r, int id, int x, int y) {
     }
 }
 
-/* NPC sprite sprites/npc_<name>, loaded on first use; NULL when missing (the NPC is then not drawn). */
+/* NPC sprite sprites/npc_<name>, loaded on first use with LRU eviction; NULL when missing (not drawn). */
 static const Spr *npc_sprite(RoRenderer *r, const char *name) {
-    for (int i = 0; i < NPC_SPR_CACHE; i++)
-        if (r->npc[i].name[0] && strcmp(r->npc[i].name, name) == 0) return r->npc[i].ok ? &r->npc[i].spr : NULL;
-    NpcSpr *e = NULL;
-    for (int i = 0; i < NPC_SPR_CACHE && !e; i++) if (!r->npc[i].name[0]) e = &r->npc[i];
-    if (!e) { e = &r->npc[0]; spr_free(&e->spr); }
-    snprintf(e->name, sizeof e->name, "%s", name);
+    NpcSpr *lru = &r->npc[0];
+    for (int i = 0; i < NPC_SPR_CACHE; i++) {
+        NpcSpr *c = &r->npc[i];
+        if (c->name[0] && strcmp(c->name, name) == 0) {
+            c->used = ++r->npc_clock;
+            return c->ok ? &c->spr : NULL;
+        }
+        if (!c->name[0] || (lru->name[0] && c->used < lru->used)) lru = c;
+    }
+    spr_free(&lru->spr);
+    snprintf(lru->name, sizeof lru->name, "%s", name);
     char file[64];
     snprintf(file, sizeof file, "npc_%s", name);
-    e->ok = load_spr(&e->spr, r->asset_dir, file);
-    return e->ok ? &e->spr : NULL;
+    lru->ok = load_spr(&lru->spr, r->asset_dir, file);
+    lru->used = ++r->npc_clock;
+    r->npc_loads++;
+    return lru->ok ? &lru->spr : NULL;
 }
 
 /* Rasterise ground chunk (ccx, ccy) into s: gnd cells overlapping it, black where the map has none. */
@@ -1002,14 +1046,52 @@ void ro_render_finish_transition(RoRenderer *r) {
     if (r) r->fade_start = (double)SDL_GetTicks64() - FADE_MS;
 }
 
-/* Only the current map's monsters stay resident: all 57 sheets of the 25-map set exceed the 48 MB budget. */
-static void load_mob_sprites(RoRenderer *r, const RoWorld *w) {
-    for (int i = 0; i < w->n_mons; i++) {
-        int t = w->mons[i].type;
-        if (t < 0 || t >= RO_MAX_MOB_DEFS || t >= ro_mon_count() || r->mspr_tried[t]) continue;
-        r->mspr_tried[t] = 1;
-        load_spr(&r->mspr[t], r->asset_dir, ro_mon_def(t)->sprite);
+/* On-demand monster sprite lookup with byte-bounded LRU eviction (#160 W2).
+ * Caller consumes the returned Spr immediately (never retained across another mob_sprite call). */
+static const Spr *mob_sprite(RoRenderer *r, int t) {
+    if (t < 0 || t >= RO_MAX_MOB_DEFS || t >= ro_mon_count()) return NULL;
+    if (r->mspr_bad[t]) return NULL;
+    if (r->mspr[t].tex.px) {
+        r->mspr_used[t] = ++r->mspr_clock;
+        return &r->mspr[t];
     }
+    const char *name = ro_mon_def(t)->sprite;
+    char path[512];
+    long len;
+    Spr s;
+    memset(&s, 0, sizeof s);
+    snprintf(path, sizeof path, "%s/sprites/%s.rspr", r->asset_dir, name);
+    uint8_t *b = (uint8_t *)ro_slurp(path, &len);
+    int ok = ro_rspr_parse(b, len, &s.meta);
+    free(b);
+    if (!ok) {
+        r->mspr_bad[t] = 1;
+        return NULL;
+    }
+    s.n_actions = s.meta.n_actions;
+    s.a = s.meta.a;
+    const long need = (long)s.meta.atlas_w * (long)s.meta.atlas_h * 2L;
+    while (r->mspr_bytes + need > MOB_SPR_BUDGET) {
+        int lru = -1;
+        for (int i = 0; i < RO_MAX_MOB_DEFS; i++)
+            if (r->mspr[i].tex.px && (lru < 0 || r->mspr_used[i] < r->mspr_used[lru])) lru = i;
+        if (lru < 0) break;
+        r->mspr_bytes -= (long)r->mspr[lru].tex.w * (long)r->mspr[lru].tex.h * 2L;
+        spr_free(&r->mspr[lru]);
+        r->mspr_evictions++;
+    }
+    snprintf(path, sizeof path, "%s/sprites/%s.png", r->asset_dir, name);
+    if (!load_png(&s.tex, path) || s.tex.w != s.meta.atlas_w || s.tex.h != s.meta.atlas_h) {
+        spr_free(&s);
+        r->mspr_bad[t] = 1;
+        return NULL;
+    }
+    r->mspr[t] = s;
+    r->mspr_used[t] = ++r->mspr_clock;
+    r->mspr_bytes += need;
+    r->mspr_loads++;
+    if (r->mspr_bytes > r->mspr_peak) r->mspr_peak = r->mspr_bytes;
+    return &r->mspr[t];
 }
 
 void ro_render_frame(RoRenderer *r, const RoWorld *w)
@@ -1018,10 +1100,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         char path[512];
         snprintf(path, sizeof path, "%s/%s.rmap", w->dir, w->map.name);
         double load_t = prof_now();
-        for (int i = 0; i < RO_MAX_MOB_DEFS; i++) spr_free(&r->mspr[i]);
-        memset(r->mspr_tried, 0, sizeof r->mspr_tried);
         load_map_assets(r, path);
-        load_mob_sprites(r, w);
         /* Warp cost on the device log: the plan's budget is under ~2 s per map change. */
         printf("mapload %s %.0f ms\n", w->map.name, prof_now() - load_t);
         r->map_gen = w->map_gen;
@@ -1029,7 +1108,6 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
         memset(r->moving, 0, sizeof r->moving);
         r->last_pos_ok = 0;
     }
-    load_mob_sprites(r, w);
     double prof_t = prof_now();
     r->prof.frames++;
     SgSurf *scr = &r->scr;
@@ -1208,8 +1286,9 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             const RoMonster *m = &w->mons[ents[i].idx];
             float fx = cam_x(&cam, m->pos.x + 24, m->pos.y + 40);
             float fy = cam_y(&cam, m->pos.x + 24, m->pos.y + 40);
+            if (fx < -160 || fx > RO_SCREEN_W + 160 || fy < -160 || fy > RO_SCREEN_H + 160) continue;
             int vface = ro_view_facing(cam.yaw, m->facing);
-            const Spr *ms = m->type >= 0 && m->type < RO_MAX_MOB_DEFS ? &r->mspr[m->type] : NULL;
+            const Spr *ms = mob_sprite(r, m->type);
             if (ms && ms->tex.px) {
                 const Spr *s = ms;
                 /* only monsters that can walk have a walk action: a Pupa's "walk" slot is its split cocoon */
