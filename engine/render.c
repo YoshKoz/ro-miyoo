@@ -331,6 +331,14 @@ static int load_decor(Decor *d, const char *asset_dir, const char *map_path, int
     snprintf(path, sizeof path, "%s/maps/%s.rdec", asset_dir, name);
     uint8_t *buf = (uint8_t *)ro_slurp(path, &len);
     int ok = ro_rdec_parse(buf, len, map_w, map_h, &d->meta);
+    /* A file that is present but unreadable is a staging problem, not "this map has no decor": name it. */
+    if (!ok && buf) {
+        if (len >= 4 && memcmp(buf, "RDE2", 4) == 0)
+            printf("decor %s.rdec: RDE2 is a legacy layout this build cannot read; regenerate it from the GRF "
+                   "(the map loads without decor)\n", name);
+        else
+            printf("decor %s.rdec: rejected (%ld bytes); the map loads without decor\n", name, len);
+    }
     free(buf);
     if (!ok) return 0;
     d->tex = (SgSurf *)calloc((size_t)d->meta.n_types, sizeof *d->tex);

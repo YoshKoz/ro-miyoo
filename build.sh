@@ -52,7 +52,12 @@ find_font() {
 # RO_DATA=<dir> with data.grf, extract-grf.mjs, rathena/ (and optionally BGM/) converts that client data into
 # data/conv first when no map is converted yet. data/ and assets/ are local only and never committed.
 assets() {
-    if [ -n "${RO_DATA:-}" ] && ! compgen -G "data/conv/maps/*.rmap" >/dev/null; then
+    local wanted
+    wanted=$(tools/ro_assets.sh --list-maps)
+    # "any .rmap exists" is not "the set is ready": a partial or stale inventory used to stop the
+    # first-ring conversion for good. Convert unless the gate says the wanted set is complete and
+    # every decoration file is in a format this build reads (tools/asset_gate.py).
+    if [ -n "${RO_DATA:-}" ] && ! python3 tools/asset_gate.py --conv data/conv --maps "$wanted" >/dev/null 2>&1; then
         local need
         for need in "$RO_DATA/data.grf" "$RO_DATA/extract-grf.mjs" "$RO_DATA/rathena"; do
             [ -e "$need" ] || { echo "assets: RO_DATA has no $need" >&2; return 1; }
@@ -128,6 +133,9 @@ assets() {
         printf 'assets: no usable Malgun subsetter/source; using %s (override with FONT=)\n' "$fallback_font"
     fi
     rm -f assets/fonts/LiberationSans-Regular.ttf   # the name the font had before tools/ro_font.py
+    # Report what actually got staged against the wanted set. rc 3 means every check ran and the set
+    # is short (a partial slice is a normal state), so this never fails the asset step.
+    python3 tools/asset_gate.py --conv assets --maps "$wanted" || true
     # The Onion app icon is cosmetic: without uv or Pillow, stage without one instead of failing the
     # asset step, so `assets` (and the CI golden-frame job) needs no network or Python packages.
     if [ -f data/conv/icon.png ]; then cp data/conv/icon.png assets/icon.png
@@ -196,6 +204,7 @@ test_() {
     python3 tools/test_world_graph.py
     python3 tools/test_ro_regions.py
     python3 tools/test_save_dump.py
+    python3 tools/test_asset_gate.py
     python3 tools/test_release_guard.py
     playtest_fixtures
     python3 tools/test_physical_evidence.py
