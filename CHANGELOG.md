@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01 — Culvert Guard Poring quest and save v10 (#138)
+
+- Prontera's Culvert Guard now gives a start/hunt/turn-in quest: kill 10 Porings for 5,000 zeny and 5 White Potions. Progress is shown as `Poring killed: n/10`.
+- `RO_SAVE_VERSION` is now 10. The quest state (`quest_state`, `quest_kills`) is written after the Kafra storage block and before the inventory; a v9 save still loads and starts the quest as not started.
+- `tools/ro_save_dump.py` reads v2..v10 and prints `quest=…`; `engine/test_regress.c` covers start, kills, reward, one-time payout and the save roundtrip.
+
 ## 2026-12-01 — Shared private asset workflow and collaboration policy
 
 - Replaced the blanket client-asset restriction with a private, versioned
