@@ -79,24 +79,10 @@ game code. Keep sanitizers enabled for the required host run.
 | Combat and shops | Core gameplay, synthetic SDL integration, staged content/UI and the staged shop route cover pieces of the outing. |
 | Warps and save/reload | Hostcheck and the staged content/UI suites exercise trips and reloads. Use the documented device route for real hardware timing and controls. |
 
-## Current controlled integration procedure
-
-1. Claim the issue with owner, files/maps, asset-set ID, start commit, expected
-   checks and a stale-claim expiry. Do not start overlapping work.
-2. Verify assets with the lock checker before a real-content task. A missing,
-   stale or conflicting version means **BLOCKED**; do not regenerate into an
-   existing directory.
-3. Run focused local tests, then the host validator. Content and device checks
-   are separate and must be marked **NOT RUN** when their inputs/authorization
-   are absent.
-4. Record the issue, source revision, exact asset ID before/after, files,
-   commands/results and remaining blockers. Yoshi's AI owns final integration;
-   use a PR when useful or requested, otherwise only owner-authorized,
-   non-forced direct integration.
-
-The LAB-001 model/session observations are historical. See
-[the benchmark report](g14-inkling-real-code-benchmark-20261130.md); model and
-provider selection is configurable, not a required task policy.
+Task ownership, asset approval, evidence labels and integration authority are
+defined in [AGENTS.md](../AGENTS.md), [AI collaboration](ai-collaboration.md)
+and the [autonomous team contract](AUTONOMOUS_TEAM_CONTRACT.md). This guide
+focuses on validation commands and interpreting their results.
 
 ## Historical work-package proposal
 

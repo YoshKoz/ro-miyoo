@@ -14,7 +14,8 @@ rules are in [AGENTS.md](../AGENTS.md); autonomous execution details are in
 
 These are task roles, not fixed model names. Record the actual agent/model used
 for each task. Historical benchmark results do not establish a current model
-ranking or authorize a new tool, network path or device action.
+ranking or authorize a new tool, network path or device action. Do not invoke a
+paid or remote model unless the task owner has authorized it.
 
 ## Task ownership and overlap
 

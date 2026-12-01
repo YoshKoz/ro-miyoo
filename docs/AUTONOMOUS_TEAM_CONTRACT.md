@@ -5,18 +5,6 @@ split live in [AGENTS.md](../AGENTS.md) and
 [ai-collaboration.md](ai-collaboration.md); this document does not override
 either one or explicit owner decisions.
 
-## Roles and model selection
-
-Use the assigned contributor role and record the actual agent/model for each
-task. Model names, providers, hardware, context limits and review pairings are
-environment configuration—not project-wide requirements.
-
-The 2026-11-30 Inkling and Swift benchmark records are historical observations
-on a pinned repository snapshot. They do not establish a current winner or a
-validated production Swift/Inkling/Codex pipeline. Use only a workflow that is
-available and verified in the current environment; do not invoke a paid or
-remote model unless the task owner has authorized it.
-
 ## Task lifecycle
 
 1. **Select:** read the current roadmap and issue, verify ownership and

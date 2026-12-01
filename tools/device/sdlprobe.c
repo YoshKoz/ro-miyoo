@@ -1,11 +1,7 @@
-/* sdlprobe.c — the smallest runtime proof the startup gate asks for.
+/* sdlprobe.c — historical standalone probe prototype for the startup gate.
  *
- * It reports what SDL was built with (version, available video drivers), which
- * driver it actually opened, and whether one texture upload + present reached the
- * renderer. A driver *list* is not a working video path, so the gate only accepts
- * this probe if the opened driver is the pinned Miyoo backend and a frame reached
- * present. Exit codes name the first failing step; the caller keeps the log. Output is
- * flushed at exit, and this probe always exits on its own (no kill), so no setvbuf is needed.
+ * The active QA-017 path uses in-game telemetry and does not launch this probe.
+ * This source remains to reproduce the earlier standalone proof format.
  *
  * Build (same SDK as the game):
  *   arm-linux-gnueabihf-gcc -std=c99 -O2 tools/device/sdlprobe.c \

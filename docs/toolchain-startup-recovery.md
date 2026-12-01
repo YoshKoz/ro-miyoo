@@ -140,21 +140,17 @@ Beschikbare driver is niet hetzelfde als geopende driver.
 
 ### Hostdeel van de gate (geimplementeerd)
 
-De gate is host-implementeerbaar zonder device:
+De actieve hostgate is `tools/startgate.py`. Die leest de runtime-SDL-versie,
+beschikbare drivers en game-startuptelemetrie en scheidt IDENTITY_OK,
+RUNTIME_COMPATIBLE en STARTUP_OK. Alleen de combinatie levert DEVICE_READY.
+`tools/test_startgate.py` test deze huidige gate; `tools/devtest.py startup`
+voert de begrensde run uit en past de gate toe op de echte runlog.
 
-- `tools/device/sdlprobe.c` drukt de SDL-versie, de beschikbare videodrivers, de
-  daadwerkelijk geopende driver en een geslaagde upload/present af; elke stap
-  heeft een eigen exitcode.
-- `tools/startup_gate.py` scheidt IDENTITY_OK, RUNTIME_COMPATIBLE en STARTUP_OK
-  en geeft alleen bij de combinatie DEVICE_READY. Het weigert een driverlijst
-  zonder de gepinde backend, een andere SDL-versie, een fallback-driver, een
-  ontbrekend eerste frame, een niet-nul exit, een aflopende deadline, een
-  verouderd log, ontbrekende cleanup en een tussentijds gewijzigde kandidaat.
-- `tools/test_startup_gate.py` dekt die negatieven met mocks, inclusief een
-  goede mock-start die moet slagen (ook onder `python3 -O`).
-- `tools/devtest.py startup` is de ene begrensde start: probe, daarna vijf
-  seconden spel met een eigen save, harde deadline, `ps` voor/na. De fase faalt
-  op de gate, niet op een zelfgeprinte READY-marker.
+`tools/device/sdlprobe.c` en `tools/startup_gate.py` vormen het eerdere
+zelfstandige probeprototype; `tools/test_startup_gate.py` test dat prototype.
+Ze blijven staan als historische code en regressietests, maar worden niet door
+de huidige startup-run aangeroepen. Gebruik ze niet als beschrijving van het
+actieve QA-017-pad.
 
 Het device-deel blijft NOT RUN tot de eigenaar precies een LAN-uitvoerder
 aanwijst en het apparaat bereikbaar is.

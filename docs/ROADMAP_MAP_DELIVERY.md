@@ -51,26 +51,12 @@ python3 tools/region_gate.py --maps-dir data/conv/maps \
 
 Als `data/conv` niet bestaat, niet doen alsof de volledige mapset is getest: gebruik tijdelijk `--map prontera --map prt_fild08 --map prt_in` voor een **NOT_RUN-planning**, of configureer het toegestane `RO_DATA` pad voor lokale conversie. De eerste uitvoer van de matrix bewijst alleen dat de lijst is opgezet. Een eventuele `region_gate` FAIL kan een fout of een bewust beperkte testregio zijn; onderzoek de reden per warp.
 
-## Instructie aan de lokale supervisor
+## Execution guidance
 
-```text
-KOERS: Kies een bestaand RO-Miyoo-roadmap-item W2/#160, W3/#161 of W4/#162
-waarvan de huidige acceptatiecriteria nog niet zijn bewezen.
-EINDDOEL: een nieuwe werkelijk speelbare/merkbaar verbeterde regio, met correcte
-16 camera-standen, asset-/monsterwerking en binnen Miyoo-geheugenbudget.
-Lees eerst AGENTS.md en de huidige team-/assetworkflow. Noteer broncommit,
-asset-set ID, bekende data- en devicegrenzen en de eerste kleine WP-dependencies.
-Voer MAP-01 uit en maak voor elk gevonden defect een eigen aan dit item
-gekoppeld werkpakket. Laat de toegewezen bouwer bouwen en testen; laat een
-onafhankelijke reviewer diff en runtimebewijs beoordelen. Gebruik alleen de
-actueel toegestane, begrensde herstel- en escalatieroute.
-Bij ontbrekend SDK/device: markeer NEEDS_DEVICE, pak een onafhankelijke
-host-verifieerbare W2/W3/W4 taak. Geen apparatenactie zonder toestemming.
-Maak PR's van voltooide inhoudelijke work packages, integreer eerst het hele
-bovenliggende acceptatiedossier en ga pas dan naar het volgende roadmap-item.
-Elke fix meldt expliciet welk speelbaar probleem hij oplost, welk bewijs hij
-heeft en wat de volgende WP voor hetzelfde doel is.
-```
+Use the [development harness](development-harness.md) for validation and the
+[autonomous team contract](AUTONOMOUS_TEAM_CONTRACT.md) for task execution and
+handoff. This roadmap defines map-delivery evidence and acceptance criteria;
+it does not assign an agent or authorize device work.
 
 ## Wat betekent `DONE`?
 
