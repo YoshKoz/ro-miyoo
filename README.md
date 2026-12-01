@@ -2,7 +2,10 @@
 
 <p align="center"><strong>Offline Ragnarok Online for the Miyoo Mini Plus</strong><br>Pre-renewal · Single player · Onion OS</p>
 
-<p align="center"><a href="docs/media/hero.png"><img src="docs/media/hero.png" width="800" alt="The Items and Shop windows over Prontera, captured in the PC build"></a></p>
+<p align="center">
+  <a href="docs/media/prontera-host.png"><img src="docs/media/prontera-host.png" width="49%" alt="A Novice exploring Prontera's flower-lined stone square"></a>
+  <a href="docs/media/prontera-shop-stall.png"><img src="docs/media/prontera-shop-stall.png" width="49%" alt="The Novice meeting the Gift Merchant at a Prontera market stall"></a>
+</p>
 
 An offline port of pre-renewal **Ragnarok Online** for the Miyoo Mini Plus running Onion. It is a C99 engine with a
 software renderer (640×480 RGB565, no server, no network, no OpenGL). The goal is the whole single-player pre-renewal
