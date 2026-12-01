@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02 — Pre-push CI resolves workflow expressions
+
+- `tools/prepush_ci.py` passed the unresolved `${{ github.event.repository.private }}` expression to the asset storage check as a literal, so the local lint job could never pass. The local run now substitutes `unknown` for repository visibility (the runner cannot verify it, and the check then only demands that no client assets are committed) and stops with an explicit error if any other expression is left unresolved.
+
 ## 2026-12-01 — Culvert Guard Poring quest and save v10 (#138)
 
 - Prontera's Culvert Guard now gives a start/hunt/turn-in quest: kill 10 Porings for 5,000 zeny and 5 White Potions. Progress is shown as `Poring killed: n/10`.

@@ -263,10 +263,13 @@ def _run_job(source: Path, sha: str, workflow_files: list[tuple[str, str]],
                 if action in SUPPORTED_ACTIONS:
                     continue
                 raise RuntimeError(f"{label}: unsupported workflow action {step['uses']}")
-            variables = {
-                name: str(value).replace("${{ matrix.cc }}", compiler)
-                for name, value in step.get("env", {}).items()
-            }
+            variables = {}
+            for name, value in step.get("env", {}).items():
+                text = str(value).replace("${{ matrix.cc }}", compiler)
+                text = text.replace("${{ github.event.repository.private }}", "unknown")
+                if "${{" in text:
+                    raise RuntimeError(f"{label}: unresolved workflow expression in env {name}: {value}")
+                variables[name] = text
             step_label = step.get("name", "unnamed step")
             step_started = time.monotonic()
             print(f"  STEP {label}: {step_label}", flush=True)
