@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-02 — Asset gate: stale and partial conversions can no longer pass silently (#216)
+
+- New `tools/asset_gate.py` classifies a converted map set the way the engine loads it: `.rmap` + `.rinfo` make a map `INSTALLED`, a lone companion is `PARTIAL`, neither is `MISSING`; every `.rdec` is parsed record by record with the same rules as `engine/assets.c`, and `RDE2` is reported as `LEGACY_UNSUPPORTED` instead of counting as present decoration. It never rewrites a magic or accepts a version the engine would reject.
+- Exit codes keep two claims apart: `0` = `ASSET_GATE_COMPLETE`, `3` = every check ran and the set is short, `2` = could not run. A previous report that said PASS because every command returned rc=0, while one map carried a stale `RDE2` file and 210 maps were absent, is exactly the case this separates. `docs/map-qa.md` records it, including the 213 / 526 / 578 denominators.
+- `build.sh assets` converts when the gate says the wanted set is incomplete, instead of the old "no single `.rmap` exists" test that a three-map partial inventory disabled for good; it also prints the gate verdict after staging.
+- The renderer now says why decor was dropped (`decor <map>.rdec: RDE2 is a legacy layout …` / `rejected (N bytes)`) instead of loading the map with no decorations and no explanation.
+- The ground profiler already logs both `cells/frame` and `ground_submits/frame`; nothing changed there.
+
 ## 2026-12-02 — Pre-push CI resolves workflow expressions
 
 - `tools/prepush_ci.py` passed the unresolved `${{ github.event.repository.private }}` expression to the asset storage check as a literal, so the local lint job could never pass. The local run now substitutes `unknown` for repository visibility (the runner cannot verify it, and the check then only demands that no client assets are committed) and stops with an explicit error if any other expression is left unresolved.
@@ -9,7 +17,6 @@
 - Prontera's Culvert Guard now gives a start/hunt/turn-in quest: kill 10 Porings for 5,000 zeny and 5 White Potions. Progress is shown as `Poring killed: n/10`.
 - `RO_SAVE_VERSION` is now 10. The quest state (`quest_state`, `quest_kills`) is written after the Kafra storage block and before the inventory; a v9 save still loads and starts the quest as not started.
 - `tools/ro_save_dump.py` reads v2..v10 and prints `quest=…`; `engine/test_regress.c` covers start, kills, reward, one-time payout and the save roundtrip.
-
 ## 2026-12-01 — Shared private asset workflow and collaboration policy
 
 - Replaced the blanket client-asset restriction with a private, versioned
