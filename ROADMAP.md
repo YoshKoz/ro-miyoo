@@ -83,5 +83,34 @@ dropped on purpose; warps that point to the same map (prt_castle 15, izlude 2, p
 
 - Then W3-W8 region by region, in the order the warps reach them from Prontera.
 
-Out of scope: everything from Renewal (including third and fourth jobs), and content that needs other players: multiplayer,
-trading, guilds and War of Emperium castles, PvP, arenas, battlegrounds, and adoption (Baby classes).
+Out of scope: everything from Renewal (including third and fourth jobs), and content that needs other players: trading, guilds
+and War of Emperium castles, PvP, arenas, battlegrounds, and adoption (Baby classes). The one exception is local two-player
+co-op, which is tracked in the close-out section below and is not built beyond its deterministic core.
+
+## Tracker close-out (2026-12-02)
+
+The GitHub issue tracker was cleared on 2026-12-02 by owner instruction. The
+work those issues described is not gone: it is tracked here, in the order it has
+to happen. Closing an issue meant "tracked in `ROADMAP.md`", never "done". Each
+row keeps the status it actually had. Reopen a GitHub issue only when a step
+becomes the next thing to build.
+
+| Former issue | Tracked as | Status on 2026-12-02 |
+|---|---|---|
+| #137 job bodies, ground drops, headgear | N2 | Novice/Swordman/Knight job bodies are drawn from the client (`job<id>_m_body`); per-item ground art and headgear layering are **blocked** on permitted source `.spr`/`.act` pairs with provenance |
+| #138 one complete early-game route | N3 | **done**: `engine/test_route.c` drives Prontera -> prt_fild08 (fight, loot) -> prt_in (sell, buy, equip) -> back -> save/reload inside `./build.sh test`; the Culvert Guard quest gives the outing a purpose |
+| #139 first GitHub release | N4 | **not planned**: private development, no public distribution |
+| #153 two-player co-op over WiFi | the co-op note below | phases 1-2 built: `players[2]` in `RoWorld`, deterministic lockstep and `ro_world_checksum` held over 10,000 ticks. `engine/net.c` (UDP, discovery, input packets, resync) **not started**; needs two devices |
+| #160 W2 full-world device budget | W2 | open: one-map streaming exists and decor PNGs are already 32.3% smaller in RGB565-exact storage; decor cache pressure and a real 48 MB measurement on the device are open |
+| #161 W3 all 526 maps convert, load, link | W3 | **BLOCKED** on an accepted asset set; catalogue connectivity is not conversion |
+| #162 W4 all monsters, spawns, bosses | W4 | 57 of 516 species |
+| #163 W5 NPC scripts from the catalogue | W5 | first slice; the VM and the converter are in place |
+| #164 W6 quests can be finished | W6 | open: `test_quests` and `test_job_quests` cover the first chains |
+| #165 W7 all 39 classes and their skills | W7 | 21 of 39 classes, 64 of 453 skills playable and tested |
+| #166 W8 items and systems | W8 | capacity and systems done: `RO_MAX_ITEM_DEFS` 8192, `RO_MAX_MOB_DEFS` 1024, `engine/test_db_scale.c`; converters, cards, refining, ailments, crafting and pets tested. Loading a real `item_db` end to end is a conversion run |
+| #167 W9 full-world release | W9 | **not planned**; historical backlog |
+| #215 G14 map QA marathon | [docs/map-qa.md](docs/map-qa.md) | the static checks are in `tools/asset_gate.py`; visual review and every device row are **NOT RUN** |
+| #216 P0 asset drift, conversion gate, misleading QA PASS | [docs/map-qa.md](docs/map-qa.md) | **done except the local asset action**: `tools/asset_gate.py` reports `RDE2` as `LEGACY_UNSUPPORTED`, validates `RDE3`/`RDE4` record by record, `build.sh assets` no longer treats "any `.rmap` exists" as "all maps are ready", and the renderer names rejected decor. Regenerating the three `RDE2` files in the G14 directory is a private asset step, not a code change |
+
+`docs/map-qa.md` records why a gate run is neither a visual nor a device verdict,
+and keeps the 213 / 526 / 578 denominators apart.
