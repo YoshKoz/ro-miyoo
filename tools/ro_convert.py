@@ -154,10 +154,11 @@ def compose(frame, sprites, n_pal):
         parts.append((im, L["x"] - im.width // 2, L["y"] - im.height // 2))
     if not parts:
         return Image.new("RGBA", (1, 1)), 0, 0
-    x0 = min(x for _, x, _ in parts)
-    y0 = min(y for _, _, y in parts)
-    x1 = max(x + im.width for im, x, _ in parts)
-    y1 = max(y + im.height for im, _, y in parts)
+    # Include the feet origin even when every layer is on one side of it.
+    x0 = min(0, min(x for _, x, _ in parts))
+    y0 = min(0, min(y for _, _, y in parts))
+    x1 = max(0, max(x + im.width for im, x, _ in parts))
+    y1 = max(0, max(y + im.height for im, _, y in parts))
     canvas = Image.new("RGBA", (x1 - x0, y1 - y0))
     for im, x, y in parts:
         canvas.alpha_composite(im, (x - x0, y - y0))

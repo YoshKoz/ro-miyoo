@@ -100,7 +100,7 @@ static const char *SPR_FILES[SPR_COUNT] = { "novice_m_body", "novice_m_head" };
 
 /* A staged colour variant of one player part (novice_m_body_p3, ...). Loaded on first use and replaced when the
  * player picks another, so eight palettes cost two extra atlases instead of sixteen on a 48 MB device. */
-typedef struct { Spr spr; int pal; int state; } PalSpr;   /* state: 0 untried, 1 loaded, -1 not on the card */
+typedef struct { Spr spr; int job, pal; int state; } PalSpr; /* state: 0 untried, 1 loaded, -1 not on the card */
 
 struct RoRenderer {
     uint16_t *fb;                  /* RO_SCREEN_W x RO_SCREEN_H RGB565 */
@@ -198,22 +198,26 @@ static int load_spr(Spr *s, const char *dir, const char *name) {
 }
 
 /* The sprite to draw for one player part: the base sheet, or the staged colour variant the save asks for.
- * A variant that is not on the card falls back to the base and is not retried until the player picks another. */
-static const Spr *part_spr(RoRenderer *r, int part, int pal) {
-    if (pal <= 0 || pal >= RO_MAX_PAL) return &r->spr[part];
+ * The body follows the job: job<id>_m_body (tools/ro_assets.sh stages Swordman and Knight); the head does not.
+ * A job body or colour variant that is not staged falls back to the job's base sheet, then to the novice's. */
+static const Spr *part_spr(RoRenderer *r, int part, int job, int pal) {
+    if (part != SPR_BODY || job < 0) job = 0;
+    if (pal < 0 || pal >= RO_MAX_PAL) pal = 0;
+    if (job == 0 && pal == 0) return &r->spr[part];
     PalSpr *v = &r->var[part];
-    if (v->pal == pal && v->state != 0) return v->state > 0 ? &v->spr : &r->spr[part];
+    if (v->job == job && v->pal == pal && v->state != 0) return v->state > 0 ? &v->spr : &r->spr[part];
     spr_free(&v->spr);
+    v->job = job;
     v->pal = pal;
-    v->state = 0;
-    char name[64];
-    snprintf(name, sizeof name, "%s_p%d", SPR_FILES[part], pal);
-    if (!load_spr(&v->spr, r->asset_dir, name)) {
-        v->state = -1;
-        return &r->spr[part];
-    }
-    v->state = 1;
-    return &v->spr;
+    v->state = -1;
+    char base[32], name[64];
+    if (job) snprintf(base, sizeof base, "job%d_m_body", job);
+    else snprintf(base, sizeof base, "%s", SPR_FILES[part]);
+    if (pal) snprintf(name, sizeof name, "%s_p%d", base, pal);
+    else snprintf(name, sizeof name, "%s", base);
+    if (load_spr(&v->spr, r->asset_dir, name) || (pal && job && load_spr(&v->spr, r->asset_dir, base)))
+        v->state = 1;
+    return v->state > 0 ? &v->spr : &r->spr[part];
 }
 
 static int load_gnd(Gnd *g, const char *map_path) {
@@ -1386,8 +1390,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             float fy = cam_y(&cam, p->pos.x + 24, p->pos.y + 40);
             int vface = ro_view_facing(cam.yaw, p->facing);
             if (r->have_spr) {
-                const Spr *bspr = part_spr(r, SPR_BODY, p->body_pal);
-                const Spr *hspr = part_spr(r, SPR_HEAD, p->head_pal);
+                const Spr *bspr = part_spr(r, SPR_BODY, p->job_id, p->body_pal);
+                const Spr *hspr = part_spr(r, SPR_HEAD, 0, p->head_pal);
                 /* idle frames are head turns, not an animation: the body faces straight ahead like the head */
                 const SprFrame *bf = spr_frame(bspr, group, vface, group == 0 ? 0 : pt);
                 const SprFrame *hf = head_frame(hspr, bspr, bf, group, vface);
@@ -1483,8 +1487,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
  * variant that is not staged resolves to the base sprite in part_spr(), so the screen stays usable without the art. */
 void ro_draw_player_preview(RoRenderer *r, int cx, int cy, int body_pal, int head_pal) {
     if (!r || !r->have_spr) return;
-    const Spr *bspr = part_spr(r, SPR_BODY, body_pal);
-    const Spr *hspr = part_spr(r, SPR_HEAD, head_pal);
+    const Spr *bspr = part_spr(r, SPR_BODY, 0, body_pal);
+    const Spr *hspr = part_spr(r, SPR_HEAD, 0, head_pal);
     const SprFrame *bf = spr_frame(bspr, 0, 0, 0);   /* group 0 (idle), facing 0 (south), first frame */
     const SprFrame *hf = spr_frame(hspr, 0, 0, 0);
     draw_frame(r, bspr, bf, (float)cx, (float)cy);

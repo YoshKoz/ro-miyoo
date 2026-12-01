@@ -16,6 +16,19 @@
   documentation. Public distribution remains not planned and separately
   guarded.
 
+## 2026-12-01 — Job body sprites for Swordman and Knight
+
+- The renderer draws `job<id>_m_body` for the player's current job instead of always using the Novice body, so a Swordman shows 검사_남 and a Knight shows 기사_남 from the client's data.grf (#137). `tools/ro_assets.sh` stages both bodies and their palettes; a job body that is not staged falls back to the Novice sheet.
+
+## 2026-12-01 — Sprite frames keep the feet origin
+
+- `tools/ro_convert.py` now includes the layer origin `(0, 0)` in the composed frame bounds, so a sprite whose layers all sit on one side of its feet anchor no longer gets a truncated canvas and a shifted anchor.
+
+## 2026-12-01 — Refresh README artwork and progress card
+
+- Replaced the duplicated README banner with separate Prontera exploration and merchant screenshots.
+- Regenerated the progress card from the latest main-branch data.
+
 ## 2026-11-30 — Complete 1st/2nd/Expanded/Transcendent Job-Guild Quest E2E Suite (#163, #164, #165)
 
 - Added `tools/gen_job_quest_fixture.py` and `engine/test_job_quests.c` (`ro_job_quests`, 36 checks) wired into `build.sh test`, proving end-to-end progression through compiled `.rnpc` Guild Master scripts and UI dialogs across all 6 first classes (`Swordman`, `Mage`, `Archer`, `Acolyte`, `Merchant`, `Thief`), 6 second classes (`Knight`..`Assassin`), Valkyrie Transcendent Rebirth (`Lord Knight`..`Assassin Cross` with `Upper=1`, +25% HP scaling, and signature `X`-skills), all 4 Expanded branches (`Taekwon`, `Ninja`, `Gunslinger`, `Super Novice`), and cold v9 save/load.
