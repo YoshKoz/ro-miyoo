@@ -72,7 +72,7 @@ uv run --quiet tools/ro_client_names.py "data/raw/data/luafiles514/lua files/dat
     > data/conv/db/sprite_src.txt
 mobs=$(cut -d' ' -f2 data/conv/db/sprite_src.txt | paste -sd'|')
 node "$ex" --extract data/raw --grf "$grf" \
-    --match "^data\\\\sprite\\\\((몬스터|npc)\\\\($mobs)|인간족\\\\몸통\\\\남\\\\초보자_남|인간족\\\\머리통\\\\남\\\\1_남)\\.(spr|act)\$" > /dev/null
+    --match "^data\\\\sprite\\\\((몬스터|npc)\\\\($mobs)|인간족\\\\몸통\\\\남\\\\(초보자|검사|기사)_남|인간족\\\\머리통\\\\남\\\\1_남)\\.(spr|act)\$" > /dev/null
 # only the idle, walk and attack groups (8 directions each) that engine/render.c draws for a monster: the hit and
 # death groups do not fit a 2048 px atlas for big sprites like Rocker, and cost memory for frames never shown
 while read -r s c; do
@@ -146,15 +146,21 @@ uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/몸통
     "data/raw/data/sprite/인간족/몸통/남/초보자_남.act" data/conv/sprites/novice_m_body
 uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/머리통/남/1_남.spr" \
     "data/raw/data/sprite/인간족/머리통/남/1_남.act" data/conv/sprites/novice_m_head
+# Job bodies the renderer swaps in by job id (engine/ro_jobs.h): job1 Swordman (검사), job7 Knight (기사)
+for jb in 1:검사 7:기사; do
+    id=${jb%%:*} kr=${jb#*:}
+    uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/몸통/남/${kr}_남.spr" \
+        "data/raw/data/sprite/인간족/몸통/남/${kr}_남.act" "data/conv/sprites/job${id}_m_body"
+done
 
 # Colour variants (data/palette, a 256-entry remap of the same .spr): index 0 is the base sheet above, 1..6 are
 # staged as <sprite>_p<n>. The Look tab in the game picks one; RO_MAX_PAL in engine/core.h is the limit, and a
 # variant that is not staged just draws the base sprite, so an incomplete palette set is not an error.
 pal_max=$(( $(sed -n 's/^#define RO_MAX_PAL \([0-9]*\).*/\1/p' engine/core.h) - 1 ))
 node "$ex" --extract data/raw --grf "$grf" \
-    --match '^data\\palette\\(몸통\\남\\초보자_남|머리통\\남\\1_남)_[0-9]+\.pal$' > /dev/null || true
-for part in body:몸통/남/초보자_남 head:머리통/남/1_남; do
-    kind=${part%%:*} stem=${part#*:}
+    --match '^data\\palette\\(몸통\\남\\(초보자|검사|기사)_남|머리통\\남\\1_남)_[0-9]+\.pal$' > /dev/null || true
+for part in novice_m_body:몸통/남/초보자_남 novice_m_head:머리통/남/1_남 job1_m_body:몸통/남/검사_남 job7_m_body:몸통/남/기사_남; do
+    out=${part%%:*} stem=${part#*:}
     dir="data/raw/data/palette/${stem%/*}" base=${stem##*/}
     [ -d "$dir" ] || continue
     for pal in "$dir/$base"_*.pal; do
@@ -163,8 +169,8 @@ for part in body:몸통/남/초보자_남 head:머리통/남/1_남; do
         case $n in ''|*[!0-9]*) continue ;; esac
         if [ "$n" -lt 1 ] || [ "$n" -gt "$pal_max" ]; then continue; fi
         uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/${stem}.spr" \
-            "data/raw/data/sprite/인간족/${stem}.act" "data/conv/sprites/novice_m_${kind}_p$n" --pal "$pal"
+            "data/raw/data/sprite/인간족/${stem}.act" "data/conv/sprites/${out}_p$n" --pal "$pal"
     done
 done
-echo "palette: $(find data/conv/sprites -name 'novice_m_*_p*' -o -name 'novice_m_*_p*.png' | wc -l) files (base palette is the plain sprite)"
+echo "palette: $(find data/conv/sprites -name '*_m_*_p*' | wc -l) files (base palette is the plain sprite)"
 du -sh data/conv

@@ -2,11 +2,9 @@
 
 <p align="center"><strong>Offline Ragnarok Online for the Miyoo Mini Plus</strong><br>Pre-renewal · Single player · Onion OS</p>
 
-<p align="center"><a href="docs/media/hero.png"><img src="docs/media/hero.png" width="800" alt="The Items and Shop windows over Prontera, captured in the PC build"></a></p>
-
 An offline port of pre-renewal **Ragnarok Online** for the Miyoo Mini Plus running Onion. It is a C99 engine with a
 software renderer (640×480 RGB565, no server, no network, no OpenGL). The goal is the whole single-player pre-renewal
-game, all 39 job classes included; 25 of its 526 maps are playable today. This is an alpha.
+game across all 39 job classes; 25 of its 526 maps are playable today. This is an alpha.
 
 [Install](#install--no-compiling-required) · [Build from source](BUILD.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -18,13 +16,13 @@ game, all 39 job classes included; 25 of its 526 maps are playable today. This i
 
 Captured in the PC build with the client-style HUD. Click a thumbnail to open the original 640×480 frame.
 
-| Prontera | Prontera Field 08 |
+| Prontera | Prontera market |
 |:---:|:---:|
-| <a href="docs/media/prontera-host.png"><img src="docs/media/prontera-host.png" width="210" alt="Prontera gameplay screenshot"></a> | <a href="docs/media/prt_fild08-host.png"><img src="docs/media/prt_fild08-host.png" width="210" alt="Prontera Field 08 gameplay screenshot"></a> |
-| **Izlude** | **Prontera Castle** |
-| <a href="docs/media/izlude-host.png"><img src="docs/media/izlude-host.png" width="210" alt="Izlude gameplay screenshot"></a> | <a href="docs/media/prt_castle-host.png"><img src="docs/media/prt_castle-host.png" width="210" alt="Prontera Castle interior screenshot"></a> |
-| **Items window** | **Shop window** |
-| <a href="docs/media/menu-items-host.png"><img src="docs/media/menu-items-host.png" width="210" alt="Items window over Prontera"></a> | <a href="docs/media/shop-buy-host.png"><img src="docs/media/shop-buy-host.png" width="210" alt="Shop buy window over Prontera"></a> |
+| <a href="docs/media/prontera-host.png"><img src="docs/media/prontera-host.png" width="210" alt="Prontera square gameplay screenshot"></a> | <a href="docs/media/prontera-shop-stall.png"><img src="docs/media/prontera-shop-stall.png" width="210" alt="Prontera market stall gameplay screenshot"></a> |
+| **Prontera Field 08** | **Izlude** |
+| <a href="docs/media/prt_fild08-host.png"><img src="docs/media/prt_fild08-host.png" width="210" alt="Prontera Field 08 gameplay screenshot"></a> | <a href="docs/media/izlude-host.png"><img src="docs/media/izlude-host.png" width="210" alt="Izlude gameplay screenshot"></a> |
+| **Prontera Castle** | **Shop window** |
+| <a href="docs/media/prt_castle-host.png"><img src="docs/media/prt_castle-host.png" width="210" alt="Prontera Castle interior screenshot"></a> | <a href="docs/media/shop-buy-host.png"><img src="docs/media/shop-buy-host.png" width="210" alt="Shop buy window over Prontera"></a> |
 
 ## Install — no compiling required
 
@@ -84,7 +82,7 @@ camera, right Ctrl/Q save and quit. Interactive launches open character selectio
   decor, item icons and sound, eight camera angles.
 - **Play:** monster AI, drops, potions, pre-renewal Bash (+5% HIT per level), floating damage numbers, buying and selling,
   base/job experience, stat points, Items/Status/Look menus, all seven equipment slots, Kafra storage and job-change prompts
-  (21 of 39 classes defined).
+  (39 of 39 job classes defined); 64 active class skills are functionally tested.
 - **Validation & tooling:** host/ASan/UI/shop regression tests (`build.sh test`), unified local validation harness
   (`tools/dev_validate.py`, [docs/development-harness.md](docs/development-harness.md)), and W2/W3/W4 content & roadmap audit
   tooling (`tools/roadmap_map_matrix.py`, `tools/w234_30min_content_audit.py`).

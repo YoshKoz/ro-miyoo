@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-01 — Job body sprites for Swordman and Knight
+
+- The renderer draws `job<id>_m_body` for the player's current job instead of always using the Novice body, so a Swordman shows 검사_남 and a Knight shows 기사_남 from the client's data.grf (#137). `tools/ro_assets.sh` stages both bodies and their palettes; a job body that is not staged falls back to the Novice sheet.
+
+## 2026-12-01 — Sprite frames keep the feet origin
+
+- `tools/ro_convert.py` now includes the layer origin `(0, 0)` in the composed frame bounds, so a sprite whose layers all sit on one side of its feet anchor no longer gets a truncated canvas and a shifted anchor.
+
+## 2026-12-01 — Refresh README artwork and progress card
+
+- Replaced the duplicated README banner with separate Prontera exploration and merchant screenshots.
+- Regenerated the progress card from the latest main-branch data.
+
 ## 2026-11-29 — lokale CI zonder WSL
 
 - `tools/local_ci.py --bash` en `tools/local_ci.ps1` draaien de pull-request-workflows nu op Windows met MSYS2 UCRT64 (gcc, clang, pkg-config, SDL2) en de Windows-Python; stappen die alleen `sudo apt-get` doen worden als overgeslagen gemeld. `tools/test_release_guard.py` houdt backslash-paden ook op Windows vast.
