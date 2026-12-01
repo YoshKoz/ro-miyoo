@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests for tools/ro_save_dump.py — the reviewer's independent save reader.
 
-The engine writes v2..v6 saves and keeps loading all of them (ro_load in
+The engine writes v2..v10 saves and keeps loading all of them (ro_load in
 engine/core.c), so the dump tool must read every one of those. These tests build
 each layout from the engine's own write order and check the fields the tool
 prints, plus the cases it must refuse or flag.
@@ -27,7 +27,8 @@ RO_MAX_STORAGE = ro_save_dump.const(SRC, "RO_MAX_STORAGE")
 
 
 def player_block(ver, *, job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8,
-                 extra=(2104, 2220, 2501, 2401, 2628), storage=((504, 12), (607, 3))):
+                 extra=(2104, 2220, 2501, 2401, 2628), storage=((504, 12), (607, 3)),
+                 quest_state=1, quest_kills=4):
     """The player block in ro_save() order, trimmed to what `ver` had."""
     b = struct.pack("<IIff", 1000, 3, 320.0, 480.0)      # tick, kills, x, y
     b += struct.pack("<B", 0)                            # facing
@@ -50,6 +51,9 @@ def player_block(ver, *, job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8,
         b += struct.pack("<4H", 120, 7, 30, 0)                 # poison, stun, blind, curse ticks
         st = list(storage) + [(0, 0)] * (RO_MAX_STORAGE - len(storage))
         b += b"".join(struct.pack("<HH", i, n) for i, n in st)
+    if ver >= 10:
+        b += struct.pack("<B", quest_state)         # quest_state
+        b += struct.pack("<H", quest_kills)         # quest_kills
     for i in range(MAX_INV):
         if ver >= 3:
             b += struct.pack("<HH", 504 if i == 0 else 0, 2 if i == 0 else 0)
@@ -91,6 +95,22 @@ class SaveDump(unittest.TestCase):
                      "ailments=poison:120 stun:7 blind:30 curse:0", "storage=504x12 607x3",
                      "weapon=1116", "shield=2104"):
             self.assertIn(want, out, out)
+
+    def test_v10_shows_quest_state(self):
+        out = self.dump(save_bytes(10))
+        for want in ("v10", "quest=in-progress 4/10", "storage=504x12 607x3",
+                     "weapon=1116", "0:504x2"):
+            self.assertIn(want, out, out)
+        # the quest field must not shift the inventory: the first slot still reads
+        self.assertIn("inv=0:504x2", out, out)
+
+    def test_v10_complete_quest(self):
+        out = self.dump(save_bytes(10, quest_state=2, quest_kills=10))
+        self.assertIn("quest=complete 10/10", out, out)
+
+    def test_v8_has_no_quest(self):
+        out = self.dump(save_bytes(8))
+        self.assertNotIn("quest=", out)
 
     def test_v7_has_no_v8_state(self):
         out = self.dump(save_bytes(7))

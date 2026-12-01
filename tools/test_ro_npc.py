@@ -222,7 +222,13 @@ class Language(unittest.TestCase):
         self.compile('a = b = 0; goto L_x; L_x: mes "y"; end;')
 
     def test_menu_and_callsub(self):
-        self.compile('menu "A",L_a,"B",-; end; L_a: callsub S_x, 1; end; S_x: return getarg(0);')
+        code, _ = self.compile('menu "A",L_a,"B",-; end; L_a: callsub S_x, 1; end; S_x: return getarg(0);')
+        call = code.b.index(ro_npc.OP["CALL"])
+        target, argc = struct.unpack_from("<IB", code.b, call + 1)
+        self.assertEqual(argc, 1)
+        self.assertEqual(code.b[target:target + 7], bytes([
+            ro_npc.OP["PUSH_INT"], 0, 0, 0, 0, ro_npc.OP["PUSH_INT"], 0,
+        ]))
 
     def test_undefined_label_fails(self):
         with self.assertRaises(ro_npc.CompileError):

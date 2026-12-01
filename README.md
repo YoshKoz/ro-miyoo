@@ -61,7 +61,8 @@ release ZIP contains no saves.
 | B | Talk to a shopkeeper / use a potion |
 | X | Bash (8 SP at Lv 1–5, 15 SP at Lv 6–10) |
 | L / R | Rotate the camera by 45° |
-| START / MENU | Open or close the menu and pause |
+| START / tap MENU | Open or close the menu and pause |
+| Hold MENU for 1 second | Save and return to Onion |
 | SELECT | Save and quit |
 | Menus: left/right, A, B | Change tab, select, back |
 

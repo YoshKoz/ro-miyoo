@@ -32,7 +32,7 @@ int __real_SDL_UpdateTexture(SDL_Texture *t, const SDL_Rect *rect, const void *p
 void __real_ro_tick(RoWorld *w, const RoInput *in);
 
 static Uint8 keys[SDL_NUM_SCANCODES];   /* held state the game reads through SDL_GetKeyboardState */
-static SDL_Keycode pending[8];          /* presses delivered by the next SDL_PollEvent calls */
+static struct { SDL_Keycode key; Uint32 type; } pending[8];
 static int n_pending;
 static Uint64 vclock;
 static const char *shot_dir;
@@ -62,7 +62,16 @@ static void check(int ok, const char *what, const char *fmt, ...) {
     printf("%s %-34s %s\n", ok ? "PASS" : "FAIL", what, buf);
 }
 
-static void press(SDL_Keycode k) { if (n_pending < 8) pending[n_pending++] = k; }
+static void queue_key(SDL_Keycode key, Uint32 type) {
+    if (n_pending == 8) return;
+    pending[n_pending].key = key;
+    pending[n_pending++].type = type;
+}
+static void press(SDL_Keycode k) { queue_key(k, SDL_KEYDOWN); }
+static void tap_menu(void) {
+    press(SDLK_ESCAPE);
+    queue_key(SDLK_ESCAPE, SDL_KEYUP);
+}
 static void hold(SDL_Scancode s, int on) { keys[s] = (Uint8)on; }
 static void release_all(void) { memset(keys, 0, sizeof keys); }
 static void shot(const char *name) { snprintf(shot_name, sizeof shot_name, "%s", name); }
@@ -105,10 +114,10 @@ static void golden_print(const char *name, const unsigned char *sig) {
 int __wrap_SDL_PollEvent(SDL_Event *e) {
     if (n_pending > 0) {
         memset(e, 0, sizeof *e);
-        e->type = SDL_KEYDOWN;
-        e->key.state = SDL_PRESSED;
-        e->key.keysym.sym = pending[0];
-        e->key.keysym.scancode = SDL_GetScancodeFromKey(pending[0]);
+        e->type = pending[0].type;
+        e->key.state = e->type == SDL_KEYDOWN ? SDL_PRESSED : SDL_RELEASED;
+        e->key.keysym.sym = pending[0].key;
+        e->key.keysym.scancode = SDL_GetScancodeFromKey(pending[0].key);
         memmove(pending, pending + 1, (size_t)--n_pending * sizeof pending[0]);
         return 1;
     }
@@ -238,7 +247,7 @@ static void step(RoWorld *w) {
             check(p->pos.x == p0.x && p->pos.y == p0.y, "D-pad ignored while paused", "dx=%.0f", p->pos.x - p0.x);
             shot("02_menu");
             hold(SDL_SCANCODE_RIGHT, 0);
-            press(SDLK_ESCAPE);
+            tap_menu();
         }
         if (t == 13) { check(w->paused == 0, "MENU resumes", "paused=%d", w->paused); next_phase(); }
         break;
@@ -369,7 +378,7 @@ static void step(RoWorld *w) {
         if (t == 4) {
             check(p->hp > hp0 && ro_inv_count(p, ITEM_POTION) == 2, "menu Items: A uses the Red Potion",
                   "hp %d->%d potions 3->%d", hp0, p->hp, ro_inv_count(p, ITEM_POTION));
-            press(SDLK_ESCAPE);
+            tap_menu();
         }
         if (t == 6) { check(w->paused == 0, "MENU closes the menu", "paused=%d", w->paused); next_phase(); }
         break;

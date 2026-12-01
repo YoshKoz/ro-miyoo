@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-02 — Pre-push CI resolves workflow expressions
+
+- `tools/prepush_ci.py` passed the unresolved `${{ github.event.repository.private }}` expression to the asset storage check as a literal, so the local lint job could never pass. The local run now substitutes `unknown` for repository visibility (the runner cannot verify it, and the check then only demands that no client assets are committed) and stops with an explicit error if any other expression is left unresolved.
+
+## 2026-12-01 — Culvert Guard Poring quest and save v10 (#138)
+
+- Prontera's Culvert Guard now gives a start/hunt/turn-in quest: kill 10 Porings for 5,000 zeny and 5 White Potions. Progress is shown as `Poring killed: n/10`.
+- `RO_SAVE_VERSION` is now 10. The quest state (`quest_state`, `quest_kills`) is written after the Kafra storage block and before the inventory; a v9 save still loads and starts the quest as not started.
+- `tools/ro_save_dump.py` reads v2..v10 and prints `quest=…`; `engine/test_regress.c` covers start, kills, reward, one-time payout and the save roundtrip.
+
 ## 2026-12-01 — Shared private asset workflow and collaboration policy
 
 - Replaced the blanket client-asset restriction with a private, versioned
@@ -161,6 +171,11 @@
 - `RO_MAX_MONSTERS` 160 -> 384 (drukste pre-re-kaart: 332) en `RO_MAX_ITEM_DEFS` 256 -> 1024 (de 25 kaarten gebruiken 377 items; boven de grens laadde de database niet).
 - A02 in `engine/test_content.c` parkeert monsters tijdens de warpcontrole: een level-1-speler stierf op agressieve kaarten, geen warpfout.
 - Host getest: region_gate PASS (25 kaarten), mapcheck 0 fouten, `build.sh test` exit 0, content 350/355. De vijf content-fouten en de link-fout van `build.sh soak` zitten ook op main (54e054b, 14 kaarten: 219/224). De renderer laadt alleen nog de monstersprites van de huidige kaart: alle 57 tegelijk gaf 80 MB piek op de PC-build (main: 45 MB), nu 55 MB op prt_maze01 (44 soorten) en hoogstens 45 MB op de andere 24 kaarten. Apparaat NIET GEDAAN; 25 kaarten kosten 1.369 MB aan assets.
+## 2026-11-25
+
+- Houd MENU één seconde ingedrukt om op te slaan en terug te keren naar Onion.
+
+- De NPC-converter schrijft geldige aanroepen naar subroutines en lokale functies, zodat kaarten met die scripts laden.
 
 ## 2026-11-24 — release-guard weigert NPC-scripts (#141)
 
