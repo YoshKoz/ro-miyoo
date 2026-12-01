@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-01 — Sprite frames keep the feet origin
+
+- `tools/ro_convert.py` now includes the layer origin `(0, 0)` in the composed frame bounds, so a sprite whose layers all sit on one side of its feet anchor no longer gets a truncated canvas and a shifted anchor.
+
 ## 2026-12-01 — Refresh README artwork and progress card
 
 - Replaced the duplicated README banner with separate Prontera exploration and merchant screenshots.
