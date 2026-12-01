@@ -4,6 +4,26 @@ Je AI maakt een **aparte test-app met wegwerpspeler**, controleert de
 build en geeft je één stap tegelijk. Je gewone spel en saves blijven bewaard.
 Zonder huidige gecontroleerde ARM-package: nog niet starten.
 
+## Assetversie en overdracht
+
+Vul vóór elke echte-contenttest de exacte identiteit in:
+
+```text
+assetSetId / revision:
+assets.lock.json SHA-256:
+source commit:
+package asset-set ID:
+```
+
+Verifieer de lock op de buildhost én op de machine die het pakket ontvangt.
+Gebruik alleen een nieuw destination directory voor synchronisatie; vergelijk
+alle checksums en vereiste bestanden voordat je het pakket selecteert. Een
+ontbrekende lock, afwijkende versie, incomplete set of hash mismatch betekent
+**BLOCKED**: start de test niet en overschrijf geen bestaande bestanden.
+Synthetische tests mogen zonder echte assetset draaien, maar bewijzen geen
+echte-contentkwaliteit. Zie [asset workflow](../docs/asset-workflow.md) en
+[recovery](../docs/asset-recovery.md).
+
 Zeg wat je werkelijk ziet/hoort/doet. Als iets niet getest is, blijft het
 NIET GEDAAN. Bij een fout: zeg welke handeling, plek en ongeveer welk moment.
 De AI bewaart na iedere afsluiting de oorspronkelijke logs, ook bij fouten.

@@ -1,5 +1,10 @@
 # W2/W3/W4: 30-minute real-content camera, asset and monster audit
 
+> **Historical audit assignment.** This plan and its model/task assignment are
+> not current authority. Read the current [AI workflow](ai-collaboration.md),
+> [asset policy](asset-workflow.md) and [central instructions](../AGENTS.md)
+> before any new run. The accepted asset set is currently **BLOCKED**.
+
 **Koers (herhaal bij elk incident):** W2 [#160](https://github.com/YoshKoz/ro-miyoo/issues/160), W3 [#161](https://github.com/YoshKoz/ro-miyoo/issues/161), W4 [#162](https://github.com/YoshKoz/ro-miyoo/issues/162) → méér speelbare kaartregio's, juiste cameradraaien en spawns, correct gebruikte assets, minimaal geheugengebruik. Qwen bouwt en test, Gemma controleert; maximaal 3 betekenisvolle herstelrondes en pas dan een budgetbegrensde Codex-escalatie. Geen LAB-experimenten.
 
 ## Start op G14 / WSL

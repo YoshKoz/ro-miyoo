@@ -1,19 +1,10 @@
-"""Runtime startup gate: IDENTITY_OK, RUNTIME_COMPATIBLE and STARTUP_OK are separate proofs.
+"""Historical standalone startup-gate prototype.
 
-`docs/toolchain-startup-recovery.md` asks for three things that are easy to confuse:
+The active QA-017 path uses in-game telemetry through `tools/startgate.py`.
+This module parses the earlier standalone probe and game-log format for its
+historical host regressions; it has no runtime callers.
 
-* IDENTITY_OK        the staged candidate *is* the packet that was reviewed (hashes, manifest);
-* RUNTIME_COMPATIBLE SDL reports its version and its video drivers, and the pinned Miyoo backend
-                     ("mini") is among them;
-* STARTUP_OK         that backend was actually opened, one texture upload + present happened, the
-                     process exited cleanly, the log is from this run and cleanup is proven.
-
-Only the combination may be reported as DEVICE_READY. A driver *list*, a successful link, an exit
-code of 0 or a home-made READY marker are not enough: `evaluate()` refuses them on purpose.
-
-The module is pure: it takes text and booleans, returns flags with reasons, and never touches a
-device. `tools/devtest.py` feeds it real logs; `tools/test_startup_gate.py` feeds it mocks,
-including one good mock that must pass.
+The module is pure and does not touch a device.
 """
 from __future__ import annotations
 

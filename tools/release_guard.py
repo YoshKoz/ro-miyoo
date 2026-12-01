@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Refuse a release ZIP that carries client data from someone's own data.grf.
+"""Refuse a public-release ZIP that carries client data from someone's own data.grf.
 
     python3 tools/release_guard.py build/ROMiyoo-release.zip
 
-A public release ships the engine, the synthetic playtest map, a free font and the conversion tools.
-Everything converted from data.grf (maps, sprites, decor, UI, icons, sounds, music) stays on the machine
-that converted it, so App/ROMiyoo/assets/ is an allow-list. The Malgun Gothic subset is refused too: it is
-Microsoft's, not ours to ship.
+The package target remains a technical guard; a public release is not currently planned and would
+require an explicit owner decision. If authorized, it ships only the engine, synthetic playtest map,
+free font and conversion tools. Everything converted from data.grf (maps, sprites, decor, UI, icons,
+sounds, music) stays out of the public package, so App/ROMiyoo/assets/ is an allow-list. The Malgun
+Gothic subset is refused too: it is Microsoft's, not ours to ship.
 
 Exit 0 = clean, 1 = client data found (every offending entry is printed), 2 = unreadable ZIP.
 """

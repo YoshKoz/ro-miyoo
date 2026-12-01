@@ -4,14 +4,25 @@ The device target is **~60 FPS** and **< 48 MB** resident memory on a Miyoo Mini
 software rendering, MI-GFX blitter). This page records what the engine costs today, how to reproduce
 it, and what is still unmeasured.
 
+Every new measurement must record the exact `assetSetId` and manifest SHA-256
+from `config/assets.lock.json`, alongside source and binary identities.
+Measurements below are historical and have no recorded accepted asset-set ID;
+do not treat them as measurements of the current candidate set or compare them
+as if their assets were identical. See [asset workflow](asset-workflow.md).
+
 ## Reproduce
 
 ```sh
-bash build.sh assets                 # stage the committed three-map conversion (no GRF needed)
+python3 tools/asset_manifest_check.py \
+    --manifest config/assets.lock.json --asset-root /path/to/accepted/assets
+bash build.sh assets                 # only after the accepted lock matches
 bash build.sh host                   # SDL host build of build/ro_host
 tools/perf_snapshot.sh               # the table below: 3 maps x 8 yaws
 MAPS=prontera YAWS="0 3" tools/perf_snapshot.sh    # a quick subset
 ```
+
+The asset lock is currently **BLOCKED**, so the real-asset commands above are
+not authorized for the current conflicting candidate copies.
 
 `tools/perf_snapshot.sh` runs the real game loop headless (`SDL_VIDEODRIVER=dummy`) for 12 s per
 cell and parses the engine's own `perf` / `prof` log lines (`engine/main.c`). It exits non-zero only

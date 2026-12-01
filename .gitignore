@@ -1,7 +1,7 @@
-# --- Local client files ---
-# Client data is never committed: everyone supplies their own data.grf and runs
-# tools/ro_assets.sh locally. data/ (raw extracts and converted output) and the
-# staged assets/ copy are local only. CI rejects them (lint.yml, client data check).
+# --- Local client source and generated outputs ---
+# Source GRFs, raw extracts, converted sets and staged copies stay local.
+# Reviewed small private patches may be tracked only under asset-patches/; CI
+# checks their accepted-manifest hashes, repository visibility and size caps.
 *.grf
 *.grf.bak*
 /data/
@@ -63,3 +63,8 @@ playtest-results/device-private/
 
 # Generated local editor aid (tools/gen_compile_commands.sh)
 compile_commands.json
+
+# Explicitly reviewed small private assets/patches; the storage checker
+# enforces the per-file/aggregate caps and manifest checksums.
+!/asset-patches/
+!/asset-patches/**

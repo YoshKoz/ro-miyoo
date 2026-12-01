@@ -1,8 +1,7 @@
-"""Host regressions for the startup gate (QA-017).
+"""Historical host regressions for the standalone startup-gate prototype.
 
-`docs/toolchain-startup-recovery.md` lists the negatives that must be refused before a device may
-claim STARTUP_OK. Every case here runs on the host against mocks: a fake probe and a fake game log,
-plus one *good* mock start that must pass, so the gate cannot be "fixed" by refusing everything.
+Every case runs on the host against a fake probe and game log, plus one *good*
+mock start. The current in-game telemetry gate is tested by `test_startgate.py`.
 
 These tests do not and cannot finish QA-017: only a real target start does that.
 """

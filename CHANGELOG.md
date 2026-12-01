@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-01 — Shared private asset workflow and collaboration policy
+
+- Replaced the blanket client-asset restriction with a private, versioned
+  lifecycle for local source archives, converted outputs, approved small
+  patches, hash-verified sync and non-destructive recovery. No real asset
+  files were changed or added to Git.
+- Added an explicitly **BLOCKED** asset lock for the three observed local
+  candidates; conflicting hashes, unknown converter provenance, dirty
+  rAthena inputs and missing G14/two-machine verification remain unresolved.
+- Added manifest-integrity and Git storage-policy checks with positive and
+  negative tests. The asset set remains unaccepted; conversion/build gating
+  and map-content verification are not complete.
+- Updated collaboration, environment, build, roadmap, security and playtest
+  documentation. Public distribution remains not planned and separately
+  guarded.
+
 ## 2026-12-01 — Job body sprites for Swordman and Knight
 
 - The renderer draws `job<id>_m_body` for the player's current job instead of always using the Novice body, so a Swordman shows 검사_남 and a Knight shows 기사_남 from the client's data.grf (#137). `tools/ro_assets.sh` stages both bodies and their palettes; a job body that is not staged falls back to the Novice sheet.

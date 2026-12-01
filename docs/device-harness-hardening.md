@@ -6,6 +6,12 @@ Do not execute shops or `expanded` until that recovery is accepted and
 the owner explicitly releases the next phase. The instructions below remain
 the later test plan, not current execution permission.
 
+For current task ownership and the asset-set identity required by each
+candidate, see [AGENTS.md](../AGENTS.md),
+[AI collaboration](ai-collaboration.md) and
+[the asset workflow](asset-workflow.md). This reference does not change the
+device authorization or startup gates below.
+
 Deze opdracht vervangt het open runner-herstelwerk uit PR #41. De code bevat
 nu de oplossingen plus host-foutinjectietests; dit document claimt geen
 Miyoo-uitvoering of bewezen correcte echte mapbeelden.
@@ -47,8 +53,9 @@ werkelijke shops-/camera-/objectopdrachten.
   Gedraaide views moeten óók positieve directe grondceltellers hebben.
   Een aparte rendererregressie controleert cachehits en lege chunks. Deze
   tellers bewijzen ingediende grond, niet de uiteindelijke visuele kwaliteit.
-- **Kandidaatidentiteit:** binary, rod, keytap en alle assets worden met de
-  lokale package vergeleken vóór en na cases. De game logt map/yaw per venster.
+- **Kandidaatidentiteit:** binary, rod, keytap, asset-set ID, lock SHA-256 en
+  alle assets worden met de lokale package vergeleken vóór en na cases. De game
+  logt map/yaw per venster; de lock moet vóór de run op die host slagen.
   Een oude binary/tool zonder het nieuwe protocol wordt al vooraf geweigerd.
 
 Niet veranderd: geen gamebalans aangepast om tests groen te maken, geen
