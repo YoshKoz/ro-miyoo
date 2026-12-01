@@ -257,9 +257,23 @@ int main(void) {
             static unsigned char buf[65536], b7[65536], b6[65536], b5[65536], b4[65536];
             size_t len = fread(buf, 1, sizeof buf, fv);
             fclose(fv);
-            /* v9 -> v8: this map has no NPC scripts, so the v9 tail is an empty variable block (u16 0) */
-            CHECK(len > 2 && buf[len - 2] == 0 && buf[len - 1] == 0, "legacy conversion: empty v9 variable block");
+            const size_t off_v5 = 4 + 4 + 24 + 4 + 4 + 4 + 4 + 1 + 2 + 2 + 4 + 12 + 4 + 4 + 4 + 2 + 1 + 1;
+            const size_t off_v6 = off_v5 + 4;
+            const size_t off_v7 = off_v6 + 10;
+            const size_t off_v8 = off_v7 + 10;                 /* after the five v7 equipment slots */
+            const size_t v8_bytes = 8 + 8 + RO_MAX_STORAGE * 4; /* refines, cards, endow, sitting, ailments, storage */
+            const size_t quest_bytes = 3;                      /* v10 quest_state u8, quest_kills u16 */
+            size_t len7 = 0;
+            /* v10 -> v8: this map has no NPC scripts, so the tail is an empty variable block (u16 0);
+             * the three quest bytes sit right after the Kafra storage block. */
+            CHECK(len > 2 && buf[len - 2] == 0 && buf[len - 1] == 0, "legacy conversion: empty variable block");
             len -= 2;
+            CHECK(len > off_v8 + v8_bytes + quest_bytes, "legacy conversion: save holds the quest bytes");
+            if (len > off_v8 + v8_bytes + quest_bytes) {
+                memmove(buf + off_v8 + v8_bytes, buf + off_v8 + v8_bytes + quest_bytes,
+                        len - off_v8 - v8_bytes - quest_bytes);
+                len -= quest_bytes;
+            }
             buf[4] = 8; buf[5] = 0; buf[6] = 0; buf[7] = 0;
             {
                 FILE *f8 = fopen(save_path, "wb");
@@ -267,22 +281,13 @@ int main(void) {
                 CHECK(ro_load(&w2, save_path, map_path) && w2.players[0].job_level == 8, "a v8 save still loads");
                 ro_world_free(&w2);
             }
-            const size_t off_v5 = 4 + 4 + 24 + 4 + 4 + 4 + 4 + 1 + 2 + 2 + 4 + 12 + 4 + 4 + 4 + 2 + 1 + 1;
-            const size_t off_v6 = off_v5 + 4;
-            const size_t off_v7 = off_v6 + 10;
-            const size_t off_v8 = off_v7 + 10;                 /* after the five v7 equipment slots */
-            const size_t v8_bytes = 8 + 8 + RO_MAX_STORAGE * 4; /* refines, cards, endow, sitting, ailments, storage */
-            const size_t v9_bytes = 3;                            /* quest_state u8, quest_kills u16 */
-            size_t len7 = 0;
-            CHECK(len > off_v8 + v8_bytes + v9_bytes, "legacy conversion: save holds the v8 fields");
-            if (len > off_v8 + v8_bytes + v9_bytes) {
-                /* v8 -> v7: drop the v8 tail plus the v9 quest bytes and stamp version 7
-                 * (the base for every older conversion below). The quest bytes sit right after
-                 * storage, so they are part of the same trailing block a v7 save lacks. */
+            CHECK(len > off_v8 + v8_bytes, "legacy conversion: save holds the v8 fields");
+            if (len > off_v8 + v8_bytes) {
+                /* v8 -> v7: drop the v8 block and stamp version 7 (the base for every older conversion below). */
                 memcpy(b7, buf, len);
                 b7[4] = 7; b7[5] = 0; b7[6] = 0; b7[7] = 0;
-                memmove(b7 + off_v8, b7 + off_v8 + v8_bytes + v9_bytes, len - off_v8 - v8_bytes - v9_bytes);
-                len7 = len - v8_bytes - v9_bytes;
+                memmove(b7 + off_v8, b7 + off_v8 + v8_bytes, len - off_v8 - v8_bytes);
+                len7 = len - v8_bytes;
                 FILE *fo = fopen(save_path, "wb");
                 if (fo) { fwrite(b7, 1, len7, fo); fclose(fo); }
                 CHECK(ro_load(&w2, save_path, map_path), "a v7 save still loads");
