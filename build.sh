@@ -45,7 +45,6 @@ find_font() {
     fi
     echo "no usable system font found; set FONT=" >&2
     return 1
-    return 1
 }
 
 # Stage engine assets. Converted RO assets (data/conv, from your own data.grf)
