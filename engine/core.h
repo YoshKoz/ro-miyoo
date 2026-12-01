@@ -441,6 +441,9 @@ typedef struct {
     int pet_egg;                   /* active hatched pet egg item id (9001..), 0 = none (saved via v9 vars) */
     int pet_intimacy;              /* 0..1000 (>=750 Cordial, >=910 Loyal grants passive pet stat bonuses) */
     int pet_hunger;                /* 0..100 (0 = starving, 100 = stuffed; optimal feed <=75) */
+    int quest_state;               /* 0 = not started, 1 = in progress, 2 = completed (saved from v9) */
+    int quest_kills;               /* Poring kills accumulated for the active quest (saved from v9) */
+
 } RoPlayer;
 
 /* Colour variants a player sprite may be staged in (tools/ro_assets.sh --palette): the save keeps the index
@@ -851,6 +854,9 @@ int  ro_load(RoWorld *w, const char *path, const char *map_path);
 
 #define RO_SAVE_PATH "save.dat"
 #define RO_SAVE_MAGIC "ROMS"
-#define RO_SAVE_VERSION 9
+#define RO_SAVE_VERSION 10
+
+/* Early-game quest (v10): kill RO_QUEST_PORING_TARGET Porings for the Culvert Guard in Prontera. */
+#define RO_QUEST_PORING_TARGET 10
 
 #endif /* RO_CORE_H */
