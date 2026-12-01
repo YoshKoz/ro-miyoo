@@ -18,6 +18,9 @@
 #endif
 #include <SDL2/SDL.h>
 #include <glob.h>
+#if defined(_WIN32) || defined(__MINGW32__)
+#include <windows.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
