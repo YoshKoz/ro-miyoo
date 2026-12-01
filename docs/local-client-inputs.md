@@ -1,13 +1,59 @@
-# Local client inputs — no new client/audio payload in Git
+# Local client inputs and private asset sync
 
-The 158 newly added raw inputs and 19 newly added audio files were removed from the PR tip, not deleted from the owner's disk. docs/local-client-inputs.json records only names, hashes and sizes. New raw/audio paths are ignored. Legacy already-tracked files remain unchanged; this is not a retrospective repository/licensing cleanup.
+This page covers authorized internal use only. The project assumes the owner
+has arranged permissions for internal asset use and sharing; it does not change
+third-party rights or authorize public distribution. Follow
+[AGENTS.md](../AGENTS.md#asset-safety),
+[asset workflow](asset-workflow.md) and
+[development environment](development-environment.md).
 
-Obtain these files only from your own permitted client/conversion inputs. No download is performed. On the current WSL host, the preserved input directory is /home/g14-user1/pr81-pr82-local-client-inputs. It is separate from the primary repository and is not committed.
+## Source inputs
 
-Run `python3 tools/check_local_client_inputs.py` before full runtime/content validation. Exit 0 means the 19 private runtime audio files match; exit 77 means BLOCKED/missing; exit 1 means invalid inputs. Use `--all` to also check the raw reconversion inputs. This command never downloads or copies data.
+- Keep the owner's `data.grf` local, unchanged and outside Git.
+- Keep the external extractor and rAthena checkout versioned and identifiable.
+- Record SHA-256 values for the GRF, extractor and accepted converted outputs
+  in `config/assets.lock.json`. Hashing is read-only; never rewrite source files.
+- The lock is currently **BLOCKED**. Local 14-map and 25-map candidates disagree,
+  so these inputs do not currently identify one accepted game world.
 
-To stage a private input set in a new checkout, verify each relative path/hash against the manifest, then copy the files to the same relative paths in that checkout. Do not overwrite an existing file with different contents and do not force-add ignored inputs. Then run FONT=<existing TTF> bash build.sh assets and the content/shop/UI checks. The files remain private/ignored; publication must contain metadata only.
+The previously recorded 158 raw inputs and 19 audio files were removed from a
+PR tip, not deleted from the owner's disk. The historical
+`docs/local-client-inputs.json` contains metadata for that earlier set. This
+does not prohibit future authorized private syncing; do not treat it as the
+current asset lock or as a permission to replace existing files.
 
-A checkout with no private inputs is suitable for source/unit/synthetic tests, but it does not contain the full 14-map audio set. Full content/audio coverage requires the local inputs. Do not weaken content assertions, claim audio PASS, or silently reuse old assets to hide missing files.
+## Storage and transfer
 
-Removing paths from the new PR tip does not erase their earlier commits or GitHub objects. No history rewrite/force-push was performed. The same review does not assert redistribution rights for legacy or converted material.
+- Source GRF and unchanged generated assets remain local.
+- Small approved assets or reproducible text patches may be stored in the
+  private Git repository only under the paths and limits in the asset policy.
+- Large accepted binary sets sync directly between authorized machines using
+  Syncthing or SSH/rsync. Do not use paid Git LFS or paid cloud storage.
+- Saves, credentials, device keys and personal logs are never part of an asset
+  set or sync job.
+
+For a large-set transfer, record the accepted asset-set ID, relative file list,
+sizes and SHA-256 checksums on the sending machine. Copy to a **new destination
+directory** on the receiver, verify every file against the same manifest, then
+select it only after the complete set matches. Do not merge over an existing
+directory. A missing file, unexpected file, hash mismatch or competing
+correction is **BLOCKED**; preserve both copies for owner review.
+
+Run the checksum verifier against the accepted lock and local set:
+
+```sh
+python3 tools/asset_manifest_check.py \
+  --manifest config/assets.lock.json \
+  --asset-root /path/to/asset-set
+```
+
+Exit 0 means the accepted output files match their registered checksums. A
+blocked lock is **BLOCKED**; missing, extra or mismatched files are failures.
+This command verifies outputs only; it does not grant permission to extract,
+convert, publish or overwrite assets.
+
+## Historical repository note
+
+Earlier PRs removed newly added raw/audio payloads from their tips and retained
+metadata only. That historical cleanup remains unchanged. Current allowed
+storage and versioning rules are defined by the central policy and lock above.

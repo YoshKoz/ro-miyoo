@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "status": "BLOCKED",
+  "blockingReasons": [
+    "Three local converted-map candidates disagree on overlapping output hashes.",
+    "No candidate has been selected or approved as the shared asset set.",
+    "The rAthena checkout used for inventory has local modifications.",
+    "The converter commit and content-level map-correction comparison are unknown.",
+    "The G14 asset inventory and two-machine verification have not been performed."
+  ],
+  "assetSet": {
+    "id": null,
+    "revision": null,
+    "matchingGitCommit": null,
+    "grfSha256": "04e7ed042187e35f28d3d8d1d583899e0f59ec738020590130736f6617edcfbc",
+    "grfSha256Status": "VERIFIED_READ_ONLY_LOCAL",
+    "rathenaCommit": "1ca3e7700939ea40120cb51a777f8681ba5e84ae",
+    "rathenaWorkingTreeClean": false,
+    "extractor": {
+      "version": null,
+      "sha256": "380d7f002e9fca0ca3f2a95c1a1e967edffb38ca8362bd7428ea9b008a153926"
+    },
+    "converterVersion": null,
+    "requiredMapFormats": [
+      ".rmap",
+      ".rinfo",
+      ".rgnd",
+      ".rdec"
+    ],
+    "maps": [],
+    "outputChecksums": [],
+    "missingAssets": null,
+    "optionalAssets": null,
+    "deviatingAssets": [
+      "Overlapping maps differ across active-data-14, shared-assets-14 and pr188-derived-25."
+    ],
+    "acceptedAiCorrections": [],
+    "verification": {
+      "date": "2026-12-01",
+      "identity": "Local workspace inventory",
+      "status": "BLOCKED",
+      "scope": "Metadata, local source identity and SHA-256 comparison only; no content-level correction approval."
+    }
+  },
+  "observedCandidates": [
+    {
+      "id": "active-data-14",
+      "mapCount": 14,
+      "decorFormat": "RDE3",
+      "outputFormats": [".rmap", ".rinfo", ".rgnd", ".rdec"],
+      "maps": [
+        "izlude",
+        "izlude_in",
+        "prontera",
+        "prt_castle",
+        "prt_church",
+        "prt_fild01",
+        "prt_fild02",
+        "prt_fild03",
+        "prt_fild04",
+        "prt_fild05",
+        "prt_fild06",
+        "prt_fild07",
+        "prt_fild08",
+        "prt_in"
+      ],
+      "accepted": false
+    },
+    {
+      "id": "shared-assets-14",
+      "mapCount": 14,
+      "decorFormat": "RDE4",
+      "outputFormats": [".rmap", ".rinfo", ".rgnd", ".rdec", ".rnpc"],
+      "maps": [
+        "izlude",
+        "izlude_in",
+        "prontera",
+        "prt_castle",
+        "prt_church",
+        "prt_fild01",
+        "prt_fild02",
+        "prt_fild03",
+        "prt_fild04",
+        "prt_fild05",
+        "prt_fild06",
+        "prt_fild07",
+        "prt_fild08",
+        "prt_in"
+      ],
+      "accepted": false
+    },
+    {
+      "id": "pr188-derived-25",
+      "mapCount": 25,
+      "decorFormat": "RDE4",
+      "outputFormats": [".rmap", ".rinfo", ".rgnd", ".rdec", ".rnpc"],
+      "maps": [
+        "gef_fild01",
+        "gef_fild02",
+        "izlude",
+        "izlude_in",
+        "mjolnir_09",
+        "mjolnir_10",
+        "mjolnir_11",
+        "moc_fild01",
+        "prontera",
+        "prt_castle",
+        "prt_church",
+        "prt_fild00",
+        "prt_fild01",
+        "prt_fild02",
+        "prt_fild03",
+        "prt_fild04",
+        "prt_fild05",
+        "prt_fild06",
+        "prt_fild07",
+        "prt_fild08",
+        "prt_fild09",
+        "prt_gld",
+        "prt_in",
+        "prt_maze01",
+        "prt_monk"
+      ],
+      "accepted": false
+    }
+  ],
+  "comparison": {
+    "active-data-14_vs_shared-assets-14": {
+      "commonFiles": 56,
+      "identicalFiles": 30,
+      "differingFiles": 26,
+      "mapsWithDifferences": 14
+    },
+    "active-data-14_vs_pr188-derived-25": {
+      "commonFiles": 56,
+      "identicalFiles": 30,
+      "differingFiles": 26,
+      "mapsWithDifferences": 14
+    },
+    "shared-assets-14_vs_pr188-derived-25": {
+      "commonFiles": 70,
+      "identicalFiles": 42,
+      "differingFiles": 28,
+      "mapsWithDifferences": 14
+    }
+  }
+}

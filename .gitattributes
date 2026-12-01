@@ -1,0 +1,22 @@
+* text=auto
+
+# Preserve binary identity; do not attach Git LFS filters to asset files.
+*.grf -filter -diff -merge
+*.rmap -filter -diff -merge
+*.rinfo -filter -diff -merge
+*.rgnd -filter -diff -merge
+*.rdec -filter -diff -merge
+*.rnpc -filter -diff -merge
+*.gat -filter -diff -merge
+*.gnd -filter -diff -merge
+*.rsw -filter -diff -merge
+*.rsm -filter -diff -merge
+*.spr -filter -diff -merge
+*.act -filter -diff -merge
+*.bmp binary
+*.png binary
+*.tga binary
+*.wav binary
+*.mp3 binary
+*.sh text eol=lf
+*.patch text eol=lf

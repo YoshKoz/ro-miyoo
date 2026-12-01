@@ -1,5 +1,8 @@
 # LAB-002B — real project C99 mutation gate
 
+> **Historical experiment — not the current project-wide AI policy.** See
+> [AGENTS.md](../AGENTS.md) and the [current autonomous team contract](AUTONOMOUS_TEAM_CONTRACT.md).
+
 **Status: implementation prepared, NOT RUN on the owner's laptop.** This is an intermediate test, not permission to change game code.
 
 ## Purpose

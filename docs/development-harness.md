@@ -1,17 +1,23 @@
 # RO Miyoo development validation
 
-Use a clean checkout of `YoshKoz/ro-miyoo`. Read [AGENTS.md](../AGENTS.md),
-[BUILD.md](../BUILD.md) and the relevant rows of [ARCHITECTURE.md](../ARCHITECTURE.md).
-Verify the remote and update the baseline before choosing a task. Check existing
-issues and open PRs for ownership and overlapping files.
+The current accepted asset set is **BLOCKED**: local 14-map and 25-map
+candidates disagree. Until the lock is accepted, run source-only/synthetic
+checks; real-content validation and map work are **BLOCKED**.
+
+Follow [AGENTS.md](../AGENTS.md), [AI collaboration](ai-collaboration.md) and
+[asset workflow](asset-workflow.md). Use a clean, owned branch/worktree, fetch
+the current remote status, then check issue owner, active branches/worktrees,
+open PRs and overlapping files/maps.
 
 ```sh
 git remote -v
+git fetch origin
 git status --short --branch
-git fetch origin main
-git switch -c feat/my-task origin/main
+git worktree list
+python3 tools/asset_manifest_check.py \
+  --manifest config/assets.lock.json --asset-root /path/to/accepted/assets
 python3 tools/test_dev_validate.py
-python3 tools/dev_validate.py
+python3 tools/dev_validate.py --mode host
 ```
 
 The validator records HEAD, branch, whether the checkout has uncommitted work,
@@ -28,12 +34,12 @@ the parent clone. Use an independent clone if that clone must stay untouched.
   run inside the core suite. The report retains explicit optional decor skips.
 - **Content mode** (`python3 tools/dev_validate.py --mode content`) also
   requires `bash build.sh content`, `bash build.sh ui` and
-  `bash build.sh shops`. Select it after staging your own authentic
-  conversion under `assets/` per [BUILD.md](../BUILD.md) and
-  [local-client-inputs.md](local-client-inputs.md). A GRF or rAthena checkout
-  alone is insufficient. The validator checks the converter's default map list for `content` and the
+  `bash build.sh shops`. Select it only after staging the exact asset-set ID
+  accepted in the lock, verified on this machine, per [BUILD.md](../BUILD.md)
+  and [local-client-inputs.md](local-client-inputs.md). A GRF or rAthena
+  checkout alone is insufficient. The validator checks the converter's default map list for `content` and the
   smaller route for `ui` and `shops`. It relies on the suites for deeper coverage. The caller confirms provenance.
-  Keep `data/`, `assets/`, personal saves and all content logs private.
+  Keep raw sources, unaccepted outputs, personal saves and content logs private.
 - **ARM** runs in either mode when the cross compiler, strip and SDL archives
   are detected. Source the SDK environment from BUILD.md before running.
   ARM compilation gives no runtime, memory or device evidence. For a release
@@ -73,46 +79,29 @@ game code. Keep sanitizers enabled for the required host run.
 | Combat and shops | Core gameplay, synthetic SDL integration, staged content/UI and the staged shop route cover pieces of the outing. |
 | Warps and save/reload | Hostcheck and the staged content/UI suites exercise trips and reloads. Use the documented device route for real hardware timing and controls. |
 
-## Local agent workflow
+## Current controlled integration procedure
 
-The LAB-001 laptop smoke test used OpenCode 1.19.6 in pure mode, a new
-session, an explicit prompt and just two permitted operations. A bounded
-`read` of AGENTS.md and `git rev-parse --short HEAD` completed, returning
-`RO Miyoo @ 5ef21ef`. The JSON event stream was 3,907 bytes. Both local
-models were discoverable through Ollama. The configured OpenCode Ollama
-provider uses the local endpoint and declares 32,768 context and 4,096
-output for both models. Qwen's model metadata advertises 262,144 context,
-while `ollama ps` measured 32,768, 6.7 GB and 100% GPU after the smoke
-test. Gemma review and session continuation were not exercised. The desktop
-`no user query found in messages` error was not reproduced in this laptop
-test, and its cause is unresolved.
+1. Claim the issue with owner, files/maps, asset-set ID, start commit, expected
+   checks and a stale-claim expiry. Do not start overlapping work.
+2. Verify assets with the lock checker before a real-content task. A missing,
+   stale or conflicting version means **BLOCKED**; do not regenerate into an
+   existing directory.
+3. Run focused local tests, then the host validator. Content and device checks
+   are separate and must be marked **NOT RUN** when their inputs/authorization
+   are absent.
+4. Record the issue, source revision, exact asset ID before/after, files,
+   commands/results and remaining blockers. Yoshi's AI owns final integration;
+   use a PR when useful or requested, otherwise only owner-authorized,
+   non-forced direct integration.
 
-Use Qwen3.5 9B for one issue and a short file list per new session.
-Start within the observed 32K loaded context and budget responses to about
-1–2K tokens for routine tasks. Bound each read and shell result
-(e.g. `rg -n`, `sed -n '20,80p'`, a short log tail). Reserve room for
-the diff and test evidence. If resuming a session, use its explicit ID and
-send a new actionable prompt. After compaction or a failed continuation,
-start a fresh session with the issue, checkout, branch, pending work and
-report location. Retain only the event types and bounded diagnostics needed
-to investigate failures. Have Gemma 4 12B review a compact diff and the
-evidence in a separate session after Qwen finishes. Use `ollama ps` to
-verify context and residency before raising limits. Keep model and plugin
-overrides per run or per project.
+The LAB-001 model/session observations are historical. See
+[the benchmark report](g14-inkling-real-code-benchmark-20261130.md); model and
+provider selection is configurable, not a required task policy.
 
-For a repair, select the owning source and its nearest test from the log,
-architecture and open PR diffs. If the failure points outside the initial
-file list, expand the list only within the issue's subsystem and explain
-the dependency. Record blockers that require a separate change. Re-run the
-failing command before the full validator, review the diff and stage named
-source files only. Send one small PR with actual commands and outcomes
-for owner review. Keep merges manual.
+## Historical work-package proposal
 
-## Next five workpackages
-
-GitHub snapshot for LAB-001 showed #171–#175 and #177 open, and #176 closed.
-Recheck those PRs and audit issue #170 before starting each package. The
-following scopes describe proposed work and use the current roadmap issue IDs.
+The table below is a proposal snapshot, not current task ownership or status.
+Refresh the GitHub issues, branches and asset lock before selecting any item.
 
 | Order and objective | Dependencies and file scope | Acceptance and completion | Inputs |
 | --- | --- | --- | --- |

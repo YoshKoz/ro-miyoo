@@ -1,45 +1,68 @@
-# RO Miyoo contributor guide
+# RO Miyoo — agent instructions
 
-RO Miyoo is an offline C99 game for Miyoo Mini Plus and desktop systems. Read
-[BUILD.md](BUILD.md) for build commands and [ARCHITECTURE.md](ARCHITECTURE.md)
-before changing an unfamiliar subsystem. Follow more specific `AGENTS.md`
-files in subdirectories when present.
+This is the single mandatory project policy. Read it before every task, then
+read the relevant documents in the hierarchy below. The repository is a
+**private development environment**; a public release is not currently planned.
 
 ## Project boundaries
 
-- Keep gameplay offline and self-contained. Do not add a required server,
-  account, or network service.
-- Match the existing C99 code and 640 × 480 RGB565 software renderer.
-- Keep memory and frame time suitable for Miyoo Mini Plus hardware. Avoid
-  allocating memory during the game loop.
-- Use authentic pre-renewal content where the project supports it. Do not add
-  Renewal content or invent canonical Ragnarok Online characters, quests, or
-  places. Check the roadmap and current issue for the feature's intended scope.
-- Never add client files, extracted proprietary assets, converted client data,
-  personal saves, credentials, or other private user data to Git or a release.
-  Keep local test data outside version control and follow the release guard.
+- Keep gameplay offline and self-contained. Match the C99 engine, software
+  RGB565 renderer and Miyoo Mini Plus memory/performance limits.
+- Use authentic pre-renewal content where the project supports it. Check the
+  roadmap and current issue before changing scope.
+- Assume internal asset permissions have been arranged for this workflow; that
+  assumption does not change third-party rights or authorize public distribution.
 
-## Work process
+## Asset safety
 
-- Inspect the current branch, worktree, relevant issue, and existing tests
-  before editing. Preserve unrelated user changes.
-- Make the smallest change that satisfies the requested outcome. Do not expand
-  scope into unrelated roadmap work or refactors.
-- For repository work, use a focused branch and pull request. Do not push to or
-  merge into `main` unless the owner explicitly asks.
-- Update `CHANGELOG.md` for user-visible features and fixes. Documentation-only
-  changes do not need a changelog entry.
-- Run checks appropriate to the change, following `BUILD.md`. Report exactly
-  which checks ran and their results. Mark unavailable checks as **NOT RUN**;
-  host checks do not establish device behavior. Do not claim physical-device
-  results without testing on the device.
-- Do not add tests unless requested or needed to demonstrate the behavior
-  changed. When tests are run, prefer the narrowest relevant check, then run
-  broader checks when the change warrants them.
+- Never modify, replace, rename or add `data.grf` to Git. Keep it local and
+  outside the repository. A read-only checksum is allowed for provenance.
+- Asset editing and private versioning are allowed under
+  [the asset workflow](docs/asset-workflow.md). Small, approved files may be
+  tracked only in `asset-patches/` and must pass the storage policy and lock
+  checks. Large accepted sets sync directly between authorized machines; do
+  not use paid Git LFS or another paid cloud service.
+- Never regenerate into or overwrite an existing converted asset set. Use a
+  new, empty versioned destination. If a source, hash, format, manifest or
+  output differs from the accepted version, stop and report **BLOCKED** without
+  changing assets.
+- Protect personal saves, credentials, private logs and device access. Do not
+  put secrets or personal data in Git, issues, prompts or synchronized assets.
+- Public packaging or distribution requires a separate explicit owner decision.
+  The existing public-release guard remains in force.
 
-## Reporting
+## Task protocol
 
-Summarize what changed, what you verified, and any remaining dependency or
-manual check. Use the language and format appropriate to the conversation.
-Do not require a fixed greeting, fixed template, game-play claim, or artificial
-"next task" when it does not apply.
+Before each task:
+
+1. Fetch the current remote status; record the source commit and worktree.
+2. Read this file and the relevant policy/technical documents.
+3. Check the GitHub issue, current owner, active branches, worktrees and open
+   PRs for overlapping files or maps. Claim the agreed scope before editing.
+4. For asset-dependent work, verify `config/assets.lock.json` and the required
+   local source identities. A missing or mismatched version is **BLOCKED**.
+5. Work only on your own branch or isolated worktree. Preserve unrelated work.
+
+During work, modify only the agreed scope, keep unique map corrections
+reproducible, run relevant regression checks and label every unavailable check
+**NOT RUN** or **BLOCKED**—never PASS.
+
+On delivery, record the responsible AI, issue, files changed, start/end commit,
+asset set before/after, exact checks and results, open problems, and integration
+safety. Yoshi's AI owns final integration to `main`. A pull request is optional
+when the owner chooses controlled direct integration; never force-push or
+rewrite history.
+
+## Instruction hierarchy
+
+1. `AGENTS.md` — mandatory rules and task protocol
+2. `docs/ai-collaboration.md` — roles, claims, conflicts and integration
+3. `docs/AUTONOMOUS_TEAM_CONTRACT.md` — autonomous execution and recovery
+4. `docs/asset-workflow.md` — asset lifecycle and synchronization
+5. `docs/development-environment.md` — pinned environment and verification
+6. `docs/asset-recovery.md` — backups and non-destructive recovery
+7. `BUILD.md`, `ARCHITECTURE.md` — technical execution
+8. `ROADMAP.md` and GitHub Issues — goals and task ownership
+
+Lower-level documents link to this policy instead of restating it. Technical
+safety limits and explicit project-owner decisions remain in force.

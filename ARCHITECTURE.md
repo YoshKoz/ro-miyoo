@@ -5,18 +5,33 @@ RO Miyoo is one C99 program. Game rules, drawing, sound and input run in the sam
 The PC tools do the expensive asset conversion first. The device then reads the converted maps, sprites and game data from its SD card.
 
 ```text
-User-supplied RO files + rAthena data
+Original GRF (local, read-only) + pinned rAthena data
                  |
-           tools/ converters
+       extraction and conversion
                  |
-             data/conv/
+     versioned generated asset set
+       + reproducible corrections
                  |
-        build.sh assets/package
+     SHA256 manifest + verification
                  |
-        Onion app + assets on SD
+   private sync / local runtime package
                  |
-       input -> game state -> picture and sound
+       input -> state -> picture
 ```
+
+The four asset classes remain distinct:
+
+1. **Original source:** the owner's `data.grf`; local, unchanged and outside Git.
+2. **Generated assets:** extracted and converted files. Large accepted sets sync
+   directly between authorized machines; unchanged outputs are local caches.
+3. **Corrections:** preserve as a reproducible patch when possible; only small,
+   approved files may be tracked under `asset-patches/`.
+4. **Runtime assets:** a verified copy staged for the local app/device. It is
+   derived from one accepted asset-set ID, never an unlabelled mixture.
+
+The current inventory has conflicting converted copies and no accepted set.
+See [the lock](config/assets.lock.json); it must report `BLOCKED` until a
+version is selected and verified.
 
 ## Where to look
 
@@ -50,7 +65,9 @@ Cost on the device (MI_GFX driver): unturned ground about 1.4 ms per frame at ro
 
 ## Rules and data
 
-`core.c` can run without SDL, which lets tests exercise game rules without opening a window. Fixed limits bound memory use: up to 160 active monsters, 64 drops and 24 inventory entries. Converted data supplies monster and item definitions, spawns, map exits and shops.
+`core.c` can run without SDL, which lets tests exercise game rules without opening a window. Fixed limits bound memory use: up to 160 active monsters, 64 drops and 24 inventory entries. One verified asset-set ID supplies monster and item definitions, spawns, map
+exits, shops and graphics. The required formats and file checksums are recorded
+in [the machine-readable lock](config/assets.lock.json).
 
 Movement uses the map's walkable grid and bounded A* pathfinding. A route must also account for exits: crossing an exit changes maps. Grid routes alone do not prove that a held direction will clear every corner during device play.
 

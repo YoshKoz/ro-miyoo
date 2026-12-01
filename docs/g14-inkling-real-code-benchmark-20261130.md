@@ -5,6 +5,8 @@
 Record **observed** local validation results for the AI development tooling merged
 through PR #186. This is a read-only evidence handoff, **not** a source fix, a
 claim of production readiness, or evidence of tests on a Miyoo Mini Plus.
+Current role and task rules are in [the autonomous team contract](AUTONOMOUS_TEAM_CONTRACT.md);
+the benchmark's model names and outcomes remain historical evidence only.
 
 ## Environment
 

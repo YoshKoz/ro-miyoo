@@ -15,17 +15,21 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - name: client data check
-        # Client data stays local (see .gitignore); a forced add must not land.
-        run: |
-          bad=$(git ls-files 'data/*' 'assets/*' '*.grf' '*.gat' '*.gnd' '*.rsw' '*.spr' '*.act')
-          if [ -n "$bad" ]; then echo "client data is tracked:"; echo "$bad"; exit 1; fi
+      - name: asset storage policy
+        env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+        run: python3 tools/check_asset_storage.py --repository-visibility "$REPOSITORY_PRIVATE"
+      - name: active documentation policy
+        run: python3 tools/check_doc_policy.py
       - name: shellcheck
         run: git ls-files "*.sh" ":!playtest-results/" | xargs shellcheck   # playtest-results holds archived evidence copies
       - name: toolchain input pins
         run: bash toolchain/test-pins.sh
       - name: python tests
         run: |
+          python3 tools/test_asset_manifest_check.py
+          python3 tools/test_asset_storage.py
+          python3 tools/test_doc_policy.py
           python3 tools/test_physical_evidence.py
           python3 tools/test_devtest_expectations.py
           python3 tools/test_device_harness.py

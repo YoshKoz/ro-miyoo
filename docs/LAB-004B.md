@@ -1,5 +1,8 @@
 # LAB-004B — multi-module ASan/UBSan local agents
 
+> **Historical experiment — not the current project-wide AI policy.** See
+> [AGENTS.md](../AGENTS.md) and the [current autonomous team contract](AUTONOMOUS_TEAM_CONTRACT.md).
+
 **Prepared, not yet run on the G14.**
 
 Test the actual RO-Miyoo implementation files with three intentionally seeded defects:

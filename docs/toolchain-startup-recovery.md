@@ -1,5 +1,13 @@
 # Afgebakende herstelopdracht: juiste SDK en één bewezen opstart
 
+**Status 2026-12-01:** deze bestaande begrensde SDK/startup-opdracht blijft
+actief; dit assetbeleid verleent geen apparaat-, LAN- of SSH-toestemming. De
+asset baseline is afzonderlijk **BLOCKED** totdat
+[`config/assets.lock.json`](../config/assets.lock.json) is accepted. Check
+[AGENTS.md](../AGENTS.md), [AI collaboration](ai-collaboration.md) and
+[the asset workflow](asset-workflow.md) for current ownership and provenance.
+All authorization and startup gates below remain in force.
+
 Dit is nu de enige uitvoeropdracht voor de actieve lokale projectsessie.
 Lever uitgevoerde reparaties en bewijs terug, niet nog een planreview.
 Het doel is beperkt: een reproduceerbare Miyoo-build die zijn echte

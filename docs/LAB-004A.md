@@ -1,5 +1,8 @@
 # LAB-004A — UBSan boundary regression
 
+> **Historical experiment — not the current project-wide AI policy.** See
+> [AGENTS.md](../AGENTS.md) and the [current autonomous team contract](AUTONOMOUS_TEAM_CONTRACT.md).
+
 **Prepared, NOT RUN on the G14.** This gate tests an actual defect in the previously successful LAB-003 result before proceeding with broader local-agent work.
 
 ## Why this test

@@ -2,7 +2,12 @@
 
 You can run the core tests with GCC alone. A PC preview needs SDL development packages. A Miyoo build also needs an ARM toolchain and the Miyoo SDL port; those are not included here.
 
-The checkout contains a three-map conversion in `data/conv/` and selected client files in `data/raw/`. Stage those files to run the existing slice. Rebuilding or expanding the conversion requires your own Ragnarok client files. Without converted data, the engine uses a small test map and placeholder graphics.
+Client assets are local, versioned inputs, not an implicit part of a checkout.
+The workspace currently has conflicting 14-map and 25-map converted copies, so
+there is no accepted set to build against. Do not copy, regenerate or stage
+real assets until [the lock](config/assets.lock.json) is accepted and the
+[asset workflow](docs/asset-workflow.md) preflight passes. Without accepted
+converted data, use the synthetic test map and placeholder graphics.
 
 When building under WSL, clone into the Linux filesystem (for example `~/src/ro-miyoo`) rather than `/mnt/c/`. This keeps compiler, test and asset I/O on the same filesystem as the Linux tools. Open that checkout from Windows through `\\wsl$\<distribution>\home\<user>\src\ro-miyoo` or run `explorer.exe .` from its WSL shell.
 
@@ -47,25 +52,39 @@ The following checks need SDL development packages:
 Install GCC, pkg-config, and development packages for SDL2, SDL2_ttf and SDL2_mixer. Then run:
 
 ```sh
-./build.sh assets
+./build.sh assets       # only after the accepted asset lock/preflight passes
 ./build.sh host
 ./build/ro_host            # --trace events.jsonl writes one JSON line per event
 ```
 
-Without converted client data, staging uses the synthetic playtest map and placeholder sprites; it needs no GRF or extractor. Set `FONT=/path/to/font.ttf` to choose the text font; otherwise a local `data/raw/fonts/malgun.ttf` is subset through uv, or a system Liberation Sans is used. The optional app icon is drawn with uv when available. Those Python dependencies may need downloading on first use.
+Without accepted converted client data, staging uses the synthetic playtest map
+and placeholder sprites; it needs no GRF or extractor. `build.sh assets` must
+not be used to accept or overwrite an asset set: its current presence-based
+conversion gate is insufficient for completeness. The guard is being handled
+separately; until it is integrated, use only a new empty isolated worktree for
+conversion and never point it at existing `data/conv/` or `assets/` contents.
+Set `FONT=/path/to/font.ttf` to choose the text font; otherwise the existing
+font-subset rules apply.
 
 The preview uses software drawing and does not need an OpenGL context. Arrow keys or WASD move; Space/J attacks, left Ctrl/K talks or drinks a potion, left Shift/L uses Bash, Enter/Escape opens the menu, right Ctrl/Q saves and quits, and Tab/Backspace turn the camera.
 
 ## Prepare game data
 
-The conversion tools need Node 18+, uv, your `data.grf`, an external `extract-grf.mjs`, and the rAthena data files pinned in [sources.md](docs/sources.md). The extractor is not included in this repository.
+The conversion tools need Node 18+, uv, the owner's unchanged `data.grf`, an
+external `extract-grf.mjs`, and rAthena data pinned in
+[sources.md](docs/sources.md). The extractor is not included in this repository.
+Before a map task, run the asset-version checker described in
+[the environment guide](docs/development-environment.md). It must verify the
+source identities, complete map/file set and every registered output checksum.
+The current lock is blocked; do not treat these example commands as permission
+to convert or replace an existing set.
 
-```sh
-BGM_DIR=/path/to/client/BGM tools/ro_assets.sh \
-    /path/to/data.grf /path/to/extract-grf.mjs /path/to/rathena \
-    prontera prt_fild08 prt_in
-./build.sh assets
-```
+Run conversion only in a new, empty isolated worktree after an accepted asset
+lock exists and the owner has resolved any candidate differences. The current
+`tools/ro_assets.sh` writes to `data/conv/` and does not provide a
+non-overwrite destination option; do not run it against an existing output
+directory. A future guarded invocation will be documented here after its
+regressions pass.
 
 Music is stored separately from the GRF. Omit `BGM_DIR` to build without music. The rAthena directory must contain:
 
@@ -74,15 +93,24 @@ Music is stored separately from the GRF. Omit `BGM_DIR` to build without music. 
 - `npc/warps/cities/prontera.txt`, `npc/pre-re/warps/cities/prontera.txt` (castle, church and city gates) and `npc/pre-re/warps/fields/prontera_fild.txt`.
 - `npc/re/warps/cities/izlude.txt`: a current client ships the rebuilt Izlude, so its warps come from the renewal file (`RENEWAL_LAYOUT` in `tools/ro_db.py`). Keep the rest of `npc/re/` out of the directory: `ro_db.py` reads every `.txt` it finds.
 
-Or keep everything in one local directory outside the repository and let `build.sh` run the conversion when `data/conv/` has no map yet:
+Keep all source inputs outside Git. Until the conversion gate is corrected,
+`RO_DATA` automation is **BLOCKED** for real assets; the existing
+presence-of-any-map check is not proof of a complete set. Never place
+`data.grf` inside the repository.
 
 ```sh
 # ~/ro-data/data.grf, ~/ro-data/extract-grf.mjs, ~/ro-data/rathena/, optional ~/ro-data/BGM/
-RO_DATA=~/ro-data ./build.sh all     # local package with your data: build/ROMiyoo-playtest.zip
-./build.sh package-release           # publishable package without client data: build/ROMiyoo-release.zip
+# Only after a new output directory and accepted preflight are available:
+RO_DATA=~/ro-data ./build.sh all
 ```
 
-Conversion writes to `data/conv/` and `build.sh assets` copies that output into `assets/`. Both are ignored and stay local: never commit, upload or share them, or the playtest ZIP built from them. CI fails if client data is tracked. Staging does not clear old files, so use a clean staging directory when you need a package containing only the newly converted data. Keep any saves you want before removing a build directory.
+The private workflow may use a verified local asset set or directly sync an
+accepted large set between authorized machines. Neither a playtest package nor
+asset sync is public distribution. `package-release` remains a guarded
+technical target, but publishing a public release is not currently planned and
+requires a separate owner decision. Do not use it to bypass the asset policy.
+See [local inputs](docs/local-client-inputs.md) and
+[asset recovery](docs/asset-recovery.md).
 
 ## Run the ARM build offline (laptop emulator)
 
@@ -123,7 +151,11 @@ toolchain/build-wsl.sh "$SDLC"
 
 Set those variables to your actual paths. `MIYOO_CROSS` is a compiler prefix, not a directory. The script defaults are `/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-`, `/opt/miyoomini-toolchain/usr/arm-linux-gnueabihf/sysroot`, and `/tmp/sdlc`.
 
-`all` stages assets, runs the core and content checks, builds the ARM game and benchmarks, and creates `build/ROMiyoo-playtest.zip`. It allows the content check to be skipped when data is absent. Run `./build.sh ui` separately; it is not part of `all`.
+`all` stages assets, runs the core and content checks, builds the ARM game and
+benchmarks, and creates `build/ROMiyoo-playtest.zip`. It allows the content
+check to be skipped when data is absent. Asset-dependent checks are NOT RUN
+unless the exact locked asset-set ID is present and verified. Run `./build.sh
+ui` separately; it is not part of `all`.
 
 The package includes the game, benchmarks, font, staged assets and required shared libraries that the firmware does not supply. The game draws in software and bundles a small EGL stub to satisfy SDL's loader dependency. The OpenGL benchmark bundles its own EGL/GLES libraries. Packaging fails if any shipped binary needs a library that is neither bundled nor a known firmware library.
 
@@ -139,9 +171,14 @@ Copy the ZIP's `App/` folder to the SD card root, then launch **RO Miyoo** from 
 
 Keep a copy of `save.dat` before replacing an existing installation. The game writes logs in its app folder and the launcher keeps three earlier logs. See the [README](README.md) for controls and the current test status.
 
-## Local client inputs (not distributed)
+## Local client inputs
 
-New extracted client files and audio are not committed. See [local-client-inputs.md](docs/local-client-inputs.md) before full content/audio verification. Missing local inputs must be reported explicitly, not as complete test success. Existing legacy tracked data is not a permission to add more raw client material.
+Use [the asset policy](AGENTS.md#asset-safety),
+[local-client-inputs.md](docs/local-client-inputs.md), and
+[the machine-readable lock](config/assets.lock.json) for storage, checksums and
+sync. Missing local inputs must be reported explicitly, not as complete test
+success. `data.grf` stays local and outside Git; small approved changes are
+handled under `asset-patches/`, and large accepted sets sync directly.
 
 ## Reproducible user-local WSL Ubuntu SDK (PKG-034)
 

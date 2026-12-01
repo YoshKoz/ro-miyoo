@@ -1,5 +1,9 @@
 # W2 device core map-load soak — partial
 
+> Historical result on the recorded 14-map package; it has no current
+> `assetSetId`. Do not compare it as evidence for another asset version.
+> Current rules: [asset workflow](../../../docs/asset-workflow.md).
+
 ## Result
 
 **PASS (core-only soak on the installed 14-map package).** The current-main

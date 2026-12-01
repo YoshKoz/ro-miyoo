@@ -4,6 +4,37 @@ This page records the sources used for the build, game rules and file formats.
 Some format references are still missing; those gaps are listed below.
 See [BUILD.md](../BUILD.md) for current setup instructions.
 
+## Current asset provenance (2026-12-01)
+
+The local source GRF was hashed read-only; the existing adjacent checksum
+sidecar matched:
+
+- `data.grf` SHA-256:
+  `04e7ed042187e35f28d3d8d1d583899e0f59ec738020590130736f6617edcfbc`
+- Extractor identity:
+  `extract-grf.mjs` SHA-256
+  `380d7f002e9fca0ca3f2a95c1a1e967edffb38ca8362bd7428ea9b008a153926`.
+  No tagged version was found; use the checksum as its identity until a
+  versioned upstream source is established.
+- rAthena checkout HEAD:
+  `1ca3e7700939ea40120cb51a777f8681ba5e84ae`. Its working tree has local
+  modifications, so it is **not** an accepted clean source input.
+- Converter identity for the observed outputs: **unknown**. No output set is
+  bound to an exact converter commit.
+
+Three local converted-map candidates were inventoried without modifying them:
+the active `data/conv/maps` set (14 maps, RDE3), the shared `conv/maps` set
+(14 maps, RDE4), and the PR-derived set (25 maps, RDE4). Across overlapping
+filenames, their checksums differ; the current accepted asset set is therefore
+**BLOCKED**. The map corrections have not been adjudicated by content. The
+separate G14 asset set was not accessible for this inventory. See
+[`config/assets.lock.json`](../config/assets.lock.json); it must remain blocked
+until source cleanliness, converter identity, outputs and corrections are
+verified on both machines.
+
+The historical format notes below describe supported formats, not proof that
+the current local candidates are complete or mutually compatible.
+
 ## Toolchain / SDL2 family (M0)
 - Historical Miyoo Mini Plus cross toolchain (GCC 8.3, different archive; current WSL GCC8.2.1 input below):
   prebuilt at `/opt/miyoomini-toolchain/` (tarball

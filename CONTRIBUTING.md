@@ -4,10 +4,12 @@ Automated contributors start with [AGENTS.md](AGENTS.md).
 
 ## Before you start
 
-1. Branch from `main` as `feat/...`, `fix/...`, `docs/...` or `test/...`. `main` takes changes through a pull
-   request only.
-2. Never commit client files (`data.grf`, extracted sprites, maps, audio), a personal `save.dat`, or build
-   output.
+1. Fetch current remote status and work on your own branch or isolated worktree.
+   Check issue ownership and active file/map claims before editing.
+2. Keep `data.grf` local and unmodified. Asset changes are allowed under
+   [AGENTS.md](AGENTS.md#asset-safety) and [docs/asset-workflow.md](docs/asset-workflow.md);
+   large sets sync directly, while small approved files require the manifest and
+   storage checks. Saves, credentials and build output remain protected.
 
 ## Checks before a pull request
 
@@ -22,11 +24,17 @@ bash build.sh shops
 
 Report only what actually ran. A test that did not run is **NOT RUN**, never "passed".
 
-## Pull request
+## Delivery and integration
 
-- One concern per pull request; keep unrelated edits out.
+- Use a focused pull request when the owner requests one. A pull request is not
+  mandatory for every task; controlled, non-forced direct integration is also
+  allowed when the owner authorizes it.
+- Keep unrelated edits out.
 - Say which host and device checks ran, with the build identity.
-- Update `CHANGELOG.md` with one factual entry.
+- Record the source commit, asset-set ID before/after, files, checks and blockers.
+- Update `CHANGELOG.md` with one factual entry for user-visible changes.
+
+Yoshi's AI owns final integration to `main`. Never force-push or rewrite history.
 
 ## Style
 

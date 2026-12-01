@@ -9,8 +9,9 @@ identity or background.
 
 - Discuss the code, the evidence and the test result, not the person.
 - Say what actually ran. Do not present a guess, a partial run or a review as a passed test.
-- Respect the card and stage-gate process: claim before you start, report blockers instead of widening scope.
-- Give credit for measurements and prior work, and keep proprietary game assets out of the repository.
+- Respect the task-claim and stage-gate process in [AGENTS.md](AGENTS.md): check ownership before you start and report blockers instead of widening scope.
+- Give credit for measurements and prior work. Follow the asset and sharing
+  rules in [AGENTS.md](AGENTS.md#asset-safety).
 
 ## Unacceptable behaviour
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-01 — Shared private asset workflow and collaboration policy
+
+- Replaced the blanket client-asset restriction with a private, versioned
+  lifecycle for local source archives, converted outputs, approved small
+  patches, hash-verified sync and non-destructive recovery. No real asset
+  files were changed or added to Git.
+- Added an explicitly **BLOCKED** asset lock for the three observed local
+  candidates; conflicting hashes, unknown converter provenance, dirty
+  rAthena inputs and missing G14/two-machine verification remain unresolved.
+- Added manifest-integrity and Git storage-policy checks with positive and
+  negative tests. The asset set remains unaccepted; conversion/build gating
+  and map-content verification are not complete.
+- Updated collaboration, environment, build, roadmap, security and playtest
+  documentation. Public distribution remains not planned and separately
+  guarded.
+
 ## 2026-11-30 — Complete 1st/2nd/Expanded/Transcendent Job-Guild Quest E2E Suite (#163, #164, #165)
 
 - Added `tools/gen_job_quest_fixture.py` and `engine/test_job_quests.c` (`ro_job_quests`, 36 checks) wired into `build.sh test`, proving end-to-end progression through compiled `.rnpc` Guild Master scripts and UI dialogs across all 6 first classes (`Swordman`, `Mage`, `Archer`, `Acolyte`, `Merchant`, `Thief`), 6 second classes (`Knight`..`Assassin`), Valkyrie Transcendent Rebirth (`Lord Knight`..`Assassin Cross` with `Upper=1`, +25% HP scaling, and signature `X`-skills), all 4 Expanded branches (`Taekwon`, `Ninja`, `Gunslinger`, `Super Novice`), and cold v9 save/load.

@@ -3,11 +3,19 @@
 **Koers (herhaal bij elk werkpakket en elke fix):**
 [ROADMAP.md](../ROADMAP.md) W2 [#160](https://github.com/YoshKoz/ro-miyoo/issues/160), W3 [#161](https://github.com/YoshKoz/ro-miyoo/issues/161), W4 [#162](https://github.com/YoshKoz/ro-miyoo/issues/162) → méér werkelijk speelbare en betrouwbare kaarten, met correcte 16 camera-posities, monsters, assets en maximaal 48 MiB RAM op het apparaat. Bouw, test en herstel de kleinste blokkerende werkpakketten; ga daarna door met hetzelfde overkoepelende item. Zie [AUTONOMOUS_TEAM_CONTRACT.md](AUTONOMOUS_TEAM_CONTRACT.md).
 
+**Current asset gate:** map delivery requires one accepted asset-set ID from
+[`config/assets.lock.json`](../config/assets.lock.json), verified on the
+machine running the test. The present lock is **BLOCKED** because the 14-map
+and 25-map candidates disagree on overlapping outputs. Preserve all candidates;
+do not convert, stage or claim map coverage until the conflict is resolved.
+See [AGENTS.md](../AGENTS.md), [asset workflow](asset-workflow.md) and
+[development environment](development-environment.md).
+
 ## Gecontroleerde bronstatus
 
 - `ROADMAP.md` noemt **25 maps** als huidige eerste regio, 526 als doelbereik; het bestaande `catalog/world.json` bevat een bredere catalogus van **578 contentmaps**. Niet stilzwijgend verwarren: het ene is de geplande speelbare scope, het andere de totale broncatalogus. Ook bevatten issuebeschrijvingen oudere voortgangstellingen; opnieuw inventariseren is het eerste WP.
 - Huidige bestaande tools: `tools/mapcheck.py` controleert converteroutput tegenover catalogus, `tools/region_gate.py` controleert bereikbaarheid en terugkeerwegen, `tools/perf_snapshot.sh` meet host-perf voor map×yaw-cellen, `tools/devtest.py` doet specifieke apparatenproeven, `bash build.sh test` voert unit/regressies uit.
-- `docs/perf-budget.md` toont hostmetingen op drie maps en **8 van 16** discrete camerastappen op één veld op het apparaat, niet alle kaarten of alle mogelijke posities. `tools/perf_snapshot.sh` heeft een *catastrofale rooktestdrempel* van 200 MB op de host: dat is geen bewijs van de <48 MiB Miyoo-eis. Exporteer nooit een host-PASS als `device=PASS`.
+- `docs/perf-budget.md` toont historische hostmetingen op drie maps en **8 van 16** discrete camerastappen op één veld op het apparaat, niet alle kaarten of alle mogelijke posities. De metingen hebben geen ID van de huidige geaccepteerde asset-set en zijn daarom niet aan deze set gekoppeld. `tools/perf_snapshot.sh` heeft een *catastrofale rooktestdrempel* van 200 MB op de host: dat is geen bewijs van de <48 MiB Miyoo-eis. Exporteer nooit een host-PASS als `device=PASS`.
 - De repo heeft een **actieve SDK/startup-recovery gate** (`docs/toolchain-startup-recovery.md`, `docs/device-harness-hardening.md`): geen ongeautoriseerde device-/LAN-test, SSH, shops of uitgebreide device-matrix zolang die fase niet expliciet vrijgegeven is.
 
 ## Van roadmap naar werkelijk afgeronde inhoud
@@ -22,7 +30,7 @@
 | FIX-xx | Oorspronkelijk W2/W3/W4 | Reproduceer iedere ontdekte afwijking; label oorzaak: converter, loader, buffer, cache, renderer, spawnregels, content of hardware. Repareer de kleinst aantoonbare oorzaak en hertest. | Reproducer+regressietest, relevante matrix-cellen opnieuw bewezen; geen stille verwijdering van spawns/zichtbare assets om performance groen te maken |
 | REG-01 | W2/W3/W4 | Integreer fixes per verbonden regio, test reizen terug/heen, camera, gevecht, opslag en herstart; lever concept-PR op. | Alle verplichte checks PASSED met exacte kandidaat, of expliciet `NEEDS_DEVICE`; geen claim dat de overkoepelende issue klaar is zolang nog maps/monsters openstaan |
 
-**Voorbeeld bij geheugenoverschrijding:** rapporteer welke kaart, hoek en spawndichtheid boven budget komt. Check afzonderlijk RAM tijdens grond- en monsterasset-load, piek aantal monsters, decor-cache, gedeelde textures, vrijgave bij warp en steady-state lekken. Qwen maakt eerst reproducer en profiler; daarna gerichte streaming/LRU-/load-aanpassing. Gemma controleert beeldkwaliteit en ontbrekende objecten; hertest worst-case en standaardmap. Als drie betekenisvolle herstelrondes falen, draagt de supervisor de complete context aan Codex over. Zonder expliciete productbeslissing mag niets speelbaars worden weggelaten.
+**Voorbeeld bij geheugenoverschrijding:** rapporteer welke kaart, hoek en spawndichtheid boven budget komt. Check afzonderlijk RAM tijdens grond- en monsterasset-load, piek aantal monsters, decor-cache, gedeelde textures, vrijgave bij warp en steady-state lekken. De toegewezen bouwer maakt eerst een reproducer en profiler; daarna volgt een gerichte streaming/LRU-/load-aanpassing. Een onafhankelijke reviewer controleert beeldkwaliteit en ontbrekende objecten; hertest worst-case en standaardmap. Escaleer volgens de actuele contractafspraken. Zonder expliciete productbeslissing mag niets speelbaars worden weggelaten.
 
 ## Start concrete inventarisatie — veilig op G14
 
@@ -50,12 +58,12 @@ KOERS: Kies een bestaand RO-Miyoo-roadmap-item W2/#160, W3/#161 of W4/#162
 waarvan de huidige acceptatiecriteria nog niet zijn bewezen.
 EINDDOEL: een nieuwe werkelijk speelbare/merkbaar verbeterde regio, met correcte
 16 camera-standen, asset-/monsterwerking en binnen Miyoo-geheugenbudget.
-Schrijf eerst huidige broncommit, bekende data- en devicegrenzen en de eerste
-kleine WP-dependencies weg als checkpoint. Voer MAP-01 uit en maak voor elk
-gevonden defect een eigen aan dit item gekoppeld werkpakket.
-Laat Qwen bouwen, testen en compilerfouten verwerken. Laat Gemma diff en
-runtimebewijs onafhankelijk beoordelen. Geef maximaal drie betekenisvolle
-herstelrondes; escaleer alleen daarna naar Codex met volledig dossier.
+Lees eerst AGENTS.md en de huidige team-/assetworkflow. Noteer broncommit,
+asset-set ID, bekende data- en devicegrenzen en de eerste kleine WP-dependencies.
+Voer MAP-01 uit en maak voor elk gevonden defect een eigen aan dit item
+gekoppeld werkpakket. Laat de toegewezen bouwer bouwen en testen; laat een
+onafhankelijke reviewer diff en runtimebewijs beoordelen. Gebruik alleen de
+actueel toegestane, begrensde herstel- en escalatieroute.
 Bij ontbrekend SDK/device: markeer NEEDS_DEVICE, pak een onafhankelijke
 host-verifieerbare W2/W3/W4 taak. Geen apparatenactie zonder toestemming.
 Maak PR's van voltooide inhoudelijke work packages, integreer eerst het hele
