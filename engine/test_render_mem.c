@@ -190,8 +190,8 @@ int main(void) {
           "warpfx_build directly populated RGB565 frames (%d visible pixels)", non_key);
 
     /* 1. Load player palette variants into r->var[]; ASan/LSan verifies ro_render_free releases both. */
-    const Spr *b1 = part_spr(r, SPR_BODY, 1);
-    const Spr *h2 = part_spr(r, SPR_HEAD, 2);
+    const Spr *b1 = part_spr(r, SPR_BODY, 0, 1);
+    const Spr *h2 = part_spr(r, SPR_HEAD, 0, 2);
     CHECK(b1 == &r->var[SPR_BODY].spr && b1->tex.px != NULL &&
           h2 == &r->var[SPR_HEAD].spr && h2->tex.px != NULL,
           "player palette variants loaded into r->var[] (freed at shutdown)");

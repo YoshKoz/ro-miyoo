@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-01 — Job body sprites for Swordman and Knight
+
+- The renderer draws `job<id>_m_body` for the player's current job instead of always using the Novice body, so a Swordman shows 검사_남 and a Knight shows 기사_남 from the client's data.grf (#137). `tools/ro_assets.sh` stages both bodies and their palettes; a job body that is not staged falls back to the Novice sheet.
+
 ## 2026-12-01 — Refresh README artwork and progress card
 
 - Replaced the duplicated README banner with separate Prontera exploration and merchant screenshots.
