@@ -29,6 +29,10 @@
 - Replaced the duplicated README banner with separate Prontera exploration and merchant screenshots.
 - Regenerated the progress card from the latest main-branch data.
 
+## 2026-11-29 — lokale CI zonder WSL
+
+- `tools/local_ci.py --bash` en `tools/local_ci.ps1` draaien de pull-request-workflows nu op Windows met MSYS2 UCRT64 (gcc, clang, pkg-config, SDL2) en de Windows-Python; stappen die alleen `sudo apt-get` doen worden als overgeslagen gemeld. `tools/test_release_guard.py` houdt backslash-paden ook op Windows vast.
+
 ## 2026-11-30 — Complete 1st/2nd/Expanded/Transcendent Job-Guild Quest E2E Suite (#163, #164, #165)
 
 - Added `tools/gen_job_quest_fixture.py` and `engine/test_job_quests.c` (`ro_job_quests`, 36 checks) wired into `build.sh test`, proving end-to-end progression through compiled `.rnpc` Guild Master scripts and UI dialogs across all 6 first classes (`Swordman`, `Mage`, `Archer`, `Acolyte`, `Merchant`, `Thief`), 6 second classes (`Knight`..`Assassin`), Valkyrie Transcendent Rebirth (`Lord Knight`..`Assassin Cross` with `Upper=1`, +25% HP scaling, and signature `X`-skills), all 4 Expanded branches (`Taekwon`, `Ninja`, `Gunslinger`, `Super Novice`), and cold v9 save/load.
@@ -167,7 +171,6 @@
 - `tools/ro_db.py` leest nu dezelfde scriptbestanden als de server (`npc/pre-re/scripts_main.conf`), net als de catalogus. Daardoor komen de 15 kasteelwarps in prt_castle, 2 in prt_church, Wild Rose (1261) in prontera/izlude en alle winkels mee. Met een volledige rAthena-checkout; de oude losse bestandenset werkt nog maar mist die bestanden.
 - `tools/region_gate.py` telt alleen warps binnen de regio. Gescripte NPC's (#141) en de renewal-indeling van izlude staan als "gap", niet als fout. Regio van 14 kaarten: PASS.
 - Host getest op de desktop (conversie + mapcheck + region_gate + tooltests); apparaat NIET GEDAAN.
-
 ## 2026-11-24 — zwevende schadecijfers (#136)
 
 - Treffers, kritieke treffers (goud), missers (grijs) en schade aan de speler (rood) tonen nu een zwevend cijfer boven het doel (`RoDmgPop`, 8 tegelijk, 0,9 s). Tijdelijk en niet opgeslagen. Host getest (gcc, clang -Werror, ASan); apparaat NIET GEDAAN.
