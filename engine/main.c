@@ -2,7 +2,7 @@
  *
  * Miyoo Mini Plus (steward-fu SDL2 key events): D-pad = arrows, A = Space (attack), X = LShift (Bash),
  * B = LCtrl (use potion; drops are picked up by walking over them), START = Return or MENU = Esc (pause),
- * SELECT = RCtrl (save + quit), L = Tab and R = Backspace (turn the camera in 22.5-degree steps), Y = LAlt (run).
+ * SELECT = RCtrl or hold MENU (save + quit), L = Tab and R = Backspace (camera), Y = LAlt (run).
  * PC preview: WASD/arrows, J or Space = attack, K = interact, L = Bash, R = run, Esc = pause, Q = save + quit,
  * Tab/Backspace = turn the camera.
  */
@@ -347,6 +347,7 @@ int main(int argc, char **argv) {
     ro_render_set_hud(r, 0);
     char perf_line[96] = "";
     int running = 1, quit_save = 0, startup_ok = 1, startup_frame = 0;
+    Uint64 menu_quit_at = 0;
     Uint64 last = SDL_GetTicks64();
     Uint64 t_start = last, perf_t0 = last, ui_t0 = last;
     int acc = 0;
@@ -365,9 +366,16 @@ int main(int argc, char **argv) {
         memset(&uk, 0, sizeof uk);
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_QUIT) running = 0;
-            else if (e.type == SDL_KEYDOWN && !e.key.repeat) {
+            else if ((e.type == SDL_KEYUP && e.key.keysym.sym == SDLK_ESCAPE) ||
+                     (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_LOST)) {
+                menu_quit_at = 0;
+            } else if (e.type == SDL_KEYDOWN && !e.key.repeat) {
                 switch (e.key.keysym.sym) {
-                case SDLK_RETURN: case SDLK_ESCAPE: uk.start = 1; break;     /* START / MENU: open or close the menu */
+                case SDLK_RETURN: uk.start = 1; break;
+                case SDLK_ESCAPE:
+                    uk.start = 1;
+                    menu_quit_at = SDL_GetTicks64() + 1000;
+                    break;
                 case SDLK_SPACE: case SDLK_j: in.attack = 1; uk.a = 1; break;
                 case SDLK_LCTRL: case SDLK_k: in.interact = 1; uk.b = 1; break;
                 case SDLK_LSHIFT: case SDLK_l: in.skill = 1; break;
@@ -381,6 +389,11 @@ int main(int argc, char **argv) {
                 }
             }
         }
+        if (menu_quit_at && SDL_GetTicks64() >= menu_quit_at) {
+            quit_save = 1;
+            running = 0;
+        }
+        if (!running) break;
         /* A frame in which a window was open (or opened or closed) gives the world no player input, so the B that
          * closes a shop does not also drink a potion. The world is paused while a window is open. */
         int ui_was_open = ro_ui_open(&ui);
