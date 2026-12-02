@@ -1,6 +1,6 @@
 <h1 align="center">RO Miyoo</h1>
 
-<p align="center"><strong>Offline Ragnarok Online for the Miyoo Mini Plus</strong><br>Pre-renewal · Single player · Onion OS</p>
+<p align="center"><strong>Offline Ragnarok Online for the Miyoo Mini Plus</strong><br>Pre-renewal · Single player, co-op in progress · Onion OS</p>
 
 **Private development environment. A public release is not currently planned.**
 Keep the GitHub repository private; any public distribution requires a separate
@@ -8,10 +8,10 @@ explicit owner decision. See [AGENTS.md](AGENTS.md) and the
 [asset workflow](docs/asset-workflow.md).
 
 An offline port of pre-renewal **Ragnarok Online** for the Miyoo Mini Plus running Onion. It is a C99 engine with a
-software renderer (640×480 RGB565, no server, no network, no OpenGL). The goal is the whole single-player pre-renewal
-game across all 39 job classes; 25 of its 526 maps are playable today. This is an alpha.
+software renderer (640×480 RGB565, no game server, no OpenGL). The goal is the whole pre-renewal game across all 39
+job classes; 25 of its 526 maps are playable today. This is an alpha.
 
-[Install](#install--no-compiling-required) · [Build from source](BUILD.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Build and test](#start-a-private-development-build) · [Build from source](BUILD.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 ## Progress
 
@@ -49,7 +49,7 @@ handling.
 ## Saves and updates
 
 Slot files are `save.dat`, `save.dat.s1` and `save.dat.s2` in the app folder (`App/ROMiyoo/`). Back up all three before
-updating or removing the app. Saves use format v8 and load v2–v7; earlier game versions cannot read a v8 save. The
+updating or removing the app. Saves use format v10 and load v2–v9; earlier game versions cannot read a v10 save. The
 release ZIP contains no saves.
 
 ## Physical Miyoo controls
@@ -78,12 +78,26 @@ camera, right Ctrl/Q save and quit. Interactive launches open character selectio
   decor, item icons and sound, eight camera angles.
 - **Play:** monster AI, drops, potions, pre-renewal Bash (+5% HIT per level), floating damage numbers, buying and selling,
   base/job experience, stat points, Items/Status/Look menus, all seven equipment slots, Kafra storage and job-change prompts
-  (39 of 39 job classes defined); 64 active class skills are functionally tested.
+  (39 of 39 job classes defined); 64 active class skills are functionally tested. A Culvert Guard quest in Prontera runs
+  start, hunt and turn-in.
 - **Validation & tooling:** host/ASan/UI/shop regression tests (`build.sh test`), unified local validation harness
-  (`tools/dev_validate.py`, [docs/development-harness.md](docs/development-harness.md)), and W2/W3/W4 content & roadmap audit
+  (`tools/dev_validate.py`, [docs/development-harness.md](docs/development-harness.md)), the map asset gate
+  (`tools/asset_gate.py`, which separates installed, partial and missing maps), and W2/W3/W4 content & roadmap audit
   tooling (`tools/roadmap_map_matrix.py`, `tools/w234_30min_content_audit.py`).
 - **Not done:** player UI and artwork for most classes (#137), verified coverage for the world's maps, monsters, NPC scripts and quests
-  (#160–#167), and two-player WiFi co-op (#153). Trading, guilds, PvP, Renewal and third/fourth jobs are out of scope.
+  (#160–#167), and the co-op entry point, partner rendering and a two-device run (#153). Trading, guilds, PvP,
+  Renewal and third/fourth jobs are out of scope.
+
+## Two-player co-op
+
+Local co-op shares one simulation instead of streaming a world: both devices run the whole game and exchange only
+each player's input plus a checksum every 25 ms tick, so a lost datagram costs at most one tick and a diverging
+world ends the session instead of drifting silently. The transport is built and tested on one machine
+(`engine/net.c`, `engine/test_net.c`, [docs/co-op.md](docs/co-op.md)).
+
+It is not playable yet: there is no host/join entry in the game and the partner is not drawn. A session between two
+Miyoo units over WiFi is **NOT RUN**. Only two devices running the same build and the same converted map set are
+supported, and a join starts a fresh world at the host's map spawn (characters carry over, world state does not).
 
 ## Scope and known limits
 
@@ -101,4 +115,5 @@ the private workflow grants public distribution rights.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for building, checks, playtesting and submitting fixes. Open work is tracked as GitHub issues.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for building, checks, playtesting and submitting fixes. Open work is
+tracked in [ROADMAP.md](ROADMAP.md); a GitHub issue is opened only when a step becomes the next thing to build.
