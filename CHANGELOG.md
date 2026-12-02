@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-02 — Two-player co-op transport (#153)
+
+- `engine/net.c` + `engine/net.h`: a UDP session between two devices that runs the same simulation on both. Each 25 ms tick sends the local input for that tick plus the previous 15 ticks, so one lost datagram costs nothing; a tick is simulated only when both inputs are known. A 100 ms retransmit covers a lost burst, and a partner that goes silent for 2 s ends the session instead of freezing it.
+- Every packet carries `ro_world_checksum()`; a mismatch stops the session with the tick and both numbers (`desync at tick N: partner …`). The handshake sends both characters and an FNV-1a hash of the host's `.rmap`, so a device with a different converted set is refused before the first tick.
+- `engine/test_net.c` (31 checks in `build.sh test`) runs two peers over a loopback socket: handshake, slot mapping, 600 equal ticks, 1-in-6 loss with 1-in-7 duplication, a mutated world, a silent partner, a mismatched map and malformed packets.
+- Not in this change: the host/join menu and command-line flags, drawing the partner, resync after a desync, more than two players, LAN discovery. A session between two Miyoo units over WiFi is **NOT RUN**.
+
 ## 2026-12-02 — Asset gate: stale and partial conversions can no longer pass silently (#216)
 
 - New `tools/asset_gate.py` classifies a converted map set the way the engine loads it: `.rmap` + `.rinfo` make a map `INSTALLED`, a lone companion is `PARTIAL`, neither is `MISSING`; every `.rdec` is parsed record by record with the same rules as `engine/assets.c`, and `RDE2` is reported as `LEGACY_UNSUPPORTED` instead of counting as present decoration. It never rewrites a magic or accepts a version the engine would reject.

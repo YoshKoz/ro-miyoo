@@ -85,7 +85,8 @@ dropped on purpose; warps that point to the same map (prt_castle 15, izlude 2, p
 
 Out of scope: everything from Renewal (including third and fourth jobs), and content that needs other players: trading, guilds
 and War of Emperium castles, PvP, arenas, battlegrounds, and adoption (Baby classes). The one exception is local two-player
-co-op, which is tracked in the close-out section below and is not built beyond its deterministic core.
+co-op, which is tracked in the close-out section below; the deterministic core and the UDP
+transport exist, the in-game host/join path does not.
 
 ## Tracker close-out (2026-12-02)
 
@@ -100,7 +101,7 @@ becomes the next thing to build.
 | #137 job bodies, ground drops, headgear | N2 | Novice/Swordman/Knight job bodies are drawn from the client (`job<id>_m_body`); per-item ground art and headgear layering are **blocked** on permitted source `.spr`/`.act` pairs with provenance |
 | #138 one complete early-game route | N3 | **done**: `engine/test_route.c` drives Prontera -> prt_fild08 (fight, loot) -> prt_in (sell, buy, equip) -> back -> save/reload inside `./build.sh test`; the Culvert Guard quest gives the outing a purpose |
 | #139 first GitHub release | N4 | **not planned**: private development, no public distribution |
-| #153 two-player co-op over WiFi | the co-op note below | phases 1-2 built: `players[2]` in `RoWorld`, deterministic lockstep and `ro_world_checksum` held over 10,000 ticks. `engine/net.c` (UDP, discovery, input packets, resync) **not started**; needs two devices |
+| #153 two-player co-op over WiFi | `docs/co-op.md` | phases 1-2 built: `players[2]` in `RoWorld`, deterministic lockstep and `ro_world_checksum` held over 10,000 ticks. Phases 3-4: `engine/net.c` (UDP session, handshake, input packets, 16-tick redundancy, desync/timeout detection) built and covered by `engine/test_net.c`; host/join UI, the partner in the renderer and two devices over WiFi are **not built / NOT RUN** |
 | #160 W2 full-world device budget | W2 | open: one-map streaming exists and decor PNGs are already 32.3% smaller in RGB565-exact storage; decor cache pressure and a real 48 MB measurement on the device are open |
 | #161 W3 all 526 maps convert, load, link | W3 | **BLOCKED** on an accepted asset set; catalogue connectivity is not conversion |
 | #162 W4 all monsters, spawns, bosses | W4 | 57 of 516 species |
