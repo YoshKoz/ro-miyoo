@@ -1,7 +1,9 @@
 """Render docs/media/progress.svg: whole-game progress of the single-player pre-renewal port.
 
 usage: progress_card.py <repo> <skill_tree.yml> <out.svg> <sha> <date>
-skill_tree.yml is rAthena db/pre-re/skill_tree.yml at the commit in catalog/world.json.
+skill_tree.yml is rAthena db/pre-re/skill_tree.yml at the commit in catalog/world.json;
+skill_db.yml is read next to it. The staged map list is read from tools/ro_assets.sh, so the
+card cannot drift from the asset pipeline. No client data is needed or embedded.
 """
 import json
 import re
@@ -22,8 +24,11 @@ world = json.loads((repo / "catalog/world.json").read_text(encoding="utf-8"))
 rathena = world["reference"]["rathena_commit"][:7]
 MULTI = re.compile(r"_cas\d+$|^nguild_|^pvp_|^gld_dun|^arena_room$|^prt_are_in$|^n_castle$")
 maps = {k: v for k, v in world["maps"].items() if v["status"] == "content" and not MULTI.search(k)}
-SLICE = ["prontera", *[f"prt_fild{i:02d}" for i in range(0, 10)], "prt_in", "izlude", "izlude_in", "prt_church", "prt_castle",
-         "prt_monk", "prt_gld", "prt_maze01", "gef_fild01", "gef_fild02", "mjolnir_09", "mjolnir_10", "mjolnir_11", "moc_fild01"]
+# One source of truth for the staged set: the asset script's default_maps array.
+staged = re.search(r"^default_maps=\(([^)]*)\)", (repo / "tools/ro_assets.sh").read_text(encoding="utf-8"), re.M)
+if not staged:
+    raise SystemExit("progress_card: default_maps not found in tools/ro_assets.sh")
+SLICE = staged.group(1).split()
 sl = [maps[k] for k in SLICE]
 next_ring = sorted({w[2] for m in sl for w in m["warps_out"]} & maps.keys() - set(SLICE))
 
@@ -31,7 +36,6 @@ def total(f, ms): return sum(f(m) for m in ms)
 species_all = {s[0] for m in maps.values() for s in m["spawns"]}
 species_sl = {s[0] for m in sl for s in m["spawns"]}
 
-src = "".join((repo / f).read_text(encoding="utf-8") for f in ("engine/core.c", "engine/core.h", "engine/ro_jobs.c"))
 jobs_defined = len(re.findall(r"\{\s*RO_JOB_\w+,\s*\"", (repo / "engine/ro_jobs.c").read_text(encoding="utf-8")))
 
 # Every pre-renewal class a single player can reach; rebirth Novice/first jobs, mount variants,
@@ -52,7 +56,23 @@ for i, ln in enumerate(lines):
         if not m.group(1).startswith("WE_") and "Exclude: true" not in nxt:
             tree[job].append(m.group(1))
 skills = {s for j in JOBS for s in tree[j]}
-used = {s for s in skills if re.search(rf"\b{s}\b", src)}
+
+# skill_db.yml says which tree entries are active (they have a TargetType) and which are passive.
+# Counting active skills only is like for like with the engine, which implements active skills.
+db = Path(tree_path).with_name("skill_db.yml").read_text(encoding="utf-8", errors="replace")
+has_target, entry = {}, None
+for ln in db.splitlines():
+    if re.match(r"  - Id: ", ln):
+        entry = None
+    elif m := re.match(r"    Name: (\w+)", ln):
+        entry = m.group(1)
+        has_target[entry] = False
+    elif entry and ln.startswith("    TargetType:"):
+        has_target[entry] = True
+active_skills = {s for s in skills if has_target.get(s)}
+implemented = [s for s in re.findall(r"^    RO_SKILL_([A-Z_0-9]+),",
+                                     (repo / "engine/core.h").read_text(encoding="utf-8"), re.M)
+               if s not in ("AUTO", "COUNT")]
 
 def row(label, num, den):
     return dict(label=label, num=num, den=den, pct=100 * num / den)
@@ -64,21 +84,24 @@ world_rows = [
     row("Monster species spawning there", len(species_sl), len(species_all)),
     row("Monster spawn lines there", total(lambda m: len(m["spawns"]), sl), total(lambda m: len(m["spawns"]), maps.values())),
     row("Catalogue NPCs on those maps", total(lambda m: sum(m["npcs"].values()), sl), total(lambda m: sum(m["npcs"].values()), maps.values())),
+    row("Catalogue quests on those maps", total(lambda m: m["quests"], sl), total(lambda m: m["quests"], maps.values())),
 ]
 job_rows = [
-    row("Job classes with stats and job change", jobs_defined, len(JOBS)),
-    row("Class skills named in the engine", len(used), len(skills)),
+    row("Job classes defined and changeable", jobs_defined, len(JOBS)),
+    row("Active class skills implemented", len(implemented), len(active_skills)),
 ]
 avg = lambda rs: sum(r["pct"] for r in rs) / len(rs)
 world_pct, job_pct = avg(world_rows), avg(job_rows)
 overall = (world_pct + job_pct) / 2
 
 # Whole-game milestones (ROADMAP.md). Status only; the percentage comes from the measured rows.
-WHOLE = [("W1", "data pipeline", "met"), ("W2", "full-world budget", "open"), ("W3", "all maps", "partly"),
-         ("W4", "monsters", "partly"), ("W5", "NPC scripts", "partly"), ("W6", "quests", "open"),
+WHOLE = [("W1", "data pipeline", "met"), ("W2", "world budget", "open"), ("W3", "all maps", "blocked"),
+         ("W4", "monsters", "partly"), ("W5", "NPC scripts", "partly"), ("W6", "quests", "partly"),
          ("W7", "jobs + skills", "partly"), ("W8", "items + systems", "partly"), ("W9", "full release", "open")]
-FIRST = [("P3", "RAM / load", "open"), ("P4", "region gate", "partly"), ("N1", "combat reads", "partly"),
-         ("N2", "job art", "blocked"), ("N3", "early route", "open"), ("N4", "1st release", "open")]
+FIRST = [("P1", "convert data.grf", "met"), ("P2", "catalogue", "met"), ("P3", "RAM / load", "open"),
+         ("P4", "region gate", "partly"), ("P5", "release guard", "met"), ("N1", "combat reads", "partly"),
+         ("N2", "job art", "blocked"), ("N3", "early route", "met"), ("N4", "1st release", "open")]
+COOP = [("C1", "lockstep core", "met"), ("C2", "host / join", "open"), ("C3", "two devices", "open")]
 
 el = []
 def t(x, y, s, size=17.0, fill=FG, weight=400, anchor="start", font=SANS):
@@ -126,7 +149,7 @@ t(PAD, 120, f"World vs catalogue {world_pct:.1f}% · Jobs and skills {job_pct:.1
 t(PAD, 147, "Overall = average of the two measured areas; each area = average of its rows. Milestone tiles show status "
             "and are not counted.", 17, DIM)
 t(PAD, 186, f"{len(SLICE)} of {len(maps)} maps playable · {jobs_defined} of {len(JOBS)} job classes · "
-            f"{len(used)} of {len(skills)} class skills · no release yet", 20, "#d8dbe0")
+            f"{len(implemented)} of {len(active_skills)} active class skills · no release yet", 20, "#d8dbe0")
 t(PAD, 214, escape(f"YoshKoz/ro-miyoo main at {sha} ({date}). Catalogue from catalog/world.json (rAthena npc/pre-re at "
                    f"{rathena}), without guild, PvP and arena maps."), 16.5, DIM)
 t(PAD, 238, "No Ragnarok client data is in this file.", 16.5, DIM)
@@ -137,29 +160,41 @@ for lx, col, lab in ((PAD, GREEN, "done"), (PAD + 94, YELLOW, "in progress / par
 
 y = section(331, "Whole game milestones (ROADMAP.md)")
 y = tiles(y, WHOLE)
-t(PAD, y, "W1: converter, catalogue and release guard. W3-W8 have a first slice running; the rows below measure "
-          "how much.", 17, DIM)
-y = section(y + 56, "First outing (near term, not counted)")
+t(PAD, y, "W1 is met. W3 is blocked on one accepted asset set (AGENTS.md); W4-W8 each have a first slice running ",
+          17, DIM)
+t(PAD, y + 24, "and the rows below measure how much. W9 is not planned: private development, no public distribution.",
+          17, DIM)
+y = section(y + 74, "First outing (near term, not counted)")
 y = tiles(y, FIRST)
-t(PAD, y, "P1, P2 and P5 are met. N2 waits on art source files (#137); P3 RAM and map-load measurement on the "
-          "Miyoo is #132.", 17, DIM)
+t(PAD, y, "P3 is the device measurement on the Miyoo (#132); N2 waits on art source files (#137); N3 is met by ",
+          17, DIM)
+t(PAD, y + 24, "engine/test_route.c.", 17, DIM)
 
-y = section(y + 56, f"World vs catalogue ({len(maps)} single-player maps)", f"{world_pct:.1f}%")
+y = section(y + 74, "Two-player co-op (docs/co-op.md, not counted)")
+y = tiles(y, COOP)
+t(PAD, y, "C1: players[2], deterministic lockstep, checksum and the UDP session are built and covered by ",
+          17, DIM)
+t(PAD, y + 24, "engine/test_net.c. C2 and C3 are not built; a session between two devices is NOT RUN.", 17, DIM)
+
+y = section(y + 80, f"World vs catalogue ({len(maps)} single-player maps)", f"{world_pct:.1f}%")
 y = rows(y, world_rows)
 t(PAD, y + 4, f"Playable: Prontera, Izlude, prt_fild00-09 and their interiors, plus the first Geffen, Mjolnir and Morroc "
               f"fields. {len(next_ring)} more maps are one warp away.", 17, DIM)
+t(PAD, y + 30, "Quests are rAthena quest-database entries on a playable map; one chain, the Culvert Guard Poring quest, "
+               "completes end to end.", 17, DIM)
 
-y = section(y + 62, f"Jobs and skills ({len(JOBS)} pre-renewal classes)", f"{job_pct:.1f}%")
+y = section(y + 80, f"Jobs and skills ({len(JOBS)} pre-renewal classes)", f"{job_pct:.1f}%")
 y = rows(y, job_rows)
 t(PAD, y + 4, "Classes include transcendent, Super Novice, Gunslinger, Ninja, Taekwon, Star Gladiator and Soul "
-              "Linker. Skills: rAthena skill_tree.yml;", 17, DIM)
-t(PAD, y + 30, "a skill name in the engine source is an upper bound for a working skill.", 17, DIM)
+              "Linker.", 17, DIM)
+t(PAD, y + 30, f"Skills: active tree entries only ({len(skills) - len(active_skills)} passive entries excluded); "
+               f"all {len(implemented)} skills in the engine are exercised by engine/test_skills.c.", 17, DIM)
 
 # Device numbers are measured outside this repo's data; sources in ROADMAP.md and docs/perf-budget.md.
 y = section(y + 86, "Device limits (Miyoo Mini Plus)")
 for line in ("Hardware: Cortex-A7 2 x 1.2 GHz, 128 MB DDR3, 640x480, microSD; software rendering.",
              "RAM: budget under 48 MB resident. Last device run 19.0 MiB peak, 57.5-59.6 fps on prt_fild08 (2026-11-13).",
-             f"Storage: 25 staged maps = 1,369 MB (decor 1,291 MB). At ~55 MB per map {len(maps)} maps are ~{1369 / 25 * len(maps) / 1000:.0f} GB.",
+             f"Storage (2026-11-26 run): 25 staged maps = 1,369 MB (decor 1,291 MB). At ~55 MB per map {len(maps)} maps are ~{1369 / 25 * len(maps) / 1000:.0f} GB.",
              "Open: map-load time and RAM with many maps on the device are not measured yet (#132)."):
     t(PAD, y, escape(line), 17.5)
     y += 28

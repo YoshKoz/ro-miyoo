@@ -78,7 +78,7 @@ camera, right Ctrl/Q save and quit. Interactive launches open character selectio
   decor, item icons and sound, eight camera angles.
 - **Play:** monster AI, drops, potions, pre-renewal Bash (+5% HIT per level), floating damage numbers, buying and selling,
   base/job experience, stat points, Items/Status/Look menus, all seven equipment slots, Kafra storage and job-change prompts
-  (39 of 39 job classes defined); 64 active class skills are functionally tested. A Culvert Guard quest in Prontera runs
+  (39 of 39 job classes defined); 64 of 369 active class skills are implemented and functionally tested. A Culvert Guard quest in Prontera runs
   start, hunt and turn-in.
 - **Validation & tooling:** host/ASan/UI/shop regression tests (`build.sh test`), unified local validation harness
   (`tools/dev_validate.py`, [docs/development-harness.md](docs/development-harness.md)), the map asset gate

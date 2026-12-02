@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-02 — Progress card re-measured from repo data
+
+- `tools/progress_card.py` now reads the playable map list from `default_maps` in `tools/ro_assets.sh` instead of keeping a
+  second copy, so the card cannot drift from the asset pipeline.
+- Replaced the skill proxy ("class skills named in the engine", which counted any matching identifier in three source files)
+  with a measured row: active skills implemented in `engine/core.h` against the active entries in the rAthena skill trees of
+  the 39 classes — 64 of 369, with the 84 passive tree entries excluded. All 64 are exercised by `engine/test_skills.c`.
+- Added a measured quests row (174 of 2,777 catalogue quests on the playable maps) and a co-op status row (C1 met, C2 and
+  C3 open).
+- Corrected the milestone tiles against `ROADMAP.md`: W3 is **blocked** (no accepted asset set), W6 is partial, N3 is met by
+  `engine/test_route.c`, P1/P2/P5 are shown, and co-op is tracked as C1–C3.
+- Net effect: overall 32.98% → 33.31% (world 8.0%, jobs 58.7%). The world area moved only by the new quests row; the jobs area
+  moved because the skill denominator is now 369 active entries instead of all 453 tree entries.
+- `ROADMAP.md` gained a measured-coverage table, a complete P/N ladder and a C co-op ladder, and lost the stale
+  "21 classes, 31 skills" line: 39 classes and 64 skills have been built since.
+- Still **NOT RUN**: device performance and map-load time on current `main` (#132), and a co-op session between two Miyoo
+  units (#153). The device figures on the card are the dated 2026-11-13 run.
+
 ## 2026-12-02 — Two-player co-op transport (#153)
 
 - `engine/net.c` + `engine/net.h`: a UDP session between two devices that runs the same simulation on both. Each 25 ms tick sends the local input for that tick plus the previous 15 ticks, so one lost datagram costs nothing; a tick is simulated only when both inputs are known. A 100 ms retransmit covers a lost burst, and a partner that goes silent for 2 s ends the session instead of freezing it.
