@@ -547,21 +547,41 @@ static void npc_scripts(void) {
         int n = ro_vm_npc_count(w.vm);
         maps_with += n > 0;
         RoPlayer start = w.players[0];
+        int start_x = w.map.spawn_x, start_y = w.map.spawn_y;
         for (int i = 0; i < n; i++) {
             ro_vm_start(&w, i, RO_EV_CLICK);
             total++;
+            /* Track menu visits per distinct menu prompt so nested while(1) menus (Bartender#pront,
+             * Monster Encyclopedia, PrtGuide) cycle through 1..c independently without modulo resonance,
+             * while genuine no-exit loops still hit the wait cap and fail as stuck. */
+            unsigned menu_sig[16];
+            int menu_pick[16], n_menus = 0;
             int waits = 0, gap = 0;
-            while (ro_vm_state(w.vm) != RO_VM_IDLE && waits < 200) {
+            while (ro_vm_state(w.vm) != RO_VM_IDLE && waits < 300) {
                 for (int l = 0; l < ro_vm_lines(w.vm); l++) gap |= strstr(ro_vm_line(w.vm, l), "[not implemented yet:") != NULL;
                 int c = ro_vm_choices(w.vm);
-                ro_vm_resume(&w, c > 0 ? 1 + waits % c : 0);
+                int pick = 0;
+                if (c > 0) {
+                    unsigned h = (unsigned)c * 2654435761u;
+                    for (int ci = 0; ci < c; ci++)
+                        for (const char *s = ro_vm_choice(w.vm, ci); *s; s++) h = h * 31u + (unsigned char)*s;
+                    int slot = -1;
+                    for (int m = 0; m < n_menus; m++) if (menu_sig[m] == h) { slot = m; break; }
+                    if (slot < 0) {
+                        slot = n_menus < 16 ? n_menus++ : 15;
+                        menu_sig[slot] = h;
+                        menu_pick[slot] = 0;
+                    }
+                    pick = 1 + (menu_pick[slot]++) % c;
+                }
+                ro_vm_resume(&w, pick);
                 waits++;
             }
             if (ro_vm_state(w.vm) != RO_VM_IDLE) { stuck++; ro_vm_abort(w.vm); printf("     stuck: %s %s\n", MAPS[k],
                                                                                     ro_vm_npc(w.vm, i) ? ro_vm_npc(w.vm, i)->name : "?"); }
             else if (gap) gaps++;
             else finished++;
-            if (strcmp(w.map.name, MAPS[k]) != 0) ro_world_goto(&w, MAPS[k], w.map.spawn_x, w.map.spawn_y);
+            if (strcmp(w.map.name, MAPS[k]) != 0) ro_world_goto(&w, MAPS[k], start_x, start_y);
             n = ro_vm_npc_count(w.vm);
             w.players[0] = start;
         }

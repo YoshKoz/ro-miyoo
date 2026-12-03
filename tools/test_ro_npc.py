@@ -93,6 +93,65 @@ OnTouch:
 othermap,1,1,0\tscript\tElsewhere\t4_M_01,{
 \tend;
 }
+loopmap,5,5,4\tscript\tBartenderLoop\t4_M_01,{
+\tmes "intro 1";
+\tnext;
+\tmes "intro 2";
+\tnext;
+\tmes "intro 3";
+\tnext;
+\tmes "intro 4";
+\twhile (1) {
+\t\tnext;
+\t\tswitch (select("Opt1:Opt2:Cancel")) {
+\t\tcase 1:
+\t\t\tmes "one";
+\t\t\tnext;
+\t\t\tmes "done1";
+\t\t\tcontinue;
+\t\tcase 2:
+\t\t\tmes "two";
+\t\t\tnext;
+\t\t\tmes "done2";
+\t\t\tcontinue;
+\t\tcase 3:
+\t\t\tmes "bye";
+\t\t\tclose;
+\t\t}
+\t}
+\tend;
+}
+loopmap,8,5,4\tscript\tInfiniteLoop\t4_M_01,{
+\twhile (1) {
+\t\tswitch (select("Stay1:Stay2")) {
+\t\tcase 1:
+\t\t\tmes "stay1";
+\t\t\tnext;
+\t\t\tcontinue;
+\t\tcase 2:
+\t\t\tmes "stay2";
+\t\t\tnext;
+\t\t\tcontinue;
+\t\t}
+\t}
+\tend;
+}
+loopmap,11,5,4\tscript\tLongGuideMenu\t4_M_01,{
+\tset .@loop, 1;
+\twhile (.@loop) {
+\t\tswitch (select("Swordman Association:^0000FFSanctuary^000000:Prontera Chivalry:Weapon Shop:Tool Shop:Inn:Trading Post:Pub:Library:Job Agency:Prontera Castle:City Hall:Cancel")) {
+\t\tcase 13:
+\t\t\tmes "Bye.";
+\t\t\tset .@loop, 0;
+\t\t\tbreak;
+\t\tdefault:
+\t\t\tmes "Marked.";
+\t\t\tnext;
+\t\t\tbreak;
+\t\t}
+\t}
+\tclose;
+}
 function\tscript\tF_Double\t{
 \treturn getarg(0) * 2;
 }
@@ -123,9 +182,12 @@ def build(out: Path):
     """Fake rAthena under out/ra, map + compiled scripts under out/conv/maps. Returns the report."""
     make_rathena(out / "ra")
     make_map(out / "conv" / "maps")
+    make_map(out / "conv" / "maps", "loopmap")
     rep = out / "report.json"
     rc = ro_npc.main(["--rathena", str(out / "ra"), "--conv", str(out / "conv"), "--report", str(rep), "testmap"])
     assert rc == 0
+    rc_loop = ro_npc.main(["--rathena", str(out / "ra"), "--conv", str(out / "conv"), "loopmap"])
+    assert rc_loop == 0
     import json
     return json.loads(rep.read_text())
 
