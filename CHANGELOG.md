@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03
+
+- The host decor capture tool now visits all 16 camera positions at each checkpoint.
+- Warps and saves now accept map identifiers containing `@` and `-`, including instance and guild maps.
+- Reject inventory additions above the stack limit before doing stack arithmetic, leaving the inventory intact.
+
 ## 2026-12-02 — Progress card re-measured from repo data
 
 - `tools/progress_card.py` now reads the playable map list from `default_maps` in `tools/ro_assets.sh` instead of keeping a

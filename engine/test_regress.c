@@ -491,21 +491,21 @@ int main(void) {
         build_db(&mb, &ib, 0x83, "poring");
         ro_db_parse(mb.b, mb.n, ib.b, ib.n);
         write_rmap("rt_wa.rmap", 30, 30);
-        write_rmap("rt_wb.rmap", 20, 20);
+        write_rmap("rt_w@b-1.rmap", 20, 20);
         Buf ri; ri.n = 0;
         memcpy(ri.b, "RINF", 4); ri.n = 4; bstr(&ri, "12.mp3", 16);
         b16(&ri, 2);
         b16(&ri, 1002); b16(&ri, 5); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b32(&ri, 0); b32(&ri, 0);
         b16(&ri, 9999); b16(&ri, 3); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b32(&ri, 0); b32(&ri, 0);
         b16(&ri, 1);
-        b16(&ri, 15); b16(&ri, 25); b16(&ri, 1); b16(&ri, 1); bstr(&ri, "rt_wb", 16); b16(&ri, 10); b16(&ri, 10);
+        b16(&ri, 15); b16(&ri, 25); b16(&ri, 1); b16(&ri, 1); bstr(&ri, "rt_w@b-1", 16); b16(&ri, 10); b16(&ri, 10);
         b16(&ri, 1);                                              /* one shop NPC selling Red Potion + an unknown id */
         b16(&ri, 5); b16(&ri, 5); b8(&ri, 4); bstr(&ri, "Tool Dealer", 24); bstr(&ri, "1_m_innkeeper", 24);
         b8(&ri, 2); b16(&ri, 501); b16(&ri, 4242);
         write_file("rt_wa.rinfo", ri.b, (size_t)ri.n);
         Buf rb; rb.n = 0;
         memcpy(rb.b, "RINF", 4); rb.n = 4; bstr(&rb, "", 16); b16(&rb, 0); b16(&rb, 0); b16(&rb, 0);   /* nothing */
-        write_file("rt_wb.rinfo", rb.b, (size_t)rb.n);
+        write_file("rt_w@b-1.rinfo", rb.b, (size_t)rb.n);
         RoWorld w;
         CHECK(ro_world_new(&w, "./rt_wa.rmap") && w.n_mons == 5 && w.map.n_warps == 1 && strcmp(w.map.bgm, "12.mp3") == 0 &&
                   strcmp(w.map.name, "rt_wa") == 0,
@@ -536,16 +536,24 @@ int main(void) {
         w.players[0].pos.x = 15 * RO_TILE; w.players[0].pos.y = 25 * RO_TILE - 16;  /* feet in the warp cell */
         RoInput none; memset(&none, 0, sizeof none);
         ro_tick(&w, &none);
-        CHECK(strcmp(w.map.name, "rt_wb") == 0 && w.map_gen == 1 && w.map.w == 20 && w.n_mons == 0,
-              "warp: standing in the warp area loads the destination map");
+        CHECK(strcmp(w.map.name, "rt_w@b-1") == 0 && w.map_gen == 1 && w.map.w == 20 && w.n_mons == 0,
+              "warp: standing in the warp area loads a map named with @ and -");
         CHECK((int)(w.players[0].pos.x / RO_TILE) == 10 && (int)(w.players[0].pos.y / RO_TILE) == 10, "warp: player at the destination cell");
         w.players[0].gold = 4321;
         CHECK(ro_save(&w, "rt_v3.dat"), "save on the second map");
         RoWorld w2;
-        CHECK(ro_load(&w2, "rt_v3.dat", "./rt_wa.rmap") && strcmp(w2.map.name, "rt_wb") == 0 && w2.players[0].gold == 4321,
-              "load returns to the saved map (not the default one)");
+        CHECK(ro_load(&w2, "rt_v3.dat", "./rt_wa.rmap") && strcmp(w2.map.name, "rt_w@b-1") == 0 && w2.players[0].gold == 4321,
+              "load returns to the saved map named with @ and -");
         ro_world_free(&w2);
         ro_world_free(&w);
+        const size_t warp_name = 4 + 16 + 2 + 2 * 20 + 2 + 8;
+        memset(ri.b + warp_name, 0, 16);
+        memcpy(ri.b + warp_name, "../rt_w@b-1", sizeof "../rt_w@b-1");
+        write_file("rt_wa.rinfo", ri.b, (size_t)ri.n);
+        CHECK(!ro_world_new(&w, "./rt_wa.rmap") && w.map.tiles == NULL,
+              ".rinfo rejects warp path separators and dots");
+        memset(ri.b + warp_name, 0, 16);
+        memcpy(ri.b + warp_name, "rt_w@b-1", sizeof "rt_w@b-1");
         ri.b[4 + 16 + 2 + 4] = 0xFF; ri.b[4 + 16 + 2 + 5] = 0xFF;   /* spawn area x 65535: outside the map */
         write_file("rt_wa.rinfo", ri.b, (size_t)ri.n);
         CHECK(!ro_world_new(&w, "./rt_wa.rmap") && w.map.tiles == NULL, "corrupt .rinfo rejects the map (nothing leaked)");
@@ -979,7 +987,7 @@ int main(void) {
 
     const char *junk[] = { MAP, SAVE, "rt_bad.txt", "rt_blocked.rmap", "rt_short.rmap", "rt_ok.rmap", "rt_wide.txt",
                            "rt_cut.dat", "rt_ext.dat", "rt_v1.dat", "rt_fz.dat", "rt_wa.rmap", "rt_wb.rmap",
-                           "rt_wa.rinfo", "rt_wb.rinfo", "rt_v3.dat", "rt_v2.dat", "rt_v3old.dat", "rt_v4.dat", "rt_v5old.dat", "rt_ag.rmap" };
+                           "rt_wa.rinfo", "rt_wb.rinfo", "rt_w@b-1.rmap", "rt_w@b-1.rinfo", "rt_v3.dat", "rt_v2.dat", "rt_v3old.dat", "rt_v4.dat", "rt_v5old.dat", "rt_ag.rmap" };
     for (size_t i = 0; i < sizeof junk / sizeof junk[0]; i++) remove(junk[i]);
     if (fails) { printf("%d FAILURES\n", fails); return 1; }
     printf("ALL REGRESSION TESTS PASSED\n");

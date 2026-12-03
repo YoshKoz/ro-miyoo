@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture named, disposable real-game checkpoints at all eight camera angles.
+"""Capture named, disposable real-game checkpoints at all sixteen camera angles.
 
 Input cases: [{"id":"landmark", "map":"prontera", "x":100,"y":100,
                "radius":20,"purpose":"..."}]. Outputs are private; never update goldens.
@@ -75,7 +75,7 @@ def main():
     for c in cases:
         root = a.out / c["id"]; root.mkdir()
         run("fixture", [a.helper, a.assets, c["map"], c["x"], c["y"], root / "seed.dat", c["radius"]], root)
-        for yaw in range(8):
+        for yaw in range(16):
             case = root / str(yaw); case.mkdir()
             shutil.copyfile(root / "seed.dat", case / "disposable.dat")
             run("capture", [a.host, "--map", a.assets / "maps" / (c["map"] + ".rmap"),
@@ -84,7 +84,7 @@ def main():
                 "--save-path", case / "disposable.dat", "--no-perf"], case)
             rows[-1]["frame_sha256"] = digest(case / "frame.ppm")
             (a.out / "executions.json").write_text(json.dumps(rows, indent=2))
-    print(json.dumps({"cases": len(cases), "frames": len(cases) * 8, "status": "CAPTURED; visual review separate"}))
+    print(json.dumps({"cases": len(cases), "frames": len(cases) * 16, "status": "CAPTURED; visual review separate"}))
 
 
 if __name__ == "__main__":
