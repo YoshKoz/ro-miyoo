@@ -162,7 +162,7 @@ int main(int argc, char **argv) {
     const char *save_path = RO_SAVE_PATH;
     const char *shot_path = NULL;
     const char *trace_path = NULL;
-    int headless = 0, fresh = 0, shot_ticks = 120, demo = 0, show_perf = 1, run_ms = 0, yaw = 0;
+    int headless = 0, fresh = 0, shot_ticks = 120, demo = 0, show_perf = 1, run_ms = 0, perf_ms = PERF_LOG_MS, yaw = 0;
     int slot_arg = -1;            /* --slot N: go straight to slot N, no character select (tests/automation) */
 
     for (int i = 1; i < argc; i++) {
@@ -178,6 +178,10 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--shot-ticks") == 0 && i + 1 < argc) shot_ticks = atoi(argv[++i]);
         else if (strcmp(argv[i], "--no-perf") == 0) show_perf = 0;
         else if (strcmp(argv[i], "--run-ms") == 0 && i + 1 < argc) run_ms = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--perf-ms") == 0 && i + 1 < argc) {
+            perf_ms = atoi(argv[++i]);
+            if (perf_ms < 50) perf_ms = 50;   /* one window must still hold a few frames */
+        }
         else if (strcmp(argv[i], "--yaw") == 0 && i + 1 < argc) yaw = atoi(argv[++i]);
         else if (strcmp(argv[i], "--slot") == 0 && i + 1 < argc) {
             slot_arg = atoi(argv[++i]);
@@ -188,7 +192,8 @@ int main(int argc, char **argv) {
         }
         else if (strcmp(argv[i], "--help") == 0) {
             printf("usage: %s [--map f] [--assets dir] [--font f] [--save-path f] [--new] [--headless]\n"
-                   "          [--shot out.ppm] [--shot-ticks n] [--demo] [--no-perf] [--run-ms n] [--yaw step]\n"
+                   "          [--shot out.ppm] [--shot-ticks n] [--demo] [--no-perf] [--run-ms n] [--perf-ms n]\n"
+                   "          [--yaw step]   start at a given camera step (0..15)\n"
                    "          [--slot 0..%d]   skip the character-select screen (tests/automation)\n"
                    "          [--trace events.jsonl]   one JSON line per event, for device evidence\n",
                    argv[0], RO_SLOTS - 1);
@@ -292,7 +297,7 @@ int main(int argc, char **argv) {
         ro_world_free(&world);
         return 2;
     }
-    if (!shot_path) {
+    if (!shot_path || run_ms > 0) {
         win = SDL_CreateWindow("RO Miyoo", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, RO_SCREEN_W, RO_SCREEN_H, 0);
         if (win) ren = SDL_CreateRenderer(win, pick_render_driver(), 0);
         if (ren) tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STREAMING, RO_SCREEN_W, RO_SCREEN_H);
@@ -450,7 +455,7 @@ int main(int argc, char **argv) {
         if (ui_busy) memset(&in, 0, sizeof in);
         else if (demo) demo_input(&world, &in);
 
-        if (shot_path) {
+        if (shot_path && run_ms <= 0) {
             if (playing) {
                 for (int i = 0; i < shot_ticks; i++) {
                     if (demo) demo_input(&world, &in);
@@ -534,7 +539,7 @@ int main(int argc, char **argv) {
             ui_frames = 0;
             ui_t0 = t_end;
         }
-        if (t_end - perf_t0 >= PERF_LOG_MS) {
+        if (t_end - perf_t0 >= (Uint64)perf_ms) {
             printf("perf t=%lus fps=%.1f worst_frame=%dms VmRSS=%ld kB VmHWM=%ld kB MemAvailable=%ld kB mons=%d map=%s yaw=%d\n",
                    (unsigned long)((t_end - t_start) / 1000), frames * 1000.0 / (double)(t_end - perf_t0), worst_ms,
                    proc_kb("VmRSS:"), proc_kb("VmHWM:"), meminfo_kb("MemAvailable:"), world.n_mons, world.map.name, ro_render_yaw(r));
@@ -557,6 +562,15 @@ int main(int argc, char **argv) {
             perf_t0 = t_end;
         }
         if (run_ms > 0 && (int)(t_end - t_start) >= run_ms) running = 0;
+    }
+    if (shot_path && run_ms > 0) {
+        /* A timed run asks for one frame after its perf windows: the same process, the same
+         * steady-state renderer, so a matrix cell pairs its numbers with its pixels. */
+        ro_render_finish_transition(r);
+        ro_render_frame(r, &world);
+        ro_ui_draw(&ui, &world, r);
+        int ok = write_shot(shot_path, ro_render_pixels(r));
+        printf("shot %s: %s\n", shot_path, ok ? "ok" : "failed");
     }
     {
         Uint64 t_end = SDL_GetTicks64();

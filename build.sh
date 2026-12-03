@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ro-miyoo. Usage: ./build.sh [assets|test|content|route|shops|host|ui|monsters|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
+# Build ro-miyoo. Usage: ./build.sh [assets|test|content|route|shops|host|ui|yaw|monsters|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
 #
 # Paths are configurable through the environment (defaults in brackets):
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
@@ -216,6 +216,7 @@ test_() {
     elif command -v uv >/dev/null 2>&1; then uv run --quiet --with numpy --with pillow python tools/test_decor.py
     else echo "test_decor: NOT RUN (needs numpy + pillow, or uv)"; fi
     python3 tools/test_decor_view_matrix.py
+    python3 tools/test_yaw_matrix.py
     if python3 -c 'import yaml, PIL' 2>/dev/null; then python3 tools/test_ro_monster_audit.py
     elif command -v uv >/dev/null 2>&1; then uv run --quiet --with pyyaml --with pillow python tools/test_ro_monster_audit.py
     else echo "test_ro_monster_audit: NOT RUN (needs pyyaml + pillow, or uv)"; fi
@@ -280,6 +281,15 @@ host() {
     # shellcheck disable=SC2046  # pkg-config output must word-split into flags
     "$CC" "${CFLAGS[@]}" -o build/ro_host "${SRC[@]}" $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm
     echo "host: build/ro_host"
+}
+
+# Host render matrix: every camera step on every staged map, one process per cell.
+# Needs a staged asset set; without one the tool reports NOT RUN (exit 77), never a verdict.
+yaw_matrix() {
+    local assets=assets
+    if [ "$#" -gt 0 ]; then assets="$1"; fi
+    host
+    python3 tools/ro_yaw_matrix.py --assets "$assets"
 }
 
 # Original synthetic PNGs exercise camera reload, byte bound and malformed-view paths.
@@ -513,6 +523,7 @@ case "${1:-all}" in
     host) host ;;
     playtest-fixtures) playtest_fixtures ;;
     decor-check) decor_check ;;
+    yaw) shift; yaw_matrix "$@" ;;
     monsters) shift; monsters "$@" ;;
     ui) ui ;;
     arm) arm ;;

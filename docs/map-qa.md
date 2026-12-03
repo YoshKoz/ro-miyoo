@@ -57,6 +57,36 @@ conversion, and conversion is not a visual or device verdict.
 
 The host benchmark numbers in `docs/perf-budget.md` are host numbers.
 
+## Host render matrix (`tools/ro_yaw_matrix.py`)
+
+The asset gate answers "is this set complete and readable". It does not answer
+"does the renderer produce frames at every camera step". `tools/ro_yaw_matrix.py`
+runs each `(map, yaw)` cell in its own `build/ro_host` process with
+`SDL_VIDEODRIVER=dummy`, so no two cells compete for the CPU, and records the
+steady-state `draw` split, `cells/frame`, `sprites/frame`, the process peak
+`VmHWM` and one 640x480 PPM frame per cell.
+
+| Claim | Status source | Means |
+|---|---|---|
+| The renderer ran at that camera step | exit code 0, a `prof` window, a `shot ...: ok` line | the process executed and produced counters |
+| The frame is mechanically healthy | PPM size, non-black ratio, magenta key leaks, colour count | the buffer is not empty, blank or key-coloured |
+| The map looks right | human or vision review | **not** produced by this tool; the report says `NOT_RUN` |
+| Device performance | a run on the Miyoo | **not** produced by this tool; host numbers are never Cortex-A7 claims |
+
+Exit codes: `0` every cell passed, `1` at least one cell failed, `77` the run
+did not happen (no `build/ro_host`, no `assets/maps`, no `.rmap`, a requested map
+outside the set, or `--run-ms` not above `--perf-ms`). A `77` is `NOT RUN`, never
+a pass and never a failure of the maps.
+
+Per-map `mapload` timings only exist on a build that emits them; without that
+line the report says `map_load_timing: NOT_RUN` instead of printing zeros.
+
+The report repeats the `config/assets.lock.json` status next to the numbers. A
+matrix PASS over an unapproved or `BLOCKED` asset set is evidence about that set
+only, never a world-acceptance result.
+
+    ./build.sh yaw                # build/ro_host + the staged assets/ directory
+    ./build.sh yaw /path/to/conv  # an explicit converted set
 
 ## Monster audit (`build.sh monsters`, `tools/ro_monster_audit.py`)
 
