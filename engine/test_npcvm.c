@@ -67,12 +67,12 @@ int main(int argc, char **argv) {
     CHECK(ro_world_new(&w, argv[1]) == 1 && w.vm != NULL, "the fixture map loads with an interpreter");
 
     /* placement: Broken did not compile, Trap is invisible, the duplicate shares Counter's script */
-    CHECK(w.map.n_npcs == 4 && npc_named(&w, "Guide", 0) >= 0 && npc_named(&w, "Counter", 1) >= 0 &&
-          npc_named(&w, "Gap", 0) >= 0 && npc_named(&w, "Broken", 0) < 0, "4 visible script NPCs placed");
+    CHECK(w.map.n_npcs == 6 && npc_named(&w, "Guide", 0) >= 0 && npc_named(&w, "Counter", 1) >= 0 &&
+          npc_named(&w, "Gap", 0) >= 0 && npc_named(&w, "Broken", 0) < 0, "6 visible script NPCs placed");
     int g = npc_named(&w, "Guide", 0);
     CHECK(g >= 0 && w.map.npcs[g].x == 5 && w.map.npcs[g].y == ROW(10) && strcmp(w.map.npcs[g].sprite, "4_m_01") == 0,
           "an NPC stands on its rAthena cell (row flipped) with its sprite");
-    CHECK(ro_vm_npc_count(w.vm) == 5 && ro_vm_get_int(w.vm, RO_VS_NPC, ".inits", 0) == 1, "OnInit ran once at map load");
+    CHECK(ro_vm_npc_count(w.vm) == 7 && ro_vm_get_int(w.vm, RO_VS_NPC, ".inits", 0) == 1, "OnInit ran once at map load");
 
     /* Guide: mes + next, a select, items and a permanent variable */
     clear_item(&w, ITEM_POTION);
@@ -112,7 +112,7 @@ int main(int argc, char **argv) {
     int px = (int)((w.players[0].pos.x + 24) / RO_TILE), py = (int)((w.players[0].pos.y + 40) / RO_TILE);
     CHECK(ro_vm_state(w.vm) == RO_VM_IDLE && ui.mode == RO_UI_NONE && abs(px - 3) <= 1 && abs(py - ROW(3)) <= 1,
           "after close2 the script warps the player to rAthena 3,3");
-    CHECK(w.map.n_npcs == 4 && ro_vm_get_int(w.vm, RO_VS_CHAR, "guide_count", 0) == 1 &&
+    CHECK(w.map.n_npcs == 6 && ro_vm_get_int(w.vm, RO_VS_CHAR, "guide_count", 0) == 1 &&
           ro_vm_get_int(w.vm, RO_VS_NPC, ".inits", 0) == 1,
           "the warp reloads the map's NPCs: permanent variables stay, OnInit ran again on fresh NPC variables");
 
@@ -133,6 +133,23 @@ int main(int argc, char **argv) {
     CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && ro_vm_lines(w.vm) == 3 && w.players[0].gold == 50,
           "the duplicate runs the same script (.@ variables start empty again)");
     ro_vm_resume(&w, 0);
+
+    /* CopyArrayProbe: overlap-safe numeric and string copies, missing entries and sparse ranges */
+    {
+        int probe = npc_named(&w, "CopyArrayProbe", 0);
+        CHECK(probe >= 0 && ro_vm_start(&w, probe, RO_EV_CLICK) == RO_VM_CLOSE,
+              "copyarray fixture reaches its close dialog");
+        CHECK(line_is(&w, 0, "num 20 30 idx 2"), "copyarray evaluates a dynamic index once");
+        CHECK(line_is(&w, 1, "right 10 10 20 30"), "copyarray right overlap preserves original source values");
+        CHECK(line_is(&w, 2, "left 10 20 30 30"), "copyarray left overlap and self copy preserve values");
+        CHECK(line_is(&w, 3, "str one two three []") && line_is(&w, 4, "other two three"),
+              "copyarray copies strings in both directions and defaults an unset source");
+        CHECK(line_is(&w, 5, "unchanged 20 30"), "zero or negative count and negative indices are harmless");
+        CHECK(line_is(&w, 6, "edge 61 0 10 2147483647"),
+              "copyarray clamps the destination edge and clears a missing source at the index limit");
+        CHECK(line_is(&w, 7, "sparse 0 99"), "copyarray handles huge sparse ranges without per-index work");
+        ro_vm_resume(&w, 0);
+    }
 
     /* Gap: a command the VM lacks shows up in the dialog and stops the script there */
     talk(&w, npc_named(&w, "Gap", 0));
@@ -181,6 +198,28 @@ int main(int argc, char **argv) {
         if (f) fclose(f);
         CHECK(!ro_load(&w2, "npcvm_save.dat", argv[1]), "a truncated variable block is rejected");
         remove("npcvm_save.dat");
+    }
+
+    /* CopyCapacityProbe: a copy that would exceed VM_VARS is refused without changing the destination */
+    {
+        int cap = npc_named(&w, "CopyCapacityProbe", 0);
+        CHECK(cap >= 0 &&
+              ro_vm_perm_set(w.vm, RO_VS_CHAR, "copy_src", 0, 10, NULL) &&
+              ro_vm_perm_set(w.vm, RO_VS_CHAR, "copy_src", 1, 20, NULL) &&
+              ro_vm_perm_set(w.vm, RO_VS_CHAR, "copy_dst", 0, 99, NULL),
+              "copyarray capacity fixture initialized");
+        int fill = 0;
+        while (fill < 1024 && ro_vm_perm_set(w.vm, RO_VS_CHAR, "copy_fill", fill, 1, NULL))
+            fill++;
+        CHECK(fill > 0 && fill < 1024, "copyarray capacity fixture fills available variable slots");
+        if (cap >= 0) ro_vm_start(&w, cap, RO_EV_CLICK);
+        CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE &&
+              strstr(ro_vm_line(w.vm, 0), "available VM variable storage") != NULL &&
+              ro_vm_get_int(w.vm, RO_VS_CHAR, "copy_dst", 0) == 99 &&
+              ro_vm_get_int(w.vm, RO_VS_CHAR, "copy_dst", 1) == 0,
+              "copyarray reports capacity exhaustion and preserves the whole destination");
+        ro_vm_resume(&w, 0);
+        for (int i = 0; i < fill; i++) ro_vm_perm_set(w.vm, RO_VS_CHAR, "copy_fill", i, 0, NULL);
     }
 
     /* malformed programs are rejected */

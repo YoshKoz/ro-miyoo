@@ -3,6 +3,7 @@
 #include "core.h"
 #include "ro_jobs.h"
 
+#include <limits.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,7 +39,8 @@ enum {
     C_SPECIALEFFECT, C_SPECIALEFFECT2, C_CUTIN, C_SOUNDEFFECT, C_MISCEFFECT, C_MAPANNOUNCE, C_ANNOUNCE, C_MESSAGE,
     C_DISPBOTTOM, C_VIEWPOINT, C_GETITEMNAME, C_COMPARE,
     C_SC_START, C_SC_END, C_GETITEM2, C_DELITEM2, C_COUNTITEM2, C_ITEMSKILL,
-    C_MONSTER, C_KILLMONSTER, C_MOBCOUNT, C_GETLOOK, C_SETLOOK, C_NPCTALK, C_SLEEP2, C_COUNT
+    C_MONSTER, C_KILLMONSTER, C_MOBCOUNT, C_GETLOOK, C_SETLOOK, C_NPCTALK, C_SLEEP2,
+    C_COPYARRAY, C_COUNT
 };
 static const char *const CMD_NAMES[C_COUNT] = {
     "mes", "next", "close", "close2", "select", "prompt", "menu", "warp", "strcharinfo", "countitem", "delitem",
@@ -52,6 +54,7 @@ static const char *const CMD_NAMES[C_COUNT] = {
     "dispbottom", "viewpoint", "getitemname", "compare",
     "sc_start", "sc_end", "getitem2", "delitem2", "countitem2", "itemskill",
     "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
+    "copyarray",
 };
 
 struct RoNpcVm {
@@ -337,6 +340,55 @@ static int var_write(RoNpcVm *vm, int scope, const char *name, int idx, const Va
     } else {
         set_int(&v->v, as_int(val));
     }
+    return 1;
+}
+
+typedef struct {
+    const char *name;
+    int scope, owner, start;
+} ArrayRef;
+
+static int array_range_contains(const Var *v, ArrayRef ref, int count) {
+    return v->idx >= ref.start && v->idx - ref.start < count &&
+           v->scope == ref.scope && v->owner == ref.owner && strcmp(v->name, ref.name) == 0;
+}
+
+/* rAthena copyarray dst[start], src[start], count: copy live elements, zero-fill a short source,
+ * and handle overlapping ranges by snapshotting the source before clearing the destination. */
+static int copy_array_elems(RoNpcVm *vm, ArrayRef dst, ArrayRef src, int count) {
+    if (count <= 0 || src.start < 0 || dst.start < 0 ||
+        src.start == INT_MAX || dst.start == INT_MAX) return 1;
+    if (dst.scope == src.scope && dst.owner == src.owner && dst.start == src.start &&
+        strcmp(dst.name, src.name) == 0) return 1;
+
+    /* Keep highest index + 1 representable for getarraysize. */
+    if (count > INT_MAX - dst.start) count = INT_MAX - dst.start;
+    int src_count = count < INT_MAX - src.start ? count : INT_MAX - src.start;
+    int n_copy = 0, n_replace = 0;
+    for (int i = 0; i < vm->n_vars; i++) {
+        n_copy += array_range_contains(&vm->vars[i], src, src_count);
+        n_replace += array_range_contains(&vm->vars[i], dst, count);
+    }
+    if (vm->n_vars - n_replace + n_copy > VM_VARS) return 0;
+
+    /* Snapshot live source elements before removing the destination range. This handles
+     * overlap, clears missing entries, and bounds work by VM_VARS even for a huge sparse range. */
+    struct CopyElem { int offset; Val value; };
+    struct CopyElem *copy = n_copy ? malloc((size_t)n_copy * sizeof *copy) : NULL;
+    if (n_copy && !copy) return 0;
+    int copied = 0, kept = 0;
+    for (int i = 0; i < vm->n_vars; i++) {
+        const Var *v = &vm->vars[i];
+        if (array_range_contains(v, src, src_count))
+            copy[copied++] = (struct CopyElem){ v->idx - src.start, v->v };
+        if (!array_range_contains(v, dst, count)) vm->vars[kept++] = *v;
+    }
+    vm->n_vars = kept;
+    for (int i = 0; i < copied; i++) {
+        /* The capacity check above accounts for every element that can be written. */
+        var_write(vm, dst.scope, dst.name, dst.start + copy[i].offset, &copy[i].value);
+    }
+    free(copy);
     return 1;
 }
 
@@ -973,6 +1025,24 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         return 1;
     case C_SLEEP2:
         return 1;
+    case C_COPYARRAY: {
+        /* Older RNPC files passed three argument values, losing both references. */
+        if (argc != 7 || args[0].s || !args[1].s || args[3].s || !args[4].s)
+            return stop_unsupported(w, "copyarray requires compiled array references");
+        int dst_scope = args[0].i, src_scope = args[3].i;
+        const char *dst_name = args[1].str, *src_name = args[4].str;
+        size_t dst_len = strlen(dst_name), src_len = strlen(src_name);
+        if (dst_scope < 0 || dst_scope >= RO_VS_COUNT || src_scope < 0 || src_scope >= RO_VS_COUNT ||
+            dst_len == 0 || dst_len >= VM_NAME || src_len == 0 || src_len >= VM_NAME ||
+            (dst_name[dst_len - 1] == '$') != (src_name[src_len - 1] == '$'))
+            return stop_unsupported(w, "copyarray has invalid array references");
+        if (args[2].s || args[5].s || args[6].s) return 1;
+        ArrayRef dst = { dst_name, dst_scope, owner_of(vm, dst_scope), args[2].i };
+        ArrayRef src = { src_name, src_scope, owner_of(vm, src_scope), args[5].i };
+        if (!copy_array_elems(vm, dst, src, args[6].i))
+            return stop_unsupported(w, "copyarray exceeds available VM variable storage");
+        return 1;
+    }
     }
 #undef ARGI
 #undef ARGS
