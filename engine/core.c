@@ -2055,14 +2055,13 @@ int ro_inv_count(const RoPlayer *p, int type) {
 }
 
 int ro_inv_add(RoPlayer *p, int type, int n) {
-    if (!ro_item_known(type) || n <= 0) return 0;
+    if (!ro_item_known(type) || n <= 0 || n > RO_MAX_STACK) return 0;
     for (int i = 0; i < RO_MAX_INV; i++)
         if (p->inv[i] == type) {
             if (p->inv_n[i] + n > RO_MAX_STACK) return 0;
             p->inv_n[i] += n;
             return 1;
         }
-    if (n > RO_MAX_STACK) return 0;
     for (int i = 0; i < RO_MAX_INV; i++)
         if (p->inv[i] == ITEM_NONE) { p->inv[i] = type; p->inv_n[i] = n; return 1; }
     return 0;
