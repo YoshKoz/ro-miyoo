@@ -46,12 +46,16 @@ fi
 cd "$(dirname "$0")/.."
 mkdir -p data/conv/maps data/conv/sprites data/conv/db data/conv/icons data/conv/wav data/conv/bgm
 
+# Ground extraction and gat/gnd conversion stay sequential (fast I/O). The CPU-bound decor
+# render is isolated per map (data/rawmaps/<map>/manifest.json -> data/conv/decor/<map>/ and
+# data/conv/maps/<map>.rdec), so it runs in parallel; JOBS caps the workers (default 8). Each
+# map's decor is built exactly once. Run into a fresh, empty data/conv (e.g. a new worktree).
 for m in "${maps[@]}"; do
     node "$ex" --maps data/rawmaps --grf "$grf" --map "$m" > /dev/null
     uv run --quiet tools/ro_convert.py gat "data/rawmaps/$m/$m.gat" "data/conv/maps/$m"
     uv run --quiet tools/ro_convert.py gnd "data/rawmaps/$m/$m.gnd" "data/rawmaps/$m/manifest.json" "data/conv/maps/$m"
-    uv run --quiet --with numpy --with pillow python tools/ro_decor.py "data/rawmaps/$m/manifest.json" --out data/conv > /dev/null
 done
+printf '%s\n' "${maps[@]}" | xargs -P "${JOBS:-8}" -I{} uv run --quiet --with numpy --with pillow python tools/ro_decor.py "data/rawmaps/{}/manifest.json" --out data/conv > /dev/null
 
 node "$ex" --extract data/raw --grf "$grf" --match '^data\\mp3nametable\.txt$' > /dev/null
 uv run --quiet tools/ro_db.py --rathena "$ra" --mp3table data/raw/data/mp3nametable.txt --conv data/conv "${maps[@]}"
