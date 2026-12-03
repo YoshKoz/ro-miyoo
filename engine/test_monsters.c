@@ -14,12 +14,21 @@
  *   9. Archer Skeleton (1016) Mobile ranged aggressive (CANMOVE, range=9)
  *  10. Guard Dummy     (1099) NoRandomWalk (RO_MD_NORANDOMWALK: still while idle, chases when hit)
  *  11. Eddga           (1115) MVP Boss via RO_MD_MVP bit (+50% MVP bonus EXP)
+ *
+ * It also audits a staged asset set instead of running the synthetic suite:
+ *   ro_monsters --audit-assets ASSETS [map...]
+ * reads ASSETS/db, checks every species against the engine's own rules, then loads each map and
+ * checks the spawns that map actually creates (known species, walkable cell). Read-only: it writes
+ * nothing and changes no rule. Exit 0 every check passed, 1 a finding, 77 not run (no readable db/,
+ * no .rmap). Without map arguments every .rmap in ASSETS/maps is audited.
  */
+#include <dirent.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "assets.h"
 #include "core.h"
 
 static int fails, checks;
@@ -319,7 +328,133 @@ static void test_map_transition_and_save_reload(void) {
     remove("m3_save.dat");
 }
 
-int main(void) {
+
+/* ---- B14: read-only audit of a staged asset set --------------------------------------------
+ * Two censuses in one command. The definition census checks every species the staged db holds
+ * against the rules the engine applies when it loads that db. The spawn census loads each map and
+ * checks the spawns the map actually creates: a known species and a walkable spawn cell.
+ * Machine-readable lines (AUDIT_MOBS, AUDIT_SPAWN, AUDIT_MAP, AUDIT_SUMMARY) let a tool compare
+ * runs without parsing prose. Nothing is written and no rule is relaxed. */
+
+#define AUDIT_MAX_MAPS 512
+
+static char **audit_map_names(int argc, char **argv, const char *root, int *count, char *dir_buf, size_t dir_len)
+{
+    static char names[AUDIT_MAX_MAPS][RO_NAME_LEN];
+    static char *list[AUDIT_MAX_MAPS];
+    int n = 0;
+
+    for (int a = 3; a < argc && n < AUDIT_MAX_MAPS; a++) {
+        snprintf(names[n], sizeof names[n], "%s", argv[a]);
+        n++;
+    }
+    if (n == 0) {
+        int len = snprintf(dir_buf, dir_len, "%s/maps", root);
+        if (len < 0 || (size_t)len >= dir_len) return NULL;
+        DIR *d = opendir(dir_buf);
+        if (!d) return NULL;
+        struct dirent *e;
+        while ((e = readdir(d)) != NULL && n < AUDIT_MAX_MAPS) {
+            const char *dot = strrchr(e->d_name, '.');
+            if (!dot || strcmp(dot, ".rmap") != 0) continue;
+            size_t stem = (size_t)(dot - e->d_name);
+            if (stem == 0 || stem >= RO_NAME_LEN) continue;
+            memcpy(names[n], e->d_name, stem);
+            names[n][stem] = 0;
+            n++;
+        }
+        closedir(d);
+    }
+    for (int i = 0; i < n; i++) list[i] = names[i];
+    *count = n;
+    return list;
+}
+
+static int audit_assets(int argc, char **argv)
+{
+    const char *root = argv[2];
+    char path[1024];
+    int len = snprintf(path, sizeof path, "%s/db", root);
+    if (len < 0 || (size_t)len >= sizeof path) return 77;
+    if (!ro_db_load(path)) {
+        fprintf(stderr, "monsters --audit-assets: no readable db/ in %s: NOT RUN\n", root);
+        return 77;
+    }
+
+    int species = ro_mon_count();
+    printf("AUDIT_MOBS %d\n", species);
+    CHECK(species > 0, "audit: the staged db holds at least one species");
+    for (int i = 0; i < species; i++) {
+        const RoMonDef *m = ro_mon_def(i);
+        CHECK(m && m->id > 0 && m->name[0] && m->sprite[0], "audit: species %d has id, name and sprite", i);
+        if (!m) continue;
+        CHECK(m->hp >= 1 && m->level >= 1 && m->atk_min <= m->atk_max && m->walk_ms >= 20,
+              "audit: species %d combat stats are sane", i);
+        CHECK(m->n_drops >= 1 && m->n_drops <= RO_MAX_DROPS,
+              "audit: species %d has 1..%d drop rows", i, RO_MAX_DROPS);
+        for (int k = 0; k < m->n_drops && k < RO_MAX_DROPS; k++)
+            CHECK(ro_item_known(m->drops[k].item) && m->drops[k].rate <= 10000,
+                  "audit: species %d drop %d is a known item with rate <= 10000", i, k);
+        CHECK(ro_mon_element(i) >= 0 && ro_mon_element(i) < RO_ELE_COUNT &&
+              ro_mon_race(i) >= 0 && ro_mon_race(i) < RO_RACE_COUNT &&
+              ro_mon_size(i) >= RO_SIZE_SMALL && ro_mon_size(i) <= RO_SIZE_LARGE,
+              "audit: species %d element/race/size are in range", i);
+
+        snprintf(path, sizeof path, "%s/sprites/%s.rspr", root, m->sprite);
+        long rlen = 0;
+        uint8_t *rb = ro_slurp(path, &rlen);
+        RoSprMeta sm;
+        int rspr_ok = rb && ro_rspr_parse(rb, rlen, &sm);
+        int atlas_w = rspr_ok ? sm.atlas_w : 0, atlas_h = rspr_ok ? sm.atlas_h : 0;
+        if (rspr_ok) ro_rspr_free(&sm);
+        free(rb);
+        CHECK(rspr_ok && atlas_w > 0 && atlas_h > 0, "audit: species %d companion .rspr parses", i);
+
+        snprintf(path, sizeof path, "%s/sprites/%s.png", root, m->sprite);
+        FILE *sheet = fopen(path, "rb");
+        if (sheet) fclose(sheet);
+        CHECK(sheet != NULL, "audit: species %d companion .png exists", i);
+    }
+
+    char map_dir[1024];
+    int n_maps = 0;
+    char **maps = audit_map_names(argc, argv, root, &n_maps, map_dir, sizeof map_dir);
+    if (!maps || n_maps == 0) {
+        fprintf(stderr, "monsters --audit-assets: no .rmap in %s/maps: NOT RUN\n", root);
+        return 77;
+    }
+
+    for (int i = 0; i < n_maps; i++) {
+        len = snprintf(path, sizeof path, "%s/maps/%s.rmap", root, maps[i]);
+        if (len < 0 || (size_t)len >= sizeof path) return 1;
+        static RoWorld w;
+        if (!ro_world_new(&w, path)) {
+            CHECK(0, "audit: map %s loads", maps[i]);
+            continue;
+        }
+        printf("AUDIT_MAP %s %d\n", maps[i], w.n_mons);
+        for (int k = 0; k < w.n_mons; k++) {
+            const RoMonDef *m = ro_mon_def(w.map.mon_type[k]);
+            CHECK(m != NULL, "audit: %s spawn %d names a loaded species", maps[i], k);
+            if (m) printf("AUDIT_SPAWN %s %d\n", maps[i], m->id);
+            CHECK(ro_map_walkable(&w, w.map.mon_tx[k], w.map.mon_ty[k]),
+                  "audit: %s spawn %d stands on a walkable cell", maps[i], k);
+        }
+        ro_world_free(&w);
+    }
+
+    printf("AUDIT_SUMMARY maps=%d species=%d checks=%d failed=%d\n", n_maps, species, checks, fails);
+    return fails ? 1 : 0;
+}
+
+int main(int argc, char **argv) {
+    if (argc > 2 && strcmp(argv[1], "--audit-assets") == 0)
+        return audit_assets(argc, argv);
+    if (argc > 1 && strcmp(argv[1], "--audit-assets") == 0) {
+        fprintf(stderr, "usage: ro_monsters --audit-assets ASSETS [map...]\n");
+        return 2;
+    }
+
     load_12_species_db();
     write_rmap_pair();
     test_all_12_species_lifecycle();

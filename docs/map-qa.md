@@ -56,3 +56,32 @@ conversion, and conversion is not a visual or device verdict.
 - Any map that is not in the checked directory.
 
 The host benchmark numbers in `docs/perf-budget.md` are host numbers.
+
+
+## Monster audit (`build.sh monsters`, `tools/ro_monster_audit.py`)
+
+The asset gate proves a set is complete and readable. It says nothing about whether the species in
+that set are usable. The monster audit has two halves that answer different questions:
+
+| Half | Command | Answers |
+|---|---|---|
+| engine census | `./build.sh monsters ASSETS` | does every species in `db/` satisfy the rules the engine applies when it loads that db, and does every spawn a map creates land on a known species and a walkable cell |
+| source cross-check | `tools/ro_monster_audit.py` | do the converted records, spawn rows and sprites agree with a pinned pre-renewal rAthena tree, the world catalogue and the staged art |
+
+The engine census prints machine-readable `AUDIT_MOBS` / `AUDIT_MAP` / `AUDIT_SPAWN` /
+`AUDIT_SUMMARY` lines so two runs can be compared without reading prose. The Python half needs
+PyYAML, Pillow and a rAthena checkout; without them it reports the inputs as incomplete rather than
+passing.
+
+Exit codes: engine census `0` every check passed, `1` a finding, `77` not run (no readable `db/`, no
+`.rmap`). Python cross-check `0` no findings, `1` a finding, `2` the inputs were incomplete or
+unreadable - nothing was proven either way. The JSON report path must not exist yet: a report is
+evidence, not a file to overwrite.
+
+Denominators stay explicit in the summary: maps checked, spawn rows, spawn instances, species, item
+records, sprite directions. A run over a slice is a run over that slice.
+
+A blocked spawn area is reported with the official coordinates, the walkability of that area, and
+the conversion provenance, so a source error and a runtime behaviour are not confused. `NOT_RUN`
+stays `NOT_RUN`: hit/death animations, per-species live combat and real drop rolls are **not**
+assessed by either half.
