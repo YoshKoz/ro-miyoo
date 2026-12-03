@@ -18,7 +18,10 @@ import ro_npc  # noqa: E402
 
 SCRIPT_CPP = "".join(f"\tBUILDIN_DEF({c},\"*\"),\n" for c in [
     "mes", "next", "close", "close2", "select", "menu", "warp", "strcharinfo", "countitem", "getitem", "setarray",
-    "getarraysize", "callfunc", "getarg", "return", "end", "goto", "guildopenstorage", "rand", "enablenpc", "disablenpc",
+    "getarraysize", "copyarray", "callfunc", "getarg", "return", "end", "goto", "guildopenstorage", "rand", "enablenpc", "disablenpc",
+    "input", "deletearray", "getequiprefinecost", "getequiparmorlv", "downrefitem", "ismounting", "soundeffectall",
+    "basicskillcheck", "getbattleflag", "implode", "close3", "disable_items", "enable_items",
+    "getequipcardid", "getequipcardcnt", "getitemslots",
     "checkquest", "setquest", "completequest"]) + "\tBUILDIN_DEF2(__setr,\"set\",\"rv?\"),\n"
 
 CONSTANTS = """\
@@ -84,6 +87,47 @@ testmap,12,10,4\tscript\tGap\t4_M_01,{
 \tclose;
 }
 testmap,14,10,4\tduplicate(Counter)\tCounter#2\t4_M_01
+testmap,2,10,4\tscript\tCopyArrayProbe\t4_M_01,{
+\tsetarray .@nums[0], 10, 20, 30, 40;
+\t.@idx = 1;
+\tcopyarray @numbers[3], .@nums[.@idx++], 2;
+\tmes "num " + @numbers[3] + " " + @numbers[4] + " idx " + .@idx;
+\tcopyarray .@nums[1], .@nums[0], 3;
+\tmes "right " + .@nums[0] + " " + .@nums[1] + " " + .@nums[2] + " " + .@nums[3];
+\tcopyarray(.@nums[0], .@nums[1], 3);
+\tcopyarray .@nums, .@nums, 4;
+\tmes "left " + .@nums[0] + " " + .@nums[1] + " " + .@nums[2] + " " + .@nums[3];
+\tsetarray .@words$[0], "one", "two", "three";
+\tcopyarray .@words$[1], .@words$[0], 3;
+\t.@words$[0] = "changed";
+\t@strings$[4] = "stale";
+\tcopyarray @strings$[2], .@words$[2], 3;
+\tcopyarray .@words$[0], .@words$[1], 3;
+\tmes "str " + .@words$[0] + " " + .@words$[1] + " " + .@words$[2] + " [" + @strings$[4] + "]";
+\tmes "other " + @strings$[2] + " " + @strings$[3];
+\tcopyarray @numbers[3], .@nums[0], 0;
+\tcopyarray @numbers[3], .@nums[0], -2;
+\tcopyarray @numbers[3], .@nums[0], "999999999999999999999";
+\tcopyarray @numbers[3], .@nums[-1], 1;
+\tcopyarray @numbers[-1], .@nums[0], 5;
+\tcopyarray @numbers[3], .@nums[2147483647], 1;
+\tmes "unchanged " + @numbers[3] + " " + @numbers[4];
+\t.@high[2147483646] = 61;
+\tsetarray .@edge[0], 9, 8;
+\tcopyarray .@edge[0], .@high[2147483646], 2;
+\tcopyarray .@high[2147483646], .@nums[0], 3;
+\tmes "edge " + .@edge[0] + " " + .@edge[1] + " " + .@high[2147483646] + " " + getarraysize(.@high);
+\t.@sparse[2147483646] = 99;
+\t.@target[2] = 5;
+\tcopyarray .@target, .@sparse, 2147483647;
+\tmes "sparse " + .@target[2] + " " + .@target[2147483646];
+\tclose;
+}
+testmap,18,10,4\tscript\tCopyCapacityProbe\t4_M_01,{
+\tcopyarray copy_dst[0], copy_src[0], 2;
+\tmes "unexpected success";
+\tclose;
+}
 testmap,16,10,0\tscript\tTrap\tHIDDEN_NPC,1,1,{
 \tend;
 OnTouch:
@@ -226,7 +270,8 @@ class Compile(unittest.TestCase):
 
     def test_placed_npcs_rows_flipped(self):
         names = [n["name"] for n in self.npcs]
-        self.assertEqual(names, ["Guide#t1::Guide", "Counter", "Gap", "Counter#2", "Trap"])
+        self.assertEqual(names, ["Guide#t1::Guide", "Counter", "Gap", "Counter#2",
+                                 "CopyArrayProbe", "CopyCapacityProbe", "Trap"])
         guide = self.npcs[0]
         self.assertEqual((guide["x"], guide["y"]), (5, MAP_H - 1 - 10))
         self.assertEqual(guide["sprite"], "4_m_01")
@@ -234,7 +279,7 @@ class Compile(unittest.TestCase):
 
     def test_sprite_by_number_and_invisible(self):
         self.assertEqual(self.npcs[1]["sprite"], "4_m_01")    # 50 = JT_4_M_01
-        trap = self.npcs[4]
+        trap = self.npcs[6]
         self.assertIsNone(trap["sprite"])
         self.assertEqual((trap["xs"], trap["ys"]), (1, 1))
         self.assertNotEqual(trap["touch"], 0xFFFFFFFF)
@@ -244,7 +289,7 @@ class Compile(unittest.TestCase):
         self.assertIn("Broken", why)
         self.assertIn("expected ';'", why["Broken"])
         self.assertEqual(self.report["unsupported_commands"], {"guildopenstorage": 1})
-        self.assertEqual(self.report["maps"]["testmap"]["npcs"], 5)
+        self.assertEqual(self.report["maps"]["testmap"]["npcs"], 7)
 
     def test_sprite_list_merged(self):
         lst = (self.out / "conv" / "db" / "npc_sprites.txt").read_text().split()
@@ -307,6 +352,31 @@ class Language(unittest.TestCase):
         code, env = self.compile("guildopenstorage; end;")
         self.assertEqual(env.unsup["guildopenstorage"], 1)
         self.assertIn(ro_npc.OP["UNSUP"], code.b)
+
+    def test_copyarray_compiles_two_references_and_a_count(self):
+        code, env = self.compile('copyarray @Dst[4], .@Src[2], 3;')
+        self.assertEqual(dict(env.unsup), {})
+        op = ro_npc.OP
+        self.assertEqual(code.strs, ["@dst", ".@src", "copyarray"])
+        expected = b"".join((
+            struct.pack("<BiBHBi", op["PUSH_INT"], ro_npc.VS_TEMP, op["PUSH_STR"], 0, op["PUSH_INT"], 4),
+            struct.pack("<BiBHBi", op["PUSH_INT"], ro_npc.VS_LOCAL, op["PUSH_STR"], 1, op["PUSH_INT"], 2),
+            struct.pack("<BiBHB", op["PUSH_INT"], 3, op["CMD"], 2, 7),
+            bytes([op["POP"], op["END"]]),
+        ))
+        self.assertEqual(code.b, expected)
+
+    def test_copyarray_rejects_non_references_and_mixed_types(self):
+        for body in ('copyarray 1, .@a[0], 2;',
+                     'copyarray .@a[0], "text", 2;',
+                     'copyarray MaxHP, .@a[0], 2;',
+                     'copyarray .@a[0], Red_Potion, 2;',
+                     'copyarray .@a[0], .@text$[0], 2;',
+                     'copyarray .@a[0], .@b[0];',
+                     'copyarray .@a[0], .@b[0], 1, 2;',
+                     'mes copyarray(.@a[0], .@b[0], 1);'):
+            with self.subTest(body=body), self.assertRaises(ro_npc.CompileError):
+                self.compile(body)
 
 
 _ENV = None
