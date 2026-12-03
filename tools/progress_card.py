@@ -21,6 +21,7 @@ MONO = "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospa
 W, PAD = 1340, 26
 
 world = json.loads((repo / "catalog/world.json").read_text(encoding="utf-8"))
+model = json.loads((repo / "catalog/progress-model.json").read_text(encoding="utf-8"))
 rathena = world["reference"]["rathena_commit"][:7]
 MULTI = re.compile(r"_cas\d+$|^nguild_|^pvp_|^gld_dun|^arena_room$|^prt_are_in$|^n_castle$")
 maps = {k: v for k, v in world["maps"].items() if v["status"] == "content" and not MULTI.search(k)}
@@ -74,6 +75,25 @@ implemented = [s for s in re.findall(r"^    RO_SKILL_([A-Z_0-9]+),",
                                      (repo / "engine/core.h").read_text(encoding="utf-8"), re.M)
                if s not in ("AUTO", "COUNT")]
 
+# NPC commands actually referenced by the 25-map slice's compiled .rnpc files.
+cmd_block = (repo / "engine/npcvm.c").read_text(encoding="utf-8")
+cmd_block = cmd_block[cmd_block.index("CMD_NAMES[C_COUNT] = {"):]
+cmd_block = cmd_block[:cmd_block.index("};")]
+vm_commands = set(re.findall(r'"([a-z_0-9]+)"', cmd_block))
+vm_used = set(model["commands"])
+vm_covered = vm_used & vm_commands
+
+def has_marker(rel, marker):
+    return marker in (repo / rel).read_text(encoding="utf-8", errors="replace")
+
+service_rows = model["service_chains"]
+service_done = [r for r in service_rows if has_marker(r["file"], r["marker"])]
+system_rows = model["item_systems"]
+system_done = [r for r in system_rows if has_marker(r["file"], r["marker"])]
+real_suite = has_marker("engine/test_quests.c", "run_real_quests")
+save_v11 = int(re.search(r"^#define RO_SAVE_VERSION (\d+)", (repo / "engine/core.h").read_text(encoding="utf-8"), re.M).group(1)) >= 11
+asset_state = json.loads((repo / "config/assets.lock.json").read_text(encoding="utf-8")).get("status", "BLOCKED")
+
 def row(label, num, den):
     return dict(label=label, num=num, den=den, pct=100 * num / den)
 
@@ -90,14 +110,29 @@ job_rows = [
     row("Job classes defined and changeable", jobs_defined, len(JOBS)),
     row("Active class skills implemented", len(implemented), len(active_skills)),
 ]
+engine_rows = job_rows + [
+    row("NPC commands used by the 25-map slice", len(vm_covered), len(vm_used)),
+    row("Service chains with host coverage", len(service_done), len(service_rows)),
+    row("Item/system groups with host coverage", len(system_done), len(system_rows)),
+    row("Co-op ladder (C1-C3)", 1, 3),
+]
 avg = lambda rs: sum(r["pct"] for r in rs) / len(rs)
 world_pct, job_pct = avg(world_rows), avg(job_rows)
-overall = (world_pct + job_pct) / 2
+engine_pct = avg(engine_rows)
+overall = (world_pct + engine_pct) / 2
 
 # Whole-game milestones (ROADMAP.md). Status only; the percentage comes from the measured rows.
 WHOLE = [("W1", "data pipeline", "met"), ("W2", "world budget", "open"), ("W3", "all maps", "blocked"),
          ("W4", "monsters", "partly"), ("W5", "NPC scripts", "partly"), ("W6", "quests", "partly"),
          ("W7", "jobs + skills", "partly"), ("W8", "items + systems", "partly"), ("W9", "full release", "open")]
+GATES = [
+    ("A1", "accepted asset set", "blocked" if asset_state == "BLOCKED" else "met"),
+    ("A2", "real-asset service suite", "met" if real_suite else "open"),
+    ("S1", "save v11 migration", "met" if save_v11 else "open"),
+    ("D1", "device world budget", "open"),
+    ("C3", "two-device co-op", "open"),
+    ("R1", "release", "open"),
+]
 FIRST = [("P1", "convert data.grf", "met"), ("P2", "catalogue", "met"), ("P3", "RAM / load", "open"),
          ("P4", "region gate", "partly"), ("P5", "release guard", "met"), ("N1", "combat reads", "partly"),
          ("N2", "job art", "blocked"), ("N3", "early route", "met"), ("N4", "1st release", "open")]
@@ -144,10 +179,10 @@ y = 55
 t(PAD, y, "RO Miyoo progress", 31, FG, 600)
 t(W - PAD, y, f"Overall {overall:.2f}%", 31, FG, 700, "end", MONO)
 segbar(PAD, 76, overall, nseg=99, sw=10, gap=3, h=15)
-t(PAD, 120, f"World vs catalogue {world_pct:.1f}% · Jobs and skills {job_pct:.1f}% · against the whole single-player "
-            "pre-renewal game", 17, DIM)
-t(PAD, 147, "Overall = average of the two measured areas; each area = average of its rows. Milestone tiles show status "
-            "and are not counted.", 17, DIM)
+t(PAD, 120, f"Content {world_pct:.1f}% · Engine {engine_pct:.1f}% · overall average {overall:.1f}% · against the whole "
+            "single-player pre-renewal game", 17, DIM)
+t(PAD, 147, "Content = catalogue slice ÷ whole catalogue. Engine = jobs, skills, NPC commands, host-tested service chains, "
+            "item systems and co-op. Delivery gates are shown but not counted.", 17, DIM)
 t(PAD, 186, f"{len(SLICE)} of {len(maps)} maps playable · {jobs_defined} of {len(JOBS)} job classes · "
             f"{len(implemented)} of {len(active_skills)} active class skills · no release yet", 20, "#d8dbe0")
 t(PAD, 214, escape(f"YoshKoz/ro-miyoo main at {sha} ({date}). Catalogue from catalog/world.json (rAthena npc/pre-re at "
@@ -164,6 +199,14 @@ t(PAD, y, "W1 is met. W3 is blocked on one accepted asset set (AGENTS.md); W4-W8
           17, DIM)
 t(PAD, y + 24, "and the rows below measure how much. W9 is not planned: private development, no public distribution.",
           17, DIM)
+
+y = section(y + 74, "Delivery gates (not counted)")
+y = tiles(y, GATES, cols=6)
+t(PAD, y, "A1 is the shared asset set in config/assets.lock.json. A2 is the real converted-service suite; it is ",
+          17, DIM)
+t(PAD, y + 24, "implemented in PR #240 and enters the count only after review and merge. S1, D1, C3 and R1 are open.",
+          17, DIM)
+
 y = section(y + 74, "First outing (near term, not counted)")
 y = tiles(y, FIRST)
 t(PAD, y, "P3 is the device measurement on the Miyoo (#132); N2 waits on art source files (#137); N3 is met by ",
@@ -180,15 +223,18 @@ y = section(y + 80, f"World vs catalogue ({len(maps)} single-player maps)", f"{w
 y = rows(y, world_rows)
 t(PAD, y + 4, f"Playable: Prontera, Izlude, prt_fild00-09 and their interiors, plus the first Geffen, Mjolnir and Morroc "
               f"fields. {len(next_ring)} more maps are one warp away.", 17, DIM)
-t(PAD, y + 30, "Quests are rAthena quest-database entries on a playable map; one chain, the Culvert Guard Poring quest, "
-               "completes end to end.", 17, DIM)
+t(PAD, y + 30, "Quests are rAthena quest-database entries on a playable map. The Culvert Guard and the synthetic "
+               "hunting/job-change chains complete end to end in host tests.", 17, DIM)
 
-y = section(y + 80, f"Jobs and skills ({len(JOBS)} pre-renewal classes)", f"{job_pct:.1f}%")
-y = rows(y, job_rows)
-t(PAD, y + 4, "Classes include transcendent, Super Novice, Gunslinger, Ninja, Taekwon, Star Gladiator and Soul "
-              "Linker.", 17, DIM)
-t(PAD, y + 30, f"Skills: active tree entries only ({len(skills) - len(active_skills)} passive entries excluded); "
-               f"all {len(implemented)} skills in the engine are exercised by engine/test_skills.c.", 17, DIM)
+y = section(y + 80, f"Engine mechanics ({len(JOBS)} classes, NPC VM, systems, co-op)", f"{engine_pct:.1f}%")
+y = rows(y, engine_rows)
+t(PAD, y + 4, f"Classes: 39 of 39. Active skills: {len(implemented)} of {len(active_skills)}; all implemented skills are "
+              f"exercised by engine/test_skills.c.", 17, DIM)
+t(PAD, y + 30, f"NPC commands: {len(vm_covered)} of {len(vm_used)} used by the corrected-25 .rnpc slice; the census is "
+               f"catalog/progress-model.json. Service chains: {len(service_done)} of {len(service_rows)} covered by host tests.",
+           17, DIM)
+t(PAD, y + 56, f"Systems: {len(system_done)} of {len(system_rows)} groups have host coverage. Co-op: C1 met, C2 and C3 "
+               "open. Full item-database conversion and real-asset service checks are delivery gates.", 17, DIM)
 
 # Device numbers are measured outside this repo's data; sources in ROADMAP.md and docs/perf-budget.md.
 y = section(y + 86, "Device limits (Miyoo Mini Plus)")
@@ -220,6 +266,6 @@ H = int(gy + ((len(cells) + cols - 1) // cols) * (cs + cg) + 24)
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
        f'<rect width="{W}" height="{H}" fill="{BG}"/>' + "".join(el) + "</svg>\n")
 Path(out).write_text(svg, encoding="utf-8")
-print(f"overall {overall:.2f} world {world_pct:.1f} jobs {job_pct:.1f} H {H}")
-print([(x["label"], x["num"], x["den"]) for x in world_rows + job_rows])
+print(f"overall {overall:.2f} content {world_pct:.1f} engine {engine_pct:.1f} H {H}")
+print([(x["label"], x["num"], x["den"]) for x in world_rows + engine_rows])
 print("next ring", next_ring)

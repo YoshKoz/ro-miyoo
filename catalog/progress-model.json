@@ -1,0 +1,215 @@
+{
+ "schema": 1,
+ "source": "corrected-25 .rnpc bytecode command census",
+ "asset_set_sha256": "2c30d7399bf7d0cbfa0bce92e3819f7619d4ef77bd0b46eeb62717e4fdc42d13",
+ "rnpc_files": 25,
+ "command_count": 112,
+ "commands": [
+  "announce",
+  "attachrid",
+  "basicskillcheck",
+  "changequest",
+  "charat",
+  "checkcart",
+  "checkquest",
+  "checkre",
+  "checkriding",
+  "checkweight",
+  "close",
+  "close2",
+  "close3",
+  "compare",
+  "completequest",
+  "countitem",
+  "countstr",
+  "cutin",
+  "delchar",
+  "deletearray",
+  "delitem",
+  "detachrid",
+  "disable_items",
+  "disablenpc",
+  "dispbottom",
+  "donpcevent",
+  "eaclass",
+  "emotion",
+  "enablenpc",
+  "erasequest",
+  "explode",
+  "failedrefitem",
+  "getbattleflag",
+  "getbrokenid",
+  "getcharid",
+  "getd",
+  "getequiparmorlv",
+  "getequipcardid",
+  "getequipid",
+  "getequipisenableref",
+  "getequipisequiped",
+  "getequipname",
+  "getequippercentrefinery",
+  "getequiprefinecost",
+  "getequiprefinerycnt",
+  "getequipweaponlv",
+  "getexp",
+  "getgmlevel",
+  "getguildname",
+  "getitem",
+  "getitem2",
+  "getiteminfo",
+  "getitemname",
+  "getlook",
+  "getmapxy",
+  "getnpcid",
+  "getpartnerid",
+  "getpartymember",
+  "getskilllv",
+  "getstrlen",
+  "gettime",
+  "guildopenstorage",
+  "hideoffnpc",
+  "hideonnpc",
+  "implode",
+  "initnpctimer",
+  "input",
+  "isbegin_quest",
+  "isequipped",
+  "isloggedin",
+  "ismounting",
+  "jobchange",
+  "logmes",
+  "mapannounce",
+  "marriage",
+  "mercenary_get_faith",
+  "mercenary_set_faith",
+  "mes",
+  "next",
+  "npcskill",
+  "openmail",
+  "openstorage",
+  "percentheal",
+  "playerattached",
+  "progressbar",
+  "rand",
+  "refineui",
+  "repair",
+  "resetskill",
+  "savepoint",
+  "sc_start",
+  "select",
+  "setcart",
+  "setlook",
+  "setquest",
+  "setriding",
+  "skill",
+  "soundeffect",
+  "soundeffectall",
+  "specialeffect",
+  "specialeffect2",
+  "sprintf",
+  "stopnpctimer",
+  "strcharinfo",
+  "strnpcinfo",
+  "strtoupper",
+  "substr",
+  "successrefitem",
+  "viewpoint",
+  "vip_status",
+  "warp",
+  "wedding"
+ ],
+ "service_chains": [
+  {
+   "name": "Kafra save",
+   "file": "engine/test_quests.c",
+   "marker": "Kafra Save updates savepoint"
+  },
+  {
+   "name": "Kafra storage",
+   "file": "engine/test_quests.c",
+   "marker": "openstorage transitions UI directly into RO_UI_STORAGE"
+  },
+  {
+   "name": "Kafra teleport",
+   "file": "engine/test_quests.c",
+   "marker": "Kafra Teleport deducts"
+  },
+  {
+   "name": "Inn heal",
+   "file": "engine/test_quests.c",
+   "marker": "Innkeeper heal 0,0"
+  },
+  {
+   "name": "Weapon/armor refine",
+   "file": "engine/test_quests.c",
+   "marker": "refined weapon preserves"
+  },
+  {
+   "name": "Job change",
+   "file": "engine/test_quests.c",
+   "marker": "now a Swordman"
+  },
+  {
+   "name": "Buffer/stylist",
+   "file": "engine/test_quests.c",
+   "marker": "Prontera Buffer reports"
+  },
+  {
+   "name": "Culvert quest",
+   "file": "engine/test_quests.c",
+   "marker": "Culvert Recruiter completes quest 2001"
+  },
+  {
+   "name": "Shop buy/sell",
+   "file": "engine/test_route.c",
+   "marker": "sold monster loot via shop UI"
+  },
+  {
+   "name": "Crafting",
+   "file": "engine/test_items_systems.c",
+   "marker": "ro_craft_potion"
+  }
+ ],
+ "item_systems": [
+  {
+   "name": "Equipment",
+   "file": "engine/test_items_systems.c",
+   "marker": "ro_equip_item"
+  },
+  {
+   "name": "Cards",
+   "file": "engine/test_items_systems.c",
+   "marker": "card"
+  },
+  {
+   "name": "Refine",
+   "file": "engine/test_regress.c",
+   "marker": "ro_refine"
+  },
+  {
+   "name": "Status effects",
+   "file": "engine/test_items_systems.c",
+   "marker": "status_poison"
+  },
+  {
+   "name": "Crafting",
+   "file": "engine/test_items_systems.c",
+   "marker": "ro_craft"
+  },
+  {
+   "name": "Pets",
+   "file": "engine/test_items_systems.c",
+   "marker": "pet_egg"
+  },
+  {
+   "name": "Kafra storage",
+   "file": "engine/test_quests.c",
+   "marker": "ro_storage"
+  },
+  {
+   "name": "Shops",
+   "file": "engine/test_shop.c",
+   "marker": "shop"
+  }
+ ]
+}
