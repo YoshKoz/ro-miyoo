@@ -69,7 +69,7 @@ NEGATIVE_CONTEXT = re.compile(
 def is_historical(relative: str) -> bool:
     if relative in HISTORICAL_PATHS:
         return True
-    return relative.startswith("docs/LAB-") or relative.startswith("playtest-results/")
+    return relative.startswith("playtest-results/")
 
 
 def check_text(text: str) -> list[str]:

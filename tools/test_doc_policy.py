@@ -49,7 +49,6 @@ class DocumentPolicyTests(unittest.TestCase):
     def test_historical_documents_are_exempt(self) -> None:
         for path in (
             "CHANGELOG.md",
-            "docs/LAB-002.md",
             "docs/W234_30MIN_AUDIT.md",
             "playtest-results/old/RESULTS.md",
         ):
