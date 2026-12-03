@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ro-miyoo. Usage: ./build.sh [assets|test|content|route|shops|host|ui|yaw|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
+# Build ro-miyoo. Usage: ./build.sh [assets|test|content|route|shops|host|ui|yaw|monsters|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
 #
 # Paths are configurable through the environment (defaults in brackets):
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
@@ -160,7 +160,7 @@ test_() {
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_regress engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/test_regress.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_soft engine/soft_gfx.c engine/test_soft.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_gameplay engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_gameplay.c -lm
-    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_monsters engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_monsters.c -lm
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_monsters engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/test_monsters.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_mvp_combat engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_mvp_combat.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_jobs engine/ro_jobs.c engine/test_jobs.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_uiwin engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c engine/test_ui_windows.c -lm
@@ -217,6 +217,9 @@ test_() {
     else echo "test_decor: NOT RUN (needs numpy + pillow, or uv)"; fi
     python3 tools/test_decor_view_matrix.py
     python3 tools/test_yaw_matrix.py
+    if python3 -c 'import yaml, PIL' 2>/dev/null; then python3 tools/test_ro_monster_audit.py
+    elif command -v uv >/dev/null 2>&1; then uv run --quiet --with pyyaml --with pillow python tools/test_ro_monster_audit.py
+    else echo "test_ro_monster_audit: NOT RUN (needs pyyaml + pillow, or uv)"; fi
     if pkg-config --exists sdl2 SDL2_ttf; then
         # shellcheck disable=SC2046  # pkg-config emits separate compiler/linker arguments
         "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_render_mem \
@@ -290,6 +293,26 @@ yaw_matrix() {
 }
 
 # Original synthetic PNGs exercise camera reload, byte bound and malformed-view paths.
+# Monster audit on a staged asset set: the engine's own census (species + spawns) and, when a
+# pre-renewal rAthena tree is pointed at, the Python cross-check. Missing inputs are exit 77.
+monsters() {
+    local dir=assets
+    if [ "$#" -gt 0 ]; then dir="$1"; fi
+    mkdir -p build
+    local san; sanitizers
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_monsters \
+        engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/test_monsters.c -lm
+    ./build/ro_monsters --audit-assets "$dir"
+    local rc=$?
+    if [ -n "${RATHENA:-}" ] && [ -d "$RATHENA" ]; then
+        python3 tools/ro_monster_audit.py --assets "$dir" --catalog catalog/world.json \
+            --rathena "$RATHENA" --json "build/monster-audit-$(date +%Y%m%d-%H%M%S).json" || rc=$?
+    else
+        echo "monster audit: set RATHENA=<pre-renewal rAthena tree> for the source cross-check: NOT RUN" >&2
+    fi
+    return "$rc"
+}
+
 decor_check() {
     mkdir -p build
     local san; sanitizers
@@ -501,6 +524,7 @@ case "${1:-all}" in
     playtest-fixtures) playtest_fixtures ;;
     decor-check) decor_check ;;
     yaw) shift; yaw_matrix "$@" ;;
+    monsters) shift; monsters "$@" ;;
     ui) ui ;;
     arm) arm ;;
     armtest) bash tools/arm_qemu_test.sh ;;

@@ -5,6 +5,9 @@
 - `tools/ro_yaw_matrix.py` runs every staged map at all 16 camera steps, one `ro_host` process per cell, and reports the `draw` split, sprites/cells per frame, peak `VmHWM` and one PPM frame per cell next to the claims those numbers do and do not support.
 - `ro_host` gains `--perf-ms N` and can now run a timed `--run-ms` capture and write its `--shot` from the same process, so a matrix cell pairs its window counters with its pixels.
 - `build.sh yaw [assets-dir]` builds the host and runs the matrix; `build.sh test` runs its unit tests.
+- `ro_monsters --audit-assets ASSETS [map...]` audits a staged set read-only: every species in `db/` against the engine's own rules (identity, stats, drop IDs and rates, element/race/size, companion `.rspr` and `.png`), then every spawn each map actually creates (known species, walkable cell). Exit 0 pass, 1 a finding, 77 not run.
+- `tools/ro_monster_audit.py` cross-checks the converted db, spawn rows and sprites against a pinned pre-renewal rAthena tree and reports a blocked spawn area with its coordinates, walkability and provenance; `--maps` selects the slice, exit 2 means the inputs were incomplete.
+- `build.sh monsters [assets-dir]` runs both; `build.sh test` runs the tool's unit tests when PyYAML and Pillow are available.
 - Keep long NPC choice menus selectable and scroll the visible rows to the current choice.
 - The host decor capture tool now visits all 16 camera positions at each checkpoint.
 - Warps and saves now accept map identifiers containing `@` and `-`, including instance and guild maps.
