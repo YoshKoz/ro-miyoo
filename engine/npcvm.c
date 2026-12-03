@@ -41,7 +41,8 @@ enum {
     C_MONSTER, C_KILLMONSTER, C_MOBCOUNT, C_GETLOOK, C_SETLOOK, C_NPCTALK, C_SLEEP2,
     C_DELETEARRAY, C_INPUT, C_GETEQUIPREFINECOST, C_GETEQUIPARMORLV, C_DOWNREFITEM,
     C_ISMOUNTING, C_SOUNDEFFECTALL, C_BASICSKILLCHECK, C_GETBATTLEFLAG, C_IMPLODE,
-    C_CLOSE3, C_DISABLE_ITEMS, C_ENABLE_ITEMS, C_COUNT
+    C_CLOSE3, C_DISABLE_ITEMS, C_ENABLE_ITEMS,
+    C_GETEQUIPCARDID, C_GETEQUIPCARDCNT, C_GETITEMSLOTS, C_COUNT
 };
 static const char *const CMD_NAMES[C_COUNT] = {
     "mes", "next", "close", "close2", "select", "prompt", "menu", "warp", "strcharinfo", "countitem", "delitem",
@@ -58,6 +59,7 @@ static const char *const CMD_NAMES[C_COUNT] = {
     "deletearray", "input", "getequiprefinecost", "getequiparmorlv", "downrefitem",
     "ismounting", "soundeffectall", "basicskillcheck", "getbattleflag", "implode",
     "close3", "disable_items", "enable_items",
+    "getequipcardid", "getequipcardcnt", "getitemslots",
 };
 
 struct RoNpcVm {
@@ -1137,6 +1139,27 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         return 1;
     case C_DISABLE_ITEMS: case C_ENABLE_ITEMS:
         return 1;
+    case C_GETEQUIPCARDID: {
+        int slot = ra_eqi_to_slot(ARGI(0)), cslot = ARGI(1);
+        if (cslot == 0 && slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) set_int(res, p->card_weapon);
+        else if (cslot == 0 && slot == RO_EQUIP_ARMOR && p->equip_armor > 0) set_int(res, p->card_armor);
+        else set_int(res, 0);
+        return 1;
+    }
+    case C_GETEQUIPCARDCNT: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        if (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) set_int(res, p->card_weapon > 0 ? 1 : 0);
+        else if (slot == RO_EQUIP_ARMOR && p->equip_armor > 0) set_int(res, p->card_armor > 0 ? 1 : 0);
+        else set_int(res, 0);
+        return 1;
+    }
+    case C_GETITEMSLOTS: {
+        int id = ARGI(0);
+        if (!ro_item_known(id)) { set_int(res, 0); return 1; }
+        int tp = ro_item_def(id)->type;
+        set_int(res, (tp == RO_ITEM_WEAPON || tp == RO_ITEM_ARMOR) ? 1 : 0);
+        return 1;
+    }
     case C_BASICSKILLCHECK:
         set_int(res, 1); /* pre-renewal basic_skill_check enabled (NV_BASIC reports Lv 9) */
         return 1;

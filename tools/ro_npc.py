@@ -72,6 +72,7 @@ VM_COMMANDS = {
     "deletearray", "input", "getequiprefinecost", "getequiparmorlv", "downrefitem",
     "ismounting", "soundeffectall", "basicskillcheck", "getbattleflag", "implode",
     "close3", "disable_items", "enable_items",
+    "getequipcardid", "getequipcardcnt", "getitemslots",
 }
 # Handled here, they never reach the VM as a command.
 COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",
