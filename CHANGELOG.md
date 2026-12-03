@@ -2,6 +2,9 @@
 
 ## 2026-12-03
 
+- `tools/ro_yaw_matrix.py` runs every staged map at all 16 camera steps, one `ro_host` process per cell, and reports the `draw` split, sprites/cells per frame, peak `VmHWM` and one PPM frame per cell next to the claims those numbers do and do not support.
+- `ro_host` gains `--perf-ms N` and can now run a timed `--run-ms` capture and write its `--shot` from the same process, so a matrix cell pairs its window counters with its pixels.
+- `build.sh yaw [assets-dir]` builds the host and runs the matrix; `build.sh test` runs its unit tests.
 - Keep long NPC choice menus selectable and scroll the visible rows to the current choice.
 - The host decor capture tool now visits all 16 camera positions at each checkpoint.
 - Warps and saves now accept map identifiers containing `@` and `-`, including instance and guild maps.
