@@ -202,10 +202,10 @@ t(PAD, y + 24, "and the rows below measure how much. W9 is not planned: private 
 
 y = section(y + 74, "Delivery gates (not counted)")
 y = tiles(y, GATES, cols=6)
-t(PAD, y, "A1 is the shared asset set in config/assets.lock.json. A2 is the real converted-service suite; it is ",
-          17, DIM)
-t(PAD, y + 24, "implemented in PR #240 and enters the count only after review and merge. S1, D1, C3 and R1 are open.",
-          17, DIM)
+a2 = ("A2 is the real converted-service suite: 56/56 checks passed in PR #240." if real_suite else
+      "A2 is the real converted-service suite implemented in PR #240, review pending.")
+t(PAD, y, "A1 is the shared asset set in config/assets.lock.json. " + a2, 17, DIM)
+t(PAD, y + 24, "S1, D1, C3 and R1 are open. Gates are shown as status, not counted in the score.", 17, DIM)
 
 y = section(y + 74, "First outing (near term, not counted)")
 y = tiles(y, FIRST)
