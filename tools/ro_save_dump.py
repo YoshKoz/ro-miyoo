@@ -35,6 +35,10 @@ JOB_NAMES = {0: "Novice", 1: "Swordman", 2: "Mage", 3: "Archer",
 V2_ITEMS = {0: 0, 1: 501, 2: 503}
 
 
+# Permanent RoVarScope values in engine/npcvm.h.
+NPC_SCOPES = {3: "char", 4: "account", 5: "global"}
+
+
 def const(src, name):
     return int(re.search(r"#define %s\s+(\d+)" % name, src).group(1))
 
@@ -59,14 +63,40 @@ class Reader:
         self.o += size
         return v[0] if len(v) == 1 else v
 
-    def name(self, n):
+    def read_bytes(self, n):
         if self.o + n > len(self.b):
             raise TruncatedError(
                 "need %d bytes at offset %d, only %d available" % (
                     n, self.o, len(self.b) - self.o))
         raw = self.b[self.o:self.o + n]
         self.o += n
-        return raw.split(b"\0")[0].decode("ascii", "replace")
+        return raw
+
+    def name(self, n):
+        return self.read_bytes(n).split(b"\0", 1)[0].decode("ascii", "replace")
+
+
+def read_npc_vars(r, name_len):
+    # Save point, monsters and ground items precede the variable count in v9.
+    r.read_bytes(name_len + struct.calcsize("<HH"))
+    r.read_bytes(r.take("H") * struct.calcsize("<HffIBI"))
+    r.read_bytes(r.take("H") * struct.calcsize("<Hff"))
+
+    variables = []
+    for _ in range(r.take("H")):
+        scope, index, length = r.take("BIB")
+        name = r.read_bytes(length).decode("ascii", "backslashreplace")
+        is_string = r.take("B")
+        if is_string == 1:
+            value = repr(r.read_bytes(r.take("B")).decode("utf-8", "surrogateescape"))
+        elif is_string == 0:
+            value = str(r.take("i"))
+        else:
+            raise ValueError("invalid NPC variable type %d" % is_string)
+        if scope not in NPC_SCOPES:
+            raise ValueError("invalid NPC variable scope %d" % scope)
+        variables.append("%s:%s[%d]=%s" % (NPC_SCOPES[scope], name, index, value))
+    return variables
 
 
 def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT,
@@ -146,10 +176,13 @@ def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT,
             n = r.take("H")
             if item:
                 inv.append("%d:%dx%d" % (i, item, n))
+        npc_vars = read_npc_vars(r, name_len) if 9 <= ver <= KNOWN_VERSION else None
     except TruncatedError as e:
         return "%s: truncated save payload (%s)" % (path, e)
     except struct.error as e:
         return "%s: truncated save payload (%s)" % (path, e)
+    except ValueError as e:
+        return "%s: invalid save payload (%s)" % (path, e)
 
     out = ["%s: v%d map=%s zeny=%d hp=%d sp=%d lv=%d jlv=%d exp=%d" % (
         os.path.basename(path), ver, map_name, gold, hp, sp, level, job_level, exp)]
@@ -180,6 +213,16 @@ def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT,
             state_names.get(quest["quest_state"], "unknown"), quest["quest_kills"], quest_target))
     out.append("pos=%.0f,%.0f tick=%d kills=%d inv=%s" % (
         x, y, tick, kills, " ".join(inv) if inv else "-"))
+    if npc_vars is not None:
+        out.append("npc_vars=%s" % (" ".join(npc_vars) if npc_vars else "-"))
+        # CDX-06 compatibility: also offer the compact numeric-scope view.
+        scope_numbers = {"char": 3, "account": 4, "global": 5}
+        numeric_vars = []
+        for entry in npc_vars:
+            scope_name, _, rest = entry.partition(":")
+            if scope_name in scope_numbers:
+                numeric_vars.append("%d:%s" % (scope_numbers[scope_name], rest))
+        out.append("vars=%s" % (" ".join(numeric_vars) if numeric_vars else "-"))
     if ver > KNOWN_VERSION:
         out.append("(note: version %d is newer than this tool's v%d layout; "
                    "fields added after v%d are not shown)" % (

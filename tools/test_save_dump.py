@@ -26,7 +26,7 @@ SAVE_VERSION = ro_save_dump.const(SRC, "RO_SAVE_VERSION")
 RO_MAX_STORAGE = ro_save_dump.const(SRC, "RO_MAX_STORAGE")
 
 
-def player_block(ver, *, job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8,
+def player_block(ver, *, monsters=(), ground=(), job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8,
                  extra=(2104, 2220, 2501, 2401, 2628), storage=((504, 12), (607, 3)),
                  quest_state=1, quest_kills=4):
     """The player block in ro_save() order, trimmed to what `ver` had."""
@@ -62,16 +62,29 @@ def player_block(ver, *, job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8,
     if ver >= 3:
         b += b"prt_fild08".ljust(NAME_LEN, b"\0")
         b += struct.pack("<HH", 100, 100)                # save point x, y
-    b += struct.pack("<H", 0) if ver >= 3 else struct.pack("<B", 0)   # monsters
-    b += struct.pack("<H", 0) if ver >= 3 else struct.pack("<B", 0)   # ground items
+        b += struct.pack("<H", len(monsters))
+        b += b"".join(struct.pack("<HffIBI", *m) for m in monsters)
+        b += struct.pack("<H", len(ground))
+        b += b"".join(struct.pack("<Hff", *item) for item in ground)
+    else:
+        b += b"\0\0"  # v2 uses byte counts for monsters and ground items.
     return b
 
 
-def save_bytes(ver, **kw):
+def save_bytes(ver, *, variables=(), **kw):
     b = b"ROMS" + struct.pack("<I", ver)
     if ver >= 3:
         b += b"prt_fild08".ljust(NAME_LEN, b"\0")
-    return b + player_block(ver, **kw)
+    b += player_block(ver, **kw)
+    if ver >= 9:
+        b += struct.pack("<H", len(variables))
+        for scope, index, name, value in variables:
+            b += struct.pack("<BIB", scope, index, len(name)) + name
+            if isinstance(value, bytes):
+                b += struct.pack("<BB", 1, len(value)) + value
+            else:
+                b += struct.pack("<Bi", 0, value)
+    return b
 
 
 class SaveDump(unittest.TestCase):
@@ -111,6 +124,36 @@ class SaveDump(unittest.TestCase):
     def test_v8_has_no_quest(self):
         out = self.dump(save_bytes(8))
         self.assertNotIn("quest=", out)
+
+    def test_v9_shows_permanent_npc_variables_after_map_state(self):
+        data = save_bytes(9, monsters=[(1002, 20.0, 30.0, 50, 0, 0)],
+                          ground=[(504, 24.0, 36.0)],
+                          variables=[(3, 4, b"quest_stage", -7),
+                                     (4, 0, b"title$", b"Guild member"),
+                                     (5, 2, b"label$", b"")])
+        out = self.dump(data)
+        self.assertIn("0:504x2", out)
+        self.assertIn("npc_vars=char:quest_stage[4]=-7 account:title$[0]='Guild member' "
+                      "global:label$[2]=''", out)
+        self.assertIn("vars=3:quest_stage[4]=-7 4:title$[0]='Guild member' 5:label$[2]=''", out)
+        self.assertIn("npc_vars=-", self.dump(save_bytes(9)))
+
+    def test_v9_rejects_each_prefix_of_the_npc_variables_block(self):
+        complete = save_bytes(9, variables=[(3, 1, b"quest", -2),
+                                            (5, 3, b"label$", b"town")])
+        start = len(save_bytes(9)) - 2
+        for end in range(start, len(complete)):
+            with self.subTest(end=end):
+                out = self.dump(complete[:end])
+                self.assertIn("truncated save payload", out)
+                self.assertNotIn("npc_vars=", out)
+
+    def test_v10_shows_quest_and_persistent_script_state(self):
+        data = save_bytes(10, quest_state=2, quest_kills=10,
+                          variables=[(3, 0, b"story_step", -7)])
+        out = self.dump(data)
+        self.assertIn("quest=complete 10/10", out)
+        self.assertIn("npc_vars=char:story_step[0]=-7", out)
 
     def test_v7_has_no_v8_state(self):
         out = self.dump(save_bytes(7))
