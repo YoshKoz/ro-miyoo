@@ -5,6 +5,7 @@
  *   cc -std=c99 -Wall -Wextra -Werror -pedantic ro_jobs.c test_jobs.c -o test_jobs && ./test_jobs
  */
 
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include "ro_jobs.h"
@@ -242,12 +243,74 @@ static void test_advancement_rules(void)
     CHECK(slb.intel == 12 && slb.agi == 12, "Soul Linker JLv 50 bonuses (+12 INT, +12 AGI)");
 }
 
+static void test_trans_and_expanded_bounds(void)
+{
+    /* Zero-stat endpoints from the pre-renewal job factors, including rebirth. */
+    static const struct {
+        RoJobId job;
+        int max_job_lv, hp1, sp1, hp99, sp99;
+    } cases[] = {
+        { RO_JOB_SUPERNOVICE,     99, 40, 11,   530,  109 },
+        { RO_JOB_LORD_KNIGHT,     70, 50, 16,  9972,  383 },
+        { RO_JOB_HIGH_WIZARD,     70, 50, 23,  4067, 1126 },
+        { RO_JOB_SNIPER,          70, 50, 17,  5923,  507 },
+        { RO_JOB_HIGH_PRIEST,     70, 50, 22,  5317, 1002 },
+        { RO_JOB_WHITESMITH,      70, 50, 17,  6236,  507 },
+        { RO_JOB_ASSASSIN_CROSS,  70, 50, 17,  7473,  507 },
+        { RO_JOB_PALADIN,         70, 50, 17,  7473,  593 },
+        { RO_JOB_CHAMPION,        70, 50, 17,  6236,  593 },
+        { RO_JOB_PROFESSOR,       70, 50, 22,  5317, 1002 },
+        { RO_JOB_STALKER,         70, 50, 18,  5923,  631 },
+        { RO_JOB_CREATOR,         70, 50, 17,  6236,  507 },
+        { RO_JOB_CLOWN,           70, 50, 20,  5317,  755 },
+        { RO_JOB_GYPSY,           70, 50, 20,  5317,  755 },
+        { RO_JOB_TAEKWON,         50, 40, 12,  3999,  208 },
+        { RO_JOB_STAR_GLADIATOR,  50, 40, 14,  4989,  406 },
+        { RO_JOB_SOUL_LINKER,     50, 40, 19,  4254,  901 },
+        { RO_JOB_NINJA,           70, 40, 13,  3749,  381 },
+        { RO_JOB_GUNSLINGER,      70, 40, 13,  3749,  381 },
+    };
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; ++i) {
+        RoJobId job = cases[i].job;
+        int failures_before = checks_failed;
+        CHECK(ro_job_max_job_lv(job) == cases[i].max_job_lv, "maximum job level");
+        CHECK(ro_job_calc_max_hp(job, 1, 0) == cases[i].hp1, "level 1 HP");
+        CHECK(ro_job_calc_max_sp(job, 1, 0) == cases[i].sp1, "level 1 SP");
+        CHECK(ro_job_calc_max_hp(job, 99, 0) == cases[i].hp99, "level 99 HP");
+        CHECK(ro_job_calc_max_sp(job, 99, 0) == cases[i].sp99, "level 99 SP");
+        CHECK(ro_job_calc_max_hp(job, 1, 99) == cases[i].hp1 * 199 / 100, "level 1 VIT 99");
+        CHECK(ro_job_calc_max_sp(job, 1, 99) == cases[i].sp1 * 199 / 100, "level 1 INT 99");
+        CHECK(ro_job_calc_max_hp(job, 99, 99) == cases[i].hp99 * 199 / 100, "level 99 VIT 99");
+        CHECK(ro_job_calc_max_sp(job, 99, 99) == cases[i].sp99 * 199 / 100, "level 99 INT 99");
+        CHECK(ro_job_calc_max_hp(job, INT_MIN, INT_MIN) == cases[i].hp1, "HP lower clamps");
+        CHECK(ro_job_calc_max_sp(job, INT_MIN, INT_MIN) == cases[i].sp1, "SP lower clamps");
+        CHECK(ro_job_calc_max_hp(job, INT_MAX, 0) == cases[i].hp99, "HP upper level clamp");
+        CHECK(ro_job_calc_max_sp(job, INT_MAX, 0) == cases[i].sp99, "SP upper level clamp");
+        CHECK(ro_job_calc_max_hp(job, 99, INT_MAX) == INT_MAX, "extreme VIT saturation");
+        CHECK(ro_job_calc_max_sp(job, 99, INT_MAX) == INT_MAX, "extreme INT saturation");
+        if (checks_failed != failures_before)
+            fprintf(stderr, "  job ID %d\n", (int)job);
+    }
+
+    /* Last unsaturated stat and the next step for one HP and one SP curve. */
+    const int64_t limit = ((int64_t)INT_MAX + 1) * 100 - 1;
+    const int vit = (int)(limit / 9972) - 100;
+    const int intel = (int)(limit / 1126) - 100;
+    CHECK(ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, 99, vit) ==
+          (int)((int64_t)9972 * (vit + 100) / 100), "HP just below saturation");
+    CHECK(ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, 99, vit + 1) == INT_MAX, "first saturated HP");
+    CHECK(ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, 99, intel) ==
+          (int)((int64_t)1126 * (intel + 100) / 100), "SP just below saturation");
+    CHECK(ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, 99, intel + 1) == INT_MAX, "first saturated SP");
+}
+
 int main(void)
 {
     test_specs_and_names();
     test_max_hp_sp_formulas();
     test_job_stat_bonuses();
     test_advancement_rules();
+    test_trans_and_expanded_bounds();
 
     printf("test_jobs: %d/%d checks passed\n", checks_run - checks_failed, checks_run);
     return checks_failed == 0 ? 0 : 1;
