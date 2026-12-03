@@ -198,6 +198,7 @@ test_() {
     python3 tools/test_mapcheck_reachability.py
     python3 tools/test_mapcheck_inventory.py
     python3 tools/test_region_gate_io.py
+    python3 tools/test_region_gate.py
     python3 tools/test_atlas_storage.py
     python3 tools/test_atlas_catalog.py
     python3 tools/test_atlas_summary.py
