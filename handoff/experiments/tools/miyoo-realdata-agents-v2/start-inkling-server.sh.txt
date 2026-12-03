@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+MODEL='hf.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF:Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf'
+SERVER="$HOME/tools/llama-b12845/llama-b12845/llama-server"
+[[ -x "$SERVER" ]] || { echo "Missing llama.cpp server at $SERVER" >&2; exit 2; }
+command -v ollama >/dev/null || { echo 'Missing Ollama' >&2;exit 2; }
+MODEL_FILE=$(ollama show --modelfile "$MODEL" | sed -n 's/^FROM //p' | head -n 1)
+[[ -f "$MODEL_FILE" ]] || { echo "Missing Ollama model file: $MODEL_FILE" >&2; exit 2; }
+export LD_LIBRARY_PATH="/usr/local/lib/ollama/cuda_v12${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+echo 'MODEL_PROFILE=Inkling-2-Mini IQ3_S, llama.cpp CUDA 16K, reasoning low'
+echo 'Stop de Swift llama-server in de ANDERE terminal met Ctrl+C voordat je dit start.'
+exec "$SERVER" --model "$MODEL_FILE" --alias inkling-test \
+  --host 127.0.0.1 --port 8091 --ctx-size 16384 --parallel 1 -ngl 99 \
+  --flash-attn on --jinja --reasoning on --reasoning-effort low

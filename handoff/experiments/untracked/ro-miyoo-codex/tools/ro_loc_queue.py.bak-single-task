@@ -1,0 +1,635 @@
+#!/usr/bin/env python3
+"""Run RO-Miyoo LOC work packages through Aider, fixed tests and Gemma4."""
+import argparse
+from contextlib import contextmanager, suppress
+from dataclasses import dataclass
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+import ro_local_ai_review_gate as gate
+
+ROOT = Path(__file__).resolve().parents[1]
+HOME = Path.home()
+CONFIG = HOME / ".config/ro-miyoo-aider"
+QUEUE = HOME / "ro-miyoo-shared/workpackages/queue-local-ai.md"
+STATE = HOME / ".local/state/ro-miyoo-aider"
+ARM_SDK = HOME / "toolchains/ro-miyoo/20261120"
+PILOT = "9df3a3d15d2eededd2434a1c05dabc7598d5f579"
+PILOT_FILE = "tools/test_ro_db_pipeline.py"
+PHRASE = "Pak jouw taken op"
+BRANCH = "loc-checkpoint"
+RECOVERIES = 3
+GIT_ENV = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+           "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
+           "GIT_OPTIONAL_LOCKS": "0", "GIT_NO_REPLACE_OBJECTS": "1"}
+SAFE_ENV = ("PATH=/usr/bin:/bin:/usr/local/bin", "HOME=/tmp", "LC_ALL=C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE=1", "GIT_OPTIONAL_LOCKS=0")
+
+
+class Blocked(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Check:
+    name: str
+    argv: tuple
+    timeout: int = 120
+    expected: int = 0
+
+
+HOST = Check("host", ("env", "CC=gcc", "EXTRA_CFLAGS=-Werror", "bash", "build.sh", "test"), 600)
+HOSTCHECK = Check("hostcheck", ("env", "CC=gcc", "bash", "tools/hostcheck.sh"), 600)
+ARM = Check("arm", ("env", "ARM_CORE_ONLY=1", "MIYOO_CROSS=/sdk/bin/arm-linux-gnueabihf-",
+                    "bash", "build.sh", "armtest"), 600)
+
+
+def python_check(path):
+    return Check("python", ("python3", path, "-v"))
+
+
+@dataclass(frozen=True)
+class Plan:
+    paths: tuple
+    checks: tuple
+    restore_for_baseline: tuple = ()
+    required_ancestor: str = ""
+    issue: int = 0
+
+
+PLANS = {
+    "LOC-02": Plan(("engine/test_jobs.c",), (HOST, ARM), issue=165),
+    "LOC-03": Plan(("tools/ro_save_dump.py", "tools/test_save_dump.py"),
+                   (python_check("tools/test_save_dump.py"), HOST), ("tools/ro_save_dump.py",), issue=166),
+    "LOC-05": Plan(("engine/test_items_systems.c",), (HOST,), issue=166),
+    "LOC-06": Plan(("tools/test_region_gate.py",),
+                   (python_check("tools/test_region_gate.py"), HOST), issue=161),
+    "LOC-07": Plan(("engine/test_passives.c",), (HOST, ARM), required_ancestor="8111cac", issue=165),
+    "LOC-08": Plan(("engine/npcvm.c", "tools/ro_npc.py", "tools/test_ro_npc.py", "engine/test_npcvm.c"),
+                   (python_check("tools/test_ro_npc.py"), HOST, ARM),
+                   ("tools/ro_npc.py",), "25029d1", 163),
+}
+
+
+def git(repo, *args, binary=False, allowed=(0,)):
+    command = ("git", "-c", "core.hooksPath=/dev/null", "-C", str(repo), *args)
+    result = subprocess.run(command, env=GIT_ENV, capture_output=True, timeout=90)
+    if result.returncode not in allowed:
+        raise Blocked(f"{shlex.join(command)}: {result.stderr.decode(errors='replace').strip()}")
+    return result.stdout if binary else result.stdout.decode().strip()
+
+
+def ancestor(repo, older, newer):
+    common = git(repo, "merge-base", older, newer, allowed=(0, 1))
+    return common == git(repo, "rev-parse", older)
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def queue_cards(queue):
+    raw = queue.read_text(encoding="utf-8")
+    headings = list(re.finditer(r"(?m)^### (LOC-\d\d)\b", raw))
+    cards = {head[1]: raw[head.start():headings[i + 1].start() if i + 1 < len(headings) else len(raw)]
+             for i, head in enumerate(headings)}
+    if len(cards) != len(headings):
+        raise Blocked("Dubbele LOC-taakkaart")
+    rows = []
+    for line in raw.splitlines():
+        if not re.match(r"^\|\s*LOC-\d\d\s*\|", line):
+            continue
+        columns = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(columns) < 6 or columns[0] not in cards or any(row[0] == columns[0] for row in rows):
+            raise Blocked(f"Ongeldige wachtrijregel: {line}")
+        rows.append((columns[0], columns[5], cards[columns[0]]))
+    if not rows:
+        raise Blocked("Geen LOC-taken aangetroffen")
+    return rows
+
+
+@contextmanager
+def queue_lock(directory):
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (directory / "queue.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise Blocked(f"Een LOC-run houdt de wachtrij bezet: {directory}") from exc
+        yield lock.fileno()
+
+
+def result_command(log, argv, cwd, deadline, lock_fd, env=None):
+    """Persist the result separately, allowing successful stages to be reused."""
+    receipt = log.with_suffix(".json")
+    if result := read_json(receipt):
+        return result
+    started = time.monotonic()
+    with log.open("ab") as output:
+        output.write(f"\n{gate.timestamp()} $ {shlex.join(map(str, argv))}\n".encode())
+        output.flush()
+        command = ("timeout", "--kill-after=3", str(deadline), *map(str, argv))
+        child = subprocess.Popen(command, cwd=cwd, stdin=subprocess.DEVNULL,
+                                 stdout=output, stderr=subprocess.STDOUT, env=env,
+                                 start_new_session=True, pass_fds=(lock_fd,))
+        try:
+            code = child.wait(timeout=deadline + 5)
+        except (KeyboardInterrupt, subprocess.TimeoutExpired) as exc:
+            with suppress(ProcessLookupError):
+                os.killpg(child.pid, signal.SIGKILL)
+            child.wait()
+            if isinstance(exc, KeyboardInterrupt):
+                raise
+            code = 124
+    result = {"argv": list(map(str, argv)), "exit": code,
+              "timeout": code in (124, 137), "seconds": round(time.monotonic() - started, 3)}
+    gate.save_json(receipt, result)
+    return result
+
+
+def sandbox(work, build, *mounts, network=False, env=()):
+    args = ["bwrap", "--unshare-all", "--die-with-parent", "--clearenv", "--cap-drop", "ALL",
+            "--ro-bind", "/usr", "/usr", "--ro-bind", "/bin", "/bin", "--ro-bind", "/lib", "/lib",
+            "--ro-bind-try", "/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+            "--ro-bind-try", "/etc/fonts", "/etc/fonts", "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache",
+            "--chdir", "/work"]
+    if network:
+        args += ["--share-net", "--bind", work, "/work"]
+    else:
+        # Some existing C suites write temporary save files in the repository root.
+        args += ["--tmpfs", "/work"]
+        for entry in sorted(work.iterdir()):
+            if entry.name != "build":
+                args += ["--ro-bind", entry, f"/work/{entry.name}"]
+        args += ["--bind", build, "/work/build"]
+    for entry in (*SAFE_ENV, *env):
+        key, value = entry.split("=", 1)
+        args += ["--setenv", key, value]
+    return (*args, *mounts, "--")
+
+
+class Runner:
+    model_timeout = 240
+
+    def __init__(self, source, directory, rules, lock_fd, gate_file=None):
+        self.source = source
+        self.directory = directory
+        self.rules = rules
+        self.lock_fd = lock_fd
+        self.gate_file = gate_file or Path(gate.__file__).resolve()
+
+    def create_work(self, work, base):
+        if work.is_dir() and git(work, "rev-parse", "--show-toplevel", allowed=(0, 128)) == str(work):
+            if git(work, "rev-parse", "HEAD", allowed=(0, 128)):
+                if git(work, "branch", "--show-current") == "":
+                    if git(work, "rev-parse", "HEAD") != base:
+                        raise Blocked("Onderbroken checkout heeft een onverwachte HEAD")
+                    git(work, "switch", "-c", BRANCH)
+                return
+        work.mkdir(parents=True, exist_ok=True)
+        git(work, "init", "--template=", "-b", BRANCH)
+        git(work, "config", "user.name", "RO-Miyoo Local AI")
+        git(work, "config", "user.email", "local-ai@localhost")
+        git(work, "fetch", "--no-tags", "--no-recurse-submodules", str(self.source), base)
+        git(work, "switch", "--detach", base)
+        git(work, "switch", "-c", BRANCH)
+
+    def swift(self, work, attempt, task, state):
+        aider = shutil.which("aider")
+        if not aider:
+            raise Blocked("Aider ontbreekt in PATH")
+        venv = Path(aider).resolve().parents[1]
+        python = venv / "bin/python"
+        if not python.is_file():
+            raise Blocked(f"Aider-Python ontbreekt: {python}")
+        for name in ("rules.md", "task.md"):
+            shutil.copyfile(task / name, attempt / name)
+        options = state["swift"]
+        bootstrap = Path(__file__).with_name("ro_loc_aider.py").resolve()
+        uv_python = python.resolve().parent.parent
+        command = (*sandbox(work, None, "--ro-bind", venv, venv, "--ro-bind", uv_python, uv_python,
+                            "--ro-bind", work / ".git", "/work/.git",
+                            "--ro-bind", bootstrap, "/ro_loc_aider.py", "--bind", attempt, "/evidence",
+                            network=True,
+                            env=(f"OLLAMA_API_BASE={gate.HOST}", "LITELLM_LOCAL_MODEL_COST_MAP=True",
+                                 "NO_PROXY=127.0.0.1,localhost")),
+                   python, "/ro_loc_aider.py", gate.SWIFT, options["ctx"], options["tokens"], options["draft"],
+                   "--model", "ollama_chat/" + gate.SWIFT, "--weak-model", "ollama_chat/" + gate.SWIFT,
+                   "--edit-format", "diff", "--map-tokens", "0", "--no-stream", "--no-pretty",
+                   "--no-auto-commits", "--no-auto-test", "--no-auto-lint", "--no-check-update",
+                   "--no-analytics", "--no-gitignore", "--no-detect-urls", "--no-show-model-warnings",
+                   "--no-suggest-shell-commands", "--yes-always", "--message-file", "/evidence/instruction.txt",
+                   "--chat-history-file", "/evidence/aider-chat.md", "--input-history-file", "/evidence/aider-input",
+                   "--read", "/evidence/rules.md", "--read", "/evidence/task.md",
+                   "--", *state["paths"])
+        log = attempt / "swift.log"
+        if not log.with_suffix(".json").exists():
+            print(f"{state['id']} Swift/Aider — poging {state['attempt'] + 1} — {log}", flush=True)
+        result = result_command(log, command, work, self.model_timeout, self.lock_fd)
+        if result["exit"] and not (attempt / "swift-request.json").exists() and not result["timeout"]:
+            raise OSError(f"Aider kon de Swift-aanroep niet starten. Zie {log}")
+        if result["exit"] == 0 and not (attempt / "swift-response.json").is_file():
+            raise OSError(f"Geen complete Swift-aanroep vastgelegd. Zie {log}")
+        return result
+
+    def review(self, work, attempt, task, state):
+        command = (sys.executable, self.gate_file, "--review-applied",
+                   "--task-file", task / "task.md", "--context-file", attempt / "applied.diff",
+                   "--out-dir", attempt / "gemma", "--reviewer-max-tokens", "700",
+                   "--max-seconds-per-call", str(self.model_timeout), "--retries", "0")
+        # A killed invocation has no receipt. Preserve its partial stream before restarting it.
+        old = attempt / "gemma"
+        if old.exists() and not (attempt / "review.json").exists():
+            manifest = read_json(old / "manifest.json")
+            if manifest.get("finished"):
+                verdict = manifest.get("verdict", "PARTIAL")
+                return verdict, manifest.get("reason") or verdict
+            old.rename(attempt / f"gemma-interrupted-{time.time_ns()}")
+        log = attempt / "review.log"
+        if not log.with_suffix(".json").exists():
+            print(f"{state['id']} Gemma4 — {log}", flush=True)
+        result = result_command(log, command, work, self.model_timeout + 20, self.lock_fd)
+        report = read_json(old / "manifest.json")
+        verdict = report.get("verdict", "PARTIAL")
+        if result["exit"] != 0 and verdict == "APPROVE":
+            verdict = "PARTIAL"
+        status = report.get("reviewer", {}).get("status", "TIMEOUT" if result["timeout"] else "FAIL")
+        return verdict, f"{status}: {report.get('reason') or f'exit {result["exit"]}'}"
+
+    def snapshot(self, work, state):
+        base = state["base"]
+        if git(work, "rev-parse", "HEAD") != base or git(work, "branch", "--show-current") != BRANCH:
+            raise Blocked("Onverwachte HEAD in taakwerkruimte")
+        changed = git(work, "diff", "--name-only", "--no-renames", "-z", binary=True)
+        staged = git(work, "diff", "--cached", "--name-only", "--no-renames", "-z", base, binary=True)
+        untracked = git(work, "ls-files", "--others", "-z", binary=True)
+        paths = {part.decode() for part in (changed + staged + untracked).split(b"\0") if part}
+        if not paths or outside(paths, state["paths"]):
+            raise Blocked(f"Lege patch of bestand buiten scope: {sorted(paths)}")
+        for path in paths:
+            candidate = work / path
+            if (not candidate.is_file() or candidate.is_symlink() or candidate.resolve() != candidate):
+                raise Blocked(f"Ongeldig bestandstype of verwijdering: {path}")
+            mode = "100755" if candidate.stat().st_mode & 0o111 else "100644"
+            previous = git(work, "ls-tree", base, "--", path)
+            if mode != (previous.split()[0] if previous else "100644"):
+                raise Blocked(f"Gewijzigde bestandsmodus: {path}")
+            if b"\0" in candidate.read_bytes():
+                raise Blocked(f"Binair bestand: {path}")
+        git(work, "add", "--", *sorted(paths))
+        git(work, "diff", "--cached", "--check")
+        diff = git(work, "diff", "--cached", "--no-ext-diff", "--no-textconv", "--full-index",
+                   "--no-renames", "--no-color", binary=True)
+        if not diff or len(diff) > 24000:
+            raise Blocked("Lege of te grote diff voor een onafhankelijke review")
+        return diff
+
+    def test(self, work, attempt, check, overlays=()):
+        build = attempt / "build"
+        build.mkdir(exist_ok=True)
+        mounts = []
+        if check.name == ARM.name:
+            mounts += ["--ro-bind", ARM_SDK, "/sdk"]
+        for original, path in overlays:
+            mounts += ["--ro-bind", original, "/work/" + path]
+        command = (*sandbox(work, build, *mounts), *check.argv)
+        log = attempt / f"{check.name}.log"
+        if not log.with_suffix(".json").exists():
+            print(f"{attempt.parent.name} test {check.name} — {log}", flush=True)
+        result = result_command(log, command, work, check.timeout, self.lock_fd)
+        if result["exit"] and b"\nbwrap:" in log.read_bytes():
+            raise OSError(f"Bubblewrap kon de test niet starten. Zie {log}")
+        return result
+
+    def task(self, task_id, card, plan, base, extra_checks=()):
+        task = self.directory / task_id
+        task.mkdir(mode=0o700, exist_ok=True)
+        state_path = task / "state.json"
+        state = read_json(state_path)
+        if not state:
+            (task / "task.md").write_text(card, encoding="utf-8")
+            shutil.copyfile(self.rules, task / "rules.md")
+            checks = (*plan.checks, *extra_checks)
+            state = {"id": task_id, "status": "IN_PROGRESS", "owner": "G14 Swift / Gemma4",
+                     "started": gate.timestamp(), "base": base, "assets": "N/A", "issue": plan.issue,
+                     "paths": plan.paths, "card_sha256": digest(card.encode()),
+                     "rules_sha256": digest((task / "rules.md").read_bytes()),
+                     "checks": [check.__dict__ for check in checks],
+                     "restore_for_baseline": plan.restore_for_baseline,
+                     "attempt": 0, "phase": "swift", "reason": "",
+                     "swift": {"ctx": 16384, "tokens": 4096, "draft": 3}}
+            gate.save_json(state_path, state)
+        if state["status"] != "IN_PROGRESS":
+            return state
+        if state["base"] != base or state["card_sha256"] != digest((task / "task.md").read_bytes()):
+            raise Blocked(f"{task_id}: open checkpoint heeft een andere basis of gewijzigde taakkaart")
+        if state["rules_sha256"] != digest((task / "rules.md").read_bytes()):
+            raise Blocked(f"{task_id}: instructies in checkpoint zijn gewijzigd")
+
+        def advance(**values):
+            state.update(values)
+            gate.save_json(state_path, state)
+
+        while state["status"] == "IN_PROGRESS":
+            attempt = task / f"attempt-{state['attempt']}"
+            attempt.mkdir(exist_ok=True)
+            work = attempt / "work"
+            diff_file = attempt / "applied.diff"
+            try:
+                self.create_work(work, base)
+                if state["phase"] == "swift":
+                    instruction = attempt / "instruction.txt"
+                    if not instruction.exists():
+                        instruction.write_text(
+                            f"{PHRASE}. Voer {task_id} uitsluitend in de opgegeven bestanden uit. "
+                            f"De supervisor heeft basis {base} gecontroleerd en voert alle tests en review uit. "
+                            "Gebruik de bronbestanden die door Aider zijn geladen. "
+                            "Lever geldige Aider diff-edits, zonder commando's of commits.\n"
+                            + state["reason"], encoding="utf-8")
+                    if not (attempt / "swift.json").is_file() and (
+                            (attempt / "swift-request.json").exists() or
+                            git(work, "status", "--porcelain", "--untracked-files=all")):
+                        raise Blocked("Onderbroken Swift-patch is onvolledig en wordt bewaard")
+                    outcome = self.swift(work, attempt, task, state)
+                    if outcome["exit"]:
+                        raise Blocked(f"Swift/Aider {'TIMEOUT' if outcome['timeout'] else 'FAIL'}, "
+                                      f"exit {outcome['exit']}. Zie {attempt / 'swift.log'}")
+                    diff_file.write_bytes(self.snapshot(work, state))
+                    advance(phase="test", diff_sha256=digest(diff_file.read_bytes()))
+
+                if state["phase"] != "commit" or git(work, "rev-parse", "HEAD") == base:
+                    if digest(self.snapshot(work, state)) != state["diff_sha256"]:
+                        raise Blocked("Toegepaste patch is gewijzigd na het checkpoint")
+                    if digest(diff_file.read_bytes()) != state["diff_sha256"]:
+                        raise Blocked("Gelogde diff komt niet overeen met het checkpoint")
+
+                if state["phase"] == "test":
+                    checks = [Check(**item) for item in state["checks"]]
+                    if state["restore_for_baseline"]:
+                        overlays = []
+                        for i, path in enumerate(state["restore_for_baseline"]):
+                            original = attempt / f"baseline-source-{i}"
+                            original.write_bytes(git(work, "show", f"{base}:{path}", binary=True))
+                            overlays.append((original, path))
+                        targeted = checks[0]
+                        baseline = Check("baseline", tuple(targeted.argv), targeted.timeout, 1)
+                        self.verify_test(work, attempt, baseline, overlays)
+                    for check in checks:
+                        self.verify_test(work, attempt, check)
+                    advance(phase="review")
+
+                if state["phase"] == "review":
+                    verdict, detail = self.review(work, attempt, task, state)
+                    if verdict != "APPROVE":
+                        raise Blocked(f"Gemma {verdict}: {detail}. Zie {attempt / 'review.log'}")
+                    advance(phase="commit", reviewed_tree=git(work, "write-tree"))
+
+                if state["phase"] == "commit":
+                    sha = git(work, "rev-parse", "HEAD")
+                    if sha == base:
+                        if (git(work, "write-tree") != state["reviewed_tree"]
+                                or digest(self.snapshot(work, state)) != state["diff_sha256"]):
+                            raise Blocked("Git-index verschilt van de geteste en gereviewde diff")
+                        git(work, "-c", "user.name=RO-Miyoo Local AI", "-c", "user.email=local-ai@localhost",
+                            "commit", "--no-gpg-sign", "-m", f"{task_id}: {card_title(task / 'task.md')}")
+                        sha = git(work, "rev-parse", "HEAD")
+                    if (git(work, "rev-list", "--parents", "-n", "1", sha) != f"{sha} {base}"
+                            or git(work, "rev-parse", f"{sha}^{{tree}}") != state["reviewed_tree"]
+                            or git(work, "status", "--porcelain", "--untracked-files=all")):
+                        raise Blocked("Lokale commit komt niet overeen met de gereviewde Git-boom")
+                    advance(status="DONE", sha=sha, work=str(work), finished=gate.timestamp(), reason="")
+            except Blocked as exc:
+                self.recover(task, attempt, state, str(exc), advance)
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                advance(status="BLOCKED", reason=str(exc), finished=gate.timestamp())
+        return state
+
+    def verify_test(self, work, attempt, check, overlays=()):
+        outcome = self.test(work, attempt, check, overlays)
+        log = attempt / (check.name + ".log")
+        if check.name == "baseline" and outcome["exit"] == 1:
+            output = log.read_text(errors="replace")
+            if not re.search(r"(?m)^(FAIL|ERROR): test_", output):
+                raise Blocked(f"Baseline faalt buiten de regressiecheck. Zie {log}")
+        if outcome["exit"] != check.expected:
+            label = "TIMEOUT" if outcome["timeout"] else "FAIL"
+            raise Blocked(f"Test {check.name} {label}: exit {outcome['exit']}, verwacht {check.expected}. "
+                          f"Zie {attempt / (check.name + '.log')}")
+
+    def recover(self, task, attempt, state, reason, advance):
+        diagnostic = {"phase": state["phase"], "reason": reason, "at": gate.timestamp()}
+        gate.save_json(attempt / "failure.json", diagnostic)
+        logs = []
+        review_answer = attempt / "gemma/reviewer-attempt1/answer.txt"
+        for path in (review_answer, *attempt.glob("*.log")):
+            if path.name == "swift.log" and state["phase"] != "swift":
+                continue
+            if path.is_file():
+                logs.append(path.name + "\n" + path.read_bytes()[-900:].decode(errors="replace"))
+        diff = attempt / "applied.diff"
+        feedback = reason + "\n" + "\n".join(logs)
+        if diff.is_file():
+            feedback += "\nEerdere poging (fragment):\n" + diff.read_bytes()[:1200].decode(errors="replace")
+        if (state["attempt"] + state.get("review_retries", 0) >= RECOVERIES
+                or state["phase"] == "commit"
+                or "gewijzigd na het checkpoint" in reason or "Gelogde diff" in reason):
+            advance(status="BLOCKED", reason=reason, finished=gate.timestamp())
+            return
+        options = dict(state["swift"])
+        if "TIMEOUT" in reason and state["phase"] == "swift":
+            options["tokens"] = max(600, options["tokens"] - 400)
+            options["draft"] = (2, 0, 0)[state["attempt"]]
+        elif state["phase"] == "swift":
+            if "context budget" in feedback:
+                options["tokens"] = max(600, options["tokens"] - 200)
+            else:
+                options["tokens"] = min(1600, options["tokens"] + 200)
+        # Retry review transport on the same patch, without rerunning successful tests.
+        if state["phase"] == "review" and "Gemma PARTIAL" in reason:
+            if not any(x in reason for x in ("TIMEOUT", "TRANSPORT_ERROR")):
+                advance(status="BLOCKED", reason=reason, finished=gate.timestamp())
+                return
+            suffix = f"retry-{time.time_ns()}"
+            for name in ("gemma", "review.json", "failure.json"):
+                artifact = attempt / name
+                if artifact.exists():
+                    artifact.rename(attempt / f"{suffix}-{name}")
+            advance(review_retries=state.get("review_retries", 0) + 1)
+            return
+        advance(attempt=state["attempt"] + 1, phase="swift", reason=feedback, swift=options)
+
+
+def outside(paths, allowed):
+    return set(paths) - set(allowed)
+
+
+def card_title(path):
+    header = path.read_text(encoding="utf-8").splitlines()[0]
+    return header.split(" — ", 1)[-1].removeprefix("### ")
+
+
+def task_blocker(source, task_id, card, plan, base, antigravity):
+    if not plan:
+        return ("BGM-bronnen en read-only auditcontract ontbreken" if task_id == "LOC-04"
+                else "Geen vast toegestane testcommando's voor deze kaart")
+    scope = next((line for line in card.splitlines() if "**Toegestane bestanden**" in line), "")
+    if set(re.findall(r"`([^`]+)`", scope)) != set(plan.paths):
+        return "Taakkaart en toegestane bestanden in de runner verschillen"
+    dependencies = next((line for line in card.splitlines() if "**Technische afhankelijkheden**" in line), "")
+    known = {"TECH-BASE", "TECH-LOCAL-GATE", plan.required_ancestor}
+    if outside(re.findall(r"`([^`]+)`", dependencies), known):
+        return "Nieuwe technische afhankelijkheid in de taakkaart"
+    if plan.required_ancestor and not ancestor(source, plan.required_ancestor, base):
+        return f"Vereiste commit ontbreekt: {plan.required_ancestor}"
+    if ARM in plan.checks and (not shutil.which("qemu-arm") or not
+                               (ARM_SDK / "bin/arm-linux-gnueabihf-gcc").is_file()):
+        return "G14 ARMv7-SDK of qemu-arm ontbreekt"
+    for path in plan.paths:
+        if not git(source, "ls-tree", base, "--", path).startswith(("100644 blob ", "100755 blob ")):
+            return f"Vereist bronbestand ontbreekt of heeft een ongeldig bestandstype: {path}"
+    if antigravity.is_dir():
+        dirty = git(antigravity, "status", "--porcelain", "--", *plan.paths)
+        head = git(antigravity, "rev-parse", "HEAD")
+        # A tracked historical difference is relevant only on Antigravity's side of the fork.
+        fork = git(source, "merge-base", base, head)
+        private = git(source, "diff", "--name-only", fork, head, "--", *plan.paths)
+        if dirty or private:
+            return f"Overlap met Antigravity: {dirty or private}"
+    source_bytes = sum(int(git(source, "cat-file", "-s", f"{base}:{path}")) for path in plan.paths)
+    if source_bytes > 24000:
+        return f"{source_bytes} bytes aan editbestanden; splits de taakkaart voor het Aider-contextvenster"
+    return ""
+
+
+def validate_base(source, base):
+    if not re.fullmatch(r"[a-f0-9]{40}", base) or git(source, "rev-parse", f"{base}^{{commit}}") != base:
+        raise Blocked("TECH-BASE vereist een volledige, lokaal beschikbare commit-SHA")
+    if not ancestor(source, "8111cac", base):
+        raise Blocked("TECH-BASE bevat 8111cac niet")
+    gate_path = "tools/ro_local_ai_review_gate.py"
+    if not ancestor(source, "0bde33a", base) and (
+            git(source, "rev-parse", f"{base}:{gate_path}", allowed=(0, 128)) !=
+            git(source, "rev-parse", f"0bde33a:{gate_path}")):
+        raise Blocked("TECH-BASE bevat de Swift/Gemma-gate van 0bde33a niet")
+
+
+def pilot_status(source, base):
+    pilot = git(source, "rev-parse", f"{PILOT}^{{commit}}", allowed=(0, 128))
+    if pilot != PILOT:
+        raise Blocked(f"Vastgelegde LOC-01-proefcommit ontbreekt: {PILOT}")
+    integrated = bool(base and (ancestor(source, PILOT, base) or
+                      git(source, "rev-parse", f"{base}:{PILOT_FILE}", allowed=(0, 128)) ==
+                      git(source, "rev-parse", f"{PILOT}:{PILOT_FILE}")))
+    return {"status": "PILOT_PASS", "sha": PILOT, "integrated_on_base": integrated, "base": base}
+
+
+def run_queue(args, lock_fd):
+    base_file = CONFIG / "TECH-BASE"
+    base = args.base or (base_file.read_text().strip() if base_file.is_file() else "")
+    if base:
+        validate_base(ROOT, base)
+    pilot = pilot_status(ROOT, base)
+    gate.save_json(STATE / "LOC-01-pilot.json", pilot)
+    print(f"LOC-01 PILOT_PASS {PILOT} | TECH-BASE integratie aangetoond: "
+          f"{'ja' if pilot['integrated_on_base'] else 'nee'}", flush=True)
+    rows = queue_cards(QUEUE)
+    current = [(task_id, read_json(STATE / task_id / "state.json")) for task_id, _, _ in rows]
+    active = [(task_id, saved) for task_id, saved in current if saved.get("status") == "IN_PROGRESS"]
+    if len(active) > 1:
+        raise Blocked("Meerdere open checkpoints")
+    if active and active[0][1]["base"] != base:
+        raise Blocked(f"Hervat {active[0][0]} met TECH-BASE {active[0][1]['base']}")
+    runner = Runner(ROOT, STATE, CONFIG / "WERKWIJZE.md", lock_fd)
+    extra = ()
+    if shutil.which("pkg-config") and subprocess.run(
+            ["pkg-config", "--exists", "sdl2", "SDL2_ttf", "SDL2_mixer"], timeout=10).returncode == 0:
+        extra = (HOSTCHECK,)
+    ready = []
+    assessment = {}
+    antigravity = ROOT.with_name("ro-miyoo-antigravity")
+    for (task_id, status, card), (_, saved) in zip(rows, current):
+        if task_id == "LOC-01":
+            continue
+        if saved.get("status") == "IN_PROGRESS":
+            ready.insert(0, (task_id, card))
+            print(f"{task_id} IN_PROGRESS — checkpoint wordt hervat", flush=True)
+        elif saved:
+            print(f"{task_id} {saved['status']} {saved.get('sha') or saved.get('reason')}", flush=True)
+        elif status in {"TODO", "READY"}:
+            why = (task_blocker(ROOT, task_id, card, PLANS.get(task_id), base, antigravity) if base
+                   else "Geen goedgekeurde TECH-BASE SHA opgegeven")
+            assessment[task_id] = {"status": "BLOCKED" if why else "READY", "reason": why}
+            if why:
+                print(f"{task_id} BLOCKED — {why}", flush=True)
+            else:
+                print(f"{task_id} READY", flush=True)
+                ready.append((task_id, card))
+    gate.save_json(STATE / "last-selection.json",
+                   {"at": gate.timestamp(), "base": base, "queue": str(QUEUE), "tasks": assessment})
+    if args.status:
+        return 0
+    if not ready:
+        raise Blocked("Geen uitvoerbare LOC-taak")
+    if not {gate.SWIFT, gate.GEMMA} <= gate.installed_models(0):
+        raise Blocked("De vastgelegde Swift- of Gemma-tag ontbreekt in Ollama")
+    success = False
+    for task_id, card in ready:
+        why = task_blocker(ROOT, task_id, card, PLANS[task_id], base, antigravity)
+        if why:
+            print(f"{task_id} BLOCKED — {why}", flush=True)
+            if active and active[0][0] == task_id:
+                return 2
+            continue
+        result = runner.task(task_id, card, PLANS[task_id], base, extra)
+        print(f"{task_id} {result['status']} {result.get('sha') or result['reason']}\n"
+              f"Bewijs: {STATE / task_id}", flush=True)
+        success |= result["status"] == "DONE"
+        if success and not args.all:
+            break
+    return 0 if success else 2
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("request", nargs="?")
+    parser.add_argument("--base", help="Volledige SHA van de goedgekeurde TECH-BASE")
+    parser.add_argument("--status", action="store_true", help="Toon status zonder een model te starten")
+    parser.add_argument("--all", action="store_true", help="Verwerk uitvoerbare onafhankelijke taken sequentieel")
+    args = parser.parse_args()
+    if not args.status:
+        try:
+            request = args.request or input(f"Typ '{PHRASE}' om te starten.\n> ")
+        except EOFError:
+            return 2
+        if request.strip().rstrip(".").casefold() != PHRASE.casefold():
+            parser.error(f"Gebruiksopdracht: {PHRASE}")
+    previous = signal.signal(signal.SIGTERM, lambda *_: signal.raise_signal(signal.SIGINT))
+    try:
+        with queue_lock(STATE) as lock_fd:
+            return run_queue(args, lock_fd)
+    except KeyboardInterrupt:
+        print(f"ONDERBROKEN — hervat met hetzelfde commando. Bewijs: {STATE}", file=sys.stderr)
+        return 130
+    except (Blocked, OSError, ValueError, subprocess.SubprocessError) as exc:
+        print(f"BLOCKED — {exc}. Bewijs: {STATE}", file=sys.stderr)
+        return 2
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

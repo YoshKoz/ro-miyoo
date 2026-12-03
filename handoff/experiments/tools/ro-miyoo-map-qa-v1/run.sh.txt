@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT="$HOME/miyoo-realdata-agent-runs"
+mkdir -p "$ROOT"
+if [[ "${1:-}" == "--selftest" ]]; then
+  python3 -m unittest discover -s "$HERE/tests" -p 'test_*.py' -v
+  bash "$HERE/vendor/miyoo-atlas-marathon-v4/run.sh" --selftest
+  exit
+fi
+LOG="$ROOT/map-qa-launcher-$(date -u +%Y%m%d-%H%M%S)-$$.log"
+nohup python3 -u "$HERE/mission.py" "$@" >"$LOG" 2>&1 </dev/null &
+PID=$!
+sleep 1
+if ! kill -0 "$PID" 2>/dev/null; then
+  printf 'LAUNCH_FAILED LOG=%s\n' "$LOG"
+  tail -n 40 "$LOG"
+  exit 3
+fi
+printf 'MAP_QA_STARTED PID=%s\n' "$PID"
+printf 'MAP_QA_LOG=%s\n' "$LOG"
+printf 'MONITOR=tail -n 80 -f %q\n' "$LOG"
+echo 'Atlas-02 first, then read-only 213-map profile + full content map static audit. Host rendering only if local assets and SDL build succeed. Device/visual NOT_RUN.'

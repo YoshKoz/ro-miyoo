@@ -1,0 +1,22 @@
+diff --git a/tools/ro_loc_queue.py b/tools/ro_loc_queue.py
+index 022980c63eb0c3b45bb83411a354eb5c3ba029d1..320ea6b95ef6717901d0d3a1f670a459f5e83a2a 100644
+--- a/tools/ro_loc_queue.py
++++ b/tools/ro_loc_queue.py
+@@ -331,7 +331,7 @@ class Runner:
+                      "checks": [check.__dict__ for check in checks],
+                      "restore_for_baseline": plan.restore_for_baseline,
+                      "attempt": 0, "phase": "swift", "reason": "",
+-                     "swift": {"ctx": 8192, "tokens": 1000, "draft": 3}}
++                     "swift": {"ctx": 16384, "tokens": 4096, "draft": 3}}
+             gate.save_json(state_path, state)
+         if state["status"] != "IN_PROGRESS":
+             return state
+@@ -598,7 +598,7 @@ def run_queue(args, lock_fd):
+         print(f"{task_id} {result['status']} {result.get('sha') or result['reason']}\n"
+               f"Bewijs: {STATE / task_id}", flush=True)
+         success |= result["status"] == "DONE"
+-        if success and not args.all:
++        if not args.all:
+             break
+     return 0 if success else 2
+ 

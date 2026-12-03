@@ -1,0 +1,6 @@
+{
+  "tests": {
+    "build": ["bash", "build.sh"],
+    "git-diff-check": ["git", "diff", "--check"]
+  }
+}

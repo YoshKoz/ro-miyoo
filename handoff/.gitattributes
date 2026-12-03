@@ -1,0 +1,10 @@
+# Archive diffs verbatim, including indentation and whitespace diagnostics in old fixtures.
+*.patch -text -whitespace
+*.diff -text -whitespace
+# Preserve archived reports and standalone source, including historical whitespace.
+plans/** -text -whitespace
+reports/** -text -whitespace
+experiments/** -text -whitespace
+
+# Blank trailing TSV fields are significant.
+*.tsv -whitespace

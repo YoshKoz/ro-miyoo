@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Queue the 45-minute Swift/Qwen follow-up without touching a running or queued test.
+# No cancellation, no signals to any existing process, no writes into old state.
+set -Eeuo pipefail
+APP="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$HOME/ro-miyoo-crossbench"
+OLD="${RO_ORIGINAL_STATE:-$ROOT/20261128-182803-91293}"
+DOWNLOADS="${RO_REPORT_DIR:-/mnt/c/Users/g14/Downloads}"
+[[ "$OLD" == "$ROOT/"* ]] || { echo 'BLOCKED: unexpected original state path' >&2; exit 11; }
+[[ -f "$OLD/meta.json" ]] || { echo "BLOCKED: original session metadata missing: $OLD" >&2; exit 11; }
+[[ -d "$DOWNLOADS" ]] || { echo 'BLOCKED: Windows Downloads not mounted' >&2; exit 11; }
+mkdir -p "$ROOT"
+# This lock is also used by follow-up v1 and v2. Never remove it or terminate its holder.
+exec 8>"$ROOT/swift-followup-queue.lock"
+if ! flock -n 8; then
+  echo 'ALREADY_QUEUED: another follow-up (v1/v2/v3) already owns the queue lock.' >&2
+  echo 'No processes were interrupted. This new queue will NOT be started.' >&2
+  exit 16
+fi
+# The original benchmark owns this lock until its run.sh and result export finish.
+exec 9>"$ROOT/benchmark.lock"
+echo "$(date -Is) QUEUED: original benchmark still owns its work; no model launched"
+flock -x 9
+# The lock protects the entire new run as well: no overlapping benchmarks.
+echo "$(date -Is) ORIGINAL_ENDED: reading original results first"
+# The time spent waiting for the original is NOT part of the 45-minute budget.
+# SIGTERM/KILL below apply only to the new worker process and descendants.
+set +e
+timeout --signal=TERM --kill-after=10s 2690s bash "$APP/after_lock.sh" "$APP" "$ROOT" "$OLD" "$DOWNLOADS"
+RC=$?
+set -e
+echo "$(date -Is) SWIFT_FOLLOWUP_EXIT=$RC (new phase hard upper bound 45 minutes)"
+exit "$RC"

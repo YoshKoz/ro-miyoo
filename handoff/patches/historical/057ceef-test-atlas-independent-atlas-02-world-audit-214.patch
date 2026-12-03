@@ -1,0 +1,206 @@
+diff --git a/build.sh b/build.sh
+index 0c744e2e776e7c3167672222707ae5da6c87ffe6..0489e74bdd5730539e126760b3bf81d9a9e90404 100755
+--- a/build.sh
++++ b/build.sh
+@@ -186,6 +186,7 @@ test_() {
+     python3 tools/test_region_gate_io.py
+     python3 tools/test_atlas_storage.py
+     python3 tools/test_atlas_catalog.py
++    python3 tools/test_atlas_graph.py
+     python3 tools/test_world_graph.py
+     python3 tools/test_ro_regions.py
+     python3 tools/test_save_dump.py
+diff --git a/tools/atlas_graph.py b/tools/atlas_graph.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..7bbb3b3711fc18899efba08917f9f0387887e17c
+--- /dev/null
++++ b/tools/atlas_graph.py
+@@ -0,0 +1,137 @@
++"""ATLAS-02: deterministic SCC and directed warp graph verifier."""
++
++from collections import deque
++
++
++def _build_graph(catalog):
++    """Build directed graph from content maps only.
++
++    Returns (nodes, adj, edges, invalid_warps) where:
++      nodes: sorted list of content map names
++      adj: dict mapping node -> sorted list of unique destinations
++      edges: sorted list of (from, to) tuples
++      invalid_warps: count of malformed warp entries
++    """
++    if not isinstance(catalog, dict):
++        raise ValueError("catalog must be a dict")
++    maps = catalog.get('maps')
++    if maps is None:
++        maps = {}
++    if not isinstance(maps, dict):
++        raise ValueError("catalog['maps'] must be a dict")
++
++    content = sorted(name for name, meta in maps.items()
++                     if isinstance(meta, dict) and meta.get('status') == 'content')
++    content_set = set(content)
++    adj = {name: [] for name in content}
++    edge_set = set()
++    invalid_warps = 0
++    for name in content:
++        meta = maps[name]
++        warps = meta.get('warps_out', [])
++        if not isinstance(warps, (list, tuple)):
++            invalid_warps += 1
++            continue
++        for warp in warps:
++            if not isinstance(warp, (list, tuple)) or len(warp) < 3:
++                invalid_warps += 1
++                continue
++            dest = warp[2]
++            if dest in content_set and dest != name:
++                pair = (name, dest)
++                if pair not in edge_set:
++                    edge_set.add(pair)
++                    adj[name].append(dest)
++    for name in adj:
++        adj[name] = sorted(set(adj[name]))
++    edges = sorted(edge_set)
++    return content, adj, edges, invalid_warps
++
++
++def _bfs_reachable(start, adj):
++    """Return set of nodes reachable from start via BFS."""
++    seen = {start}
++    queue = deque([start])
++    while queue:
++        cur = queue.popleft()
++        for nxt in adj.get(cur, []):
++            if nxt not in seen:
++                seen.add(nxt)
++                queue.append(nxt)
++    return seen
++
++
++def _kosaraju_scc(nodes, adj):
++    """Iterative Kosaraju SCC. Returns list of components (lists of nodes)."""
++    # Pass 1: order by finish time using iterative DFS on original graph
++    visited = set()
++    order = []
++    for start in nodes:
++        if start in visited:
++            continue
++        stack = [(start, iter(adj.get(start, [])))]
++        visited.add(start)
++        while stack:
++            node, it = stack[-1]
++            advanced = False
++            for nxt in it:
++                if nxt not in visited:
++                    visited.add(nxt)
++                    stack.append((nxt, iter(adj.get(nxt, []))))
++                    advanced = True
++                    break
++            if not advanced:
++                stack.pop()
++                order.append(node)
++    # Pass 2: assign components using reverse graph, iterative DFS
++    # Build reverse adjacency
++    radj = {name: [] for name in nodes}
++    for u in nodes:
++        for v in adj.get(u, []):
++            radj[v].append(u)
++    for name in radj:
++        radj[name] = sorted(radj[name])
++    comp_id = {}
++    components = []
++    for start in reversed(order):
++        if start in comp_id:
++            continue
++        comp = []
++        stack = [start]
++        comp_id[start] = len(components)
++        while stack:
++            node = stack.pop()
++            comp.append(node)
++            for nxt in radj.get(node, []):
++                if nxt not in comp_id:
++                    comp_id[nxt] = len(components)
++                    stack.append(nxt)
++        components.append(comp)
++    return components
++
++
++def audit(catalog, start='prontera'):
++    """Audit the warp graph and return deterministic metrics."""
++    nodes, adj, edges, invalid_warps = _build_graph(catalog)
++    if start not in adj:
++        raise ValueError(f"start map {start!r} not in content graph")
++    reachable = _bfs_reachable(start, adj)
++    unreachable = sorted(n for n in nodes if n not in reachable)
++    components = _kosaraju_scc(nodes, adj)
++    scc_sizes = sorted((len(c) for c in components), reverse=True)
++    # Map each node to its component index
++    node_comp = {}
++    for i, comp in enumerate(components):
++        for n in comp:
++            node_comp[n] = i
++    cross = sum(1 for u, v in edges if node_comp[u] != node_comp[v])
++    return {
++        'nodes': len(nodes),
++        'edges': len(edges),
++        'reachable_count': len(reachable),
++        'unreachable': unreachable,
++        'scc_sizes': scc_sizes,
++        'cross_component_edges': cross,
++        'invalid_warps': invalid_warps,
++        'device_status': 'NOT_RUN',
++    }
+diff --git a/tools/test_atlas_graph.py b/tools/test_atlas_graph.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..9983eaeb0edc0e1d80d0ae296a1fedd37c2968b8
+--- /dev/null
++++ b/tools/test_atlas_graph.py
+@@ -0,0 +1,45 @@
++#!/usr/bin/env python3
++"""Trusted, synthetic ATLAS-02 graph acceptance tests."""
++import sys
++import unittest
++from pathlib import Path
++sys.path.insert(0,str(Path(__file__).parent))
++import atlas_graph as app
++
++
++def sample():
++    def node(targets,status='content'):
++        return {'status':status,'warps_out':[[0,0,x,0,0] for x in targets]}
++    return {'maps':{'prontera':node(['field','inn']), 'field':node(['prontera']),
++                    'inn':node(['dead']), 'dead':node([]), 'island':node([]),
++                    'unused':node(['prontera'],'listed')}}
++
++class Graph(unittest.TestCase):
++    def test_reachable(self):
++        r=app.audit(sample())
++        self.assertEqual(r['reachable_count'],4)
++        self.assertEqual(r['unreachable'],['island'])
++    def test_scc(self):
++        r=app.audit(sample())
++        self.assertEqual(r['scc_sizes'],[2,1,1,1])
++    def test_edges(self):
++        r=app.audit(sample())
++        self.assertEqual((r['nodes'],r['edges']),(5,4))
++    def test_one_way_components(self):
++        r=app.audit(sample())
++        self.assertEqual(r['cross_component_edges'],2)
++    def test_all_cycle(self):
++        s={'maps':{x:{'status':'content','warps_out':[[0,0,y,0,0]]} for x,y in [('a','b'),('b','c'),('c','a')]}}
++        r=app.audit(s,start='a')
++        self.assertEqual(r['scc_sizes'],[3])
++        self.assertEqual(r['unreachable'],[])
++    def test_stable_ordering(self):
++        a=app.audit(sample()); b=app.audit(sample())
++        self.assertEqual(a,b)
++    def test_start_missing_fails(self):
++        with self.assertRaises(ValueError):
++            app.audit(sample(),start='missing')
++    def test_device_not_run(self):
++        self.assertEqual(app.audit(sample())['device_status'],'NOT_RUN')
++
++if __name__=='__main__':unittest.main()

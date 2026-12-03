@@ -1,0 +1,41 @@
+diff --git a/build.sh b/build.sh
+index 86b5156..c25e485 100755
+--- a/build.sh
++++ b/build.sh
+@@ -182,6 +182,7 @@ test_() {
+     python3 tools/test_ro_world.py
+     python3 tools/test_mapcheck_reachability.py
+     python3 tools/test_mapcheck_inventory.py
++    python3 tools/test_region_gate_io.py
+     python3 tools/test_world_graph.py
+     python3 tools/test_ro_regions.py
+     python3 tools/test_save_dump.py
+diff --git a/tools/region_gate.py b/tools/region_gate.py
+index e205605..a994b6d 100644
+--- a/tools/region_gate.py
++++ b/tools/region_gate.py
+@@ -118,7 +118,7 @@ class Region:
+             try:
+                 w, h, walk = read_rmap(rmap)
+                 self.info[m] = read_rinfo(rinfo)
+-            except ValueError as exc:
++            except (ValueError, OSError) as exc:
+                 self.failures["files"].append(str(exc))
+                 continue
+             self.grid[m] = (w, h, label_areas(w, h, walk))
+@@ -245,9 +245,12 @@ def gate(maps_dir, start, maps, catalog):
+         report["checks"]["catalog"] = {"verdict": "NOT RUN",
+                                        "reason": f"{catalog or 'catalog/world.json'} missing (plan phase 2)"}
+     else:
+-        bad, catalog_gaps = catalog_counts(region, catalog)
+-        region.gaps += catalog_gaps
+-        report["checks"]["catalog"] = {"verdict": "FAIL" if bad else "PASS", "failures": bad}
++        try:
++            bad, catalog_gaps = catalog_counts(region, catalog)
++            region.gaps += catalog_gaps
++            report["checks"]["catalog"] = {"verdict": "FAIL" if bad else "PASS", "failures": bad}
++        except (ValueError, OSError) as exc:
++            report["checks"]["catalog"] = {"verdict": "FAIL", "failures": [f"{catalog.name}: {exc}"]}
+     verdicts = [c["verdict"] for c in report["checks"].values()]
+     report["verdict"] = "FAIL" if "FAIL" in verdicts else ("NOT RUN" if "NOT RUN" in verdicts else "PASS")
+     report["gaps"] = region.gaps

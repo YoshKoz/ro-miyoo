@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT="$HOME/miyoo-realdata-agent-runs"
+mkdir -p "$ROOT"
+if [[ "${1:-}" == '--dry-run' ]]; then
+  exec python3 -u "$HERE/runner.py" --dry-run
+fi
+LOG="$ROOT/w3-213-launcher-$(date -u +%Y%m%d-%H%M%S)-$$.log"
+nohup python3 -u "$HERE/runner.py" "$@" >"$LOG" 2>&1 </dev/null &
+PID=$!
+sleep 1
+if ! kill -0 "$PID" 2>/dev/null; then
+  echo "START_FAILED LOG=$LOG"
+  tail -n 40 "$LOG"
+  exit 3
+fi
+printf 'W3_213_STARTED PID=%s\n' "$PID"
+printf 'W3_213_LOG=%s\n' "$LOG"
+printf 'MONITOR=tail -f %q\n' "$LOG"
+echo 'After trusted tests + Inkling APPROVE: DIRECT NONFORCE PUSH TO MAIN. No PR and no Codex call.'

@@ -1,0 +1,312 @@
+diff --git a/engine/core.c b/engine/core.c
+index 784024e9c6f9b3b030820fb5718d23ef8ab256f6..6586064f5214ed120c644bc9bc0a0c738b6e7525 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -2149,6 +2149,8 @@ void ro_gain_exp(RoWorld *w, int bexp, int jexp) {
+     while (p->job_level < max_jlv && p->job_exp >= p->job_exp_next) {
+         p->job_exp -= p->job_exp_next;
+         p->job_level++;
++        p->skill_points++;
++        if (w->vm) ro_vm_set_int(w->vm, RO_VS_CHAR, "__sk_pts", 0, p->skill_points);
+         /* SM_BASH / SM_SWORD / SM_RECOVERY: ro_recalc_stats below re-derives the skill level from job_level
+          * (see sync_class_skills) and never lowers it. */
+         sfx(w, RO_SFX_LEVELUP, 0);
+@@ -5019,9 +5021,13 @@ RoSkillId ro_player_active_skill(const RoPlayer *p) {
+ }
+ 
+ int ro_skill_level(const RoPlayer *p, RoSkillId id) {
+-    if (!p || !ro_job_can_use_skill(p->job_id, id)) return 0;
+-    if (id == RO_SKILL_BASH) return p->bash_lv;
++    if (!p || id <= RO_SKILL_AUTO || id >= RO_SKILL_COUNT || !ro_job_can_use_skill(p->job_id, id)) return 0;
+     int max_lv = ro_skill_max_level(id);
++    if (p->skill_lv[id] > 0) {
++        int lv = (int)p->skill_lv[id];
++        return lv > max_lv ? max_lv : lv;
++    }
++    if (id == RO_SKILL_BASH) return p->bash_lv;
+     int jlv = p->job_level < 1 ? 1 : p->job_level;
+     int lv = 1 + ((jlv - 1) * (max_lv - 1)) / 39;
+     if (lv < 1) lv = 1;
+@@ -5029,6 +5035,99 @@ int ro_skill_level(const RoPlayer *p, RoSkillId id) {
+     return lv;
+ }
+ 
++int ro_skill_allocated_level(const RoPlayer *p, RoSkillId id) {
++    if (!p || id <= RO_SKILL_AUTO || id >= RO_SKILL_COUNT) return 0;
++    return (int)p->skill_lv[id];
++}
++
++int ro_skill_prereq(RoSkillId id, RoSkillId *req_skill, int *req_lv) {
++    RoSkillId rs = RO_SKILL_AUTO;
++    int rl = 0;
++    switch (id) {
++    case RO_SKILL_MAGNUM_BREAK:       rs = RO_SKILL_BASH;            rl = 5; break;
++    case RO_SKILL_TWOHAND_QUICKEN:    rs = RO_SKILL_BASH;            rl = 5; break;
++    case RO_SKILL_BOWLING_BASH:       rs = RO_SKILL_BASH;            rl = 10; break;
++    case RO_SKILL_BRANDISH_SPEAR:     rs = RO_SKILL_PIERCE;          rl = 3; break;
++    case RO_SKILL_SPIRAL_PIERCE:      rs = RO_SKILL_PIERCE;          rl = 5; break;
++    case RO_SKILL_HOLY_CROSS:         rs = RO_SKILL_BASH;            rl = 5; break;
++    case RO_SKILL_GRAND_CROSS:        rs = RO_SKILL_HOLY_CROSS;      rl = 6; break;
++    case RO_SKILL_REFLECT_SHIELD:     rs = RO_SKILL_ENDURE;          rl = 1; break;
++    case RO_SKILL_FIRE_WALL:          rs = RO_SKILL_FIRE_BOLT;       rl = 4; break;
++    case RO_SKILL_SAFETY_WALL:        rs = RO_SKILL_FIRE_BOLT;       rl = 5; break;
++    case RO_SKILL_JUPITEL_THUNDER:    rs = RO_SKILL_LIGHTNING_BOLT;  rl = 4; break;
++    case RO_SKILL_STORM_GUST:         rs = RO_SKILL_FROST_DIVER;     rl = 1; break;
++    case RO_SKILL_LORD_OF_VERMILION:  rs = RO_SKILL_JUPITEL_THUNDER; rl = 5; break;
++    case RO_SKILL_METEOR_STORM:       rs = RO_SKILL_FIRE_WALL;       rl = 1; break;
++    case RO_SKILL_QUAGMIRE:           rs = RO_SKILL_HEAVENS_DRIVE;   rl = 1; break;
++    case RO_SKILL_DISPELL:            rs = RO_SKILL_ENDOW_BLAZE;     rl = 1; break;
++    case RO_SKILL_ARROW_SHOWER:       rs = RO_SKILL_DOUBLE_STRAFE;   rl = 5; break;
++    case RO_SKILL_ANKLE_SNARE:        rs = RO_SKILL_LAND_MINE;       rl = 1; break;
++    case RO_SKILL_BLITZ_BEAT:         rs = RO_SKILL_IMPROVE_CONCENTRATION; rl = 1; break;
++    case RO_SKILL_SHARPSHOOTING:      rs = RO_SKILL_DOUBLE_STRAFE;   rl = 5; break;
++    case RO_SKILL_BRAGI:
++    case RO_SKILL_IDUN:               rs = RO_SKILL_MUSICAL_STRIKE;  rl = 1; break;
++    case RO_SKILL_SERVICE_FOR_YOU:    rs = RO_SKILL_THROW_ARROW;     rl = 1; break;
++    case RO_SKILL_BLESSING:
++    case RO_SKILL_INC_AGI:
++    case RO_SKILL_ANGELUS:            rs = RO_SKILL_HEAL;            rl = 3; break;
++    case RO_SKILL_KYRIE:              rs = RO_SKILL_ANGELUS;         rl = 2; break;
++    case RO_SKILL_SANCTUARY:          rs = RO_SKILL_HEAL;            rl = 1; break;
++    case RO_SKILL_ASPERSIO:           rs = RO_SKILL_IMPOSITIO_MANUS; rl = 3; break;
++    case RO_SKILL_ASSUMPTIO:          rs = RO_SKILL_ANGELUS;         rl = 1; break;
++    case RO_SKILL_ASURA_STRIKE:
++    case RO_SKILL_SNAP:               rs = RO_SKILL_STEEL_BODY;      rl = 3; break;
++    case RO_SKILL_ENCHANT_POISON:     rs = RO_SKILL_ENVENOM;         rl = 1; break;
++    case RO_SKILL_CLOAKING:           rs = RO_SKILL_ENVENOM;         rl = 3; break;
++    case RO_SKILL_SONIC_BLOW:         rs = RO_SKILL_ENVENOM;         rl = 5; break;
++    case RO_SKILL_BACKSTAB:           rs = RO_SKILL_STEAL;           rl = 4; break;
++    case RO_SKILL_METEOR_ASSAULT:     rs = RO_SKILL_SONIC_BLOW;      rl = 5; break;
++    case RO_SKILL_RAID:               rs = RO_SKILL_BACKSTAB;        rl = 4; break;
++    case RO_SKILL_CART_TERMINATION:   rs = RO_SKILL_MAMMONITE;       rl = 10; break;
++    case RO_SKILL_ACID_DEMONSTRATION: rs = RO_SKILL_ACID_TERROR;     rl = 5; break;
++    default: break;
++    }
++    if (req_skill) *req_skill = rs;
++    if (req_lv) *req_lv = rl;
++    return rs != RO_SKILL_AUTO && rl > 0;
++}
++
++int ro_skill_can_allocate(const RoPlayer *p, RoSkillId id) {
++    if (!p || id <= RO_SKILL_AUTO || id >= RO_SKILL_COUNT) return 0;
++    if (p->skill_points <= 0 || !ro_job_can_use_skill(p->job_id, id)) return 0;
++    int max_lv = ro_skill_max_level(id);
++    int cur = (int)p->skill_lv[id];
++    if (cur >= max_lv) return 0;
++    RoSkillId req = RO_SKILL_AUTO;
++    int rlv = 0;
++    if (ro_skill_prereq(id, &req, &rlv)) {
++        if (ro_skill_level(p, req) < rlv) return 0;
++    }
++    return 1;
++}
++
++static void skill_sync_vm(RoWorld *w, const RoPlayer *p) {
++    if (!w || !w->vm || !p) return;
++    ro_vm_set_int(w->vm, RO_VS_CHAR, "__sk_pts", 0, p->skill_points);
++    for (int i = 1; i < RO_SKILL_COUNT; i++) {
++        if (p->skill_lv[i] > 0)
++            ro_vm_set_int(w->vm, RO_VS_CHAR, "__sk_lv", i, (int)p->skill_lv[i]);
++    }
++}
++
++int ro_skill_allocate(RoWorld *w, RoSkillId id) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (!ro_skill_can_allocate(p, id)) return 0;
++    p->skill_points--;
++    p->skill_lv[id]++;
++    if (id == RO_SKILL_BASH && (int)p->skill_lv[id] > p->bash_lv)
++        p->bash_lv = (int)p->skill_lv[id];
++    skill_sync_vm(w, p);
++    sfx(w, RO_SFX_LEVELUP, 0);
++    ro_msg(w, "Learned %s Lv %d (%d SPt left).", ro_skill_name(id), (int)p->skill_lv[id], p->skill_points);
++    return 1;
++}
++
+ int ro_skill_sp_cost(const RoPlayer *p, RoSkillId id) {
+     if (!p || !ro_job_can_use_skill(p->job_id, id)) return 0;
+     int lv = ro_skill_level(p, id);
+@@ -6906,6 +7005,7 @@ int ro_save(const RoWorld *w, const char *path) {
+         put_u16(&io, clamp_u32(it->type));
+         put_f32(&io, it->pos.x); put_f32(&io, it->pos.y);
+     }
++    skill_sync_vm((RoWorld *)w, p);
+     int nv = ro_vm_perm_count(w->vm);
+     put_u16(&io, (uint32_t)nv);
+     for (int i = 0; i < nv; i++) {
+@@ -7166,6 +7266,20 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
+     fclose(f);
+ 
+     if (!ok || tick > 0x7FFFFFFFu || kills > 0x7FFFFFFFu) { ro_world_free(&t); memset(&t, 0, sizeof t); return 0; }
++    /* Restore Skill Points and allocated Skill-Tree levels from v9 permanent char vars (AG-NH-02). */
++    if (t.vm) {
++        RoPlayer *tp = &t.players[0];
++        int spts = ro_vm_get_int(t.vm, RO_VS_CHAR, "__sk_pts", 0);
++        if (spts > 0 && spts <= 500) tp->skill_points = spts;
++        for (int si = 1; si < RO_SKILL_COUNT; si++) {
++            int slv = ro_vm_get_int(t.vm, RO_VS_CHAR, "__sk_lv", si);
++            int max_lv = ro_skill_max_level((RoSkillId)si);
++            if (slv > 0) {
++                if (slv > max_lv) slv = max_lv;
++                tp->skill_lv[si] = (uint8_t)slv;
++            }
++        }
++    }
+     /* Restore active pet state from v9 permanent char variables when present (#166). */
+     if (t.vm) {
+         int pegg = ro_vm_get_int(t.vm, RO_VS_CHAR, "__pet_egg", 0);
+diff --git a/engine/core.h b/engine/core.h
+index bb509146b322da652219abdbfb5663e8130f12b7..6cfa956e4bf77540c50c3e03c2e1e1ab69ab8d71 100644
+--- a/engine/core.h
++++ b/engine/core.h
+@@ -482,6 +482,8 @@ typedef struct {
+     int attack_cd;
+     int skill_cd;                  /* ticks until Bash/skill is ready again (not saved) */
+     int active_skill;              /* RoSkillId bound to X (0 = RO_SKILL_AUTO, job's default skill; not saved) */
++    int skill_points;              /* unspent skill points earned on job level-up (persisted via v9 VM vars) */
++    uint8_t skill_lv[96]; /* explicitly allocated skill levels (0 = auto/jlv fallback; persisted via v9 VM) */
+     int endure_t, endure_hits;     /* SM_ENDURE active buff ticks & remaining hit count (not saved) */
+     int magnum_t;                  /* SM_MAGNUM active +20% fire bonus ticks (not saved) */
+     int quicken_t;                 /* KN_TWOHANDQUICKEN / BS_ADRENALINE active ASPD buff ticks (not saved) */
+@@ -959,6 +961,11 @@ int  ro_skill_max_level(RoSkillId id);
+ int  ro_job_can_use_skill(int job_id, RoSkillId id);
+ RoSkillId ro_job_default_skill(int job_id);
+ RoSkillId ro_player_active_skill(const RoPlayer *p);
++/* Pre-renewal Skill-Tree & Skill-Point allocation (AG-NH-02 / W7, 100% v9 save compat). */
++int ro_skill_prereq(RoSkillId id, RoSkillId *req_skill, int *req_lv);
++int ro_skill_allocated_level(const RoPlayer *p, RoSkillId id);
++int ro_skill_can_allocate(const RoPlayer *p, RoSkillId id);
++int ro_skill_allocate(RoWorld *w, RoSkillId id);
+ int  ro_skill_level(const RoPlayer *p, RoSkillId id);
+ int  ro_skill_sp_cost(const RoPlayer *p, RoSkillId id);
+ int  ro_player_skills(const RoPlayer *p, int *out_ids, int max);
+diff --git a/engine/test_skills.c b/engine/test_skills.c
+index a8a6e39ad4fac9df4a00fdc0c66c096f2d70d78c..689ea01bce2de4672a2d09e0366da87cc4a23f49 100644
+--- a/engine/test_skills.c
++++ b/engine/test_skills.c
+@@ -1070,6 +1070,73 @@ static void test_skill_level_ui_jobchange_and_save(void) {
+           "reloaded Mage casts Fire Bolt via X (%s)", p2->msg);
+ 
+     ro_world_free(&w2);
++    /* AG-NH-02: Skill-Tree prerequisites, Skill-Point earning on JLv-up, UI allocation & v9 save/reload */
++    {
++        static RoWorld ws;
++        CHECK(ro_world_new(&ws, MAP_FILE) == 1, "AG-NH-02: created skill-tree test world");
++        RoPlayer *sp = RO_PL(&ws);
++        sp->job_id = RO_JOB_KNIGHT;
++        sp->level = 50;
++        sp->job_level = 1;
++        sp->bash_lv = 5;
++        sp->skill_points = 0;
++        ro_recalc_stats(sp);
++
++        int pts0 = sp->skill_points;
++        int need_jexp = ro_job_exp_next(sp->job_id, sp->job_level);
++        ro_gain_exp(&ws, 0, need_jexp);
++        CHECK(sp->job_level >= 2 && sp->skill_points == pts0 + 1,
++              "AG-NH-02: Job Level up awards +1 Skill Point (jlv=%d spts=%d)", sp->job_level, sp->skill_points);
++
++        RoSkillId req = RO_SKILL_AUTO;
++        int rlv = 0;
++        CHECK(ro_skill_prereq(RO_SKILL_BOWLING_BASH, &req, &rlv) == 1 && req == RO_SKILL_BASH && rlv == 10,
++              "AG-NH-02: Bowling Bash prerequisite is Bash Lv 10");
++        CHECK(ro_skill_can_allocate(sp, RO_SKILL_BOWLING_BASH) == 0 && ro_skill_allocate(&ws, RO_SKILL_BOWLING_BASH) == 0,
++              "AG-NH-02: Bowling Bash blocked while Bash < Lv 10");
++
++        sp->skill_points = 12;
++        sp->skill_lv[RO_SKILL_BASH] = 9;
++        sp->bash_lv = 9;
++        CHECK(ro_skill_allocate(&ws, RO_SKILL_BASH) == 1 && ro_skill_level(sp, RO_SKILL_BASH) == 10,
++              "AG-NH-02: allocated Bash to Lv 10 (spts=%d)", sp->skill_points);
++        CHECK(ro_skill_can_allocate(sp, RO_SKILL_BOWLING_BASH) == 1 &&
++              ro_skill_allocate(&ws, RO_SKILL_BOWLING_BASH) == 1 &&
++              ro_skill_allocated_level(sp, RO_SKILL_BOWLING_BASH) == 1,
++              "AG-NH-02: Bowling Bash unlocked and learned Lv 1 once Bash == Lv 10");
++
++        ro_player_set_skill(&ws, RO_SKILL_BOWLING_BASH);
++        RoUi ui;
++        ro_ui_init(&ui);
++        RoUiKeys k_start = { .start = 1 }, k_left = { .left = 1 }, k_down = { .down = 1 }, k_a = { .a = 1 };
++        ro_ui_update(&ui, &ws, &k_start);
++        ro_ui_update(&ui, &ws, &k_left);
++        int sids[64];
++        int sn = ro_ui_rows(&ui, &ws, sids, 64);
++        int bb_idx = -1;
++        for (int i = 0; i < sn; i++) if (sids[i] == RO_SKILL_BOWLING_BASH) { bb_idx = i; break; }
++        CHECK(ui.tab == RO_TAB_SKILLS && bb_idx >= 0, "AG-NH-02: Bowling Bash visible in UI Skills tab");
++        for (int i = 0; i < bb_idx; i++) ro_ui_update(&ui, &ws, &k_down);
++        int pts_before_ui = sp->skill_points;
++        ro_ui_update(&ui, &ws, &k_a);
++        CHECK(ro_skill_allocated_level(sp, RO_SKILL_BOWLING_BASH) == 2 && sp->skill_points == pts_before_ui - 1,
++              "AG-NH-02: pressing A on bound skill in Skills tab upgrades Bowling Bash Lv 1 -> Lv 2");
++
++        const char *sk_sav = "ag_nh02_skilltree.sav";
++        int snap_pts = sp->skill_points;
++        CHECK(ro_save(&ws, sk_sav) == 1, "AG-NH-02: saved v9 state with Skill Points and Skill-Tree levels");
++        static RoWorld ws2;
++        CHECK(ro_load(&ws2, sk_sav, MAP_FILE) == 1 &&
++              RO_PL(&ws2)->skill_points == snap_pts &&
++              ro_skill_allocated_level(RO_PL(&ws2), RO_SKILL_BASH) == 10 &&
++              ro_skill_allocated_level(RO_PL(&ws2), RO_SKILL_BOWLING_BASH) == 2 &&
++              ro_skill_level(RO_PL(&ws2), RO_SKILL_BOWLING_BASH) == 2,
++              "AG-NH-02: cold v9 reload preserves skill_points (%d) and allocated skill levels", snap_pts);
++        remove(sk_sav);
++        ro_world_free(&ws2);
++        ro_world_free(&ws);
++    }
++
+     remove(SAVE_FILE);
+     remove(MAP_FILE);
+ }
+diff --git a/engine/ui.c b/engine/ui.c
+index e07ec5bd1ab1a4da7fc54c64549561c73148cf08..ab75c7ee12674d428e6b06f8fdde4be2bf0dde05 100644
+--- a/engine/ui.c
++++ b/engine/ui.c
+@@ -307,7 +307,11 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
+                 ro_craft_weapon(w, ITEM_TWOHAND_SWORD, 0);
+             }
+         } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_SKILLS) {
+-            ro_player_set_skill(w, (RoSkillId)id);
++            RoSkillId sid = (RoSkillId)id;
++            if (sid == ro_player_active_skill(RO_PL(w)) && RO_PL(w)->skill_points > 0 && ro_skill_can_allocate(RO_PL(w), sid))
++                ro_skill_allocate(w, sid);
++            else
++                ro_player_set_skill(w, sid);
+         } else if (ui->mode == RO_UI_MENU && rows[ui->sel] != RO_ROW_INV) {
+             /* An equipped row: A takes it off and puts it back in the inventory. */
+             ro_unequip_item(w, rows[ui->sel] - 1);
+@@ -586,13 +590,19 @@ static void draw_skills(const RoUi *ui, const RoWorld *w, RoRenderer *r, const i
+         if (id == active) ro_draw_text(r, "[X]", PX + 18, y + 4, 40, 120, 40);
+         ro_draw_text(r, ro_skill_name(id), PX + 52, y + 4, 30, 34, 50);
+         int lv = ro_skill_level(p, id);
++        int max_lv = ro_skill_max_level(id);
+         int sp = ro_skill_sp_cost(p, id);
+-        if (id == RO_SKILL_ASURA_STRIKE) snprintf(line, sizeof line, "Lv %d   All SP", lv);
+-        else if (id == RO_SKILL_MAMMONITE) snprintf(line, sizeof line, "Lv %d   %d SP + %dz", lv, sp, 100 * lv);
+-        else if (id == RO_SKILL_CART_TERMINATION) snprintf(line, sizeof line, "Lv %d   %d SP + %dz", lv, sp, 500 + 100 * lv);
++        RoSkillId req_sk = RO_SKILL_AUTO;
++        int req_lv = 0;
++        int locked = ro_skill_prereq(id, &req_sk, &req_lv) && ro_skill_level(p, req_sk) < req_lv;
++        if (locked && p->skill_points > 0)
++            snprintf(line, sizeof line, "Req %s %d", ro_skill_name(req_sk), req_lv);
++        else if (id == RO_SKILL_ASURA_STRIKE) snprintf(line, sizeof line, "Lv %d/%d  All SP", lv, max_lv);
++        else if (id == RO_SKILL_MAMMONITE) snprintf(line, sizeof line, "Lv %d/%d  %d SP + %dz", lv, max_lv, sp, 100 * lv);
++        else if (id == RO_SKILL_CART_TERMINATION) snprintf(line, sizeof line, "Lv %d/%d  %d SP + %dz", lv, max_lv, sp, 500 + 100 * lv);
+         else if (id == RO_SKILL_BASH && lv == 0) snprintf(line, sizeof line, "Base   %d SP", sp);
+-        else snprintf(line, sizeof line, "Lv %d   %d SP", lv, sp);
+-        ro_draw_text(r, line, PX + PW - 24 - ro_text_width(r, line), y + 4, 60, 64, 90);
++        else snprintf(line, sizeof line, "Lv %d/%d  %d SP", lv, max_lv, sp);
++        ro_draw_text(r, line, PX + PW - 24 - ro_text_width(r, line), y + 4, locked ? 150 : 60, locked ? 60 : 64, locked ? 60 : 90);
+     }
+ }
+ 
+@@ -1041,7 +1051,7 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+         const char *hint = ui->tab == RO_TAB_STATUS ? "A raise   </> tab   B close   SELECT save + quit"
+                          : ui->tab == RO_TAB_LOOK   ? "A change colour   </> tab   B close   SELECT save + quit"
+                          : ui->tab == RO_TAB_PET    ? "A act / craft   </> tab   B close   SELECT save + quit"
+-                         : ui->tab == RO_TAB_SKILLS ? "A bind to X   </> tab   B close   SELECT save + quit"
++                         : ui->tab == RO_TAB_SKILLS ? "A bind/spend SPt   </> tab   B close   SELECT save + quit"
+                          : ui->tab == RO_TAB_QUESTS ? "</> tab   up/down scroll   B close   SELECT save + quit"
+                                                     : "A use / take off   </> tab   B close   SELECT save + quit";
+         ro_draw_text(r, hint, PX + 12, PY + PH - 24, 40, 52, 80);

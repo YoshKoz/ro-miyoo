@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+BASE="${RO_STEP1_BASE:?Run via run-all.sh}"
+SOCK="$BASE/run/ollama.sock"
+[[ -S "$SOCK" ]] || { echo 'BLOCKED: gateway socket ontbreekt'; exit 11; }
+curl -fsS --max-time 10 --unix-socket "$SOCK" http://localhost/api/tags >/dev/null
+status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --unix-socket "$SOCK" -X POST -H 'Content-Type: application/json' --data '{"model":"do-not-download"}' http://localhost/api/pull)"
+[[ "$status" == 403 ]] || { echo "FAIL: /api/pull antwoord $status, niet 403"; exit 5; }
+echo 'PASS: gateway endpoint deny /api/pull (403)'
+COMMON=(--rm --network=none --userns=keep-id --user "$(id -u):$(id -g)" \
+ --cap-drop=ALL --security-opt=no-new-privileges --read-only \
+ --tmpfs /tmp:rw,nosuid,nodev,size=256m --pids-limit=128 \
+ -e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache)
+# Memory limits must be reflected in the live cgroup v2 filesystem, not merely accepted by Podman.
+podman run -i "${COMMON[@]}" --memory=4g -v "$BASE/run:/run/llm:ro" \
+ --entrypoint /bin/bash ro-g14-aider:step1 -s <<'INSIDE_AIDER'
+set -euo pipefail
+[[ ! -e /mnt/c && ! -e /home/g14/.ssh ]] || { echo 'FAIL: hostpath visible'; exit 7; }
+if ip route | grep -q '^default '; then echo 'FAIL: default route'; exit 8; fi
+if curl -sS --connect-timeout 2 --max-time 4 http://1.1.1.1:80/ >/dev/null 2>&1; then echo 'FAIL: internet accessible'; exit 8; fi
+[[ -r /sys/fs/cgroup/memory.max ]] || { echo 'BLOCKED: cgroup memory.max missing'; exit 12; }
+limit=$(cat /sys/fs/cgroup/memory.max); echo "Aider memory.max=$limit"
+[[ "$limit" =~ ^[0-9]+$ && "$limit" -le 4294967296 ]] || { echo 'BLOCKED: memory limit not enforced'; exit 12; }
+curl -fsS --max-time 15 --unix-socket /run/llm/ollama.sock http://localhost/api/tags >/dev/null
+echo 'PASS: offline Aider container, limited memory, UDS gateway reachable'
+aider --version
+INSIDE_AIDER
+podman run -i "${COMMON[@]}" --memory=8g --entrypoint /bin/bash ro-g14-verifier:step1 -s <<'INSIDE_VERIFIER'
+set -euo pipefail
+[[ ! -e /mnt/c && ! -e /run/llm && ! -e /home/g14/.ssh ]] || { echo 'FAIL: verifier exposed to host or Ollama'; exit 9; }
+[[ -r /sys/fs/cgroup/memory.max ]] || { echo 'BLOCKED: verifier cgroup memory.max missing'; exit 12; }
+limit=$(cat /sys/fs/cgroup/memory.max); echo "Verifier memory.max=$limit"
+[[ "$limit" =~ ^[0-9]+$ && "$limit" -le 8589934592 ]] || { echo 'BLOCKED: verifier memory limit not enforced'; exit 12; }
+command -v gcc; command -v clang; command -v python3
+printf 'PASS: isolated verifier with enforced memory limit\n'
+INSIDE_VERIFIER

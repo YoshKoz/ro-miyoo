@@ -1,0 +1,248 @@
+diff --git a/engine/npcvm.c b/engine/npcvm.c
+index a1b59c83479f88db22f1aea7868c87ad47c3be39..ea3e4eeab3eef0ec0b929abda89f2d6505ee4c14 100644
+--- a/engine/npcvm.c
++++ b/engine/npcvm.c
+@@ -331,6 +331,9 @@ static int var_write(RoNpcVm *vm, int scope, const char *name, int idx, const Va
+     if (n && name[n - 1] == '$') {
+         char tmp[16];
+         set_str(&v->v, as_str(val, tmp, sizeof tmp));
++        /* Permanent string variables are serialized with a u8 length in v9 saves (max 255 bytes). */
++        if ((scope == RO_VS_CHAR || scope == RO_VS_ACCOUNT || scope == RO_VS_GLOBAL) && strlen(v->v.str) > 255)
++            v->v.str[255] = 0;
+     } else {
+         set_int(&v->v, as_int(val));
+     }
+@@ -371,7 +374,7 @@ int ro_vm_perm_set(RoNpcVm *vm, int scope, const char *name, int idx, int ival,
+     if (!vm || !is_perm(scope) || n == 0 || n >= VM_NAME || idx < 0) return 0;
+     for (size_t k = 0; k < n; k++)
+         if (name[k] <= ' ' || name[k] > '~') return 0;
+-    if ((name[n - 1] == '$') != (str != NULL) || (str && strlen(str) >= RO_VM_STR)) return 0;
++    if ((name[n - 1] == '$') != (str != NULL) || (str && strlen(str) >= 256)) return 0;
+     Val v;
+     if (str) set_str(&v, str); else set_int(&v, ival);
+     int saved_fp = vm->fp, saved_talker = vm->talker;   /* permanent scopes have owner 0 whatever the run state */
+diff --git a/engine/npcvm.h b/engine/npcvm.h
+index 5d7fac2514477434e3a3ea9576851c4e44516e24..737ebd696790c26c032d129dba627af3ae5331b8 100644
+--- a/engine/npcvm.h
++++ b/engine/npcvm.h
+@@ -31,9 +31,9 @@ enum { RO_VM_IDLE = 0, RO_VM_NEXT, RO_VM_CLOSE, RO_VM_MENU };
+ /* Which entry point to start. */
+ enum { RO_EV_CLICK = 0, RO_EV_INIT, RO_EV_TOUCH };
+ 
+-#define RO_VM_STR 128          /* longest string value, including the terminator */
++#define RO_VM_STR 384          /* longest string value, including the terminator (rAthena select() menus exceed 128 B) */
+ #define RO_VM_LINES 12         /* dialog lines kept; older ones scroll out */
+-#define RO_VM_CHOICES 16
++#define RO_VM_CHOICES 24
+ #define RO_VM_STEPS 200000     /* instructions one run may take before it is stopped as a runaway loop */
+ 
+ typedef struct {
+diff --git a/engine/test_content.c b/engine/test_content.c
+index 642f03db3fd4b7ce11859af025006e55aecdcd71..ce9a6e6f36363a46cff580adb5c90e9fb2d8f1dc 100644
+--- a/engine/test_content.c
++++ b/engine/test_content.c
+@@ -547,21 +547,41 @@ static void npc_scripts(void) {
+         int n = ro_vm_npc_count(w.vm);
+         maps_with += n > 0;
+         RoPlayer start = w.players[0];
++        int start_x = w.map.spawn_x, start_y = w.map.spawn_y;
+         for (int i = 0; i < n; i++) {
+             ro_vm_start(&w, i, RO_EV_CLICK);
+             total++;
++            /* Track menu visits per distinct menu prompt so nested while(1) menus (Bartender#pront,
++             * Monster Encyclopedia, PrtGuide) cycle through 1..c independently without modulo resonance,
++             * while genuine no-exit loops still hit the wait cap and fail as stuck. */
++            unsigned menu_sig[16];
++            int menu_pick[16], n_menus = 0;
+             int waits = 0, gap = 0;
+-            while (ro_vm_state(w.vm) != RO_VM_IDLE && waits < 200) {
++            while (ro_vm_state(w.vm) != RO_VM_IDLE && waits < 300) {
+                 for (int l = 0; l < ro_vm_lines(w.vm); l++) gap |= strstr(ro_vm_line(w.vm, l), "[not implemented yet:") != NULL;
+                 int c = ro_vm_choices(w.vm);
+-                ro_vm_resume(&w, c > 0 ? 1 + waits % c : 0);
++                int pick = 0;
++                if (c > 0) {
++                    unsigned h = (unsigned)c * 2654435761u;
++                    for (int ci = 0; ci < c; ci++)
++                        for (const char *s = ro_vm_choice(w.vm, ci); *s; s++) h = h * 31u + (unsigned char)*s;
++                    int slot = -1;
++                    for (int m = 0; m < n_menus; m++) if (menu_sig[m] == h) { slot = m; break; }
++                    if (slot < 0) {
++                        slot = n_menus < 16 ? n_menus++ : 15;
++                        menu_sig[slot] = h;
++                        menu_pick[slot] = 0;
++                    }
++                    pick = 1 + (menu_pick[slot]++) % c;
++                }
++                ro_vm_resume(&w, pick);
+                 waits++;
+             }
+             if (ro_vm_state(w.vm) != RO_VM_IDLE) { stuck++; ro_vm_abort(w.vm); printf("     stuck: %s %s\n", MAPS[k],
+                                                                                     ro_vm_npc(w.vm, i) ? ro_vm_npc(w.vm, i)->name : "?"); }
+             else if (gap) gaps++;
+             else finished++;
+-            if (strcmp(w.map.name, MAPS[k]) != 0) ro_world_goto(&w, MAPS[k], w.map.spawn_x, w.map.spawn_y);
++            if (strcmp(w.map.name, MAPS[k]) != 0) ro_world_goto(&w, MAPS[k], start_x, start_y);
+             n = ro_vm_npc_count(w.vm);
+             w.players[0] = start;
+         }
+diff --git a/engine/test_npcvm.c b/engine/test_npcvm.c
+index 3086c5422502d1eb4afb5030c44d97f6fa6f5b49..8181aa46bc37651e22ecc6a1f0fb56118b6f3a14 100644
+--- a/engine/test_npcvm.c
++++ b/engine/test_npcvm.c
+@@ -189,6 +189,43 @@ int main(int argc, char **argv) {
+     CHECK(ro_vm_load_mem(vm, bad, sizeof bad) == 0 && ro_vm_npc_count(vm) == 0, "a truncated program is rejected");
+     ro_vm_free(vm);
+ 
++    /* N01 regression: menu loops whose branch wait count equals choice count (like Bartender#pront)
++     * must terminate when choices cycle per menu prompt, while a real infinite loop still triggers stuck. */
++    {
++        CHECK(ro_world_goto(&w, "loopmap", 5, 5) == 1 && ro_vm_npc_count(w.vm) == 3,
++              "loopmap loads with BartenderLoop, InfiniteLoop and LongGuideMenu");
++        /* BartenderLoop: cycling by menu prompt hits Opt1 -> Opt2 -> Cancel and terminates cleanly */
++        ro_vm_start(&w, 0, RO_EV_CLICK);
++        int waits = 0, menus = 0;
++        while (ro_vm_state(w.vm) != RO_VM_IDLE && waits < 60) {
++            int c = ro_vm_choices(w.vm);
++            ro_vm_resume(&w, c > 0 ? 1 + (menus++) % c : 0);
++            waits++;
++        }
++        CHECK(ro_vm_state(w.vm) == RO_VM_IDLE && menus == 3,
++              "BartenderLoop terminates cleanly after cycling 3 menu choices (no modulo resonance)");
++        /* InfiniteLoop: genuine no-exit menu loop is still caught as stuck */
++        ro_vm_start(&w, 1, RO_EV_CLICK);
++        waits = 0; menus = 0;
++        while (ro_vm_state(w.vm) != RO_VM_IDLE && waits < 60) {
++            int c = ro_vm_choices(w.vm);
++            ro_vm_resume(&w, c > 0 ? 1 + (menus++) % c : 0);
++            waits++;
++        }
++        CHECK(ro_vm_state(w.vm) != RO_VM_IDLE, "genuine infinite menu loop is still detected as stuck");
++        ro_vm_abort(w.vm);
++        /* LongGuideMenu: >128-byte select() string keeps choice 13 ("Cancel") intact without soft-lock */
++        ro_vm_start(&w, 2, RO_EV_CLICK);
++        CHECK(ro_vm_state(w.vm) == RO_VM_MENU && ro_vm_choices(w.vm) == 13 &&
++              strcmp(ro_vm_choice(w.vm, 12), "Cancel") == 0,
++              "LongGuideMenu preserves all 13 choices in >128-byte select() string");
++        ro_vm_resume(&w, 13);
++        CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "Bye."),
++              "LongGuideMenu choice 13 exits the loop cleanly");
++        ro_vm_resume(&w, 0);
++        CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "LongGuideMenu returns to idle after close");
++    }
++
+     ro_world_free(&w);
+     printf("%d/%d npcvm checks passed\n", checks - fails, checks);
+     return fails ? 1 : 0;
+diff --git a/engine/ui.c b/engine/ui.c
+index fa1a423359584507596169e484f823b77f538390..094b0c35208716f0518120adc8f9f27f93e927bd 100644
+--- a/engine/ui.c
++++ b/engine/ui.c
+@@ -678,13 +678,20 @@ static void draw_talk(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+     if (st == RO_VM_NEXT) ro_draw_text(r, "A next", x + PW - 70, y + h - 20, 40, 52, 80);
+     else if (st == RO_VM_CLOSE) ro_draw_text(r, "A close", x + PW - 76, y + h - 20, 40, 52, 80);
+     if (st == RO_VM_MENU && n > 0) {
+-        int mh = 34 + n * ROW_H, my = y - mh - 6;
++        int max_rows = (y - 44) / ROW_H;
++        if (max_rows < 3) max_rows = 3;
++        int vis_n = n < max_rows ? n : max_rows;
++        int top = 0;
++        if (ui->sel >= vis_n) top = ui->sel - vis_n + 1;
++        if (top + vis_n > n) top = n - vis_n;
++        int mh = 34 + vis_n * ROW_H, my = y - mh - 6;
+         if (my < 4) my = 4;
+         ro_draw_panel(r, x + 60, my, PW - 120, mh, "Choose");
+-        for (int i = 0; i < n; i++) {
++        for (int i = 0; i < vis_n; i++) {
++            int ci = top + i;
+             int ry = my + 26 + i * ROW_H;
+-            if (i == ui->sel) ro_draw_rect(r, x + 68, ry, PW - 136, ROW_H - 2, 160, 190, 230, 24);
+-            draw_talk_line(r, ro_vm_choice(vm, i), x + 76, ry + 6);
++            if (ci == ui->sel) ro_draw_rect(r, x + 68, ry, PW - 136, ROW_H - 2, 160, 190, 230, 24);
++            draw_talk_line(r, ro_vm_choice(vm, ci), x + 76, ry + 6);
+         }
+     }
+ }
+diff --git a/tools/test_ro_npc.py b/tools/test_ro_npc.py
+index 87c4a3d30fc3d60e226b6d1c904c4e32d2702a5d..bed36f93f8daaff20f8eff163f3739813a41dc78 100644
+--- a/tools/test_ro_npc.py
++++ b/tools/test_ro_npc.py
+@@ -93,6 +93,65 @@ OnTouch:
+ othermap,1,1,0\tscript\tElsewhere\t4_M_01,{
+ \tend;
+ }
++loopmap,5,5,4\tscript\tBartenderLoop\t4_M_01,{
++\tmes "intro 1";
++\tnext;
++\tmes "intro 2";
++\tnext;
++\tmes "intro 3";
++\tnext;
++\tmes "intro 4";
++\twhile (1) {
++\t\tnext;
++\t\tswitch (select("Opt1:Opt2:Cancel")) {
++\t\tcase 1:
++\t\t\tmes "one";
++\t\t\tnext;
++\t\t\tmes "done1";
++\t\t\tcontinue;
++\t\tcase 2:
++\t\t\tmes "two";
++\t\t\tnext;
++\t\t\tmes "done2";
++\t\t\tcontinue;
++\t\tcase 3:
++\t\t\tmes "bye";
++\t\t\tclose;
++\t\t}
++\t}
++\tend;
++}
++loopmap,8,5,4\tscript\tInfiniteLoop\t4_M_01,{
++\twhile (1) {
++\t\tswitch (select("Stay1:Stay2")) {
++\t\tcase 1:
++\t\t\tmes "stay1";
++\t\t\tnext;
++\t\t\tcontinue;
++\t\tcase 2:
++\t\t\tmes "stay2";
++\t\t\tnext;
++\t\t\tcontinue;
++\t\t}
++\t}
++\tend;
++}
++loopmap,11,5,4\tscript\tLongGuideMenu\t4_M_01,{
++\tset .@loop, 1;
++\twhile (.@loop) {
++\t\tswitch (select("Swordman Association:^0000FFSanctuary^000000:Prontera Chivalry:Weapon Shop:Tool Shop:Inn:Trading Post:Pub:Library:Job Agency:Prontera Castle:City Hall:Cancel")) {
++\t\tcase 13:
++\t\t\tmes "Bye.";
++\t\t\tset .@loop, 0;
++\t\t\tbreak;
++\t\tdefault:
++\t\t\tmes "Marked.";
++\t\t\tnext;
++\t\t\tbreak;
++\t\t}
++\t}
++\tclose;
++}
+ function\tscript\tF_Double\t{
+ \treturn getarg(0) * 2;
+ }
+@@ -123,9 +182,12 @@ def build(out: Path):
+     """Fake rAthena under out/ra, map + compiled scripts under out/conv/maps. Returns the report."""
+     make_rathena(out / "ra")
+     make_map(out / "conv" / "maps")
++    make_map(out / "conv" / "maps", "loopmap")
+     rep = out / "report.json"
+     rc = ro_npc.main(["--rathena", str(out / "ra"), "--conv", str(out / "conv"), "--report", str(rep), "testmap"])
+     assert rc == 0
++    rc_loop = ro_npc.main(["--rathena", str(out / "ra"), "--conv", str(out / "conv"), "loopmap"])
++    assert rc_loop == 0
+     import json
+     return json.loads(rep.read_text())
+ 

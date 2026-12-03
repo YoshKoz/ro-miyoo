@@ -1,0 +1,204 @@
+diff --git a/BOARD.md b/BOARD.md
+index b5c955d0ffce9b845dbe070fb5af69a6001556bd..598ab1e42b405d7dfb107e26bbb38a21d5375c1b 100644
+--- a/BOARD.md
++++ b/BOARD.md
+@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
+ 
+ | Ready | Claimed | In review | Blocked | Backlog | Done |
+ |---|---|---|---|---|---|
+-| 0 | 0 | 4 | 3 | 6 | 5 |
++| 0 | 0 | 9 | 3 | 6 | 5 |
+ 
+ ## Ready - unclaimed (0)
+ 
+@@ -16,13 +16,18 @@ _Nothing here._
+ 
+ _Nothing here._
+ 
+-## In review (4)
++## In review (9)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+ | ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(#42)_ | rendering | M6 | normal | PR-42 | - |
+ | QA-013 | Shared host test basis, evidence and S05 parser fix _(#44)_ | evidence | M5 | normal | Perplexity | - |
+ | QA-018 | WP-B01a fourteen-map scanner regression coverage | evidence | M2 | normal | codex | - |
++| QA-019 | Deduplicate overlapping spawn paths | evidence | M2 | normal | codex | - |
++| QA-020 | Missing spawn inputs return BLOCKED | evidence | M2 | normal | codex | - |
++| QA-021 | Reject conflicting or empty map selectors | evidence | M2 | normal | codex | - |
++| QA-022 | Preserve hashes in quoted database names | evidence | M2 | normal | codex | - |
++| QA-023 | Missing explicit mob database returns BLOCKED | evidence | M2 | normal | codex | - |
+ | PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |
+ 
+ ## Blocked (3)
+diff --git a/tools/ro_mob_scan.py b/tools/ro_mob_scan.py
+index d0e7e8f6ee6f57e0df855ed04f54fb666b7ba5c5..06d1eb38b8b901b0ea098f1b05820d33bd4a2d14 100644
+--- a/tools/ro_mob_scan.py
++++ b/tools/ro_mob_scan.py
+@@ -53,6 +53,33 @@ SPAWN_LINE_RE = re.compile(
+ )
+ 
+ 
++def _yaml_without_comment(line: str) -> str:
++    quote = None
++    escaped = False
++    for index, char in enumerate(line):
++        if escaped:
++            escaped = False
++            continue
++        if quote == '"' and char == "\\":
++            escaped = True
++        elif char == quote:
++            quote = None
++        elif quote is None and char in ("'", '"'):
++            quote = char
++        elif quote is None and char == "#":
++            return line[:index]
++    return line
++
++
++def _yaml_scalar(value: str) -> str:
++    value = value.strip()
++    if len(value) >= 2 and value[0] == value[-1] == "'":
++        return value[1:-1].replace("''", "'")
++    if value.startswith('"') and value.endswith('"'):
++        return json.loads(value)
++    return value
++
++
+ def parse_mob_db_yml(mob_db_path: Path) -> Dict[int, Dict[str, str]]:
+     """
+     Minimal zero-dependency parser for rAthena mob_db.yml (Id, AegisName, Name).
+@@ -75,7 +102,7 @@ def parse_mob_db_yml(mob_db_path: Path) -> Dict[int, Dict[str, str]]:
+ 
+     with mob_db_path.open("r", encoding="utf-8", errors="replace") as fh:
+         for raw_line in fh:
+-            line = raw_line.split("#", 1)[0].rstrip()
++            line = _yaml_without_comment(raw_line).rstrip()
+             if not line.strip():
+                 continue
+ 
+@@ -90,14 +117,14 @@ def parse_mob_db_yml(mob_db_path: Path) -> Dict[int, Dict[str, str]]:
+             if current_id is None:
+                 continue
+ 
+-            m_aegis = re.match(r"^\s+AegisName:\s*['\"]?([^'\"]+)['\"]?\s*$", line)
++            m_aegis = re.match(r"^\s+AegisName:\s*(.*?)\s*$", line)
+             if m_aegis:
+-                current_aegis = m_aegis.group(1).strip()
++                current_aegis = _yaml_scalar(m_aegis.group(1))
+                 continue
+ 
+-            m_name = re.match(r"^\s+Name:\s*['\"]?(.+?)['\"]?\s*$", line)
++            m_name = re.match(r"^\s+Name:\s*(.*?)\s*$", line)
+             if m_name:
+-                current_name = m_name.group(1).strip()
++                current_name = _yaml_scalar(m_name.group(1))
+                 continue
+ 
+     flush()
+@@ -163,6 +190,8 @@ def collect_spawns(
+         elif p.is_file():
+             files.append(p)
+ 
++    files = list(dict.fromkeys(path.resolve() for path in files))
++
+     for file_path in files:
+         with file_path.open("r", encoding="utf-8", errors="replace") as fh:
+             parsed = scan_spawn_text(fh, allowed_maps=allowed_maps)
+@@ -223,13 +252,14 @@ def main(argv: Optional[List[str]] = None) -> int:
+         default=None,
+         help="Optional path to rAthena db/pre-re/mob_db.yml.",
+     )
+-    parser.add_argument(
++    selection = parser.add_mutually_exclusive_group()
++    selection.add_argument(
+         "--maps",
+-        nargs="*",
++        nargs="+",
+         default=DEFAULT_MAPS,
+         help="Map names to include (defaults to the 14-map Prontera/Izlude slice).",
+     )
+-    parser.add_argument(
++    selection.add_argument(
+         "--all-maps",
+         action="store_true",
+         help="Include all maps found in --spawns instead of filtering by --maps.",
+@@ -242,6 +272,15 @@ def main(argv: Optional[List[str]] = None) -> int:
+     )
+     args = parser.parse_args(argv)
+ 
++    spawn_paths = [Path(value) for value in args.spawns]
++    missing = [str(path) for path in spawn_paths if not (path.is_file() or path.is_dir())]
++    empty = [str(path) for path in spawn_paths if path.is_dir() and not any(path.rglob("*.txt"))]
++    if missing or empty:
++        print("BLOCKED: missing or empty spawn inputs: " + ", ".join(missing + empty), file=sys.stderr)
++        return 77
++    if args.mob_db is not None and not args.mob_db.is_file():
++        print("BLOCKED: requested mob database is missing: " + str(args.mob_db), file=sys.stderr)
++        return 77
+     allowed = None if args.all_maps else {m.lower() for m in args.maps}
+     mob_db = parse_mob_db_yml(args.mob_db) if args.mob_db else {}
+     result = collect_spawns([Path(s) for s in args.spawns], allowed, mob_db)
+diff --git a/tools/test_mob_scan.py b/tools/test_mob_scan.py
+index 45c294b39f2363583c139f16e380f30bfe6471e2..f3426e9280c5fce0401afc2007d1db79f002e30c 100644
+--- a/tools/test_mob_scan.py
++++ b/tools/test_mob_scan.py
+@@ -156,5 +156,57 @@ class TestFourteenMapCoverage(unittest.TestCase):
+             }])
+ 
+ 
++class TestBatchAScannerGuards(unittest.TestCase):
++    def cli(self, argv):
++        out, err = io.StringIO(), io.StringIO()
++        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
++            rc = scan_main(argv)
++        return rc, out.getvalue(), err.getvalue()
++
++    def test_QA019_overlapping_inputs_count_a_file_once(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            root = Path(tmp);f = root/'a.txt'
++            f.write_text('prontera,0,0\tmonster\tFixture\t1002,2\n')
++            result = collect_spawns([root, f, root], {'prontera'}, {})
++            self.assertEqual(result['unique_mobs'][0]['total_amount'], 2)
++
++    def test_QA020_missing_or_empty_spawn_input_is_not_success(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            root = Path(tmp);valid = root/'valid.txt';valid.write_text('prontera,0,0\tmonster\tFixture\t1002,2\n')
++            empty = root/'empty';empty.mkdir()
++            import os
++            special = root/'fifo'
++            if hasattr(os, 'mkfifo'): os.mkfifo(special)
++            for paths in [[str(root/'missing')], [str(empty)], [str(valid), str(root/'missing')]] + ([[str(special)]] if hasattr(os, 'mkfifo') else []):
++                with self.subTest(paths=paths):
++                    rc, out, err = self.cli(['--spawns', *paths, '--format', 'json'])
++                    self.assertEqual(rc, 77);self.assertEqual(out, '');self.assertIn('BLOCKED', err)
++
++    def test_QA021_conflicting_or_empty_map_selection_is_rejected(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            f = Path(tmp)/'s.txt';f.write_text('prontera,0,0\tmonster\tFixture\t1002,2\n')
++            for suffix in [['--maps'], ['--maps', 'prontera', '--all-maps']]:
++                with self.subTest(suffix=suffix), contextlib.redirect_stderr(io.StringIO()):
++                    with self.assertRaises(SystemExit) as err:self.cli(['--spawns', str(f), *suffix])
++                    self.assertEqual(err.exception.code, 2)
++
++    def test_QA022_quoted_hash_and_escaped_quote_survive_yaml_comments(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            f = Path(tmp)/'mob.yml'
++            f.write_text('Body:\n  - Id: 1002\n    AegisName: "PORING" # comment\n    Name: "Poring # boss" # comment\n  - Id: 1007\n    AegisName: FABRE\n    Name: \'Soldier\'\'s #1\' # comment\n')
++            rows = parse_mob_db_yml(f)
++            self.assertEqual(rows[1002]['name'], 'Poring # boss')
++            self.assertEqual(rows[1007]['name'], "Soldier's #1")
++            self.assertEqual(rows[1002]['aegis_name'], 'PORING')
++
++    def test_QA023_explicit_missing_database_does_not_silently_fallback(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            f = Path(tmp)/'s.txt';f.write_text('prontera,0,0\tmonster\tFixture\t1002,2\n')
++            rc, out, err = self.cli(['--spawns', str(f), '--mob-db', str(f.parent/'missing.yml'), '--format', 'json'])
++            self.assertEqual(rc, 77);self.assertEqual(out, '');self.assertIn('BLOCKED', err)
++            rc, out, _ = self.cli(['--spawns', str(f), '--format', 'json'])
++            self.assertEqual(rc, 0);self.assertEqual(json.loads(out)['unique_mobs'][0]['id'], 1002)
++
++
+ if __name__ == "__main__":
+     unittest.main()

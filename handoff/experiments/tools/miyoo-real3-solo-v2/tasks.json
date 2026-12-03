@@ -1,0 +1,26 @@
+[
+  {
+    "id": "01-engine-job-overflow",
+    "path": "engine/ro_jobs.c",
+    "oracle": "01_jobs_limits.c",
+    "kind": "c",
+    "prompt": "Fix only engine/ro_jobs.c. The existing ro_job_calc_max_hp and ro_job_calc_max_sp functions may overflow when an extremely large nonnegative VIT or INT is passed (e.g. INT_MAX). Preserve their existing normal pre-renewal calculations and nonnegative clamping, avoid all signed integer undefined behaviour, and saturate results to INT_MAX if the correct mathematical result is larger than an int. Do not change function declarations or any unrelated job tables. Make a real source edit; do not only suggest it.",
+    "edit_format": "diff"
+  },
+  {
+    "id": "02-real-save-truncation",
+    "path": "tools/ro_save_dump.py",
+    "oracle": "02_save_truncation.py",
+    "kind": "py",
+    "prompt": "Fix only tools/ro_save_dump.py. The independent save inspection tool currently throws unhandled struct.error when the ROMS header or save payload is truncated. Make dump(...) return a clear human-readable error string containing 'truncated' or 'incomplete' instead of an exception for incomplete saves, without breaking the existing valid v2..v9 decoding or unknown-version warning behaviour. Keep the module stdlib-only and preserve the public dump(...) function signature. Do not change existing repository tests or other files. Make an actual edit.",
+    "edit_format": "whole"
+  },
+  {
+    "id": "03-region-metadata-hardening",
+    "path": "tools/region_gate.py",
+    "oracle": "03_region_corruption.py",
+    "kind": "py",
+    "prompt": "Fix only tools/region_gate.py. (1) read_rinfo(path) must reject truncated NPC records cleanly with ValueError mentioning 'truncated', rather than leaking IndexError. Keep valid RINF formats and field counts unchanged. (2) start_node(region, spec) should return a clear ValueError mentioning no walkable/blocked cells if the requested start map has no walkable tiles, rather than a cryptic max() error. Preserve valid region reachability logic and output. Do not touch other files. Make an actual source edit.",
+    "edit_format": "diff"
+  }
+]

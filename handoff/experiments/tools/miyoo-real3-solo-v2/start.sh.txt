@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT="$HOME/miyoo-real3-runs"
+mkdir -p "$ROOT"
+if ! command -v python3 >/dev/null 2>&1; then
+  echo 'BLOCKED: Python 3 is missing' >&2; exit 2
+fi
+LOG="$ROOT/launch-$(date -u +%Y%m%d-%H%M%S)-$$.log"
+nohup python3 -u "$HERE/runner.py" --repo "$HOME/projects/ro-miyoo-roadmap" >"$LOG" 2>&1 </dev/null &
+PID=$!
+sleep 2
+if ! kill -0 "$PID" 2>/dev/null; then
+  echo "RUN STOPPED DURING PREFLIGHT; log: $LOG"
+  tail -n 40 "$LOG" || true
+  exit 3
+fi
+echo "RUN_STARTED PID=$PID"
+echo "RUN_LOG=$LOG"
+echo 'Controleer met: tail -f "<RUN_LOG>"'
+echo 'De runner maakt per taak een schone kopie van de lokale HEAD en publiceert niets.'

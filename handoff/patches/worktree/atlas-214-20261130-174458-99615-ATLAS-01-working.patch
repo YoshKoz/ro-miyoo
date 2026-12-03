@@ -1,0 +1,101 @@
+diff --git a/build.sh b/build.sh
+index 0a6ec48c3d04e57e3dd60d2965692b0c01207f15..ebe2c13ebea3e288ca50711f2f1e17284de186e5 100755
+--- a/build.sh
++++ b/build.sh
+@@ -184,6 +184,7 @@ test_() {
+     python3 tools/test_mapcheck_reachability.py
+     python3 tools/test_mapcheck_inventory.py
+     python3 tools/test_region_gate_io.py
++    python3 tools/test_atlas_catalog.py
+     python3 tools/test_world_graph.py
+     python3 tools/test_ro_regions.py
+     python3 tools/test_save_dump.py
+diff --git a/tools/atlas_catalog.py b/tools/atlas_catalog.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..83f0a4c20d9683c8cddf42fa2ed9adbbfa2a227e
+--- /dev/null
++++ b/tools/atlas_catalog.py
+@@ -0,0 +1,83 @@
++def audit(catalog: dict) -> dict:
++    """
++    Audit the ATLAS catalog for consistency and counts.
++    
++    Args:
++        catalog: A dictionary containing a 'maps' key which maps map names to their metadata.
++        
++    Returns:
++        A dictionary with audit results.
++        
++    Raises:
++        ValueError: If 'maps' is missing or not a dictionary.
++    """
++    if not isinstance(catalog, dict) or 'maps' not in catalog:
++        raise ValueError("Catalog must contain a 'maps' dictionary")
++    
++    maps = catalog['maps']
++    if not isinstance(maps, dict):
++        raise ValueError("'maps' must be a dictionary")
++
++    catalogue_maps = len(maps)
++    content_maps = 0
++    warp_links = 0
++    spawn_lines = 0
++    unique_mobs = set()
++    dangling_targets = set()
++    duplicate_warps = set()
++    by_region = {}
++
++    for map_name, map_data in maps.items():
++        if not isinstance(map_data, dict):
++            continue
++
++        status = map_data.get('status')
++        region = map_data.get('region')
++        warps_out = map_data.get('warps_out', [])
++        spawns = map_data.get('spawns', [])
++
++        if status == 'content':
++            content_maps += 1
++            if region:
++                by_region[region] = by_region.get(region, 0) + 1
++
++        # Count warps and check for duplicates/dangling targets
++        warp_links += len(warps_out)
++        seen_warps = set()
++        for warp in warps_out:
++            # Warp format: [x, y, dest_map, dest_x, dest_y]
++            if len(warp) >= 3:
++                dest_map = warp[2]
++                if dest_map not in maps:
++                    dangling_targets.add(f"{map_name} -> {dest_map}")
++            
++            # Check for duplicates within this map
++            warp_key = tuple(warp)
++            if warp_key in seen_warps:
++                # Format: 'MAP -> DEST @ X,Y'
++                # Assuming warp[0] is x, warp[1] is y, warp[2] is dest
++                x = warp[0]
++                y = warp[1]
++                dest = warp[2]
++                duplicate_warps.add(f"{map_name} -> {dest} @ {x},{y}")
++            else:
++                seen_warps.add(warp_key)
++
++        # Count spawns and unique mobs
++        spawn_lines += len(spawns)
++        for spawn in spawns:
++            if spawn and len(spawn) > 0:
++                unique_mobs.add(spawn[0])
++
++    return {
++        'catalogue_maps': catalogue_maps,
++        'content_maps': content_maps,
++        'scope': 'catalogue metadata only',
++        'warp_links': warp_links,
++        'spawn_lines': spawn_lines,
++        'unique_mobs': len(unique_mobs),
++        'dangling_targets': sorted(dangling_targets),
++        'duplicate_warps': sorted(duplicate_warps),
++        'by_region': by_region,
++        'device_status': 'NOT_RUN'
++    }

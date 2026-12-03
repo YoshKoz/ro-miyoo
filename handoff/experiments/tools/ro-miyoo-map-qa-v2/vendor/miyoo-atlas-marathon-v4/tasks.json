@@ -1,0 +1,22 @@
+[
+  {
+    "id":"ATLAS-01", "module":"atlas_catalog", "test_count":8,
+    "purpose":"Independent synthetic catalog consistency and counts",
+    "prompt":"Implement tools/atlas_catalog.py as stdlib-only Python. Export audit(catalog: dict) -> dict. Input catalog['maps'] is a map-name -> dict with status, region, warps_out and spawns. Produce: catalogue_maps=int all listed maps; content_maps=int with status == 'content'; warp_links=int length of warps_out over ALL catalog maps; spawn_lines=int length of spawns over ALL catalog maps; unique_mobs=int distinct first spawn field; dangling_targets sorted unique strings 'MAP -> UNKNOWN' for any warp destination absent from the complete catalog; duplicate_warps sorted unique strings 'MAP -> DEST @ X,Y' for identical entire warp records repeated within a map (one per duplicated distinct record); by_region counts ONLY content maps with nonempty region; scope exactly 'catalogue metadata only'; device_status exactly 'NOT_RUN'. Empty map dict is valid; missing/non-dict maps raises ValueError. Sort all outputs. Do not write to filesystem or do Git commands. Test contracts are in tools/test_atlas_catalog.py, READ ONLY. This is a standalone *reporting* module, does not alter existing world_graph.py or game logic."
+  },
+  {
+    "id":"ATLAS-02", "module":"atlas_graph", "test_count":8,
+    "purpose":"Small deterministic SCC and directed warp graph verifier",
+    "prompt":"Implement tools/atlas_graph.py as stdlib-only Python. Export audit(catalog: dict, start: str = 'prontera') -> dict. Build a directed graph only from maps whose metadata status == 'content'; edges only between such nodes, using each warp record's index [2] as destination, dedup identical (from,to) pairs. start absent from graph => raise ValueError. Return dict with nodes=int count, edges=int count dedup edges, reachable_count=int number forward reachable from start via BFS, unreachable=sorted names not reachable, scc_sizes=descending sorted sizes of ALL strongly connected components, cross_component_edges=int number of dedup directed edges crossing SCCs, device_status='NOT_RUN'. Implement deterministic SCC with iterative DFS/Kosaraju or equivalent, not a recursive DFS likely to overflow on 526 maps. Do not modify the existing world_graph.py; this is a second, small reference-verification algorithm for synthetic tests. No Git commands or private data. Tests are tools/test_atlas_graph.py, read-only."
+  },
+  {
+    "id":"ATLAS-03", "module":"atlas_storage", "test_count":7,
+    "purpose":"Disk inventory and conservative, non-device storage estimates",
+    "prompt":"Implement tools/atlas_storage.py using Python stdlib only. Export audit(conv: pathlib.Path, names: list[str]) -> dict. conv is the local converted-data root, with maps/MAP.rmap, maps/MAP.rinfo and optional decor/MAP/*.png. Deduplicate names and use alphabetical deterministic order. For each chosen map sum sizes of present maps/MAP.rmap and maps/MAP.rinfo ONLY as map bytes, plus only *.png file sizes in decor/MAP (no recursion needed). Return: map_count unique names; paired_count number with both rmap and rinfo; missing_rmap sorted list of selected names lacking that file; missing_rinfo analogous; total_disk_bytes sum map + decor; decor_disk_bytes sum decor; largest_maps list of dict {map:NAME,disk_bytes:TOTAL} sorted descending bytes and ascending name; device_rss_mib=None and device_status='NOT_RUN'. Do not claim disk compression gives resident RAM or FPS; no file reading or network. Paths may not exist and must be treated as missing. Tests: tools/test_atlas_storage.py, read-only."
+  },
+  {
+    "id":"ATLAS-04", "module":"atlas_summary", "test_count":8,
+    "purpose":"Fail-closed report aggregation preserving NOT_RUN",
+    "prompt":"Implement tools/atlas_summary.py as stdlib-only Python. Export audit(rows: list[dict]) -> dict. Each row has name and status; allowed statuses exactly PASS, FAIL, WARN, NOT_RUN. Unknown status raises ValueError rather than being accepted. Return dict with counts keys for all four statuses even when zero, overall: 'FAIL' if any FAIL, else 'INCOMPLETE' if any WARN or NOT_RUN or zero rows, else 'PASS'. Always set device_status='NOT_RUN', never assert device test. Only deterministic aggregation, no network, no Git, no private data. The immutable acceptance tests are tools/test_atlas_summary.py."
+  }
+]

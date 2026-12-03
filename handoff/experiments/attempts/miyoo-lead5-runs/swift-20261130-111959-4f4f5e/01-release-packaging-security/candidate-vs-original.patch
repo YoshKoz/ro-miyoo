@@ -1,0 +1,22 @@
+--- a/tools/package_zip.py
++++ b/tools/package_zip.py
+@@ -18,7 +18,7 @@
+     paths=sorted(source.rglob('*'))
+     for path in paths:
+         if path.is_symlink() or not (path.is_dir() or path.is_file()):raise ValueError('symlink/special package input refused: '+str(path))
+-        if path.name.startswith('save.dat'):raise ValueError('save file refused in installation package: '+str(path))
++        if path.name == 'save.dat' or path.name.startswith('save.dat.') or path.name == 'save.dat~' or path.name == '.save.dat':raise ValueError('save file refused in installation package: '+str(path))
+     with zipfile.ZipFile(output,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
+         for path in paths:archive.write(path,path.relative_to(source).as_posix())
+     return len(paths)
+--- a/tools/release_guard.py
++++ b/tools/release_guard.py
+@@ -31,7 +31,7 @@
+     if name.endswith('/'):
+         return None
+     path = PurePosixPath(name)
+-    if path.is_absolute() or '..' in path.parts or '\\' in name:
++    if path.is_absolute() or '\\' in name or '..' in path.parts:
+         return 'unsafe path'
+     if path.suffix.lower() in BLOCKED_SUFFIXES:
+         return 'client format ' + path.suffix.lower()

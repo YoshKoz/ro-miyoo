@@ -1,0 +1,65 @@
+diff --git a/engine/core.c b/engine/core.c
+index b2b5f134131d726c335c3acec4171e8c91b9c609..562348a5cc4d0b7905ab2b4df02fe7b37efabc41 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -4736,7 +4736,7 @@ int ro_npc_near(const RoWorld *w) {
+         if (w->map.npcs[i].hidden) continue;
+         int dx = w->map.npcs[i].x - fx, dy = w->map.npcs[i].y - fy;
+         int d = dx * dx + dy * dy;
+-        if (abs(dx) <= 2 && abs(dy) <= 2 && d < bd) { bd = d; best = i; }
++        if (abs(dx) <= RO_NPC_TALK_RANGE && abs(dy) <= RO_NPC_TALK_RANGE && d < bd) { bd = d; best = i; }
+     }
+     return best;
+ }
+diff --git a/engine/core.h b/engine/core.h
+index f95c604f22fefec3bea41da87371206d81039304..5720eacb130e99802a84cff1a55318091b02b7b9 100644
+--- a/engine/core.h
++++ b/engine/core.h
+@@ -308,6 +308,7 @@ typedef struct { int kind; int mon_type; } RoSfx;     /* mon_type: monster defin
+ typedef struct { int x, y, xs, ys; char dest[RO_NAME_LEN]; int dx, dy, dy_ra; } RoWarp;
+ 
+ /* Shop NPC (rAthena npc/merchants/shops.txt). dir is rAthena's 0 N, 1 NW .. 7 NE. */
++#define RO_NPC_TALK_RANGE 3   /* Chebyshev cell radius for ro_npc_near(): covers counters and jail bars (e.g. prt_castle) */
+ typedef struct {
+     int x, y, dir;
+     char name[RO_NAME_LEN];
+diff --git a/engine/test_content.c b/engine/test_content.c
+index 061168952ad39e235a081f586da41f9fa3b400bb..61ca4cfb2ea6bace8c40a30227d903593730f053 100644
+--- a/engine/test_content.c
++++ b/engine/test_content.c
+@@ -489,7 +489,7 @@ static void placement(void) {
+         free(b);
+ 
+         /* NPCs: a drawable sprite, a cell inside the map, and a walkable cell within the talk range ro_npc_near
+-         * uses (|dx|,|dy| <= 2) so nothing can be stranded behind walls or left invisible. */
++         * uses (|dx|,|dy| <= RO_NPC_TALK_RANGE) so nothing can be stranded behind walls or left invisible. */
+         int spriteless = 0, outside = 0, stranded = 0, bad_anchor = 0, blocked_foot = 0;
+         for (int i = 0; i < w.map.n_npcs; i++) {
+             const RoNpc *n = &w.map.npcs[i];
+@@ -516,8 +516,8 @@ static void placement(void) {
+             if (n->x < 0 || n->y < 0 || n->x >= w.map.w || n->y >= w.map.h) { outside++; continue; }
+             if (!ro_map_walkable(&w, n->x, n->y)) blocked_foot++;
+             int reach = 0;
+-            for (int dy = -2; dy <= 2 && !reach; dy++)
+-                for (int dx = -2; dx <= 2 && !reach; dx++)
++            for (int dy = -RO_NPC_TALK_RANGE; dy <= RO_NPC_TALK_RANGE && !reach; dy++)
++                for (int dx = -RO_NPC_TALK_RANGE; dx <= RO_NPC_TALK_RANGE && !reach; dx++)
+                     if (ro_map_walkable(&w, n->x + dx, n->y + dy)) reach = 1;
+             if (!reach) stranded++;
+         }
+diff --git a/engine/test_regress.c b/engine/test_regress.c
+index 3e14bb318d67d326a1dfd6ed0819e350a6a8b176..11bd2ffb8f9111cf6468275a6287833bb2103945 100644
+--- a/engine/test_regress.c
++++ b/engine/test_regress.c
+@@ -536,6 +536,11 @@ int main(void) {
+             CHECK(ro_shop_sell(&w, ITEM_POTION, 3) && w.players[0].gold == 95 && ro_inv_count(&w.players[0], ITEM_POTION) == 0,
+                   "shop: sell 3 for half the Buy price (3 x 25)");
+             CHECK(!ro_shop_sell(&w, ITEM_POTION, 1), "shop: cannot sell what you do not have");
++            /* RO_NPC_TALK_RANGE (3 cells) reaches NPCs behind counters/bars while rejecting 4 cells away */
++            w.players[0].pos.x = 5 * RO_TILE; w.players[0].pos.y = (5 + RO_NPC_TALK_RANGE) * RO_TILE - 40;
++            CHECK(ro_npc_near(&w) == 0, "ro_npc_near reaches NPC at RO_NPC_TALK_RANGE (3 cells, e.g. jail bars)");
++            w.players[0].pos.x = 5 * RO_TILE; w.players[0].pos.y = (5 + RO_NPC_TALK_RANGE + 1) * RO_TILE - 40;
++            CHECK(ro_npc_near(&w) == -1, "ro_npc_near rejects NPC beyond RO_NPC_TALK_RANGE (4 cells)");
+             w.players[0].pos = keep;
+             w.talk_npc = -1;
+         }

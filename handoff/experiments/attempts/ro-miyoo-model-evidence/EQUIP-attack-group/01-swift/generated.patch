@@ -1,0 +1,80 @@
+--- a/engine/core.h
++++ b/engine/core.h
+@@ -324,6 +324,22 @@ enum { RO_ITEM_ETC = 0, RO_ITEM_HEALING, RO_ITEM_USABLE, RO_ITEM_WEAPON, RO_ITEM
+ enum {
+     WC_NONE = 0,
+     WC_DAGGER = 1,
+     WC_1HSWORD = 2,
+     WC_2HSWORD = 3,
+     WC_1HSPEAR = 4,
+     WC_2HSPEAR = 5,
+     WC_AXE = 6,
+     WC_ROD = 7,
+     WC_BOW = 8,
+     WC_KATAR = 9,
+     WC_MACE = 10,
+     WC_BOOK = 11,
+     WC_KNUCKLE = 12,
+     WC_INSTRUMENT = 13,
+     WC_WHIP = 14,
+     WC_COUNT = 15
+ };
+ 
++/* Weapon class enum moved from core.c to allow render.c to reference WC_1HSWORD */
++
+ typedef struct {
+     uint16_t id;
+     uint8_t kind;        /* RO_ITEM_WEAPON or RO_ITEM_ARMOR */
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -1,10 +1,6 @@
+-enum {
+-    WC_NONE = 0,
+-    WC_DAGGER = 1,
+-    WC_1HSWORD = 2,
+-    WC_2HSWORD = 3,
+-    WC_1HSPEAR = 4,
+-    WC_2HSPEAR = 5,
+-    WC_AXE = 6,
+-    WC_ROD = 7,
+-    WC_BOW = 8,
+-    WC_KATAR = 9,
+-    WC_MACE = 10,
+-    WC_BOOK = 11,
+-    WC_KNUCKLE = 12,
+-    WC_INSTRUMENT = 13,
+-    WC_WHIP = 14,
+-    WC_COUNT = 15
+-};
+ 
+ #define JM_NONOV (JM_ALL & ~JB(RO_JOB_NOVICE))
+ #define JM_DAGGER (JM_NOV | JM_SWO | JM_MAG | JM_ARC | JM_MER | JM_THI | JM_KNI | JB(RO_JOB_NINJA) | JB(RO_JOB_SOUL_LINKER))
+ #define JM_1HSWORD (JM_NOV | JM_SWO | JM_MER | JM_THI | JM_KNI)
+--- a/engine/render.c
++++ b/engine/render.c
+@@ -1,5 +1,15 @@
++#include "core.h"
++
++static int player_attack_group(int job_id, int weapon_class) {
++    if (job_id == RO_JOB_NOVICE && weapon_class == WC_1HSWORD) {
++        return 11;
++    }
++    return 10;
++}
++
+ /* Authentic RO 8-direction weapon Z-order: when facing away (NW=3, N=4, NE=5) and not swinging,
+  * the weapon held in front of the torso draws behind the body; otherwise it draws in front. */
+ static int weapon_behind_body(int facing, int group) {
+-    if (group == 10) return 0;
++    if (group == 10 || group == 11) return 0;
+     int rd = RO_DIR[facing & 7];
+     return (rd == 3 || rd == 4 || rd == 5) ? 1 : 0;
+ }
+@@ -10,7 +20,7 @@
+         } else {
+             int attacking = p->attack_cd > 28;
+-            int group = attacking ? 10 : r->moving[w->n_mons] ? 1 : 0;
++            int group = attacking ? player_attack_group(p->job_id, ro_item_weapon_class(p->weapon_id)) : r->moving[w->n_mons] ? 1 : 0;
+             /* walk frames advance with the distance covered: the act's 75 ms frames were timed for 6 px a tick */
+             int pt = attacking ? (40 - p->attack_cd) * RO_TICK_MS
+                                : (int)((float)t_ms * (p->running ? RO_RUN_PX : RO_WALK_PX) / 6.0f);

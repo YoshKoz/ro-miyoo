@@ -1,0 +1,174 @@
+diff --git a/engine/test_content.c b/engine/test_content.c
+index 61ca4cfb2ea6bace8c40a30227d903593730f053..f9ee39904d31e1c52d2e27e642ad7e8e3bc12857 100644
+--- a/engine/test_content.c
++++ b/engine/test_content.c
+@@ -10,6 +10,12 @@
+ #include <string.h>
+ 
+ #include "assets.h"
++
++extern int ro_rpak_read_header(const uint8_t hdr[12], long file_len, uint32_t *out_n_blobs);
++extern int ro_rpak_parse_entry(const uint8_t ent[16], long file_len,
++                               uint64_t *out_off, uint32_t *out_sz, uint16_t *out_w, uint16_t *out_h);
++extern int ro_rdpx_parse(const uint8_t *b, long len, const RoDecMeta *meta,
++                         uint32_t **out_off, uint32_t **out_ids, uint32_t *out_n_ids);
+ #include "audio.h"
+ #include "core.h"
+ #include "npcvm.h"
+@@ -155,12 +161,48 @@ static void start_and_assets(void) {
+         RoDecMeta d;
+         int decor_ok = 1;
+         if (b && ro_rdec_parse(b, len, RO_MAX_MAP_W * 2, RO_MAX_MAP_H * 2, &d)) {
+-            for (int i = 0; i < d.n_types; i++) {
+-                /* same naming as render.c: 8- and 16-view types ship one PNG per view */
+-                for (int v = 0; v < d.t[i].views; v++) {
+-                    if (d.t[i].views > 1) snprintf(path, sizeof path, "assets/decor/%s/%d-%d.png", MAPS[k], i, v);
+-                    else snprintf(path, sizeof path, "assets/decor/%s/%d.png", MAPS[k], i);
+-                    if (!exists(path)) { printf("  %s decor type %d: %s missing\n", MAPS[k], i, path); decor_ok = 0; }
++            char rdpx_path[300];
++            snprintf(rdpx_path, sizeof rdpx_path, "assets/decor/%s.rdpx", MAPS[k]);
++            if (exists(rdpx_path) && exists("assets/decor/shared.rpak")) {
++                long rlen = 0;
++                uint8_t *rb = (uint8_t *)ro_slurp(rdpx_path, &rlen);
++                uint32_t *offs = NULL, *ids = NULL, n_ids = 0;
++                FILE *pf = fopen("assets/decor/shared.rpak", "rb");
++                long plen = -1;
++                uint8_t phdr[12];
++                uint32_t nb = 0;
++                if (pf && fseek(pf, 0, SEEK_END) == 0) plen = ftell(pf);
++                if (!rb || !ro_rdpx_parse(rb, rlen, &d, &offs, &ids, &n_ids) || !pf || plen < 12 ||
++                    fseek(pf, 0, SEEK_SET) != 0 || fread(phdr, 1, 12, pf) != 12 ||
++                    !ro_rpak_read_header(phdr, plen, &nb)) {
++                    printf("  %s: packed RPK1/RDPX header invalid\n", MAPS[k]);
++                    decor_ok = 0;
++                } else {
++                    for (int i = 0; i < d.n_types && decor_ok; i++) {
++                        for (int v = 0; v < d.t[i].views && decor_ok; v++) {
++                            uint32_t bid = ids[offs[i] + (uint32_t)v];
++                            uint8_t ent[16];
++                            uint64_t eoff = 0; uint32_t esz = 0; uint16_t ew = 0, eh = 0;
++                            if (bid >= nb || fseek(pf, 12L + (long)bid * 16L, SEEK_SET) != 0 ||
++                                fread(ent, 1, 16, pf) != 16 ||
++                                !ro_rpak_parse_entry(ent, plen, &eoff, &esz, &ew, &eh) ||
++                                ew != d.t[i].w || eh != d.t[i].h) {
++                                printf("  %s: packed decor type %d view %d invalid\n", MAPS[k], i, v);
++                                decor_ok = 0;
++                            }
++                        }
++                    }
++                }
++                if (pf) fclose(pf);
++                free(offs); free(ids); free(rb);
++            } else {
++                for (int i = 0; i < d.n_types; i++) {
++                    /* same naming as render.c: 8- and 16-view types ship one PNG per view */
++                    for (int v = 0; v < d.t[i].views; v++) {
++                        if (d.t[i].views > 1) snprintf(path, sizeof path, "assets/decor/%s/%d-%d.png", MAPS[k], i, v);
++                        else snprintf(path, sizeof path, "assets/decor/%s/%d.png", MAPS[k], i);
++                        if (!exists(path)) { printf("  %s decor type %d: %s missing\n", MAPS[k], i, path); decor_ok = 0; }
++                    }
+                 }
+             }
+             ro_rdec_free(&d);
+diff --git a/tools/ro_npc.py b/tools/ro_npc.py
+index bc29400c08d326e89548dcd73c22a62feebc8985..52121b4c065e97040febf9f8d89f2c8a3715e560 100644
+--- a/tools/ro_npc.py
++++ b/tools/ro_npc.py
+@@ -1435,7 +1435,27 @@ def collect(env, maps):
+     return sources, placed
+ 
+ 
+-def compile_map(env, m, height, placed, sources):
++def snap_walkable(w: int, h: int, cells: bytes, x: int, y: int, max_r: int = 8):
++    """If (x, y) is non-walkable in the .rmap grid, snap deterministically to the nearest walkable cell."""
++    if 0 <= x < w and 0 <= y < h and cells[y * w + x] == 0:
++        return x, y
++    best = None
++    for r in range(1, max_r + 1):
++        for dy in range(-r, r + 1):
++            for dx in range(-r, r + 1):
++                if max(abs(dx), abs(dy)) != r:
++                    continue
++                nx, ny = x + dx, y + dy
++                if 0 <= nx < w and 0 <= ny < h and cells[ny * w + nx] == 0:
++                    cand = (dx * dx + dy * dy, ny, nx)
++                    if best is None or cand < best:
++                        best = cand
++        if best is not None:
++            return best[2], best[1]
++    return x, y
++
++
++def compile_map(env, m, height, placed, sources, grid=None):
+     code = Code()
+     code.s("")                          # string 0 = ""
+     env.code, env.fn_addr, env.fn_wait = code, {}, []
+@@ -1490,7 +1510,11 @@ def compile_map(env, m, height, placed, sources):
+         if not 0 <= y < height:
+             skipped.append((where, f"y {y} outside the map"))
+             continue
+-        npcs.append((x, height - 1 - y, d & 7, code.s(name), code.s(spr) if spr else NONE16,
++        ey = height - 1 - y
++        if spr and grid is not None:
++            gw, gh, gcells = grid
++            x, ey = snap_walkable(gw, gh, gcells, x, ey)
++        npcs.append((x, ey, d & 7, code.s(name), code.s(spr) if spr else NONE16,
+                      xs, ys, mark, on_init, on_touch))
+     return code, npcs, skipped, sprites
+ 
+@@ -1508,11 +1532,18 @@ def write_rnpc(path: Path, code: Code, npcs):
+     path.write_bytes(bytes(out))
+ 
+ 
+-def rmap_size(conv: Path, m: str):
++def rmap_info(conv: Path, m: str):
+     b = (conv / "maps" / f"{m}.rmap").read_bytes()
+     if b[:4] != b"RMAP":
+         raise SystemExit(f"{m}.rmap: not an RMAP file")
+-    return struct.unpack_from("<HH", b, 4)
++    w, h = struct.unpack_from("<HH", b, 4)
++    cells = b[8:8 + w * h] if len(b) >= 8 + w * h else None
++    return w, h, cells
++
++
++def rmap_size(conv: Path, m: str):
++    w, h, _ = rmap_info(conv, m)
++    return w, h
+ 
+ 
+ def main(argv=None):
+@@ -1537,8 +1568,12 @@ def main(argv=None):
+     all_sprites = set()
+     total_npc = total_skip = 0
+     for m in maps:
+-        h = 0x7FFF if a.check else rmap_size(a.conv, m)[1]
+-        code, npcs, skipped, sprites = compile_map(env, m, h, placed, sources)
++        if a.check:
++            h, grid = 0x7FFF, None
++        else:
++            gw, h, gcells = rmap_info(a.conv, m)
++            grid = (gw, h, gcells) if gcells is not None else None
++        code, npcs, skipped, sprites = compile_map(env, m, h, placed, sources, grid=grid)
+         if a.check:
+             report["maps"][m] = {"npcs": len(npcs), "skipped": len(skipped), "code_bytes": len(code.b)}
+             report["skipped"] += [{"map": m, "script": w, "why": why} for w, why in skipped]
+diff --git a/tools/test_ro_npc.py b/tools/test_ro_npc.py
+index 057d167c8c10658f35bf96c7f889a227f63eee7f..6a8558d4c480aa27481bd5a649c5993ff3c21c4a 100644
+--- a/tools/test_ro_npc.py
++++ b/tools/test_ro_npc.py
+@@ -476,6 +476,15 @@ class Language(unittest.TestCase):
+         self.assertEqual(dict(env.unsup), {})
+         self.assertGreater(len(code.b), 0)
+ 
++    def test_snap_walkable_moves_blocked_visible_npc_only(self):
++        # 5x5 grid: all blocked (1) except (2,3) and (4,4)
++        cells = bytearray([1] * 25)
++        cells[3 * 5 + 2] = 0
++        cells[4 * 5 + 4] = 0
++        self.assertEqual(ro_npc.snap_walkable(5, 5, bytes(cells), 2, 3), (2, 3))
++        self.assertEqual(ro_npc.snap_walkable(5, 5, bytes(cells), 2, 2), (2, 3))
++        self.assertEqual(ro_npc.snap_walkable(5, 5, bytes(cells), 3, 4), (4, 4))
++
+ 
+ _ENV = None
+ 

@@ -1,0 +1,842 @@
+diff --git a/engine/npcvm.c b/engine/npcvm.c
+index ea3e4eeab3eef0ec0b929abda89f2d6505ee4c14..aa85eb4f31ba6c232747805fb25991367f4a4613 100644
+--- a/engine/npcvm.c
++++ b/engine/npcvm.c
+@@ -6,6 +6,7 @@
+ #include <stdarg.h>
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <ctype.h>
+ #include <string.h>
+ 
+ #define VM_STACK 256
+@@ -38,7 +39,15 @@ enum {
+     C_SPECIALEFFECT, C_SPECIALEFFECT2, C_CUTIN, C_SOUNDEFFECT, C_MISCEFFECT, C_MAPANNOUNCE, C_ANNOUNCE, C_MESSAGE,
+     C_DISPBOTTOM, C_VIEWPOINT, C_GETITEMNAME, C_COMPARE,
+     C_SC_START, C_SC_END, C_GETITEM2, C_DELITEM2, C_COUNTITEM2, C_ITEMSKILL,
+-    C_MONSTER, C_KILLMONSTER, C_MOBCOUNT, C_GETLOOK, C_SETLOOK, C_NPCTALK, C_SLEEP2, C_COUNT
++    C_MONSTER, C_KILLMONSTER, C_MOBCOUNT, C_GETLOOK, C_SETLOOK, C_NPCTALK, C_SLEEP2,
++    C_CLOSE3, C_BASICSKILLCHECK, C_GETBATTLEFLAG, C_DISABLE_ITEMS, C_ENABLE_ITEMS,
++    C_GETGMLEVEL, C_GETGROUPID, C_GETPARTNERID, C_GETD, C_SETD, C_DONPCEVENT,
++    C_INITNPCTIMER, C_STOPNPCTIMER, C_STARTNPCTIMER, C_GETNPCTIMER, C_DELETEARRAY, C_INPUT,
++    C_STRTOUPPER, C_STRLOWER, C_GETSTRLEN, C_CHARAT, C_POW, C_MIN, C_MAX,
++    C_CHECKOPTION, C_SETOPTION, C_GETNPCID, C_CHECKVENDING, C_CHECKCHATTING,
++    C_GETEQUIPCARDID, C_GETEQUIPCARDCNT, C_GETITEMSLOTS, C_SKILL,
++    C_IMPLODE, C_GETMAPXY, C_LOGMES,
++    C_COUNT
+ };
+ static const char *const CMD_NAMES[C_COUNT] = {
+     "mes", "next", "close", "close2", "select", "prompt", "menu", "warp", "strcharinfo", "countitem", "delitem",
+@@ -52,6 +61,13 @@ static const char *const CMD_NAMES[C_COUNT] = {
+     "dispbottom", "viewpoint", "getitemname", "compare",
+     "sc_start", "sc_end", "getitem2", "delitem2", "countitem2", "itemskill",
+     "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
++    "close3", "basicskillcheck", "getbattleflag", "disable_items", "enable_items",
++    "getgmlevel", "getgroupid", "getpartnerid", "getd", "setd", "donpcevent",
++    "initnpctimer", "stopnpctimer", "startnpctimer", "getnpctimer", "deletearray", "input",
++    "strtoupper", "strtolower", "getstrlen", "charat", "pow", "min", "max",
++    "checkoption", "setoption", "getnpcid", "checkvending", "checkchatting",
++    "getequipcardid", "getequipcardcnt", "getitemslots", "skill",
++    "implode", "getmapxy", "logmes",
+ };
+ 
+ struct RoNpcVm {
+@@ -84,6 +100,16 @@ struct RoNpcVm {
+     char warp_map[RO_NAME_LEN];
+     int warp_x, warp_y, warp_pending;
+     int storage_pending;           /* openstorage requested; UI opens RO_UI_STORAGE once dialog closes */
++    /* per-NPC timers (allocated alongside vm->npc) */
++    uint8_t *npc_timer_on;
++    int *npc_timer_start_ms;
++    int *npc_timer_elapsed_ms;
++    /* pending input() target while waiting on RO_VM_MENU */
++    int input_scope, input_idx, input_has_min, input_min;
++    char input_name[VM_NAME];
++    int input_vals[RO_VM_CHOICES];
++    /* script option bitmask (checkoption / setoption) */
++    int script_option;
+     /* variables */
+     Var vars[VM_VARS];
+     int n_vars;
+@@ -131,7 +157,9 @@ void ro_vm_unload(RoNpcVm *vm) {
+     if (!vm) return;
+     ro_vm_abort(vm);
+     free(vm->blob); free(vm->strbuf); free(vm->str); free(vm->cmd); free(vm->npc);
++    free(vm->npc_timer_on); free(vm->npc_timer_start_ms); free(vm->npc_timer_elapsed_ms);
+     vm->blob = NULL; vm->strbuf = NULL; vm->str = NULL; vm->cmd = NULL; vm->npc = NULL;
++    vm->npc_timer_on = NULL; vm->npc_timer_start_ms = NULL; vm->npc_timer_elapsed_ms = NULL;
+     vm->code = NULL; vm->code_len = 0; vm->n_str = vm->n_npc = 0;
+     drop_vars(vm, RO_VS_NPC, 0, 1);
+ }
+@@ -218,7 +246,10 @@ int ro_vm_load_mem(RoNpcVm *vm, const uint8_t *b, long len) {
+     p += 2;
+     if (p + 25L * nn != len) goto bad;
+     vm->npc = (RoScriptNpc *)calloc((size_t)nn + 1, sizeof *vm->npc);
+-    if (!vm->npc) goto bad;
++    vm->npc_timer_on = (uint8_t *)calloc((size_t)nn + 1, sizeof *vm->npc_timer_on);
++    vm->npc_timer_start_ms = (int *)calloc((size_t)nn + 1, sizeof *vm->npc_timer_start_ms);
++    vm->npc_timer_elapsed_ms = (int *)calloc((size_t)nn + 1, sizeof *vm->npc_timer_elapsed_ms);
++    if (!vm->npc || !vm->npc_timer_on || !vm->npc_timer_start_ms || !vm->npc_timer_elapsed_ms) goto bad;
+     for (int i = 0; i < nn; i++, p += 25) {
+         RoScriptNpc *n = &vm->npc[i];
+         n->x = (int)rd16(b + p); n->y = (int)rd16(b + p + 2); n->dir = b[p + 4] & 7;
+@@ -510,6 +541,140 @@ static void show_npc(RoWorld *w, const char *name, int hidden) {
+ static int quest_get(RoNpcVm *vm, int id) { return ro_vm_get_int(vm, RO_VS_CHAR, "__quest", id); }
+ static void quest_set(RoNpcVm *vm, int id, int st) { ro_vm_set_int(vm, RO_VS_CHAR, "__quest", id, st); }
+ 
++/* Parse a dynamic variable specification for getd()/setd(), e.g. ".@foo[2]", "bar$", "#acct". */
++static int parse_dyn_var(const char *spec, int *scope, char *name, size_t nsz, int *idx) {
++    if (!spec || !spec[0] || nsz < 2) return 0;
++    const char *p = spec;
++    int sc = RO_VS_CHAR;
++    if (p[0] == '.' && p[1] == '@') { sc = RO_VS_LOCAL; p += 2; }
++    else if (p[0] == '$' && p[1] == '@') { sc = RO_VS_GTEMP; p += 2; }
++    else if (p[0] == '#' && p[1] == '#') { sc = RO_VS_ACCOUNT; p += 2; }
++    else if (p[0] == '.') { sc = RO_VS_NPC; p += 1; }
++    else if (p[0] == '$') { sc = RO_VS_GLOBAL; p += 1; }
++    else if (p[0] == '@') { sc = RO_VS_TEMP; p += 1; }
++    else if (p[0] == '#') { sc = RO_VS_ACCOUNT; p += 1; }
++    else if (p[0] == '\'') { sc = RO_VS_NPC; p += 1; }
++    const char *br = strchr(p, '[');
++    size_t len = br ? (size_t)(br - p) : strlen(p);
++    if (len == 0 || len >= nsz) return 0;
++    for (size_t i = 0; i < len; i++) name[i] = (char)tolower((unsigned char)p[i]);
++    name[len] = 0;
++    int ix = 0;
++    if (br) {
++        char *endp = NULL;
++        long v = strtol(br + 1, &endp, 10);
++        if (!endp || *endp != ']' || v < 0) return 0;
++        ix = (int)v;
++    }
++    *scope = sc;
++    *idx = ix;
++    return 1;
++}
++
++static int resolve_timer_npc(const RoNpcVm *vm, const char *name) {
++    if (!vm) return -1;
++    if (name && name[0]) return ro_vm_npc_find(vm, name);
++    return vm->talker >= 0 && vm->talker < vm->n_npc ? vm->talker : -1;
++}
++
++static void implode_array(RoNpcVm *vm, int scope, const char *name, const char *sep, Val *res) {
++    int owner = owner_of(vm, scope);
++    int max_idx = -1;
++    for (int i = 0; i < vm->n_vars; i++) {
++        const Var *v = &vm->vars[i];
++        if (v->scope == scope && v->owner == owner && strcmp(v->name, name) == 0 && v->idx > max_idx)
++            max_idx = v->idx;
++    }
++    char out[RO_VM_STR];
++    size_t pos = 0;
++    size_t slen = strlen(sep);
++    out[0] = 0;
++    for (int ix = 0; ix <= max_idx; ix++) {
++        if (ix > 0 && slen > 0 && pos + slen < sizeof out) {
++            memcpy(out + pos, sep, slen);
++            pos += slen;
++        }
++        Val elem;
++        var_read(vm, scope, name, ix, &elem);
++        char tmp[16];
++        const char *es = as_str(&elem, tmp, sizeof tmp);
++        size_t el = strlen(es);
++        if (pos + el >= sizeof out) el = sizeof out - 1 - pos;
++        if (el > 0) {
++            memcpy(out + pos, es, el);
++            pos += el;
++        }
++    }
++    out[pos] = 0;
++    set_str(res, out);
++}
++
++static void delete_array_elems(RoNpcVm *vm, int scope, const char *name, int start, int count) {
++    if (start < 0 || count == 0) return;
++    int owner = owner_of(vm, scope);
++    int k = 0;
++    for (int i = 0; i < vm->n_vars; i++) {
++        Var v = vm->vars[i];
++        if (v.scope == scope && v.owner == owner && strcmp(v.name, name) == 0 && v.idx >= start) {
++            if (count < 0 || v.idx < start + count) continue;
++            v.idx -= count;
++        }
++        vm->vars[k++] = v;
++    }
++    vm->n_vars = k;
++}
++
++static void open_input_menu(RoNpcVm *vm, int scope, const char *name, int idx, int has_min, int minv, int has_max, int maxv) {
++    int cand[6], nc = 0;
++    if (has_min && has_max && maxv >= minv) {
++        if (minv <= 1 && maxv >= 10) {
++            cand[nc++] = 1; cand[nc++] = 5; cand[nc++] = 10; cand[nc++] = maxv;
++        } else {
++            cand[nc++] = minv;
++            if (maxv - minv >= 2) cand[nc++] = minv + (maxv - minv) / 2;
++            cand[nc++] = maxv;
++        }
++    } else if (has_min) {
++        cand[nc++] = minv;
++        cand[nc++] = minv + 1;
++        cand[nc++] = minv + 5;
++    } else if (has_max && maxv >= 1) {
++        cand[nc++] = 1;
++        if (maxv >= 5) cand[nc++] = 5;
++        if (maxv >= 10) cand[nc++] = 10;
++        cand[nc++] = maxv;
++    } else {
++        cand[nc++] = 1; cand[nc++] = 5; cand[nc++] = 10;
++    }
++    vm->n_choices = 0;
++    for (int i = 0; i < nc && vm->n_choices < RO_VM_CHOICES - 1; i++) {
++        int dup = 0;
++        for (int j = 0; j < vm->n_choices; j++) if (vm->input_vals[j] == cand[i]) dup = 1;
++        if (dup) continue;
++        snprintf(vm->choices[vm->n_choices], RO_VM_STR, "%d", cand[i]);
++        vm->input_vals[vm->n_choices] = cand[i];
++        vm->choice_num[vm->n_choices] = vm->n_choices + 1;
++        vm->choice_arg[vm->n_choices] = vm->n_choices + 1;
++        vm->n_choices++;
++    }
++    int has_zero = 0;
++    for (int j = 0; j < vm->n_choices; j++) if (vm->input_vals[j] == 0) has_zero = 1;
++    if (!has_zero && vm->n_choices < RO_VM_CHOICES) {
++        snprintf(vm->choices[vm->n_choices], RO_VM_STR, "0 (Cancel)");
++        vm->input_vals[vm->n_choices] = 0;
++        vm->choice_num[vm->n_choices] = vm->n_choices + 1;
++        vm->choice_arg[vm->n_choices] = vm->n_choices + 1;
++        vm->n_choices++;
++    }
++    vm->input_scope = scope;
++    vm->input_idx = idx;
++    vm->input_has_min = has_min;
++    vm->input_min = minv;
++    snprintf(vm->input_name, sizeof vm->input_name, "%.*s", (int)(sizeof vm->input_name - 1), name);
++    vm->state = RO_VM_MENU;
++    vm->wait_kind = C_INPUT;
++}
++
+ static void open_menu(RoNpcVm *vm, Val *args, int argc, int kind) {
+     vm->n_choices = 0;
+     int num = 0;
+@@ -552,7 +717,7 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+         vm->state = RO_VM_NEXT;
+         vm->wait_kind = c;
+         return 0;
+-    case C_CLOSE: case C_CLOSE2:
++    case C_CLOSE: case C_CLOSE2: case C_CLOSE3:
+         vm->state = RO_VM_CLOSE;
+         vm->wait_kind = c;
+         return 0;
+@@ -661,12 +826,23 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+         return 1;
+     }
+     case C_GETSKILLLV: {
+-        /* Basic Skill is always complete (Lv 9); Bash tracks p->bash_lv; other unlearned skills report 0. */
++        /* Basic Skill is always complete (Lv 9); Bash tracks p->bash_lv; quest-granted skills via skill() track in VM vars. */
+         const char *s = ARGS(0);
+         int id = argc && !args[0].s ? ARGI(0) : -1;
+         if (id == 1 || strcmp(s, "NV_BASIC") == 0) set_int(res, 9);
+         else if (id == 5 || strcmp(s, "SM_BASH") == 0) set_int(res, p->bash_lv);
+-        else set_int(res, 0);
++        else {
++            char kbuf[VM_NAME];
++            if (id > 0) snprintf(kbuf, sizeof kbuf, "__sk_%d", id);
++            else {
++                size_t l = strlen(s);
++                if (l > VM_NAME - 6) l = VM_NAME - 6;
++                memcpy(kbuf, "__sk_", 5);
++                for (size_t i = 0; i < l; i++) kbuf[5 + i] = (char)tolower((unsigned char)s[i]);
++                kbuf[5 + l] = 0;
++            }
++            set_int(res, ro_vm_get_int(vm, RO_VS_CHAR, kbuf, 0));
++        }
+         return 1;
+     }
+     case C_CHECKQUEST: {
+@@ -973,6 +1149,274 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+         return 1;
+     case C_SLEEP2:
+         return 1;
++    case C_BASICSKILLCHECK:
++        set_int(res, 1); /* pre-renewal basic_skill_check enabled (NV_BASIC reports Lv 9) */
++        return 1;
++    case C_GETBATTLEFLAG: {
++        const char *f = ARGS(0);
++        if (strcmp(f, "feature.refineui") == 0) set_int(res, 0);
++        else if (strcmp(f, "basic_skill_check") == 0) set_int(res, 1);
++        else if (strcmp(f, "max_lv") == 0) set_int(res, RO_MAX_LEVEL);
++        else if (strcmp(f, "base_exp_rate") == 0 || strcmp(f, "job_exp_rate") == 0 ||
++                 strcmp(f, "item_rate_common") == 0 || strcmp(f, "item_rate_heal") == 0 ||
++                 strcmp(f, "item_rate_use") == 0 || strcmp(f, "item_rate_equip") == 0 ||
++                 strcmp(f, "item_rate_card") == 0) set_int(res, 100);
++        else set_int(res, 0);
++        return 1;
++    }
++    case C_DISABLE_ITEMS: case C_ENABLE_ITEMS:
++        return 1;
++    case C_GETGMLEVEL: case C_GETGROUPID:
++        set_int(res, 0); /* normal single-player character */
++        return 1;
++    case C_GETPARTNERID:
++        set_int(res, 0); /* no online marriage partner offline */
++        return 1;
++    case C_GETD: {
++        int sc = 0, ix = 0;
++        char vname[VM_NAME];
++        if (parse_dyn_var(ARGS(0), &sc, vname, sizeof vname, &ix))
++            var_read(vm, sc, vname, ix, res);
++        else
++            set_int(res, 0);
++        return 1;
++    }
++    case C_SETD: {
++        int sc = 0, ix = 0;
++        char vname[VM_NAME];
++        if (argc >= 2 && parse_dyn_var(ARGS(0), &sc, vname, sizeof vname, &ix)) {
++            var_write(vm, sc, vname, ix, &args[1]);
++            *res = args[1];
++        }
++        return 1;
++    }
++    case C_DONPCEVENT:
++        return 1; /* offline fire-and-forget cross-NPC label trigger */
++    case C_LOGMES:
++        return 1; /* offline server-log no-op */
++    case C_INITNPCTIMER: {
++        int ni = resolve_timer_npc(vm, argc >= 1 && args[0].s ? ARGS(0) : NULL);
++        if (ni >= 0) {
++            vm->npc_timer_on[ni] = 1;
++            vm->npc_timer_elapsed_ms[ni] = 0;
++            vm->npc_timer_start_ms[ni] = (int)(w->tick * RO_TICK_MS);
++        }
++        return 1;
++    }
++    case C_STOPNPCTIMER: {
++        int ni = resolve_timer_npc(vm, argc >= 1 && args[0].s ? ARGS(0) : NULL);
++        if (ni >= 0 && vm->npc_timer_on[ni]) {
++            int now = (int)(w->tick * RO_TICK_MS);
++            if (now > vm->npc_timer_start_ms[ni]) vm->npc_timer_elapsed_ms[ni] += now - vm->npc_timer_start_ms[ni];
++            vm->npc_timer_on[ni] = 0;
++        }
++        return 1;
++    }
++    case C_STARTNPCTIMER: {
++        int ni = resolve_timer_npc(vm, argc >= 1 && args[0].s ? ARGS(0) : NULL);
++        if (ni >= 0 && !vm->npc_timer_on[ni]) {
++            vm->npc_timer_on[ni] = 1;
++            vm->npc_timer_start_ms[ni] = (int)(w->tick * RO_TICK_MS);
++        }
++        return 1;
++    }
++    case C_GETNPCTIMER: {
++        int mode = ARGI(0);
++        int ni = resolve_timer_npc(vm, argc >= 2 && args[1].s ? ARGS(1) : NULL);
++        if (ni < 0) { set_int(res, 0); return 1; }
++        if (mode == 0) {
++            int ms = vm->npc_timer_elapsed_ms[ni];
++            if (vm->npc_timer_on[ni]) {
++                int now = (int)(w->tick * RO_TICK_MS);
++                if (now > vm->npc_timer_start_ms[ni]) ms += now - vm->npc_timer_start_ms[ni];
++            }
++            set_int(res, ms);
++        } else if (mode == 1) {
++            set_int(res, vm->npc_timer_on[ni] ? 1 : 0);
++        } else {
++            set_int(res, 0);
++        }
++        return 1;
++    }
++    case C_DELETEARRAY:
++        if (argc == 4 && args[1].s) {
++            int sc = ARGI(0);
++            if (sc >= 0 && sc < RO_VS_COUNT)
++                delete_array_elems(vm, sc, ARGS(1), ARGI(2), ARGI(3));
++        }
++        return 1;
++    case C_INPUT:
++        if (argc == 8 && args[1].s) {
++            int sc = ARGI(0), ix = ARGI(2), is_str = ARGI(3);
++            if (is_str) {
++                Val empty;
++                set_str(&empty, "");
++                if (sc >= 0 && sc < RO_VS_COUNT) var_write(vm, sc, ARGS(1), ix, &empty);
++                set_int(res, 0);
++                return 1;
++            }
++            open_input_menu(vm, sc, ARGS(1), ix, ARGI(4), ARGI(5), ARGI(6), ARGI(7));
++            return 0;
++        }
++        set_int(res, 0); /* pre-compiled .rnpc fallback: leaves target at 0 so cancel paths terminate cleanly */
++        return 1;
++    case C_STRTOUPPER: case C_STRLOWER: {
++        const char *s = ARGS(0);
++        char out[RO_VM_STR];
++        size_t i = 0;
++        for (; s[i] && i + 1 < sizeof out; i++)
++            out[i] = c == C_STRTOUPPER ? (char)toupper((unsigned char)s[i]) : (char)tolower((unsigned char)s[i]);
++        out[i] = 0;
++        set_str(res, out);
++        return 1;
++    }
++    case C_GETSTRLEN:
++        set_int(res, (int)strlen(ARGS(0)));
++        return 1;
++    case C_CHARAT: {
++        const char *s = ARGS(0);
++        int ix = ARGI(1);
++        size_t l = strlen(s);
++        if (ix >= 0 && (size_t)ix < l) {
++            char ch[2] = { s[ix], 0 };
++            set_str(res, ch);
++        } else {
++            set_str(res, "");
++        }
++        return 1;
++    }
++    case C_POW: {
++        int base = ARGI(0), exp = ARGI(1);
++        if (exp < 0) { set_int(res, 0); return 1; }
++        int64_t r = 1, b = base;
++        int e = exp > 30 ? 30 : exp;
++        while (e > 0) {
++            if (e & 1) r *= b;
++            b *= b;
++            e >>= 1;
++        }
++        set_int(res, (int)r);
++        return 1;
++    }
++    case C_MIN: case C_MAX: {
++        if (argc <= 0) { set_int(res, 0); return 1; }
++        int best = ARGI(0);
++        for (int k = 1; k < argc; k++) {
++            int v = ARGI(k);
++            if (c == C_MIN ? v < best : v > best) best = v;
++        }
++        set_int(res, best);
++        return 1;
++    }
++    case C_CHECKOPTION:
++        set_int(res, (vm->script_option & ARGI(0)) ? 1 : 0);
++        return 1;
++    case C_SETOPTION: {
++        int flag = ARGI(0), on = argc >= 2 ? ARGI(1) : 1;
++        if (on) vm->script_option |= flag;
++        else vm->script_option &= ~flag;
++        return 1;
++    }
++    case C_GETNPCID: {
++        int ni = resolve_timer_npc(vm, argc >= 2 && args[1].s ? ARGS(1) : NULL);
++        set_int(res, ni >= 0 ? 100000 + ni : 0);
++        return 1;
++    }
++    case C_CHECKVENDING: case C_CHECKCHATTING:
++        set_int(res, 0);
++        return 1;
++    case C_GETEQUIPCARDID: {
++        int slot = ra_eqi_to_slot(ARGI(0)), cslot = ARGI(1);
++        if (cslot == 0 && slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) set_int(res, p->card_weapon);
++        else if (cslot == 0 && slot == RO_EQUIP_ARMOR && p->equip_armor > 0) set_int(res, p->card_armor);
++        else set_int(res, 0);
++        return 1;
++    }
++    case C_GETEQUIPCARDCNT: {
++        int slot = ra_eqi_to_slot(ARGI(0));
++        if (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) set_int(res, p->card_weapon > 0 ? 1 : 0);
++        else if (slot == RO_EQUIP_ARMOR && p->equip_armor > 0) set_int(res, p->card_armor > 0 ? 1 : 0);
++        else set_int(res, 0);
++        return 1;
++    }
++    case C_GETITEMSLOTS: {
++        int id = ARGI(0);
++        if (!ro_item_known(id)) { set_int(res, 0); return 1; }
++        int tp = ro_item_def(id)->type;
++        set_int(res, (tp == RO_ITEM_WEAPON || tp == RO_ITEM_ARMOR) ? 1 : 0);
++        return 1;
++    }
++    case C_SKILL: {
++        const char *s = ARGS(0);
++        int id = argc && !args[0].s ? ARGI(0) : -1;
++        int lv = ARGI(1);
++        if (lv < 0) lv = 0;
++        if (id == 5 || strcmp(s, "SM_BASH") == 0) {
++            if (lv > 10) lv = 10;
++            if (lv > p->bash_lv) p->bash_lv = lv;
++        } else {
++            char kbuf[VM_NAME];
++            if (id > 0) snprintf(kbuf, sizeof kbuf, "__sk_%d", id);
++            else {
++                size_t l = strlen(s);
++                if (l > VM_NAME - 6) l = VM_NAME - 6;
++                memcpy(kbuf, "__sk_", 5);
++                for (size_t i = 0; i < l; i++) kbuf[5 + i] = (char)tolower((unsigned char)s[i]);
++                kbuf[5 + l] = 0;
++            }
++            ro_vm_set_int(vm, RO_VS_CHAR, kbuf, 0, lv);
++        }
++        return 1;
++    }
++    case C_IMPLODE: {
++        if (argc == 3 && !args[0].s && args[1].s) {
++            int sc = ARGI(0);
++            const char *sep = ARGS(2);
++            if (sc >= 0 && sc < RO_VS_COUNT)
++                implode_array(vm, sc, ARGS(1), sep, res);
++            else
++                set_str(res, "");
++            return 1;
++        }
++        /* Legacy pre-compiled .rnpc fallback: args[0] is arr[0] value and args[1] is sep$. */
++        const char *first = ARGS(0);
++        const char *sep = argc >= 2 ? ARGS(1) : "";
++        if (first[0]) {
++            for (int i = 0; i < vm->n_vars; i++) {
++                const Var *v = &vm->vars[i];
++                if (v->idx == 0 && v->v.s && strcmp(v->v.str, first) == 0 && v->owner == owner_of(vm, v->scope)) {
++                    implode_array(vm, v->scope, v->name, sep, res);
++                    return 1;
++                }
++            }
++        }
++        set_str(res, first);
++        return 1;
++    }
++    case C_GETMAPXY: {
++        if (argc == 8 && args[1].s && args[3].s && args[5].s) {
++            int m_sc = ARGI(0), x_sc = ARGI(2), y_sc = ARGI(4), btype = ARGI(6);
++            const char *target = ARGS(7);
++            int h = w->map.h > 0 ? w->map.h : 1;
++            int out_x = (int)(p->pos.x / RO_TILE);
++            int out_y = h - 1 - (int)(p->pos.y / RO_TILE);
++            if (btype == 0x80) { /* BL_NPC */
++                int ni = resolve_timer_npc(vm, target[0] ? target : NULL);
++                if (ni < 0) { set_int(res, -1); return 1; }
++                out_x = vm->npc[ni].x;
++                out_y = h - 1 - vm->npc[ni].y;
++            }
++            Val mv, xv, yv;
++            set_str(&mv, w->map.name);
++            set_int(&xv, out_x);
++            set_int(&yv, out_y);
++            if (m_sc >= 0 && m_sc < RO_VS_COUNT) var_write(vm, m_sc, ARGS(1), 0, &mv);
++            if (x_sc >= 0 && x_sc < RO_VS_COUNT) var_write(vm, x_sc, ARGS(3), 0, &xv);
++            if (y_sc >= 0 && y_sc < RO_VS_COUNT) var_write(vm, y_sc, ARGS(5), 0, &yv);
++        }
++        set_int(res, 0); /* 0 = success in rAthena */
++        return 1;
++    }
+     }
+ #undef ARGI
+ #undef ARGS
+@@ -1110,7 +1554,8 @@ static int run(RoWorld *w) {
+             NEED(argc);
+             vm->sp -= argc;
+             Val *args = &vm->stack[vm->sp];
+-            if (op == RO_OP_UNSUP || vm->cmd[si] < 0) {
++            /* Allow commands newly added to CMD_NAMES to execute on pre-compiled .rnpc files too. */
++            if (vm->cmd[si] < 0) {
+                 if (!stop_unsupported(w, "%s", vm->str[si])) goto done;
+                 goto stopped;
+             }
+@@ -1227,6 +1672,13 @@ int ro_vm_resume(RoWorld *w, int choice) {
+         if (choice < 1 || choice > vm->n_choices) {
+             if (kind == C_PROMPT) set_int(&res, 255);
+             else { finish(w); return RO_VM_IDLE; }   /* cancelling a menu ends the script, as in the client */
++        } else if (kind == C_INPUT) {
++            int v = vm->input_vals[choice - 1];
++            Val dv;
++            set_int(&dv, v);
++            if (vm->input_scope >= 0 && vm->input_scope < RO_VS_COUNT)
++                var_write(vm, vm->input_scope, vm->input_name, vm->input_idx, &dv);
++            set_int(&res, (vm->input_has_min && v < vm->input_min) ? -1 : 0);
+         } else {
+             int num = vm->choice_num[choice - 1];
+             set_int(&res, kind == C_MENU ? vm->choice_arg[choice - 1] : num);
+@@ -1237,7 +1689,7 @@ int ro_vm_resume(RoWorld *w, int choice) {
+         vm->n_choices = 0;
+     } else {
+         vm->n_lines = 0;   /* next / close clear the window */
+-        if (st == RO_VM_CLOSE && (vm->end_after_close || kind == C_CLOSE)) { finish(w); return RO_VM_IDLE; }
++        if (st == RO_VM_CLOSE && (vm->end_after_close || kind == C_CLOSE || kind == C_CLOSE3)) { finish(w); return RO_VM_IDLE; }
+     }
+     if (vm->sp >= VM_STACK) { finish(w); return RO_VM_IDLE; }
+     vm->stack[vm->sp++] = res;
+diff --git a/engine/test_npcvm.c b/engine/test_npcvm.c
+index 8181aa46bc37651e22ecc6a1f0fb56118b6f3a14..999f76eb04d90ea7ae317b4fddabbc7541a8d251 100644
+--- a/engine/test_npcvm.c
++++ b/engine/test_npcvm.c
+@@ -226,6 +226,43 @@ int main(int argc, char **argv) {
+         CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "LongGuideMenu returns to idle after close");
+     }
+ 
++    /* Pre-renewal VM commands end-to-end (extmap: PreReProbe & InputNpc) */
++    {
++        CHECK(ro_world_goto(&w, "extmap", 4, 8) == 1 && ro_vm_npc_count(w.vm) == 2,
++              "extmap loads with PreReProbe and InputNpc");
++        /* Equip a sword + card so getequipcardid/getequipcardcnt can be verified live */
++        RO_PL(&w)->equip_weapon = 1101;
++        RO_PL(&w)->card_weapon = 4001;
++        ro_vm_start(&w, 0, RO_EV_CLICK);
++        CHECK(ro_vm_state(w.vm) == RO_VM_NEXT, "PreReProbe runs through extended commands to next");
++        CHECK(line_is(&w, 0, "flags 1 0 99 0 0 0"), "basicskillcheck/getbattleflag/getgmlevel/getpartnerid values");
++        CHECK(line_is(&w, 1, "dyn 42 Ro 2 alpha:delta"), "setd/getd, deletearray shift, and implode join");
++        CHECK(line_is(&w, 2, "xy extmap:4,11 npc:6,7"), "getmapxy reports player and NPC coordinates");
++        CHECK(line_is(&w, 3, "str ABC xyz 5 O"), "strtoupper/strtolower/getstrlen/charat");
++        CHECK(line_is(&w, 4, "math 32 3 9 opt=1 sk=1"), "pow/min/max, setoption/checkoption, skill/getskilllv");
++        CHECK(line_is(&w, 5, "misc 1 0 0 4001 1 1"), "getnpcid, checkvending/chatting, card id/cnt, getitemslots");
++        /* Advance world ticks while NPC timer runs, then resume through close3 */
++        RoInput idle_in = {0};
++        ro_tick(&w, &idle_in);
++        ro_tick(&w, &idle_in);
++        ro_vm_resume(&w, 0);
++        CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "timer 1 0 1"),
++              "initnpctimer/stopnpctimer/startnpctimer/getnpctimer track ticks and close3 waits for close");
++        ro_vm_resume(&w, 0);
++        CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "close3 terminates script cleanly on close");
++
++        /* InputNpc: controller-friendly numeric input picker writes chosen integer to .@qty */
++        ro_vm_start(&w, 1, RO_EV_CLICK);
++        CHECK(ro_vm_state(w.vm) == RO_VM_MENU && ro_vm_choices(w.vm) >= 3 &&
++              strcmp(ro_vm_choice(w.vm, 1), "5") == 0,
++              "input() opens controller-friendly menu with numeric options");
++        ro_vm_resume(&w, 2); /* picks "5" */
++        CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 1, "picked 5"),
++              "input() writes chosen value into target variable and resumes");
++        ro_vm_resume(&w, 0);
++        CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "InputNpc finishes cleanly");
++    }
++
+     ro_world_free(&w);
+     printf("%d/%d npcvm checks passed\n", checks - fails, checks);
+     return fails ? 1 : 0;
+diff --git a/tools/ro_npc.py b/tools/ro_npc.py
+index a0f22423b9959e7c9e1cc89abe020dae5d9cc975..72d550ce5ebaa47abe52c080cf3e62547f47e0af 100644
+--- a/tools/ro_npc.py
++++ b/tools/ro_npc.py
+@@ -70,6 +70,13 @@ VM_COMMANDS = {
+     "mapannounce", "announce", "message", "dispbottom", "viewpoint", "getitemname", "compare",
+     "sc_start", "sc_end", "getitem2", "delitem2", "countitem2", "itemskill",
+     "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
++    "close3", "basicskillcheck", "getbattleflag", "disable_items", "enable_items",
++    "getgmlevel", "getgroupid", "getpartnerid", "getd", "setd", "donpcevent",
++    "initnpctimer", "stopnpctimer", "startnpctimer", "getnpctimer", "deletearray", "input",
++    "strtoupper", "strtolower", "getstrlen", "charat", "pow", "min", "max",
++    "checkoption", "setoption", "getnpcid", "checkvending", "checkchatting",
++    "getequipcardid", "getequipcardcnt", "getitemslots", "skill",
++    "implode", "getmapxy", "logmes",
+ }
+ # Handled here, they never reach the VM as a command.
+ COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",
+@@ -282,7 +289,7 @@ class Compiler:
+         lw = w.lower()
+         kw = getattr(self, "kw_" + lw, None)
+         if kw and lw in ("if", "switch", "while", "for", "do", "goto", "break", "continue", "end", "return",
+-                        "function", "set", "setarray", "cleararray", "callfunc", "callsub", "menu", "close"):
++                        "function", "set", "setarray", "cleararray", "callfunc", "callsub", "menu", "close", "close3"):
+             kw()
+             return
+         assigns = self.peek(1)[1] in ASSIGN_OPS or self.at("[", 1)
+@@ -654,6 +661,14 @@ class Compiler:
+         self.c.op("POP")
+         self.c.op("END")
+ 
++    def kw_close3(self):
++        # close3 is rAthena's shorthand for close2 + clear cutin + end.
++        self.take()
++        self.expect(";")
++        self.c.op("CMD", ("H", self.c.s("close3")), ("B", 0))
++        self.c.op("POP")
++        self.c.op("END")
++
+     def kw_return(self):
+         self.take()
+         if self.at(";"):
+@@ -814,6 +829,88 @@ class Compiler:
+             if lv[0] != "var":
+                 raise CompileError(f"line {line}: getarraysize needs a variable")
+             self.c.op("ARRSIZE", ("H", self.c.s(lv[2])), ("B", lv[1]))
++        elif w == "deletearray":
++            lv = self.lvalue()
++            if lv[0] != "var":
++                raise CompileError(f"line {line}: deletearray needs a variable")
++            _, scope, name, idx = lv
++            self.c.op("PUSH_INT", ("i", scope))
++            self.c.op("PUSH_STR", ("H", self.c.s(name)))
++            if idx:
++                self.emit_index(idx)
++            else:
++                self.c.op("PUSH_INT", ("i", 0))
++            if self.at(","):
++                self.take()
++                self.expr()
++            else:
++                self.c.op("PUSH_INT", ("i", -1))
++            self.c.op("CMD", ("H", self.c.s("deletearray")), ("B", 4))
++        elif w == "input":
++            lv = self.lvalue()
++            if lv[0] != "var":
++                raise CompileError(f"line {line}: input needs a variable")
++            _, scope, name, idx = lv
++            self.c.op("PUSH_INT", ("i", scope))
++            self.c.op("PUSH_STR", ("H", self.c.s(name)))
++            if idx:
++                self.emit_index(idx)
++            else:
++                self.c.op("PUSH_INT", ("i", 0))
++            self.c.op("PUSH_INT", ("i", 1 if name.endswith("$") else 0))
++            if self.at(","):
++                self.take()
++                self.c.op("PUSH_INT", ("i", 1))
++                self.expr()
++            else:
++                self.c.op("PUSH_INT", ("i", 0))
++                self.c.op("PUSH_INT", ("i", 0))
++            if self.at(","):
++                self.take()
++                self.c.op("PUSH_INT", ("i", 1))
++                self.expr()
++            else:
++                self.c.op("PUSH_INT", ("i", 0))
++                self.c.op("PUSH_INT", ("i", 0))
++            self.c.op("CMD", ("H", self.c.s("input")), ("B", 8))
++        elif w == "implode":
++            lv = self.lvalue()
++            if lv[0] != "var":
++                raise CompileError(f"line {line}: implode needs an array variable")
++            _, scope, name, _ = lv
++            self.c.op("PUSH_INT", ("i", scope))
++            self.c.op("PUSH_STR", ("H", self.c.s(name)))
++            if self.at(","):
++                self.take()
++                self.expr()
++            else:
++                self.c.op("PUSH_STR", ("H", self.c.s("")))
++            self.c.op("CMD", ("H", self.c.s("implode")), ("B", 3))
++        elif w == "getmapxy":
++            lv_m = self.lvalue()
++            self.expect(",")
++            lv_x = self.lvalue()
++            self.expect(",")
++            lv_y = self.lvalue()
++            if lv_m[0] != "var" or lv_x[0] != "var" or lv_y[0] != "var":
++                raise CompileError(f"line {line}: getmapxy needs 3 variables")
++            self.c.op("PUSH_INT", ("i", lv_m[1]))
++            self.c.op("PUSH_STR", ("H", self.c.s(lv_m[2])))
++            self.c.op("PUSH_INT", ("i", lv_x[1]))
++            self.c.op("PUSH_STR", ("H", self.c.s(lv_x[2])))
++            self.c.op("PUSH_INT", ("i", lv_y[1]))
++            self.c.op("PUSH_STR", ("H", self.c.s(lv_y[2])))
++            if self.at(","):
++                self.take()
++                self.expr()
++            else:
++                self.c.op("PUSH_INT", ("i", 1))
++            if self.at(","):
++                self.take()
++                self.expr()
++            else:
++                self.c.op("PUSH_STR", ("H", self.c.s("")))
++            self.c.op("CMD", ("H", self.c.s("getmapxy")), ("B", 8))
+         elif w in ("set", "setarray", "cleararray", "goto", "end", "return", "jump_zero"):
+             raise CompileError(f"line {line}: {w} used as a value")
+         else:
+diff --git a/tools/test_ro_npc.py b/tools/test_ro_npc.py
+index ce3ba25a2ea92377f5ffdc411e888af07a74bf40..73d339d2a68d881a32590c4dc0090167819ae9b6 100644
+--- a/tools/test_ro_npc.py
++++ b/tools/test_ro_npc.py
+@@ -19,7 +19,12 @@ import ro_npc  # noqa: E402
+ SCRIPT_CPP = "".join(f"\tBUILDIN_DEF({c},\"*\"),\n" for c in [
+     "mes", "next", "close", "close2", "select", "menu", "warp", "strcharinfo", "countitem", "getitem", "setarray",
+     "getarraysize", "callfunc", "getarg", "return", "end", "goto", "guildopenstorage", "rand", "enablenpc", "disablenpc",
+-    "checkquest", "setquest", "completequest"]) + "\tBUILDIN_DEF2(__setr,\"set\",\"rv?\"),\n"
++    "checkquest", "setquest", "completequest", "close3", "basicskillcheck", "getbattleflag",
++    "disable_items", "enable_items", "getgmlevel", "getgroupid", "getpartnerid", "getd", "setd",
++    "donpcevent", "initnpctimer", "stopnpctimer", "startnpctimer", "getnpctimer", "deletearray",
++    "input", "implode", "getmapxy", "logmes", "strtoupper", "strtolower", "getstrlen", "charat",
++    "pow", "min", "max", "checkoption", "setoption", "getnpcid", "checkvending", "checkchatting",
++    "getequipcardid", "getequipcardcnt", "getitemslots", "skill", "getskilllv"]) + "\tBUILDIN_DEF2(__setr,\"set\",\"rv?\"),\n"
+ 
+ CONSTANTS = """\
+ \texport_constant(SC_BLESSING);
+@@ -152,6 +157,42 @@ loopmap,11,5,4\tscript\tLongGuideMenu\t4_M_01,{
+ \t}
+ \tclose;
+ }
++extmap,6,7,4\tscript\tPreReProbe\t4_M_01,{
++\tdisable_items;
++\tlogmes "probe start";
++\tdonpcevent "PreReProbe::OnDummy";
++\tsetd(".@dyn[1]", 42);
++\tsetd(".@dyns$", "Ro");
++\tsetarray .@a$[0], "alpha", "beta", "gamma", "delta";
++\tdeletearray .@a$[1], 2;
++\t.@joined$ = implode(.@a$, ":");
++\tgetmapxy(.@m$, .@px, .@py, 1);
++\tgetmapxy(.@nm$, .@nx, .@ny, 128);
++\tsetoption(4, 1);
++\tskill("NV_FIRSTAID", 1, 0);
++\tinitnpctimer;
++\tmes "flags " + basicskillcheck() + " " + getbattleflag("feature.refineui") + " " + getbattleflag("max_lv") + " " + getgmlevel() + " " + getgroupid() + " " + getpartnerid();
++\tmes "dyn " + getd(".@dyn[1]") + " " + getd(".@dyns$") + " " + getarraysize(.@a$) + " " + .@joined$;
++\tmes "xy " + .@m$ + ":" + .@px + "," + .@py + " npc:" + .@nx + "," + .@ny;
++\tmes "str " + strtoupper("abC") + " " + strtolower("XyZ") + " " + getstrlen("hello") + " " + charat("RO!", 1);
++\tmes "math " + pow(2, 5) + " " + min(9, 3, 7) + " " + max(9, 3, 7) + " opt=" + checkoption(4) + " sk=" + getskilllv("NV_FIRSTAID");
++\tmes "misc " + (getnpcid(0) >= 100000) + " " + checkvending() + " " + checkchatting() + " " + getequipcardid(4, 0) + " " + getequipcardcnt(4) + " " + getitemslots(1101);
++\tnext;
++\tstopnpctimer;
++\t.@t1 = getnpctimer(0);
++\t.@on1 = getnpctimer(1);
++\tstartnpctimer;
++\t.@on2 = getnpctimer(1);
++\tmes "timer " + (.@t1 > 0) + " " + .@on1 + " " + .@on2;
++\tenable_items;
++\tclose3;
++}
++extmap,9,7,4\tscript\tInputNpc\t4_M_01,{
++\tmes "How many?";
++\tinput .@qty, 1, 20;
++\tmes "picked " + .@qty;
++\tclose;
++}
+ function\tscript\tF_Double\t{
+ \treturn getarg(0) * 2;
+ }
+@@ -183,11 +224,14 @@ def build(out: Path):
+     make_rathena(out / "ra")
+     make_map(out / "conv" / "maps")
+     make_map(out / "conv" / "maps", "loopmap")
++    make_map(out / "conv" / "maps", "extmap")
+     rep = out / "report.json"
+     rc = ro_npc.main(["--rathena", str(out / "ra"), "--conv", str(out / "conv"), "--report", str(rep), "testmap"])
+     assert rc == 0
+     rc_loop = ro_npc.main(["--rathena", str(out / "ra"), "--conv", str(out / "conv"), "loopmap"])
+     assert rc_loop == 0
++    rc_ext = ro_npc.main(["--rathena", str(out / "ra"), "--conv", str(out / "conv"), "extmap"])
++    assert rc_ext == 0
+     import json
+     return json.loads(rep.read_text())
+ 
+@@ -346,6 +390,20 @@ class Language(unittest.TestCase):
+         self.assertEqual(env.unsup["guildopenstorage"], 1)
+         self.assertIn(ro_npc.OP["UNSUP"], code.b)
+ 
++    def test_pre_re_commands_compile_without_unsup(self):
++        src = (
++            'disable_items; logmes "x"; donpcevent "A::OnGo"; '
++            'setarray .@a$[0], "a", "b", "c"; deletearray .@a$[1], 1; '
++            '.@s$ = implode(.@a$, ":"); getmapxy(.@m$, .@x, .@y, 1); '
++            'input .@n, 1, 10; setd(".@v", 5); .@v2 = getd(".@v"); '
++            'if (basicskillcheck() && !getbattleflag("feature.refineui")) { '
++            'initnpctimer; stopnpctimer; startnpctimer; .@t = getnpctimer(0); } '
++            'enable_items; close3;'
++        )
++        code, env = self.compile(src)
++        self.assertEqual(dict(env.unsup), {})
++        self.assertNotIn(ro_npc.OP["UNSUP"], code.b)
++
+ 
+ _ENV = None
+ 

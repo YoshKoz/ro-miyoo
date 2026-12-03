@@ -1,0 +1,432 @@
+diff --git a/engine/core.c b/engine/core.c
+index c776b24666dd2a738fdc76e4d1eb7932e7ca4a51..37eb4dda391432c3ecaa4f0bb2810317570f8e72 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -436,16 +436,118 @@ int ro_mon_index(int mob_id) {
+     return -1;
+ }
+ 
++typedef struct {
++    RoItemDef item;
++    int mob_id, is_weapon;
++    int8_t str, agi, vit, intel, dex, luk;
++    int16_t hp_flat, hp_pct, sp_flat, sp_pct, atk, matk_pct, hit, flee, flee2, cri, def, mdef;
++    int8_t race_id, ele_id, size_id, bonus_pct, boss_pct, all_pct;
++} RoCardSpec;
++
++static const RoCardSpec CARD_TABLE[RO_CARD_COUNT] = {
++    { { ITEM_PORING_CARD, "Poring Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1002, 0, 0,0,0,0,0,2, 0,0,0,0,0,0,0,0,10,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_FABRE_CARD, "Fabre Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1007, 1, 0,0,1,0,0,0, 100,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_PUPA_CARD, "Pupa Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1008, 0, 0,0,0,0,0,0, 700,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_DROPS_CARD, "Drops Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1113, 1, 0,0,0,0,1,0, 0,0,0,0,0,0,3,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_LUNATIC_CARD, "Lunatic Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1063, 1, 0,0,0,0,0,1, 0,0,0,0,0,0,0,0,10,10,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_WILLOW_CARD, "Willow Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1010, 0, 0,0,0,0,0,0, 0,0,80,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_PICKY_CARD, "Picky Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1049, 0, 1,0,0,0,0,0, 0,0,0,0,10,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_ROCKER_CARD, "Rocker Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1052, 0, 0,0,0,0,1,0, 0,0,0,0,5,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_SPORE_CARD, "Spore Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1014, 0, 0,0,2,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_THIEF_BUG_CARD, "Thief Bug Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1051, 0, 0,1,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_ANDRE_CARD, "Andre Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1095, 1, 0,0,0,0,0,0, 0,0,0,0,20,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_HYDRA_CARD, "Hydra Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1068, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, 7,-1,-1,20,0,0 },
++    { { ITEM_MANDRAGORA_CARD, "Mandragora Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1020, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,4,-1,20,0,0 },
++    { { ITEM_VADON_CARD, "Vadon Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1066, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,3,-1,20,0,0 },
++    { { ITEM_DRAINLIAR_CARD, "Drainliar Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1111, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,1,-1,20,0,0 },
++    { { ITEM_KAHO_CARD, "Kaho Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1072, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,2,-1,20,0,0 },
++    { { ITEM_SKEL_WORKER_CARD, "Skel Worker Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1169, 1, 0,0,0,0,0,0, 0,0,0,0,5,0,0,0,0,0,0,0, -1,-1,1,15,0,0 },
++    { { ITEM_DESERT_WOLF_CARD, "Desert Wolf Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1106, 1, 0,0,0,0,0,0, 0,0,0,0,5,0,0,0,0,0,0,0, -1,-1,0,15,0,0 },
++    { { ITEM_PECO_PECO_CARD, "Peco Peco Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1019, 0, 0,0,0,0,0,0, 0,10,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_MINOROUS_CARD, "Minorous Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1149, 1, 0,0,0,0,0,0, 0,0,0,0,5,0,0,0,0,0,0,0, -1,-1,2,15,0,0 },
++    { { ITEM_RODA_FROG_CARD, "Roda Frog Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1012, 0, 0,0,0,0,0,0, 400,0,50,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_PICKY_EGG_CARD, "Picky Egg Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1048, 0, 0,0,1,0,0,0, 100,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_THIEF_BUG_EGG_CARD, "Thief Bug Egg Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1047, 0, 0,0,0,0,0,0, 400,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_HORNET_CARD, "Hornet Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1004, 1, 1,0,0,0,0,0, 0,0,0,0,3,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_FAMILIAR_CARD, "Familiar Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1005, 1, 0,0,0,0,0,0, 0,0,0,0,5,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_SAVAGE_BABE_CARD, "Savage Babe Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1167, 1, 0,0,0,0,0,0, 0,0,0,0,5,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_CONDOR_CARD, "Condor Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1009, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,10,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_CHONCHON_CARD, "Chonchon Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1011, 0, 0,1,0,0,0,0, 0,0,0,0,0,0,0,2,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_MUMMY_CARD, "Mummy Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1041, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,20,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_WOLF_CARD, "Wolf Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1013, 1, 0,0,0,0,0,0, 0,0,0,0,15,0,0,0,0,10,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_PECO_EGG_CARD, "Pecopeco Egg Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1047, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, 0,-1,-1,20,0,0 },
++    { { ITEM_BABY_WOLF_CARD, "Baby Desert Wolf Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1107, 0, 0,0,0,1,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_GOBLIN_CARD, "Goblin Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1122, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, 2,-1,-1,20,0,0 },
++    { { ITEM_SCORPION_CARD, "Scorpion Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1001, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, 3,-1,-1,20,0,0 },
++    { { ITEM_CARAMEL_CARD, "Caramel Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1103, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, 4,-1,-1,20,0,0 },
++    { { ITEM_FLORA_CARD, "Flora Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1118, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, 5,-1,-1,20,0,0 },
++    { { ITEM_SANTA_PORING_CARD, "Santa Poring Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1062, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,7,-1,20,0,0 },
++    { { ITEM_ANACONDAQ_CARD, "Anacondaq Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1030, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,5,-1,20,0,0 },
++    { { ITEM_STROUF_CARD, "Strouf Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1065, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, 6,-1,-1,20,0,0 },
++    { { ITEM_ORC_SKEL_CARD, "Orc Skeleton Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1152, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,6,-1,20,0,0 },
++    { { ITEM_PETIT_CARD, "Earth Petite Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1155, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, 9,-1,-1,20,0,0 },
++    { { ITEM_ZIPPER_BEAR_CARD, "Zipper Bear Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1417, 1, 0,0,0,0,0,0, 0,0,0,0,30,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_SKELETON_CARD, "Skeleton Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1076, 1, 0,0,0,0,0,0, 0,0,0,0,10,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_SOLDIER_SKEL_CARD, "Soldier Skel Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1028, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,90,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_ARCHER_SKEL_CARD, "Archer Skel Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1016, 1, 0,0,0,0,0,0, 0,0,0,0,10,0,0,0,0,0,0,0, -1,-1,-1,0,0,10 },
++    { { ITEM_ELDER_WILLOW_CARD, "Elder Willow Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1033, 0, 0,0,0,2,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_SOHEE_CARD, "Sohee Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1170, 0, 0,0,0,0,0,0, 0,0,0,15,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_MATYR_CARD, "Matyr Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1146, 0, 0,1,0,0,0,0, 0,10,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_VERIT_CARD, "Verit Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1032, 0, 0,0,0,0,0,0, 0,8,0,8,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_WHISPER_CARD, "Whisper Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1179, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,20,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_RAYDRIC_CARD, "Raydric Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1163, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,5,0, -1,-1,-1,0,0,0 },
++    { { ITEM_THARA_FROG_CARD, "Thara Frog Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1034, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,4,0, -1,-1,-1,0,0,0 },
++    { { ITEM_MARC_CARD, "Marc Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1045, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,2,3, -1,-1,-1,0,0,0 },
++    { { ITEM_EVIL_DRUID_CARD, "Evil Druid Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1117, 0, 0,0,0,1,0,0, 0,0,0,0,0,0,0,0,0,0,1,2, -1,-1,-1,0,0,0 },
++    { { ITEM_BATHORY_CARD, "Bathory Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1102, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,2,3, -1,-1,-1,0,0,0 },
++    { { ITEM_PASANA_CARD, "Pasana Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1154, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,2,2, -1,-1,-1,0,0,0 },
++    { { ITEM_DOKEBI_CARD, "Dokebi Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1110, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,2,2, -1,-1,-1,0,0,0 },
++    { { ITEM_SANDMAN_CARD, "Sandman Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1165, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,2,2, -1,-1,-1,0,0,0 },
++    { { ITEM_MARINA_CARD, "Marina Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1141, 1, 0,0,0,0,0,0, 0,0,0,0,5,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_SWORDFISH_CARD, "Swordfish Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1069, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,2,2, -1,-1,-1,0,0,0 },
++    { { ITEM_ARGIOPE_CARD, "Argiope Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1099, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,2,2, -1,-1,-1,0,0,0 },
++    { { ITEM_GHOSTRING_CARD, "Ghostring Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1120, 0, 0,0,0,0,0,0, 0,15,0,0,0,0,0,0,0,0,6,0, -1,-1,-1,0,0,0 },
++    { { ITEM_ANGELING_CARD, "Angeling Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1096, 0, 0,0,0,0,0,0, 0,10,0,0,0,0,0,0,0,0,4,4, -1,-1,-1,0,0,0 },
++    { { ITEM_METALLER_CARD, "Metaller Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1058, 1, 0,0,0,0,0,0, 0,0,0,0,5,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_STEEL_CHON_CARD, "Steel Chonchon Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1042, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,10,0,0,2,0, -1,-1,-1,0,0,0 },
++    { { ITEM_HUNTER_FLY_CARD, "Hunter Fly Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1035, 1, 0,0,0,0,0,0, 0,0,0,0,5,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_PHREEONI_CARD, "Phreeoni Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1159, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,100,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_EDDGA_CARD, "Eddga Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1115, 0, 0,0,0,0,0,0, 0,5,0,0,10,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_GTB_CARD, "Golden Thief Bug Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1086, 0, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,10,30, -1,-1,-1,0,0,0 },
++    { { ITEM_MOONLIGHT_CARD, "Moonlight Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1150, 0, 0,2,0,0,0,0, 0,0,0,0,0,0,0,10,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_MISTRESS_CARD, "Mistress Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1059, 0, 0,0,0,0,0,0, 0,0,100,0,0,5,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_DRAKE_CARD, "Drake Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1112, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,15 },
++    { { ITEM_ABYSMAL_CARD, "Abysmal Knight Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1219, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,25,0 },
++    { { ITEM_DOPPELGANGER_CARD, "Doppelganger Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1046, 1, 0,0,0,0,0,0, 0,0,0,0,10,0,0,10,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_ORC_HERO_CARD, "Orc Hero Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1087, 0, 0,0,3,0,0,0, 0,0,0,0,0,0,0,0,0,0,5,0, -1,-1,-1,0,0,0 },
++    { { ITEM_BAPHOMET_CARD, "Baphomet Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1039, 1, 0,0,0,0,0,0, 0,0,0,0,10,0,10,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_PAPER_CARD, "Paper Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1375, 1, 0,0,0,0,0,0, 0,0,0,0,10,0,0,0,0,20,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_TAO_GUNKA_CARD, "Tao Gunka Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1583, 0, 0,0,0,0,0,0, 0,100,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_TURTLE_GEN_CARD, "Turtle General Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1312, 1, 0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,20 },
++    { { ITEM_ATROCE_CARD, "Atroce Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1785, 1, 0,0,0,0,0,0, 0,0,0,0,25,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++};
++
++int ro_card_count(void) { return RO_CARD_COUNT; }
++
++static const RoCardSpec *find_card_spec(int card_id) {
++    if (card_id < 4001 || card_id > 4500) return NULL;
++    for (int i = 0; i < RO_CARD_COUNT; i++)
++        if (CARD_TABLE[i].item.id == card_id) return &CARD_TABLE[i];
++    return NULL;
++}
+ const RoItemDef *ro_item_def(int id) {
+     if (id <= 0 || id > 65535) return &ITEM_UNKNOWN;
+     if (g_nitem >= 0) {
+         int idx = (int)g_item_lut[id];
+-        return idx >= 0 ? &g_item[idx] : &ITEM_UNKNOWN;
++        if (idx >= 0) return &g_item[idx];
++        const RoCardSpec *cs = find_card_spec(id);
++        return cs ? &cs->item : &ITEM_UNKNOWN;
+     }
+     int n = (int)(sizeof ITEM_BUILTIN / sizeof ITEM_BUILTIN[0]);
+     for (int i = 0; i < n; i++)
+         if (ITEM_BUILTIN[i].id == id) return &ITEM_BUILTIN[i];
+-    return &ITEM_UNKNOWN;
++    const RoCardSpec *cs = find_card_spec(id);
++    return cs ? &cs->item : &ITEM_UNKNOWN;
+ }
+ 
+ int ro_item_known(int id) { return id > 0 && ro_item_def(id) != &ITEM_UNKNOWN; }
+@@ -508,28 +610,9 @@ RoJobStatBonus ro_item_stat_bonus(int id) {
+ 
+ int ro_mon_card_id(int mon_type) {
+     int id = ro_mon_def(mon_type)->id;
+-    switch (id) {
+-    case 1002: return ITEM_PORING_CARD;
+-    case 1007: return ITEM_FABRE_CARD;
+-    case 1008: return ITEM_PUPA_CARD;
+-    case 1010: return ITEM_WILLOW_CARD;
+-    case 1014: return ITEM_SPORE_CARD;
+-    case 1019: return ITEM_PECO_PECO_CARD;
+-    case 1020: return ITEM_MANDRAGORA_CARD;
+-    case 1049: return ITEM_PICKY_CARD;
+-    case 1051:
+-    case 1053:
+-    case 1054: return ITEM_THIEF_BUG_CARD;
+-    case 1052: return ITEM_ROCKER_CARD;
+-    case 1063: return ITEM_LUNATIC_CARD;
+-    case 1066: return ITEM_VADON_CARD;
+-    case 1072: return ITEM_KAHO_CARD;
+-    case 1106: return ITEM_DESERT_WOLF_CARD;
+-    case 1111: return ITEM_DRAINLIAR_CARD;
+-    case 1113: return ITEM_DROPS_CARD;
+-    case 1149: return ITEM_MINOROUS_CARD;
+-    default:   return 0;
+-    }
++    for (int i = 0; i < RO_CARD_COUNT; i++)
++        if (CARD_TABLE[i].mob_id == id) return CARD_TABLE[i].item.id;
++    return 0;
+ }
+ 
+ int ro_job_can_equip(int job_id, int item_id) {
+@@ -1269,15 +1352,11 @@ void ro_recalc_stats(RoPlayer *p) {
+         str += rlv; /* TK_RUN Spurt (+1..+10 STR) */
+     }
+ 
+-    /* Compounded card stat bonuses (WP-A43, #166) */
+-    if (p->card_armor == ITEM_PORING_CARD) luk += 2;
+-    if (p->card_weapon == ITEM_FABRE_CARD) vit += 1;
+-    if (p->card_weapon == ITEM_DROPS_CARD) dex += 1;
+-    if (p->card_armor == ITEM_PICKY_CARD) str += 1;
+-    if (p->card_armor == ITEM_ROCKER_CARD) dex += 1;
+-    if (p->card_armor == ITEM_SPORE_CARD) vit += 2;
+-    if (p->card_armor == ITEM_THIEF_BUG_CARD) agi += 1;
+-    if (p->card_weapon == ITEM_LUNATIC_CARD) luk += 1;
++    /* Compounded card stat bonuses (AG-NM-03: Top 80 pre-renewal cards) */
++    const RoCardSpec *cw = find_card_spec(p->card_weapon);
++    const RoCardSpec *ca = find_card_spec(p->card_armor);
++    if (cw) { str += cw->str; agi += cw->agi; vit += cw->vit; intel += cw->intel; dex += cw->dex; luk += cw->luk; }
++    if (ca) { str += ca->str; agi += ca->agi; vit += ca->vit; intel += ca->intel; dex += ca->dex; luk += ca->luk; }
+ 
+     /* Active Cordial/Loyal pet stat bonuses (intimacy >= 750, #166) */
+     const RoPetSpec *pet = (p->pet_egg > 0 && p->pet_intimacy >= 750) ? find_pet_by_egg(p->pet_egg) : NULL;
+@@ -1292,24 +1371,21 @@ void ro_recalc_stats(RoPlayer *p) {
+     p->max_hp = ro_job_calc_max_hp((RoJobId)p->job_id, p->level, vit) + ro_passive_maxhp_bonus(p);
+     p->max_sp = ro_job_calc_max_sp((RoJobId)p->job_id, p->level, intel);
+     if (p->equip_acc == ITEM_CLIP) p->max_sp += 10;
+-    if (p->card_armor == ITEM_PUPA_CARD) p->max_hp += 700;
+-    if (p->card_weapon == ITEM_FABRE_CARD) p->max_hp += 100;
+-    if (p->card_armor == ITEM_WILLOW_CARD) p->max_sp += 80;
+-    if (p->card_armor == ITEM_PECO_PECO_CARD) p->max_hp += p->max_hp / 10;
++    if (cw) { p->max_hp += cw->hp_flat; p->max_sp += cw->sp_flat; }
++    if (ca) { p->max_hp += ca->hp_flat; p->max_sp += ca->sp_flat; }
++    int card_hp_pct = (cw ? cw->hp_pct : 0) + (ca ? ca->hp_pct : 0);
++    int card_sp_pct = (cw ? cw->sp_pct : 0) + (ca ? ca->sp_pct : 0);
++    if (card_hp_pct > 0) p->max_hp += (p->max_hp * card_hp_pct) / 100;
++    if (card_sp_pct > 0) p->max_sp += (p->max_sp * card_sp_pct) / 100;
+     if (p->idun_t > 0) p->max_hp += p->max_hp / 4;
+     if (p->service_t > 0) p->max_sp += p->max_sp / 4;
+     if (pet) { p->max_hp += pet->max_hp; p->max_sp += pet->max_sp; }
+ 
+     int dstr = str / 10;
+     p->atk = str + dstr * dstr + dex / 5 + luk / 5;
+-    if (p->card_armor == ITEM_PORING_CARD) p->flee2 = luk + 10 + 10;
+-    else if (p->card_weapon == ITEM_LUNATIC_CARD) p->flee2 = luk + 10 + 10;
+-    else p->flee2 = luk + 10;
+-    if (p->card_armor == ITEM_PICKY_CARD) p->atk += 10;
+-    if (p->card_armor == ITEM_ROCKER_CARD) p->atk += 5;
+-    if (p->card_weapon == ITEM_ANDRE_CARD) p->atk += 20;
+-    if (p->card_weapon == ITEM_SKEL_WORKER_CARD || p->card_weapon == ITEM_DESERT_WOLF_CARD ||
+-        p->card_weapon == ITEM_MINOROUS_CARD) p->atk += 5;
++    p->flee2 = luk + 10 + (cw ? cw->flee2 : 0) + (ca ? ca->flee2 : 0);
++    if (cw) p->atk += cw->atk;
++    if (ca) p->atk += ca->atk;
+     if (pet) p->atk += pet->atk;
+     if (p->status_curse_t > 0) p->atk = (p->atk * 75) / 100;
+ 
+@@ -1317,24 +1393,24 @@ void ro_recalc_stats(RoPlayer *p) {
+     int i7 = intel / 7, i5 = intel / 5;
+     int mmin = intel + i7 * i7;
+     int mmax = intel + i5 * i5;
+-    int matk_pct = ro_item_weapon_matk_pct(p->equip_weapon) + (pet ? pet->matk_pct : 0);
++    int matk_pct = ro_item_weapon_matk_pct(p->equip_weapon) + (pet ? pet->matk_pct : 0) + (cw ? cw->matk_pct : 0) + (ca ? ca->matk_pct : 0);
+     if (matk_pct > 0) {
+         mmin = (mmin * (100 + matk_pct)) / 100;
+         mmax = (mmax * (100 + matk_pct)) / 100;
+     }
+     p->matk_min = mmin;
+     p->matk_max = mmax;
+-    p->mdef = intel + vit / 2;
++    p->mdef = intel + vit / 2 + (cw ? cw->mdef : 0) + (ca ? ca->mdef : 0);
+ 
+-    p->def = (p->angelus_t > 0 && p->angelus_pct > 0) ? vit + (vit * p->angelus_pct) / 100 : vit;
+-    p->hit = p->level + dex + ro_passive_hit_bonus(p) + (p->card_weapon == ITEM_DROPS_CARD ? 3 : 0) + (pet ? pet->hit : 0);
+-    p->flee = p->level + agi + ro_passive_flee_bonus(p) + (pet ? pet->flee : 0);
++    p->def = ((p->angelus_t > 0 && p->angelus_pct > 0) ? vit + (vit * p->angelus_pct) / 100 : vit) +
++             (cw ? cw->def : 0) + (ca ? ca->def : 0);
++    p->hit = p->level + dex + ro_passive_hit_bonus(p) + (cw ? cw->hit : 0) + (ca ? ca->hit : 0) + (pet ? pet->hit : 0);
++    p->flee = p->level + agi + ro_passive_flee_bonus(p) + (cw ? cw->flee : 0) + (ca ? ca->flee : 0) + (pet ? pet->flee : 0);
+     if (p->status_blind_t > 0) {
+         p->hit = (p->hit * 75) / 100;
+         p->flee = (p->flee * 75) / 100;
+     }
+-    p->cri = 10 + luk * 10 / 3;
+-    if (p->card_weapon == ITEM_LUNATIC_CARD) p->cri += 10;
++    p->cri = 10 + luk * 10 / 3 + (cw ? cw->cri : 0) + (ca ? ca->cri : 0);
+     if (pet) p->cri += pet->cri;
+     /* Assassin with Katar doubles critical rate (pre-renewal battle.cpp, WP-A24) */
+     const RoEquipSpec *wes = find_equip_spec(p->equip_weapon);
+@@ -2195,20 +2271,20 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, e
+         int emod = ro_ele_mod(p->weapon_ele, ro_mon_element(m->type));
+         d = (d * emod) / 100;
+     }
+-    /* Racial / Size / Elemental card modifiers (WP-A44, #166) */
+-    if (p->card_weapon == ITEM_SKEL_WORKER_CARD && ro_mon_size(m->type) == RO_SIZE_MEDIUM)
+-        d = (d * 115) / 100;
+-    if (p->card_weapon == ITEM_DESERT_WOLF_CARD && ro_mon_size(m->type) == RO_SIZE_SMALL)
+-        d = (d * 115) / 100;
+-    if (p->card_weapon == ITEM_MINOROUS_CARD && ro_mon_size(m->type) == RO_SIZE_LARGE)
+-        d = (d * 115) / 100;
+-    if (p->card_weapon == ITEM_HYDRA_CARD && ro_mon_race(m->type) == RO_RACE_DEMIHUMAN)
+-        d = (d * 120) / 100;
+-    if ((p->card_weapon == ITEM_MANDRAGORA_CARD && ro_mon_element(m->type) == RO_ELE_WIND) ||
+-        (p->card_weapon == ITEM_VADON_CARD      && ro_mon_element(m->type) == RO_ELE_FIRE) ||
+-        (p->card_weapon == ITEM_DRAINLIAR_CARD  && ro_mon_element(m->type) == RO_ELE_WATER) ||
+-        (p->card_weapon == ITEM_KAHO_CARD       && ro_mon_element(m->type) == RO_ELE_EARTH))
+-        d = (d * 120) / 100;
++    /* Racial / Size / Elemental / Boss / All-damage card modifiers (AG-NM-03: Top 80 cards) */
++    const RoCardSpec *cw_hit = find_card_spec(p->card_weapon);
++    if (cw_hit) {
++        if (cw_hit->size_id >= 0 && ro_mon_size(m->type) == cw_hit->size_id)
++            d = (d * (100 + cw_hit->bonus_pct)) / 100;
++        if (cw_hit->race_id >= 0 && ro_mon_race(m->type) == cw_hit->race_id)
++            d = (d * (100 + cw_hit->bonus_pct)) / 100;
++        if (cw_hit->ele_id >= 0 && ro_mon_element(m->type) == cw_hit->ele_id)
++            d = (d * (100 + cw_hit->bonus_pct)) / 100;
++        if (cw_hit->boss_pct > 0 && ro_mon_is_boss(m->type))
++            d = (d * (100 + cw_hit->boss_pct)) / 100;
++        if (cw_hit->all_pct > 0)
++            d = (d * (100 + cw_hit->all_pct)) / 100;
++    }
+     /* Thief / Assassin / Rogue Double Attack on normal attack with dagger (WP-A24) */
+     int dbl = 0;
+     if (mult_pct == 100 && ro_double_attack_chance(p) > 0 && ro_rand_range(w, 0, 99) < ro_double_attack_chance(p)) {
+@@ -2517,16 +2593,13 @@ int ro_refine_equip(RoWorld *w, int slot) {
+ 
+ /* Card compounding (WP-A42, #166): weapon cards vs armor cards. */
+ static int is_weapon_card(int card_id) {
+-    return card_id == ITEM_FABRE_CARD || card_id == ITEM_DROPS_CARD || card_id == ITEM_LUNATIC_CARD ||
+-           card_id == ITEM_ANDRE_CARD || card_id == ITEM_HYDRA_CARD || card_id == ITEM_MANDRAGORA_CARD ||
+-           card_id == ITEM_VADON_CARD || card_id == ITEM_DRAINLIAR_CARD || card_id == ITEM_KAHO_CARD ||
+-           card_id == ITEM_SKEL_WORKER_CARD || card_id == ITEM_DESERT_WOLF_CARD || card_id == ITEM_MINOROUS_CARD;
++    const RoCardSpec *cs = find_card_spec(card_id);
++    return cs && cs->is_weapon;
+ }
+ 
+ static int is_armor_card(int card_id) {
+-    return card_id == ITEM_PORING_CARD || card_id == ITEM_PUPA_CARD || card_id == ITEM_WILLOW_CARD ||
+-           card_id == ITEM_PICKY_CARD || card_id == ITEM_ROCKER_CARD || card_id == ITEM_SPORE_CARD ||
+-           card_id == ITEM_THIEF_BUG_CARD || card_id == ITEM_PECO_PECO_CARD;
++    const RoCardSpec *cs = find_card_spec(card_id);
++    return cs && !cs->is_weapon;
+ }
+ 
+ int ro_compound_card(RoWorld *w, int card_id) {
+diff --git a/engine/core.h b/engine/core.h
+index 6ff134213c043ad80e411385da685f889bc6743d..f101b4cd47ea12cb66eb5d3aec390bf7f41d3580 100644
+--- a/engine/core.h
++++ b/engine/core.h
+@@ -255,6 +255,68 @@ enum {
+ #define ITEM_DESERT_WOLF_CARD 4106    /* Weapon: +15% damage vs Small, +5 ATK */
+ #define ITEM_PECO_PECO_CARD 4119      /* Armor: +10% MaxHP */
+ #define ITEM_MINOROUS_CARD 4126       /* Weapon: +15% damage vs Large, +5 ATK */
++/* Extended Top-80 pre-renewal Monster Cards (AG-NM-03 / W8) */
++#define ITEM_RODA_FROG_CARD 4005
++#define ITEM_PICKY_EGG_CARD 4007
++#define ITEM_THIEF_BUG_EGG_CARD 4008
++#define ITEM_HORNET_CARD 4009
++#define ITEM_FAMILIAR_CARD 4012
++#define ITEM_SAVAGE_BABE_CARD 4015
++#define ITEM_CONDOR_CARD 4017
++#define ITEM_CHONCHON_CARD 4018
++#define ITEM_MUMMY_CARD 4019
++#define ITEM_WOLF_CARD 4020
++#define ITEM_PECO_EGG_CARD 4021
++#define ITEM_BABY_WOLF_CARD 4022
++#define ITEM_GOBLIN_CARD 4024
++#define ITEM_SCORPION_CARD 4025
++#define ITEM_CARAMEL_CARD 4026
++#define ITEM_FLORA_CARD 4027
++#define ITEM_SANTA_PORING_CARD 4028
++#define ITEM_ANACONDAQ_CARD 4029
++#define ITEM_STROUF_CARD 4030
++#define ITEM_ORC_SKEL_CARD 4031
++#define ITEM_PETIT_CARD 4032
++#define ITEM_ZIPPER_BEAR_CARD 4033
++#define ITEM_SKELETON_CARD 4034
++#define ITEM_SOLDIER_SKEL_CARD 4036
++#define ITEM_ARCHER_SKEL_CARD 4037
++#define ITEM_ELDER_WILLOW_CARD 4038
++#define ITEM_SOHEE_CARD 4039
++#define ITEM_MATYR_CARD 4040
++#define ITEM_VERIT_CARD 4041
++#define ITEM_WHISPER_CARD 4042
++#define ITEM_RAYDRIC_CARD 4043
++#define ITEM_THARA_FROG_CARD 4044
++#define ITEM_MARC_CARD 4045
++#define ITEM_EVIL_DRUID_CARD 4046
++#define ITEM_BATHORY_CARD 4047
++#define ITEM_PASANA_CARD 4048
++#define ITEM_DOKEBI_CARD 4049
++#define ITEM_SANDMAN_CARD 4051
++#define ITEM_MARINA_CARD 4052
++#define ITEM_SWORDFISH_CARD 4053
++#define ITEM_ARGIOPE_CARD 4054
++#define ITEM_GHOSTRING_CARD 4055
++#define ITEM_ANGELING_CARD 4056
++#define ITEM_METALLER_CARD 4057
++#define ITEM_STEEL_CHON_CARD 4060
++#define ITEM_HUNTER_FLY_CARD 4115
++#define ITEM_PHREEONI_CARD 4121
++#define ITEM_EDDGA_CARD 4123
++#define ITEM_GTB_CARD 4128
++#define ITEM_MOONLIGHT_CARD 4131
++#define ITEM_MISTRESS_CARD 4132
++#define ITEM_DRAKE_CARD 4137
++#define ITEM_ABYSMAL_CARD 4140
++#define ITEM_DOPPELGANGER_CARD 4142
++#define ITEM_ORC_HERO_CARD 4143
++#define ITEM_BAPHOMET_CARD 4147
++#define ITEM_PAPER_CARD 4172
++#define ITEM_TAO_GUNKA_CARD 4302
++#define ITEM_TURTLE_GEN_CARD 4305
++#define ITEM_ATROCE_CARD 4425
++#define RO_CARD_COUNT 80
+ 
+ #define RO_MAX_STORAGE 32
+ #define RO_MAX_REFINE 10
+@@ -679,6 +741,7 @@ void ro_camera(const RoWorld *w, int *cam_x, int *cam_y);
+ int  ro_exp_next(int level);
+ int  ro_job_exp_next(int job_id, int job_level);
+ void ro_recalc_stats(RoPlayer *p);
++int ro_card_count(void);
+ void ro_gain_exp(RoWorld *w, int bexp, int jexp);         /* add base/job EXP and apply the level-ups it reaches */
+ int  ro_job_change(RoWorld *w, int target_job);           /* advance job if eligible; resets job_level=1 & refills HP/SP */
+ int  ro_bash_sp_cost(int bash_lv);                        /* 8 SP for Lv 0..5, 15 SP for Lv 6..10 */
+diff --git a/engine/test_items_systems.c b/engine/test_items_systems.c
+index 69f513f18a3533731d114cca147638cdb5f83863..e1c0a24d4b2a064156e048f9b1ac19375e9de6bc 100644
+--- a/engine/test_items_systems.c
++++ b/engine/test_items_systems.c
+@@ -276,6 +276,46 @@ int main(void) {
+     ro_recalc_stats(p);
+     CHECK(p->matk_max > base_matk, "Loyal Isis grants +1 INT and +3%% MATK");
+ 
++    /* 6. AG-NM-03: Top 80 pre-renewal Monster Cards (count, stats, MVP/all-dmg cards & v9 save/reload) */
++    CHECK(ro_card_count() == 80, "AG-NM-03: 80 pre-renewal Monster Cards registered");
++    p->equip_weapon = ITEM_SWORD; p->equip_armor = ITEM_COTTON_SHIRT;
++    p->card_weapon = 0; p->card_armor = 0;
++    ro_recalc_stats(p);
++    int nm03_base_hp = p->max_hp, nm03_base_hit = p->hit, nm03_base_flee = p->flee, nm03_base_cri = p->cri;
++    int nm03_base_dmg = attack_damage_once(&w, MON_PORING);
++
++    /* Turtle General Card (+20% all dmg) + Tao Gunka Card (+100% MaxHP) */
++    ro_inv_add(p, ITEM_TURTLE_GEN_CARD, 1);
++    ro_inv_add(p, ITEM_TAO_GUNKA_CARD, 1);
++    CHECK(ro_use_item(&w, ITEM_TURTLE_GEN_CARD) == 1 && p->card_weapon == ITEM_TURTLE_GEN_CARD,
++          "AG-NM-03: Turtle General Card compounds into weapon");
++    CHECK(ro_use_item(&w, ITEM_TAO_GUNKA_CARD) == 1 && p->card_armor == ITEM_TAO_GUNKA_CARD &&
++          p->max_hp >= nm03_base_hp * 2 - 2,
++          "AG-NM-03: Tao Gunka Card doubles MaxHP (+100%%)");
++    int tg_dmg = attack_damage_once(&w, MON_PORING);
++    CHECK(tg_dmg > (nm03_base_dmg * 115) / 100,
++          "AG-NM-03: Turtle General Card boosts combat damage by +20%%");
++
++    /* v9 cold save/reload preserves newly added high-ID cards (4305 / 4302) */
++    CHECK(ro_save(&w, sav_path) == 1, "AG-NM-03: saved v9 state with Turtle General + Tao Gunka cards");
++    static RoWorld wcard;
++    CHECK(ro_load(&wcard, sav_path, map_path) == 1 &&
++          RO_PL(&wcard)->card_weapon == ITEM_TURTLE_GEN_CARD &&
++          RO_PL(&wcard)->card_armor == ITEM_TAO_GUNKA_CARD &&
++          RO_PL(&wcard)->max_hp == p->max_hp,
++          "AG-NM-03: cold v9 reload restores Turtle General & Tao Gunka cards and MaxHP");
++    ro_world_free(&wcard);
++
++    /* Spot-check Phreeoni (+100 HIT), Whisper (+20 FLEE), Soldier Skeleton (+9 CRI) */
++    p->card_weapon = ITEM_PHREEONI_CARD; p->card_armor = ITEM_WHISPER_CARD;
++    ro_recalc_stats(p);
++    CHECK(p->hit == nm03_base_hit + 100 && p->flee == nm03_base_flee + 20,
++          "AG-NM-03: Phreeoni (+100 HIT) and Whisper (+20 FLEE) apply exact bonuses");
++    p->card_weapon = ITEM_SOLDIER_SKEL_CARD;
++    ro_recalc_stats(p);
++    CHECK(p->cri == nm03_base_cri + 90,
++          "AG-NM-03: Soldier Skeleton Card grants +9.0 CRI");
++
+     remove(sav_path);
+     remove(map_path);
+     ro_world_free(&w);

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+MODEL="${1:-swift}"
+if [[ "$MODEL" == swift ]]; then ALIAS=swift-opt
+elif [[ "$MODEL" == inkling ]]; then ALIAS=inkling-test
+else echo 'Gebruik: bash check-server.sh swift|inkling' >&2;exit 2;fi
+python3 - "$ALIAS" <<'PY'
+import json,sys,urllib.request
+alias=sys.argv[1]
+opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+def get(path):
+    with opener.open('http://127.0.0.1:8091'+path,timeout=12) as res:
+        return json.load(res)
+health=get('/health');models=get('/v1/models');props=get('/props')
+ids=[m.get('id') for m in models.get('data',[])]
+ctx=props.get('default_generation_settings',{}).get('n_ctx')
+print('Health:',health)
+print('Model alias:',ids)
+print('Context:',ctx)
+if health.get('status')!='ok' or alias not in ids or not isinstance(ctx,int) or ctx<16384:
+    raise SystemExit('BLOCKED: model, health or context do not match benchmark profile')
+print('SERVER_CHECK=PASS')
+PY
+nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv

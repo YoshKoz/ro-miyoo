@@ -1,0 +1,10532 @@
+{
+ "mode": "conv",
+ "rows": [
+  {
+   "map": "1@cata",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 665534
+  },
+  {
+   "map": "1@nyd",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1222051
+  },
+  {
+   "map": "1@orcs",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 382352
+  },
+  {
+   "map": "1@tower",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1228035
+  },
+  {
+   "map": "2@cata",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 476419
+  },
+  {
+   "map": "2@nyd",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1398258
+  },
+  {
+   "map": "2@orcs",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 382444
+  },
+  {
+   "map": "2@tower",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1228035
+  },
+  {
+   "map": "3@tower",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1228035
+  },
+  {
+   "map": "4@tower",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1228696
+  },
+  {
+   "map": "5@tower",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 707777
+  },
+  {
+   "map": "6@tower",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 707200
+  },
+  {
+   "map": "abbey01",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    46,
+    46
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2058330
+  },
+  {
+   "map": "abbey02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    29,
+    29
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1280838
+  },
+  {
+   "map": "abbey03",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1036524
+  },
+  {
+   "map": "abyss_01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    19,
+    19
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1042288
+  },
+  {
+   "map": "abyss_02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 887459
+  },
+  {
+   "map": "abyss_03",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 781564
+  },
+  {
+   "map": "airplane",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 699533
+  },
+  {
+   "map": "airplane_01",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 699645
+  },
+  {
+   "map": "airport",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 528354
+  },
+  {
+   "map": "alb2trea",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 589757
+  },
+  {
+   "map": "alb_ship",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 406492
+  },
+  {
+   "map": "alberta",
+   "warps": [
+    11,
+    11
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 1005534
+  },
+  {
+   "map": "alberta_in",
+   "warps": [
+    25,
+    25
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    6,
+    6
+   ],
+   "sd_bytes": 630306
+  },
+  {
+   "map": "alde_alche",
+   "warps": [
+    16,
+    16
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 562429
+  },
+  {
+   "map": "alde_dun01",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    2,
+    2
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1068237
+  },
+  {
+   "map": "alde_dun02",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1037643
+  },
+  {
+   "map": "alde_dun03",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    23,
+    23
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1077288
+  },
+  {
+   "map": "alde_dun04",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1199364
+  },
+  {
+   "map": "alde_gld",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1250606
+  },
+  {
+   "map": "aldeba_in",
+   "warps": [
+    24,
+    24
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    4,
+    4
+   ],
+   "sd_bytes": 669392
+  },
+  {
+   "map": "aldebaran",
+   "warps": [
+    14,
+    14
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 1184035
+  },
+  {
+   "map": "ama_dun01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 543694
+  },
+  {
+   "map": "ama_dun02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 649626
+  },
+  {
+   "map": "ama_dun03",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 475355
+  },
+  {
+   "map": "ama_fild01",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    25,
+    25
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1536415
+  },
+  {
+   "map": "ama_in01",
+   "warps": [
+    11,
+    11
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 438554
+  },
+  {
+   "map": "ama_in02",
+   "warps": [
+    9,
+    9
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 708844
+  },
+  {
+   "map": "ama_test",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 196405
+  },
+  {
+   "map": "amatsu",
+   "warps": [
+    10,
+    10
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 1466613
+  },
+  {
+   "map": "anthell01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    94,
+    94
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 672818
+  },
+  {
+   "map": "anthell02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 671194
+  },
+  {
+   "map": "aru_gld",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 3021723
+  },
+  {
+   "map": "arug_dun01",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1504015
+  },
+  {
+   "map": "arug_que01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 520519
+  },
+  {
+   "map": "auction_01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 700279
+  },
+  {
+   "map": "auction_02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 667633
+  },
+  {
+   "map": "ayo_dun01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 979064
+  },
+  {
+   "map": "ayo_dun02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1376373
+  },
+  {
+   "map": "ayo_fild01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1692308
+  },
+  {
+   "map": "ayo_fild02",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1749412
+  },
+  {
+   "map": "ayo_in01",
+   "warps": [
+    21,
+    21
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 1128536
+  },
+  {
+   "map": "ayo_in02",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 603728
+  },
+  {
+   "map": "ayothaya",
+   "warps": [
+    15,
+    15
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 1696940
+  },
+  {
+   "map": "bat_a01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2085901
+  },
+  {
+   "map": "bat_a02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2085901
+  },
+  {
+   "map": "bat_b01",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1335403
+  },
+  {
+   "map": "bat_b02",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1335403
+  },
+  {
+   "map": "bat_c01",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 475932
+  },
+  {
+   "map": "bat_c02",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 475932
+  },
+  {
+   "map": "bat_c03",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 475932
+  },
+  {
+   "map": "bat_room",
+   "warps": [
+    32,
+    32
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1252004
+  },
+  {
+   "map": "beach_dun",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1089846
+  },
+  {
+   "map": "beach_dun2",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 932257
+  },
+  {
+   "map": "beach_dun3",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 932640
+  },
+  {
+   "map": "bra_dun01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 661918
+  },
+  {
+   "map": "bra_dun02",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 855619
+  },
+  {
+   "map": "bra_fild01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2000543
+  },
+  {
+   "map": "bra_in01",
+   "warps": [
+    20,
+    20
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1385973
+  },
+  {
+   "map": "brasilis",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 1832676
+  },
+  {
+   "map": "c_tower1",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1689128
+  },
+  {
+   "map": "c_tower2",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    12,
+    12
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 996992
+  },
+  {
+   "map": "c_tower3",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 874099
+  },
+  {
+   "map": "c_tower4",
+   "warps": [
+    10,
+    10
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    53,
+    53
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 690780
+  },
+  {
+   "map": "cave",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 648493
+  },
+  {
+   "map": "cmd_fild01",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1415231
+  },
+  {
+   "map": "cmd_fild02",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    14,
+    14
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2335282
+  },
+  {
+   "map": "cmd_fild03",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1415305
+  },
+  {
+   "map": "cmd_fild04",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2245722
+  },
+  {
+   "map": "cmd_fild05",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1924118
+  },
+  {
+   "map": "cmd_fild06",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    32,
+    32
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2369038
+  },
+  {
+   "map": "cmd_fild07",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    11,
+    11
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 2352681
+  },
+  {
+   "map": "cmd_fild08",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    56,
+    56
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2641341
+  },
+  {
+   "map": "cmd_fild09",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2406781
+  },
+  {
+   "map": "cmd_in01",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 593223
+  },
+  {
+   "map": "cmd_in02",
+   "warps": [
+    12,
+    12
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 604096
+  },
+  {
+   "map": "comodo",
+   "warps": [
+    15,
+    15
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    2,
+    2
+   ],
+   "sd_bytes": 1348226
+  },
+  {
+   "map": "e_tower",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 917614
+  },
+  {
+   "map": "ein_dun01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 732379
+  },
+  {
+   "map": "ein_dun02",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 735409
+  },
+  {
+   "map": "ein_fild01",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1420793
+  },
+  {
+   "map": "ein_fild02",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1461271
+  },
+  {
+   "map": "ein_fild03",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1718555
+  },
+  {
+   "map": "ein_fild04",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    12,
+    12
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1640975
+  },
+  {
+   "map": "ein_fild05",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1881962
+  },
+  {
+   "map": "ein_fild06",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1976460
+  },
+  {
+   "map": "ein_fild07",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1976781
+  },
+  {
+   "map": "ein_fild08",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1543205
+  },
+  {
+   "map": "ein_fild09",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2766707
+  },
+  {
+   "map": "ein_fild10",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1752019
+  },
+  {
+   "map": "ein_in01",
+   "warps": [
+    33,
+    33
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    4,
+    4
+   ],
+   "sd_bytes": 1310807
+  },
+  {
+   "map": "einbech",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    2,
+    2
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1728207
+  },
+  {
+   "map": "einbroch",
+   "warps": [
+    18,
+    18
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 1854469
+  },
+  {
+   "map": "force_1-1",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 550528
+  },
+  {
+   "map": "force_1-2",
+   "warps": [
+    16,
+    16
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 414314
+  },
+  {
+   "map": "force_2-1",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 550528
+  },
+  {
+   "map": "force_3-1",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 550528
+  },
+  {
+   "map": "force_4-1",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 550528
+  },
+  {
+   "map": "force_5-1",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 550752
+  },
+  {
+   "map": "gef_dun00",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    11,
+    11
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 499318
+  },
+  {
+   "map": "gef_dun01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    13,
+    13
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 832023
+  },
+  {
+   "map": "gef_dun02",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    13,
+    13
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 661458
+  },
+  {
+   "map": "gef_dun03",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 602965
+  },
+  {
+   "map": "gef_fild00",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1667291
+  },
+  {
+   "map": "gef_fild01",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1408777
+  },
+  {
+   "map": "gef_fild02",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    12,
+    12
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1370035
+  },
+  {
+   "map": "gef_fild03",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    25,
+    25
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1492133
+  },
+  {
+   "map": "gef_fild04",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1697817
+  },
+  {
+   "map": "gef_fild05",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    19,
+    19
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1355980
+  },
+  {
+   "map": "gef_fild06",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1753107
+  },
+  {
+   "map": "gef_fild07",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1572388
+  },
+  {
+   "map": "gef_fild08",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    14,
+    14
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1318506
+  },
+  {
+   "map": "gef_fild09",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    14,
+    14
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1446374
+  },
+  {
+   "map": "gef_fild10",
+   "warps": [
+    9,
+    9
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1492279
+  },
+  {
+   "map": "gef_fild11",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    16,
+    16
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2110141
+  },
+  {
+   "map": "gef_fild12",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1450345
+  },
+  {
+   "map": "gef_fild13",
+   "warps": [
+    15,
+    15
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1487518
+  },
+  {
+   "map": "gef_fild14",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1528933
+  },
+  {
+   "map": "gef_tower",
+   "warps": [
+    21,
+    21
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 425638
+  },
+  {
+   "map": "gefenia01",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 796760
+  },
+  {
+   "map": "gefenia02",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 797438
+  },
+  {
+   "map": "gefenia03",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 796778
+  },
+  {
+   "map": "gefenia04",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 769621
+  },
+  {
+   "map": "geffen",
+   "warps": [
+    11,
+    11
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    2,
+    2
+   ],
+   "sd_bytes": 680778
+  },
+  {
+   "map": "geffen_in",
+   "warps": [
+    25,
+    25
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    7,
+    7
+   ],
+   "sd_bytes": 580633
+  },
+  {
+   "map": "gl_church",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1082147
+  },
+  {
+   "map": "gl_chyard",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 931773
+  },
+  {
+   "map": "gl_dun01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    2,
+    2
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 984491
+  },
+  {
+   "map": "gl_dun02",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    2,
+    2
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 767463
+  },
+  {
+   "map": "gl_in01",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    18,
+    18
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1023071
+  },
+  {
+   "map": "gl_knt01",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    21,
+    21
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2049641
+  },
+  {
+   "map": "gl_knt02",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    18,
+    18
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1856684
+  },
+  {
+   "map": "gl_prison",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 354689
+  },
+  {
+   "map": "gl_prison1",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 354777
+  },
+  {
+   "map": "gl_sew01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 658805
+  },
+  {
+   "map": "gl_sew02",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    2,
+    2
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 830272
+  },
+  {
+   "map": "gl_sew03",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 726118
+  },
+  {
+   "map": "gl_sew04",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 654099
+  },
+  {
+   "map": "gl_step",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 421210
+  },
+  {
+   "map": "glast_01",
+   "warps": [
+    10,
+    10
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1927795
+  },
+  {
+   "map": "gon_dun01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 979820
+  },
+  {
+   "map": "gon_dun02",
+   "warps": [
+    22,
+    22
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 641342
+  },
+  {
+   "map": "gon_dun03",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 773937
+  },
+  {
+   "map": "gon_fild01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1690369
+  },
+  {
+   "map": "gon_in",
+   "warps": [
+    11,
+    11
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 320867
+  },
+  {
+   "map": "gon_test",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 672079
+  },
+  {
+   "map": "gonryun",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    4,
+    4
+   ],
+   "sd_bytes": 1260122
+  },
+  {
+   "map": "himinn",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 457716
+  },
+  {
+   "map": "hu_fild01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2056008
+  },
+  {
+   "map": "hu_fild02",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2974288
+  },
+  {
+   "map": "hu_fild03",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    12,
+    12
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2239847
+  },
+  {
+   "map": "hu_fild04",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    14,
+    14
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1997913
+  },
+  {
+   "map": "hu_fild05",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    26,
+    26
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1758480
+  },
+  {
+   "map": "hu_fild06",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1794596
+  },
+  {
+   "map": "hu_fild07",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    12,
+    12
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1795259
+  },
+  {
+   "map": "hu_in01",
+   "warps": [
+    45,
+    45
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    5,
+    5
+   ],
+   "sd_bytes": 2116219
+  },
+  {
+   "map": "hugel",
+   "warps": [
+    13,
+    13
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    2,
+    2
+   ],
+   "sd_bytes": 1832828
+  },
+  {
+   "map": "ice_dun01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1171362
+  },
+  {
+   "map": "ice_dun02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    20,
+    20
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 778023
+  },
+  {
+   "map": "ice_dun03",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    20,
+    20
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 786056
+  },
+  {
+   "map": "ice_dun04",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 368477
+  },
+  {
+   "map": "in_hunter",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 278347
+  },
+  {
+   "map": "in_moc_16",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 502088
+  },
+  {
+   "map": "in_orcs01",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 421472
+  },
+  {
+   "map": "in_rogue",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1455631
+  },
+  {
+   "map": "in_sphinx1",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 722135
+  },
+  {
+   "map": "in_sphinx2",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 722140
+  },
+  {
+   "map": "in_sphinx3",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 527837
+  },
+  {
+   "map": "in_sphinx4",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 527718
+  },
+  {
+   "map": "in_sphinx5",
+   "warps": [
+    9,
+    9
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 422393
+  },
+  {
+   "map": "iz_dun00",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1149399
+  },
+  {
+   "map": "iz_dun01",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 729241
+  },
+  {
+   "map": "iz_dun02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1102525
+  },
+  {
+   "map": "iz_dun03",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    36,
+    36
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 683335
+  },
+  {
+   "map": "iz_dun04",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    27,
+    27
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 855586
+  },
+  {
+   "map": "izlu2dun",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1032929
+  },
+  {
+   "map": "izlude",
+   "warps": [
+    5,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {
+    "arena_room": 1,
+    "izlude": 2,
+    "izlude_in": 2
+   },
+   "warps_extra": {
+    "iz_ac01": 2
+   },
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    4
+   ],
+   "sd_bytes": 1212622
+  },
+  {
+   "map": "izlude_in",
+   "warps": [
+    11,
+    11
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    4,
+    4
+   ],
+   "sd_bytes": 418243
+  },
+  {
+   "map": "jawaii",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 1010479
+  },
+  {
+   "map": "jawaii_in",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 998785
+  },
+  {
+   "map": "job_cru",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 503869
+  },
+  {
+   "map": "job_duncer",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 294082
+  },
+  {
+   "map": "job_hunte",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 385757
+  },
+  {
+   "map": "job_knt",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 570781
+  },
+  {
+   "map": "job_monk",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    2,
+    2
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1743070
+  },
+  {
+   "map": "job_prist",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 503869
+  },
+  {
+   "map": "job_sage",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 604501
+  },
+  {
+   "map": "job_soul",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 22291
+  },
+  {
+   "map": "job_star",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 559569
+  },
+  {
+   "map": "job_sword1",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    18,
+    18
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 761602
+  },
+  {
+   "map": "job_thief1",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 894913
+  },
+  {
+   "map": "job_wiz",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 604501
+  },
+  {
+   "map": "jupe_area1",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 496670
+  },
+  {
+   "map": "jupe_area2",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 496691
+  },
+  {
+   "map": "jupe_cave",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 634057
+  },
+  {
+   "map": "jupe_core",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 954123
+  },
+  {
+   "map": "jupe_ele",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 246405
+  },
+  {
+   "map": "jupe_ele_r",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 414856
+  },
+  {
+   "map": "jupe_gate",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 231468
+  },
+  {
+   "map": "juperos_01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    13,
+    13
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1707978
+  },
+  {
+   "map": "juperos_02",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1254208
+  },
+  {
+   "map": "kh_dun01",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1182603
+  },
+  {
+   "map": "kh_dun02",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1871202
+  },
+  {
+   "map": "kh_kiehl01",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    21,
+    21
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1339504
+  },
+  {
+   "map": "kh_kiehl02",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 384547
+  },
+  {
+   "map": "kh_mansion",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 386493
+  },
+  {
+   "map": "kh_rossi",
+   "warps": [
+    35,
+    35
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1371956
+  },
+  {
+   "map": "kh_school",
+   "warps": [
+    11,
+    11
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 987272
+  },
+  {
+   "map": "kh_vila",
+   "warps": [
+    17,
+    17
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1087480
+  },
+  {
+   "map": "lhz_airport",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 528354
+  },
+  {
+   "map": "lhz_cube",
+   "warps": [
+    16,
+    16
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 701459
+  },
+  {
+   "map": "lhz_dun01",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    34,
+    34
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2324478
+  },
+  {
+   "map": "lhz_dun02",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    28,
+    28
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1399712
+  },
+  {
+   "map": "lhz_dun03",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    108,
+    108
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1208283
+  },
+  {
+   "map": "lhz_fild01",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1418742
+  },
+  {
+   "map": "lhz_fild02",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2029376
+  },
+  {
+   "map": "lhz_fild03",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1840442
+  },
+  {
+   "map": "lhz_in01",
+   "warps": [
+    21,
+    21
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1375759
+  },
+  {
+   "map": "lhz_in02",
+   "warps": [
+    34,
+    34
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    13,
+    13
+   ],
+   "sd_bytes": 1421804
+  },
+  {
+   "map": "lhz_in03",
+   "warps": [
+    15,
+    15
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 1003497
+  },
+  {
+   "map": "lhz_que01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 532532
+  },
+  {
+   "map": "lighthalzen",
+   "warps": [
+    21,
+    21
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    6,
+    6
+   ],
+   "sd_bytes": 2822728
+  },
+  {
+   "map": "lou_dun01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1147871
+  },
+  {
+   "map": "lou_dun02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 735919
+  },
+  {
+   "map": "lou_dun03",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1230434
+  },
+  {
+   "map": "lou_fild01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    17,
+    17
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1175668
+  },
+  {
+   "map": "lou_in01",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 536367
+  },
+  {
+   "map": "lou_in02",
+   "warps": [
+    15,
+    15
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 943040
+  },
+  {
+   "map": "louyang",
+   "warps": [
+    13,
+    13
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 1343610
+  },
+  {
+   "map": "mag_dun01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 448231
+  },
+  {
+   "map": "mag_dun02",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    17,
+    17
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 885992
+  },
+  {
+   "map": "man_fild01",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1474733
+  },
+  {
+   "map": "man_fild02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1323786
+  },
+  {
+   "map": "man_fild03",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1261033
+  },
+  {
+   "map": "man_in01",
+   "warps": [
+    28,
+    28
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1176265
+  },
+  {
+   "map": "manuk",
+   "warps": [
+    13,
+    13
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1260429
+  },
+  {
+   "map": "mid_camp",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2350474
+  },
+  {
+   "map": "mid_campin",
+   "warps": [
+    20,
+    20
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 624654
+  },
+  {
+   "map": "mjo_dun01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 920763
+  },
+  {
+   "map": "mjo_dun02",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1378719
+  },
+  {
+   "map": "mjo_dun03",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 920599
+  },
+  {
+   "map": "mjolnir_01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1896388
+  },
+  {
+   "map": "mjolnir_02",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    39,
+    39
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1896669
+  },
+  {
+   "map": "mjolnir_03",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    21,
+    21
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1894966
+  },
+  {
+   "map": "mjolnir_04",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    24,
+    24
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1647939
+  },
+  {
+   "map": "mjolnir_05",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1814567
+  },
+  {
+   "map": "mjolnir_06",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    15,
+    15
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1932315
+  },
+  {
+   "map": "mjolnir_07",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    16,
+    16
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2052675
+  },
+  {
+   "map": "mjolnir_08",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    12,
+    12
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2082523
+  },
+  {
+   "map": "mjolnir_09",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    16,
+    16
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2659054
+  },
+  {
+   "map": "mjolnir_10",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1897956
+  },
+  {
+   "map": "mjolnir_11",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    18,
+    18
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1269884
+  },
+  {
+   "map": "mjolnir_12",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2437605
+  },
+  {
+   "map": "moc_fild01",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1894257
+  },
+  {
+   "map": "moc_fild02",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    19,
+    19
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2457403
+  },
+  {
+   "map": "moc_fild03",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    13,
+    13
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1114883
+  },
+  {
+   "map": "moc_fild07",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1431948
+  },
+  {
+   "map": "moc_fild11",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1431667
+  },
+  {
+   "map": "moc_fild12",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1459924
+  },
+  {
+   "map": "moc_fild13",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    28,
+    28
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2468692
+  },
+  {
+   "map": "moc_fild16",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2192677
+  },
+  {
+   "map": "moc_fild17",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    14,
+    14
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1977734
+  },
+  {
+   "map": "moc_fild18",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    15,
+    15
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1746348
+  },
+  {
+   "map": "moc_fild19",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 678912
+  },
+  {
+   "map": "moc_fild20",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    13,
+    13
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1795336
+  },
+  {
+   "map": "moc_fild21",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1456287
+  },
+  {
+   "map": "moc_fild22",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1409909
+  },
+  {
+   "map": "moc_fild22b",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1409781
+  },
+  {
+   "map": "moc_pryd01",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    2,
+    2
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 379413
+  },
+  {
+   "map": "moc_pryd02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 379447
+  },
+  {
+   "map": "moc_pryd03",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 373157
+  },
+  {
+   "map": "moc_pryd04",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 372735
+  },
+  {
+   "map": "moc_pryd05",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 480536
+  },
+  {
+   "map": "moc_pryd06",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 474066
+  },
+  {
+   "map": "moc_prydb1",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 412370
+  },
+  {
+   "map": "moc_ruins",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    14,
+    14
+   ],
+   "sd_bytes": 616169
+  },
+  {
+   "map": "monk_in",
+   "warps": [
+    12,
+    12
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 651050
+  },
+  {
+   "map": "monk_test",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1333667
+  },
+  {
+   "map": "morocc",
+   "warps": [
+    13,
+    13
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 937281
+  },
+  {
+   "map": "morocc_in",
+   "warps": [
+    36,
+    36
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 764240
+  },
+  {
+   "map": "moscovia",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    2,
+    2
+   ],
+   "sd_bytes": 2379488
+  },
+  {
+   "map": "mosk_dun01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    12,
+    12
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1441130
+  },
+  {
+   "map": "mosk_dun02",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1326588
+  },
+  {
+   "map": "mosk_dun03",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1143912
+  },
+  {
+   "map": "mosk_fild01",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 281505
+  },
+  {
+   "map": "mosk_fild02",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1466216
+  },
+  {
+   "map": "mosk_in",
+   "warps": [
+    16,
+    16
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 1556788
+  },
+  {
+   "map": "mosk_que",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 331365
+  },
+  {
+   "map": "mosk_ship",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 312501
+  },
+  {
+   "map": "nameless_i",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2095023
+  },
+  {
+   "map": "nameless_in",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 647382
+  },
+  {
+   "map": "nameless_n",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    23,
+    23
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2095427
+  },
+  {
+   "map": "new_1-1",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 551249
+  },
+  {
+   "map": "new_1-2",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 327856
+  },
+  {
+   "map": "new_1-3",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 521251
+  },
+  {
+   "map": "new_1-4",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 342952
+  },
+  {
+   "map": "new_2-1",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 551249
+  },
+  {
+   "map": "new_2-2",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 327800
+  },
+  {
+   "map": "new_2-3",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 521251
+  },
+  {
+   "map": "new_3-1",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 551249
+  },
+  {
+   "map": "new_3-2",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 327800
+  },
+  {
+   "map": "new_3-3",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 521251
+  },
+  {
+   "map": "new_4-1",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 551249
+  },
+  {
+   "map": "new_4-2",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 327800
+  },
+  {
+   "map": "new_4-3",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 521251
+  },
+  {
+   "map": "new_5-1",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 551249
+  },
+  {
+   "map": "new_5-2",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 327800
+  },
+  {
+   "map": "new_5-3",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 521251
+  },
+  {
+   "map": "nif_fild01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1272098
+  },
+  {
+   "map": "nif_fild02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    15,
+    15
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1543523
+  },
+  {
+   "map": "nif_in",
+   "warps": [
+    12,
+    12
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 598602
+  },
+  {
+   "map": "niflheim",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 1695557
+  },
+  {
+   "map": "nyd_dun01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 940397
+  },
+  {
+   "map": "nyd_dun02",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 986099
+  },
+  {
+   "map": "odin_tem01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    11,
+    11
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1350612
+  },
+  {
+   "map": "odin_tem02",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    12,
+    12
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1350549
+  },
+  {
+   "map": "odin_tem03",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    19,
+    19
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1463456
+  },
+  {
+   "map": "orcsdun01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    11,
+    11
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 382720
+  },
+  {
+   "map": "orcsdun02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    11,
+    11
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 382628
+  },
+  {
+   "map": "ordeal_1-1",
+   "warps": [
+    16,
+    16
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 760269
+  },
+  {
+   "map": "ordeal_1-2",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 867599
+  },
+  {
+   "map": "ordeal_2-1",
+   "warps": [
+    16,
+    16
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 760269
+  },
+  {
+   "map": "ordeal_2-2",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 867599
+  },
+  {
+   "map": "ordeal_3-1",
+   "warps": [
+    16,
+    16
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 760269
+  },
+  {
+   "map": "ordeal_3-2",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 867599
+  },
+  {
+   "map": "p_track01",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 232900
+  },
+  {
+   "map": "p_track02",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 232900
+  },
+  {
+   "map": "pay_arche",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 657497
+  },
+  {
+   "map": "pay_dun00",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 356951
+  },
+  {
+   "map": "pay_dun01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 657603
+  },
+  {
+   "map": "pay_dun02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    47,
+    47
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 657771
+  },
+  {
+   "map": "pay_dun03",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    55,
+    55
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 693997
+  },
+  {
+   "map": "pay_dun04",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    15,
+    15
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 504139
+  },
+  {
+   "map": "pay_fild01",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    20,
+    20
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1709660
+  },
+  {
+   "map": "pay_fild02",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1146867
+  },
+  {
+   "map": "pay_fild03",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1357167
+  },
+  {
+   "map": "pay_fild04",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 3195210
+  },
+  {
+   "map": "pay_fild05",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1523191
+  },
+  {
+   "map": "pay_fild06",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1794295
+  },
+  {
+   "map": "pay_fild07",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1764469
+  },
+  {
+   "map": "pay_fild08",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1096386
+  },
+  {
+   "map": "pay_fild09",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1771239
+  },
+  {
+   "map": "pay_fild10",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    12,
+    12
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1714076
+  },
+  {
+   "map": "pay_fild11",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1335432
+  },
+  {
+   "map": "pay_gld",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1406886
+  },
+  {
+   "map": "payon",
+   "warps": [
+    16,
+    16
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 1611892
+  },
+  {
+   "map": "payon_in01",
+   "warps": [
+    19,
+    19
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    4,
+    4
+   ],
+   "sd_bytes": 706198
+  },
+  {
+   "map": "payon_in02",
+   "warps": [
+    9,
+    9
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 297966
+  },
+  {
+   "map": "payon_in03",
+   "warps": [
+    37,
+    37
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 816093
+  },
+  {
+   "map": "poring_w01",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 352228
+  },
+  {
+   "map": "poring_w02",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 795155
+  },
+  {
+   "map": "prontera",
+   "warps": [
+    20,
+    20
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    10,
+    10
+   ],
+   "sd_bytes": 1186707
+  },
+  {
+   "map": "prt_are01",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 896370
+  },
+  {
+   "map": "prt_castle",
+   "warps": [
+    41,
+    41
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1253992
+  },
+  {
+   "map": "prt_church",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 441414
+  },
+  {
+   "map": "prt_fild00",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1487073
+  },
+  {
+   "map": "prt_fild01",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1481352
+  },
+  {
+   "map": "prt_fild02",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1519512
+  },
+  {
+   "map": "prt_fild03",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1487854
+  },
+  {
+   "map": "prt_fild04",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1413169
+  },
+  {
+   "map": "prt_fild05",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 1606349
+  },
+  {
+   "map": "prt_fild06",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1696188
+  },
+  {
+   "map": "prt_fild07",
+   "warps": [
+    9,
+    9
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1335002
+  },
+  {
+   "map": "prt_fild08",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1717067
+  },
+  {
+   "map": "prt_fild09",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1963762
+  },
+  {
+   "map": "prt_fild10",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1815629
+  },
+  {
+   "map": "prt_fild11",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1441780
+  },
+  {
+   "map": "prt_gld",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1371814
+  },
+  {
+   "map": "prt_in",
+   "warps": [
+    27,
+    27
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    6,
+    6
+   ],
+   "sd_bytes": 1162963
+  },
+  {
+   "map": "prt_maze01",
+   "warps": [
+    62,
+    62
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    44,
+    44
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 533172
+  },
+  {
+   "map": "prt_maze02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 492132
+  },
+  {
+   "map": "prt_maze03",
+   "warps": [
+    58,
+    58
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    29,
+    29
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 532760
+  },
+  {
+   "map": "prt_monk",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 1741322
+  },
+  {
+   "map": "prt_sewb1",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 735798
+  },
+  {
+   "map": "prt_sewb2",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 262755
+  },
+  {
+   "map": "prt_sewb3",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 262643
+  },
+  {
+   "map": "prt_sewb4",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 333007
+  },
+  {
+   "map": "que_ba",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1749543
+  },
+  {
+   "map": "que_bingo",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 355564
+  },
+  {
+   "map": "que_dan01",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 790717
+  },
+  {
+   "map": "que_dan02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 417949
+  },
+  {
+   "map": "que_god01",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 963178
+  },
+  {
+   "map": "que_god02",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 460933
+  },
+  {
+   "map": "que_hugel",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 551908
+  },
+  {
+   "map": "que_job01",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 427412
+  },
+  {
+   "map": "que_ng",
+   "warps": [
+    10,
+    10
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    4,
+    4
+   ],
+   "sd_bytes": 835381
+  },
+  {
+   "map": "que_qaru01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    45,
+    45
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1902281
+  },
+  {
+   "map": "que_qaru02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    45,
+    45
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1902281
+  },
+  {
+   "map": "que_qaru03",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    45,
+    45
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1902281
+  },
+  {
+   "map": "que_qaru04",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    45,
+    45
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1902281
+  },
+  {
+   "map": "que_qaru05",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    45,
+    45
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1902281
+  },
+  {
+   "map": "que_qsch01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    45,
+    45
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1902281
+  },
+  {
+   "map": "que_qsch02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    45,
+    45
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1902281
+  },
+  {
+   "map": "que_qsch03",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    45,
+    45
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1902281
+  },
+  {
+   "map": "que_qsch04",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    45,
+    45
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1902281
+  },
+  {
+   "map": "que_qsch05",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    45,
+    45
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1902281
+  },
+  {
+   "map": "que_rachel",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1548451
+  },
+  {
+   "map": "que_san04",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 913122
+  },
+  {
+   "map": "que_sign01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 903556
+  },
+  {
+   "map": "que_sign02",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1543375
+  },
+  {
+   "map": "que_temsky",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 580298
+  },
+  {
+   "map": "que_thor",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 316518
+  },
+  {
+   "map": "ra_fild01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1458143
+  },
+  {
+   "map": "ra_fild02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1423367
+  },
+  {
+   "map": "ra_fild03",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1337594
+  },
+  {
+   "map": "ra_fild04",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1457936
+  },
+  {
+   "map": "ra_fild05",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1946167
+  },
+  {
+   "map": "ra_fild06",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2525998
+  },
+  {
+   "map": "ra_fild07",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1457836
+  },
+  {
+   "map": "ra_fild08",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1646975
+  },
+  {
+   "map": "ra_fild09",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2017874
+  },
+  {
+   "map": "ra_fild10",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1452920
+  },
+  {
+   "map": "ra_fild11",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1717770
+  },
+  {
+   "map": "ra_fild12",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2012704
+  },
+  {
+   "map": "ra_fild13",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1309449
+  },
+  {
+   "map": "ra_in01",
+   "warps": [
+    47,
+    47
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    4,
+    4
+   ],
+   "sd_bytes": 2120142
+  },
+  {
+   "map": "ra_san01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    22,
+    22
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1059230
+  },
+  {
+   "map": "ra_san02",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 948459
+  },
+  {
+   "map": "ra_san03",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1362248
+  },
+  {
+   "map": "ra_san04",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 913314
+  },
+  {
+   "map": "ra_san05",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 975526
+  },
+  {
+   "map": "ra_temin",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1548507
+  },
+  {
+   "map": "ra_temple",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 961896
+  },
+  {
+   "map": "ra_temsky",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 580466
+  },
+  {
+   "map": "rachel",
+   "warps": [
+    18,
+    18
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 2260018
+  },
+  {
+   "map": "sch_gld",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2125569
+  },
+  {
+   "map": "schg_dun01",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1319335
+  },
+  {
+   "map": "schg_que01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 520519
+  },
+  {
+   "map": "sec_in02",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 760020
+  },
+  {
+   "map": "spl_fild01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1635831
+  },
+  {
+   "map": "spl_fild02",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    2,
+    2
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1493301
+  },
+  {
+   "map": "spl_fild03",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1493137
+  },
+  {
+   "map": "spl_in01",
+   "warps": [
+    14,
+    14
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1329493
+  },
+  {
+   "map": "spl_in02",
+   "warps": [
+    11,
+    11
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 583746
+  },
+  {
+   "map": "splendide",
+   "warps": [
+    17,
+    17
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1721444
+  },
+  {
+   "map": "tha_scene01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1298338
+  },
+  {
+   "map": "tha_t01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1781264
+  },
+  {
+   "map": "tha_t02",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1548900
+  },
+  {
+   "map": "tha_t03",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 940627
+  },
+  {
+   "map": "tha_t04",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 958466
+  },
+  {
+   "map": "tha_t05",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    25,
+    25
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1305447
+  },
+  {
+   "map": "tha_t06",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    25,
+    25
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 673322
+  },
+  {
+   "map": "tha_t07",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 531739
+  },
+  {
+   "map": "tha_t08",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 378741
+  },
+  {
+   "map": "tha_t09",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 441352
+  },
+  {
+   "map": "tha_t10",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 359872
+  },
+  {
+   "map": "tha_t11",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 447053
+  },
+  {
+   "map": "tha_t12",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 313396
+  },
+  {
+   "map": "thana_boss",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 762258
+  },
+  {
+   "map": "thana_step",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 805882
+  },
+  {
+   "map": "thor_camp",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1946790
+  },
+  {
+   "map": "thor_v01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    16,
+    16
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 744114
+  },
+  {
+   "map": "thor_v02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    13,
+    13
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 549667
+  },
+  {
+   "map": "thor_v03",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    16,
+    16
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 744149
+  },
+  {
+   "map": "treasure01",
+   "warps": [
+    22,
+    22
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    87,
+    87
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 548931
+  },
+  {
+   "map": "treasure02",
+   "warps": [
+    11,
+    11
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    50,
+    50
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 499846
+  },
+  {
+   "map": "tur_dun01",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 865687
+  },
+  {
+   "map": "tur_dun02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 823290
+  },
+  {
+   "map": "tur_dun03",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 652463
+  },
+  {
+   "map": "tur_dun04",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    25,
+    25
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 606519
+  },
+  {
+   "map": "tur_dun05",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 343365
+  },
+  {
+   "map": "turbo_e_16",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2045688
+  },
+  {
+   "map": "turbo_e_4",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2045688
+  },
+  {
+   "map": "turbo_e_8",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2045688
+  },
+  {
+   "map": "turbo_n_1",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2045688
+  },
+  {
+   "map": "turbo_n_16",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2045688
+  },
+  {
+   "map": "turbo_n_4",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2045688
+  },
+  {
+   "map": "turbo_n_8",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2045688
+  },
+  {
+   "map": "turbo_room",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 319770
+  },
+  {
+   "map": "um_dun01",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 841303
+  },
+  {
+   "map": "um_dun02",
+   "warps": [
+    14,
+    14
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    30,
+    30
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 840953
+  },
+  {
+   "map": "um_fild01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1415101
+  },
+  {
+   "map": "um_fild02",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    33,
+    33
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1327176
+  },
+  {
+   "map": "um_fild03",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1445757
+  },
+  {
+   "map": "um_fild04",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    23,
+    23
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1407773
+  },
+  {
+   "map": "um_in",
+   "warps": [
+    10,
+    10
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    2,
+    2
+   ],
+   "sd_bytes": 461362
+  },
+  {
+   "map": "umbala",
+   "warps": [
+    8,
+    8
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 869986
+  },
+  {
+   "map": "valkyrie",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 457688
+  },
+  {
+   "map": "ve_fild01",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2566355
+  },
+  {
+   "map": "ve_fild02",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2385305
+  },
+  {
+   "map": "ve_fild03",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1991713
+  },
+  {
+   "map": "ve_fild04",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2032345
+  },
+  {
+   "map": "ve_fild05",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    13,
+    13
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1631475
+  },
+  {
+   "map": "ve_fild06",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    3,
+    3
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1628372
+  },
+  {
+   "map": "ve_fild07",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1449664
+  },
+  {
+   "map": "ve_in",
+   "warps": [
+    19,
+    19
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    6,
+    6
+   ],
+   "sd_bytes": 1996959
+  },
+  {
+   "map": "ve_in02",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 304198
+  },
+  {
+   "map": "veins",
+   "warps": [
+    12,
+    12
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1775536
+  },
+  {
+   "map": "xmas",
+   "warps": [
+    13,
+    13
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 1451361
+  },
+  {
+   "map": "xmas_dun01",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 735214
+  },
+  {
+   "map": "xmas_dun02",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 766386
+  },
+  {
+   "map": "xmas_fild01",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 659874
+  },
+  {
+   "map": "xmas_in",
+   "warps": [
+    11,
+    11
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    4,
+    4
+   ],
+   "sd_bytes": 508228
+  },
+  {
+   "map": "y_airport",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 528326
+  },
+  {
+   "map": "yggdrasil01",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    19,
+    19
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 682876
+  },
+  {
+   "map": "yuno",
+   "warps": [
+    22,
+    22
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    1,
+    1
+   ],
+   "mobs_missing": [],
+   "shops": [
+    6,
+    6
+   ],
+   "sd_bytes": 2701762
+  },
+  {
+   "map": "yuno_fild01",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    12,
+    12
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2044331
+  },
+  {
+   "map": "yuno_fild02",
+   "warps": [
+    5,
+    5
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1420860
+  },
+  {
+   "map": "yuno_fild03",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    13,
+    13
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1618817
+  },
+  {
+   "map": "yuno_fild04",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    8,
+    8
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2080007
+  },
+  {
+   "map": "yuno_fild05",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1662312
+  },
+  {
+   "map": "yuno_fild06",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    6,
+    6
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1536168
+  },
+  {
+   "map": "yuno_fild07",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    7,
+    7
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1669135
+  },
+  {
+   "map": "yuno_fild08",
+   "warps": [
+    6,
+    6
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    13,
+    13
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1952418
+  },
+  {
+   "map": "yuno_fild09",
+   "warps": [
+    7,
+    7
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    9,
+    9
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1625780
+  },
+  {
+   "map": "yuno_fild10",
+   "warps": [
+    1,
+    1
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    5,
+    5
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1539275
+  },
+  {
+   "map": "yuno_fild11",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    10,
+    10
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 1539693
+  },
+  {
+   "map": "yuno_fild12",
+   "warps": [
+    4,
+    4
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    4,
+    4
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 2014667
+  },
+  {
+   "map": "yuno_in01",
+   "warps": [
+    10,
+    10
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    3,
+    3
+   ],
+   "sd_bytes": 679445
+  },
+  {
+   "map": "yuno_in02",
+   "warps": [
+    2,
+    2
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 819190
+  },
+  {
+   "map": "yuno_in03",
+   "warps": [
+    25,
+    25
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    1,
+    1
+   ],
+   "sd_bytes": 979003
+  },
+  {
+   "map": "yuno_in04",
+   "warps": [
+    15,
+    15
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 737072
+  },
+  {
+   "map": "yuno_in05",
+   "warps": [
+    3,
+    3
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 704179
+  },
+  {
+   "map": "yuno_pre",
+   "warps": [
+    11,
+    11
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 556773
+  },
+  {
+   "map": "z_agit",
+   "warps": [
+    0,
+    0
+   ],
+   "warps_dropped": {},
+   "warps_layout": {},
+   "warps_extra": {},
+   "spawns": [
+    0,
+    0
+   ],
+   "mobs_missing": [],
+   "shops": [
+    0,
+    0
+   ],
+   "sd_bytes": 503869
+  }
+ ],
+ "errors": []
+}

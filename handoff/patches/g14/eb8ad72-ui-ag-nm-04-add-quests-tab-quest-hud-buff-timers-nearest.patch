@@ -1,0 +1,218 @@
+diff --git a/engine/test_ui_windows.c b/engine/test_ui_windows.c
+index ba62796e6221fef32ea61a87ee946c60c4a61bc7..c8b06675dbccf3ad657067dd9be14f21c91aef85 100644
+--- a/engine/test_ui_windows.c
++++ b/engine/test_ui_windows.c
+@@ -10,6 +10,7 @@
+ 
+ #include "core.h"
+ #include "ui.h"
++#include "npcvm.h"
+ 
+ /* ---- captured drawing calls, without SDL ---- */
+ static char drawn[128][128];
+@@ -256,6 +257,33 @@ int main(void) {
+     CHECK(ro_inv_count(p, ITEM_KATANA) > kat0 && p->weapon_ele == RO_ELE_FIRE,
+           "A on Forge Fire Katana forges Fire Katana via UI");
+ 
++    /* AG-NM-04: Quest-log tab (__quest), HUD buff timers, and HUD warp compass */
++    ro_vm_perm_set(w.vm, RO_VS_CHAR, "__quest", 1001, 1, NULL);
++    ro_vm_perm_set(w.vm, RO_VS_CHAR, "__quest", 1002, 2, NULL);
++    ro_ui_init(&ui);
++    ui.mode = RO_UI_MENU;
++    ui.tab = RO_TAB_QUESTS;
++    drawn_count = 0;
++    ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
++    CHECK(text_count("Quest #1001") == 1 && text_count("[Active]") == 1 &&
++          text_count("Quest #1002") == 1 && text_count("[Complete]") == 1,
++          "AG-NM-04: Quests tab renders active and completed __quest entries");
++
++    /* HUD buff timers + warp compass when no menu is open */
++    ro_ui_init(&ui);
++    p->blessing_t = 120 * RO_TICKS_PER_SEC;
++    p->inc_agi_t = 45 * RO_TICKS_PER_SEC;
++    w.map.n_warps = 1;
++    w.map.warps[0].x = (int)(p->pos.x / RO_TILE) + 6;
++    w.map.warps[0].y = (int)(p->pos.y / RO_TILE);
++    snprintf(w.map.warps[0].dest, sizeof w.map.warps[0].dest, "prt_fild08");
++    drawn_count = 0;
++    ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
++    CHECK(text_count("Bles 120s  AGI 45s") == 1,
++          "AG-NM-04: HUD displays remaining active buff timers");
++    CHECK(text_count("Warp E 6t -> prt_fild08") == 1,
++          "AG-NM-04: HUD displays nearest warp compass direction, distance & destination");
++
+     ro_world_free(&w);
+     remove(MAP);
+     if (fails) { printf("%d FAILURES\n", fails); return 1; }
+diff --git a/engine/ui.c b/engine/ui.c
+index d34f6d822c53caf15f93293bd4501a827229741c..9cddeef4145b3423364b9bd8ed41366d8d4bbd70 100644
+--- a/engine/ui.c
++++ b/engine/ui.c
+@@ -7,7 +7,7 @@
+ #include <string.h>
+ 
+ static const char *STAT_NAMES[6] = { "STR", "AGI", "VIT", "INT", "DEX", "LUK" };
+-static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look", "Pet", "Skills" };
++static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look", "Pet", "Skills", "Quests" };
+ static const char *ELE_NAMES[RO_ELE_COUNT] = { "Neutral", "Water", "Earth", "Fire", "Wind", "Poison", "Holy",
+                                                "Shadow", "Ghost", "Undead" };
+ 
+@@ -72,6 +72,15 @@ int ro_ui_rows(const RoUi *ui, const RoWorld *w, int *ids, int max) {
+         }
+     } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_SKILLS) {
+         n = ro_player_skills(p, ids, max);
++    } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_QUESTS) {
++        int total = w->vm ? ro_vm_perm_count(w->vm) : 0;
++        for (int i = 0; i < total && n < max; i++) {
++            int sc = 0, idx = 0, iv = 0;
++            const char *nm = NULL, *sv = NULL;
++            if (ro_vm_perm_get(w->vm, i, &sc, &nm, &idx, &iv, &sv) &&
++                sc == RO_VS_CHAR && nm && strcmp(nm, "__quest") == 0 && iv > 0)
++                ids[n++] = idx;
++        }
+     } else if (ui->mode == RO_UI_SHOP && ui->tab == RO_SHOP_BUY) {
+         if (ui->npc >= 0 && ui->npc < w->map.n_npcs)
+             for (int i = 0; i < w->map.npcs[ui->npc].n_shop && n < max; i++) ids[n++] = w->map.npcs[ui->npc].shop[i];
+@@ -326,7 +335,7 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
+ /* The client's own chrome (data/texture/유저인터페이스/basic_interface): menu_icon\bt_* for the tabs and the
+  * tab/button slices for their frames. Everything falls back to the plain rectangles when the bitmaps are not
+  * installed, so the menu still works without converted assets. */
+-static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status", NULL, NULL, "menu_icon/bt_skill" };
++static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status", NULL, NULL, "menu_icon/bt_skill", NULL };
+ static const char *SHOP_TAB_ICONS[2] = { "menu_icon/bt_shop", "menu_icon/bt_item" };
+ 
+ /* The client's list area: a white inset under a 1 px rule, so rows and 24 px icons sit on light ground the way they
+@@ -857,13 +866,103 @@ static void draw_chat_box(const RoWorld *w, RoRenderer *r) {
+     }
+ }
+ 
++/* Quest-log tab (AG-NM-04): displays active and completed VM __quest entries (0 heap allocs). */
++static void draw_quests(const RoUi *ui, const RoWorld *w, RoRenderer *r, const int *ids, int n) {
++    if (n == 0) {
++        ro_draw_text(r, "No active or completed quests yet.", PX + 20, PY + 64, 90, 96, 116);
++        return;
++    }
++    int end = ui->scroll + RO_UI_ROWS;
++    if (end > n) end = n;
++    for (int i = ui->scroll; i < end; i++) {
++        int row = i - ui->scroll;
++        int y = PY + 56 + row * ROW_H;
++        draw_row_bg(r, row, i == ui->sel);
++        int qid = ids[i];
++        int st = w->vm ? ro_vm_get_int(w->vm, RO_VS_CHAR, "__quest", qid) : 0;
++        char line[96];
++        snprintf(line, sizeof line, "Quest #%d", qid);
++        ro_draw_text(r, line, PX + 20, y + 4, 30, 34, 50);
++        if (st >= 2)
++            ro_draw_text(r, "[Complete]", PX + PW - 110, y + 4, 30, 120, 45);
++        else
++            ro_draw_text(r, "[Active]", PX + PW - 110, y + 4, 40, 80, 180);
++    }
++}
++
++/* Append one compact buff timer entry into a stack buffer (0 heap allocs). */
++static void append_buff(char *buf, size_t sz, size_t *pos, const char *tag, int ticks) {
++    if (ticks <= 0 || *pos + 12 >= sz) return;
++    int sec = (ticks + RO_TICKS_PER_SEC - 1) / RO_TICKS_PER_SEC;
++    int w = snprintf(buf + *pos, sz - *pos, "%s%s %ds", *pos ? "  " : "", tag, sec);
++    if (w > 0) {
++        size_t uw = (size_t)w;
++        *pos = (*pos + uw < sz) ? (*pos + uw) : (sz - 1);
++    }
++}
++
++/* Gameplay HUD polish (AG-NM-04): active buff timers + nearest warp compass (0 heap allocs). */
++static void draw_hud_buffs_and_compass(const RoWorld *w, RoRenderer *r) {
++    const RoPlayer *p = RO_PL(w);
++    char bbuf[128];
++    size_t bp = 0;
++    bbuf[0] = 0;
++    append_buff(bbuf, sizeof bbuf, &bp, "Bles", p->blessing_t);
++    append_buff(bbuf, sizeof bbuf, &bp, "AGI",  p->inc_agi_t);
++    append_buff(bbuf, sizeof bbuf, &bp, "Kyrie", p->kyrie_t);
++    append_buff(bbuf, sizeof bbuf, &bp, "Endr", p->endure_t);
++    append_buff(bbuf, sizeof bbuf, &bp, "Assm", p->assumptio_t);
++    append_buff(bbuf, sizeof bbuf, &bp, "Conc", p->conc_t);
++    append_buff(bbuf, sizeof bbuf, &bp, "Brag", p->bragi_t);
++    append_buff(bbuf, sizeof bbuf, &bp, "Idun", p->idun_t);
++    append_buff(bbuf, sizeof bbuf, &bp, "Stel", p->steel_body_t);
++    append_buff(bbuf, sizeof bbuf, &bp, "Refl", p->reflect_t);
++    append_buff(bbuf, sizeof bbuf, &bp, "Clok", p->cloak_t);
++    if (bp > 0) {
++        int bw = (int)bp * 7 + 12;
++        if (bw > RO_SCREEN_W - 20) bw = RO_SCREEN_W - 20;
++        ro_draw_rect(r, 8, 126, bw, 18, 14, 20, 34, 24);
++        ro_draw_text(r, bbuf, 14, 128, 160, 235, 255);
++    }
++
++    if (w->map.n_warps > 0) {
++        int px = (int)(p->pos.x / RO_TILE), py = (int)(p->pos.y / RO_TILE);
++        int best = -1, best_d2 = 0x7FFFFFFF;
++        for (int i = 0; i < w->map.n_warps; i++) {
++            int dx = w->map.warps[i].x - px, dy = w->map.warps[i].y - py;
++            int d2 = dx * dx + dy * dy;
++            if (d2 < best_d2) { best_d2 = d2; best = i; }
++        }
++        if (best >= 0) {
++            const RoWarp *wp = &w->map.warps[best];
++            int dx = wp->x - px, dy = wp->y - py;
++            int adx = dx < 0 ? -dx : dx, ady = dy < 0 ? -dy : dy;
++            int dist = adx > ady ? adx : ady;
++            const char *dir = "HERE";
++            if (dist > 0) {
++                if (ady * 2 < adx) dir = dx > 0 ? "E" : "W";
++                else if (adx * 2 < ady) dir = dy > 0 ? "S" : "N";
++                else if (dx > 0 && dy < 0) dir = "NE";
++                else if (dx > 0 && dy > 0) dir = "SE";
++                else if (dx < 0 && dy > 0) dir = "SW";
++                else dir = "NW";
++            }
++            char cbuf[64];
++            snprintf(cbuf, sizeof cbuf, "Warp %s %dt -> %.16s", dir, dist, wp->dest);
++            int cw = 196;
++            ro_draw_rect(r, RO_SCREEN_W - cw - 8, 8, cw, 18, 14, 20, 34, 24);
++            ro_draw_text(r, cbuf, RO_SCREEN_W - cw - 2, 10, 255, 230, 140);
++        }
++    }
++}
++
+ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+     int game = ui->mode != RO_UI_SELECT && ui->mode != RO_UI_CREATE;   /* the pre-game screens have no HUD */
+     if (ui->mode != RO_UI_NONE) ro_draw_rect(r, 0, 0, RO_SCREEN_W, RO_SCREEN_H, 0, 0, 0, 12);
+     if (game) {   /* the HUD windows stay undimmed under an open window, as in the client */
+         draw_basic_info(ui, w, r);
+         draw_shortcut_bar(w, r);
+-        if (ui->mode == RO_UI_NONE) draw_chat_box(w, r);
++        if (ui->mode == RO_UI_NONE) { draw_chat_box(w, r); draw_hud_buffs_and_compass(w, r); }
+     }
+     if (ui->mode == RO_UI_NONE) return;
+     int ids[64], rows[64];
+@@ -934,6 +1033,7 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+         else if (ui->tab == RO_TAB_LOOK) draw_look(ui, w, r);
+         else if (ui->tab == RO_TAB_PET) draw_pet_craft(ui, w, r, ids, n);
+         else if (ui->tab == RO_TAB_SKILLS) draw_skills(ui, w, r, ids, n);
++        else if (ui->tab == RO_TAB_QUESTS) draw_quests(ui, w, r, ids, n);
+         else {
+             n = ro_ui_item_rows(ui, w, ids, rows, 64);
+             draw_item_rows(ui, w, r, ids, rows, n, 4);
+@@ -942,6 +1042,7 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+                          : ui->tab == RO_TAB_LOOK   ? "A change colour   </> tab   B close   SELECT save + quit"
+                          : ui->tab == RO_TAB_PET    ? "A act / craft   </> tab   B close   SELECT save + quit"
+                          : ui->tab == RO_TAB_SKILLS ? "A bind to X   </> tab   B close   SELECT save + quit"
++                         : ui->tab == RO_TAB_QUESTS ? "</> tab   up/down scroll   B close   SELECT save + quit"
+                                                     : "A use / take off   </> tab   B close   SELECT save + quit";
+         ro_draw_text(r, hint, PX + 12, PY + PH - 24, 40, 52, 80);
+         draw_close_button(r, PX + PW - 56, PY + PH - 30);
+diff --git a/engine/ui.h b/engine/ui.h
+index 06e539dbd9473c7efff4135bda0f18071285b9a3..c9146811ec6186b02b3db4afb37be4b1e98d89d1 100644
+--- a/engine/ui.h
++++ b/engine/ui.h
+@@ -30,7 +30,7 @@ typedef struct {
+ #define RO_SELECT_PREVIEW_MS 1500
+ 
+ enum { RO_UI_NONE = 0, RO_UI_MENU, RO_UI_SHOP, RO_UI_SELECT, RO_UI_CREATE, RO_UI_CONFIRM, RO_UI_STORAGE, RO_UI_TALK };
+-enum { RO_TAB_ITEMS = 0, RO_TAB_STATUS, RO_TAB_LOOK, RO_TAB_PET, RO_TAB_SKILLS, RO_TAB_COUNT };
++enum { RO_TAB_ITEMS = 0, RO_TAB_STATUS, RO_TAB_LOOK, RO_TAB_PET, RO_TAB_SKILLS, RO_TAB_QUESTS, RO_TAB_COUNT };
+ enum {
+     RO_PET_ACT_SIT = 0,
+     RO_PET_ACT_FEED,

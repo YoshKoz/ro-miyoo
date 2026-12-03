@@ -1,0 +1,35 @@
+diff --git a/engine/ui.c b/engine/ui.c
+index 9cddeef4145b3423364b9bd8ed41366d8d4bbd70..e07ec5bd1ab1a4da7fc54c64549561c73148cf08 100644
+--- a/engine/ui.c
++++ b/engine/ui.c
+@@ -7,7 +7,7 @@
+ #include <string.h>
+ 
+ static const char *STAT_NAMES[6] = { "STR", "AGI", "VIT", "INT", "DEX", "LUK" };
+-static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look", "Pet", "Skills", "Quests" };
++static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look", "Pet", "Quests", "Skills" };
+ static const char *ELE_NAMES[RO_ELE_COUNT] = { "Neutral", "Water", "Earth", "Fire", "Wind", "Poison", "Holy",
+                                                "Shadow", "Ghost", "Undead" };
+ 
+@@ -335,7 +335,7 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
+ /* The client's own chrome (data/texture/유저인터페이스/basic_interface): menu_icon\bt_* for the tabs and the
+  * tab/button slices for their frames. Everything falls back to the plain rectangles when the bitmaps are not
+  * installed, so the menu still works without converted assets. */
+-static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status", NULL, NULL, "menu_icon/bt_skill", NULL };
++static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status", NULL, NULL, NULL, "menu_icon/bt_skill" };
+ static const char *SHOP_TAB_ICONS[2] = { "menu_icon/bt_shop", "menu_icon/bt_item" };
+ 
+ /* The client's list area: a white inset under a 1 px rule, so rows and 24 px icons sit on light ground the way they
+diff --git a/engine/ui.h b/engine/ui.h
+index c9146811ec6186b02b3db4afb37be4b1e98d89d1..00941ab6ffba7c31ff6e93d0b62765f8e4bdec46 100644
+--- a/engine/ui.h
++++ b/engine/ui.h
+@@ -30,7 +30,7 @@ typedef struct {
+ #define RO_SELECT_PREVIEW_MS 1500
+ 
+ enum { RO_UI_NONE = 0, RO_UI_MENU, RO_UI_SHOP, RO_UI_SELECT, RO_UI_CREATE, RO_UI_CONFIRM, RO_UI_STORAGE, RO_UI_TALK };
+-enum { RO_TAB_ITEMS = 0, RO_TAB_STATUS, RO_TAB_LOOK, RO_TAB_PET, RO_TAB_SKILLS, RO_TAB_QUESTS, RO_TAB_COUNT };
++enum { RO_TAB_ITEMS = 0, RO_TAB_STATUS, RO_TAB_LOOK, RO_TAB_PET, RO_TAB_QUESTS, RO_TAB_SKILLS, RO_TAB_COUNT };
+ enum {
+     RO_PET_ACT_SIT = 0,
+     RO_PET_ACT_FEED,

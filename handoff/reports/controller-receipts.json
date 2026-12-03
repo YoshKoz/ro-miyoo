@@ -1,0 +1,59 @@
+{
+  "CDX-02A": {
+    "status": "BLOCKED",
+    "sha": "fadca2ebc5e83c8e7ccfc75206afef084c5f857a",
+    "reason": "Aider returned without producing a code or test patch",
+    "tests_pass": false,
+    "updated_utc": "2026-12-02T13:15:59+00:00"
+  },
+  "CDX-03A": {
+    "status": "BLOCKED",
+    "sha": "fadca2ebc5e83c8e7ccfc75206afef084c5f857a",
+    "reason": "Aider returned without producing a code or test patch",
+    "tests_pass": false,
+    "updated_utc": "2026-12-02T13:17:09+00:00"
+  },
+  "CDX-04A": {
+    "status": "BLOCKED",
+    "sha": "37e3d9d2e331e9ed76fc213784604bb463fc1cad",
+    "reason": "Aider returned without producing a code or test patch",
+    "tests_pass": false,
+    "updated_utc": "2026-12-02T13:04:47+00:00"
+  },
+  "CDX-05B": {
+    "status": "TESTED",
+    "sha": "fadca2ebc5e83c8e7ccfc75206afef084c5f857a",
+    "reason": "RATHENA_DIR or RO_DATA/rathena unavailable; source-vs-runtime diagnostic needs real rAthena",
+    "tests_pass": true,
+    "updated_utc": "2026-12-02T13:10:24+00:00"
+  },
+  "G14-CTRL-01": {
+    "status": "DONE",
+    "sha": "37e3d9d2e331e9ed76fc213784604bb463fc1cad",
+    "reason": "no extra asset step",
+    "tests_pass": true,
+    "updated_utc": "2026-12-02T12:39:51+00:00"
+  },
+  "QA-MONSTERS": {
+    "status": "PASS",
+    "commit": "c6b4b3126972bdbb2f030fd5818ca2e69b187c36",
+    "scope": "Existing monster audit unit tests only; not full CDX-05 acceptance",
+    "time": "2026-12-02T19:22:16.400305+00:00"
+  },
+  "QA-QUESTS": {
+    "status": "PASS",
+    "commit": "c6b4b3126972bdbb2f030fd5818ca2e69b187c36",
+    "scope": "Real .rnpc quests with candidate-01; not full M1 E2E",
+    "time": "2026-12-02T19:22:23.307860+00:00"
+  },
+  "QA-YAW16": {
+    "status": "PASS",
+    "commit": "c6b4b3126972bdbb2f030fd5818ca2e69b187c36",
+    "scope": "Existing 16-yaw unit tests only; not 25-map visual acceptance",
+    "time": "2026-12-02T19:21:40.651883+00:00"
+  },
+  "CDX-03A-TEST": {
+    "status": "BLOCKED",
+    "reason": "BLOCKED must not contain edits"
+  }
+}

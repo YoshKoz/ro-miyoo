@@ -1,0 +1,4116 @@
+{
+ "maps": {
+  "prontera": {
+   "npcs": 79,
+   "skipped": 6,
+   "code_bytes": 80496,
+   "strings": 3442
+  },
+  "1@cata": {
+   "npcs": 18,
+   "skipped": 28,
+   "code_bytes": 2247,
+   "strings": 67
+  },
+  "1@nyd": {
+   "npcs": 2,
+   "skipped": 3,
+   "code_bytes": 705,
+   "strings": 36
+  },
+  "1@orcs": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 2808,
+   "strings": 72
+  },
+  "1@tower": {
+   "npcs": 30,
+   "skipped": 0,
+   "code_bytes": 37026,
+   "strings": 415
+  },
+  "2@cata": {
+   "npcs": 16,
+   "skipped": 3,
+   "code_bytes": 6695,
+   "strings": 86
+  },
+  "2@nyd": {
+   "npcs": 26,
+   "skipped": 2,
+   "code_bytes": 9646,
+   "strings": 89
+  },
+  "2@orcs": {
+   "npcs": 24,
+   "skipped": 0,
+   "code_bytes": 6495,
+   "strings": 126
+  },
+  "2@tower": {
+   "npcs": 28,
+   "skipped": 0,
+   "code_bytes": 36633,
+   "strings": 393
+  },
+  "3@tower": {
+   "npcs": 28,
+   "skipped": 0,
+   "code_bytes": 36633,
+   "strings": 392
+  },
+  "4@tower": {
+   "npcs": 27,
+   "skipped": 0,
+   "code_bytes": 36270,
+   "strings": 391
+  },
+  "5@tower": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 2396,
+   "strings": 76
+  },
+  "6@tower": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 2064,
+   "strings": 85
+  },
+  "abbey01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "abbey02": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 278,
+   "strings": 26
+  },
+  "abbey03": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 714,
+   "strings": 59
+  },
+  "abyss_01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "abyss_02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "abyss_03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "airplane": {
+   "npcs": 27,
+   "skipped": 0,
+   "code_bytes": 23352,
+   "strings": 1669
+  },
+  "airplane_01": {
+   "npcs": 34,
+   "skipped": 0,
+   "code_bytes": 18692,
+   "strings": 989
+  },
+  "airport": {
+   "npcs": 9,
+   "skipped": 0,
+   "code_bytes": 3107,
+   "strings": 193
+  },
+  "alb2trea": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 6394,
+   "strings": 245
+  },
+  "alb_ship": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "alberta": {
+   "npcs": 49,
+   "skipped": 0,
+   "code_bytes": 63254,
+   "strings": 2881
+  },
+  "alberta_in": {
+   "npcs": 26,
+   "skipped": 0,
+   "code_bytes": 52929,
+   "strings": 2522
+  },
+  "alde_alche": {
+   "npcs": 13,
+   "skipped": 0,
+   "code_bytes": 27116,
+   "strings": 1238
+  },
+  "alde_dun01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "alde_dun02": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 57,
+   "strings": 6
+  },
+  "alde_dun03": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 1139,
+   "strings": 85
+  },
+  "alde_dun04": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 160,
+   "strings": 9
+  },
+  "alde_gld": {
+   "npcs": 5,
+   "skipped": 12,
+   "code_bytes": 2967,
+   "strings": 160
+  },
+  "aldeba_in": {
+   "npcs": 23,
+   "skipped": 0,
+   "code_bytes": 25870,
+   "strings": 1448
+  },
+  "aldebaran": {
+   "npcs": 39,
+   "skipped": 5,
+   "code_bytes": 36942,
+   "strings": 1565
+  },
+  "ama_dun01": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 102,
+   "strings": 15
+  },
+  "ama_dun02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ama_dun03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ama_fild01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ama_in01": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 6343,
+   "strings": 330
+  },
+  "ama_in02": {
+   "npcs": 14,
+   "skipped": 0,
+   "code_bytes": 4765,
+   "strings": 366
+  },
+  "ama_test": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 4343,
+   "strings": 227
+  },
+  "amatsu": {
+   "npcs": 24,
+   "skipped": 0,
+   "code_bytes": 14297,
+   "strings": 755
+  },
+  "anthell01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "anthell02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "aru_gld": {
+   "npcs": 1,
+   "skipped": 17,
+   "code_bytes": 841,
+   "strings": 47
+  },
+  "arug_dun01": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 4408,
+   "strings": 139
+  },
+  "arug_que01": {
+   "npcs": 70,
+   "skipped": 0,
+   "code_bytes": 8056,
+   "strings": 302
+  },
+  "auction_01": {
+   "npcs": 7,
+   "skipped": 0,
+   "code_bytes": 1071,
+   "strings": 31
+  },
+  "auction_02": {
+   "npcs": 7,
+   "skipped": 0,
+   "code_bytes": 1071,
+   "strings": 29
+  },
+  "ayo_dun01": {
+   "npcs": 31,
+   "skipped": 0,
+   "code_bytes": 2583,
+   "strings": 82
+  },
+  "ayo_dun02": {
+   "npcs": 7,
+   "skipped": 0,
+   "code_bytes": 5137,
+   "strings": 263
+  },
+  "ayo_fild01": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 627,
+   "strings": 56
+  },
+  "ayo_fild02": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 229,
+   "strings": 27
+  },
+  "ayo_in01": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 7596,
+   "strings": 357
+  },
+  "ayo_in02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ayothaya": {
+   "npcs": 18,
+   "skipped": 0,
+   "code_bytes": 19803,
+   "strings": 1005
+  },
+  "bat_a01": {
+   "npcs": 48,
+   "skipped": 0,
+   "code_bytes": 5688,
+   "strings": 251
+  },
+  "bat_a02": {
+   "npcs": 48,
+   "skipped": 0,
+   "code_bytes": 5688,
+   "strings": 251
+  },
+  "bat_b01": {
+   "npcs": 42,
+   "skipped": 0,
+   "code_bytes": 4438,
+   "strings": 205
+  },
+  "bat_b02": {
+   "npcs": 42,
+   "skipped": 0,
+   "code_bytes": 4438,
+   "strings": 205
+  },
+  "bat_c01": {
+   "npcs": 18,
+   "skipped": 0,
+   "code_bytes": 798,
+   "strings": 42
+  },
+  "bat_c02": {
+   "npcs": 18,
+   "skipped": 0,
+   "code_bytes": 770,
+   "strings": 43
+  },
+  "bat_c03": {
+   "npcs": 18,
+   "skipped": 0,
+   "code_bytes": 798,
+   "strings": 42
+  },
+  "bat_room": {
+   "npcs": 50,
+   "skipped": 0,
+   "code_bytes": 29142,
+   "strings": 820
+  },
+  "beach_dun": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "beach_dun2": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "beach_dun3": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 1805,
+   "strings": 142
+  },
+  "bra_dun01": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 20,
+   "strings": 4
+  },
+  "bra_dun02": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 2706,
+   "strings": 128
+  },
+  "bra_fild01": {
+   "npcs": 18,
+   "skipped": 0,
+   "code_bytes": 7224,
+   "strings": 142
+  },
+  "bra_in01": {
+   "npcs": 14,
+   "skipped": 0,
+   "code_bytes": 8682,
+   "strings": 321
+  },
+  "brasilis": {
+   "npcs": 21,
+   "skipped": 0,
+   "code_bytes": 18645,
+   "strings": 856
+  },
+  "c_tower1": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "c_tower2": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 252,
+   "strings": 9
+  },
+  "c_tower3": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1196,
+   "strings": 87
+  },
+  "c_tower4": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 800,
+   "strings": 14
+  },
+  "cave": {
+   "npcs": 9,
+   "skipped": 0,
+   "code_bytes": 3139,
+   "strings": 151
+  },
+  "cmd_fild01": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 680,
+   "strings": 51
+  },
+  "cmd_fild02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "cmd_fild03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "cmd_fild04": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1221,
+   "strings": 90
+  },
+  "cmd_fild05": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "cmd_fild06": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "cmd_fild07": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 10202,
+   "strings": 301
+  },
+  "cmd_fild08": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "cmd_fild09": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 1674,
+   "strings": 49
+  },
+  "cmd_in01": {
+   "npcs": 12,
+   "skipped": 0,
+   "code_bytes": 7186,
+   "strings": 250
+  },
+  "cmd_in02": {
+   "npcs": 20,
+   "skipped": 0,
+   "code_bytes": 14712,
+   "strings": 774
+  },
+  "comodo": {
+   "npcs": 45,
+   "skipped": 0,
+   "code_bytes": 97027,
+   "strings": 3765
+  },
+  "e_tower": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 2109,
+   "strings": 108
+  },
+  "ein_dun01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ein_dun02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ein_fild01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ein_fild02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ein_fild03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ein_fild04": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ein_fild05": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ein_fild06": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ein_fild07": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ein_fild08": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ein_fild09": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ein_fild10": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ein_in01": {
+   "npcs": 67,
+   "skipped": 0,
+   "code_bytes": 71228,
+   "strings": 4044
+  },
+  "einbech": {
+   "npcs": 37,
+   "skipped": 0,
+   "code_bytes": 33219,
+   "strings": 1646
+  },
+  "einbroch": {
+   "npcs": 54,
+   "skipped": 0,
+   "code_bytes": 83104,
+   "strings": 2312
+  },
+  "force_1-1": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 1030,
+   "strings": 67
+  },
+  "force_1-2": {
+   "npcs": 13,
+   "skipped": 0,
+   "code_bytes": 1136,
+   "strings": 73
+  },
+  "force_2-1": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 1073,
+   "strings": 68
+  },
+  "force_3-1": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 1108,
+   "strings": 68
+  },
+  "force_4-1": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 1151,
+   "strings": 69
+  },
+  "force_5-1": {
+   "npcs": 21,
+   "skipped": 0,
+   "code_bytes": 778,
+   "strings": 70
+  },
+  "gef_dun00": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gef_dun01": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 2085,
+   "strings": 86
+  },
+  "gef_dun02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gef_dun03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gef_fild00": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gef_fild01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gef_fild02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gef_fild03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gef_fild04": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gef_fild05": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 1529,
+   "strings": 100
+  },
+  "gef_fild06": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gef_fild07": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 3077,
+   "strings": 76
+  },
+  "gef_fild08": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 2742,
+   "strings": 145
+  },
+  "gef_fild09": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 607,
+   "strings": 70
+  },
+  "gef_fild10": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 7690,
+   "strings": 315
+  },
+  "gef_fild11": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gef_fild12": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gef_fild13": {
+   "npcs": 4,
+   "skipped": 20,
+   "code_bytes": 3439,
+   "strings": 236
+  },
+  "gef_fild14": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gef_tower": {
+   "npcs": 7,
+   "skipped": 0,
+   "code_bytes": 18367,
+   "strings": 940
+  },
+  "gefenia01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gefenia02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gefenia03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gefenia04": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "geffen": {
+   "npcs": 41,
+   "skipped": 5,
+   "code_bytes": 80918,
+   "strings": 3672
+  },
+  "geffen_in": {
+   "npcs": 32,
+   "skipped": 0,
+   "code_bytes": 49051,
+   "strings": 2226
+  },
+  "gl_church": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gl_chyard": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gl_dun01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gl_dun02": {
+   "npcs": 8,
+   "skipped": 0,
+   "code_bytes": 5759,
+   "strings": 82
+  },
+  "gl_in01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gl_knt01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gl_knt02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gl_prison": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 160,
+   "strings": 6
+  },
+  "gl_prison1": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 6212,
+   "strings": 407
+  },
+  "gl_sew01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gl_sew02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gl_sew03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gl_sew04": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "gl_step": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "glast_01": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 105,
+   "strings": 15
+  },
+  "gon_dun01": {
+   "npcs": 16,
+   "skipped": 0,
+   "code_bytes": 1279,
+   "strings": 49
+  },
+  "gon_dun02": {
+   "npcs": 19,
+   "skipped": 0,
+   "code_bytes": 1527,
+   "strings": 55
+  },
+  "gon_dun03": {
+   "npcs": 23,
+   "skipped": 0,
+   "code_bytes": 2394,
+   "strings": 100
+  },
+  "gon_fild01": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 343,
+   "strings": 37
+  },
+  "gon_in": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 6817,
+   "strings": 430
+  },
+  "gon_test": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 3849,
+   "strings": 152
+  },
+  "gonryun": {
+   "npcs": 16,
+   "skipped": 0,
+   "code_bytes": 12233,
+   "strings": 589
+  },
+  "himinn": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 4617,
+   "strings": 143
+  },
+  "hu_fild01": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 1174,
+   "strings": 102
+  },
+  "hu_fild02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "hu_fild03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "hu_fild04": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 649,
+   "strings": 47
+  },
+  "hu_fild05": {
+   "npcs": 17,
+   "skipped": 0,
+   "code_bytes": 4751,
+   "strings": 132
+  },
+  "hu_fild06": {
+   "npcs": 10,
+   "skipped": 0,
+   "code_bytes": 6380,
+   "strings": 260
+  },
+  "hu_fild07": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "hu_in01": {
+   "npcs": 35,
+   "skipped": 0,
+   "code_bytes": 44759,
+   "strings": 2349
+  },
+  "hugel": {
+   "npcs": 45,
+   "skipped": 0,
+   "code_bytes": 66831,
+   "strings": 2672
+  },
+  "ice_dun01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ice_dun02": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 3026,
+   "strings": 215
+  },
+  "ice_dun03": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 1866,
+   "strings": 61
+  },
+  "ice_dun04": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 166,
+   "strings": 19
+  },
+  "in_hunter": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 102,
+   "strings": 14
+  },
+  "in_moc_16": {
+   "npcs": 115,
+   "skipped": 0,
+   "code_bytes": 32325,
+   "strings": 1216
+  },
+  "in_orcs01": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 8650,
+   "strings": 405
+  },
+  "in_rogue": {
+   "npcs": 42,
+   "skipped": 0,
+   "code_bytes": 32851,
+   "strings": 1754
+  },
+  "in_sphinx1": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "in_sphinx2": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1783,
+   "strings": 73
+  },
+  "in_sphinx3": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "in_sphinx4": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "in_sphinx5": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "iz_dun00": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "iz_dun01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "iz_dun02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "iz_dun03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "iz_dun04": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "izlu2dun": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 7555,
+   "strings": 298
+  },
+  "izlude": {
+   "npcs": 24,
+   "skipped": 1,
+   "code_bytes": 24075,
+   "strings": 1093
+  },
+  "izlude_in": {
+   "npcs": 12,
+   "skipped": 0,
+   "code_bytes": 23103,
+   "strings": 1047
+  },
+  "jawaii": {
+   "npcs": 12,
+   "skipped": 0,
+   "code_bytes": 2732,
+   "strings": 224
+  },
+  "jawaii_in": {
+   "npcs": 15,
+   "skipped": 0,
+   "code_bytes": 6022,
+   "strings": 378
+  },
+  "job_cru": {
+   "npcs": 16,
+   "skipped": 0,
+   "code_bytes": 4317,
+   "strings": 109
+  },
+  "job_duncer": {
+   "npcs": 22,
+   "skipped": 0,
+   "code_bytes": 13415,
+   "strings": 631
+  },
+  "job_hunte": {
+   "npcs": 390,
+   "skipped": 0,
+   "code_bytes": 1414180,
+   "strings": 657
+  },
+  "job_knt": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1355,
+   "strings": 65
+  },
+  "job_monk": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 1046,
+   "strings": 47
+  },
+  "job_prist": {
+   "npcs": 19,
+   "skipped": 0,
+   "code_bytes": 5135,
+   "strings": 282
+  },
+  "job_sage": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 164,
+   "strings": 24
+  },
+  "job_soul": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 4115,
+   "strings": 235
+  },
+  "job_star": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 6680,
+   "strings": 438
+  },
+  "job_sword1": {
+   "npcs": 189,
+   "skipped": 0,
+   "code_bytes": 36090,
+   "strings": 226
+  },
+  "job_thief1": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "job_wiz": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 4010,
+   "strings": 128
+  },
+  "jupe_area1": {
+   "npcs": 14,
+   "skipped": 0,
+   "code_bytes": 4152,
+   "strings": 99
+  },
+  "jupe_area2": {
+   "npcs": 14,
+   "skipped": 0,
+   "code_bytes": 4152,
+   "strings": 99
+  },
+  "jupe_cave": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "jupe_core": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "jupe_ele": {
+   "npcs": 7,
+   "skipped": 0,
+   "code_bytes": 2851,
+   "strings": 73
+  },
+  "jupe_ele_r": {
+   "npcs": 7,
+   "skipped": 0,
+   "code_bytes": 2070,
+   "strings": 115
+  },
+  "jupe_gate": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 291,
+   "strings": 25
+  },
+  "juperos_01": {
+   "npcs": 7,
+   "skipped": 0,
+   "code_bytes": 1199,
+   "strings": 104
+  },
+  "juperos_02": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 710,
+   "strings": 41
+  },
+  "kh_dun01": {
+   "npcs": 17,
+   "skipped": 0,
+   "code_bytes": 4970,
+   "strings": 126
+  },
+  "kh_dun02": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 67,
+   "strings": 5
+  },
+  "kh_kiehl01": {
+   "npcs": 21,
+   "skipped": 0,
+   "code_bytes": 4197,
+   "strings": 197
+  },
+  "kh_kiehl02": {
+   "npcs": 10,
+   "skipped": 0,
+   "code_bytes": 4894,
+   "strings": 336
+  },
+  "kh_mansion": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 11126,
+   "strings": 826
+  },
+  "kh_rossi": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 1896,
+   "strings": 107
+  },
+  "kh_school": {
+   "npcs": 13,
+   "skipped": 0,
+   "code_bytes": 10878,
+   "strings": 699
+  },
+  "kh_vila": {
+   "npcs": 21,
+   "skipped": 0,
+   "code_bytes": 9769,
+   "strings": 599
+  },
+  "lhz_airport": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 1473,
+   "strings": 48
+  },
+  "lhz_cube": {
+   "npcs": 38,
+   "skipped": 0,
+   "code_bytes": 9621,
+   "strings": 554
+  },
+  "lhz_dun01": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1180,
+   "strings": 21
+  },
+  "lhz_dun02": {
+   "npcs": 9,
+   "skipped": 0,
+   "code_bytes": 2184,
+   "strings": 99
+  },
+  "lhz_dun03": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1789,
+   "strings": 39
+  },
+  "lhz_fild01": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 1687,
+   "strings": 134
+  },
+  "lhz_fild02": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 857,
+   "strings": 75
+  },
+  "lhz_fild03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "lhz_in01": {
+   "npcs": 92,
+   "skipped": 0,
+   "code_bytes": 42157,
+   "strings": 2759
+  },
+  "lhz_in02": {
+   "npcs": 54,
+   "skipped": 0,
+   "code_bytes": 39722,
+   "strings": 1986
+  },
+  "lhz_in03": {
+   "npcs": 24,
+   "skipped": 0,
+   "code_bytes": 9281,
+   "strings": 656
+  },
+  "lhz_que01": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 3345,
+   "strings": 182
+  },
+  "lighthalzen": {
+   "npcs": 91,
+   "skipped": 0,
+   "code_bytes": 80002,
+   "strings": 4123
+  },
+  "lou_dun01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "lou_dun02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "lou_dun03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "lou_fild01": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 3785,
+   "strings": 220
+  },
+  "lou_in01": {
+   "npcs": 16,
+   "skipped": 0,
+   "code_bytes": 3663,
+   "strings": 207
+  },
+  "lou_in02": {
+   "npcs": 24,
+   "skipped": 0,
+   "code_bytes": 34943,
+   "strings": 1394
+  },
+  "louyang": {
+   "npcs": 24,
+   "skipped": 0,
+   "code_bytes": 11531,
+   "strings": 425
+  },
+  "mag_dun01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "mag_dun02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "man_fild01": {
+   "npcs": 14,
+   "skipped": 0,
+   "code_bytes": 5195,
+   "strings": 138
+  },
+  "man_fild02": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 9095,
+   "strings": 120
+  },
+  "man_fild03": {
+   "npcs": 13,
+   "skipped": 0,
+   "code_bytes": 4828,
+   "strings": 111
+  },
+  "man_in01": {
+   "npcs": 24,
+   "skipped": 0,
+   "code_bytes": 14256,
+   "strings": 664
+  },
+  "manuk": {
+   "npcs": 25,
+   "skipped": 0,
+   "code_bytes": 7394,
+   "strings": 375
+  },
+  "mid_camp": {
+   "npcs": 51,
+   "skipped": 0,
+   "code_bytes": 70713,
+   "strings": 2821
+  },
+  "mid_campin": {
+   "npcs": 13,
+   "skipped": 0,
+   "code_bytes": 25213,
+   "strings": 876
+  },
+  "mjo_dun01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "mjo_dun02": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 9541,
+   "strings": 326
+  },
+  "mjo_dun03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "mjolnir_01": {
+   "npcs": 15,
+   "skipped": 0,
+   "code_bytes": 13710,
+   "strings": 604
+  },
+  "mjolnir_02": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 11868,
+   "strings": 559
+  },
+  "mjolnir_03": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 501,
+   "strings": 24
+  },
+  "mjolnir_04": {
+   "npcs": 7,
+   "skipped": 0,
+   "code_bytes": 1712,
+   "strings": 52
+  },
+  "mjolnir_05": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 501,
+   "strings": 24
+  },
+  "mjolnir_06": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 521,
+   "strings": 25
+  },
+  "mjolnir_07": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 581,
+   "strings": 28
+  },
+  "mjolnir_08": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 561,
+   "strings": 27
+  },
+  "mjolnir_09": {
+   "npcs": 10,
+   "skipped": 0,
+   "code_bytes": 11340,
+   "strings": 319
+  },
+  "mjolnir_10": {
+   "npcs": 7,
+   "skipped": 0,
+   "code_bytes": 1234,
+   "strings": 52
+  },
+  "mjolnir_11": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 7119,
+   "strings": 218
+  },
+  "mjolnir_12": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 4131,
+   "strings": 156
+  },
+  "moc_fild01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "moc_fild02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "moc_fild03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "moc_fild07": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 888,
+   "strings": 54
+  },
+  "moc_fild11": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1770,
+   "strings": 90
+  },
+  "moc_fild12": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 2773,
+   "strings": 177
+  },
+  "moc_fild13": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "moc_fild16": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 2754,
+   "strings": 167
+  },
+  "moc_fild17": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 3173,
+   "strings": 152
+  },
+  "moc_fild18": {
+   "npcs": 7,
+   "skipped": 0,
+   "code_bytes": 4920,
+   "strings": 249
+  },
+  "moc_fild19": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 137,
+   "strings": 19
+  },
+  "moc_fild20": {
+   "npcs": 9,
+   "skipped": 0,
+   "code_bytes": 15942,
+   "strings": 75
+  },
+  "moc_fild21": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 1872,
+   "strings": 105
+  },
+  "moc_fild22": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "moc_fild22b": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 2369,
+   "strings": 131
+  },
+  "moc_pryd01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "moc_pryd02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "moc_pryd03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "moc_pryd04": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 1475,
+   "strings": 79
+  },
+  "moc_pryd05": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "moc_pryd06": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "moc_prydb1": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 7712,
+   "strings": 480
+  },
+  "moc_ruins": {
+   "npcs": 46,
+   "skipped": 0,
+   "code_bytes": 51344,
+   "strings": 2408
+  },
+  "monk_in": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 8778,
+   "strings": 391
+  },
+  "monk_test": {
+   "npcs": 56,
+   "skipped": 0,
+   "code_bytes": 9237,
+   "strings": 385
+  },
+  "morocc": {
+   "npcs": 44,
+   "skipped": 0,
+   "code_bytes": 55544,
+   "strings": 2317
+  },
+  "morocc_in": {
+   "npcs": 25,
+   "skipped": 0,
+   "code_bytes": 46099,
+   "strings": 2070
+  },
+  "moscovia": {
+   "npcs": 32,
+   "skipped": 0,
+   "code_bytes": 31777,
+   "strings": 1397
+  },
+  "mosk_dun01": {
+   "npcs": 12,
+   "skipped": 0,
+   "code_bytes": 7827,
+   "strings": 308
+  },
+  "mosk_dun02": {
+   "npcs": 11,
+   "skipped": 1,
+   "code_bytes": 7141,
+   "strings": 221
+  },
+  "mosk_dun03": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1184,
+   "strings": 64
+  },
+  "mosk_fild01": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 6951,
+   "strings": 326
+  },
+  "mosk_fild02": {
+   "npcs": 16,
+   "skipped": 0,
+   "code_bytes": 7371,
+   "strings": 267
+  },
+  "mosk_in": {
+   "npcs": 20,
+   "skipped": 0,
+   "code_bytes": 29186,
+   "strings": 1353
+  },
+  "mosk_que": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 1133,
+   "strings": 64
+  },
+  "mosk_ship": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 8562,
+   "strings": 177
+  },
+  "nameless_i": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 980,
+   "strings": 82
+  },
+  "nameless_in": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 943,
+   "strings": 85
+  },
+  "nameless_n": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 954,
+   "strings": 67
+  },
+  "new_1-1": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1525,
+   "strings": 114
+  },
+  "new_1-2": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 21437,
+   "strings": 838
+  },
+  "new_1-3": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 802,
+   "strings": 59
+  },
+  "new_1-4": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 13347,
+   "strings": 386
+  },
+  "new_2-1": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1525,
+   "strings": 114
+  },
+  "new_2-2": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 1149,
+   "strings": 64
+  },
+  "new_2-3": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 802,
+   "strings": 59
+  },
+  "new_3-1": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1525,
+   "strings": 114
+  },
+  "new_3-2": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 1149,
+   "strings": 64
+  },
+  "new_3-3": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 802,
+   "strings": 59
+  },
+  "new_4-1": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1525,
+   "strings": 114
+  },
+  "new_4-2": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 1149,
+   "strings": 64
+  },
+  "new_4-3": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 802,
+   "strings": 59
+  },
+  "new_5-1": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1525,
+   "strings": 114
+  },
+  "new_5-2": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 1149,
+   "strings": 64
+  },
+  "new_5-3": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 802,
+   "strings": 59
+  },
+  "nif_fild01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "nif_fild02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "nif_in": {
+   "npcs": 13,
+   "skipped": 0,
+   "code_bytes": 10177,
+   "strings": 563
+  },
+  "niflheim": {
+   "npcs": 26,
+   "skipped": 0,
+   "code_bytes": 54811,
+   "strings": 1952
+  },
+  "nyd_dun01": {
+   "npcs": 9,
+   "skipped": 0,
+   "code_bytes": 3052,
+   "strings": 131
+  },
+  "nyd_dun02": {
+   "npcs": 89,
+   "skipped": 0,
+   "code_bytes": 9182,
+   "strings": 309
+  },
+  "odin_tem01": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 2753,
+   "strings": 249
+  },
+  "odin_tem02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "odin_tem03": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 1305,
+   "strings": 22
+  },
+  "orcsdun01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "orcsdun02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ordeal_1-1": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ordeal_1-2": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ordeal_2-1": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ordeal_2-2": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ordeal_3-1": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ordeal_3-2": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "p_track01": {
+   "npcs": 92,
+   "skipped": 0,
+   "code_bytes": 22676,
+   "strings": 438
+  },
+  "p_track02": {
+   "npcs": 94,
+   "skipped": 0,
+   "code_bytes": 24896,
+   "strings": 491
+  },
+  "pay_arche": {
+   "npcs": 16,
+   "skipped": 1,
+   "code_bytes": 28274,
+   "strings": 1335
+  },
+  "pay_dun00": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "pay_dun01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "pay_dun02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "pay_dun03": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 2960,
+   "strings": 61
+  },
+  "pay_dun04": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 2285,
+   "strings": 118
+  },
+  "pay_fild01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "pay_fild02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "pay_fild03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "pay_fild04": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "pay_fild05": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "pay_fild06": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "pay_fild07": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "pay_fild08": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 7918,
+   "strings": 414
+  },
+  "pay_fild09": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "pay_fild10": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 102,
+   "strings": 14
+  },
+  "pay_fild11": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "pay_gld": {
+   "npcs": 1,
+   "skipped": 20,
+   "code_bytes": 841,
+   "strings": 47
+  },
+  "payon": {
+   "npcs": 59,
+   "skipped": 10,
+   "code_bytes": 121675,
+   "strings": 4849
+  },
+  "payon_in01": {
+   "npcs": 10,
+   "skipped": 0,
+   "code_bytes": 9560,
+   "strings": 517
+  },
+  "payon_in02": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 7862,
+   "strings": 467
+  },
+  "payon_in03": {
+   "npcs": 24,
+   "skipped": 0,
+   "code_bytes": 43788,
+   "strings": 1936
+  },
+  "poring_w01": {
+   "npcs": 18,
+   "skipped": 0,
+   "code_bytes": 5212,
+   "strings": 243
+  },
+  "poring_w02": {
+   "npcs": 16,
+   "skipped": 0,
+   "code_bytes": 6746,
+   "strings": 223
+  },
+  "prt_are01": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 2272,
+   "strings": 112
+  },
+  "prt_castle": {
+   "npcs": 50,
+   "skipped": 0,
+   "code_bytes": 67366,
+   "strings": 2974
+  },
+  "prt_church": {
+   "npcs": 31,
+   "skipped": 0,
+   "code_bytes": 45536,
+   "strings": 2576
+  },
+  "prt_fild00": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 1004,
+   "strings": 60
+  },
+  "prt_fild01": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 363,
+   "strings": 23
+  },
+  "prt_fild02": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 2500,
+   "strings": 127
+  },
+  "prt_fild03": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 765,
+   "strings": 45
+  },
+  "prt_fild04": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "prt_fild05": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 6627,
+   "strings": 272
+  },
+  "prt_fild06": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "prt_fild07": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "prt_fild08": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 6861,
+   "strings": 323
+  },
+  "prt_fild09": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "prt_fild10": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "prt_fild11": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "prt_gld": {
+   "npcs": 1,
+   "skipped": 20,
+   "code_bytes": 841,
+   "strings": 47
+  },
+  "prt_in": {
+   "npcs": 69,
+   "skipped": 0,
+   "code_bytes": 117909,
+   "strings": 5503
+  },
+  "prt_maze01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "prt_maze02": {
+   "npcs": 9,
+   "skipped": 0,
+   "code_bytes": 5604,
+   "strings": 208
+  },
+  "prt_maze03": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 640,
+   "strings": 9
+  },
+  "prt_monk": {
+   "npcs": 18,
+   "skipped": 0,
+   "code_bytes": 30742,
+   "strings": 1170
+  },
+  "prt_sewb1": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "prt_sewb2": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "prt_sewb3": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "prt_sewb4": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "que_ba": {
+   "npcs": 15,
+   "skipped": 0,
+   "code_bytes": 1928,
+   "strings": 129
+  },
+  "que_bingo": {
+   "npcs": 152,
+   "skipped": 0,
+   "code_bytes": 622804,
+   "strings": 417
+  },
+  "que_dan01": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 2172,
+   "strings": 139
+  },
+  "que_dan02": {
+   "npcs": 8,
+   "skipped": 0,
+   "code_bytes": 1588,
+   "strings": 139
+  },
+  "que_god01": {
+   "npcs": 29,
+   "skipped": 0,
+   "code_bytes": 22294,
+   "strings": 598
+  },
+  "que_god02": {
+   "npcs": 16,
+   "skipped": 0,
+   "code_bytes": 4966,
+   "strings": 252
+  },
+  "que_hugel": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 728,
+   "strings": 55
+  },
+  "que_job01": {
+   "npcs": 30,
+   "skipped": 0,
+   "code_bytes": 15873,
+   "strings": 763
+  },
+  "que_ng": {
+   "npcs": 14,
+   "skipped": 0,
+   "code_bytes": 31083,
+   "strings": 1496
+  },
+  "que_qaru01": {
+   "npcs": 54,
+   "skipped": 0,
+   "code_bytes": 51095,
+   "strings": 446
+  },
+  "que_qaru02": {
+   "npcs": 53,
+   "skipped": 0,
+   "code_bytes": 48994,
+   "strings": 445
+  },
+  "que_qaru03": {
+   "npcs": 53,
+   "skipped": 0,
+   "code_bytes": 48994,
+   "strings": 445
+  },
+  "que_qaru04": {
+   "npcs": 53,
+   "skipped": 0,
+   "code_bytes": 48994,
+   "strings": 445
+  },
+  "que_qaru05": {
+   "npcs": 53,
+   "skipped": 0,
+   "code_bytes": 48994,
+   "strings": 445
+  },
+  "que_qsch01": {
+   "npcs": 53,
+   "skipped": 0,
+   "code_bytes": 48994,
+   "strings": 445
+  },
+  "que_qsch02": {
+   "npcs": 53,
+   "skipped": 0,
+   "code_bytes": 48994,
+   "strings": 445
+  },
+  "que_qsch03": {
+   "npcs": 53,
+   "skipped": 0,
+   "code_bytes": 48994,
+   "strings": 445
+  },
+  "que_qsch04": {
+   "npcs": 53,
+   "skipped": 0,
+   "code_bytes": 48994,
+   "strings": 445
+  },
+  "que_qsch05": {
+   "npcs": 53,
+   "skipped": 0,
+   "code_bytes": 48994,
+   "strings": 445
+  },
+  "que_rachel": {
+   "npcs": 12,
+   "skipped": 0,
+   "code_bytes": 2217,
+   "strings": 109
+  },
+  "que_san04": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 731,
+   "strings": 74
+  },
+  "que_sign01": {
+   "npcs": 15,
+   "skipped": 0,
+   "code_bytes": 16888,
+   "strings": 783
+  },
+  "que_sign02": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 2690,
+   "strings": 53
+  },
+  "que_temsky": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 2242,
+   "strings": 188
+  },
+  "que_thor": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 4347,
+   "strings": 265
+  },
+  "ra_fild01": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 930,
+   "strings": 74
+  },
+  "ra_fild02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_fild03": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 1565,
+   "strings": 115
+  },
+  "ra_fild04": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_fild05": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_fild06": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_fild07": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_fild08": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_fild09": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_fild10": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_fild11": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_fild12": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 1059,
+   "strings": 97
+  },
+  "ra_fild13": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_in01": {
+   "npcs": 14,
+   "skipped": 0,
+   "code_bytes": 16882,
+   "strings": 1168
+  },
+  "ra_san01": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 162,
+   "strings": 10
+  },
+  "ra_san02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_san03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_san04": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 367,
+   "strings": 42
+  },
+  "ra_san05": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ra_temin": {
+   "npcs": 32,
+   "skipped": 0,
+   "code_bytes": 24412,
+   "strings": 1702
+  },
+  "ra_temple": {
+   "npcs": 13,
+   "skipped": 0,
+   "code_bytes": 11643,
+   "strings": 817
+  },
+  "ra_temsky": {
+   "npcs": 9,
+   "skipped": 0,
+   "code_bytes": 1826,
+   "strings": 155
+  },
+  "rachel": {
+   "npcs": 44,
+   "skipped": 5,
+   "code_bytes": 55476,
+   "strings": 2286
+  },
+  "sch_gld": {
+   "npcs": 1,
+   "skipped": 12,
+   "code_bytes": 841,
+   "strings": 47
+  },
+  "schg_dun01": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 4400,
+   "strings": 139
+  },
+  "schg_que01": {
+   "npcs": 70,
+   "skipped": 0,
+   "code_bytes": 8056,
+   "strings": 302
+  },
+  "sec_in02": {
+   "npcs": 17,
+   "skipped": 0,
+   "code_bytes": 8810,
+   "strings": 377
+  },
+  "spl_fild01": {
+   "npcs": 10,
+   "skipped": 0,
+   "code_bytes": 7069,
+   "strings": 88
+  },
+  "spl_fild02": {
+   "npcs": 17,
+   "skipped": 0,
+   "code_bytes": 12495,
+   "strings": 247
+  },
+  "spl_fild03": {
+   "npcs": 7,
+   "skipped": 0,
+   "code_bytes": 6293,
+   "strings": 75
+  },
+  "spl_in01": {
+   "npcs": 24,
+   "skipped": 0,
+   "code_bytes": 13158,
+   "strings": 687
+  },
+  "spl_in02": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 3292,
+   "strings": 131
+  },
+  "splendide": {
+   "npcs": 44,
+   "skipped": 0,
+   "code_bytes": 7495,
+   "strings": 298
+  },
+  "tha_scene01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "tha_t01": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 4074,
+   "strings": 282
+  },
+  "tha_t02": {
+   "npcs": 2,
+   "skipped": 0,
+   "code_bytes": 2983,
+   "strings": 227
+  },
+  "tha_t03": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 983,
+   "strings": 81
+  },
+  "tha_t04": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 1715,
+   "strings": 95
+  },
+  "tha_t05": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 855,
+   "strings": 57
+  },
+  "tha_t06": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 5238,
+   "strings": 192
+  },
+  "tha_t07": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "tha_t08": {
+   "npcs": 17,
+   "skipped": 0,
+   "code_bytes": 3077,
+   "strings": 82
+  },
+  "tha_t09": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "tha_t10": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "tha_t11": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "tha_t12": {
+   "npcs": 11,
+   "skipped": 0,
+   "code_bytes": 1708,
+   "strings": 79
+  },
+  "thana_boss": {
+   "npcs": 8,
+   "skipped": 0,
+   "code_bytes": 5515,
+   "strings": 103
+  },
+  "thana_step": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "thor_camp": {
+   "npcs": 34,
+   "skipped": 0,
+   "code_bytes": 12554,
+   "strings": 488
+  },
+  "thor_v01": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 312,
+   "strings": 32
+  },
+  "thor_v02": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 699,
+   "strings": 38
+  },
+  "thor_v03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "treasure01": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 2130,
+   "strings": 94
+  },
+  "treasure02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "tur_dun01": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 1344,
+   "strings": 100
+  },
+  "tur_dun02": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 2044,
+   "strings": 149
+  },
+  "tur_dun03": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 2191,
+   "strings": 164
+  },
+  "tur_dun04": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 578,
+   "strings": 38
+  },
+  "tur_dun05": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "turbo_e_16": {
+   "npcs": 318,
+   "skipped": 0,
+   "code_bytes": 58539,
+   "strings": 655
+  },
+  "turbo_e_4": {
+   "npcs": 287,
+   "skipped": 0,
+   "code_bytes": 56648,
+   "strings": 622
+  },
+  "turbo_e_8": {
+   "npcs": 286,
+   "skipped": 0,
+   "code_bytes": 56989,
+   "strings": 623
+  },
+  "turbo_n_1": {
+   "npcs": 313,
+   "skipped": 0,
+   "code_bytes": 53679,
+   "strings": 598
+  },
+  "turbo_n_16": {
+   "npcs": 314,
+   "skipped": 0,
+   "code_bytes": 52816,
+   "strings": 588
+  },
+  "turbo_n_4": {
+   "npcs": 284,
+   "skipped": 0,
+   "code_bytes": 56395,
+   "strings": 619
+  },
+  "turbo_n_8": {
+   "npcs": 285,
+   "skipped": 0,
+   "code_bytes": 54492,
+   "strings": 599
+  },
+  "turbo_room": {
+   "npcs": 19,
+   "skipped": 0,
+   "code_bytes": 18309,
+   "strings": 669
+  },
+  "um_dun01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "um_dun02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "um_fild01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "um_fild02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "um_fild03": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "um_fild04": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "um_in": {
+   "npcs": 10,
+   "skipped": 0,
+   "code_bytes": 17054,
+   "strings": 846
+  },
+  "umbala": {
+   "npcs": 25,
+   "skipped": 0,
+   "code_bytes": 30497,
+   "strings": 1181
+  },
+  "valkyrie": {
+   "npcs": 15,
+   "skipped": 0,
+   "code_bytes": 10774,
+   "strings": 491
+  },
+  "ve_fild01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ve_fild02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ve_fild03": {
+   "npcs": 10,
+   "skipped": 0,
+   "code_bytes": 2743,
+   "strings": 55
+  },
+  "ve_fild04": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "ve_fild05": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 2102,
+   "strings": 170
+  },
+  "ve_fild06": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 57,
+   "strings": 6
+  },
+  "ve_fild07": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 3118,
+   "strings": 189
+  },
+  "ve_in": {
+   "npcs": 32,
+   "skipped": 0,
+   "code_bytes": 10855,
+   "strings": 805
+  },
+  "ve_in02": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 1274,
+   "strings": 121
+  },
+  "veins": {
+   "npcs": 50,
+   "skipped": 0,
+   "code_bytes": 55866,
+   "strings": 2117
+  },
+  "xmas": {
+   "npcs": 13,
+   "skipped": 0,
+   "code_bytes": 14138,
+   "strings": 600
+  },
+  "xmas_dun01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "xmas_dun02": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "xmas_fild01": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 92,
+   "strings": 15
+  },
+  "xmas_in": {
+   "npcs": 4,
+   "skipped": 0,
+   "code_bytes": 3966,
+   "strings": 208
+  },
+  "y_airport": {
+   "npcs": 8,
+   "skipped": 0,
+   "code_bytes": 1683,
+   "strings": 67
+  },
+  "yggdrasil01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "yuno": {
+   "npcs": 50,
+   "skipped": 5,
+   "code_bytes": 48063,
+   "strings": 2091
+  },
+  "yuno_fild01": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "yuno_fild02": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 1024,
+   "strings": 59
+  },
+  "yuno_fild03": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 76,
+   "strings": 13
+  },
+  "yuno_fild04": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 1333,
+   "strings": 119
+  },
+  "yuno_fild05": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "yuno_fild06": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "yuno_fild07": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "yuno_fild08": {
+   "npcs": 5,
+   "skipped": 0,
+   "code_bytes": 3593,
+   "strings": 181
+  },
+  "yuno_fild09": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 334,
+   "strings": 32
+  },
+  "yuno_fild10": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "yuno_fild11": {
+   "npcs": 0,
+   "skipped": 0,
+   "code_bytes": 0,
+   "strings": 1
+  },
+  "yuno_fild12": {
+   "npcs": 1,
+   "skipped": 0,
+   "code_bytes": 793,
+   "strings": 78
+  },
+  "yuno_in01": {
+   "npcs": 17,
+   "skipped": 0,
+   "code_bytes": 20004,
+   "strings": 914
+  },
+  "yuno_in02": {
+   "npcs": 3,
+   "skipped": 0,
+   "code_bytes": 2753,
+   "strings": 192
+  },
+  "yuno_in03": {
+   "npcs": 72,
+   "skipped": 0,
+   "code_bytes": 33399,
+   "strings": 1666
+  },
+  "yuno_in04": {
+   "npcs": 28,
+   "skipped": 0,
+   "code_bytes": 40225,
+   "strings": 2296
+  },
+  "yuno_in05": {
+   "npcs": 14,
+   "skipped": 0,
+   "code_bytes": 1392,
+   "strings": 21
+  },
+  "yuno_pre": {
+   "npcs": 7,
+   "skipped": 0,
+   "code_bytes": 10514,
+   "strings": 700
+  },
+  "z_agit": {
+   "npcs": 6,
+   "skipped": 0,
+   "code_bytes": 3839,
+   "strings": 125
+  }
+ },
+ "unsupported_commands": {
+  "instance_npcname": 691,
+  "instance_mapname": 246,
+  "bg_monster": 32,
+  "guildopenstorage": 31,
+  "bg_warp": 28,
+  "bg_leave": 22,
+  "setnpcdisplay": 19,
+  "soundeffectall": 17,
+  "getequiprefinecost": 16,
+  "convertpcinfo": 16,
+  "removemapflag": 16,
+  "repair": 15,
+  "openauction": 14,
+  "bg_reserve": 14,
+  "waitingroom2bg": 14,
+  "consumeitem": 14,
+  "getpartyname": 13,
+  "areapercentheal": 10,
+  "explode": 9,
+  "delchar": 8,
+  "getequiparmorlv": 8,
+  "bg_unbook": 8,
+  "getwaitingroomstate": 8,
+  "delwall": 8,
+  "setunitdata": 8,
+  "bg_get_data": 8,
+  "bg_destroy": 8,
+  "getareausers": 8,
+  "refineui": 7,
+  "nude": 7,
+  "getsavepoint": 7,
+  "ismounting": 6,
+  "bg_updatescore": 6,
+  "readbook": 5,
+  "getnameditem": 4,
+  "bg_desert": 4,
+  "setwall": 4,
+  "checkwall": 4,
+  "instance_check_party": 4,
+  "instance_create": 4,
+  "instance_enter": 4,
+  "setmapflag": 4,
+  "mercenary_get_faith": 3,
+  "mercenary_set_faith": 3,
+  "insertchar": 3,
+  "doevent": 3,
+  "areaannounce": 3,
+  "attachrid": 3,
+  "instance_id": 2,
+  "instance_warpall": 2,
+  "checkdragon": 2,
+  "setdragon": 2,
+  "checkmadogear": 2,
+  "setmadogear": 2,
+  "bg_team_setxy": 2,
+  "getinventorylist": 2,
+  "checkwug": 2,
+  "pushpc": 2,
+  "detachrid": 2,
+  "resetskill": 1,
+  "callfunc:Esseray_Ex": 1,
+  "unitwarp": 1,
+  "repairall": 1,
+  "getattachedrid": 1,
+  "warpchar": 1,
+  "divorce": 1,
+  "rid2name": 1,
+  "isloggedin": 1,
+  "marriage": 1,
+  "wedding": 1,
+  "sscanf": 1,
+  "resetlvl": 1
+ },
+ "skipped": [
+  {
+   "map": "prontera",
+   "script": "npc/other/mercenary_rent.txt:330 Mercenary Switch#Spear",
+   "why": "GM-only mercenary switch: no GM commands in the offline game"
+  },
+  {
+   "map": "prontera",
+   "script": "npc/guild/prtg_cas01.txt:99 Kriemhild#15",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prontera",
+   "script": "npc/guild/prtg_cas02.txt:101 Swanhild#17",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prontera",
+   "script": "npc/guild/prtg_cas03.txt:99 Fadhgridh#15",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prontera",
+   "script": "npc/guild/prtg_cas04.txt:99 Skoegul#15",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prontera",
+   "script": "npc/guild/prtg_cas05.txt:97 Gondul#13",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:485 Gravestone#",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:592 Ancient Hero's Soul#1F",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:814 ins_bapho_to_2f",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:850 Gravestone#1F_1T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:851 Gravestone#1F_2T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:852 Gravestone#1F_3T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:853 Gravestone#1F_4T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:854 Gravestone#1F_5T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:855 Gravestone#1F_6T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:856 Gravestone#1F_7T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:857 Gravestone#1F_8T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:858 Gravestone#1F_9T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:859 Gravestone#1F_10T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:860 Gravestone#1F_11T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:861 Gravestone#1F_12T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:862 Gravestone#1F_13T",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:920 Bobbing Torch#1",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:921 Bobbing Torch#2",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:922 Bobbing Torch#3",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:923 Bobbing Torch#4",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:924 Bobbing Torch#5",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:925 Bobbing Torch#6",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:926 Bobbing Torch#7",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:927 Bobbing Torch#8",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:928 Bobbing Torch#9",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:929 Bobbing Torch#10",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:930 Bobbing Torch#11",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@cata",
+   "script": "npc/instances/SealedShrine.txt:931 Bobbing Torch#12",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "1@nyd",
+   "script": "npc/instances/NydhoggsNest.txt:1522 Murdered Yggdrasilid#1F",
+   "why": "instance variable 'ins_nyd2 (instances are out of scope offline)"
+  },
+  {
+   "map": "1@nyd",
+   "script": "npc/instances/NydhoggsNest.txt:1675 nyd_call_mon_1",
+   "why": "instance variable 'ins_nyd2 (instances are out of scope offline)"
+  },
+  {
+   "map": "1@nyd",
+   "script": "npc/instances/NydhoggsNest.txt:1758 nyd_to2f_warp",
+   "why": "instance variable 'ins_nyd2 (instances are out of scope offline)"
+  },
+  {
+   "map": "2@cata",
+   "script": "npc/instances/SealedShrine.txt:1122 The Main Altar#ss",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "2@cata",
+   "script": "npc/instances/SealedShrine.txt:1148 Ancient Hero's Soul#2F",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "2@cata",
+   "script": "npc/instances/SealedShrine.txt:1223 control_baphomet",
+   "why": "instance variable 'ins_baphomet (instances are out of scope offline)"
+  },
+  {
+   "map": "2@nyd",
+   "script": "npc/instances/NydhoggsNest.txt:1861 nyd_2f_boss_enter_call",
+   "why": "instance variable 'ins_nyd2 (instances are out of scope offline)"
+  },
+  {
+   "map": "2@nyd",
+   "script": "npc/instances/NydhoggsNest.txt:1958 World Tree Yggdrasil#2F",
+   "why": "instance variable 'ins_nyd2 (instances are out of scope offline)"
+  },
+  {
+   "map": "alde_gld",
+   "script": "npc/guild/aldeg_cas01.txt:69 Neuschwanstein#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "alde_gld",
+   "script": "npc/guild/aldeg_cas01.txt:70 Neuschwanstein#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "alde_gld",
+   "script": "npc/guild/aldeg_cas01.txt:71 Neuschwanstein#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "alde_gld",
+   "script": "npc/guild/aldeg_cas01.txt:72 Neuschwanstein#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "alde_gld",
+   "script": "npc/guild/aldeg_cas02.txt:69 Hohenschwangau#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "alde_gld",
+   "script": "npc/guild/aldeg_cas02.txt:70 Hohenschwangau#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "alde_gld",
+   "script": "npc/guild/aldeg_cas03.txt:69 Nuernberg#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "alde_gld",
+   "script": "npc/guild/aldeg_cas03.txt:70 Nuernberg#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "alde_gld",
+   "script": "npc/guild/aldeg_cas04.txt:69 Wuerzburg#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "alde_gld",
+   "script": "npc/guild/aldeg_cas04.txt:70 Wuerzburg#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "alde_gld",
+   "script": "npc/guild/aldeg_cas05.txt:69 Rothenburg#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "alde_gld",
+   "script": "npc/guild/aldeg_cas05.txt:70 Rothenburg#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aldebaran",
+   "script": "npc/guild/aldeg_cas01.txt:105 Neuschwanstein#23",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aldebaran",
+   "script": "npc/guild/aldeg_cas02.txt:99 Hohenschwangau#17",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aldebaran",
+   "script": "npc/guild/aldeg_cas03.txt:102 Nuernberg#20",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aldebaran",
+   "script": "npc/guild/aldeg_cas04.txt:102 Wuerzburg#20",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aldebaran",
+   "script": "npc/guild/aldeg_cas05.txt:101 Rothenburg#19",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas01.txt:67 Mardol#flag_Ar01_1::Ar01_Flag",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas01.txt:75 Mardol#flag_Ar01_2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas01.txt:76 Mardol#flag_Ar01_3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas01.txt:77 Mardol#flag_Ar01_4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas02.txt:66 Cyr#flag_Ar02_1::Ar02_Flag",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas02.txt:74 Cyr#flag_Ar02_2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas02.txt:75 Cyr#flag_Ar02_3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas03.txt:66 Horn#flag_Ar03_1::Ar03_Flag",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas03.txt:74 Horn#flag_Ar03_2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas04.txt:66 Gefn#flag_ar04_1::ar04_Flag",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas04.txt:74 Gefn#flag_ar04_2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas04.txt:75 Gefn#flag_ar04_3::ar04_Flag2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas04.txt:83 Gefn#flag_ar04_4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas05.txt:66 Banadis#flag_ar05_1::ar05_Flag",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas05.txt:74 Banadis#flag_ar05_2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas05.txt:75 Banadis#flag_ar05_3::ar05_Flag2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "aru_gld",
+   "script": "npc/guild2/arug_cas05.txt:83 Banadis#flag_ar05_4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas01.txt:69 Repherion#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas01.txt:70 Repherion#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas01.txt:71 Repherion#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas01.txt:72 Repherion#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas02.txt:69 Eeyorbriggar#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas02.txt:70 Eeyorbriggar#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas02.txt:71 Eeyorbriggar#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas02.txt:72 Eeyorbriggar#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas03.txt:69 Yesnelph#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas03.txt:70 Yesnelph#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas03.txt:71 Yesnelph#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas03.txt:72 Yesnelph#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas03.txt:73 Yesnelph#5",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas03.txt:74 Yesnelph#6",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas04.txt:69 Bergel#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas04.txt:70 Bergel#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas05.txt:69 Mersetzdeitz#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas05.txt:70 Mersetzdeitz#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas05.txt:71 Mersetzdeitz#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "gef_fild13",
+   "script": "npc/guild/gefg_cas05.txt:72 Mersetzdeitz#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "geffen",
+   "script": "npc/guild/gefg_cas01.txt:93 Repherion#11",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "geffen",
+   "script": "npc/guild/gefg_cas02.txt:94 Eeyorbriggar#12",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "geffen",
+   "script": "npc/guild/gefg_cas03.txt:97 Yesnelph#15",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "geffen",
+   "script": "npc/guild/gefg_cas04.txt:93 Bergel#11",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "geffen",
+   "script": "npc/guild/gefg_cas05.txt:93 Mersetzdeitz#11",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "izlude",
+   "script": "npc/other/mercenary_rent.txt:332 Mercenary Switch#Sword",
+   "why": "GM-only mercenary switch: no GM commands in the offline game"
+  },
+  {
+   "map": "mosk_dun02",
+   "script": "npc/quests/quests_moscovia.txt:9359 Baba Yaga#rus32",
+   "why": "line 9923: expected ';', got ')'"
+  },
+  {
+   "map": "pay_arche",
+   "script": "npc/other/mercenary_rent.txt:331 Mercenary Switch#Bow",
+   "why": "GM-only mercenary switch: no GM commands in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas01.txt:71 Bright Arbor#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas01.txt:72 Bright Arbor#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas01.txt:73 Bright Arbor#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas01.txt:74 Bright Arbor#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas02.txt:72 Scarlet Palace#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas02.txt:73 Scarlet Palace#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas02.txt:74 Scarlet Palace#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas02.txt:75 Scarlet Palace#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas03.txt:71 Holy Shadow#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas03.txt:72 Holy Shadow#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas03.txt:73 Holy Shadow#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas03.txt:74 Holy Shadow#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas04.txt:72 Sacred Altar#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas04.txt:73 Sacred Altar#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas04.txt:74 Sacred Altar#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas04.txt:75 Sacred Altar#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas05.txt:71 Bamboo Grove Hill#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas05.txt:72 Bamboo Grove Hill#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas05.txt:73 Bamboo Grove Hill#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "pay_gld",
+   "script": "npc/guild/payg_cas05.txt:74 Bamboo Grove Hill#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "payon",
+   "script": "npc/guild/payg_cas01.txt:95 Bright Arbor#11",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "payon",
+   "script": "npc/guild/payg_cas01.txt:96 Bright Arbor#12",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "payon",
+   "script": "npc/guild/payg_cas02.txt:96 Scarlet Palace#11",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "payon",
+   "script": "npc/guild/payg_cas02.txt:97 Scarlet Palace#12",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "payon",
+   "script": "npc/guild/payg_cas03.txt:95 Holy Shadow#11",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "payon",
+   "script": "npc/guild/payg_cas03.txt:96 Holy Shadow#12",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "payon",
+   "script": "npc/guild/payg_cas04.txt:96 Sacred Altar#11",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "payon",
+   "script": "npc/guild/payg_cas04.txt:97 Sacred Altar#12",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "payon",
+   "script": "npc/guild/payg_cas05.txt:95 Bamboo Grove Hill#11",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "payon",
+   "script": "npc/guild/payg_cas05.txt:96 Bamboo Grove Hill#12",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas01.txt:71 Kriemhild#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas01.txt:72 Kriemhild#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas01.txt:73 Kriemhild#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas01.txt:74 Kriemhild#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas02.txt:71 Swanhild#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas02.txt:72 Swanhild#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas02.txt:73 Swanhild#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas02.txt:74 Swanhild#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas03.txt:71 Fadhgridh#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas03.txt:72 Fadhgridh#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas03.txt:73 Fadhgridh#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas03.txt:74 Fadhgridh#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas04.txt:71 Skoegul#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas04.txt:72 Skoegul#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas04.txt:73 Skoegul#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas04.txt:74 Skoegul#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas05.txt:71 Gondul#1-2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas05.txt:72 Gondul#2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas05.txt:73 Gondul#3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "prt_gld",
+   "script": "npc/guild/prtg_cas05.txt:74 Gondul#4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "rachel",
+   "script": "npc/guild2/guild_flags.txt:62 Mardol",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "rachel",
+   "script": "npc/guild2/guild_flags.txt:71 Cyr",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "rachel",
+   "script": "npc/guild2/guild_flags.txt:80 Horn",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "rachel",
+   "script": "npc/guild2/guild_flags.txt:89 Gefn",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "rachel",
+   "script": "npc/guild2/guild_flags.txt:98 Banadis",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "sch_gld",
+   "script": "npc/guild2/schg_cas01.txt:66 Himinn#flag_sc01_1::Sc01_Flag",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "sch_gld",
+   "script": "npc/guild2/schg_cas01.txt:74 Himinn#flag_sc01_2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "sch_gld",
+   "script": "npc/guild2/schg_cas02.txt:58 Andlangr#flag_sc02_1::Sc02_Flag",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "sch_gld",
+   "script": "npc/guild2/schg_cas02.txt:66 Andlangr#flag_sc02_2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "sch_gld",
+   "script": "npc/guild2/schg_cas03.txt:66 Vidblainn#flag_sc03_1::Sc03_Flag",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "sch_gld",
+   "script": "npc/guild2/schg_cas03.txt:74 Bidblind#flag_sc03_2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "sch_gld",
+   "script": "npc/guild2/schg_cas04.txt:66 Hljod#flag_sc04_1::sc04_Flag",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "sch_gld",
+   "script": "npc/guild2/schg_cas04.txt:74 Hljod#flag_sc04_2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "sch_gld",
+   "script": "npc/guild2/schg_cas05.txt:66 Skidbladnir#flag_sc05_1::sc05_Flag",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "sch_gld",
+   "script": "npc/guild2/schg_cas05.txt:74 Skidbladnir#flag_sc05_2",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "sch_gld",
+   "script": "npc/guild2/schg_cas05.txt:75 Skidbladnir#flag_sc05_3",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "sch_gld",
+   "script": "npc/guild2/schg_cas05.txt:76 Skidbladnir#flag_sc05_4",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "yuno",
+   "script": "npc/guild2/guild_flags.txt:16 Himinn",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "yuno",
+   "script": "npc/guild2/guild_flags.txt:25 Andlangr",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "yuno",
+   "script": "npc/guild2/guild_flags.txt:34 Viblainn",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "yuno",
+   "script": "npc/guild2/guild_flags.txt:43 Hljod",
+   "why": "guild flag: no guilds in the offline game"
+  },
+  {
+   "map": "yuno",
+   "script": "npc/guild2/guild_flags.txt:52 Skidbladnir",
+   "why": "guild flag: no guilds in the offline game"
+  }
+ ]
+}

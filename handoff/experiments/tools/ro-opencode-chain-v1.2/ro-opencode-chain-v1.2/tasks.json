@@ -1,0 +1,22 @@
+[
+ {"id":"T01","path":"tools/test_mapcheck.py","test":"test_catalog_without_warps","goal":"Add exactly one meaningful unittest covering a catalog map with an empty warp list. Assert the resulting warps_dropped is empty. Use existing fixture helpers, do not reimplement implementation."},
+ {"id":"T02","path":"tools/test_region_gate.py","test":"test_empty_warps_on_valid_slice","goal":"Add exactly one meaningful unittest for a valid slice with no warps. Assert no warp failures. Reuse existing run_gate fixture."},
+ {"id":"T03","path":"tools/test_mapcheck.py","test":"test_missing_spawns_key","goal":"Add exactly one meaningful unittest checking behavior when a catalog map omits the spawns field. Assert documented actual behavior and avoid duplicating existing tests."},
+ {"id":"T04","path":"tools/test_region_gate.py","test":"test_duplicate_slice_map_entries","goal":"Add one unittest checking handling of duplicate names in slice_maps; assert behavior from the current implementation rather than assuming it."},
+ {"id":"T05","path":"tools/test_mapcheck.py","test":"test_two_identical_mob_spawn_rows","goal":"Add one unittest exercising two separate spawn rows with the same mob ID and checking correct Counter semantics."},
+ {"id":"T06","path":"tools/test_region_gate.py","test":"test_valid_two_map_slice","goal":"Add one unittest for a minimally valid two-map slice with all required fixture files."},
+ {"id":"T07","path":"tools/test_mapcheck.py","test":"test_empty_catalog","goal":"Add one unittest for an empty catalog and assert clean empty results."},
+ {"id":"T08","path":"tools/test_region_gate.py","test":"test_reachable_start_cell","goal":"Add one unittest for a reachable start cell in a minimal valid map."},
+ {"id":"T09","path":"tools/test_mapcheck.py","test":"test_known_mob_spawn_row","goal":"Add one unittest confirming a known mob spawn row does not produce mobs_missing."},
+ {"id":"T10","path":"tools/test_region_gate.py","test":"test_reciprocal_warp_pair","goal":"Add one unittest for a valid pair of reciprocal warps in a slice."},
+ {"id":"T11","path":"tools/test_mapcheck.py","test":"test_multiple_known_mob_ids","goal":"Add one unittest confirming multiple known mob IDs are accounted for separately."},
+ {"id":"T12","path":"tools/test_region_gate.py","test":"test_single_map_slice","goal":"Add one unittest checking a valid single-map slice."},
+ {"id":"T13","path":"tools/test_mapcheck.py","test":"test_no_rinfo_no_catalog","goal":"Add one unittest for an empty maps directory and no catalog entry."},
+ {"id":"T14","path":"tools/test_region_gate.py","test":"test_slice_map_order_independence","goal":"Add one unittest checking that equivalent slice map orderings produce identical failure sets."},
+ {"id":"T15","path":"tools/test_mapcheck.py","test":"test_renewal_layout_empty_warps","goal":"Add one unittest checking RENEWAL_LAYOUT with no warp entries does not invent dropped warps."},
+ {"id":"T16","path":"tools/test_region_gate.py","test":"test_multiple_no_warp_maps","goal":"Add one unittest with two valid maps and no warps; verify there are no warp failures."},
+ {"id":"T17","path":"tools/test_mapcheck.py","test":"test_catalog_name_with_underscore","goal":"Add one unittest for a catalog map whose name includes an underscore and verify it is handled consistently."},
+ {"id":"T18","path":"tools/test_region_gate.py","test":"test_missing_destination_outside_slice","goal":"Add one unittest for a warp whose destination is not in the slice; assert current documented behavior."},
+ {"id":"T19","path":"tools/test_mapcheck.py","test":"test_catalog_map_without_rinfo","goal":"Add one unittest verifying a catalog map without matching rinfo is skipped without fabricated errors."},
+ {"id":"T20","path":"tools/test_region_gate.py","test":"test_no_false_reach_failure","goal":"Add one unittest ensuring a small fully reachable fixture does not produce a reachability failure."}
+]

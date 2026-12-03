@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+mkdir -p "$HOME/ro-miyoo-crossbench"
+# Host-wide lock: do not run two GPU agent benchmarks concurrently.
+exec 9>"$HOME/ro-miyoo-crossbench/benchmark.lock"
+if ! flock -n 9; then
+  echo "BLOCKED: another benchmark owns benchmark.lock" >&2
+  exit 11
+fi
+LOGDIR="/mnt/c/Users/g14/Downloads"
+if [[ ! -d "$LOGDIR" ]]; then
+  echo "BLOCKED: Windows Downloads missing ($LOGDIR)" >&2
+  exit 11
+fi
+LOG="$LOGDIR/ro-miyoo-crossbench-$(date +%Y%m%d-%H%M%S)-$$.log"
+export PYTHONUNBUFFERED=1
+set +e
+{
+ echo "=== Real RO Miyoo PKG-007 multi-model crossed reviewer test ==="
+ echo "Bash runner $(date -Is)"
+ echo "Read-only repository: ${RO_BENCH_SOURCE:-$HOME/projects/ro-miyoo-roadmap}"
+ echo "Output log: $LOG"
+ echo "No GitHub writes; no downloads; no handheld and no personal Ragnarok assets."
+ echo "All tests use real committed source and deterministic host regression gates."
+ python3 "$HERE/runner.py" --selftest && python3 "$HERE/runner.py" "$@"
+ } 2>&1 | tee -a "$LOG"
+RC=${PIPESTATUS[0]}
+set -e
+echo "RUN_EXIT=$RC LOG=$LOG"
+# Copy the short outcome to Windows only; source code and model prompts stay private in WSL.
+if [[ -f "$HOME/ro-miyoo-crossbench/latest.txt" ]]; then
+  LAST_STATE="$(cat "$HOME/ro-miyoo-crossbench/latest.txt")"
+  if [[ "$LAST_STATE" == "$HOME/ro-miyoo-crossbench/"* ]] && [[ -f "$LAST_STATE/RESULTS.md" ]]; then
+    cp -- "$LAST_STATE/RESULTS.md" "${LOG%.log}-RESULTS.md" || true
+    echo "RESULTS_WINDOWS=${LOG%.log}-RESULTS.md"
+  fi
+fi
+if command -v notepad.exe >/dev/null 2>&1; then
+    timeout 6s notepad.exe "$(wslpath -w "$LOG")" >/dev/null 2>&1 || true
+fi
+exit "$RC"

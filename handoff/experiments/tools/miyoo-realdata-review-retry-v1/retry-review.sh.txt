@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Review ONLY an existing v2 Swift/PODMAN PASS run. Never re-run or modify Swift code.
+set -Eeuo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT="$HOME/miyoo-realdata-agent-runs"
+RUN_DIR="${1:-}"
+if [[ -z "$RUN_DIR" || ! -f "$RUN_DIR/state.json" ]]; then
+  echo "Usage: bash $0 /home/.../miyoo-realdata-agent-runs/swift-..." >&2
+  exit 2
+fi
+RUN_DIR="$(cd -- "$RUN_DIR" && pwd -P)"
+mkdir -p "$ROOT"
+chmod 700 "$ROOT"
+LOG="$ROOT/reviewer-retry-$(date -u +%Y%m%d-%H%M%S)-$$.log"
+SERVER_PID=''
+stop_owned() {
+  if [[ -n "$SERVER_PID" ]] && kill -0 "$SERVER_PID" 2>/dev/null; then
+    kill -INT "$SERVER_PID" 2>/dev/null || true
+    for _ in {1..8}; do
+      kill -0 "$SERVER_PID" 2>/dev/null || break
+      [[ "$(ps -p "$SERVER_PID" -o stat= 2>/dev/null || true)" == Z* ]] && break
+      sleep 1
+    done
+    if kill -0 "$SERVER_PID" 2>/dev/null && [[ "$(ps -p "$SERVER_PID" -o stat= 2>/dev/null || true)" != Z* ]]; then
+      kill -TERM "$SERVER_PID" 2>/dev/null || true
+      sleep 2
+    fi
+    if kill -0 "$SERVER_PID" 2>/dev/null && [[ "$(ps -p "$SERVER_PID" -o stat= 2>/dev/null || true)" != Z* ]]; then
+      kill -KILL "$SERVER_PID" 2>/dev/null || true
+    fi
+    wait "$SERVER_PID" 2>/dev/null || true
+  fi
+  SERVER_PID=''
+}
+trap stop_owned EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+# Don't touch an existing server, even if it is still booting or unhealthy.
+python3 - <<'PYPORT'
+import socket,sys
+with socket.socket() as s:
+    s.settimeout(2)
+    if s.connect_ex(('127.0.0.1',8091)) == 0:
+        print('BLOCKED: port 8091 already in use; no processes were stopped.',file=sys.stderr)
+        sys.exit(2)
+PYPORT
+# Check run eligibility BEFORE starting GPU server.
+python3 - "$RUN_DIR" <<'PYCHECK'
+from pathlib import Path
+import json,sys
+p=Path(sys.argv[1]); state=json.loads((p/'state.json').read_text())
+if state.get('stage')!='REVIEWER_UNRELIABLE' or state.get('review_retry_count',0)!=0:
+    raise SystemExit('BLOCKED: requires the original v2 failed reviewer calibration, not an already retried run')
+for k in ('preflight','baseline','scope','oracle','regression'):
+    v=state.get('checks',{}).get(k)
+    status=v.get('status') if isinstance(v,dict) else v
+    if status!='PASS':raise SystemExit('BLOCKED: independent check '+k+' is not PASS')
+if not (p/'candidate.patch').is_file():raise SystemExit('BLOCKED: candidate.patch is missing')
+if (p/'candidate.patch').stat().st_size>32000:raise SystemExit('BLOCKED: patch exceeds 32KB reviewer safety budget')
+if (p/'reviewer_controls_original.json').exists():raise SystemExit('BLOCKED: reviewer recheck already archived')
+print('REVIEW_ONLY_PREFLIGHT=PASS; no Swift calls or Podman replay')
+PYCHECK
+exec > >(tee "$LOG") 2>&1
+echo "REVIEW_RETRY_START=$(date -u +%FT%TZ)"
+echo "RUN_DIR=$RUN_DIR"
+echo "RETRY_LOG=$LOG"
+echo 'Only the Inkling reviewer will run. No Swift generation, no Podman, no commits, no GitHub writes.'
+echo 'STEP=INKLING_CPP_SERVER_START'
+bash "$HERE/start-inkling-server.sh" >"${LOG%.log}.server.log" 2>&1 &
+SERVER_PID=$!
+for _ in {1..120}; do
+  if ! kill -0 "$SERVER_PID" 2>/dev/null; then echo 'SERVER_EXITED before ready' >&2;exit 3;fi
+  if python3 - "$HERE" <<'PYHEALTH' >/dev/null 2>&1
+import sys
+sys.path.insert(0,sys.argv[1])
+from runner import health
+health('inkling-test')
+PYHEALTH
+  then break;fi
+  sleep 2
+done
+python3 - "$HERE" <<'PYHEALTH'
+import sys
+sys.path.insert(0,sys.argv[1])
+from runner import health
+health('inkling-test')
+PYHEALTH
+echo 'STEP=INKLING_REVIEW_RETRY'
+set +e
+python3 -u "$HERE/runner.py" review --run "$RUN_DIR" --retry-controls
+RC=$?
+set -e
+echo "INKLING_REVIEW_RETRY_EXIT=$RC"
+echo "FINAL_STATE_FILE=$RUN_DIR/state.json"
+echo "REVIEW_RETRY_END=$(date -u +%FT%TZ)"
+exit "$RC"

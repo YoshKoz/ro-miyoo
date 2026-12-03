@@ -1,0 +1,1080 @@
+diff --git a/engine/core.c b/engine/core.c
+index 452cceba46090e4326d1f021bcf2cd5f8aac3867..f5607367881d9616c6c02e955f3c982dce2d3671 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -1246,6 +1246,10 @@ void ro_recalc_stats(RoPlayer *p) {
+         agi += 2 + p->inc_agi_lv;
+     }
+     if (p->gloria_t > 0) luk += 30;
++    if (p->conc_t > 0 && p->conc_pct > 0) {
++        agi += (agi * p->conc_pct) / 100;
++        dex += (dex * p->conc_pct) / 100;
++    }
+ 
+     /* Pre-renewal class stat passives (Owl's Eye, Hilt Binding, Dragonology, Running) */
+     int ej_pas = effective_job(p->job_id);
+@@ -1292,6 +1296,8 @@ void ro_recalc_stats(RoPlayer *p) {
+     if (p->card_weapon == ITEM_FABRE_CARD) p->max_hp += 100;
+     if (p->card_armor == ITEM_WILLOW_CARD) p->max_sp += 80;
+     if (p->card_armor == ITEM_PECO_PECO_CARD) p->max_hp += p->max_hp / 10;
++    if (p->idun_t > 0) p->max_hp += p->max_hp / 4;
++    if (p->service_t > 0) p->max_sp += p->max_sp / 4;
+     if (pet) { p->max_hp += pet->max_hp; p->max_sp += pet->max_sp; }
+ 
+     int dstr = str / 10;
+@@ -1320,7 +1326,7 @@ void ro_recalc_stats(RoPlayer *p) {
+     p->matk_max = mmax;
+     p->mdef = intel + vit / 2;
+ 
+-    p->def = vit;
++    p->def = (p->angelus_t > 0 && p->angelus_pct > 0) ? vit + (vit * p->angelus_pct) / 100 : vit;
+     p->hit = p->level + dex + ro_passive_hit_bonus(p) + (p->card_weapon == ITEM_DROPS_CARD ? 3 : 0) + (pet ? pet->hit : 0);
+     p->flee = p->level + agi + ro_passive_flee_bonus(p) + (pet ? pet->flee : 0);
+     if (p->status_blind_t > 0) {
+@@ -2151,8 +2157,15 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, e
+         int omax = ro_refine_overupgrade_max(wlv, p->refine_weapon);
+         if (omax > 0) weapon += ro_rand_range(w, 1, omax);
+     }
++    if (p->impositio_t > 0 && p->impositio_atk > 0) weapon += p->impositio_atk;
+     weapon = (weapon * ro_weapon_size_mod(p->equip_weapon, ro_mon_size(m->type))) / 100;
+     if (p->magnum_t > 0) weapon = (weapon * 120) / 100;
++    int ambush = 0;
++    if (p->cloak_t > 0) {
++        p->cloak_t = 0;
++        ambush = 1;
++        weapon = (weapon * 125) / 100;
++    }
+     /* Class weapon mastery & racial ATK (Beast Bane / Demon Bane) ride in before DEF, like rAthena's battle calc. */
+     int race = ro_mon_race(m->type);
+     int d = (weapon + p->atk + ro_weapon_mastery_atk(p) + ro_passive_racial_atk(p, race)) * mult_pct / 100;
+@@ -2189,10 +2202,13 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, e
+     if (d < 1) d = 1;
+     if (m->lex_aeterna) { d *= 2; m->lex_aeterna = 0; }
+     m->hp -= d;
+-    ro_dmg_pop(w, m->pos, d, crit ? 1 : 0);
++    if (m->hp > 0 && p->enchant_poison_t > 0 && ro_rand_range(w, 0, 99) < 20)
++        ro_mon_apply_status(m, 400, 0);
++    ro_dmg_pop(w, m->pos, d, (crit || ambush) ? 1 : 0);
+     sfx(w, mult_pct > 100 ? RO_SFX_BASH : RO_SFX_HIT, m->type);
+     if (m->hp > 0) sfx(w, RO_SFX_MON_DAMAGE, m->type);
+-    ro_msg(w, "%s %s for %d%s", dbl ? "Double Attack!" : skill, ro_mon_def(m->type)->name, d, crit ? " (crit!)" : "");
++    ro_msg(w, "%s %s for %d%s", dbl ? "Double Attack!" : skill, ro_mon_def(m->type)->name, d,
++           (crit || ambush) ? " (crit!)" : "");
+     if (m->hp <= 0) ro_kill_monster(w, m);
+ }
+ 
+@@ -2212,6 +2228,12 @@ static void ro_monster_attack(RoWorld *w, RoMonster *m) {
+         ro_msg(w, "Auto Guard blocked %s!", ro_mon_def(m->type)->name);
+         return;
+     }
++    /* Mage/Wizard/Priest Safety Wall blocks physical melee attacks (AG-NH-03) */
++    if (p->safety_wall_t > 0 && p->safety_wall_hits > 0) {
++        if (--p->safety_wall_hits <= 0) p->safety_wall_t = 0;
++        ro_msg(w, "Safety Wall blocked %s!", ro_mon_def(m->type)->name);
++        return;
++    }
+     /* Priest Kyrie Eleison barrier (WP-A29) */
+     if (p->kyrie_t > 0 && p->kyrie_hits > 0 && p->kyrie_hp > 0) {
+         int raw = m->atk_min + (m->atk_max > m->atk_min ? (int)(ro_rng(w) % (uint32_t)(m->atk_max - m->atk_min)) : 0);
+@@ -2239,10 +2261,19 @@ static void ro_monster_attack(RoWorld *w, RoMonster *m) {
+     int holy_res = (ro_mon_element(m->type) == RO_ELE_HOLY) ? ro_passive_holy_resist_pct(p) : 0;
+     if (d > 1 && holy_res > 0) d = (d * (100 - holy_res)) / 100;
+     if (p->assumptio_t > 0) d = (d + 1) / 2;
++    if (p->steel_body_t > 0) d = d / 10; /* MO_STEELBODY: 90% damage reduction */
+     if (d < 1) d = 1;
+     p->hp -= d;
+     ro_dmg_pop(w, p->pos, d, 3);
+     ro_msg(w, "%s hit you for %d", ro_mon_def(m->type)->name, d);
++    /* Crusader / Paladin Reflect Shield reflects melee damage back to attacker (AG-NH-03) */
++    if (p->reflect_t > 0 && p->reflect_pct > 0 && p->equip_shield > 0 && m->state != RO_MON_DEAD && m->hp > 0) {
++        int rd = (d * p->reflect_pct) / 100;
++        if (rd < 1) rd = 1;
++        m->hp -= rd;
++        ro_dmg_pop(w, m->pos, rd, 0);
++        if (m->hp <= 0) ro_kill_monster(w, m);
++    }
+     if (p->hp <= 0) {
+         ro_player_die(w);
+         return;
+@@ -4097,6 +4128,452 @@ int ro_cast_maximize_power(RoWorld *w, int lv) {
+     return 1;
+ }
+ 
++
++/* ---------------- Iconic pre-renewal class skills (AG-NH-03, W7) ---------------- */
++
++static void knockback_monster(RoWorld *w, RoMonster *m, float from_x, float from_y, int cells) {
++    if (!w || !m || ro_mon_is_boss(m->type) || cells <= 0) return;
++    float dx = (m->pos.x + 24) - from_x, dy = (m->pos.y + 24) - from_y;
++    int dir = ro_facing_f(dx, dy);
++    for (int step = 0; step < cells; step++) {
++        RVec2 np = { m->pos.x + DIRV[dir][0] * (float)RO_TILE, m->pos.y + DIRV[dir][1] * (float)RO_TILE };
++        if (ro_can_move_box(w, np)) m->pos = np;
++        else break;
++    }
++}
++
++int ro_cast_fire_wall(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    int ej = effective_job(p->job_id);
++    if (ej != RO_JOB_MAGE && ej != RO_JOB_WIZARD && ej != RO_JOB_SAGE && ej != RO_JOB_SUPERNOVICE) {
++        ro_msg(w, "Only Mage/Wizard/Sage/Super Novice can cast Fire Wall.");
++        return 0;
++    }
++    if (lv < 1) lv = 1;
++    if (lv > 10) lv = 10;
++    if (p->sp < 40) { ro_msg(w, "Not enough SP for Fire Wall (%d/40).", p->sp); return 0; }
++    p->sp -= 40;
++    p->skill_cd = 36;
++    float px = p->pos.x + 24, py = p->pos.y + 24;
++    float r2 = (float)(RO_TILE * 4) * (float)(RO_TILE * 4);
++    int hits_n = lv >= 6 ? 3 : 2, hit_mobs = 0;
++    for (int i = 0; i < w->n_mons; i++) {
++        RoMonster *m = &w->mons[i];
++        if (m->state == RO_MON_DEAD) continue;
++        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
++        if (dx * dx + dy * dy > r2) continue;
++        alert_monster_hit(w, m);
++        int matk = ro_rand_range(w, p->matk_min, p->matk_max);
++        int per = (matk * 50) / 100 - m->vit / 2;
++        if (per < 1) per = 1;
++        int dmg = (per * hits_n * ro_ele_mod(RO_ELE_FIRE, ro_mon_element(m->type))) / 100;
++        if (dmg < 1) dmg = 1;
++        if (m->lex_aeterna) { dmg *= 2; m->lex_aeterna = 0; }
++        m->hp -= dmg;
++        knockback_monster(w, m, px, py, 2);
++        ro_dmg_pop(w, m->pos, dmg, 1);
++        if (m->hp <= 0) ro_kill_monster(w, m);
++        hit_mobs++;
++    }
++    sfx(w, RO_SFX_BASH, 0);
++    ro_msg(w, "Fire Wall scorched %d target(s)!", hit_mobs);
++    return 1;
++}
++
++int ro_cast_safety_wall(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    int ej = effective_job(p->job_id);
++    if (ej != RO_JOB_MAGE && ej != RO_JOB_WIZARD && ej != RO_JOB_SAGE && ej != RO_JOB_PRIEST && ej != RO_JOB_SUPERNOVICE) {
++        ro_msg(w, "Only Mage/Wizard/Sage/Priest/Super Novice can cast Safety Wall.");
++        return 0;
++    }
++    if (lv < 1) lv = 1;
++    if (lv > 10) lv = 10;
++    if (p->sp < 40) { ro_msg(w, "Not enough SP for Safety Wall (%d/40).", p->sp); return 0; }
++    p->sp -= 40;
++    p->skill_cd = 28;
++    p->safety_wall_t = (5 + 5 * lv) * RO_TICKS_PER_SEC;
++    p->safety_wall_hits = lv + 1;
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Safety Wall active (%d melee blocks)!", p->safety_wall_hits);
++    return 1;
++}
++
++int ro_cast_quagmire(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_WIZARD) { ro_msg(w, "Only Wizard can cast Quagmire."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 5) lv = 5;
++    if (p->sp < 25) { ro_msg(w, "Not enough SP for Quagmire (%d/25).", p->sp); return 0; }
++    p->sp -= 25;
++    p->skill_cd = 30;
++    float px = p->pos.x + 24, py = p->pos.y + 24;
++    float r2 = (float)(RO_TILE * 5) * (float)(RO_TILE * 5);
++    int aff = 0;
++    for (int i = 0; i < w->n_mons; i++) {
++        RoMonster *m = &w->mons[i];
++        if (m->state == RO_MON_DEAD) continue;
++        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
++        if (dx * dx + dy * dy <= r2) {
++            int dur = (5 + 5 * lv) * RO_TICKS_PER_SEC;
++            if (ro_mon_is_boss(m->type)) dur /= 5;
++            if (dur > m->quagmire_t) m->quagmire_t = dur;
++            aff++;
++        }
++    }
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Quagmire slowed %d monster(s)!", aff);
++    return 1;
++}
++
++int ro_cast_improve_concentration(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    int ej = effective_job(p->job_id);
++    if (ej != RO_JOB_ARCHER && ej != RO_JOB_HUNTER && ej != RO_JOB_BARD && ej != RO_JOB_DANCER && ej != RO_JOB_SUPERNOVICE) {
++        ro_msg(w, "Only Archer/Hunter/Bard/Dancer/Super Novice can use Improve Concentration.");
++        return 0;
++    }
++    if (lv < 1) lv = 1;
++    if (lv > 10) lv = 10;
++    int cost = 25 + 5 * lv;
++    if (p->sp < cost) { ro_msg(w, "Not enough SP for Improve Concentration (%d/%d).", p->sp, cost); return 0; }
++    p->sp -= cost;
++    p->skill_cd = 20;
++    p->conc_t = (40 + 20 * lv) * RO_TICKS_PER_SEC;
++    p->conc_pct = 2 + lv;
++    ro_recalc_stats(p);
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Improve Concentration (+%d%% AGI/DEX)!", p->conc_pct);
++    return 1;
++}
++
++int ro_cast_ankle_snare(RoWorld *w, int target, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_HUNTER) { ro_msg(w, "Only Hunter can use Ankle Snare."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 5) lv = 5;
++    if (p->sp < 12) { ro_msg(w, "Not enough SP for Ankle Snare (%d/12).", p->sp); return 0; }
++    if (target < 0) target = find_ranged_target(w, 5);
++    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD) {
++        ro_msg(w, "No target in range for Ankle Snare.");
++        return 0;
++    }
++    p->sp -= 12;
++    p->skill_cd = 24;
++    RoMonster *m = &w->mons[target];
++    int dur = (3 + 2 * lv) * RO_TICKS_PER_SEC;
++    if (ro_mon_is_boss(m->type)) dur /= 5;
++    m->snare_t = dur;
++    alert_monster_hit(w, m);
++    sfx(w, RO_SFX_HIT, m->type);
++    ro_msg(w, "Ankle Snare trapped %s!", ro_mon_def(m->type)->name);
++    return 1;
++}
++
++int ro_cast_land_mine(RoWorld *w, int target, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_HUNTER) { ro_msg(w, "Only Hunter can use Land Mine."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 5) lv = 5;
++    if (p->sp < 10) { ro_msg(w, "Not enough SP for Land Mine (%d/10).", p->sp); return 0; }
++    if (target < 0) target = find_ranged_target(w, 5);
++    if (target < 0 || target >= w->n_mons || w->mons[target].state == RO_MON_DEAD) {
++        ro_msg(w, "No target in range for Land Mine.");
++        return 0;
++    }
++    p->sp -= 10;
++    p->skill_cd = 26;
++    RoMonster *m = &w->mons[target];
++    alert_monster_hit(w, m);
++    int raw = lv * (p->dex + 75) * (100 + p->int_) / 100;
++    int dmg = (raw * ro_ele_mod(RO_ELE_EARTH, ro_mon_element(m->type))) / 100;
++    if (dmg < 1) dmg = 1;
++    if (m->lex_aeterna) { dmg *= 2; m->lex_aeterna = 0; }
++    m->hp -= dmg;
++    if (m->hp > 0 && ro_rand_range(w, 0, 99) < 25 + 5 * lv) ro_mon_apply_status(m, 0, 120);
++    ro_dmg_pop(w, m->pos, dmg, 1);
++    sfx(w, RO_SFX_BASH, m->type);
++    ro_msg(w, "Land Mine blasted %s for %d!", ro_mon_def(m->type)->name, dmg);
++    if (m->hp <= 0) ro_kill_monster(w, m);
++    return 1;
++}
++
++int ro_cast_angelus(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    int ej = effective_job(p->job_id);
++    if (ej != RO_JOB_ACOLYTE && ej != RO_JOB_PRIEST && ej != RO_JOB_MONK && ej != RO_JOB_SUPERNOVICE) {
++        ro_msg(w, "Only Acolyte/Priest/Monk/Super Novice can cast Angelus.");
++        return 0;
++    }
++    if (lv < 1) lv = 1;
++    if (lv > 10) lv = 10;
++    int cost = 20 + 3 * lv;
++    if (p->sp < cost) { ro_msg(w, "Not enough SP for Angelus (%d/%d).", p->sp, cost); return 0; }
++    p->sp -= cost;
++    p->skill_cd = 20;
++    p->angelus_t = (30 * lv) * RO_TICKS_PER_SEC;
++    p->angelus_pct = 5 * lv;
++    ro_recalc_stats(p);
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Angelus active (+%d%% VIT DEF)!", p->angelus_pct);
++    return 1;
++}
++
++int ro_cast_impositio_manus(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Impositio Manus."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 5) lv = 5;
++    int cost = 15 + 3 * lv;
++    if (p->sp < cost) { ro_msg(w, "Not enough SP for Impositio Manus (%d/%d).", p->sp, cost); return 0; }
++    p->sp -= cost;
++    p->skill_cd = 20;
++    p->impositio_t = 60 * RO_TICKS_PER_SEC;
++    p->impositio_atk = 5 * lv;
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Impositio Manus (+%d weapon ATK)!", p->impositio_atk);
++    return 1;
++}
++
++int ro_cast_aspersio(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Aspersio."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 5) lv = 5;
++    int cost = 14 + 4 * lv;
++    if (p->sp < cost) { ro_msg(w, "Not enough SP for Aspersio (%d/%d).", p->sp, cost); return 0; }
++    p->sp -= cost;
++    p->skill_cd = 20;
++    p->weapon_ele = RO_ELE_HOLY;
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Aspersio endowed weapon with Holy!");
++    return 1;
++}
++
++int ro_cast_sanctuary(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_PRIEST) { ro_msg(w, "Only Priest can cast Sanctuary."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 10) lv = 10;
++    int cost = 15 + 3 * lv;
++    if (p->sp < cost) { ro_msg(w, "Not enough SP for Sanctuary (%d/%d).", p->sp, cost); return 0; }
++    p->sp -= cost;
++    p->skill_cd = 32;
++    int heal = 100 + 70 * lv;
++    if (heal > 777) heal = 777;
++    p->hp = p->hp + heal > p->max_hp ? p->max_hp : p->hp + heal;
++    float px = p->pos.x + 24, py = p->pos.y + 24;
++    float r2 = (float)(RO_TILE * 3) * (float)(RO_TILE * 3);
++    int smote = 0;
++    for (int i = 0; i < w->n_mons; i++) {
++        RoMonster *m = &w->mons[i];
++        if (m->state == RO_MON_DEAD) continue;
++        int race = ro_mon_race(m->type);
++        if (race != RO_RACE_UNDEAD && race != RO_RACE_DEMON) continue;
++        float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
++        if (dx * dx + dy * dy > r2) continue;
++        alert_monster_hit(w, m);
++        int dmg = (heal / 2) * ro_ele_mod(RO_ELE_HOLY, ro_mon_element(m->type)) / 100;
++        if (dmg < 1) dmg = 1;
++        m->hp -= dmg;
++        ro_dmg_pop(w, m->pos, dmg, 1);
++        if (m->hp <= 0) ro_kill_monster(w, m);
++        smote++;
++    }
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Sanctuary healed +%d HP (smote %d Undead/Demon)!", heal, smote);
++    return 1;
++}
++
++int ro_cast_cloaking(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    int ej = effective_job(p->job_id);
++    if (ej != RO_JOB_ASSASSIN && ej != RO_JOB_ROGUE) { ro_msg(w, "Only Assassin/Rogue can use Cloaking."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 10) lv = 10;
++    if (p->sp < 15) { ro_msg(w, "Not enough SP for Cloaking (%d/15).", p->sp); return 0; }
++    p->sp -= 15;
++    p->skill_cd = 20;
++    p->cloak_t = (15 + 5 * lv) * RO_TICKS_PER_SEC;
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Cloaking active (hidden from normal monsters)!");
++    return 1;
++}
++
++int ro_cast_enchant_poison(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_ASSASSIN) { ro_msg(w, "Only Assassin can use Enchant Poison."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 10) lv = 10;
++    if (p->sp < 15) { ro_msg(w, "Not enough SP for Enchant Poison (%d/15).", p->sp); return 0; }
++    p->sp -= 15;
++    p->skill_cd = 20;
++    p->weapon_ele = RO_ELE_POISON;
++    p->enchant_poison_t = (30 + 15 * lv) * RO_TICKS_PER_SEC;
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Enchant Poison endowed weapon with Poison!");
++    return 1;
++}
++
++int ro_cast_bragi(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_BARD) { ro_msg(w, "Only Bard/Clown can play A Poem of Bragi."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 10) lv = 10;
++    if (p->sp < 40) { ro_msg(w, "Not enough SP for A Poem of Bragi (%d/40).", p->sp); return 0; }
++    p->sp -= 40;
++    p->skill_cd = 20;
++    p->bragi_t = 60 * RO_TICKS_PER_SEC;
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "A Poem of Bragi (-40%% skill cooldown)!");
++    return 1;
++}
++
++int ro_cast_idun(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_BARD) { ro_msg(w, "Only Bard/Clown can play Apple of Idun."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 10) lv = 10;
++    if (p->sp < 40) { ro_msg(w, "Not enough SP for Apple of Idun (%d/40).", p->sp); return 0; }
++    p->sp -= 40;
++    p->skill_cd = 20;
++    p->idun_t = 60 * RO_TICKS_PER_SEC;
++    ro_recalc_stats(p);
++    int heal = 50 + 25 * lv;
++    p->hp = p->hp + heal > p->max_hp ? p->max_hp : p->hp + heal;
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Apple of Idun (+25%% MaxHP & +%d HP)!", heal);
++    return 1;
++}
++
++int ro_cast_service_for_you(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_DANCER) { ro_msg(w, "Only Dancer/Gypsy can dance Service for You."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 10) lv = 10;
++    if (p->sp < 40) { ro_msg(w, "Not enough SP for Service for You (%d/40).", p->sp); return 0; }
++    p->sp -= 40;
++    p->skill_cd = 20;
++    p->service_t = 60 * RO_TICKS_PER_SEC;
++    ro_recalc_stats(p);
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Service for You (+25%% MaxSP, -30%% SP cost)!");
++    return 1;
++}
++
++int ro_cast_endow_blaze(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_SAGE) { ro_msg(w, "Only Sage/Professor can cast Flame Launcher."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 5) lv = 5;
++    if (p->sp < 40) { ro_msg(w, "Not enough SP for Flame Launcher (%d/40).", p->sp); return 0; }
++    p->sp -= 40;
++    p->skill_cd = 20;
++    p->weapon_ele = RO_ELE_FIRE;
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Flame Launcher endowed weapon with Fire!");
++    return 1;
++}
++
++int ro_cast_dispell(RoWorld *w, int target, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_SAGE) { ro_msg(w, "Only Sage/Professor can cast Dispell."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 5) lv = 5;
++    if (p->sp < 15) { ro_msg(w, "Not enough SP for Dispell (%d/15).", p->sp); return 0; }
++    p->sp -= 15;
++    p->skill_cd = 24;
++    p->status_poison_t = p->status_blind_t = p->status_curse_t = p->status_stun_t = 0;
++    ro_recalc_stats(p);
++    if (target < 0) target = find_ranged_target(w, 6);
++    if (target >= 0 && target < w->n_mons && w->mons[target].state != RO_MON_DEAD) {
++        w->mons[target].status_poison_t = 0;
++        w->mons[target].snare_t = 0;
++        w->mons[target].quagmire_t = 0;
++    }
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Dispell cleansed status effects!");
++    return 1;
++}
++
++int ro_cast_steel_body(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_MONK) { ro_msg(w, "Only Monk/Champion can use Steel Body."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 5) lv = 5;
++    if (p->sp < 200) { ro_msg(w, "Not enough SP for Steel Body (%d/200).", p->sp); return 0; }
++    p->sp -= 200;
++    p->skill_cd = 30;
++    p->steel_body_t = (30 * lv) * RO_TICKS_PER_SEC;
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Steel Body active (90%% damage reduction)!");
++    return 1;
++}
++
++int ro_cast_snap(RoWorld *w) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_MONK) { ro_msg(w, "Only Monk/Champion can use Snap."); return 0; }
++    if (p->sp < 14) { ro_msg(w, "Not enough SP for Snap (%d/14).", p->sp); return 0; }
++    int dir = p->facing & 7;
++    int tgt = find_ranged_target(w, 7);
++    if (tgt >= 0) {
++        dir = ro_facing_f((w->mons[tgt].pos.x + 24) - (p->pos.x + 24),
++                          (w->mons[tgt].pos.y + 24) - (p->pos.y + 24));
++    }
++    RVec2 dest = p->pos;
++    int moved = 0;
++    for (int step = 0; step < 5; step++) {
++        RVec2 np = { dest.x + DIRV[dir][0] * (float)RO_TILE, dest.y + DIRV[dir][1] * (float)RO_TILE };
++        if (ro_can_move_box(w, np)) { dest = np; moved++; }
++        else break;
++    }
++    if (!moved) { ro_msg(w, "Path blocked for Snap."); return 0; }
++    p->sp -= 14;
++    p->skill_cd = 20;
++    p->pos = dest;
++    p->facing = dir;
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Snap dashed %d cells!", moved);
++    return 1;
++}
++
++int ro_cast_reflect_shield(RoWorld *w, int lv) {
++    if (!w) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (effective_job(p->job_id) != RO_JOB_CRUSADER) { ro_msg(w, "Only Crusader/Paladin can use Reflect Shield."); return 0; }
++    if (p->equip_shield <= 0) { ro_msg(w, "Reflect Shield requires an equipped Shield."); return 0; }
++    if (lv < 1) lv = 1;
++    if (lv > 10) lv = 10;
++    int cost = 35 + 5 * lv;
++    if (p->sp < cost) { ro_msg(w, "Not enough SP for Reflect Shield (%d/%d).", p->sp, cost); return 0; }
++    p->sp -= cost;
++    p->skill_cd = 24;
++    p->reflect_t = 120 * RO_TICKS_PER_SEC;
++    p->reflect_pct = 10 + 3 * lv;
++    sfx(w, RO_SFX_HEAL, 0);
++    ro_msg(w, "Reflect Shield active (%d%% melee reflect)!", p->reflect_pct);
++    return 1;
++}
++
+ const char *ro_skill_name(RoSkillId id) {
+     switch (id) {
+     case RO_SKILL_BASH:               return "Bash";
+@@ -4162,14 +4639,35 @@ const char *ro_skill_name(RoSkillId id) {
+     case RO_SKILL_GRIMTOOTH:          return "Grimtooth";
+     case RO_SKILL_STEAL:              return "Steal";
+     case RO_SKILL_HAMMER_FALL:        return "Hammer Fall";
+-    case RO_SKILL_MAXIMIZE_POWER:     return "Maximize Power";
+-    default:                          return "Skill";
++    case RO_SKILL_MAXIMIZE_POWER:        return "Maximize Power";
++    case RO_SKILL_FIRE_WALL:             return "Fire Wall";
++    case RO_SKILL_SAFETY_WALL:           return "Safety Wall";
++    case RO_SKILL_QUAGMIRE:              return "Quagmire";
++    case RO_SKILL_IMPROVE_CONCENTRATION: return "Improve Concentration";
++    case RO_SKILL_ANKLE_SNARE:           return "Ankle Snare";
++    case RO_SKILL_LAND_MINE:             return "Land Mine";
++    case RO_SKILL_ANGELUS:               return "Angelus";
++    case RO_SKILL_IMPOSITIO_MANUS:       return "Impositio Manus";
++    case RO_SKILL_ASPERSIO:              return "Aspersio";
++    case RO_SKILL_SANCTUARY:             return "Sanctuary";
++    case RO_SKILL_CLOAKING:              return "Cloaking";
++    case RO_SKILL_ENCHANT_POISON:        return "Enchant Poison";
++    case RO_SKILL_BRAGI:                 return "A Poem of Bragi";
++    case RO_SKILL_IDUN:                  return "Apple of Idun";
++    case RO_SKILL_SERVICE_FOR_YOU:       return "Service for You";
++    case RO_SKILL_ENDOW_BLAZE:           return "Flame Launcher";
++    case RO_SKILL_DISPELL:               return "Dispell";
++    case RO_SKILL_STEEL_BODY:            return "Steel Body";
++    case RO_SKILL_SNAP:                  return "Snap";
++    case RO_SKILL_REFLECT_SHIELD:        return "Reflect Shield";
++    default:                             return "Skill";
+     }
+ }
+ 
+ int ro_skill_max_level(RoSkillId id) {
+     switch (id) {
+     case RO_SKILL_LEX_AETERNA:
++    case RO_SKILL_SNAP:
+         return 1;
+     case RO_SKILL_SOLAR_HEAT:
+         return 3;
+@@ -4197,6 +4695,14 @@ int ro_skill_max_level(RoSkillId id) {
+     case RO_SKILL_GRIMTOOTH:
+     case RO_SKILL_HAMMER_FALL:
+     case RO_SKILL_MAXIMIZE_POWER:
++    case RO_SKILL_QUAGMIRE:
++    case RO_SKILL_ANKLE_SNARE:
++    case RO_SKILL_LAND_MINE:
++    case RO_SKILL_IMPOSITIO_MANUS:
++    case RO_SKILL_ASPERSIO:
++    case RO_SKILL_ENDOW_BLAZE:
++    case RO_SKILL_DISPELL:
++    case RO_SKILL_STEEL_BODY:
+         return 5;
+     case RO_SKILL_FLYING_KICK:
+         return 7;
+@@ -4328,6 +4834,40 @@ int ro_job_can_use_skill(int job_id, RoSkillId id) {
+     case RO_SKILL_HAMMER_FALL:
+     case RO_SKILL_MAXIMIZE_POWER:
+         return ej == RO_JOB_BLACKSMITH;
++    case RO_SKILL_FIRE_WALL:
++        return ej == RO_JOB_MAGE || ej == RO_JOB_WIZARD || ej == RO_JOB_SAGE || ej == RO_JOB_SUPERNOVICE;
++    case RO_SKILL_SAFETY_WALL:
++        return ej == RO_JOB_MAGE || ej == RO_JOB_WIZARD || ej == RO_JOB_SAGE || ej == RO_JOB_PRIEST || ej == RO_JOB_SUPERNOVICE;
++    case RO_SKILL_QUAGMIRE:
++        return ej == RO_JOB_WIZARD;
++    case RO_SKILL_IMPROVE_CONCENTRATION:
++        return ej == RO_JOB_ARCHER || ej == RO_JOB_HUNTER || ej == RO_JOB_BARD || ej == RO_JOB_DANCER || ej == RO_JOB_SUPERNOVICE;
++    case RO_SKILL_ANKLE_SNARE:
++    case RO_SKILL_LAND_MINE:
++        return ej == RO_JOB_HUNTER;
++    case RO_SKILL_ANGELUS:
++        return ej == RO_JOB_ACOLYTE || ej == RO_JOB_PRIEST || ej == RO_JOB_MONK || ej == RO_JOB_SUPERNOVICE;
++    case RO_SKILL_IMPOSITIO_MANUS:
++    case RO_SKILL_ASPERSIO:
++    case RO_SKILL_SANCTUARY:
++        return ej == RO_JOB_PRIEST;
++    case RO_SKILL_CLOAKING:
++        return ej == RO_JOB_ASSASSIN || ej == RO_JOB_ROGUE;
++    case RO_SKILL_ENCHANT_POISON:
++        return ej == RO_JOB_ASSASSIN;
++    case RO_SKILL_BRAGI:
++    case RO_SKILL_IDUN:
++        return ej == RO_JOB_BARD;
++    case RO_SKILL_SERVICE_FOR_YOU:
++        return ej == RO_JOB_DANCER;
++    case RO_SKILL_ENDOW_BLAZE:
++    case RO_SKILL_DISPELL:
++        return ej == RO_JOB_SAGE;
++    case RO_SKILL_STEEL_BODY:
++    case RO_SKILL_SNAP:
++        return ej == RO_JOB_MONK;
++    case RO_SKILL_REFLECT_SHIELD:
++        return ej == RO_JOB_CRUSADER;
+     default:
+         return 0;
+     }
+@@ -4460,8 +5000,28 @@ int ro_skill_sp_cost(const RoPlayer *p, RoSkillId id) {
+     case RO_SKILL_GRIMTOOTH:          return 3;
+     case RO_SKILL_STEAL:              return 10;
+     case RO_SKILL_HAMMER_FALL:        return 10;
+-    case RO_SKILL_MAXIMIZE_POWER:     return 10;
+-    default:                          return 0;
++    case RO_SKILL_MAXIMIZE_POWER:        return 10;
++    case RO_SKILL_FIRE_WALL:             return 40;
++    case RO_SKILL_SAFETY_WALL:           return 40;
++    case RO_SKILL_QUAGMIRE:              return 25;
++    case RO_SKILL_IMPROVE_CONCENTRATION: return 25 + 5 * lv;
++    case RO_SKILL_ANKLE_SNARE:           return 12;
++    case RO_SKILL_LAND_MINE:             return 10;
++    case RO_SKILL_ANGELUS:               return 20 + 3 * lv;
++    case RO_SKILL_IMPOSITIO_MANUS:       return 15 + 3 * lv;
++    case RO_SKILL_ASPERSIO:              return 14 + 4 * lv;
++    case RO_SKILL_SANCTUARY:             return 15 + 3 * lv;
++    case RO_SKILL_CLOAKING:              return 15;
++    case RO_SKILL_ENCHANT_POISON:        return 15;
++    case RO_SKILL_BRAGI:                 return 40;
++    case RO_SKILL_IDUN:                  return 40;
++    case RO_SKILL_SERVICE_FOR_YOU:       return 40;
++    case RO_SKILL_ENDOW_BLAZE:           return 40;
++    case RO_SKILL_DISPELL:               return 15;
++    case RO_SKILL_STEEL_BODY:            return 200;
++    case RO_SKILL_SNAP:                  return 14;
++    case RO_SKILL_REFLECT_SHIELD:        return 35 + 5 * lv;
++    default:                             return 0;
+     }
+ }
+ 
+@@ -4584,10 +5144,38 @@ int ro_cast_active_skill(RoWorld *w) {
+     case RO_SKILL_GRIMTOOTH:          ok = ro_cast_grimtooth(w, lv); break;
+     case RO_SKILL_STEAL:              ok = ro_cast_steal(w, -1, lv); break;
+     case RO_SKILL_HAMMER_FALL:        ok = ro_cast_hammer_fall(w, lv); break;
+-    case RO_SKILL_MAXIMIZE_POWER:     ok = ro_cast_maximize_power(w, lv); break;
+-    default:                          return 0;
++    case RO_SKILL_MAXIMIZE_POWER:        ok = ro_cast_maximize_power(w, lv); break;
++    case RO_SKILL_FIRE_WALL:             ok = ro_cast_fire_wall(w, lv); break;
++    case RO_SKILL_SAFETY_WALL:           ok = ro_cast_safety_wall(w, lv); break;
++    case RO_SKILL_QUAGMIRE:              ok = ro_cast_quagmire(w, lv); break;
++    case RO_SKILL_IMPROVE_CONCENTRATION: ok = ro_cast_improve_concentration(w, lv); break;
++    case RO_SKILL_ANKLE_SNARE:           ok = ro_cast_ankle_snare(w, -1, lv); break;
++    case RO_SKILL_LAND_MINE:             ok = ro_cast_land_mine(w, -1, lv); break;
++    case RO_SKILL_ANGELUS:               ok = ro_cast_angelus(w, lv); break;
++    case RO_SKILL_IMPOSITIO_MANUS:       ok = ro_cast_impositio_manus(w, lv); break;
++    case RO_SKILL_ASPERSIO:              ok = ro_cast_aspersio(w, lv); break;
++    case RO_SKILL_SANCTUARY:             ok = ro_cast_sanctuary(w, lv); break;
++    case RO_SKILL_CLOAKING:              ok = ro_cast_cloaking(w, lv); break;
++    case RO_SKILL_ENCHANT_POISON:        ok = ro_cast_enchant_poison(w, lv); break;
++    case RO_SKILL_BRAGI:                 ok = ro_cast_bragi(w, lv); break;
++    case RO_SKILL_IDUN:                  ok = ro_cast_idun(w, lv); break;
++    case RO_SKILL_SERVICE_FOR_YOU:       ok = ro_cast_service_for_you(w, lv); break;
++    case RO_SKILL_ENDOW_BLAZE:           ok = ro_cast_endow_blaze(w, lv); break;
++    case RO_SKILL_DISPELL:               ok = ro_cast_dispell(w, -1, lv); break;
++    case RO_SKILL_STEEL_BODY:            ok = ro_cast_steel_body(w, lv); break;
++    case RO_SKILL_SNAP:                  ok = ro_cast_snap(w); break;
++    case RO_SKILL_REFLECT_SHIELD:        ok = ro_cast_reflect_shield(w, lv); break;
++    default:                             return 0;
+     }
+     if (ok && p->skill_cd < 15) p->skill_cd = 15;
++    if (ok) {
++        if (p->bragi_t > 0 && id != RO_SKILL_BRAGI && p->skill_cd > 1)
++            p->skill_cd = (p->skill_cd * 60) / 100;
++        if (p->service_t > 0 && id != RO_SKILL_SERVICE_FOR_YOU && id != RO_SKILL_ASURA_STRIKE) {
++            int reb = (ro_skill_sp_cost(p, id) * 30) / 100;
++            if (reb > 0) p->sp = p->sp + reb > p->max_sp ? p->max_sp : p->sp + reb;
++        }
++    }
+     return ok;
+ }
+ 
+@@ -5419,6 +6007,7 @@ static int ro_boss_try_skill(RoWorld *w, int idx, float dist) {
+                 if (--q->endure_hits <= 0) q->endure_t = 0;
+             }
+             if (q->assumptio_t > 0) dmg = (dmg + 1) / 2;
++            if (q->steel_body_t > 0) dmg = dmg / 10;
+             if (dmg < 1) dmg = 1;
+             q->hp -= dmg;
+             ro_dmg_pop(w, q->pos, dmg, 3);
+@@ -5527,6 +6116,8 @@ static void ro_monster_tick(RoWorld *w, int i) {
+     RoPlayer *p = RO_PL(w);
+     if (m->attack_cd > 0) m->attack_cd--;
+     if (m->skill_cd > 0) m->skill_cd--;
++    if (m->snare_t > 0) m->snare_t--;
++    if (m->quagmire_t > 0) m->quagmire_t--;
+ 
+     float dx = (p->pos.x + 24) - (m->pos.x + 24);
+     float dy = (p->pos.y + 24) - (m->pos.y + 24);
+@@ -5537,8 +6128,11 @@ static void ro_monster_tick(RoWorld *w, int i) {
+         return;
+     }
+ 
+-    int can_move = (d->mode & RO_MD_CANMOVE) != 0, can_attack = (d->mode & RO_MD_CANATTACK) != 0;
++    int can_move = (d->mode & RO_MD_CANMOVE) != 0 && m->snare_t == 0;
++    int can_attack = (d->mode & RO_MD_CANATTACK) != 0;
+     float speed = (float)(RO_TILE * RO_TICK_MS) / (float)d->walk_ms;
++    if (m->quagmire_t > 0) speed *= 0.5f;
++    int hidden_player = p->cloak_t > 0 && !ro_mon_is_boss(m->type);
+     float view = (float)(d->skill_range * RO_TILE), chase = (float)(d->chase_range * RO_TILE);
+     float atk_range = (float)((d->range > 1 ? d->range : 1) * RO_TILE);
+     int moved = 0;
+@@ -5557,7 +6151,7 @@ static void ro_monster_tick(RoWorld *w, int i) {
+ 
+     switch (m->state) {
+     case RO_MON_IDLE:
+-        if ((d->mode & RO_MD_AGGRESSIVE) && dist < view && (can_move || can_attack)) {
++        if (!hidden_player && (d->mode & RO_MD_AGGRESSIVE) && dist < view && (can_move || can_attack)) {
+             m->state = RO_MON_CHASE;
+         } else if (!can_move || (d->mode & RO_MD_NORANDOMWALK)) {
+             break;
+@@ -5572,10 +6166,14 @@ static void ro_monster_tick(RoWorld *w, int i) {
+         }
+         break;
+     case RO_MON_CHASE:
+-        if (dist <= atk_range + 4.0f && can_attack) {
++        if (hidden_player) {
++            m->state = RO_MON_IDLE;
++        } else if (dist <= atk_range + 4.0f && can_attack) {
+             m->state = RO_MON_ATTACK;
+-        } else if (dist > chase || !can_move) {
++        } else if (dist > chase) {
+             m->state = RO_MON_IDLE;
++        } else if (!can_move) {
++            break; /* snared or immobile: stay alerted until target leaves range */
+         } else {
+             /* Straight at the player when the way is clear; otherwise follow an A* waypoint
+              * (recomputed every 10 ticks) so trees and walls do not trap the monster. */
+@@ -5713,6 +6311,24 @@ static void tick_player(RoWorld *w, const RoInput *in) {
+     if (p->gloria_t > 0 && --p->gloria_t == 0) need_recalc = 1;
+     if (p->maximize_t > 0) p->maximize_t--;
+     if (p->magnificat_t > 0) p->magnificat_t--;
++    if (p->safety_wall_t > 0 && --p->safety_wall_t == 0) p->safety_wall_hits = 0;
++    if (p->conc_t > 0 && --p->conc_t == 0) { p->conc_pct = 0; need_recalc = 1; }
++    if (p->angelus_t > 0 && --p->angelus_t == 0) { p->angelus_pct = 0; need_recalc = 1; }
++    if (p->impositio_t > 0 && --p->impositio_t == 0) p->impositio_atk = 0;
++    if (p->cloak_t > 0) p->cloak_t--;
++    if (p->enchant_poison_t > 0) p->enchant_poison_t--;
++    if (p->bragi_t > 0) p->bragi_t--;
++    if (p->idun_t > 0) {
++        if (--p->idun_t == 0) need_recalc = 1;
++        else if (w->tick % (RO_TICKS_PER_SEC * 2) == 0 && p->hp > 0 && p->hp < p->max_hp) {
++            int h = p->max_hp / 40;
++            if (h < 10) h = 10;
++            p->hp = p->hp + h > p->max_hp ? p->max_hp : p->hp + h;
++        }
++    }
++    if (p->service_t > 0 && --p->service_t == 0) need_recalc = 1;
++    if (p->steel_body_t > 0) p->steel_body_t--;
++    if (p->reflect_t > 0 && --p->reflect_t == 0) p->reflect_pct = 0;
+     if (p->aspd_buff_t > 0 && --p->aspd_buff_t == 0) p->aspd_buff_pct = 0;
+     if (p->status_poison_t > 0) {
+         p->status_poison_t--;
+diff --git a/engine/core.h b/engine/core.h
+index b9f7a1b424c3ddf91fb4a65b453b7c9fdb6a8a49..7776d3c46f6ed62c332b57ce179943c43ed8b76d 100644
+--- a/engine/core.h
++++ b/engine/core.h
+@@ -369,6 +369,8 @@ typedef struct {
+     int master_idx;                /* monster index of boss master, or -1 (not saved) */
+     int lex_aeterna;               /* 1 when PR_LEXAETERNA debuff active: next damage doubled (not saved) */
+     int stolen;                    /* 1 once TF_STEAL succeeded on this monster (not saved) */
++    int snare_t;                   /* HT_ANKLESNARE immobilization ticks remaining (not saved) */
++    int quagmire_t;                /* WZ_QUAGMIRE slow/AGI-DEX debuff ticks remaining (not saved) */
+ } RoMonster;
+ 
+ typedef struct {
+@@ -417,6 +419,17 @@ typedef struct {
+     int gloria_t;                  /* PR_GLORIA active +30 LUK buff ticks (not saved) */
+     int maximize_t;                /* BS_MAXIMIZE active max-weapon-damage buff ticks (not saved) */
+     int magnificat_t;              /* PR_MAGNIFICAT active 2x SP regen buff ticks */
++    int safety_wall_t, safety_wall_hits; /* MG_SAFETYWALL melee block ticks & remaining hits (not saved) */
++    int conc_t, conc_pct;          /* AC_CONCENTRATION +AGI/DEX % buff (not saved) */
++    int angelus_t, angelus_pct;    /* AL_ANGELUS +VIT DEF % buff (not saved) */
++    int impositio_t, impositio_atk;/* PR_IMPOSITIO +flat weapon ATK buff (not saved) */
++    int cloak_t;                   /* AS_CLOAKING stealth ticks remaining (not saved) */
++    int enchant_poison_t;          /* AS_ENCHANTPOISON weapon poison-chance ticks (not saved) */
++    int bragi_t;                   /* BA_POEMBRAGI -40% skill cooldown song ticks (not saved) */
++    int idun_t;                    /* BA_APPLEIDUN +25% MaxHP & periodic heal song ticks (not saved) */
++    int service_t;                 /* DC_SERVICEFORYOU +25% MaxSP & -30% SP cost dance ticks (not saved) */
++    int steel_body_t;              /* MO_STEELBODY 90% damage reduction ticks (not saved) */
++    int reflect_t, reflect_pct;    /* CR_REFLECTSHIELD melee reflect ticks & % (not saved) */
+     int aspd_buff_t, aspd_buff_pct;/* Concentration/Awakening/Berserk potion buff ticks & % cooldown reduction */
+     int status_poison_t;           /* Poison ailment ticks remaining */
+     int status_stun_t;             /* Stun ailment ticks remaining */
+@@ -752,6 +765,27 @@ int  ro_cast_grimtooth(RoWorld *w, int lv);                      /* AS_GRIMTOOTH
+ int  ro_cast_steal(RoWorld *w, int target, int lv);              /* TF_STEAL Lv 1..10 (steal monster drop item) */
+ int  ro_cast_hammer_fall(RoWorld *w, int lv);                    /* BS_HAMMERFALL Lv 1..5 (5x5 AoE Stun) */
+ int  ro_cast_maximize_power(RoWorld *w, int lv);                 /* BS_MAXIMIZE Lv 1..5 (max weapon ATK roll) */
++/* Iconic pre-renewal class skills (AG-NH-03, W7) */
++int  ro_cast_fire_wall(RoWorld *w, int lv);                      /* MG_FIREWALL Lv 1..10 (3-hit Fire + knockback) */
++int  ro_cast_safety_wall(RoWorld *w, int lv);                    /* MG_SAFETYWALL Lv 1..10 (blocks melee hits) */
++int  ro_cast_quagmire(RoWorld *w, int lv);                       /* WZ_QUAGMIRE Lv 1..5 (5x5 AoE slow/AGI-DEX debuff) */
++int  ro_cast_improve_concentration(RoWorld *w, int lv);          /* AC_CONCENTRATION Lv 1..10 (+3..12% AGI/DEX) */
++int  ro_cast_ankle_snare(RoWorld *w, int target, int lv);        /* HT_ANKLESNARE Lv 1..5 (immobilize trap) */
++int  ro_cast_land_mine(RoWorld *w, int target, int lv);          /* HT_LANDMINE Lv 1..5 (Earth DEF-ignoring trap) */
++int  ro_cast_angelus(RoWorld *w, int lv);                        /* AL_ANGELUS Lv 1..10 (+5..50% VIT DEF) */
++int  ro_cast_impositio_manus(RoWorld *w, int lv);                /* PR_IMPOSITIO Lv 1..5 (+5..25 weapon ATK) */
++int  ro_cast_aspersio(RoWorld *w, int lv);                       /* PR_ASPERSIO Lv 1..5 (Holy weapon endow) */
++int  ro_cast_sanctuary(RoWorld *w, int lv);                      /* PR_SANCTUARY Lv 1..10 (Heal + Undead/Demon Holy AoE) */
++int  ro_cast_cloaking(RoWorld *w, int lv);                       /* AS_CLOAKING Lv 1..10 (stealth + ambush crit) */
++int  ro_cast_enchant_poison(RoWorld *w, int lv);                 /* AS_ENCHANTPOISON Lv 1..10 (Poison endow + proc) */
++int  ro_cast_bragi(RoWorld *w, int lv);                          /* BA_POEMBRAGI Lv 1..10 (-40% skill cooldown) */
++int  ro_cast_idun(RoWorld *w, int lv);                           /* BA_APPLEIDUN Lv 1..10 (+25% MaxHP + regen) */
++int  ro_cast_service_for_you(RoWorld *w, int lv);                /* DC_SERVICEFORYOU Lv 1..10 (+25% MaxSP, -30% SP) */
++int  ro_cast_endow_blaze(RoWorld *w, int lv);                    /* SA_FLAMELAUNCHER Lv 1..5 (Fire weapon endow) */
++int  ro_cast_dispell(RoWorld *w, int target, int lv);            /* SA_DISPELL Lv 1..5 (cure player + strip target) */
++int  ro_cast_steel_body(RoWorld *w, int lv);                     /* MO_STEELBODY Lv 1..5 (90% damage reduction) */
++int  ro_cast_snap(RoWorld *w);                                   /* MO_BODYRELOCATION Lv 1 (5-cell dash) */
++int  ro_cast_reflect_shield(RoWorld *w, int lv);                 /* CR_REFLECTSHIELD Lv 1..10 (13..40% melee reflect) */
+ 
+ /* Active skills playable via X (in.skill) and selectable in the Skills menu tab. */
+ typedef enum {
+@@ -820,6 +854,26 @@ typedef enum {
+     RO_SKILL_STEAL,
+     RO_SKILL_HAMMER_FALL,
+     RO_SKILL_MAXIMIZE_POWER,
++    RO_SKILL_FIRE_WALL,
++    RO_SKILL_SAFETY_WALL,
++    RO_SKILL_QUAGMIRE,
++    RO_SKILL_IMPROVE_CONCENTRATION,
++    RO_SKILL_ANKLE_SNARE,
++    RO_SKILL_LAND_MINE,
++    RO_SKILL_ANGELUS,
++    RO_SKILL_IMPOSITIO_MANUS,
++    RO_SKILL_ASPERSIO,
++    RO_SKILL_SANCTUARY,
++    RO_SKILL_CLOAKING,
++    RO_SKILL_ENCHANT_POISON,
++    RO_SKILL_BRAGI,
++    RO_SKILL_IDUN,
++    RO_SKILL_SERVICE_FOR_YOU,
++    RO_SKILL_ENDOW_BLAZE,
++    RO_SKILL_DISPELL,
++    RO_SKILL_STEEL_BODY,
++    RO_SKILL_SNAP,
++    RO_SKILL_REFLECT_SHIELD,
+     RO_SKILL_COUNT
+ } RoSkillId;
+ 
+diff --git a/engine/test_skills.c b/engine/test_skills.c
+index 3c52c1afef32672b1797db6f0c89cb57d81d3d73..a8a6e39ad4fac9df4a00fdc0c66c096f2d70d78c 100644
+--- a/engine/test_skills.c
++++ b/engine/test_skills.c
+@@ -818,6 +818,191 @@ static void test_every_active_skill_via_x(void) {
+     tested[RO_SKILL_MAXIMIZE_POWER] = 1;
+     ro_world_free(&w);
+ 
++
++    /* --- AG-NH-03: 20 iconic pre-renewal class skills (64 -> 84 playable X-skills) --- */
++    setup_job(&w, RO_JOB_WIZARD, 70, 40);
++    p = RO_PL(&w); p->sp = p->max_sp = 600;
++    put_dummy(&w, 0, 2, 0, 5000);
++    float fw_x0 = w.mons[0].pos.x;
++    CHECK(ro_player_set_skill(&w, RO_SKILL_FIRE_WALL), "Wizard binds Fire Wall");
++    sp0 = p->sp; hp0 = w.mons[0].hp;
++    press_x(&w);
++    CHECK(p->sp == sp0 - 40 && w.mons[0].hp < hp0 && w.mons[0].pos.x > fw_x0,
++          "Wizard X=Fire Wall deals Fire MATK damage and knocks monster back");
++    idle_ticks(&w, p->skill_cd + 1);
++    tested[RO_SKILL_FIRE_WALL] = 1;
++
++    CHECK(ro_player_set_skill(&w, RO_SKILL_SAFETY_WALL), "Wizard binds Safety Wall");
++    sp0 = p->sp;
++    press_x(&w);
++    CHECK(p->sp == sp0 - 40 && p->safety_wall_t > 0 && p->safety_wall_hits >= 2,
++          "Wizard X=Safety Wall activates melee block barrier");
++    idle_ticks(&w, p->skill_cd + 1);
++    tested[RO_SKILL_SAFETY_WALL] = 1;
++
++    put_dummy(&w, 0, 3, 0, 5000);
++    CHECK(ro_player_set_skill(&w, RO_SKILL_QUAGMIRE), "Wizard binds Quagmire");
++    sp0 = p->sp;
++    press_x(&w);
++    CHECK(p->sp == sp0 - 25 && w.mons[0].quagmire_t > 0, "Wizard X=Quagmire applies slow debuff");
++    tested[RO_SKILL_QUAGMIRE] = 1;
++    ro_world_free(&w);
++
++    setup_job(&w, RO_JOB_HUNTER, 70, 40);
++    p = RO_PL(&w); p->sp = p->max_sp = 600;
++    int hit0 = p->hit, flee_c0 = p->flee;
++    CHECK(ro_player_set_skill(&w, RO_SKILL_IMPROVE_CONCENTRATION), "Hunter binds Improve Concentration");
++    press_x(&w);
++    CHECK(p->conc_t > 0 && p->hit > hit0 && p->flee > flee_c0,
++          "Hunter X=Improve Concentration boosts AGI/DEX (HIT & FLEE)");
++    idle_ticks(&w, p->skill_cd + 1);
++    tested[RO_SKILL_IMPROVE_CONCENTRATION] = 1;
++
++    put_dummy(&w, 0, 3, 0, 5000);
++    CHECK(ro_player_set_skill(&w, RO_SKILL_ANKLE_SNARE), "Hunter binds Ankle Snare");
++    sp0 = p->sp;
++    press_x(&w);
++    CHECK(p->sp == sp0 - 12 && w.mons[0].snare_t > 0, "Hunter X=Ankle Snare traps monster");
++    idle_ticks(&w, p->skill_cd + 1);
++    tested[RO_SKILL_ANKLE_SNARE] = 1;
++
++    CHECK(ro_player_set_skill(&w, RO_SKILL_LAND_MINE), "Hunter binds Land Mine");
++    sp0 = p->sp; hp0 = w.mons[0].hp;
++    press_x(&w);
++    CHECK(p->sp == sp0 - 10 && w.mons[0].hp < hp0, "Hunter X=Land Mine blasts target with Earth damage");
++    tested[RO_SKILL_LAND_MINE] = 1;
++    ro_world_free(&w);
++
++    setup_job(&w, RO_JOB_PRIEST, 70, 40);
++    p = RO_PL(&w); p->sp = p->max_sp = 600;
++    int def0 = p->def;
++    CHECK(ro_player_set_skill(&w, RO_SKILL_ANGELUS), "Priest binds Angelus");
++    press_x(&w);
++    CHECK(p->angelus_t > 0 && p->def > def0, "Priest X=Angelus increases VIT soft DEF");
++    idle_ticks(&w, p->skill_cd + 1);
++    tested[RO_SKILL_ANGELUS] = 1;
++
++    CHECK(ro_player_set_skill(&w, RO_SKILL_IMPOSITIO_MANUS), "Priest binds Impositio Manus");
++    press_x(&w);
++    CHECK(p->impositio_t > 0 && p->impositio_atk >= 20, "Priest X=Impositio Manus adds flat weapon ATK");
++    idle_ticks(&w, p->skill_cd + 1);
++    tested[RO_SKILL_IMPOSITIO_MANUS] = 1;
++
++    CHECK(ro_player_set_skill(&w, RO_SKILL_ASPERSIO), "Priest binds Aspersio");
++    press_x(&w);
++    CHECK(p->weapon_ele == RO_ELE_HOLY, "Priest X=Aspersio endows weapon with Holy");
++    idle_ticks(&w, p->skill_cd + 1);
++    tested[RO_SKILL_ASPERSIO] = 1;
++
++    p->hp = 100;
++    CHECK(ro_player_set_skill(&w, RO_SKILL_SANCTUARY), "Priest binds Sanctuary");
++    press_x(&w);
++    CHECK(p->hp > 100, "Priest X=Sanctuary heals player HP");
++    tested[RO_SKILL_SANCTUARY] = 1;
++    ro_world_free(&w);
++
++    setup_job(&w, RO_JOB_ASSASSIN, 70, 40);
++    p = RO_PL(&w); p->sp = p->max_sp = 600;
++    CHECK(ro_player_set_skill(&w, RO_SKILL_CLOAKING), "Assassin binds Cloaking");
++    press_x(&w);
++    CHECK(p->cloak_t > 0, "Assassin X=Cloaking activates stealth buff");
++    idle_ticks(&w, p->skill_cd + 1);
++    tested[RO_SKILL_CLOAKING] = 1;
++
++    CHECK(ro_player_set_skill(&w, RO_SKILL_ENCHANT_POISON), "Assassin binds Enchant Poison");
++    press_x(&w);
++    CHECK(p->weapon_ele == RO_ELE_POISON && p->enchant_poison_t > 0,
++          "Assassin X=Enchant Poison endows weapon with Poison");
++    tested[RO_SKILL_ENCHANT_POISON] = 1;
++    ro_world_free(&w);
++
++    setup_job(&w, RO_JOB_BARD, 70, 40);
++    p = RO_PL(&w); p->sp = p->max_sp = 600;
++    CHECK(ro_player_set_skill(&w, RO_SKILL_BRAGI), "Bard binds A Poem of Bragi");
++    press_x(&w);
++    CHECK(p->bragi_t > 0, "Bard X=A Poem of Bragi activates cooldown reduction song");
++    idle_ticks(&w, p->skill_cd + 1);
++    tested[RO_SKILL_BRAGI] = 1;
++
++    int mhp0 = p->max_hp;
++    CHECK(ro_player_set_skill(&w, RO_SKILL_IDUN), "Bard binds Apple of Idun");
++    press_x(&w);
++    CHECK(p->idun_t > 0 && p->max_hp > mhp0, "Bard X=Apple of Idun raises MaxHP by +25%%");
++    tested[RO_SKILL_IDUN] = 1;
++    ro_world_free(&w);
++
++    setup_job(&w, RO_JOB_DANCER, 70, 40);
++    p = RO_PL(&w); p->sp = p->max_sp = 600;
++    int msp0 = p->max_sp;
++    CHECK(ro_player_set_skill(&w, RO_SKILL_SERVICE_FOR_YOU), "Dancer binds Service for You");
++    press_x(&w);
++    CHECK(p->service_t > 0 && p->max_sp > msp0, "Dancer X=Service for You raises MaxSP by +25%%");
++    tested[RO_SKILL_SERVICE_FOR_YOU] = 1;
++    ro_world_free(&w);
++
++    setup_job(&w, RO_JOB_SAGE, 70, 40);
++    p = RO_PL(&w); p->sp = p->max_sp = 600;
++    CHECK(ro_player_set_skill(&w, RO_SKILL_ENDOW_BLAZE), "Sage binds Flame Launcher");
++    press_x(&w);
++    CHECK(p->weapon_ele == RO_ELE_FIRE, "Sage X=Flame Launcher endows weapon with Fire");
++    idle_ticks(&w, p->skill_cd + 1);
++    tested[RO_SKILL_ENDOW_BLAZE] = 1;
++
++    p->status_poison_t = 200; p->status_curse_t = 200;
++    CHECK(ro_player_set_skill(&w, RO_SKILL_DISPELL), "Sage binds Dispell");
++    press_x(&w);
++    CHECK(p->status_poison_t == 0 && p->status_curse_t == 0, "Sage X=Dispell cleanses player ailments");
++    tested[RO_SKILL_DISPELL] = 1;
++    ro_world_free(&w);
++
++    setup_job(&w, RO_JOB_MONK, 70, 40);
++    p = RO_PL(&w); p->sp = p->max_sp = 600;
++    CHECK(ro_player_set_skill(&w, RO_SKILL_STEEL_BODY), "Monk binds Steel Body");
++    press_x(&w);
++    CHECK(p->steel_body_t > 0, "Monk X=Steel Body activates 90%% damage reduction");
++    idle_ticks(&w, p->skill_cd + 1);
++    tested[RO_SKILL_STEEL_BODY] = 1;
++
++    float snap_x0 = p->pos.x, snap_y0 = p->pos.y;
++    p->facing = 1; /* right */
++    CHECK(ro_player_set_skill(&w, RO_SKILL_SNAP), "Monk binds Snap");
++    press_x(&w);
++    CHECK(p->pos.x != snap_x0 || p->pos.y != snap_y0, "Monk X=Snap dashes across open cells");
++    tested[RO_SKILL_SNAP] = 1;
++    ro_world_free(&w);
++
++    setup_job(&w, RO_JOB_CRUSADER, 70, 40);
++    p = RO_PL(&w); p->sp = p->max_sp = 600;
++    CHECK(ro_player_set_skill(&w, RO_SKILL_REFLECT_SHIELD), "Crusader binds Reflect Shield");
++    sp0 = p->sp;
++    press_x(&w);
++    CHECK(p->sp == sp0 && p->reflect_t == 0, "Reflect Shield blocked without equipped Shield");
++    ro_inv_add(p, ITEM_SHIELD, 1); ro_equip_item(&w, ITEM_SHIELD);
++    press_x(&w);
++    CHECK(p->reflect_t > 0 && p->reflect_pct >= 30, "Crusader X=Reflect Shield activates melee reflection");
++    tested[RO_SKILL_REFLECT_SHIELD] = 1;
++    /* Live mechanic check: Reflect Shield deals damage back to attacking monster */
++    put_dummy(&w, 0, 1, 0, 5000);
++    w.mons[0].atk_min = 100; w.mons[0].atk_max = 100;
++    w.mons[0].state = RO_MON_ATTACK; w.mons[0].attack_cd = 0;
++    p->hp = p->max_hp = 2000; p->flee = -500; p->flee2 = 0; p->def = 0; p->armor_def = 0;
++    {
++        RoInput idle = {0};
++        ro_tick(&w, &idle);
++    }
++    CHECK(w.mons[0].hp < 5000, "Reflect Shield reflects melee damage back onto attacking monster");
++
++    /* Live mechanic check: Safety Wall blocks an incoming melee attack completely */
++    p->safety_wall_t = 200; p->safety_wall_hits = 2;
++    p->hp = 1500;
++    w.mons[0].state = RO_MON_ATTACK; w.mons[0].attack_cd = 0;
++    {
++        RoInput idle = {0};
++        ro_tick(&w, &idle);
++    }
++    CHECK(p->hp == 1500 && p->safety_wall_hits == 1, "Safety Wall blocks melee hit with 0 damage taken");
++    ro_world_free(&w);
++
+     int all_tested = 1;
+     for (int s = RO_SKILL_BASH; s < RO_SKILL_COUNT; s++) if (!tested[s]) all_tested = 0;
+     CHECK(all_tested, "all %d active skills functionally executed and verified through in.skill", RO_SKILL_COUNT - 1);

@@ -1,0 +1,22 @@
+diff --git a/tools/ro_loc_aider.py b/tools/ro_loc_aider.py
+index d0a0ccb9854c7e3d48d9cce37d0733f07b3471e3..c570501bb655ab491be20bcd7264aac34e493dae 100644
+--- a/tools/ro_loc_aider.py
++++ b/tools/ro_loc_aider.py
+@@ -31,10 +31,14 @@ def run():
+     def response(self, model, raw_response, *args, **kwargs):
+         response_path.write_text(raw_response.text, encoding="utf-8")
+         result = raw_response.json()
++        eval_count = result.get("eval_count")
++        prompt_eval_count = result.get("prompt_eval_count")
+         if (result.get("model") != expected_model or result.get("done") is not True
+-                or result.get("done_reason") != "stop" or not result.get("eval_count")
+-                or not isinstance(result.get("prompt_eval_count"), int)
+-                or result["prompt_eval_count"] + int(tokens) > int(ctx)):
++                or result.get("done_reason") != "stop"
++                or not isinstance(eval_count, int) or eval_count <= 0
++                or not isinstance(prompt_eval_count, int)
++                or eval_count > int(tokens)
++                or prompt_eval_count + eval_count > int(ctx)):
+             raise StopAider("Swift response incomplete or context budget exceeded")
+         return receive(self, model, raw_response, *args, **kwargs)
+ 

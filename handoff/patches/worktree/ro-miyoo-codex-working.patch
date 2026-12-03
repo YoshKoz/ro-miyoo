@@ -1,0 +1,73 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index e6388e48d2decf11cbfc80811d077436d47b2073..8ef127f065f99020e8ec0e55e923977507d6319a 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -21,6 +21,33 @@ Build a playable offline **pre-renewal Ragnarok Online** experience for **Miyoo
+ - **Yoshi's AI:** separate upstream collaboration lane. Changes from `YoshKoz/ro-miyoo` are imported explicitly, with review and conflict checks. This clone's agents must not write to Yoshi's repo by default.
+ - **Human owner:** approves canonical asset promotion, source synchronization policy, external sharing and physical device operations.
+ 
++## Local AI delegation on `ai/codex`
++
++Work from `~/projects/ro-miyoo-codex`. The central Git workspace is `~/projects/ro-miyoo-local`. Inspect Antigravity's branch and `~/projects/ro-miyoo-antigravity` read-only. Keep shared original Gravity assets read-only. No pushes, merges or resets.
++
++1. Check that `~/ro-miyoo-shared/bin/ro_local_ai_review_gate.py` is installed and usable. Use an explicitly requested installed gate version and exact installed model tags. Do not create repositories or model aliases.
++2. Break large tasks into independently reviewable units. Keep the task and context files small with the relevant original source, test expectations and precise references.
++3. Use Swift via local Ollama for substantive analysis, proposed changes and repairs. Use `gemma4:e4b` for independent review and `qwen3.5:9b` as the fallback. Inkling is optional. Codex supervises, selects context, diagnoses execution failures and verifies results with tests. Keep substantive programming and review delegated through recovery.
++4. Start at `num_ctx=8192` when supported. Budget for both input and output and check actual GPU offloading while the models are loaded. Reduce context or split the unit when memory or offloading is a constraint.
++5. Record each call's exact model tag, prompt, full response, token statistics, finish status and elapsed time in local evidence files. Treat incomplete output as **PARTIAL**. Require substantive, checkable model answers for **LOCAL_AI_PASS** and verify correctness with independent tests.
++6. For a change, run the relevant existing tests and a regression that fails before the fix. Use sanitizers and ARMv7/QEMU when relevant and available. Commit only verified changes on `ai/codex`. Preserve existing uncommitted changes.
++
++Use at most three targeted recovery attempts per failure. Reuse completed output and record the precise failure, adjustment and result for each attempt.
++
++- **HTTP 400.** Read the validation error. For a context rejection, shorten or split the task. Increase context only after checking memory and offloading. Correct an invalid argument before retrying.
++- **`done_reason=length`.** Check whether thinking tokens consumed the budget. Disable optional thinking if appropriate, use a short continuation, or split the question. Increase the output budget when context permits, or use the independent reviewer fallback. Repeated near-identical calls do not count as distinct recovery strategies.
++- **Timeout or transient API error.** Check service and model state. Retry after a short delay if the error was transient. Reduce work or switch to the permitted fallback if resource pressure persists.
++- **Model unavailable.** Request a local load for a temporarily unloaded model. For an invalid tag, discover the installed tags and choose a valid one within the authorized model choice.
++- **Test failure.** Preserve the failing command and log. When source fixes are in scope, give Swift the exact failure and relevant code for a focused repair, then rerun the test.
++
++Escalate only after the reasonable local recovery and fallback routes are exhausted, required access is missing, a recovery would be unsafe, or a substantive decision requires the owner. Report completed work and any remaining blockers.
++
++### Swift programming settings for the G14 RTX 5080 Laptop GPU
++
++- Use `hf.co/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-GGUF:Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf` as the primary programmer. Reserve Qwen3.5 9B for small tasks. Gemma4 e4b independently reviews Swift's output.
++- For Ollama `/api/generate`, set `think: false` and `options` to `temperature: 0`, `num_ctx: 8192`, and `draft_num_predict: 3`. Use 4096 when the prompt and the full answer fit. Select `num_predict` for each task and use `keep_alive: 0` when switching models. Pass the options explicitly when a review gate does not expose them.
++- Check the observed context and GPU offloading. Confirm `draft-mtp` and `--spec-draft-n-max 3` in the runner log when diagnosing performance. Under memory pressure, use a smaller context or try draft depth 2, then 0 if necessary. Keep Swift's code generation and Gemma's independent check sequential.
++
+ ## Asset permission and preservation
+ 
+ - **No blanket prohibition on modifying local game assets.** Agents may inspect, convert, test and correct authorized game data locally on the G14 within named task scope.
+diff --git a/tools/ro_loc_aider.py b/tools/ro_loc_aider.py
+index d0a0ccb9854c7e3d48d9cce37d0733f07b3471e3..3b940f6284e1b4e3bbadabc1a1e4ec3a24cce3bf 100644
+--- a/tools/ro_loc_aider.py
++++ b/tools/ro_loc_aider.py
+@@ -34,7 +34,7 @@ def run():
+         if (result.get("model") != expected_model or result.get("done") is not True
+                 or result.get("done_reason") != "stop" or not result.get("eval_count")
+                 or not isinstance(result.get("prompt_eval_count"), int)
+-                or result["prompt_eval_count"] + int(tokens) > int(ctx)):
++                or result["prompt_eval_count"] + int(result["eval_count"]) > int(ctx)):
+             raise StopAider("Swift response incomplete or context budget exceeded")
+         return receive(self, model, raw_response, *args, **kwargs)
+ 
+diff --git a/tools/ro_loc_queue.py b/tools/ro_loc_queue.py
+index 022980c63eb0c3b45bb83411a354eb5c3ba029d1..320ea6b95ef6717901d0d3a1f670a459f5e83a2a 100644
+--- a/tools/ro_loc_queue.py
++++ b/tools/ro_loc_queue.py
+@@ -331,7 +331,7 @@ class Runner:
+                      "checks": [check.__dict__ for check in checks],
+                      "restore_for_baseline": plan.restore_for_baseline,
+                      "attempt": 0, "phase": "swift", "reason": "",
+-                     "swift": {"ctx": 8192, "tokens": 1000, "draft": 3}}
++                     "swift": {"ctx": 16384, "tokens": 4096, "draft": 3}}
+             gate.save_json(state_path, state)
+         if state["status"] != "IN_PROGRESS":
+             return state
+@@ -598,7 +598,7 @@ def run_queue(args, lock_fd):
+         print(f"{task_id} {result['status']} {result.get('sha') or result['reason']}\n"
+               f"Bewijs: {STATE / task_id}", flush=True)
+         success |= result["status"] == "DONE"
+-        if success and not args.all:
++        if not args.all:
+             break
+     return 0 if success else 2
+ 

@@ -1,0 +1,152 @@
+diff --git a/engine/npcvm.c b/engine/npcvm.c
+index 5586a82f7340425de1178c4ca658b8aa315e5730..b8f36d48112edb387a9cbcb39687cf8622489ead 100644
+--- a/engine/npcvm.c
++++ b/engine/npcvm.c
+@@ -58,6 +58,7 @@ enum {
+     C_NPCSKILL, C_AREAMOBUSESKILL,
+     C_GETPARTYMEMBER, C_IS_PARTY_LEADER, C_IS_GUILD_LEADER, C_GETGUILDNAME, C_GETGUILDMASTER,
+     C_GETCASTLEDATA, C_SETCASTLEDATA, C_GETCASTLENAME, C_AGITCHECK, C_AGITCHECK2, C_OPENMAIL, C_DEBUGMES,
++    C_COPYARRAY,
+     C_COUNT
+ };
+ static const char *const CMD_NAMES[C_COUNT] = {
+@@ -89,6 +90,7 @@ static const char *const CMD_NAMES[C_COUNT] = {
+     "npcskill", "areamobuseskill",
+     "getpartymember", "is_party_leader", "is_guild_leader", "getguildname", "getguildmaster",
+     "getcastledata", "setcastledata", "getcastlename", "agitcheck", "agitcheck2", "openmail", "debugmes",
++    "copyarray",
+ };
+ 
+ struct RoNpcVm {
+@@ -641,6 +643,22 @@ static void implode_array(RoNpcVm *vm, int scope, const char *name, const char *
+     set_str(res, out);
+ }
+ 
++/* LOC-08: copyarray dst[di], src[si], count (overlap-safe for numeric and string arrays). */
++static void copy_array_elems(RoNpcVm *vm, int d_sc, const char *d_nm, int d_ix,
++                             int s_sc, const char *s_nm, int s_ix, int count) {
++    if (!vm || !d_nm || !s_nm || count <= 0 || d_ix < 0 || s_ix < 0) return;
++    if (d_sc < 0 || d_sc >= RO_VS_COUNT || s_sc < 0 || s_sc >= RO_VS_COUNT) return;
++    if (count > 256) count = 256;
++    int same = (d_sc == s_sc && owner_of(vm, d_sc) == owner_of(vm, s_sc) && strcmp(d_nm, s_nm) == 0);
++    int backward = same && d_ix > s_ix && d_ix < s_ix + count;
++    for (int step = 0; step < count; step++) {
++        int k = backward ? (count - 1 - step) : step;
++        Val elem;
++        var_read(vm, s_sc, s_nm, s_ix + k, &elem);
++        var_write(vm, d_sc, d_nm, d_ix + k, &elem);
++    }
++}
++
+ static void delete_array_elems(RoNpcVm *vm, int scope, const char *name, int start, int count) {
+     if (start < 0 || count == 0) return;
+     int owner = owner_of(vm, scope);
+@@ -1352,6 +1370,11 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+                 delete_array_elems(vm, sc, ARGS(1), ARGI(2), ARGI(3));
+         }
+         return 1;
++    case C_COPYARRAY:
++        if (argc == 7 && args[1].s && args[4].s) {
++            copy_array_elems(vm, ARGI(0), ARGS(1), ARGI(2), ARGI(3), ARGS(4), ARGI(5), ARGI(6));
++        }
++        return 1;
+     case C_INPUT:
+         if (argc == 8 && args[1].s) {
+             int sc = ARGI(0), ix = ARGI(2), is_str = ARGI(3);
+diff --git a/engine/test_npcvm.c b/engine/test_npcvm.c
+index 0e2b1c65f3b9518fc556d1c991c320f5558abad9..11746f25eb2af0d51f6586886bf93e7d0979866f 100644
+--- a/engine/test_npcvm.c
++++ b/engine/test_npcvm.c
+@@ -277,6 +277,8 @@ int main(int argc, char **argv) {
+               "Wave2: setcart/falcon/riding + check*, eaclass(Lord Knight=0x1101=4353), isbegin_quest 1->2");
+         CHECK(line_is(&w, 4, "mob2 Poring u=1 m=2->0 o=0000"),
+               "Wave2: getmonsterinfo, getmapusers, areamonster/killmonsterall, offline defaults");
++        CHECK(line_is(&w, 5, "ca 20,30,40 ov=10,10,20,30 s=blue/green"),
++              "LOC-08: copyarray handles numeric, string, overlapping & 0/negative count cleanly");
+         ro_vm_resume(&w, 0);
+         CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "Wave2Probe returns to idle after close");
+     }
+diff --git a/tools/ro_npc.py b/tools/ro_npc.py
+index dc1ce44d35be799df65301a6bdeb2dafe656a3f7..dcd025ee2e27c49ddfa384599a6b15ff47ce290e 100644
+--- a/tools/ro_npc.py
++++ b/tools/ro_npc.py
+@@ -88,6 +88,7 @@ VM_COMMANDS = {
+     "npcskill", "areamobuseskill",
+     "getpartymember", "is_party_leader", "is_guild_leader", "getguildname", "getguildmaster",
+     "getcastledata", "setcastledata", "getcastlename", "agitcheck", "agitcheck2", "openmail", "debugmes",
++    "copyarray",
+ }
+ # Handled here, they never reach the VM as a command.
+ COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",
+@@ -912,6 +913,31 @@ class Compiler:
+             else:
+                 self.c.op("PUSH_INT", ("i", -1))
+             self.c.op("CMD", ("H", self.c.s("deletearray")), ("B", 4))
++        elif w == "copyarray":
++            dlv = self.lvalue()
++            if dlv[0] != "var":
++                raise CompileError(f"line {line}: copyarray needs a destination variable")
++            self.expect(",")
++            slv = self.lvalue()
++            if slv[0] != "var":
++                raise CompileError(f"line {line}: copyarray needs a source variable")
++            self.expect(",")
++            _, d_sc, d_nm, d_ix = dlv
++            _, s_sc, s_nm, s_ix = slv
++            self.c.op("PUSH_INT", ("i", d_sc))
++            self.c.op("PUSH_STR", ("H", self.c.s(d_nm)))
++            if d_ix:
++                self.emit_index(d_ix)
++            else:
++                self.c.op("PUSH_INT", ("i", 0))
++            self.c.op("PUSH_INT", ("i", s_sc))
++            self.c.op("PUSH_STR", ("H", self.c.s(s_nm)))
++            if s_ix:
++                self.emit_index(s_ix)
++            else:
++                self.c.op("PUSH_INT", ("i", 0))
++            self.expr()
++            self.c.op("CMD", ("H", self.c.s("copyarray")), ("B", 7))
+         elif w == "input":
+             lv = self.lvalue()
+             if lv[0] != "var":
+diff --git a/tools/test_ro_npc.py b/tools/test_ro_npc.py
+index f19e8d281592fbe2ef76b17984c744b2bb56c242..ee5b504275032f14447a189092c2b56c18fbe19e 100644
+--- a/tools/test_ro_npc.py
++++ b/tools/test_ro_npc.py
+@@ -21,7 +21,7 @@ SCRIPT_CPP = "".join(f"\tBUILDIN_DEF({c},\"*\"),\n" for c in [
+     "getarraysize", "callfunc", "getarg", "return", "end", "goto", "guildopenstorage", "rand", "enablenpc", "disablenpc",
+     "checkquest", "setquest", "completequest", "close3", "basicskillcheck", "getbattleflag",
+     "disable_items", "enable_items", "getgmlevel", "getgroupid", "getpartnerid", "getd", "setd",
+-    "donpcevent", "initnpctimer", "stopnpctimer", "startnpctimer", "getnpctimer", "deletearray",
++    "donpcevent", "initnpctimer", "stopnpctimer", "startnpctimer", "getnpctimer", "deletearray", "copyarray",
+     "input", "implode", "getmapxy", "logmes", "strtoupper", "strtolower", "getstrlen", "charat",
+     "pow", "min", "max", "checkoption", "setoption", "getnpcid", "checkvending", "checkchatting",
+     "getequipcardid", "getequipcardcnt", "getitemslots", "skill", "getskilllv",
+@@ -231,6 +231,14 @@ extmap,12,7,4\tscript\tWave2Probe\t1002,{
+ \tmes "time2 " + gettime(7) + " " + gettimestr("%Y-%m-%d", 16) + " tmr=" + (getnpctimer(0) >= 5000);
+ \tmes "job2 " + checkcart() + checkfalcon() + checkriding() + " ea=" + eaclass(21) + " q=" + .@q1 + "/" + .@q2;
+ \tmes "mob2 " + getmonsterinfo(1002, 0) + " u=" + getmapusers("this") + " m=" + .@mc1 + "->" + .@mc2 + " o=" + vip_status(0) + is_party_leader() + is_guild_leader() + agitcheck();
++\tsetarray .@ca[0], 10, 20, 30, 40;
++\tcopyarray .@cb[1], .@ca[1], 3;
++\tcopyarray .@ca[1], .@ca[0], 3;
++\tcopyarray .@ca[0], .@ca[1], 0;
++\tcopyarray .@ca[0], .@ca[1], -2;
++\tsetarray .@sa$[0], "red", "blue", "green";
++\tcopyarray .@sb$[0], .@sa$[1], 2;
++\tmes "ca " + .@cb[1] + "," + .@cb[2] + "," + .@cb[3] + " ov=" + .@ca[0] + "," + .@ca[1] + "," + .@ca[2] + "," + .@ca[3] + " s=" + .@sb$[0] + "/" + .@sb$[1];
+ \tclose;
+ S_Helper:
+ \t@helped = 9;
+@@ -462,6 +470,11 @@ class Language(unittest.TestCase):
+         code, env = self.compile(src)
+         self.assertEqual(dict(env.unsup), {"callfunc:Missing_Re_Only": 1})
+ 
++    def test_copyarray_compiles(self):
++        code, env = self.compile('setarray .@a[0], 1, 2, 3; copyarray .@b[0], .@a[0], 3; copyarray(.@a[1], .@a[0], 2); close;')
++        self.assertEqual(dict(env.unsup), {})
++        self.assertGreater(len(code.b), 0)
++
+ 
+ _ENV = None
+ 

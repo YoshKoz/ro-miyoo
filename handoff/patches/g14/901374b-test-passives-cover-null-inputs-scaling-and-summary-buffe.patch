@@ -1,0 +1,103 @@
+diff --git a/engine/test_passives.c b/engine/test_passives.c
+index 856212fad2fb4cde40ec2802b2a71eb5977a0510..6fd88c3ad762f1a1dc4b7637fd162b973e337475 100644
+--- a/engine/test_passives.c
++++ b/engine/test_passives.c
+@@ -96,8 +96,98 @@ static void init_char(RoPlayer *p, int job_id, int lv, int jlv, int weapon_id) {
+     p->sp = p->max_sp;
+ }
+ 
++static void test_passive_boundaries(void) {
++    static const struct {
++        const char *name;
++        int (*bonus)(const RoPlayer *);
++    } passives[] = {
++        { "FLEE", ro_passive_flee_bonus },
++        { "HIT", ro_passive_hit_bonus },
++        { "MaxHP", ro_passive_maxhp_bonus },
++        { "HP potion", ro_passive_potion_pct },
++        { "SP potion", ro_passive_sp_potion_pct },
++        { "Holy resistance", ro_passive_holy_resist_pct },
++        { "Katar", ro_passive_katar_pct },
++    };
++    static const struct {
++        const char *name;
++        int (*bonus)(const RoPlayer *, int);
++        int race;
++    } racial[] = {
++        { "racial ATK", ro_passive_racial_atk, RO_RACE_BRUTE },
++        { "racial percent", ro_passive_racial_pct, RO_RACE_DRAGON },
++        { "racial DEF", ro_passive_racial_def, RO_RACE_UNDEAD },
++    };
++    RoPlayer p = { 0 };
++    p.job_level = 50;
++    p.equip_weapon = ITEM_KATAR;
++    for (size_t i = 0; i < sizeof passives / sizeof passives[0]; i++) {
++        char label[80];
++        snprintf(label, sizeof label, "%s bonus is zero for NULL and invalid job IDs", passives[i].name);
++        CHECK(passives[i].bonus(NULL) == 0, label);
++        p.job_id = -1;
++        CHECK(passives[i].bonus(&p) == 0, label);
++        p.job_id = 999;
++        CHECK(passives[i].bonus(&p) == 0, label);
++    }
++    for (size_t i = 0; i < sizeof racial / sizeof racial[0]; i++) {
++        char label[80];
++        snprintf(label, sizeof label, "%s bonus is zero for NULL and invalid job IDs", racial[i].name);
++        CHECK(racial[i].bonus(NULL, racial[i].race) == 0, label);
++        p.job_id = -1;
++        CHECK(racial[i].bonus(&p, racial[i].race) == 0, label);
++        p.job_id = 999;
++        CHECK(racial[i].bonus(&p, racial[i].race) == 0, label);
++    }
++
++    char summary[14];
++    memset(summary, '!', sizeof summary);
++    ro_passive_summary(&p, summary + 1, 12);
++    CHECK(summary[0] == '!' && summary[1] == '\0' && summary[13] == '!',
++          "invalid positive job clears the summary without writing outside its buffer");
++    p.job_id = -1;
++    summary[1] = '!';
++    ro_passive_summary(&p, summary + 1, 12);
++    CHECK(summary[1] == '\0', "negative job has an empty passive summary");
++    summary[1] = '!';
++    ro_passive_summary(NULL, summary + 1, 12);
++    CHECK(summary[0] == '!' && summary[1] == '\0' && summary[2] == '!' && summary[13] == '!',
++          "NULL player clears only the first summary byte");
++
++    static const int levels[] = { 1, 25, 50 };
++    static const int mastery[] = { 4, 20, 40 };
++    static const int dodge[] = { 3, 15, 30 };
++    static const int faith[] = { 200, 1000, 2000 };
++    for (size_t i = 0; i < sizeof levels / sizeof levels[0]; i++) {
++        p.job_level = levels[i];
++        p.job_id = RO_JOB_SWORDMAN;
++        CHECK(ro_weapon_mastery_atk(&p) == mastery[i], "Sword Mastery scales at JLv 1/25/50");
++        p.job_id = RO_JOB_THIEF;
++        CHECK(ro_passive_flee_bonus(&p) == dodge[i], "Improve Dodge scales at JLv 1/25/50");
++        p.job_id = RO_JOB_CRUSADER;
++        CHECK(ro_passive_maxhp_bonus(&p) == faith[i], "Faith scales at JLv 1/25/50");
++    }
++
++    ro_passive_summary(&p, NULL, 12);
++    char full[128];
++    ro_passive_summary(&p, full, sizeof full);
++    CHECK(strncmp(full, "Mastery+40", 10) == 0 && strstr(full, "Faith+2000HP") != NULL,
++          "buffer-limit probe uses a multi-tag summary");
++    memset(summary, '!', sizeof summary);
++    ro_passive_summary(&p, summary + 1, 0);
++    CHECK(memcmp(summary, "!!!!!!!!!!!!!!", sizeof summary) == 0, "n=0 leaves all bytes alone");
++    ro_passive_summary(&p, summary + 1, 1);
++    CHECK(summary[0] == '!' && summary[1] == '\0' && summary[2] == '!',
++          "n=1 writes only the NUL terminator");
++    /* The first tag plus NUL fits in twelve bytes and later tags must stay bounded. */
++    ro_passive_summary(&p, summary + 1, 12);
++    CHECK(summary[0] == '!' && memchr(summary + 1, '\0', 12) != NULL && summary[13] == '!' &&
++          memcmp(summary + 1, full, 10) == 0, "n=12 preserves the first tag and terminates in bounds");
++}
++
+ int main(void) {
+     write_arena();
++    test_passive_boundaries();
+ 
+     /* 1. Weapon Masteries across all 39-job families */
+     {

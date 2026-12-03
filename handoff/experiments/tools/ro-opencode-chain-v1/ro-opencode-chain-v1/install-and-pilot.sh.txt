@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+finish() {
+  rc=$?
+  echo "CHAIN-RUN STOP: exit=$rc"
+  if [[ -d /mnt/c/Users/g14/Downloads ]]; then
+    latest=$(find /mnt/c/Users/g14/Downloads -maxdepth 1 -name 'ro-opencode-chain-*.log' -type f -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
+    if [[ -n "$latest" ]]; then
+      notepad.exe "$(wslpath -w "$latest")" >/dev/null 2>&1 || true
+    fi
+  fi
+}
+trap finish EXIT
+bash "$HERE/setup.sh"
+bash "$HERE/pilot.sh" "$@"

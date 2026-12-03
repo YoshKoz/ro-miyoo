@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+MODEL="${1:-}"
+if [[ "$MODEL" != swift && "$MODEL" != inkling ]]; then
+  echo 'Gebruik: bash ~/miyoo-lead5-v1/start.sh swift' >&2
+  echo 'Of later: bash ~/miyoo-lead5-v1/start.sh inkling' >&2
+  exit 2
+fi
+ROOT="$HOME/miyoo-lead5-runs"
+mkdir -p "$ROOT"
+if ! command -v python3 >/dev/null 2>&1; then
+  echo 'BLOCKED: Python 3 ontbreekt' >&2; exit 2
+fi
+LOG="$ROOT/launch-${MODEL}-$(date -u +%Y%m%d-%H%M%S)-$$.log"
+nohup python3 -u "$HERE/runner.py" --model "$MODEL" --repo "$HOME/projects/ro-miyoo-roadmap" >"$LOG" 2>&1 </dev/null &
+PID=$!
+sleep 2
+if ! kill -0 "$PID" 2>/dev/null; then
+  echo "START_FAILED: $LOG"
+  tail -n 40 "$LOG" || true
+  exit 3
+fi
+echo "RUN_STARTED PID=$PID MODEL=$MODEL"
+echo "RUN_LOG=$LOG"
+echo "Volg: tail -f '$LOG'"
+echo 'De runner maakt vijf geïsoleerde kopieën van een vaste Git-commit, zonder commits of uploads.'

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+curl -fsS http://127.0.0.1:8091/health; echo
+curl -fsS http://127.0.0.1:8091/v1/models | python3 -c '
+import sys,json
+models=json.load(sys.stdin).get("data",[])
+print("Modelaliases:", [m.get("id") for m in models])
+if "swift-opt" not in [m.get("id") for m in models]:
+  sys.exit("STOP: onjuiste modelalias, niet benchmarken")
+'
+curl -fsS http://127.0.0.1:8091/props | python3 -c '
+import sys,json
+p=json.load(sys.stdin)
+n=p.get("default_generation_settings",{}).get("n_ctx")
+print("Context:",n)
+if not isinstance(n,int) or n<16384: sys.exit("STOP: context moet minimaal 16384 zijn")
+'
+ps -eo pid,args | grep '[l]lama-server' | grep -- 'swift-opt' || echo 'LET OP: controleer het actieve llama-server proces en MTP-vlaggen handmatig'
+nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv

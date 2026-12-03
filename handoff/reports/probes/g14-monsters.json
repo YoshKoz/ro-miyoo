@@ -1,0 +1,683 @@
+{
+  "summary": {
+    "maps_checked": 25,
+    "mob_records": 57,
+    "item_records": 377,
+    "spawn_rows": 175,
+    "spawn_instances": 2612,
+    "loot_rows": 446,
+    "sprites_checked": 57,
+    "directions_checked": 1160,
+    "directions_missing": 0
+  },
+  "errors": [
+    {
+      "code": "spawn_area_blocked",
+      "detail": "prt_fild06.rinfo mob 1080 count 15 area (222,309)\u00b1(40,10) has zero walkable cells"
+    }
+  ],
+  "missing_source": [],
+  "not_tested": [],
+  "maps": [
+    {
+      "map": "prontera",
+      "spawn_rows": 1,
+      "spawn_instances": 1,
+      "by_mob": {
+        "1261": 1
+      }
+    },
+    {
+      "map": "prt_fild00",
+      "spawn_rows": 8,
+      "spawn_instances": 206,
+      "by_mob": {
+        "1018": 10,
+        "1007": 20,
+        "1008": 30,
+        "1063": 30,
+        "1002": 40,
+        "1004": 70,
+        "1083": 1,
+        "1080": 5
+      }
+    },
+    {
+      "map": "prt_fild01",
+      "spawn_rows": 7,
+      "spawn_instances": 174,
+      "by_mob": {
+        "1051": 30,
+        "1007": 20,
+        "1008": 10,
+        "1063": 80,
+        "1002": 30,
+        "1080": 3,
+        "1079": 1
+      }
+    },
+    {
+      "map": "prt_fild02",
+      "spawn_rows": 8,
+      "spawn_instances": 184,
+      "by_mob": {
+        "1020": 70,
+        "1007": 50,
+        "1008": 20,
+        "1063": 10,
+        "1002": 30,
+        "1093": 1,
+        "1083": 3
+      }
+    },
+    {
+      "map": "prt_fild03",
+      "spawn_rows": 9,
+      "spawn_instances": 153,
+      "by_mob": {
+        "1057": 80,
+        "1056": 40,
+        "1214": 1,
+        "1031": 10,
+        "1080": 20,
+        "1079": 2
+      }
+    },
+    {
+      "map": "prt_fild04",
+      "spawn_rows": 6,
+      "spawn_instances": 156,
+      "by_mob": {
+        "1052": 70,
+        "1018": 40,
+        "1008": 10,
+        "1002": 30,
+        "1088": 1,
+        "1080": 5
+      }
+    },
+    {
+      "map": "prt_fild05",
+      "spawn_rows": 7,
+      "spawn_instances": 167,
+      "by_mob": {
+        "1002": 70,
+        "1048": 20,
+        "1063": 30,
+        "1008": 30,
+        "1051": 10,
+        "1080": 6,
+        "1079": 1
+      }
+    },
+    {
+      "map": "prt_fild06",
+      "spawn_rows": 6,
+      "spawn_instances": 185,
+      "by_mob": {
+        "1063": 60,
+        "1048": 20,
+        "1051": 10,
+        "1008": 20,
+        "1002": 60,
+        "1080": 15
+      }
+    },
+    {
+      "map": "prt_fild07",
+      "spawn_rows": 4,
+      "spawn_instances": 114,
+      "by_mob": {
+        "1052": 80,
+        "1031": 30,
+        "1088": 1,
+        "1084": 3
+      }
+    },
+    {
+      "map": "prt_fild08",
+      "spawn_rows": 4,
+      "spawn_instances": 140,
+      "by_mob": {
+        "1063": 40,
+        "1008": 20,
+        "1002": 70,
+        "1113": 10
+      }
+    },
+    {
+      "map": "prt_fild09",
+      "spawn_rows": 6,
+      "spawn_instances": 143,
+      "by_mob": {
+        "1167": 70,
+        "1107": 20,
+        "1047": 20,
+        "1049": 20,
+        "1009": 10,
+        "1081": 3
+      }
+    },
+    {
+      "map": "prt_in",
+      "spawn_rows": 0,
+      "spawn_instances": 0,
+      "by_mob": {}
+    },
+    {
+      "map": "izlude",
+      "spawn_rows": 1,
+      "spawn_instances": 1,
+      "by_mob": {
+        "1261": 1
+      }
+    },
+    {
+      "map": "izlude_in",
+      "spawn_rows": 0,
+      "spawn_instances": 0,
+      "by_mob": {}
+    },
+    {
+      "map": "prt_church",
+      "spawn_rows": 0,
+      "spawn_instances": 0,
+      "by_mob": {}
+    },
+    {
+      "map": "prt_castle",
+      "spawn_rows": 0,
+      "spawn_instances": 0,
+      "by_mob": {}
+    },
+    {
+      "map": "prt_monk",
+      "spawn_rows": 0,
+      "spawn_instances": 0,
+      "by_mob": {}
+    },
+    {
+      "map": "prt_gld",
+      "spawn_rows": 0,
+      "spawn_instances": 0,
+      "by_mob": {}
+    },
+    {
+      "map": "prt_maze01",
+      "spawn_rows": 44,
+      "spawn_instances": 147,
+      "by_mob": {
+        "1002": 5,
+        "1063": 5,
+        "1007": 5,
+        "1018": 1,
+        "1008": 5,
+        "1031": 5,
+        "1052": 5,
+        "1060": 5,
+        "1056": 5,
+        "1025": 5,
+        "1013": 5,
+        "1099": 3,
+        "1100": 3,
+        "1011": 5,
+        "1128": 5,
+        "1035": 4,
+        "1139": 3,
+        "1174": 5,
+        "1037": 3,
+        "1057": 4,
+        "1214": 2,
+        "1042": 5,
+        "1104": 5,
+        "1103": 5,
+        "1114": 5,
+        "1145": 5,
+        "1166": 8,
+        "1092": 1,
+        "1083": 2,
+        "1082": 3,
+        "1079": 3,
+        "1081": 2,
+        "1078": 5,
+        "1084": 5,
+        "1085": 5
+      }
+    },
+    {
+      "map": "gef_fild01",
+      "spawn_rows": 4,
+      "spawn_instances": 76,
+      "by_mob": {
+        "1012": 50,
+        "1031": 20,
+        "1089": 1,
+        "1080": 5
+      }
+    },
+    {
+      "map": "gef_fild02",
+      "spawn_rows": 12,
+      "spawn_instances": 110,
+      "by_mob": {
+        "1057": 10,
+        "1023": 60,
+        "1104": 10,
+        "1056": 10,
+        "1214": 1,
+        "1087": 1,
+        "1080": 8,
+        "1085": 5,
+        "1079": 4,
+        "1083": 1
+      }
+    },
+    {
+      "map": "mjolnir_09",
+      "spawn_rows": 16,
+      "spawn_instances": 161,
+      "by_mob": {
+        "1104": 10,
+        "1174": 20,
+        "1128": 70,
+        "1031": 20,
+        "1013": 30,
+        "1085": 11
+      }
+    },
+    {
+      "map": "mjolnir_10",
+      "spawn_rows": 7,
+      "spawn_instances": 151,
+      "by_mob": {
+        "1139": 20,
+        "1118": 30,
+        "1100": 60,
+        "1031": 20,
+        "1155": 10,
+        "1083": 1,
+        "1080": 10
+      }
+    },
+    {
+      "map": "mjolnir_11",
+      "spawn_rows": 18,
+      "spawn_instances": 173,
+      "by_mob": {
+        "1099": 10,
+        "1020": 50,
+        "1118": 60,
+        "1031": 10,
+        "1054": 30,
+        "1080": 11,
+        "1079": 2
+      }
+    },
+    {
+      "map": "moc_fild01",
+      "spawn_rows": 7,
+      "spawn_instances": 170,
+      "by_mob": {
+        "1107": 70,
+        "1097": 20,
+        "1047": 20,
+        "1049": 10,
+        "1113": 30,
+        "1002": 10,
+        "1081": 10
+      }
+    }
+  ],
+  "scope_notes": [
+    "Hit/death animations and per-species live combat/loot rolls were not assessed."
+  ],
+  "sprites": [
+    {
+      "mob": 1002,
+      "sprite": "poring",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1004,
+      "sprite": "hornet",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1007,
+      "sprite": "fabre",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1008,
+      "sprite": "pupa",
+      "directions_checked": 8,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1009,
+      "sprite": "condor",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1011,
+      "sprite": "chonchon",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1012,
+      "sprite": "roda_frog",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1013,
+      "sprite": "wolf",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1018,
+      "sprite": "creamy",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1020,
+      "sprite": "mandragora",
+      "directions_checked": 16,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1023,
+      "sprite": "ork_warrior",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1025,
+      "sprite": "snake",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1031,
+      "sprite": "poporing",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1035,
+      "sprite": "hunter_fly",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1037,
+      "sprite": "side_winder",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1042,
+      "sprite": "steel_chonchon",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1047,
+      "sprite": "pecopeco_egg",
+      "directions_checked": 8,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1048,
+      "sprite": "thief_bug_egg",
+      "directions_checked": 8,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1049,
+      "sprite": "picky",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1051,
+      "sprite": "thief_bug",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1052,
+      "sprite": "rocker",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1054,
+      "sprite": "thief_bug__",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1056,
+      "sprite": "smokie",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1057,
+      "sprite": "yoyo",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1060,
+      "sprite": "bigfoot",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1063,
+      "sprite": "lunatic",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1078,
+      "sprite": "red_plant",
+      "directions_checked": 8,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1079,
+      "sprite": "blue_plant",
+      "directions_checked": 8,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1080,
+      "sprite": "green_plant",
+      "directions_checked": 8,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1081,
+      "sprite": "yellow_plant",
+      "directions_checked": 8,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1082,
+      "sprite": "white_plant",
+      "directions_checked": 8,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1083,
+      "sprite": "shining_plant",
+      "directions_checked": 8,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1084,
+      "sprite": "black_mushroom",
+      "directions_checked": 8,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1085,
+      "sprite": "red_mushroom",
+      "directions_checked": 8,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1087,
+      "sprite": "ork_hero",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1088,
+      "sprite": "vocal",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1089,
+      "sprite": "toad",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1092,
+      "sprite": "vagabond_wolf",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1093,
+      "sprite": "eclipse",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1097,
+      "sprite": "ant_egg",
+      "directions_checked": 8,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1099,
+      "sprite": "argiope",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1100,
+      "sprite": "argos",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1103,
+      "sprite": "caramel",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1104,
+      "sprite": "coco",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1107,
+      "sprite": "desert_wolf_b",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1113,
+      "sprite": "drops",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1114,
+      "sprite": "dustiness",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1118,
+      "sprite": "flora",
+      "directions_checked": 16,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1128,
+      "sprite": "horn",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1139,
+      "sprite": "mantis",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1145,
+      "sprite": "martin",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1155,
+      "sprite": "petit",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1166,
+      "sprite": "savage",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1167,
+      "sprite": "savage_babe",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1174,
+      "sprite": "stainer",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1214,
+      "sprite": "choco",
+      "directions_checked": 24,
+      "directions_missing": 0
+    },
+    {
+      "mob": 1261,
+      "sprite": "wild_rose",
+      "directions_checked": 24,
+      "directions_missing": 0
+    }
+  ],
+  "inputs": {
+    "assets": "/home/g14/ro-miyoo-shared/versions/g14-25map-candidate-01-with-bgm/assets",
+    "catalog": "catalog/world.json",
+    "rathena": "/home/g14/ro-data/rathena"
+  }
+}

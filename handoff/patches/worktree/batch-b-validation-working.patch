@@ -1,0 +1,207 @@
+diff --git a/BOARD.md b/BOARD.md
+index 598ab1e42b405d7dfb107e26bbb38a21d5375c1b..075296861a1c340003ed4a6fe474f724522faa5c 100644
+--- a/BOARD.md
++++ b/BOARD.md
+@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
+ 
+ | Ready | Claimed | In review | Blocked | Backlog | Done |
+ |---|---|---|---|---|---|
+-| 0 | 0 | 9 | 3 | 6 | 5 |
++| 0 | 0 | 14 | 3 | 6 | 5 |
+ 
+ ## Ready - unclaimed (0)
+ 
+@@ -16,7 +16,7 @@ _Nothing here._
+ 
+ _Nothing here._
+ 
+-## In review (9)
++## In review (14)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+@@ -28,6 +28,11 @@ _Nothing here._
+ | QA-021 | Reject conflicting or empty map selectors | evidence | M2 | normal | codex | - |
+ | QA-022 | Preserve hashes in quoted database names | evidence | M2 | normal | codex | - |
+ | QA-023 | Missing explicit mob database returns BLOCKED | evidence | M2 | normal | codex | - |
++| QA-024 | Validate private-input manifest schema and byte sizes | evidence | M2 | normal | codex | - |
++| QA-025 | Reject unsafe input paths and internal symlink parents | evidence | M2 | normal | codex | - |
++| QA-026 | Stream SHA-256 checks with bounded memory | evidence | M2 | normal | codex | - |
++| QA-027 | Plan and stage verified local inputs without overwrites | evidence | M2 | normal | codex | - |
++| QA-028 | Submit finished cards for review before done | evidence | M2 | normal | codex | - |
+ | PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |
+ 
+ ## Blocked (3)
+diff --git a/board/README.md b/board/README.md
+index e675529b5213e05042ddb53c3b3bccd993c90462..945fe664764c4ca283886186a2527ea15251cc99 100644
+--- a/board/README.md
++++ b/board/README.md
+@@ -35,7 +35,9 @@ Rules that keep this honest:
+ 3. Tick an acceptance box only with something you can point at. Where the box
+    is about physical play, only the owner can tick it.
+ 4. `finish` refuses an unchecked box and refuses a card whose gate needs
+-   evidence. That refusal is the point, not an obstacle.
++   evidence. On success it moves the card to `review`, never directly to `done`.
++   After the approved PR is merged, the integrator records the merge link in the
++   card, marks it `done`, and regenerates BOARD.md. An already-done card is not reopened.
+ 5. Do not renumber, rename or delete cards to make a board look tidy. A card
+    that no longer matters moves to `done` with a note, or stays in `backlog`.
+ 6. Releases and cards marked `physical` move only when the owner reports them.
+diff --git a/tools/board.py b/tools/board.py
+index 625b87e49fdae9e680a533907f929caaae801d7c..1c28aea4bd74883d0e3f6470548f1a4c76416ab0 100644
+--- a/tools/board.py
++++ b/tools/board.py
+@@ -426,6 +426,8 @@ def cmd_release(args):
+ def cmd_finish(args):
+     cards = load_cards(args.cards_dir)
+     card = _find(cards, args.id)
++    if card.get("status") == "done":
++        raise CardError(f"{args.id} is already done; finish cannot reopen it")
+     if card.get("owner") not in (None, "", UNCLAIMED) and args.owner \
+             and card.get("owner") != args.owner:
+         raise CardError(f"{args.id} is held by {card.get('owner')}, not {args.owner}")
+@@ -441,10 +443,10 @@ def cmd_finish(args):
+             evidence.append(item)
+     if not evidence and card.get("gate") != "none":
+         raise CardError(f"{args.id} needs --evidence for a {card.get('gate')} gate")
+-    card.update({"status": "done", "evidence": evidence,
++    card.update({"status": "review", "evidence": evidence,
+                  "updated": datetime.date.today().isoformat()})
+     _save(card, args.root)
+-    print(f"{args.id} is done. Regenerated BOARD.md; open a PR with the evidence.")
++    print(f"{args.id} is in review. Regenerated BOARD.md; open a PR with the evidence.")
+     return 0
+ 
+ 
+@@ -467,7 +469,7 @@ def build_parser():
+     release = sub.add_parser("release", help="put a card back to Ready")
+     release.add_argument("id")
+     release.add_argument("--owner")
+-    finish = sub.add_parser("finish", help="mark a card done")
++    finish = sub.add_parser("finish", help="submit a card for review")
+     finish.add_argument("id")
+     finish.add_argument("--owner")
+     finish.add_argument("--evidence", action="append", default=[])
+diff --git a/tools/check_local_client_inputs.py b/tools/check_local_client_inputs.py
+index 67983276980633118df24ff620b9c2959e790a9d..78eac04cedcbf7d5163e82e1e48861d3be4ce786 100644
+--- a/tools/check_local_client_inputs.py
++++ b/tools/check_local_client_inputs.py
+@@ -1,19 +1,57 @@
+ #!/usr/bin/env python3
+ """Validate private runtime inputs without downloading or copying them. 77=missing, 1=invalid, 0=verified."""
+-import argparse,hashlib,json
++import argparse,hashlib,json,re
+ from pathlib import Path,PurePosixPath
+ 
++def sha256_file(path):
++ digest=hashlib.sha256()
++ with Path(path).open('rb') as stream:
++  for block in iter(lambda:stream.read(65536),b''):digest.update(block)
++ return digest.hexdigest()
++
++def validate_path(name):
++ p=PurePosixPath(name)
++ if not name or '\\' in name or '\0' in name or p.is_absolute() or '..' in p.parts or '.git' in p.parts or str(p)!=name or not name.startswith(('data/raw/','data/conv/')) or len(p.parts)<3:
++  raise ValueError('unsafe input path')
++ return p
++
++def safe_target(root,name):
++ validate_path(name)
++ root=Path(root).resolve();target=root/name
++ for component in [target,*target.parents]:
++  if component==root:break
++  if component.is_symlink():raise ValueError('symlink input path')
++ if not target.resolve().is_relative_to(root):raise ValueError('input escapes root')
++ return target
++
++def validate_manifest(manifest):
++ if not isinstance(manifest,dict) or not isinstance(manifest.get('files'),list) or not manifest['files']:
++  raise ValueError('manifest must contain a nonempty files list')
++ seen=set()
++ for item in manifest['files']:
++  if not isinstance(item,dict) or set(item)-{'path','sha256','size'}:
++   raise ValueError('invalid manifest entry')
++  if not isinstance(item.get('path'),str) or not isinstance(item.get('sha256'),str) or not re.fullmatch('[0-9a-f]{64}',item['sha256']):
++   raise ValueError('entry requires a path and lowercase SHA-256')
++  validate_path(item['path'])
++  if item['path'] in seen:raise ValueError('duplicate input path')
++  seen.add(item['path'])
++  if 'size' in item and (type(item['size']) is not int or item['size']<0):
++   raise ValueError('size must be a nonnegative integer')
++
+ def check(root,manifest,all_inputs=False):
++ validate_manifest(manifest)
+  root=Path(root).resolve();missing=[];invalid=[];checked=0;seen=set()
+  for item in manifest['files']:
+   name=item['path'];p=PurePosixPath(name)
+   if p.is_absolute() or '..' in p.parts or '.git' in p.parts or str(p)!=name or name in seen or '\\' in name:raise ValueError('unsafe/duplicate path')
+   seen.add(name)
+   if not all_inputs and not (name.startswith('data/conv/') and p.suffix in ('.mp3','.wav')):continue
+-  checked+=1;target=root/name
+-  if not target.resolve().is_relative_to(root) or target.is_symlink():invalid.append(name);continue
++  checked+=1
++  try:target=safe_target(root,name)
++  except (ValueError,OSError,RuntimeError):invalid.append(name);continue
+   if not target.is_file():missing.append(name);continue
+-  if hashlib.sha256(target.read_bytes()).hexdigest()!=item['sha256']:invalid.append(name)
++  if ('size' in item and target.stat().st_size!=item['size']) or sha256_file(target)!=item['sha256']:invalid.append(name)
+  if checked==0:raise ValueError('empty input set')
+  return {'status':'FAIL' if invalid else ('BLOCKED' if missing else 'PASS'),'checked':checked,'missing':missing,'invalid':invalid}
+ def main():
+diff --git a/tools/test_board.py b/tools/test_board.py
+index 75709e8590e84046f5f9a294ad11452950f7a443..2e947e00bea7eccfafff1dadee016c6be41bc766 100644
+--- a/tools/test_board.py
++++ b/tools/test_board.py
+@@ -184,9 +184,15 @@ class BoardTest(unittest.TestCase):
+         self.assertEqual(self.main("release", "ENG-001"), 0)
+         self.assertEqual(self.main("finish", "ENG-001", "--evidence", "evidence.txt"), 0)
+         data = board.parse_card(next(self.cards.glob("*.md")))[0]
+-        self.assertEqual(data["status"], "done")
++        self.assertEqual(data["status"], "review")
+         self.assertEqual(data["evidence"], ["evidence.txt"])
+ 
++    def test_finish_preserves_already_done_card(self):
++        path = self.write(card_text(status="done", evidence="[evidence.txt]"))
++        before = path.read_bytes()
++        self.assertEqual(self.main("finish", "ENG-001", "--evidence", "evidence.txt"), 1)
++        self.assertEqual(path.read_bytes(), before)
++
+     def test_claim_refuses_blocked_or_held_card(self):
+         self.write(card_text(status="blocked", owner="YoshKoz",
+                              extra="blocked-by: the device\n"))
+diff --git a/tools/test_local_client_inputs.py b/tools/test_local_client_inputs.py
+index 2048abbed271ae7242bfacfd34b43d123cc16f87..219013465657bd5799c157cbe7f61682c0c61723 100644
+--- a/tools/test_local_client_inputs.py
++++ b/tools/test_local_client_inputs.py
+@@ -10,4 +10,31 @@ class Inputs(unittest.TestCase):
+   with self.assertRaises(ValueError):m.check(Path('/tmp'),{'files':[{'path':'../outside','sha256':'0'}]})
+  def test_empty_is_not_pass(self):
+   with self.assertRaises(ValueError):m.check(Path('/tmp'),{'files':[]})
++class BatchBManifestGuards(unittest.TestCase):
++ def test_QA024_manifest_schema_and_size_are_validated(self):
++  for value in [None, [], {'files':None}, {'files':[]}, {'files':[{'path':'data/conv/a.mp3','sha256':'not-a-hash'}]}, {'files':[{'path':7,'sha256':'0'*64}]}]:
++   with self.subTest(value=value):
++    with self.assertRaises(ValueError):m.check(Path('/tmp'),value)
++  with tempfile.TemporaryDirectory() as d:
++   r=Path(d);p=r/'data/conv/a.mp3';p.parent.mkdir(parents=True);p.write_bytes(b'x')
++   v={'files':[{'path':'data/conv/a.mp3','sha256':hashlib.sha256(b'x').hexdigest(),'size':2}]}
++   self.assertEqual(m.check(r,v)['status'],'FAIL')
++
++ def test_QA025_paths_and_internal_symlink_parents_are_rejected(self):
++  for name in ['README.md','data/conv/../secret','/tmp/outside','data\\conv\\a.mp3']:
++   with self.subTest(name=name):
++    with self.assertRaises(ValueError):m.check(Path('/tmp'),{'files':[{'path':name,'sha256':'0'*64}]},True)
++  with tempfile.TemporaryDirectory() as d:
++   r=Path(d);actual=r/'actual';actual.mkdir();(actual/'a.mp3').write_bytes(b'x');(r/'data').mkdir();(r/'data/conv').symlink_to(actual,target_is_directory=True)
++   v={'files':[{'path':'data/conv/a.mp3','sha256':hashlib.sha256(b'x').hexdigest()}]}
++   self.assertEqual(m.check(r,v)['status'],'FAIL')
++
++ def test_QA026_large_input_is_streamed_not_read_into_memory(self):
++  from unittest import mock
++  with tempfile.TemporaryDirectory() as d:
++   r=Path(d);p=r/'data/conv/a.mp3';p.parent.mkdir(parents=True);data=b'fixture'*400000;p.write_bytes(data)
++   v={'files':[{'path':'data/conv/a.mp3','sha256':hashlib.sha256(data).hexdigest(),'size':len(data)}]}
++   with mock.patch.object(Path,'read_bytes',side_effect=AssertionError('whole-file read forbidden')):
++    self.assertEqual(m.check(r,v)['status'],'PASS')
++
+ if __name__=='__main__':unittest.main()

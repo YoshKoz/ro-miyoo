@@ -1,0 +1,204 @@
+diff --git a/engine/core.c b/engine/core.c
+index 6586064f5214ed120c644bc9bc0a0c738b6e7525..26aab4625c638a4195cee69b02916bb036c63241 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -466,8 +466,8 @@ static const RoCardSpec CARD_TABLE[RO_CARD_COUNT] = {
+     { { ITEM_PECO_PECO_CARD, "Peco Peco Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1019, 0, 0,0,0,0,0,0, 0,10,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
+     { { ITEM_MINOROUS_CARD, "Minorous Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1149, 1, 0,0,0,0,0,0, 0,0,0,0,5,0,0,0,0,0,0,0, -1,-1,2,15,0,0 },
+     { { ITEM_RODA_FROG_CARD, "Roda Frog Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1012, 0, 0,0,0,0,0,0, 400,0,50,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
+-    { { ITEM_PICKY_EGG_CARD, "Picky Egg Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1048, 0, 0,0,1,0,0,0, 100,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
+-    { { ITEM_THIEF_BUG_EGG_CARD, "Thief Bug Egg Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1047, 0, 0,0,0,0,0,0, 400,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_PICKY_EGG_CARD, "Picky Egg Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1050, 0, 0,0,1,0,0,0, 100,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
++    { { ITEM_THIEF_BUG_EGG_CARD, "Thief Bug Egg Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1048, 0, 0,0,0,0,0,0, 400,0,0,0,0,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
+     { { ITEM_HORNET_CARD, "Hornet Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1004, 1, 1,0,0,0,0,0, 0,0,0,0,3,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
+     { { ITEM_FAMILIAR_CARD, "Familiar Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1005, 1, 0,0,0,0,0,0, 0,0,0,0,5,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
+     { { ITEM_SAVAGE_BABE_CARD, "Savage Babe Card", RO_ITEM_CARD, 0, 0, 0, 0, 20, 10 }, 1167, 1, 0,0,0,0,0,0, 0,0,0,0,5,0,0,0,0,0,0,0, -1,-1,-1,0,0,0 },
+@@ -4273,7 +4273,7 @@ int ro_cast_fire_wall(RoWorld *w, int lv) {
+         if (m->hp <= 0) ro_kill_monster(w, m);
+         hit_mobs++;
+     }
+-    sfx(w, RO_SFX_BASH, 0);
++    sfx(w, RO_SFX_SKILL_CAST, 0);
+     ro_msg(w, "Fire Wall scorched %d target(s)!", hit_mobs);
+     return 1;
+ }
+@@ -4343,7 +4343,7 @@ int ro_cast_improve_concentration(RoWorld *w, int lv) {
+     p->conc_t = (40 + 20 * lv) * RO_TICKS_PER_SEC;
+     p->conc_pct = 2 + lv;
+     ro_recalc_stats(p);
+-    sfx(w, RO_SFX_HEAL, 0);
++    sfx(w, RO_SFX_SKILL_BUFF, 0);
+     ro_msg(w, "Improve Concentration (+%d%% AGI/DEX)!", p->conc_pct);
+     return 1;
+ }
+@@ -4503,7 +4503,7 @@ int ro_cast_cloaking(RoWorld *w, int lv) {
+     p->sp -= 15;
+     p->skill_cd = 20;
+     p->cloak_t = (15 + 5 * lv) * RO_TICKS_PER_SEC;
+-    sfx(w, RO_SFX_HEAL, 0);
++    sfx(w, RO_SFX_SKILL_BUFF, 0);
+     ro_msg(w, "Cloaking active (hidden from normal monsters)!");
+     return 1;
+ }
+@@ -4534,7 +4534,7 @@ int ro_cast_bragi(RoWorld *w, int lv) {
+     p->sp -= 40;
+     p->skill_cd = 20;
+     p->bragi_t = 60 * RO_TICKS_PER_SEC;
+-    sfx(w, RO_SFX_HEAL, 0);
++    sfx(w, RO_SFX_SKILL_BUFF, 0);
+     ro_msg(w, "A Poem of Bragi (-40%% skill cooldown)!");
+     return 1;
+ }
+@@ -6754,6 +6754,7 @@ static void tick_player_after(RoWorld *w, const RoInput *in) {
+     for (int i = 0; i < w->n_items; i++) {
+         if (!over90 && ro_box_overlap(p->pos, w->items[i].pos)) {
+             if (ro_inv_add(p, w->items[i].type, 1)) {
++                sfx(w, RO_SFX_PICKUP, 0);
+                 ro_msg(w, "Picked up %s.", ro_item_def(w->items[i].type)->name);
+             } else {
+                 continue; /* inventory full, leave on ground */
+diff --git a/engine/core.h b/engine/core.h
+index 6cfa956e4bf77540c50c3e03c2e1e1ab69ab8d71..842b848dffcc6891a64cbb221cf36b7c9ffd6307 100644
+--- a/engine/core.h
++++ b/engine/core.h
+@@ -256,51 +256,51 @@ enum {
+ #define ITEM_PECO_PECO_CARD 4119      /* Armor: +10% MaxHP */
+ #define ITEM_MINOROUS_CARD 4126       /* Weapon: +15% damage vs Large, +5 ATK */
+ /* Extended Top-80 pre-renewal Monster Cards (AG-NM-03 / W8) */
+-#define ITEM_RODA_FROG_CARD 4005
+-#define ITEM_PICKY_EGG_CARD 4007
+-#define ITEM_THIEF_BUG_EGG_CARD 4008
+-#define ITEM_HORNET_CARD 4009
+-#define ITEM_FAMILIAR_CARD 4012
+-#define ITEM_SAVAGE_BABE_CARD 4015
+-#define ITEM_CONDOR_CARD 4017
+-#define ITEM_CHONCHON_CARD 4018
+-#define ITEM_MUMMY_CARD 4019
+-#define ITEM_WOLF_CARD 4020
+-#define ITEM_PECO_EGG_CARD 4021
+-#define ITEM_BABY_WOLF_CARD 4022
+-#define ITEM_GOBLIN_CARD 4024
+-#define ITEM_SCORPION_CARD 4025
+-#define ITEM_CARAMEL_CARD 4026
+-#define ITEM_FLORA_CARD 4027
+-#define ITEM_SANTA_PORING_CARD 4028
+-#define ITEM_ANACONDAQ_CARD 4029
+-#define ITEM_STROUF_CARD 4030
+-#define ITEM_ORC_SKEL_CARD 4031
+-#define ITEM_PETIT_CARD 4032
+-#define ITEM_ZIPPER_BEAR_CARD 4033
+-#define ITEM_SKELETON_CARD 4034
+-#define ITEM_SOLDIER_SKEL_CARD 4036
+-#define ITEM_ARCHER_SKEL_CARD 4037
+-#define ITEM_ELDER_WILLOW_CARD 4038
+-#define ITEM_SOHEE_CARD 4039
+-#define ITEM_MATYR_CARD 4040
+-#define ITEM_VERIT_CARD 4041
+-#define ITEM_WHISPER_CARD 4042
+-#define ITEM_RAYDRIC_CARD 4043
+-#define ITEM_THARA_FROG_CARD 4044
+-#define ITEM_MARC_CARD 4045
+-#define ITEM_EVIL_DRUID_CARD 4046
+-#define ITEM_BATHORY_CARD 4047
+-#define ITEM_PASANA_CARD 4048
+-#define ITEM_DOKEBI_CARD 4049
+-#define ITEM_SANDMAN_CARD 4051
+-#define ITEM_MARINA_CARD 4052
+-#define ITEM_SWORDFISH_CARD 4053
+-#define ITEM_ARGIOPE_CARD 4054
+-#define ITEM_GHOSTRING_CARD 4055
+-#define ITEM_ANGELING_CARD 4056
++#define ITEM_RODA_FROG_CARD 4460
++#define ITEM_PICKY_EGG_CARD 4461
++#define ITEM_THIEF_BUG_EGG_CARD 4012
++#define ITEM_HORNET_CARD 4019
++#define ITEM_FAMILIAR_CARD 4020
++#define ITEM_SAVAGE_BABE_CARD 4017
++#define ITEM_CONDOR_CARD 4015
++#define ITEM_CHONCHON_CARD 4009
++#define ITEM_MUMMY_CARD 4462
++#define ITEM_WOLF_CARD 4029
++#define ITEM_PECO_EGG_CARD 4007
++#define ITEM_BABY_WOLF_CARD 4463
++#define ITEM_GOBLIN_CARD 4060
++#define ITEM_SCORPION_CARD 4068
++#define ITEM_CARAMEL_CARD 4063
++#define ITEM_FLORA_CARD 4080
++#define ITEM_SANTA_PORING_CARD 4005
++#define ITEM_ANACONDAQ_CARD 4062
++#define ITEM_STROUF_CARD 4111
++#define ITEM_ORC_SKEL_CARD 4085
++#define ITEM_PETIT_CARD 4118
++#define ITEM_ZIPPER_BEAR_CARD 4281
++#define ITEM_SKELETON_CARD 4025
++#define ITEM_SOLDIER_SKEL_CARD 4086
++#define ITEM_ARCHER_SKEL_CARD 4094
++#define ITEM_ELDER_WILLOW_CARD 4052
++#define ITEM_SOHEE_CARD 4100
++#define ITEM_MATYR_CARD 4097
++#define ITEM_VERIT_CARD 4107
++#define ITEM_WHISPER_CARD 4102
++#define ITEM_RAYDRIC_CARD 4133
++#define ITEM_THARA_FROG_CARD 4464
++#define ITEM_MARC_CARD 4105
++#define ITEM_EVIL_DRUID_CARD 4141
++#define ITEM_BATHORY_CARD 4465
++#define ITEM_PASANA_CARD 4099
++#define ITEM_DOKEBI_CARD 4098
++#define ITEM_SANDMAN_CARD 4101
++#define ITEM_MARINA_CARD 4055
++#define ITEM_SWORDFISH_CARD 4089
++#define ITEM_ARGIOPE_CARD 4114
++#define ITEM_GHOSTRING_CARD 4047
++#define ITEM_ANGELING_CARD 4054
+ #define ITEM_METALLER_CARD 4057
+-#define ITEM_STEEL_CHON_CARD 4060
++#define ITEM_STEEL_CHON_CARD 4042
+ #define ITEM_HUNTER_FLY_CARD 4115
+ #define ITEM_PHREEONI_CARD 4121
+ #define ITEM_EDDGA_CARD 4123
+diff --git a/engine/render.c b/engine/render.c
+index f16452f832d623b40e8fd411549281b6ac241169..b9b578463878be109dafd67bcd1171e6b0d0aac0 100644
+--- a/engine/render.c
++++ b/engine/render.c
+@@ -1408,9 +1408,14 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
+             if (dx * dx + dy * dy <= (float)(RO_TILE * 3 * RO_TILE * 3)) {
+                 const char *iname = ro_item_def(it->type)->name;
+                 if (iname && iname[0]) {
+-                    int tw = (int)strlen(iname) * 7 + 8;
++                    int tw = ro_text_width(r, iname) + 8;
++                    if (tw < 20) tw = (int)strlen(iname) * 7 + 8;
+                     int lx = (int)floorf(fx) - tw / 2;
+                     int ly = (int)floorf(fy) - 36;
++                    if (lx < 2) lx = 2;
++                    if (lx + tw > RO_SCREEN_W - 2) lx = RO_SCREEN_W - tw - 2;
++                    if (ly < 2) ly = 2;
++                    if (ly > RO_SCREEN_H - 18) ly = RO_SCREEN_H - 18;
+                     sg_blend(scr, lx, ly, tw, 15, sg_rgb(12, 16, 28), 22);
+                     ro_draw_text(r, iname, lx + 4, ly + 1, 255, 240, 170);
+                 }
+diff --git a/engine/ui.c b/engine/ui.c
+index ab75c7ee12674d428e6b06f8fdde4be2bf0dde05..3cdad3b7ee8d6cb5e0cee5c8f0a3b4a4bc4c3063 100644
+--- a/engine/ui.c
++++ b/engine/ui.c
+@@ -929,7 +929,8 @@ static void draw_hud_buffs_and_compass(const RoWorld *w, RoRenderer *r) {
+     append_buff(bbuf, sizeof bbuf, &bp, "Refl", p->reflect_t);
+     append_buff(bbuf, sizeof bbuf, &bp, "Clok", p->cloak_t);
+     if (bp > 0) {
+-        int bw = (int)bp * 7 + 12;
++        int bw = ro_text_width(r, bbuf) + 12;
++        if (bw < 60) bw = (int)bp * 7 + 12;
+         if (bw > RO_SCREEN_W - 20) bw = RO_SCREEN_W - 20;
+         ro_draw_rect(r, 8, 126, bw, 18, 14, 20, 34, 24);
+         ro_draw_text(r, bbuf, 14, 128, 160, 235, 255);
+@@ -959,7 +960,9 @@ static void draw_hud_buffs_and_compass(const RoWorld *w, RoRenderer *r) {
+             }
+             char cbuf[64];
+             snprintf(cbuf, sizeof cbuf, "Warp %s %dt -> %.16s", dir, dist, wp->dest);
+-            int cw = 196;
++            int cw = ro_text_width(r, cbuf) + 12;
++            if (cw < 120) cw = 196;
++            if (cw > 260) cw = 260;
+             ro_draw_rect(r, RO_SCREEN_W - cw - 8, 8, cw, 18, 14, 20, 34, 24);
+             ro_draw_text(r, cbuf, RO_SCREEN_W - cw - 2, 10, 255, 230, 140);
+         }

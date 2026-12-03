@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+BASE="${RO_STEP1_BASE:-$HOME/ro-g14-step1}"
+mkdir -p "$BASE/run"
+chmod 700 "$BASE/run"
+if [ -e "$BASE/run/ollama.sock" ]; then
+  echo "Socket exists at $BASE/run/ollama.sock; check for existing gateway. Not overwriting." >&2
+  exit 2
+fi
+exec python3 "$(dirname "$0")/gateway.py" --socket "$BASE/run/ollama.sock"

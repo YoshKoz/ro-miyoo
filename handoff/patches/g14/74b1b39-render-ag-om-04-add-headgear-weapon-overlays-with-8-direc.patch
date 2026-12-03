@@ -1,0 +1,306 @@
+diff --git a/engine/render.c b/engine/render.c
+index 515e779d37ed42013d32bc7cde0d48d1f0227252..74ed1db2d5df1c92b0befc1efe4af7329ce19053 100644
+--- a/engine/render.c
++++ b/engine/render.c
+@@ -168,6 +168,16 @@ struct RoRenderer {
+     int body_job;                  /* RoJobId currently resolved into spr[SPR_BODY] */
+     char body_spr_name[32];        /* actual resident body sprite stem (e.g. "knight_m_body" or fallback) */
+     long body_loads;               /* white-box count of in-place job-body swaps */
++    /* AG-OM-04 (N2): single-resident headgear & weapon overlay slots synced via .act anchors (0 heap allocs/frame). */
++    Spr head_ov_spr;
++    int head_ov_id;                /* last resolved p->equip_head (-1 = uninitialized) */
++    int head_ov_state;             /* 0 = empty, 1 = loaded, -1 = not on disk */
++    long head_ov_loads;
++    Spr weap_ov_spr;
++    int weap_ov_id;                /* last resolved p->equip_weapon (-1 = uninitialized) */
++    int weap_ov_job;               /* job_id for current weapon overlay lookup */
++    int weap_ov_state;             /* 0 = empty, 1 = loaded, -1 = not on disk */
++    long weap_ov_loads;
+     int hud_on;                    /* 0 = draw the world without the gameplay HUD (select/create screens) */
+     Spr mspr[RO_MAX_MOB_DEFS];     /* per monster definition (ro_mon_def(i)->sprite); tex.px NULL = placeholder */
+     unsigned char mspr_bad[RO_MAX_MOB_DEFS];
+@@ -597,6 +607,9 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir,
+     /* Real RO sprites when present; otherwise the procedural placeholder atlas. */
+     snprintf(r->asset_dir, sizeof r->asset_dir, "%s", asset_dir);
+     if (!warpfx_build(&r->warpfx, asset_dir)) return 0;
++    r->head_ov_id = -1;
++    r->weap_ov_id = -1;
++    r->weap_ov_job = -1;
+     r->hud_on = 1;                 /* the world HUD is on unless a pre-game screen turns it off */
+     r->have_spr = 1;
+     for (int i = 0; i < SPR_COUNT && r->have_spr; i++)
+@@ -618,6 +631,8 @@ void ro_render_free(RoRenderer *r) {
+     surf_free(&r->warpfx);
+     for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->spr[i]);
+     for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->var[i].spr);
++    spr_free(&r->head_ov_spr);
++    spr_free(&r->weap_ov_spr);
+     mob_spr_clear(r);
+     surf_free(&r->gnd.tex);
+     ro_rgnd_free(&r->gnd.meta);
+@@ -661,27 +676,119 @@ static void atlas_quad(RoRenderer *r, int x0, int y0, int x1, int y1, float u0,
+ static const int RO_DIR[8] = { 0, 6, 4, 2, 7, 5, 3, 1 };
+ 
+ static const SprFrame *spr_frame(const Spr *s, int group, int facing, int t_ms) {
++    if (!s || !s->a || s->n_actions <= 0) return NULL;
+     int ai = group * 8 + RO_DIR[facing & 7];
+     if (ai >= s->n_actions) ai = RO_DIR[facing & 7];
++    if (ai >= s->n_actions) ai = 0;
+     const SprAction *a = &s->a[ai];
+     if (!a->n) return NULL;
+     int d = a->delay ? a->delay : 150;
+     return &a->f[(t_ms / d) % a->n];
+ }
+ 
+-/* RO head frames: in the idle action they are head turns (straight, left, right) picked by where the character
+- * looks, not an animation, so idle always shows frame 0. Walking and attacking heads follow the body's frame. */
++/* RO head & headgear frames: in the idle action they are head turns (straight, left, right) picked by where the
++ * character looks, not an animation, so idle always shows frame 0. Walking and attacking follow the body's frame. */
+ static const SprFrame *head_frame(const Spr *h, const Spr *b, const SprFrame *bf, int group, int facing) {
+     const SprFrame *first = spr_frame(h, group, facing, 0);
+-    if (!first || !bf || group == 0) return first;
++    if (!first || !bf || !b || !b->a || group == 0) return first;
+     int bi = group * 8 + RO_DIR[facing & 7], hi = bi;
+     if (bi >= b->n_actions) bi = RO_DIR[facing & 7];
+     if (hi >= h->n_actions) hi = RO_DIR[facing & 7];
++    if (bi >= b->n_actions || hi >= h->n_actions || !b->a[bi].n || !h->a[hi].n) return first;
+     long k = bf - b->a[bi].f;
+     if (k < 0 || k >= b->a[bi].n) return first;
+     return &h->a[hi].f[k % h->a[hi].n];
+ }
+ 
++/* AG-OM-04: Weapon overlay frame synchronized 1:1 to body animation frame across all 8 directions. */
++static const SprFrame *weapon_frame(const Spr *w, const Spr *b, const SprFrame *bf, int group, int facing) {
++    const SprFrame *first = spr_frame(w, group, facing, 0);
++    if (!first || !bf || !b || !b->a) return first;
++    int bi = group * 8 + RO_DIR[facing & 7], wi = bi;
++    if (bi >= b->n_actions) bi = RO_DIR[facing & 7];
++    if (wi >= w->n_actions) wi = RO_DIR[facing & 7];
++    if (bi >= b->n_actions || wi >= w->n_actions || !b->a[bi].n || !w->a[wi].n) return first;
++    long k = bf - b->a[bi].f;
++    if (k < 0 || k >= b->a[bi].n) return first;
++    return &w->a[wi].f[k % w->a[wi].n];
++}
++
++/* Authentic RO 8-direction weapon Z-order: when facing away (NW=3, N=4, NE=5) and not swinging,
++ * the weapon held in front of the torso draws behind the body; otherwise it draws in front. */
++static int weapon_behind_body(int facing, int group) {
++    if (group == 10) return 0;
++    int rd = RO_DIR[facing & 7];
++    return (rd == 3 || rd == 4 || rd == 5) ? 1 : 0;
++}
++
++/* .act anchor delta synchronization: headgear always attaches to body anchor (bf->ax/ay - ovf->ax/ay);
++ * weapon sprites authored in body-origin space have ax=ay=0 (draw at fx,fy), while explicitly anchored
++ * weapon sprites align via bf->ax/ay - ovf->ax/ay. */
++static void overlay_anchor_xy(float fx, float fy, const SprFrame *bf, const SprFrame *ovf,
++                              int always_anchor, float *ox, float *oy) {
++    if (bf && ovf && (always_anchor || ovf->ax != 0 || ovf->ay != 0)) {
++        *ox = fx + (float)(bf->ax - ovf->ax);
++        *oy = fy + (float)(bf->ay - ovf->ay);
++    } else {
++        *ox = fx;
++        *oy = fy;
++    }
++}
++
++/* On-demand single-resident headgear overlay loader (0 disk I/O & 0 allocs when equip_head unchanged). */
++static const Spr *ensure_headgear_overlay(RoRenderer *r, int item_id) {
++    if (item_id == r->head_ov_id) return r->head_ov_state > 0 ? &r->head_ov_spr : NULL;
++    spr_free(&r->head_ov_spr);
++    r->head_ov_id = item_id;
++    r->head_ov_state = 0;
++    if (item_id <= 0) return NULL;
++    char stem[48];
++    int view_id = ro_item_view_id(item_id);
++    if (view_id > 0) {
++        snprintf(stem, sizeof stem, "headgear_v%d", view_id);
++        if (load_spr(&r->head_ov_spr, r->asset_dir, stem)) {
++            r->head_ov_state = 1; r->head_ov_loads++; return &r->head_ov_spr;
++        }
++    }
++    snprintf(stem, sizeof stem, "headgear_%d", item_id);
++    if (load_spr(&r->head_ov_spr, r->asset_dir, stem)) {
++        r->head_ov_state = 1; r->head_ov_loads++; return &r->head_ov_spr;
++    }
++    r->head_ov_state = -1;
++    return NULL;
++}
++
++/* On-demand single-resident weapon overlay loader (job+class -> item_id -> shared weapon class). */
++static const Spr *ensure_weapon_overlay(RoRenderer *r, int job_id, int item_id) {
++    if (item_id == r->weap_ov_id && job_id == r->weap_ov_job)
++        return r->weap_ov_state > 0 ? &r->weap_ov_spr : NULL;
++    spr_free(&r->weap_ov_spr);
++    r->weap_ov_id = item_id;
++    r->weap_ov_job = job_id;
++    r->weap_ov_state = 0;
++    if (item_id <= 0) return NULL;
++    char stem[64];
++    int wc = ro_item_weapon_class(item_id);
++    if (wc > 0 && r->body_spr_name[0]) {
++        snprintf(stem, sizeof stem, "%s_w%d", r->body_spr_name, wc);
++        if (load_spr(&r->weap_ov_spr, r->asset_dir, stem)) {
++            r->weap_ov_state = 1; r->weap_ov_loads++; return &r->weap_ov_spr;
++        }
++    }
++    snprintf(stem, sizeof stem, "weapon_%d", item_id);
++    if (load_spr(&r->weap_ov_spr, r->asset_dir, stem)) {
++        r->weap_ov_state = 1; r->weap_ov_loads++; return &r->weap_ov_spr;
++    }
++    if (wc > 0) {
++        snprintf(stem, sizeof stem, "weapon_c%d", wc);
++        if (load_spr(&r->weap_ov_spr, r->asset_dir, stem)) {
++            r->weap_ov_state = 1; r->weap_ov_loads++; return &r->weap_ov_spr;
++        }
++    }
++    r->weap_ov_state = -1;
++    return NULL;
++}
++
+ static void draw_frame(RoRenderer *r, const Spr *s, const SprFrame *f, float fx, float fy) {
+     if (!f || !f->w) return;
+     sg_blit_key(&r->scr, &s->tex, f->x, f->y, f->w, f->h,
+@@ -1512,12 +1619,26 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
+                 ensure_job_body(r, p->job_id);
+                 const Spr *bspr = part_spr(r, SPR_BODY, p->body_pal);
+                 const Spr *hspr = part_spr(r, SPR_HEAD, p->head_pal);
++                const Spr *hgspr = ensure_headgear_overlay(r, p->equip_head);
++                const Spr *wspr = ensure_weapon_overlay(r, p->job_id, p->equip_weapon);
+                 /* idle frames are head turns, not an animation: the body faces straight ahead like the head */
+                 const SprFrame *bf = spr_frame(bspr, group, vface, group == 0 ? 0 : pt);
+                 const SprFrame *hf = head_frame(hspr, bspr, bf, group, vface);
++                const SprFrame *hgf = hgspr ? head_frame(hgspr, bspr, bf, group, vface) : NULL;
++                const SprFrame *wf = wspr ? weapon_frame(wspr, bspr, bf, group, vface) : NULL;
++                int w_behind = wf && weapon_behind_body(vface, group);
++                float wx = fx, wy = fy;
++                if (wf) overlay_anchor_xy(fx, fy, bf, wf, 0, &wx, &wy);
++                if (w_behind) draw_frame(r, wspr, wf, wx, wy);
+                 draw_frame(r, bspr, bf, fx, fy);
+                 if (bf && hf)
+                     draw_frame(r, hspr, hf, fx + bf->ax - hf->ax, fy + bf->ay - hf->ay);
++                if (bf && hgf) {
++                    float hgx, hgy;
++                    overlay_anchor_xy(fx, fy, bf, hgf, 1, &hgx, &hgy);
++                    draw_frame(r, hgspr, hgf, hgx, hgy);
++                }
++                if (wf && !w_behind) draw_frame(r, wspr, wf, wx, wy);
+             } else {
+                 float u0, v0, u1, v1;
+                 ro_atlas_player_uv(vface, p->anim_frame, &u0, &v0, &u1, &v1);
+diff --git a/engine/test_render_mem.c b/engine/test_render_mem.c
+index 659a84f19549dab832b32eb683481a0e2fd70823..48d67f77c7d66496124555a3d14585fcb030f6f0 100644
+--- a/engine/test_render_mem.c
++++ b/engine/test_render_mem.c
+@@ -119,6 +119,45 @@ static void write_rspr(const char *path, int w, int h) {
+     fclose(f);
+ }
+ 
++static void make_8dir_overlay(const char *root, const char *name, int w, int h,
++                              int16_t ox, int16_t oy, int16_t ax_base, int16_t ay_base,
++                              uint8_t cr, uint8_t cg, uint8_t cb) {
++    char p_png[512], p_rspr[512];
++    snprintf(p_png, sizeof p_png, "%s/sprites/%s.png", root, name);
++    snprintf(p_rspr, sizeof p_rspr, "%s/sprites/%s.rspr", root, name);
++    write_png_rgba(p_png, w, h, cr, cg, cb);
++    /* 16 actions (8 idle + 8 walk), 2 frames per action, distinct anchor per RO direction 0..7 */
++    uint8_t b[10 + 16 * (4 + 2 * 16)];
++    memset(b, 0, sizeof b);
++    memcpy(b, "RSPR", 4);
++    b[4] = (uint8_t)(w & 0xFF); b[5] = (uint8_t)(w >> 8);
++    b[6] = (uint8_t)(h & 0xFF); b[7] = (uint8_t)(h >> 8);
++    b[8] = 16; b[9] = 0;
++    size_t pos = 10;
++    for (int a = 0; a < 16; a++) {
++        int dir = a & 7;
++        b[pos + 0] = 100; b[pos + 1] = 0; /* delay 100 ms */
++        b[pos + 2] = 2;   b[pos + 3] = 0; /* 2 frames */
++        pos += 4;
++        for (int fr = 0; fr < 2; fr++) {
++            uint8_t *q = b + pos;
++            int16_t ax = (int16_t)(ax_base ? (ax_base + dir - 3) : 0);
++            int16_t ay = (int16_t)(ay_base ? (ay_base + fr) : 0);
++            q[4] = (uint8_t)(w & 0xFF); q[5] = (uint8_t)(w >> 8);
++            q[6] = (uint8_t)(h & 0xFF); q[7] = (uint8_t)(h >> 8);
++            q[8] = (uint8_t)(ox & 0xFF); q[9] = (uint8_t)((ox >> 8) & 0xFF);
++            q[10] = (uint8_t)(oy & 0xFF); q[11] = (uint8_t)((oy >> 8) & 0xFF);
++            q[12] = (uint8_t)(ax & 0xFF); q[13] = (uint8_t)((ax >> 8) & 0xFF);
++            q[14] = (uint8_t)(ay & 0xFF); q[15] = (uint8_t)((ay >> 8) & 0xFF);
++            pos += 16;
++        }
++    }
++    FILE *f = fopen(p_rspr, "wb");
++    if (!f) { perror(p_rspr); exit(2); }
++    fwrite(b, 1, pos, f);
++    fclose(f);
++}
++
+ static void make_sprite(const char *dir, const char *name, int w, int h, uint8_t c) {
+     char p1[512], p2[512];
+     snprintf(p1, sizeof p1, "%s/sprites/%s.rspr", dir, name);
+@@ -329,6 +368,65 @@ int main(void) {
+     CHECK(found_501 == 1 && resident_icons == 2,
+           "AG-NM-05: ICON_CACHE loads real 24x24 icon PNG (501) and caches missing icon fallback");
+ 
++    /* 7. AG-OM-04 (N2): Headgear & weapon overlays with .act-anchor synchronization across all 8 directions. */
++    make_8dir_overlay(root, "headgear_2220", 6, 6, 3, 6, 2, -14, 240, 200, 40);
++    make_8dir_overlay(root, "weapon_1101", 8, 8, 4, 4, 0, 0, 40, 220, 240);
++    const Spr *hg = ensure_headgear_overlay(r, 2220);
++    const Spr *wp = ensure_weapon_overlay(r, RO_JOB_NOVICE, 1101);
++    CHECK(hg != NULL && hg->tex.px != NULL && r->head_ov_loads == 1 &&
++          wp != NULL && wp->tex.px != NULL && r->weap_ov_loads == 1,
++          "AG-OM-04: headgear_2220 and weapon_1101 overlays load once into single slots");
++
++    /* Verify .act anchor math, frame sync, and 8-direction weapon Z-order across all 8 facings (0..7). */
++    const Spr *bspr = &r->spr[SPR_BODY];
++    int all8_ok = 1;
++    uint16_t col_body = bspr->tex.px[0];
++    uint16_t col_hg = hg->tex.px[0];
++    uint16_t col_wp = wp->tex.px[0];
++    for (int f = 0; f < 8; f++) {
++        /* Idle (group 0) and Walk (group 1) */
++        const SprFrame *bf0 = spr_frame(bspr, 0, f, 0);
++        const SprFrame *hgf0 = head_frame(hg, bspr, bf0, 0, f);
++        const SprFrame *wf0 = weapon_frame(wp, bspr, bf0, 0, f);
++        if (!bf0 || !hgf0 || !wf0) { all8_ok = 0; break; }
++        /* Check exact .act anchor delta formula on headgear and body-origin on weapon */
++        float hgx = 0, hgy = 0, wx = 0, wy = 0;
++        overlay_anchor_xy(320.0f, 240.0f, bf0, hgf0, 1, &hgx, &hgy);
++        overlay_anchor_xy(320.0f, 240.0f, bf0, wf0, 0, &wx, &wy);
++        if ((int)hgx != 320 + bf0->ax - hgf0->ax || (int)hgy != 240 + bf0->ay - hgf0->ay ||
++            (int)wx != 320 || (int)wy != 240) { all8_ok = 0; break; }
++        /* Render layered stack to r->scr and verify pixel-exact Z-order & anchor placement */
++        memset(r->fb, 0, (size_t)RO_SCREEN_W * RO_SCREEN_H * sizeof *r->fb);
++        int wb = weapon_behind_body(f, 0);
++        if (wb) draw_frame(r, wp, wf0, wx, wy);
++        draw_frame(r, bspr, bf0, 320.0f, 240.0f);
++        draw_frame(r, hg, hgf0, hgx, hgy);
++        if (!wb) draw_frame(r, wp, wf0, wx, wy);
++        int hx_px = (int)floorf(hgx - hgf0->ox) + 1;
++        int hy_px = (int)floorf(hgy - hgf0->oy) + 1;
++        if (r->fb[hy_px * RO_SCREEN_W + hx_px] != col_hg) { all8_ok = 0; break; }
++        /* At center (320, 240): South (f=0, RD=0) -> weapon in front; North (f=2, RD=4) -> body in front */
++        uint16_t center_px = r->fb[240 * RO_SCREEN_W + 320];
++        if (f == 0 && center_px != col_wp) { all8_ok = 0; break; }
++        if (f == 2 && center_px != col_body) { all8_ok = 0; break; }
++        /* Attacking (group 10) always draws weapon in front even when facing North (f=2) */
++        if (weapon_behind_body(f, 10) != 0) { all8_ok = 0; break; }
++        /* Repeat lookup does 0 reloads */
++        if (ensure_headgear_overlay(r, 2220) != hg || ensure_weapon_overlay(r, RO_JOB_NOVICE, 1101) != wp) {
++            all8_ok = 0; break;
++        }
++    }
++    CHECK(all8_ok && r->head_ov_loads == 1 && r->weap_ov_loads == 1,
++          "AG-OM-04: all 8 directions pass .act-anchor pixel alignment, Z-order & 0-reload cache");
++
++    /* Missing overlay is negative-cached; unequipping frees both overlay surfaces cleanly. */
++    CHECK(ensure_headgear_overlay(r, 9998) == NULL && r->head_ov_state == -1 &&
++          ensure_weapon_overlay(r, RO_JOB_NOVICE, 9997) == NULL && r->weap_ov_state == -1,
++          "AG-OM-04: missing headgear/weapon overlays negative-cached cleanly");
++    CHECK(ensure_headgear_overlay(r, 0) == NULL && r->head_ov_spr.tex.px == NULL &&
++          ensure_weapon_overlay(r, RO_JOB_NOVICE, 0) == NULL && r->weap_ov_spr.tex.px == NULL,
++          "AG-OM-04: unequipping frees headgear and weapon overlay textures cleanly");
++
+     ro_render_free(r);
+     ro_db_reset();
+     printf("RENDER MEM: %d/%d checks passed\n", checks - fails, checks);

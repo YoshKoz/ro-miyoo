@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+REPO="${RO_REPO:-$HOME/projects/ro-miyoo-roadmap}"
+BASE="${RO_STEP1_BASE:?Run via run-all.sh}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+[[ -S "$BASE/run/ollama.sock" ]] || { echo 'BLOCKED: gateway not running'; exit 11; }
+[[ -d "$REPO/.git" ]] || { echo 'BLOCKED: repository missing'; exit 11; }
+[[ ! -e "$BASE/aider-smoke" ]] || { echo 'BLOCKED: work copy already exists'; exit 11; }
+# Host Git only handles the trusted original checkout, before any AI is run.
+git clone --no-local "$REPO" "$BASE/aider-smoke"
+git -C "$BASE/aider-smoke" remote remove origin || true
+# IMPORTANT: delete .git ONLY inside this newly created throwaway clone. The agent never sees Git metadata.
+[[ -d "$BASE/aider-smoke/.git" ]] || { echo 'BLOCKED: clone has no git metadata'; exit 11; }
+rm -rf -- "$BASE/aider-smoke/.git"
+cat > "$BASE/step1-message.txt" <<'PROMPT'
+Read AGENTS.md and docs/toolchain-startup-recovery.md. Explain the currently allowed PKG-007 host scope in three concise Dutch bullets. Do not edit any file; do not propose device/SSH tests. No tool use is needed.
+PROMPT
+# Keep the immutable manifest OUTSIDE worker's mount. Check modes and reject symlinks/special files too.
+python3 "$HERE/snapshot.py" "$BASE/aider-smoke" "$BASE/before.json"
+COMMON=(--rm --network=none --userns=keep-id --user "$(id -u):$(id -g)" \
+ --cap-drop=ALL --security-opt=no-new-privileges --read-only --memory=6g \
+ --tmpfs /tmp:rw,nosuid,nodev,size=512m --pids-limit=128 \
+ -e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache \
+ -e OLLAMA_API_BASE=http://127.0.0.1:11434 \
+ -e AIDER_ANALYTICS_DISABLE=true \
+ -v "$BASE/aider-smoke:/work:rw" -v "$BASE/step1-message.txt:/step1-message.txt:ro" \
+ -v "$BASE/run:/run/llm:ro" -v "$HERE/model-settings.yml:/model-settings.yml:ro")
+podman run -i "${COMMON[@]}" -w /work --entrypoint /bin/bash ro-g14-aider:step1 -s <<'INSIDE_AIDER'
+set -euo pipefail
+[[ ! -e /work/.git ]] || { echo 'FAIL: .git visible to worker'; exit 7; }
+socat TCP-LISTEN:11434,bind=127.0.0.1,reuseaddr,fork UNIX-CONNECT:/run/llm/ollama.sock &
+relay_pid=$!
+trap 'kill "$relay_pid" 2>/dev/null || true' EXIT
+for i in 1 2 3 4 5; do
+  if curl -fsS --max-time 3 http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+curl -fsS --max-time 5 http://127.0.0.1:11434/api/tags >/dev/null
+# Aider sees zero Git metadata; no git commands in worker or on AI-touched directory afterwards.
+timeout --signal=TERM --kill-after=15s 15m aider \
+ --model ollama_chat/qwen2.5-coder:14b \
+ --config /dev/null --model-settings-file /model-settings.yml \
+ --no-git --yes-always --no-auto-commits --no-dirty-commits \
+ --no-auto-lint --no-auto-test --no-gitignore --no-check-update --analytics-disable \
+ --no-suggest-shell-commands --edit-format diff --map-tokens 0 --no-stream \
+ --chat-history-file /tmp/aider-chat-history.md --input-history-file /tmp/aider-input-history \
+ --llm-history-file /tmp/aider-llm-history \
+ --read AGENTS.md --read docs/toolchain-startup-recovery.md \
+ --message-file /step1-message.txt
+INSIDE_AIDER
+python3 "$HERE/snapshot.py" "$BASE/aider-smoke" "$BASE/after.json"
+python3 "$HERE/snapshot.py" --compare "$BASE/before.json" "$BASE/after.json"
+echo 'PASS: Aider inference completed, no files/symlinks/modes changed'

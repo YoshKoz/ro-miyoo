@@ -1,0 +1,135 @@
+diff --git a/engine/audio.c b/engine/audio.c
+index d7e269c59dd3102e71e0b5ef3668182a969644f5..a23bc957b9bb0ffaf68aee39efab79a4e38e0e15 100644
+--- a/engine/audio.c
++++ b/engine/audio.c
+@@ -6,7 +6,7 @@
+ #include <stdio.h>
+ #include <string.h>
+ 
+-#define SFX_CACHE 32
++#define SFX_CACHE 48
+ #define MUSIC_VOLUME 64              /* of MIX_MAX_VOLUME (128): BGM under the effects, as in the client's default */
+ #define SFX_VOLUME 96                /* below full: overlapping hits clipped at 128 (host capture peaked at 32768) */
+ 
+@@ -78,6 +78,13 @@ void ro_audio_sfx_name(const RoSfx *e, char *out, int n) {
+     case RO_SFX_HEAL: snprintf(out, (size_t)n, "_heal_effect"); break;
+     case RO_SFX_LEVELUP: snprintf(out, (size_t)n, "levelup"); break;
+     case RO_SFX_WARP: snprintf(out, (size_t)n, "ef_portal"); break;
++    case RO_SFX_JOBCHANGE: snprintf(out, (size_t)n, "joblevelup"); break;
++    case RO_SFX_REFINE_OK: snprintf(out, (size_t)n, "bs_refine_success"); break;
++    case RO_SFX_REFINE_FAIL: snprintf(out, (size_t)n, "bs_refine_failed"); break;
++    case RO_SFX_CARD: snprintf(out, (size_t)n, "ef_coin1"); break;
++    case RO_SFX_SKILL_CAST: snprintf(out, (size_t)n, "ef_beginspell"); break;
++    case RO_SFX_SKILL_BUFF: snprintf(out, (size_t)n, "_heal_effect"); break;
++    case RO_SFX_PICKUP: snprintf(out, (size_t)n, "ef_coin1"); break;
+     default: if (n > 0) out[0] = 0; break;
+     }
+ }
+@@ -98,12 +105,30 @@ static Mix_Chunk *chunk(const char *name) {
+     return free_slot->c;
+ }
+ 
++/* Fallback wav already present in base assets/wav/ when a dedicated optional wav is not staged. */
++static const char *sfx_fallback(int kind) {
++    switch (kind) {
++    case RO_SFX_JOBCHANGE:
++    case RO_SFX_REFINE_OK:   return "levelup";
++    case RO_SFX_REFINE_FAIL:
++    case RO_SFX_PICKUP:      return "_hit_dagger";
++    case RO_SFX_CARD:
++    case RO_SFX_SKILL_BUFF:  return "_heal_effect";
++    case RO_SFX_SKILL_CAST:  return "ef_bash";
++    default:                 return NULL;
++    }
++}
++
+ void ro_audio_events(RoWorld *w) {
+     if (g_on)
+         for (int i = 0; i < w->n_sfx; i++) {
+             char name[48];
+             ro_audio_sfx_name(&w->sfx[i], name, sizeof name);
+             Mix_Chunk *c = name[0] ? chunk(name) : NULL;
++            if (!c) {
++                const char *fb = sfx_fallback(w->sfx[i].kind);
++                if (fb) c = chunk(fb);
++            }
+             if (c) Mix_PlayChannel(-1, c, 0);
+         }
+     w->n_sfx = 0;
+diff --git a/engine/core.c b/engine/core.c
+index 37eb4dda391432c3ecaa4f0bb2810317570f8e72..784024e9c6f9b3b030820fb5718d23ef8ab256f6 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -2551,7 +2551,7 @@ int ro_refine_equip(RoWorld *w, int slot) {
+         int rate = ro_refine_success_rate(wlv, target);
+         if (ro_rand_range(w, 0, 99) < rate) {
+             p->refine_weapon = target;
+-            sfx(w, RO_SFX_LEVELUP, 0);
++            sfx(w, RO_SFX_REFINE_OK, 0);
+             ro_msg(w, "Refined %s to +%d!", ro_item_def(p->equip_weapon)->name, p->refine_weapon);
+             return 1;
+         } else {
+@@ -2561,6 +2561,7 @@ int ro_refine_equip(RoWorld *w, int slot) {
+             p->card_weapon = 0;
+             p->quicken_t = 0;
+             ro_recalc_stats(p);
++            sfx(w, RO_SFX_REFINE_FAIL, 0);
+             ro_msg(w, "Refinement failed! Weapon broke.");
+             return -1;
+         }
+@@ -2573,7 +2574,7 @@ int ro_refine_equip(RoWorld *w, int slot) {
+         int rate = ro_refine_success_rate(0, target);
+         if (ro_rand_range(w, 0, 99) < rate) {
+             p->refine_armor = target;
+-            sfx(w, RO_SFX_LEVELUP, 0);
++            sfx(w, RO_SFX_REFINE_OK, 0);
+             ro_msg(w, "Refined %s to +%d!", ro_item_def(p->equip_armor)->name, p->refine_armor);
+             return 1;
+         } else {
+@@ -2584,6 +2585,7 @@ int ro_refine_equip(RoWorld *w, int slot) {
+                            ro_item_armor_def(p->equip_garment) + ro_item_armor_def(p->equip_foot) +
+                            ro_item_armor_def(p->equip_acc);
+             ro_recalc_stats(p);
++            sfx(w, RO_SFX_REFINE_FAIL, 0);
+             ro_msg(w, "Refinement failed! Armor broke.");
+             return -1;
+         }
+@@ -2612,6 +2614,7 @@ int ro_compound_card(RoWorld *w, int card_id) {
+         ro_inv_take(p, card_id);
+         p->card_weapon = card_id;
+         ro_recalc_stats(p);
++        sfx(w, RO_SFX_CARD, 0);
+         ro_msg(w, "Compounded %s into %s!", ro_item_def(card_id)->name, ro_item_def(p->equip_weapon)->name);
+         return 1;
+     }
+@@ -2621,6 +2624,7 @@ int ro_compound_card(RoWorld *w, int card_id) {
+         ro_inv_take(p, card_id);
+         p->card_armor = card_id;
+         ro_recalc_stats(p);
++        sfx(w, RO_SFX_CARD, 0);
+         ro_msg(w, "Compounded %s into %s!", ro_item_def(card_id)->name, ro_item_def(p->equip_armor)->name);
+         return 1;
+     }
+@@ -5902,7 +5906,7 @@ int ro_job_change(RoWorld *w, int target_job) {
+     ro_recalc_stats(p);
+     p->hp = p->max_hp;
+     p->sp = p->max_sp;
+-    sfx(w, RO_SFX_LEVELUP, 0);
++    sfx(w, RO_SFX_JOBCHANGE, 0);
+     ro_msg(w, "Job changed to %s!", ro_job_name((RoJobId)target_job));
+     return 1;
+ }
+diff --git a/engine/core.h b/engine/core.h
+index f101b4cd47ea12cb66eb5d3aec390bf7f41d3580..bb509146b322da652219abdbfb5663e8130f12b7 100644
+--- a/engine/core.h
++++ b/engine/core.h
+@@ -370,7 +370,8 @@ typedef struct { RVec2 pos; int value, kind, t; } RoDmgPop;
+ 
+ /* Sound events the simulation raises; the platform layer (engine/audio.c) maps them to the client's wav files. */
+ enum { RO_SFX_SWING = 0, RO_SFX_HIT, RO_SFX_BASH, RO_SFX_MON_ATTACK, RO_SFX_MON_DAMAGE, RO_SFX_MON_DIE, RO_SFX_HEAL,
+-       RO_SFX_LEVELUP, RO_SFX_WARP, RO_SFX_COUNT };
++       RO_SFX_LEVELUP, RO_SFX_WARP, RO_SFX_JOBCHANGE, RO_SFX_REFINE_OK, RO_SFX_REFINE_FAIL,
++       RO_SFX_CARD, RO_SFX_SKILL_CAST, RO_SFX_SKILL_BUFF, RO_SFX_PICKUP, RO_SFX_COUNT };
+ #define RO_MAX_SFX 16
+ typedef struct { int kind; int mon_type; } RoSfx;     /* mon_type: monster definition for the RO_SFX_MON_* kinds */
+ 

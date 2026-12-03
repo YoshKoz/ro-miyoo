@@ -1,0 +1,15 @@
+[
+  {
+    "id": "startup-swift-inkling",
+    "phase": "local",
+    "files": ["tools/atlas_graph.py"],
+    "test": "tools/test_atlas_graph.py",
+    "goal": "Restore reading the map dictionary from the supplied catalog. Preserve validation and directed graph calculation. This is a startup exercise on an isolated copy of the real module.",
+    "smoke": true
+  },
+  {
+    "id": "startup-next-task",
+    "phase": "local",
+    "test": "tools/test_mapcheck_reachability.py"
+  }
+]

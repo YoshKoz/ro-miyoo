@@ -1,0 +1,271 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 809e78ff7498e7a2a5c2f076705e36633b4ca252..ceef925640fcfdcb934a77aa0ffb9a33288523d7 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -5,6 +5,8 @@
+ You are working on **RO Miyoo**, an offline single-player C99 Ragnarok Online game for the **Miyoo Mini Plus (Onion OS)**.
+ Keep your workflow simple, clean, and strictly scoped.
+ 
++**Current task queue:** follow the coordinated cards/claims in BOARD.md and SAMENWERKING.md. The checked feature roadmap below records the implemented baseline; do not restart completed work from an old handoff.
++
+ ## 1. Core Technical Constraints (Never Break These)
+ - **Language & Rendering:** Pure C99, software rendering (640x480 RGB565), no OpenGL, no external server or database.
+ - **Hardware Budget:** Target ~60 FPS and keep peak memory well below **48 MB** on the Miyoo Mini Plus (ARMv7 Cortex-A7).
+@@ -19,7 +21,8 @@ Keep your workflow simple, clean, and strictly scoped.
+ 4. **Verify your work** before finishing:
+    - Always run: `bash build.sh test` (must pass with 0 errors and 0 compiler warnings).
+    - If SDL2 dev libraries are installed on the host, also run: `bash tools/hostcheck.sh`.
+-   - Update `CHANGELOG.md` with a short, factual bullet point of what changed.
++   - For changes to `tools/ro_db.py` or `tools/ro_mob_scan.py`, also run `tools/test_ro_db_pipeline.py` normally and with `-O`, using the existing converter interpreter with PyYAML (`/usr/bin/python3` on the validated WSL host). Missing coverage/dependencies are BLOCKED, not PASS; do not install automatically without existing owner authorization.
++   - Update `CHANGELOG.md` with a short, factual bullet point of what changed. Only the assigned integrator edits shared instructions/changelog/BOARD; another agent supplies a proposal. After every package record actual tests, remaining work, exact file ownership and next step in the current collaboration handoff. Mark review before merge and Done only after accepted merge.
+ 5. **Report to Yoshi in plain language** (see Section 4).
+ 
+ ## 3. Active Roadmap (Work Top-to-Bottom)
+diff --git a/BOARD.md b/BOARD.md
+index 464d74b8e768ffd21dabf83e2982426ef1df73b3..c5905ec3ac7f44c714c3a77df5cc4aa6d7d7c6ef 100644
+--- a/BOARD.md
++++ b/BOARD.md
+@@ -6,28 +6,29 @@ How to claim and finish work: [board/README.md](board/README.md).
+ 
+ | Ready | Claimed | In review | Blocked | Backlog | Done |
+ |---|---|---|---|---|---|
+-| 0 | 1 | 0 | 7 | 1 | 24 |
++| 0 | 0 | 1 | 8 | 1 | 24 |
+ 
+ ## Ready - unclaimed (0)
+ 
+ _Nothing here._
+ 
+-## Claimed (1)
++## Claimed (0)
++
++_Nothing here._
++
++## In review (1)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+ | PIPE-032 | Integrate the scanner with the database conversion pipeline | evidence | M2 | normal | codex-resume-20261120 | UI-031 |
+ 
+-## In review (0)
+-
+-_Nothing here._
+-
+-## Blocked (7)
++## Blocked (8)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+ | DEV-004 | M03 physical - confirm field combat by hand _(waits on: owner hand-play on the device)_ | device | M4 | high | YoshKoz | - |
+ | DEV-005 | M04 physical - complete the save and reload comparison _(waits on: owner hand-play on the device)_ | device | M3 | high | YoshKoz | - |
++| PKG-034 | Build current accepted main with the existing pinned Miyoo SDK _(waits on: effective WSL crosscompiler, sysroot and SDL archive absent; requires an existing pinned-SDK build host)_ | packaging | M0 | high | unclaimed | PIPE-032 |
+ | QA-001 | Measure shop transactions S01-S07 and record the result _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M5 | high | unclaimed | PKG-007, QA-017 |
+ | DEV-006 | M06 physical - repeated launch and quit through Onion _(waits on: owner hand-play on the device)_ | device | M6 | normal | YoshKoz | - |
+ | ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(waits on: current Miyoo memory and camera acceptance for the new scenery build)_ | rendering | M6 | normal | PR-42 | - |
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 07b8d520b144389e748f72ea9921a41122c5359f..e3067931221f591b6863c9fc385e4c562d669341 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,11 @@
+ 
+ Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
+ 
++## 2026-11-20 — PIPE-032 scanner integration (review)
++- Cross-check converter spawn IDs/amounts through the standalone scanner and reject inconsistent or out-of-range records before output writes; absent scripts get a labelled four-mob catalogue only.
++- Preserve valid conversion bytes: 20 outputs across 14 synthetic maps match the previous converter. Ten converter tests pass normally/-O; existing 14-map content and strict GCC/Clang host checks pass. Fresh full client/rAthena conversion is not claimed.
++- Require converter regressions for future converter/scanner changes and keep task/overlap instructions current; no new build dependency installation.
++
+ ## 2026-11-20 — Host tooling, screenshot and Status follow-up (merged #94)
+ - Scanner/input safety work QA-019..028 merged in #90/#91; review status now precedes Done.
+ - Add 21-job boundary coverage, offline font fallback and still-capture transition regression tests; normal realtime fade remains.
+diff --git a/board/cards/PIPE-032-host-closeout.md b/board/cards/PIPE-032-host-closeout.md
+index 160e3e354fd789e70c0f8b7caeec8739feea6de7..868136829347813fca3f78057c04e1f7bd9ffd38 100644
+--- a/board/cards/PIPE-032-host-closeout.md
++++ b/board/cards/PIPE-032-host-closeout.md
+@@ -4,12 +4,11 @@ title: Integrate the scanner with the database conversion pipeline
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: claimed
++status: review
+ owner: codex-resume-20261120
+ gate: automated
+-claimed-at: 2026-11-20
+ depends-on: [UI-031]
+-evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md, playtest-results/2026-11-20-pipe032/RESULTS.md]
+ updated: 2026-11-20
+ ---
+ 
+@@ -19,9 +18,9 @@ Remaining WP-B01 wiring. De eerdere snelle overdracht is hervat door Yoshi; dit
+ 
+ ## Acceptance criteria
+ 
+-- [ ] ro_mob_scan is actually used by ro_db.py/ro_assets.sh; selected IDs and per-map amounts agree.
+-- [ ] Missing NPC scripts get an explicitly labelled four-mob catalogue fallback, not invented world spawns; inconsistent/corrupt input fails.
+-- [ ] Synthetic multi-map, missing-input and mismatch CLI regressions; 14-map content recheck where owned inputs exist.
++- [x] ro_mob_scan is actually used by ro_db.py/ro_assets.sh; selected IDs and per-map amounts agree.
++- [x] Missing NPC scripts get an explicitly labelled four-mob catalogue fallback, not invented world spawns; inconsistent/corrupt input fails.
++- [x] Synthetic multi-map, missing-input and mismatch CLI regressions; 14-map content recheck where owned inputs exist.
+ 
+ ## Touch points
+ 
+@@ -33,3 +32,7 @@ Remaining WP-B01 wiring. De eerdere snelle overdracht is hervat door Yoshi; dit
+ ## Reservering hervatting
+ 
+ Codex-sessie codex-resume-20261120; bevestiging issue #92. Basis gelezen main 7d5e55a9eb1a1ca56359bdc327f181a7234b5867. Eigen branch feat/pipe032-scanner-db en werkmap /home/g14/pipe032-validation. Exclusief tools/ro_db.py, nieuw tools/test_ro_db_pipeline.py, deze kaart/eigen bewijs en gedeelde integrator-documenten achtereenvolgens. Geen wijzigingen aan core/renderer of primaire repositories. Eerst reproducerende tests, dan implementatie, normale/-O conversietests, strikte hostsuites en relevante contentcontrole.
++
++## Implementatie en bewijs
++
++Scanner is via ro_db.py gekoppeld (ro_assets.sh riep die converter al aan). Tien tests normaal/-O PASS, 20 geldige synthetische outputs byte-identiek, bestaande echte content199/199 en strikte GCC/Clang/hostcheck PASS. Volledige GRF/rAthena-herconversie niet uitgevoerd; geen nieuwe clientdata toegevoegd. Nog review tot daadwerkelijke merge.
+diff --git a/docs/OPENSTAAND.md b/docs/OPENSTAAND.md
+index 61478e57f852fe6ee49e6487a4aad6885c1dc101..c7e70c2bf2607fb20ac502adf21c155bce52f84c 100644
+--- a/docs/OPENSTAAND.md
++++ b/docs/OPENSTAAND.md
+@@ -5,7 +5,7 @@ Stand 20 november 2026. Gelezen basis-main `7d5e55a9eb1a1ca56359bdc327f181a7234b
+ ## Waar staan we richting een stabiele eerste Miyoo-versie?
+ 
+ 1. **Hostbasis van de veertien-kaartenslice: geaccepteerd.** PR #86, #88, #90, #91 en nu [#94](https://github.com/YoshKoz/ro-miyoo/pull/94) zijn gemerged. Game/core/jobroute/save/content/UI zijn op Linux getest. De tien QA-pakketten en aanvullende hostreparaties zijn af; dit is geen volledige RO-port of apparaatacceptatie.
+-2. **Nu actief: PIPE-032.** De bestaande spawn-afhankelijke monsterselectie koppelen aan de standalone scanner, hoeveelheden controleren en alleen bij volledig ontbrekende scripts een gelabelde catalogusfallback gebruiken. Geen fictieve wereldspawns. Codex is eigenaar.
++2. **PIPE-032: implementatie klaar, in review.** De bestaande spawn-afhankelijke monsterselectie is nu gekoppeld aan de standalone scanner, met hoeveelheids-/bereikcontrole en een gelabelde catalogusfallback bij volledig ontbrekende scripts. Geen fictieve wereldspawns. Codex is eigenaar.
+ 3. **Daarna: resterende assets/camerapresentatie.** VIS-033/WP-B09 betreft grote gebouwbillboards bij gedraaide camera. WP-B06/WP-B07 betreft class-/headgear-/drop-art. Voor een tweede regio geldt CNT-011/WP-B10. Begin elk nieuw pakket met een concrete kaart/bestandsreservering en verifieer eigen broninputs; geen nieuwe Gravity-bestanden committen.
+ 4. **Actuele targetbuild en installatiepakket.** Gebruik de vastgepinde bestaande Miyoo-toolchain en juiste SDL-backend op de daarvoor geschikte host. Deze WSL-sessie heeft geen aangetroffen crosscompiler; er is niets geïnstalleerd. Geen ARM- of package-PASS claimen uit een hostbuild.
+ 5. **Apparaatproeven.** QA-001 echte shops, QA-002/ENG-012 drie kaarten × acht hoeken en geheugen; daarna Yoshi's DEV-004/005/006 voor vechten, save/reload en vijf Onion-cycli. Apparaatwerk blijft uitgesteld totdat de aangewezen apparaatfase hervat en het doel bereikbaar is.
+@@ -58,3 +58,9 @@ De bekende eigen font is via `FONT="$PWD/data/raw/fonts/malgun.ttf" bash build.s
+ - **Actions:** beschikbaar runnerbudget, daarna actuele workflows laten uitvoeren. Geen billingwijziging/checkbypass; lokale PASS en ontbrekende CI apart melden. Actions-budget is geen AI-tokenteller.
+ 
+ Na elk pakket: actueel head/mergebewijs, wat veranderde, daadwerkelijke tests, resterende punten en volgende eigenaar opnemen in kaart, changelog en deze overdracht. Status Review vóór merge, Done ná acceptatie/merge. De andere AI leest altijd eerst SAMENWERKING.md op main en de actuele reserveringen in #92.
++
++## PIPE-032 reviewbewijs en vervolg
++
++Zie [PIPE-032-dossier](../playtest-results/2026-11-20-pipe032/RESULTS.md). Tien tests normaal/-O, twintig byte-identieke oude/nieuwe outputs voor veertien synthetische kaarten en bestaande content199/199 plus strikte hostchecks zijn PASS. De volledige oorspronkelijke client/rAthena-herconversie is niet uitgevoerd; dat niet verwarren met de echte preconverted-contentrecheck. Regressiecommando's: `/usr/bin/python3 tools/test_ro_db_pipeline.py` en dezelfde met `-O`, met reeds aanwezige PyYAML. Geen nieuwe venv/modelconfig of dependencyinstallatie.
++
++PIPE-032 blijft review tot merge. Daarna volgt PKG-034: bouw actuele main op een host met bestaande vastgepinde Miyoo-SDK/SDL; de effectieve lokale compiler/sysroot/SDL zijn hier niet beschikbaar (zie preflight in dit dossier). De SDK niet opnieuw herstellen op een host waar PKG-007 hem al heeft bewezen; wel de huidige bronbuild en packagehash opnieuw vastleggen. Geen deployment/release of fysieke waarneming uit een hostbuild afleiden. VIS-033 en verdere class-/drop-art/regio blijven apart te reserveren.
+diff --git a/docs/SAMENWERKING.md b/docs/SAMENWERKING.md
+index 258c8888a71705f9450b86f497583610f5702973..8d28f8d850bd50070bdd248dee281dafce2cdf17 100644
+--- a/docs/SAMENWERKING.md
++++ b/docs/SAMENWERKING.md
+@@ -8,7 +8,7 @@ Dit is het enige startpunt voor samenwerking op YoshKoz/ro-miyoo. Lees het bij e
+ 
+ Yoshi heeft Codex expliciet opdracht gegeven de eerdere overdracht te hervatten, na eindcontrole naar main te mergen en door te gaan. **PR #94 is nu gemerged en hostgeaccepteerd.** De ontbrekende ronde na UI-031 is uitgevoerd: GCC/Clang, echte UI32/32, afzonderlijk 8/8 synthetische goldens per compiler en de overige gerichte hostchecks PASS zonder baselinewijzigingen. Bewijs: [definitieve PR94-acceptatie](../playtest-results/2026-11-20-pr94-final/RESULTS.md). Geen device-/Windows-/Actions-PASS uit die cijfers afleiden.
+ 
+-**Actief: PIPE-032, eigenaar codex-resume-20261120.** Branch `feat/pipe032-scanner-db`, eigen werkmap `/home/g14/pipe032-validation`. Reservering en actuele voortgang: [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92), kaart in `board/cards/`. Exclusief `tools/ro_db.py`, nieuw `tools/test_ro_db_pipeline.py` en eigen kaart/bewijs; gedeelde documentatie schrijft alleen Codex als integrator achtereenvolgens. Andere AI start dit pakket of deze bestanden niet opnieuw.
++**PIPE-032: implementatie getest, in review; eigenaar codex-resume-20261120 tot merge.** Branch `feat/pipe032-scanner-db`, eigen werkmap `/home/g14/pipe032-validation`. Reservering en actuele voortgang: [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92), kaart in `board/cards/`. Exclusief `tools/ro_db.py`, nieuw `tools/test_ro_db_pipeline.py` en eigen kaart/bewijs; gedeelde documentatie schrijft alleen Codex als integrator achtereenvolgens. Andere AI start dit pakket of deze bestanden niet opnieuw.
+ 
+ Lees [OPENSTAAND.md](OPENSTAAND.md) voor het actuele stappenplan. Een andere AI kan afzonderlijk de Windowsmelding in #84/#93 op raw bewijs toetsen na een zichtbare, niet-overlappende reservering. De voorstellen in #93 om QA-019 of PR #86 opnieuw te starten zijn achterhaald. Eerdere "Codex stopt"-overdrachtsinstructies zijn door Yoshi's hervattingsopdracht vervangen.
+ 
+diff --git a/docs/instructions-track-b.md b/docs/instructions-track-b.md
+index 23a4bc01363fb508aace9deefd013ff30f586c9a..217e13190164b9f6b97f43ab1e1582455e060442 100644
+--- a/docs/instructions-track-b.md
++++ b/docs/instructions-track-b.md
+@@ -4,6 +4,8 @@
+ 
+ Dit bestand bevat de directe instructies en het exacte C API-contract waarmee jij (**AI-2 / Track B**) jouw 10 werkpakketten (`WP-B01` t/m `WP-B10`) kunt bouwen met expliciete bestandsgrenzen tegenover **Track A (`WP-A01` t/m `WP-A10`)**.
+ 
++**Actuele status:** dit is de technische pakketspecificatie, niet de live taakclaim. PR #94 heeft de resterende job-statbonusweergave afgerond. PIPE-032/ro_db.py-scannerkoppeling staat nu in review; volg kaart/actuele main-startpagina, niet oude chatvoorstellen. Andere AI bewerkt de actieve PIPE-032-bestanden of gedeelde docs niet gelijktijdig. API-voorbeelden hieronder zijn historisch; huidige core.h/ro_jobs.h zijn leidend (alle 21 jobs, Super Novice tot JLv99).
++
+ ---
+ 
+ ## 1. Bestandsdomein en verplichte overdracht
+@@ -27,7 +29,7 @@ Track A heeft in `engine/core.h` en `engine/ro_jobs.h` de volgende velden en fun
+ ### 2.1 `RoPlayer` velden (`w->player`)
+ ```c
+ int job_id;            /* RoJobId (RO_JOB_NOVICE=0, RO_JOB_SWORDMAN=1, ..., RO_JOB_KNIGHT=7, etc.) */
+-int job_level;         /* 1..10 voor Novice, 1..50 voor 1st/2nd jobs */
++int job_level;         /* 1..10 voor Novice, 1..50 voor 1st/2nd jobs; Super Novice 1..99 */
+ int job_exp;           /* huidige Job EXP */
+ int job_exp_next;      /* benodigde Job EXP voor volgend Job Level */
+ int bash_lv;           /* geleerd SM_BASH level (0..10) */
+diff --git a/docs/progress.md b/docs/progress.md
+index 188677cefe0e8ff74924c7f495a35dff4dcd027e..93055b66ac6b82ec2c6ca59a28877e85c115c01f 100644
+--- a/docs/progress.md
++++ b/docs/progress.md
+@@ -4,7 +4,7 @@
+ 
+ De veertien-kaartenslice is hostgetest en PR #94 is na de volledige aanvullende eindronde gemerged. GCC/Clang standaard/hostcheck/content/shops/echte UI en de afzonderlijke acht synthetische goldenbeelden per compiler slagen. De baanbonussen, offline-fontterugval en schermafdrukreparatie zijn daarmee hostgeaccepteerd. Zie [het definitieve dossier](../playtest-results/2026-11-20-pr94-final/RESULTS.md) voor bronhashes, ruwe exits en precieze scopes.
+ 
+-Actief is nu PIPE-032 (scanner → databasepijplijn), eigenaar codex-resume-20261120. Vervolgens blijven asset-/camerawerk en de actuele package/apparaatacceptatie over. Novice→Swordman→Knight en save/load zijn hostbewezen; een vrije skillboom/alle class-art/volledige wereldinrichting zijn daarmee niet af. Windows-, CI- en fysieke acceptatie blijven afzonderlijk. Volg [SAMENWERKING](SAMENWERKING.md) en [OPENSTAAND](OPENSTAAND.md); de onderstaande oude standen zijn historische context.
++PIPE-032 (scanner → databasepijplijn) is nu geïmplementeerd en getest, in review bij codex-resume-20261120 tot merge. Vervolgens blijven asset-/camerawerk en de actuele package/apparaatacceptatie over. Novice→Swordman→Knight en save/load zijn hostbewezen; een vrije skillboom/alle class-art/volledige wereldinrichting zijn daarmee niet af. Windows-, CI- en fysieke acceptatie blijven afzonderlijk. Volg [SAMENWERKING](SAMENWERKING.md) en [OPENSTAAND](OPENSTAAND.md); de onderstaande oude standen zijn historische context.
+ 
+ ## Historische stand — 2026-11-13
+ 
+diff --git a/docs/workpackages-plan.md b/docs/workpackages-plan.md
+index b967d0ffdb5e007a17458c7f2eb97f504c6050c1..2933fc58098067abc89fabb2877de1e266c9b63c 100644
+--- a/docs/workpackages-plan.md
++++ b/docs/workpackages-plan.md
+@@ -194,6 +194,8 @@ Alle 50 werkpakketten (`WP-A11` t/m `WP-A60`) blijven strikt binnen de bestandsg
+   3. Voeg extra tests toe aan `tools/test_mob_scan.py` voor multi-map filtering over alle 14 Prontera/Izlude-maps.
+ - **Bestanden:** `tools/ro_assets.sh`, `tools/ro_db.py`, `tools/ro_mob_scan.py`, `tools/test_mob_scan.py`.
+ 
++- **Huidige oplevering:** PIPE-032 is geïmplementeerd en in review; zie de actuele kaart en het dossier `playtest-results/2026-11-20-pipe032/`. Koppeling zit in ro_db.py, dat al door ro_assets.sh wordt aangeroepen. Vier-mob-fallback is uitsluitend catalogusmetadata zonder fictieve spawns. De tien normale/-O conversietests en twintig byte-identieke synthetische uitvoerbestanden zijn afzonderlijk van echte bestaande content199/199 getoetst.
++
+ #### `WP-B02` — `TASK-04` Verificatie: 14-Map Content & Warp-Graph Audit (`test_content.c`)
+ - **Doel:** Breid `engine/test_content.c` uit zodat alle geconverteerde kaarten, hun onderlinge warp-verbindingen, NPC-voetposities en monster-spawns automatisch worden gevalideerd.
+ - **Taken:**
+@@ -207,7 +209,7 @@ Alle 50 werkpakketten (`WP-A11` t/m `WP-A60`) blijven strikt binnen de bestandsg
+ - **Taken:**
+   1. Toon in de HUD en/of het Status-venster (`engine/ui.c`, `engine/render.c`) de huidige klassenaam via `ro_job_name((RoJobId)p->job_id)` (bijv. `Novice`, `Swordman`, `Knight`), het `Job Lv` + Job EXP-voortgang en de gedragen wapen/pantser-namen (`ro_item_def(p->equip_weapon)->name`).
+   2. Toon de job-level stat-bonussen (`+x` achter `STR`, `AGI`, `VIT`, `INT`, `DEX`, `LUK`) via `ro_job_bonus_stats`.
+-- **Opgeleverd (PR #80, engine + UI):** de HUD toont de klassenaam (`ro_job_name`) in plaats van een hardcoded `Novice`, en het Status-tabblad toont klasse, `Job Lv` + Job EXP-percentage, de zeven uitrustingsslots met hun refine-niveau, de gecompounde kaarten, de wapen-endow en de actieve status-effecten/sitting. De job-level stat-bonussen zaten al in de stats zelf (`ro_recalc_stats`); de statusregel `+x` per stat blijft Track B-werk (het paneel heeft geen ruimte voor twee kolommen bonussen).
++- **Opgeleverd (PR #80, engine + UI):** de HUD toont de klassenaam (`ro_job_name`) in plaats van een hardcoded `Novice`, en het Status-tabblad toont klasse, `Job Lv` + Job EXP-percentage, de zeven uitrustingsslots met hun refine-niveau, de gecompounde kaarten, de wapen-endow en de actieve status-effecten/sitting. De job-level stat-bonussen zaten al in de stats zelf (`ro_recalc_stats`); PR #94 heeft nu ook de zichtbare basiswaarde `(+jobbonus)` toegevoegd, met ruimte voor de statkosten en behoud van de Novice-opmaak. Dat bonusweergavepunt is afgerond, niet opnieuw implementeren.
+ 
+ - **Bestanden:** `engine/ui.h`, `engine/ui.c`, `engine/render.h`, `engine/render.c`.
+ 
+diff --git a/tools/ro_db.py b/tools/ro_db.py
+index dae11988cbdd49b08509ea85c2ee1dd5c38a60f9..686db7919ac9663c5da2333913b7d818919f830a 100644
+--- a/tools/ro_db.py
++++ b/tools/ro_db.py
+@@ -43,6 +43,8 @@ from pathlib import Path
+ 
+ import yaml
+ 
++from ro_mob_scan import collect_spawns
++
+ # src/map/mob.hpp @ 1ca3e77009
+ AI_MODE = {
+     "01": 0x81, "02": 0x83, "03": 0x1089, "04": 0x3885, "05": 0x2085, "06": 0, "07": 0x108B, "08": 0x7085,
+@@ -113,6 +115,35 @@ def parse_heal(script: str) -> tuple[int, int, int, int]:
+     return hp[0], hp[1], sp[0], sp[1]
+ 
+ 
++# Legacy CI sprite catalogue, never fabricated map spawns: Poring/Pupa/Lunatic/Drops.
++FALLBACK_MOB_IDS = (1002, 1008, 1063, 1113)
++
++
++def select_mob_ids(npc_files, maps, spawns, npc_tree_present):
++    """Cross-check scanner IDs/amounts against the converter before touching outputs."""
++    parsed = {}
++    for map_name in set(maps):
++        for row in spawns[map_name]:
++            if len(row) != 8 or any(type(v) is not int or not 0 <= v <= limit
++                                     for v, limit in zip(row, (65535,) * 6 + (4294967295,) * 2)):
++                raise SystemExit(f"invalid binary spawn fields for {map_name}")
++            key = (map_name, row[0])
++            parsed[key] = parsed.get(key, 0) + row[1]
++    if not npc_files:
++        if npc_tree_present or parsed:
++            raise SystemExit("NPC tree is empty or inconsistent; refusing catalogue fallback")
++        print("NPC scripts absent: four-mob catalogue fallback only; no map spawns invented", file=sys.stderr)
++        return list(FALLBACK_MOB_IDS)
++    if any(not path.is_file() for path in npc_files):
++        raise SystemExit("spawn input disappeared; refusing catalogue fallback")
++    report = collect_spawns(npc_files, set(maps), {})
++    scanned = {(m, mob_id): int(info["count"])
++               for m, mobs in report["maps"].items() for mob_id, info in mobs.items()}
++    if scanned != parsed:
++        raise SystemExit("scanner and converter spawn amounts disagree; refusing inconsistent output")
++    return [entry["id"] for entry in report["unique_mobs"]]
++
++
+ def main():
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+     ap.add_argument("--rathena", required=True, type=Path)
+@@ -175,7 +206,7 @@ def main():
+ 
+     # monsters used by the spawns
+     mob_db = {e["Id"]: e for f in find(a.rathena, "mob_db.yml") for e in load_yaml_body(f)}
+-    used_ids = sorted({s[0] for m in maps for s in spawns[m]})
++    used_ids = select_mob_ids(npc_files, maps, spawns, (a.rathena / "npc").exists())
+     mobs = []
+     for i in used_ids:
+         e = mob_db.get(i)

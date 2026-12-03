@@ -1,0 +1,178 @@
+--- a/tools/ro_npc_placements.py
++++ b/tools/ro_npc_placements.py
+@@ -1,103 +1,87 @@
+ #!/usr/bin/env python3
+-"""Repair known legacy NPC placements on matching client map layouts."""
+-import argparse
+-import hashlib
+-import os
+-import struct
+-import tempfile
++"""Repair legacy NPC placements and validate RINF shop layers."""
++import argparse, hashlib, os, struct, tempfile
+ from pathlib import Path
+-
+ from region_gate import read_rmap
+ 
+-MAP_NAME = "prt_fild02"
+-EXPECTED_SHA = "c4cb91d0be0475ce7eb3079e0adbf8f0022c684a3c708f8a7f7129ecb8b6ec20"
+-OLD_X, OLD_ROW = 185, 129
+-NEW_X, NEW_ROW = 184, 130
+-NAME = b"Dvalin#1"
++SPAWN_SIZE = 20
++WARP = struct.Struct("<4H16s2H")
++NPC_HEAD = 53
+ RECORD = struct.Struct("<HHBHHHHIII")
+ 
++def parse_rules(path):
++    rules = {}
++    for line in path.read_text().splitlines():
++        if not line.strip() or line.startswith('#'): continue
++        parts = line.split('\t')
++        if len(parts) != 8: raise ValueError(f"Malformed rule: {line}")
++        m, kind, name, ox, oy, nx, ny, sha = parts
++        rules[(m, kind, name)] = (int(ox), int(oy), int(nx) if nx != '-' else None,
++                                  int(ny) if ny != '-' else None, sha)
++    return rules
++
++def atomic_write(path, data):
++    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
++        tmp_path = Path(tmp.name)
++        try:
++            tmp.write(data); tmp.flush()
++            tmp_path.chmod(path.stat().st_mode & 0o777)
++            os.replace(tmp_path, path)
++        finally:
++            tmp_path.unlink(missing_ok=True)
+ 
+ def main():
+     ap = argparse.ArgumentParser()
+     ap.add_argument("--maps-dir", type=Path, required=True)
++    ap.add_argument("--rules", type=Path, required=True)
+     args = ap.parse_args()
++    rules = parse_rules(args.rules)
+ 
+-    map_path = args.maps_dir / f"{MAP_NAME}.rmap"
+-    if not map_path.exists():
+-        print(f"Skipped: {map_path} not found")
+-        return
+-
+-    sha = hashlib.sha256(map_path.read_bytes()).hexdigest()
+-    if sha != EXPECTED_SHA:
+-        print(f"Skipped: SHA-256 mismatch for {map_path}")
+-        return
+-
+-    w, h, walk = read_rmap(map_path)
+-    if not (0 <= NEW_X < w and 0 <= NEW_ROW < h and walk[NEW_ROW * w + NEW_X]):
+-        raise ValueError(f"{map_path}: Dvalin destination is blocked or out of bounds")
+-
+-    rnpc_path = args.maps_dir / f"{MAP_NAME}.rnpc"
+-    if not rnpc_path.exists():
+-        print(f"Skipped: {rnpc_path} not found")
+-        return
+-
+-    raw = bytearray(rnpc_path.read_bytes())
+-    if len(raw) < 8 or raw[0:4] != b"RNPC":
+-        raise ValueError(f"{rnpc_path}: invalid RNPC header")
+-
+-    version, n_str = struct.unpack_from("<HH", raw, 4)
+-    if version != 1:
+-        raise ValueError(f"{rnpc_path}: unsupported RNPC version {version}")
+-
+-    pos = 8
+-    strings = []
+-    for _ in range(n_str):
+-        if pos + 2 > len(raw):
+-            raise struct.error("truncated string length")
+-        n = struct.unpack_from("<H", raw, pos)[0]
+-        pos += 2
+-        if pos + n > len(raw):
+-            raise struct.error("truncated string data")
+-        strings.append(bytes(raw[pos:pos + n]))
+-        pos += n
+-
+-    if pos + 4 > len(raw):
+-        raise struct.error("truncated bytecode length")
+-    bc_len = struct.unpack_from("<I", raw, pos)[0]
+-    pos += 4 + bc_len
+-    if pos + 2 > len(raw):
+-        raise struct.error("truncated record count")
+-    count = struct.unpack_from("<H", raw, pos)[0]
+-    pos += 2
+-    if pos + count * RECORD.size != len(raw):
+-        raise struct.error("record table size mismatch")
+-
+-    updated = 0
+-    for i in range(count):
+-        off = pos + i * RECORD.size
+-        x, row, _, name_idx, sprite_idx, tx, ty, _, _, touch = RECORD.unpack_from(raw, off)
+-        if name_idx >= n_str or (sprite_idx != 0xFFFF and sprite_idx >= n_str):
+-            raise ValueError(f"{rnpc_path}: NPC {i} has an invalid string index")
+-        if (x, row) == (OLD_X, OLD_ROW) and strings[name_idx] == NAME:
+-            if updated or sprite_idx == 0xFFFF or tx or ty or touch != 0xFFFFFFFF:
+-                raise ValueError(f"{rnpc_path}: unexpected Dvalin record at its old position")
+-            struct.pack_into("<HH", raw, off, NEW_X, NEW_ROW)
+-            updated += 1
+-
+-    if updated:
+-        with tempfile.NamedTemporaryFile(dir=rnpc_path.parent, delete=False) as tmp:
+-            tmp_path = Path(tmp.name)
+-            try:
+-                tmp.write(raw)
+-                tmp.flush()
+-                tmp_path.chmod(rnpc_path.stat().st_mode & 0o777)
+-                os.replace(tmp_path, rnpc_path)
+-            finally:
+-                tmp_path.unlink(missing_ok=True)
+-        print(f"Updated {updated} record(s)")
+-    else:
+-        print("No matching record found")
+-
++    for (map_name, kind, name), (ox, oy, nx, ny, sha) in rules.items():
++        map_path = args.maps_dir / f"{map_name}.rmap"
++        if not map_path.exists(): continue
++        sha256 = hashlib.sha256(map_path.read_bytes()).hexdigest()
++        if sha256 != sha: continue
++
++        w, h, walk = read_rmap(map_path)
++        if nx is not None:
++            if not (0 <= nx < w and 0 <= ny < h and walk[ny * w + nx]):
++                raise ValueError(f"{map_path}: destination blocked")
++
++        rnpc_path = args.maps_dir / f"{map_name}.rnpc"
++        if not rnpc_path.exists(): continue
++        raw = bytearray(rnpc_path.read_bytes())
++        if len(raw) < 8 or raw[0:4] != b"RNPC": raise ValueError("Invalid RNPC")
++        version, n_str = struct.unpack_from("<HH", raw, 4)
++        if version != 1: raise ValueError("Unsupported version")
++
++        pos = 8
++        strings = []
++        for _ in range(n_str):
++            n = struct.unpack_from("<H", raw, pos)[0]; pos += 2
++            strings.append(bytes(raw[pos:pos+n])); pos += n
++
++        bc_len = struct.unpack_from("<I", raw, pos)[0]; pos += 4 + bc_len
++        count = struct.unpack_from("<H", raw, pos)[0]; pos += 2
++        if pos + count * RECORD.size != len(raw): raise struct.error("Size mismatch")
++
++        updated = 0
++        for i in range(count):
++            off = pos + i * RECORD.size
++            x, row, _, name_idx, sprite_idx, tx, ty, _, _, touch = RECORD.unpack_from(raw, off)
++            if name_idx >= n_str or (sprite_idx != 0xFFFF and sprite_idx >= n_str):
++                raise ValueError("Invalid string index")
++            if (name_idx, x, row) == (strings.index(name.encode()) if name.encode() in strings else -1, ox, oy):
++                if updated: raise ValueError("Duplicate match")
++                if sprite_idx == 0xFFFF or tx or ty or touch != 0xFFFFFFFF:
++                    raise ValueError("Unexpected record state")
++                struct.pack_into("<HH", raw, off, nx, ny)
++                struct.pack_into("<H", raw, off+7, 0xFFFF)
++                updated += 1
++
++        if updated:
++            atomic_write(rnpc_path, raw)
++            print(f"Updated {map_name}")
+ 
+ if __name__ == "__main__":
+     main()

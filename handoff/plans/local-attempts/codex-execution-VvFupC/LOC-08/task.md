@@ -1,0 +1,12 @@
+### LOC-08 — Implementeer één afgebakend NPC-VM commando: `copyarray` + regressietests
+- **Taak-ID / Roadmapdoel**: `LOC-08` / W5 (`#163`)
+- **Verantwoordelijke AI**: G14 Lokale AI
+- **Model & Reasoningprofiel**: `Swift 1.5 27B IQ3_S-MTP` (`think=false`, `temp=0`, `num_ctx=8192`, `draft_num_predict=3`)
+- **Reviewer**: `Gemma4 e4b` + keten-verificatie
+- **Baseline-SHA / Assetversie**: `TECH-BASE` (incl. `25029d1`) / `N/A`
+- **Technische afhankelijkheden**: `TECH-BASE` (incl. `25029d1`), `TECH-LOCAL-GATE`
+- **Toegestane bestanden**: `engine/npcvm.c`, `tools/ro_npc.py`, `tools/test_ro_npc.py`, `engine/test_npcvm.c` (max. 4; noodzakelijke C-runtimetest toegestaan)
+- **Verwachte output**: Ondersteuning voor `copyarray dst[i], src[j], count;` in `tools/ro_npc.py` (`VM_COMMANDS` + compiler) en `engine/npcvm.c` (`C_COPYARRAY`), inclusief compiler- & echte C-VM-runtimetests voor numerieke/stringarrays, indexgrenzen, nul/ongeldige lengte en overlappende bron/doelbereiken; behoud bestaande NPC-VM-semantiek.
+- **Test- & acceptatiecriteria**: `python3 tools/test_ro_npc.py -v` (compiler/commandregistratie PASS) + `CC=gcc EXTRA_CFLAGS=-Werror bash build.sh test` (incl. nieuwe C-VM-runtimeregressie) PASS + waar relevant `ARM_CORE_ONLY=1 bash build.sh armtest` PASS + Gemma4 diff-approve op werkelijk toegepaste patch.
+- **Bewijs & blokkades**: `Host=NOT_RUN | QEMU=NOT_RUN | Assets=N/A | Visueel=N/A | Miyoo=NOT_RUN` | Commit: `-`
+- **Volgende taak**: `AG-NH-05`

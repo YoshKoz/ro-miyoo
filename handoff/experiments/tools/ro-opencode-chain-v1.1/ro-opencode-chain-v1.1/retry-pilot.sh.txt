@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$HOME/ro-opencode-chain-state"
+if [ -e "$ROOT/controller.lock" ]; then
+  echo "BLOCKED: controller.lock bestaat. Controleer eerst of de oude controller nog draait." >&2
+  exit 10
+fi
+if podman ps --format '{{.Names}}' | grep -Eq '^chain-(agent|verify)-'; then
+  echo 'BLOCKED: er draait nog een chain-container. Geen herstart.' >&2
+  exit 10
+fi
+python3 "$HERE/chain.py" --selftest
+if [ -e "$ROOT" ]; then
+  stamp="$(date +%Y%m%d-%H%M%S)"
+  archived="$HOME/ro-opencode-chain-state-archive-$stamp"
+  [ ! -e "$archived" ] || { echo "BLOCKED: archief bestaat: $archived" >&2; exit 10; }
+  mv -- "$ROOT" "$archived"
+  echo "Eerdere state veilig gearchiveerd: $archived"
+fi
+set +e
+bash "$HERE/pilot.sh"
+rc=$?
+set -e
+echo "Pilot exitcode: $rc"
+if command -v notepad.exe >/dev/null 2>&1; then
+  latest="$(find /mnt/c/Users/g14/Downloads -maxdepth 1 -name 'ro-opencode-chain-*.log' -type f -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2-)"
+  if [ -n "$latest" ]; then notepad.exe "$(wslpath -w "$latest")" >/dev/null 2>&1 || true; fi
+fi
+exit "$rc"

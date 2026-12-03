@@ -1,0 +1,11 @@
+--- a/tools/device_evidence.py
++++ b/tools/device_evidence.py
+@@ -19,7 +19,7 @@
+     require("\0" not in text, "NUL in log (do not repair corrupt evidence)")
+     require(text.splitlines()[0:1] == [f"run: {run_id}"], "missing/stale run marker")
+     exits = re.findall(r"^exit code: (\d+)$", text, re.M)
+-    require(exits == ["0"], "missing, duplicate or unsuccessful game exit")
++    require(len(exits) == 1 and exits[0] == "0", "missing, duplicate or unsuccessful game exit")
+     require(not re.search(r"Segmentation|AddressSanitizer|runtime error:|no valid save|not loadable", text),
+             "crash, sanitizer failure or fixture silently rejected")
+ 

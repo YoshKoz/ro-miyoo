@@ -1,0 +1,692 @@
+diff --git a/engine/assets.c b/engine/assets.c
+index 61b56f116a11416eae3d96134adea2c83f992c5c..af920740caa757107e5c01ddaf4b24df92f7b10f 100644
+--- a/engine/assets.c
++++ b/engine/assets.c
+@@ -173,3 +173,125 @@ int ro_rgnd_parse(const uint8_t *b, long len, int max_w, int max_h, RoGndMeta *o
+     }
+     return 1;
+ }
++
++/* ---- AG-OH-01 (W2): Packed deduplicated decor archive (RPK1 + RDPX + BC1-split RGB565) ---- */
++
++static uint32_t rd32_u(const uint8_t *b) {
++    return (uint32_t)b[0] | ((uint32_t)b[1] << 8) | ((uint32_t)b[2] << 16) | ((uint32_t)b[3] << 24);
++}
++
++static uint64_t rd64_u(const uint8_t *b) {
++    return (uint64_t)rd32_u(b) | ((uint64_t)rd32_u(b + 4) << 32);
++}
++
++int ro_rpak_read_header(const uint8_t hdr[12], long file_len, uint32_t *out_n_blobs) {
++    if (!hdr || !out_n_blobs || file_len < 12 || memcmp(hdr, "RPK1", 4) != 0) return 0;
++    uint32_t nb = rd32_u(hdr + 4);
++    uint32_t res = rd32_u(hdr + 8);
++    if (res != 0 || nb == 0 || nb > 1000000u) return 0;
++    if ((uint64_t)file_len < 12u + (uint64_t)nb * 16u) return 0;
++    *out_n_blobs = nb;
++    return 1;
++}
++
++int ro_rpak_parse_entry(const uint8_t ent[16], long file_len,
++                        uint64_t *out_off, uint32_t *out_sz, uint16_t *out_w, uint16_t *out_h) {
++    if (!ent || !out_off || !out_sz || !out_w || !out_h || file_len < 12) return 0;
++    uint64_t off = rd64_u(ent);
++    uint32_t sz = rd32_u(ent + 8);
++    uint16_t w = rd16(ent + 12);
++    uint16_t h = rd16(ent + 14);
++    if (sz < 2u || sz > 4u * 1024u * 1024u || !w || !h || w > 2048 || h > 2048) return 0;
++    if (off < 12u || off + (uint64_t)sz > (uint64_t)file_len) return 0;
++    *out_off = off; *out_sz = sz; *out_w = w; *out_h = h;
++    return 1;
++}
++
++int ro_rdpx_parse(const uint8_t *b, long len, const RoDecMeta *meta,
++                  uint32_t **out_off, uint32_t **out_ids, uint32_t *out_n_ids) {
++    if (!b || !meta || !out_off || !out_ids || !out_n_ids) return 0;
++    *out_off = NULL; *out_ids = NULL; *out_n_ids = 0;
++    if (len < 8 || len > RO_MAX_ASSET_BYTES || memcmp(b, "RDPX", 4) != 0) return 0;
++    int nt = (int)rd16(b + 4);
++    uint16_t res = rd16(b + 6);
++    if (res != 0 || nt != meta->n_types || nt <= 0 || nt > RO_MAX_DECOR_TYPES) return 0;
++    long off_bytes = (long)(nt + 1) * 4L;
++    if (len < 8 + off_bytes) return 0;
++    uint32_t *offs = (uint32_t *)malloc((size_t)(nt + 1) * sizeof *offs);
++    if (!offs) return 0;
++    for (int i = 0; i <= nt; i++) offs[i] = rd32_u(b + 8 + (long)i * 4L);
++    if (offs[0] != 0) { free(offs); return 0; }
++    for (int t = 0; t < nt; t++) {
++        uint32_t want = (uint32_t)meta->t[t].views;
++        if (offs[t + 1] < offs[t] || offs[t + 1] - offs[t] != want) { free(offs); return 0; }
++    }
++    uint32_t n_ids = offs[nt];
++    if ((uint64_t)len != (uint64_t)(8 + off_bytes) + (uint64_t)n_ids * 4u) { free(offs); return 0; }
++    uint32_t *ids = (uint32_t *)malloc((size_t)(n_ids ? n_ids : 1) * sizeof *ids);
++    if (!ids) { free(offs); return 0; }
++    const uint8_t *p = b + 8 + off_bytes;
++    for (uint32_t i = 0; i < n_ids; i++) ids[i] = rd32_u(p + (size_t)i * 4u);
++    *out_off = offs;
++    *out_ids = ids;
++    *out_n_ids = n_ids;
++    return 1;
++}
++
++/* Decode BC1-split raw stream (c0[nb], c1[nb], bits[nb]) directly into RGB565 with 1-bit punch-through key_color.
++ * Pure integer C99 (zero floats, zero heap allocs). */
++int ro_bc1_decode_rgb565(const uint8_t *raw, long raw_len, int w, int h, uint16_t *dst, uint16_t key_color) {
++    if (!raw || !dst || w <= 0 || h <= 0 || w > 2048 || h > 2048) return 0;
++    int bw = (w + 3) >> 2;
++    int bh = (h + 3) >> 2;
++    long nb = (long)bw * (long)bh;
++    if (raw_len != nb * 8L) return 0;
++    const uint8_t *c0p = raw;
++    const uint8_t *c1p = raw + nb * 2L;
++    const uint8_t *bp  = raw + nb * 4L;
++    long idx = 0;
++    for (int by = 0; by < bh; by++) {
++        int py0 = by << 2;
++        int max_dy = (py0 + 4 <= h) ? 4 : (h - py0);
++        for (int bx = 0; bx < bw; bx++, idx++) {
++            int px0 = bx << 2;
++            int max_dx = (px0 + 4 <= w) ? 4 : (w - px0);
++            uint16_t c0 = rd16(c0p + idx * 2L);
++            uint16_t c1 = rd16(c1p + idx * 2L);
++            uint32_t bits = rd32_u(bp + idx * 4L);
++            /* Fast path for completely transparent 4x4 block. */
++            if (c0 == 0 && c1 == 0 && bits == 0xFFFFFFFFu) {
++                for (int dy = 0; dy < max_dy; dy++) {
++                    uint16_t *row = dst + (long)(py0 + dy) * w + px0;
++                    for (int dx = 0; dx < max_dx; dx++) row[dx] = key_color;
++                }
++                continue;
++            }
++            uint16_t pal[4];
++            pal[0] = (c0 == key_color) ? (uint16_t)(c0 ^ 1u) : c0;
++            pal[1] = (c1 == key_color) ? (uint16_t)(c1 ^ 1u) : c1;
++            int r0 = (c0 >> 11) & 31, g0 = (c0 >> 5) & 63, b0 = c0 & 31;
++            int r1 = (c1 >> 11) & 31, g1 = (c1 >> 5) & 63, b1 = c1 & 31;
++            if (c0 > c1) {
++                int r2 = (2 * r0 + r1 + 1) / 3, g2 = (2 * g0 + g1 + 1) / 3, b2 = (2 * b0 + b1 + 1) / 3;
++                int r3 = (r0 + 2 * r1 + 1) / 3, g3 = (g0 + 2 * g1 + 1) / 3, b3 = (b0 + 2 * b1 + 1) / 3;
++                pal[2] = (uint16_t)((r2 << 11) | (g2 << 5) | b2);
++                pal[3] = (uint16_t)((r3 << 11) | (g3 << 5) | b3);
++                if (pal[2] == key_color) pal[2] ^= 1u;
++                if (pal[3] == key_color) pal[3] ^= 1u;
++            } else {
++                int r2 = (r0 + r1) >> 1, g2 = (g0 + g1) >> 1, b2 = (b0 + b1) >> 1;
++                pal[2] = (uint16_t)((r2 << 11) | (g2 << 5) | b2);
++                if (pal[2] == key_color) pal[2] ^= 1u;
++                pal[3] = key_color;
++            }
++            for (int dy = 0; dy < max_dy; dy++) {
++                uint16_t *row = dst + (long)(py0 + dy) * w + px0;
++                uint32_t rbits = bits >> (dy * 8);
++                for (int dx = 0; dx < max_dx; dx++) {
++                    row[dx] = pal[(rbits >> (dx * 2)) & 3u];
++                }
++            }
++        }
++    }
++    return 1;
++}
+diff --git a/engine/render.c b/engine/render.c
+index 74ed1db2d5df1c92b0befc1efe4af7329ce19053..008fad621f09d744b4926974e580ac52399678d2 100644
+--- a/engine/render.c
++++ b/engine/render.c
+@@ -84,6 +84,14 @@ typedef struct { SgSurf s; int cx, cy; long used; int valid, cells; } Chunk;
+ #define WARPFX_H 264
+ #define WARPFX_CY 152                  /* the warp cell centre inside a frame; the wall rises above it */
+ #define WARPFX_N 16
++/* AG-OH-01 (W2): GL-free packed decor helpers implemented in engine/assets.c. */
++extern int ro_rpak_read_header(const uint8_t hdr[12], long file_len, uint32_t *out_n_blobs);
++extern int ro_rpak_parse_entry(const uint8_t ent[16], long file_len,
++                               uint64_t *out_off, uint32_t *out_sz, uint16_t *out_w, uint16_t *out_h);
++extern int ro_rdpx_parse(const uint8_t *b, long len, const RoDecMeta *meta,
++                         uint32_t **out_off, uint32_t **out_ids, uint32_t *out_n_ids);
++extern int ro_bc1_decode_rgb565(const uint8_t *raw, long raw_len, int w, int h, uint16_t *dst, uint16_t key_color);
++
+ typedef struct {
+     RoDecMeta meta;
+     SgSurf *tex;          /* tex[i].px NULL = not loaded */
+@@ -93,6 +101,13 @@ typedef struct {
+     long bytes, frame;
+     long loads, evictions, peak; /* white-box evidence; not a device memory claim */
+     char dir[320];        /* <asset_dir>/decor/<map> */
++    /* Optional packed archive (AG-OH-01: decor/shared.rpak + decor/<map>.rdpx). NULL = loose PNG fallback. */
++    FILE *pack_f;
++    uint32_t pack_blobs;
++    long pack_len;
++    uint32_t *rdpx_off;
++    uint32_t *rdpx_ids;
++    uint32_t rdpx_n;
+ } Decor;
+ 
+ enum { SPR_BODY, SPR_HEAD, SPR_COUNT };
+@@ -337,10 +352,60 @@ static void decor_free(Decor *d) {
+     free(d->used);
+     free(d->bad);
+     free(d->view);
++    if (d->pack_f) fclose(d->pack_f);
++    free(d->rdpx_off);
++    free(d->rdpx_ids);
+     ro_rdec_free(&d->meta);
+     memset(d, 0, sizeof *d);
+ }
+ 
++/* Decode one view from packed decor/shared.rpak (codec 0 = PNG, codec 1 = BC1-split+zlib) into SgSurf. */
++static int decor_load_packed(Decor *d, int t, int view, const RoDecType *type, SgSurf *out) {
++    if (!d->pack_f || !d->rdpx_off || !d->rdpx_ids || t < 0 || t >= d->meta.n_types) return 0;
++    uint32_t idx = d->rdpx_off[t] + (uint32_t)view;
++    if (idx >= d->rdpx_n) return 0;
++    uint32_t bid = d->rdpx_ids[idx];
++    if (bid == 0xFFFFFFFFu || bid >= d->pack_blobs) return 0;
++    uint8_t ent[16];
++    if (fseek(d->pack_f, 12L + (long)bid * 16L, SEEK_SET) != 0 || fread(ent, 1, 16, d->pack_f) != 16) return 0;
++    uint64_t off = 0; uint32_t sz = 0; uint16_t ew = 0, eh = 0;
++    if (!ro_rpak_parse_entry(ent, d->pack_len, &off, &sz, &ew, &eh)) return 0;
++    if (ew != type->w || eh != type->h) return 0;
++    uint8_t *comp = (uint8_t *)malloc(sz);
++    if (!comp) return 0;
++    if (fseek(d->pack_f, (long)off, SEEK_SET) != 0 || fread(comp, 1, sz, d->pack_f) != sz) {
++        free(comp); return 0;
++    }
++    int ok = 0;
++    uint8_t codec = comp[0];
++    if (codec == 0) {
++        int w = 0, h = 0;
++        uint8_t *rgba = stbi_load_from_memory(comp + 1, (int)(sz - 1), &w, &h, NULL, 4);
++        if (rgba && w == type->w && h == type->h) ok = surf_from_rgba(out, rgba, w, h);
++        if (rgba) stbi_image_free(rgba);
++    } else if (codec == 1) {
++        int bw = (type->w + 3) >> 2, bh = (type->h + 3) >> 2;
++        int expect = bw * bh * 8;
++        int raw_len = 0;
++        char *raw = stbi_zlib_decode_malloc_guesssize_headerflag((const char *)(comp + 1), (int)(sz - 1),
++                                                                expect, &raw_len, 1);
++        if (raw && raw_len == expect) {
++            uint16_t *px = (uint16_t *)malloc((size_t)type->w * (size_t)type->h * sizeof *px);
++            if (px) {
++                if (ro_bc1_decode_rgb565((const uint8_t *)raw, (long)raw_len, type->w, type->h, px, (uint16_t)KEY)) {
++                    *out = (SgSurf){ px, type->w, type->h, type->w };
++                    ok = 1;
++                } else {
++                    free(px);
++                }
++            }
++        }
++        if (raw) free(raw);
++    }
++    free(comp);
++    return ok;
++}
++
+ /* Caller consumes the surface immediately, never retaining it across another
+  * decor_tex call. RDE4 may therefore evict any previous draw, including flat quads. */
+ /* Whether a decor billboard drawn at screen rect (x0,y0)-(x1,y1) really hides the figure in box (bx0,by0)-(bx1,by1):
+@@ -391,18 +456,27 @@ static const SgSurf *decor_tex(Decor *d, int t, int step) {
+         surf_free(&d->tex[lru]);
+         d->evictions++;
+     }
+-    char path[400];
+-    if (d->meta.t[t].views > 1) snprintf(path, sizeof path, "%s/%d-%d.png", d->dir, t, view);
+-    else snprintf(path, sizeof path, "%s/%d.png", d->dir, t);
+-    int pw = 0, ph = 0, channels = 0;
+-    /* Refuse bogus RDE4 PNG dimensions before the potentially large decode. */
+-    int header_ok = !d->meta.directional ||
+-        (stbi_info(path, &pw, &ph, &channels) && pw == type->w && ph == type->h);
+-    if (!header_ok || !load_png(&d->tex[t], path) || d->tex[t].w != type->w || d->tex[t].h != type->h) {
+-        fprintf(stderr, "decor %s missing or size mismatch, type not drawn\n", path);
+-        surf_free(&d->tex[t]);
+-        d->bad[t] |= (uint16_t)(1u << view);
+-        return NULL;
++    if (d->pack_f) {
++        if (!decor_load_packed(d, t, view, type, &d->tex[t])) {
++            fprintf(stderr, "decor pack %s type %d view %d missing or corrupt, type not drawn\n", d->dir, t, view);
++            surf_free(&d->tex[t]);
++            d->bad[t] |= (uint16_t)(1u << view);
++            return NULL;
++        }
++    } else {
++        char path[400];
++        if (d->meta.t[t].views > 1) snprintf(path, sizeof path, "%s/%d-%d.png", d->dir, t, view);
++        else snprintf(path, sizeof path, "%s/%d.png", d->dir, t);
++        int pw = 0, ph = 0, channels = 0;
++        /* Refuse bogus RDE4 PNG dimensions before the potentially large decode. */
++        int header_ok = !d->meta.directional ||
++            (stbi_info(path, &pw, &ph, &channels) && pw == type->w && ph == type->h);
++        if (!header_ok || !load_png(&d->tex[t], path) || d->tex[t].w != type->w || d->tex[t].h != type->h) {
++            fprintf(stderr, "decor %s missing or size mismatch, type not drawn\n", path);
++            surf_free(&d->tex[t]);
++            d->bad[t] |= (uint16_t)(1u << view);
++            return NULL;
++        }
+     }
+     d->bytes += need;
+     d->loads++;
+@@ -431,6 +505,37 @@ static int load_decor(Decor *d, const char *asset_dir, const char *map_path, int
+     d->view = (uint8_t *)calloc((size_t)d->meta.n_types, 1);
+     if (!d->tex || !d->used || !d->bad || !d->view) { decor_free(d); return 0; }
+     snprintf(d->dir, sizeof d->dir, "%s/decor/%s", asset_dir, name);
++    /* AG-OH-01: attach shared.rpak + <map>.rdpx when present; otherwise stay on loose PNG fallback. */
++    snprintf(path, sizeof path, "%s/decor/%s.rdpx", asset_dir, name);
++    long rlen = 0;
++    uint8_t *rbuf = (uint8_t *)ro_slurp(path, &rlen);
++    if (rbuf) {
++        uint32_t *offs = NULL, *ids = NULL, n_ids = 0;
++        if (ro_rdpx_parse(rbuf, rlen, &d->meta, &offs, &ids, &n_ids)) {
++            snprintf(path, sizeof path, "%s/decor/shared.rpak", asset_dir);
++            FILE *pf = fopen(path, "rb");
++            if (pf) {
++                uint8_t hdr[12];
++                long plen = -1;
++                uint32_t nb = 0;
++                if (fseek(pf, 0, SEEK_END) == 0) plen = ftell(pf);
++                if (plen >= 12 && fseek(pf, 0, SEEK_SET) == 0 && fread(hdr, 1, 12, pf) == 12 &&
++                    ro_rpak_read_header(hdr, plen, &nb)) {
++                    d->pack_f = pf;
++                    d->pack_blobs = nb;
++                    d->pack_len = plen;
++                    d->rdpx_off = offs;
++                    d->rdpx_ids = ids;
++                    d->rdpx_n = n_ids;
++                } else {
++                    fclose(pf); free(offs); free(ids);
++                }
++            } else {
++                free(offs); free(ids);
++            }
++        }
++        free(rbuf);
++    }
+     d->frame = 1;
+     return 1;
+ }
+diff --git a/engine/test_decor_views.c b/engine/test_decor_views.c
+index 59047e9ec7c258c570a4990c19ab9856e19ea360..3241f18701162a998048d5ec00a4e81ac9bab47b 100644
+--- a/engine/test_decor_views.c
++++ b/engine/test_decor_views.c
+@@ -51,11 +51,19 @@ static int validate_assets(const char *assets, const char *map) {
+     for (int t = 0; t < d.meta.n_types; t++) {
+         for (int v = 0; v < d.meta.t[t].views; v++) {
+             const RoDecType *type = ro_rdec_view(&d.meta, t, v);
+-            char path[400]; int w, h, n;
+-            if (d.meta.t[t].views == 8) snprintf(path, sizeof path, "%s/%d-%d.png", d.dir, t, v);
+-            else snprintf(path, sizeof path, "%s/%d.png", d.dir, t);
+-            if (!stbi_info(path, &w, &h, &n) || w != type->w || h != type->h) {
+-                fprintf(stderr, "FAIL view %s\n", path); bad++;
++            if (d.pack_f) {
++                int step = d.meta.t[t].views == 8 ? v * 2 : v;
++                const SgSurf *s = decor_tex(&d, t, step);
++                if (!s || s->w != type->w || s->h != type->h || d.bytes > DECOR_BUDGET) {
++                    fprintf(stderr, "FAIL packed view %s t=%d v=%d\n", map, t, v); bad++;
++                }
++            } else {
++                char path[400]; int w, h, n;
++                if (d.meta.t[t].views > 1) snprintf(path, sizeof path, "%s/%d-%d.png", d.dir, t, v);
++                else snprintf(path, sizeof path, "%s/%d.png", d.dir, t);
++                if (!stbi_info(path, &w, &h, &n) || w != type->w || h != type->h) {
++                    fprintf(stderr, "FAIL view %s\n", path); bad++;
++                }
+             }
+             files++; disk += (long)type->w * type->h * 2;
+         }
+diff --git a/engine/test_render_mem.c b/engine/test_render_mem.c
+index 48d67f77c7d66496124555a3d14585fcb030f6f0..e0dbf4cf5ea5f4e16b15e1d47ef7816560522202 100644
+--- a/engine/test_render_mem.c
++++ b/engine/test_render_mem.c
+@@ -427,6 +427,109 @@ int main(void) {
+           ensure_weapon_overlay(r, RO_JOB_NOVICE, 0) == NULL && r->weap_ov_spr.tex.px == NULL,
+           "AG-OM-04: unequipping frees headgear and weapon overlay textures cleanly");
+ 
++    /* 8. AG-OH-01 (W2): RPK1 + RDPX packed deduplicated decor + BC1-split RGB565 decoder & DECOR_BUDGET. */
++    {
++        /* 8a. Direct ro_bc1_decode_rgb565 unit check on odd 13x11 dimensions (4x3 = 12 blocks):
++         * block 0: 4-color opaque (c0=0xF800 red > c1=0x001F blue), sel=0,1,2,3 across row 0
++         * block 1: 3-color+KEY (c0=0x07E0 green <= c1=0xFFFF white), sel=3 -> KEY (0xF81F)
++         * block 2: fully transparent fast-path (c0=0, c1=0, bits=0xFFFFFFFF) -> all KEY */
++        uint8_t bc1_raw[12 * 8];
++        memset(bc1_raw, 0, sizeof bc1_raw);
++        uint8_t *c0p = bc1_raw, *c1p = bc1_raw + 24, *bp = bc1_raw + 48;
++        /* block 0 */
++        c0p[0] = 0x00; c0p[1] = 0xF8; c1p[0] = 0x1F; c1p[1] = 0x00;
++        bp[0] = 0xE4; /* pixels 0..3 -> sel 0, 1, 2, 3 */
++        /* block 1 */
++        c0p[2] = 0xE0; c0p[3] = 0x07; c1p[2] = 0xFF; c1p[3] = 0xFF;
++        bp[4] = 0xCC; /* pixels 0,2 -> sel 0 (green), pixels 1,3 -> sel 3 (KEY) */
++        /* block 2: fully transparent */
++        bp[8] = 0xFF; bp[9] = 0xFF; bp[10] = 0xFF; bp[11] = 0xFF;
++        uint16_t px[13 * 11];
++        int bc1_ok = ro_bc1_decode_rgb565(bc1_raw, (long)sizeof bc1_raw, 13, 11, px, (uint16_t)KEY);
++        CHECK(bc1_ok && px[0] == 0xF800 && px[1] == 0x001F && px[2] != (uint16_t)KEY && px[3] != (uint16_t)KEY &&
++              px[4] == 0x07E0 && px[5] == (uint16_t)KEY && px[8] == (uint16_t)KEY &&
++              !ro_bc1_decode_rgb565(bc1_raw, 10, 13, 11, px, (uint16_t)KEY),
++              "AG-OH-01: ro_bc1_decode_rgb565 decodes 4-color, 3-color+KEY & empty blocks on 13x11");
++
++        /* 8b. Build synthetic packed map (maps/pkmap.rdec + decor/pkmap.rdpx + decor/shared.rpak)
++         * with 2 types sharing 1 deduplicated codec=1 (BC1-split + zlib stored block) blob + 1 codec=0 (PNG) blob! */
++        char d_maps[512], d_dec[512], p_rdec[512], p_rdpx[512], p_rpak[512], p_tmp_png[512];
++        snprintf(d_maps, sizeof d_maps, "%s/maps", root);
++        snprintf(d_dec, sizeof d_dec, "%s/decor", root);
++        mkdir(d_maps, 0755); mkdir(d_dec, 0755);
++        /* RDE4: 2 types (each 1 view of 4x4), 0 instances */
++        uint8_t rdec[8 + 2 * (2 + 14)];
++        memset(rdec, 0, sizeof rdec);
++        memcpy(rdec, "RDE4", 4);
++        rdec[4] = 2; /* 2 types */
++        for (int ti = 0; ti < 2; ti++) {
++            uint8_t *q = rdec + 8 + ti * 16;
++            q[0] = 1; /* 1 view */
++            q[2] = 4; q[4] = 4; q[6] = 2; q[8] = 4; /* w=4, h=4, ax=2, ay=4 */
++        }
++        snprintf(p_rdec, sizeof p_rdec, "%s/maps/pkmap.rdec", root);
++        FILE *f = fopen(p_rdec, "wb"); fwrite(rdec, 1, sizeof rdec, f); fclose(f);
++
++        /* Blob 0: codec=1 (BC1-split 1 block 4x4 solid 0x07E0 wrapped in valid zlib stored block) */
++        uint8_t b0_raw[8] = { 0xE0, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }; /* c0=0x07E0 > c1=0, all sel=0 */
++        uint32_t s1 = 1, s2 = 0;
++        for (int i = 0; i < 8; i++) { s1 = (s1 + b0_raw[i]) % 65521u; s2 = (s2 + s1) % 65521u; }
++        uint32_t adl = (s2 << 16) | s1;
++        uint8_t blob0[1 + 2 + 5 + 8 + 4];
++        blob0[0] = 1; /* codec = BC1-split+zlib */
++        blob0[1] = 0x78; blob0[2] = 0x01;
++        blob0[3] = 0x01; blob0[4] = 8; blob0[5] = 0; blob0[6] = (uint8_t)(~8 & 0xFF); blob0[7] = (uint8_t)((~8 >> 8) & 0xFF);
++        memcpy(blob0 + 8, b0_raw, 8);
++        blob0[16] = (uint8_t)(adl >> 24); blob0[17] = (uint8_t)(adl >> 16);
++        blob0[18] = (uint8_t)(adl >> 8);  blob0[19] = (uint8_t)adl;
++
++        /* Blob 1: codec=0 (packed PNG 4x4) */
++        snprintf(p_tmp_png, sizeof p_tmp_png, "%s/decor/_tmp4.png", root);
++        write_png_rgba(p_tmp_png, 4, 4, 240, 40, 40);
++        long png_len = 0;
++        uint8_t *png_buf = (uint8_t *)ro_slurp(p_tmp_png, &png_len);
++        remove(p_tmp_png);
++
++        /* Write shared.rpak (2 blobs) */
++        snprintf(p_rpak, sizeof p_rpak, "%s/decor/shared.rpak", root);
++        f = fopen(p_rpak, "wb");
++        uint8_t hdr[12] = { 'R','P','K','1', 2,0,0,0, 0,0,0,0 };
++        fwrite(hdr, 1, 12, f);
++        uint64_t off0 = 12 + 2 * 16;
++        uint64_t off1 = off0 + sizeof blob0;
++        uint32_t sz0 = (uint32_t)sizeof blob0, sz1 = (uint32_t)(1 + png_len);
++        uint16_t d4 = 4;
++        uint8_t e0[16], e1[16];
++        memset(e0, 0, 16); memset(e1, 0, 16);
++        memcpy(e0, &off0, 8); memcpy(e0 + 8, &sz0, 4); memcpy(e0 + 12, &d4, 2); memcpy(e0 + 14, &d4, 2);
++        memcpy(e1, &off1, 8); memcpy(e1 + 8, &sz1, 4); memcpy(e1 + 12, &d4, 2); memcpy(e1 + 14, &d4, 2);
++        fwrite(e0, 1, 16, f); fwrite(e1, 1, 16, f);
++        fwrite(blob0, 1, sizeof blob0, f);
++        uint8_t c0tag = 0; fwrite(&c0tag, 1, 1, f); fwrite(png_buf, 1, (size_t)png_len, f);
++        fclose(f);
++        free(png_buf);
++
++        /* Write pkmap.rdpx (2 types -> blob 0 and blob 1) */
++        snprintf(p_rdpx, sizeof p_rdpx, "%s/decor/pkmap.rdpx", root);
++        uint32_t rdpx_words[5] = { 0, 1, 2, 0, 1 };
++        f = fopen(p_rdpx, "wb");
++        uint8_t rh[8] = { 'R','D','P','X', 2,0, 0,0 };
++        fwrite(rh, 1, 8, f);
++        fwrite(rdpx_words, 4, 5, f);
++        fclose(f);
++
++        Decor pd;
++        int loaded = load_decor(&pd, root, "pkmap.rmap", 64, 64);
++        const SgSurf *s0 = loaded ? decor_tex(&pd, 0, 0) : NULL;
++        const SgSurf *s1s = loaded ? decor_tex(&pd, 1, 0) : NULL;
++        CHECK(loaded && pd.pack_f != NULL && s0 != NULL && s0->px[0] == 0x07E0 &&
++              s1s != NULL && s1s->px[0] == sg_rgb(240, 40, 40) && pd.bytes <= DECOR_BUDGET,
++              "AG-OH-01: packed shared.rpak + pkmap.rdpx decodes BC1 (codec=1) and PNG (codec=0) within DECOR_BUDGET");
++        decor_free(&pd);
++        CHECK(pd.pack_f == NULL && pd.rdpx_off == NULL && pd.rdpx_ids == NULL && pd.bytes == 0,
++              "AG-OH-01: decor_free releases packed file handle and RDPX tables cleanly");
++    }
++
+     ro_render_free(r);
+     ro_db_reset();
+     printf("RENDER MEM: %d/%d checks passed\n", checks - fails, checks);
+diff --git a/tools/ro_decor.py b/tools/ro_decor.py
+index e1bb86083a0231652f7994ef5207a81cedcd9375..9a702fca8c28c99a652faada379c4d76d6b82fc3 100755
+--- a/tools/ro_decor.py
++++ b/tools/ro_decor.py
+@@ -41,7 +41,10 @@ Verified against the ground lightmap: tree centres sit in the darkened cells onl
+   gat_x = gnd_w + x/5,  gat_y = gnd_h - z/5   (RSW x,z; gnd_w/gnd_h = GND cells)
+ """
+ import argparse
++import hashlib
+ import io
++import zlib
++from concurrent.futures import ThreadPoolExecutor
+ import json
+ import math
+ import struct
+@@ -534,9 +537,211 @@ def save_decor_png(im: Image.Image, dest: Path, *, rgb565_exact: bool = True) ->
+     return len(best)
+ 
+ 
++
++def encode_bc1_split(im: Image.Image) -> bytes:
++    """Encode RGBA image to BC1-split RGB565+KEY (c0[], c1[], bits[]) compressed with zlib.
++    Decoded directly to RGB565 in pure C99 via ro_bc1_decode_rgb565 (engine/assets.c)."""
++    rgba = np.asarray(im.convert("RGBA"), dtype=np.uint8)
++    h, w, _ = rgba.shape
++    bw = (w + 3) // 4
++    bh = (h + 3) // 4
++    pad = np.zeros((bh * 4, bw * 4, 4), dtype=np.uint8)
++    pad[:h, :w] = rgba
++    blk = pad.reshape(bh, 4, bw, 4, 4).transpose(0, 2, 1, 3, 4).reshape(-1, 16, 4)
++    op = blk[:, :, 3] >= 128
++    has_tr = ~op.all(axis=1)
++    any_op = op.any(axis=1)
++
++    rgb = blk[:, :, :3].astype(np.int32)
++    r_max = np.where(op, rgb[:, :, 0], -1).max(axis=1)
++    g_max = np.where(op, rgb[:, :, 1], -1).max(axis=1)
++    b_max = np.where(op, rgb[:, :, 2], -1).max(axis=1)
++    r_min = np.where(op, rgb[:, :, 0], 256).min(axis=1)
++    g_min = np.where(op, rgb[:, :, 1], 256).min(axis=1)
++    b_min = np.where(op, rgb[:, :, 2], 256).min(axis=1)
++
++    r_max = np.where(any_op, r_max, 0)
++    g_max = np.where(any_op, g_max, 0)
++    b_max = np.where(any_op, b_max, 0)
++    r_min = np.where(any_op, r_min, 0)
++    g_min = np.where(any_op, g_min, 0)
++    b_min = np.where(any_op, b_min, 0)
++
++    c_hi = ((r_max >> 3) << 11) | ((g_max >> 2) << 5) | (b_max >> 3)
++    c_lo = ((r_min >> 3) << 11) | ((g_min >> 2) << 5) | (b_min >> 3)
++    c_hi = np.where(c_hi == 0xF81F, c_hi ^ 1, c_hi)
++    c_lo = np.where(c_lo == 0xF81F, c_lo ^ 1, c_lo)
++    c0 = np.where(has_tr, np.minimum(c_lo, c_hi), np.maximum(c_lo, c_hi)).astype(np.uint16)
++    c1 = np.where(has_tr, np.maximum(c_lo, c_hi), np.minimum(c_lo, c_hi)).astype(np.uint16)
++
++    def unpack565(c: np.ndarray) -> np.ndarray:
++        r = ((c >> 11) & 31) * 255 // 31
++        g = ((c >> 5) & 63) * 255 // 63
++        b = (c & 31) * 255 // 31
++        return np.stack([r, g, b], axis=-1).astype(np.int32)
++
++    p0 = unpack565(c0)
++    p1 = unpack565(c1)
++    is_op4 = (c0 > c1)[:, None]
++    p2 = np.where(is_op4, (2 * p0 + p1 + 1) // 3, (p0 + p1) // 2)
++    p3 = np.where(is_op4, (p0 + 2 * p1 + 1) // 3, 0)
++
++    d0 = ((rgb - p0[:, None, :]) ** 2).sum(axis=-1)
++    d1 = ((rgb - p1[:, None, :]) ** 2).sum(axis=-1)
++    d2 = ((rgb - p2[:, None, :]) ** 2).sum(axis=-1)
++    d3 = np.where(is_op4, ((rgb - p3[:, None, :]) ** 2).sum(axis=-1), 1 << 30)
++    sel = np.argmin(np.stack([d0, d1, d2, d3], axis=-1), axis=-1).astype(np.uint32)
++    sel = np.where(op, sel, 3)
++
++    c0 = np.where(any_op, c0, 0)
++    c1 = np.where(any_op, c1, 0)
++    shifts = (np.arange(16, dtype=np.uint32) * 2)[None, :]
++    bits = (sel << shifts).sum(axis=1, dtype=np.uint32)
++    bits = np.where(any_op, bits, np.uint32(0xFFFFFFFF))
++    raw = c0.astype("<u2").tobytes() + c1.astype("<u2").tobytes() + bits.astype("<u4").tobytes()
++    return zlib.compress(raw, 6)
++
++
++def _parse_rdec_views(rdec_path: Path) -> list[list[tuple[int, int]]]:
++    b = rdec_path.read_bytes()
++    magic = b[:4]
++    if magic not in (b"RDE3", b"RDE4"):
++        raise ValueError(f"{rdec_path}: unsupported magic {magic!r}")
++    nt, _ni = struct.unpack_from("<HH", b, 4)
++    q = 8
++    out: list[list[tuple[int, int]]] = []
++    for _ in range(nt):
++        if magic == b"RDE4":
++            views = struct.unpack_from("<H", b, q)[0]
++            q += 2
++        else:
++            views = 1
++        t_views = []
++        for _v in range(views):
++            w, h = struct.unpack_from("<HH", b, q)
++            q += 14
++            t_views.append((w, h))
++        out.append(t_views)
++    return out
++
++
++def pack_decor_assets(assets_dir: Path, out_decor_dir: Path, codec: str = "auto", workers: int = 8) -> dict[str, Any]:
++    """Pack all maps/*.rdec + decor/<map>/*.png into globally deduplicated shared.rpak (RPK1) + <map>.rdpx (RDPX)."""
++    maps_dir = assets_dir / "maps"
++    src_decor = assets_dir / "decor"
++    out_decor_dir.mkdir(parents=True, exist_ok=True)
++    rdec_files = sorted(maps_dir.glob("*.rdec"))
++    if not rdec_files:
++        raise ValueError(f"no .rdec files found in {maps_dir}")
++
++    # Pass 1: discover all view files and deduplicate globally by PNG byte hash.
++    map_tables: list[tuple[str, list[int], list[int]]] = []  # (map_name, type_offs, blob_ids)
++    unique_jobs: list[tuple[bytes, Path, int, int]] = []  # (hash, png_path, w, h)
++    hash_to_bid: dict[bytes, int] = {}
++    loose_files = 0
++    loose_bytes = 0
++    dedup_hits = 0
++
++    for rp in rdec_files:
++        mname = rp.stem
++        types = _parse_rdec_views(rp)
++        offs = [0]
++        bids: list[int] = []
++        mdir = src_decor / mname
++        for t_idx, t_views in enumerate(types):
++            n_v = len(t_views)
++            for v_idx, (w, h) in enumerate(t_views):
++                fn = f"{t_idx}-{v_idx}.png" if n_v > 1 else f"{t_idx}.png"
++                pp = mdir / fn
++                if not pp.is_file():
++                    bids.append(0xFFFFFFFF)
++                    continue
++                raw_png = pp.read_bytes()
++                loose_files += 1
++                loose_bytes += len(raw_png)
++                digest = hashlib.blake2b(raw_png, digest_size=16).digest()
++                bid = hash_to_bid.get(digest)
++                if bid is None:
++                    bid = len(unique_jobs)
++                    hash_to_bid[digest] = bid
++                    unique_jobs.append((raw_png, pp, w, h))
++                else:
++                    dedup_hits += 1
++                bids.append(bid)
++            offs.append(len(bids))
++        map_tables.append((mname, offs, bids))
++
++    # Pass 2: encode each unique view once (parallel across threads — numpy & zlib release the GIL!).
++    def encode_one(job: tuple[bytes, Path, int, int]) -> tuple[bytes, int, int, int]:
++        raw_png, _pp, w, h = job
++        if codec == "png":
++            return b"\x00" + raw_png, w, h, 0
++        with Image.open(io.BytesIO(raw_png)) as im:
++            bc1_z = encode_bc1_split(im)
++        if codec == "bc1" or len(bc1_z) < len(raw_png):
++            return b"\x01" + bc1_z, w, h, 1
++        return b"\x00" + raw_png, w, h, 0
++
++    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
++        encoded = list(ex.map(encode_one, unique_jobs))
++
++    # Pass 3: write shared.rpak (RPK1) + per-map <map>.rdpx (RDPX).
++    n_blobs = len(encoded)
++    rpak_path = out_decor_dir / "shared.rpak"
++    data_off = 12 + n_blobs * 16
++    dir_buf = bytearray(b"RPK1" + struct.pack("<II", n_blobs, 0))
++    cur = data_off
++    bc1_count = 0
++    png_count = 0
++    for payload, w, h, used_codec in encoded:
++        dir_buf += struct.pack("<QIHH", cur, len(payload), w, h)
++        cur += len(payload)
++        if used_codec == 1:
++            bc1_count += 1
++        else:
++            png_count += 1
++    with rpak_path.open("wb") as f:
++        f.write(dir_buf)
++        for payload, _w, _h, _c in encoded:
++            f.write(payload)
++
++    rdpx_bytes = 0
++    for mname, offs, bids in map_tables:
++        nt = len(offs) - 1
++        buf = bytearray(b"RDPX" + struct.pack("<HH", nt, 0))
++        buf += struct.pack(f"<{len(offs)}I", *offs)
++        buf += struct.pack(f"<{len(bids)}I", *bids)
++        out_p = out_decor_dir / f"{mname}.rdpx"
++        out_p.write_bytes(bytes(buf))
++        rdpx_bytes += len(buf)
++
++    packed_bytes = rpak_path.stat().st_size + rdpx_bytes
++    packed_files = 1 + len(map_tables)
++    ratio = loose_bytes / max(1, packed_bytes)
++    return {
++        "maps": len(map_tables),
++        "loose_files": loose_files,
++        "loose_bytes": loose_bytes,
++        "unique_blobs": n_blobs,
++        "dedup_hits": dedup_hits,
++        "bc1_blobs": bc1_count,
++        "png_blobs": png_count,
++        "packed_files": packed_files,
++        "packed_bytes": packed_bytes,
++        "ratio": ratio,
++    }
++
++
+ def main():
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-    ap.add_argument("manifest", help="rawmaps/<map>/manifest.json written by extract-grf.mjs --maps")
++    ap.add_argument("manifest", nargs="?", help="rawmaps/<map>/manifest.json written by extract-grf.mjs --maps")
++    ap.add_argument("--pack", type=Path, default=None,
++                    help="pack existing <assets_dir>/maps/*.rdec + decor/* into globally deduplicated shared.rpak + *.rdpx")
++    ap.add_argument("--pack-out", type=Path, default=None,
++                    help="output decor dir for --pack (default: <pack>/decor)")
++    ap.add_argument("--codec", choices=("auto", "bc1", "png"), default="auto",
++                    help="blob codec for --pack (auto = min(bc1+zlib, png))")
++    ap.add_argument("--workers", type=int, default=8, help="thread workers for --pack")
+     ap.add_argument("--out", default="assets", help="assets dir (writes decor/<map>/ and maps/<map>.rdec)")
+     ap.add_argument("--ppu", type=float, default=5.2, help="pixels per RO world unit (5.2 = 52 px GND cell)")
+     ap.add_argument("--views", type=int, choices=(1, 8, 16), default=16,
+@@ -548,6 +753,18 @@ def main():
+     ap.add_argument("--exclude", action="append", default=None,
+                     help="skip models whose path contains this (default: 이즈루드, big buildings that read wrong as a billboard)")
+     a = ap.parse_args()
++    if a.pack is not None:
++        out_dir = a.pack_out or (a.pack / "decor")
++        rep = pack_decor_assets(a.pack, out_dir, codec=a.codec, workers=a.workers)
++        print(
++            f"RPK1 pack: {rep['maps']} maps, {rep['loose_files']} -> {rep['packed_files']} files, "
++            f"{rep['loose_bytes'] / (1024*1024):.2f} MiB -> {rep['packed_bytes'] / (1024*1024):.2f} MiB "
++            f"({rep['ratio']:.2f}x smaller; unique={rep['unique_blobs']}, dedup={rep['dedup_hits']}, "
++            f"bc1={rep['bc1_blobs']}, png={rep['png_blobs']})"
++        )
++        return 0
++    if not a.manifest:
++        ap.error("manifest is required unless --pack is specified")
+     # trees, outdoor props, Prontera's buildings and walls, indoor props; a fixed south camera makes a billboard of a
+     # building read the way the RO client shows it
+     prefixes = a.prefix or ["나무잡초꽃/", "외부소품/", "프론테라/", "내부소품/"]

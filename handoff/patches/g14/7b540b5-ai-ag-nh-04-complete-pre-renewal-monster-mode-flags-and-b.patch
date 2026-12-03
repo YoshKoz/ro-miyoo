@@ -1,0 +1,481 @@
+diff --git a/engine/core.c b/engine/core.c
+index f5607367881d9616c6c02e955f3c982dce2d3671..c776b24666dd2a738fdc76e4d1eb7932e7ca4a51 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -1570,6 +1570,23 @@ int ro_mon_is_boss(int mon_type) {
+     return (id == 1038 || id == 1039 || id == 1086) ? 1 : 0;
+ }
+ 
++int ro_mon_is_knockback_immune(int mon_type) {
++    const RoMonDef *d = ro_mon_def(mon_type);
++    return (ro_mon_is_boss(mon_type) || (d->mode & RO_MD_KNOCKBACKIMMUNE)) ? 1 : 0;
++}
++
++int ro_mon_is_status_immune(int mon_type) {
++    const RoMonDef *d = ro_mon_def(mon_type);
++    return (ro_mon_is_boss(mon_type) || (d->mode & RO_MD_STATUSIMMUNE)) ? 1 : 0;
++}
++
++int ro_mon_detects_cloak(int mon_type) {
++    const RoMonDef *d = ro_mon_def(mon_type);
++    if (ro_mon_is_boss(mon_type) || (d->mode & RO_MD_DETECTOR)) return 1;
++    int race = ro_mon_race(mon_type);
++    return (race == RO_RACE_INSECT || race == RO_RACE_DEMON) ? 1 : 0;
++}
++
+ /* Pre-renewal Level-1 Elemental Attribute Table (% damage, db/pre-re/attr_fix.yml @ 1ca3e77009, WP-A17). */
+ int ro_ele_mod(int atk_ele, int def_ele) {
+     if (atk_ele < 0 || atk_ele >= RO_ELE_COUNT) atk_ele = RO_ELE_NEUTRAL;
+@@ -1983,7 +2000,7 @@ static int respawn_ticks(RoWorld *w, int i) {
+ 
+ /* Pre-renewal status application on monsters: Boss/MVP monsters are immune to Poison and Stun. */
+ int ro_mon_apply_status(RoMonster *m, int poison_t, int stun_t) {
+-    if (!m || m->state == RO_MON_DEAD || ro_mon_is_boss(m->type)) return 0;
++    if (!m || m->state == RO_MON_DEAD || ro_mon_is_status_immune(m->type)) return 0;
+     int applied = 0;
+     if (poison_t > 0 && poison_t > m->status_poison_t) { m->status_poison_t = poison_t; applied = 1; }
+     if (stun_t > 0 && stun_t > m->status_stun_t) { m->status_stun_t = stun_t; applied = 1; }
+@@ -2248,6 +2265,7 @@ static void ro_monster_attack(RoWorld *w, RoMonster *m) {
+         return;
+     }
+     int atk = m->atk_min + (m->atk_max > m->atk_min ? (int)(ro_rng(w) % (uint32_t)(m->atk_max - m->atk_min)) : 0);
++    if (m->agi_up_t > 0) atk = (atk * 130) / 100; /* MVP Power Up (+30% ATK) */
+     int edef = 0;
+     if (p->endure_t > 0 && p->endure_hits > 0) {
+         edef = 5;
+@@ -4132,7 +4150,7 @@ int ro_cast_maximize_power(RoWorld *w, int lv) {
+ /* ---------------- Iconic pre-renewal class skills (AG-NH-03, W7) ---------------- */
+ 
+ static void knockback_monster(RoWorld *w, RoMonster *m, float from_x, float from_y, int cells) {
+-    if (!w || !m || ro_mon_is_boss(m->type) || cells <= 0) return;
++    if (!w || !m || ro_mon_is_knockback_immune(m->type) || cells <= 0) return;
+     float dx = (m->pos.x + 24) - from_x, dy = (m->pos.y + 24) - from_y;
+     int dir = ro_facing_f(dx, dy);
+     for (int step = 0; step < cells; step++) {
+@@ -4507,6 +4525,7 @@ int ro_cast_dispell(RoWorld *w, int target, int lv) {
+         w->mons[target].status_poison_t = 0;
+         w->mons[target].snare_t = 0;
+         w->mons[target].quagmire_t = 0;
++        w->mons[target].agi_up_t = 0;
+     }
+     sfx(w, RO_SFX_HEAL, 0);
+     ro_msg(w, "Dispell cleansed status effects!");
+@@ -5175,6 +5194,20 @@ int ro_cast_active_skill(RoWorld *w) {
+             int reb = (ro_skill_sp_cost(p, id) * 30) / 100;
+             if (reb > 0) p->sp = p->sp + reb > p->max_sp ? p->max_sp : p->sp + reb;
+         }
++        /* RO_MD_CASTSENSOR_IDLE / RO_MD_CASTSENSOR_CHASE: alert nearby cast-sensitive monsters (AG-NH-04). */
++        float px = p->pos.x + 24, py = p->pos.y + 24;
++        for (int i = 0; i < w->n_mons; i++) {
++            RoMonster *m = &w->mons[i];
++            if (m->state == RO_MON_DEAD) continue;
++            const RoMonDef *md = ro_mon_def(m->type);
++            int sense = (m->state == RO_MON_IDLE && (md->mode & RO_MD_CASTSENSOR_IDLE)) ||
++                        (m->state == RO_MON_CHASE && (md->mode & RO_MD_CASTSENSOR_CHASE));
++            if (!sense || !(md->mode & (RO_MD_CANMOVE | RO_MD_CANATTACK))) continue;
++            if (p->cloak_t > 0 && !ro_mon_detects_cloak(m->type)) continue;
++            float vr = (float)((md->skill_range > 0 ? md->skill_range : 9) * RO_TILE);
++            float dx = (m->pos.x + 24) - px, dy = (m->pos.y + 24) - py;
++            if (dx * dx + dy * dy <= vr * vr) m->state = RO_MON_CHASE;
++        }
+     }
+     return ok;
+ }
+@@ -5939,7 +5972,7 @@ static int ro_boss_try_skill(RoWorld *w, int idx, float dist) {
+     const RoMonDef *d = ro_mon_def(m->type);
+     if (!ro_mon_is_boss(m->type) || m->skill_cd > 0) return 0;
+     if (m->state != RO_MON_CHASE && m->state != RO_MON_ATTACK) return 0;
+-    if (!(d->mode & RO_MD_CANATTACK)) return 0;
++    if (!(d->mode & RO_MD_CANATTACK) || (d->mode & RO_MD_NOCAST)) return 0;
+ 
+     /* 1. Summon Slaves once per life below 65% HP (NPC_SUMMONSLAVE). */
+     if (!m->slave_summoned && m->max_hp > 0 && m->hp * 100 <= m->max_hp * 65) {
+@@ -5961,6 +5994,16 @@ static int ro_boss_try_skill(RoWorld *w, int idx, float dist) {
+         return spawned > 0;
+     }
+ 
++    /* 1b. MVP Low-HP Power Up / AGI Up once per life below 35% HP (NPC_POWERUP / NPC_AGIUP, AG-NH-04). */
++    if (!m->enraged && m->max_hp > 0 && m->hp * 100 <= m->max_hp * 35) {
++        m->enraged = 1;
++        m->agi_up_t = 30 * RO_TICKS_PER_SEC;
++        m->skill_cd = 120;
++        sfx(w, RO_SFX_HEAL, 0);
++        ro_msg(w, "%s entered Power Up (AGI Up)!", d->name);
++        return 1;
++    }
++
+     /* 2. Boss Self-Heal below 50% HP (AL_HEAL). */
+     if (m->max_hp > 0 && m->hp * 100 < m->max_hp * 50) {
+         int heal = m->max_hp / 10;
+@@ -6022,9 +6065,79 @@ static int ro_boss_try_skill(RoWorld *w, int idx, float dist) {
+             return 1;
+         }
+     }
++
++    /* 4. Boss Ranged Elemental Bolt when target kites at 5..8 cells (AG-NH-04). */
++    float max_r = (float)(8 * RO_TILE);
++    if (dist > aoe_r && dist <= max_r) {
++        RoPlayer *p = RO_PL(w);
++        if (p->hp > 0) {
++            p->sitting = 0;
++            if (p->kyrie_t > 0 && p->kyrie_hits > 0 && p->kyrie_hp > 0) {
++                int raw = (m->atk_max > 0 ? m->atk_max : 20) * 12 / 10;
++                p->kyrie_hp -= raw;
++                if (--p->kyrie_hits <= 0 || p->kyrie_hp <= 0) p->kyrie_t = p->kyrie_hits = p->kyrie_hp = 0;
++                m->skill_cd = 160;
++                ro_msg(w, "Kyrie Eleison absorbed %s's elemental bolt!", d->name);
++                return 1;
++            }
++            int base = m->atk_min + (m->atk_max > m->atk_min
++                ? (int)(ro_rng(w) % (uint32_t)(m->atk_max - m->atk_min)) : 0);
++            if (m->agi_up_t > 0) base = (base * 130) / 100;
++            int dmg = (base * 125) / 100 - p->mdef;
++            int holy_res = (ro_mon_element(m->type) == RO_ELE_HOLY) ? ro_passive_holy_resist_pct(p) : 0;
++            if (dmg > 1 && holy_res > 0) dmg = (dmg * (100 - holy_res)) / 100;
++            if (p->assumptio_t > 0) dmg = (dmg + 1) / 2;
++            if (p->steel_body_t > 0) dmg = dmg / 10;
++            if (dmg < 1) dmg = 1;
++            p->hp -= dmg;
++            ro_dmg_pop(w, p->pos, dmg, 3);
++            m->skill_cd = 160;
++            sfx(w, RO_SFX_MON_ATTACK, m->type);
++            ro_msg(w, "%s cast Elemental Strike for %d!", d->name, dmg);
++            if (p->hp <= 0) ro_player_die(w);
++            return 1;
++        }
++    }
+     return 0;
+ }
+ 
++/* Mid/High-level non-boss monster elemental skill AI (Lv >= 20, AG-NH-04). */
++static int ro_monster_try_skill(RoWorld *w, int idx, float dist) {
++    RoMonster *m = &w->mons[idx];
++    const RoMonDef *d = ro_mon_def(m->type);
++    if (ro_mon_is_boss(m->type) || m->mlevel < 20 || m->skill_cd > 0) return 0;
++    if (m->state != RO_MON_ATTACK) return 0;
++    if (!(d->mode & RO_MD_CANATTACK) || (d->mode & RO_MD_NOCAST)) return 0;
++    if (dist > (float)(4 * RO_TILE)) return 0;
++    int ele = ro_mon_element(m->type);
++    if (ele == RO_ELE_NEUTRAL) return 0;
++    RoPlayer *p = RO_PL(w);
++    if (p->hp <= 0) return 0;
++    p->sitting = 0;
++    if (p->kyrie_t > 0 && p->kyrie_hits > 0 && p->kyrie_hp > 0) {
++        int raw = m->atk_max > 0 ? m->atk_max : 20;
++        p->kyrie_hp -= raw;
++        if (--p->kyrie_hits <= 0 || p->kyrie_hp <= 0) p->kyrie_t = p->kyrie_hits = p->kyrie_hp = 0;
++        m->skill_cd = 240;
++        ro_msg(w, "Kyrie Eleison absorbed %s's elemental skill!", d->name);
++        return 1;
++    }
++    int base = m->atk_min + (m->atk_max > m->atk_min
++        ? (int)(ro_rng(w) % (uint32_t)(m->atk_max - m->atk_min)) : 0);
++    int rdef = ro_passive_racial_def(p, ro_mon_race(m->type));
++    int dmg = (base * 130) / 100 - p->mdef - rdef;
++    if (p->assumptio_t > 0) dmg = (dmg + 1) / 2;
++    if (p->steel_body_t > 0) dmg = dmg / 10;
++    if (dmg < 1) dmg = 1;
++    p->hp -= dmg;
++    ro_dmg_pop(w, p->pos, dmg, 3);
++    m->skill_cd = 240;
++    sfx(w, RO_SFX_MON_ATTACK, m->type);
++    ro_msg(w, "%s cast Elemental Attack for %d!", d->name, dmg);
++    if (p->hp <= 0) ro_player_die(w);
++    return 1;
++}
++
+ /* NPC script dynamic monster spawning (`monster`, `killmonster`, `mobcount`, #163).
+  * Quest-spawned mobs use is_slave == 2: full EXP/drops/kills, excluded from v9 map monster saves, never respawn. */
+ int ro_spawn_quest_mob(RoWorld *w, int mob_id, int tx, int ty, int count) {
+@@ -6118,12 +6231,13 @@ static void ro_monster_tick(RoWorld *w, int i) {
+     if (m->skill_cd > 0) m->skill_cd--;
+     if (m->snare_t > 0) m->snare_t--;
+     if (m->quagmire_t > 0) m->quagmire_t--;
++    if (m->agi_up_t > 0) m->agi_up_t--;
+ 
+     float dx = (p->pos.x + 24) - (m->pos.x + 24);
+     float dy = (p->pos.y + 24) - (m->pos.y + 24);
+     float dist = sqrtf(dx * dx + dy * dy);
+ 
+-    if (ro_boss_try_skill(w, i, dist)) {
++    if (ro_boss_try_skill(w, i, dist) || ro_monster_try_skill(w, i, dist)) {
+         w->pl = me;
+         return;
+     }
+@@ -6131,28 +6245,43 @@ static void ro_monster_tick(RoWorld *w, int i) {
+     int can_move = (d->mode & RO_MD_CANMOVE) != 0 && m->snare_t == 0;
+     int can_attack = (d->mode & RO_MD_CANATTACK) != 0;
+     float speed = (float)(RO_TILE * RO_TICK_MS) / (float)d->walk_ms;
++    if (m->agi_up_t > 0) speed *= 1.25f;
+     if (m->quagmire_t > 0) speed *= 0.5f;
+-    int hidden_player = p->cloak_t > 0 && !ro_mon_is_boss(m->type);
++    int hidden_player = p->cloak_t > 0 && !ro_mon_detects_cloak(m->type);
+     float view = (float)(d->skill_range * RO_TILE), chase = (float)(d->chase_range * RO_TILE);
+     float atk_range = (float)((d->range > 1 ? d->range : 1) * RO_TILE);
+     int moved = 0;
+ 
+-    /* WP-A53: Looter AI (RO_MD_LOOTER) picks up overlapping ground items while idle. */
++    /* WP-A53 / AG-NH-04: Looter AI picks up overlapping ground items or walks toward nearby loot (<=4 cells). */
++    int looter_seek = -1;
+     if (m->state == RO_MON_IDLE && (d->mode & RO_MD_LOOTER) && m->loot_item == 0) {
++        float best_l = (float)(4 * RO_TILE) * (float)(4 * RO_TILE);
+         for (int k = 0; k < w->n_items; k++) {
+             if (ro_box_overlap(m->pos, w->items[k].pos)) {
+                 m->loot_item = w->items[k].type;
+                 w->n_items--;
+                 for (int j = k; j < w->n_items; j++) w->items[j] = w->items[j + 1];
++                looter_seek = -1;
+                 break;
+             }
++            float ldx = w->items[k].pos.x - m->pos.x, ldy = w->items[k].pos.y - m->pos.y;
++            float ld2 = ldx * ldx + ldy * ldy;
++            if (ld2 <= best_l) { best_l = ld2; looter_seek = k; }
+         }
+     }
+ 
++    int wants_aggro = ((d->mode & (RO_MD_AGGRESSIVE | RO_MD_ANGRY)) != 0);
++    if (wants_aggro && (d->mode & RO_MD_TARGETWEAK) && p->level > m->mlevel - 5) wants_aggro = 0;
++
+     switch (m->state) {
+     case RO_MON_IDLE:
+-        if (!hidden_player && (d->mode & RO_MD_AGGRESSIVE) && dist < view && (can_move || can_attack)) {
++        if (!hidden_player && wants_aggro && dist < view && (can_move || can_attack)) {
+             m->state = RO_MON_CHASE;
++        } else if (looter_seek >= 0 && can_move) {
++            float ldx = w->items[looter_seek].pos.x - m->pos.x;
++            float ldy = w->items[looter_seek].pos.y - m->pos.y;
++            ro_monster_step(w, m, ro_facing_f(ldx, ldy), speed);
++            moved = 1;
+         } else if (!can_move || (d->mode & RO_MD_NORANDOMWALK)) {
+             break;
+         } else if (m->wander_t > 0) {
+diff --git a/engine/core.h b/engine/core.h
+index 7776d3c46f6ed62c332b57ce179943c43ed8b76d..6ff134213c043ad80e411385da685f889bc6743d 100644
+--- a/engine/core.h
++++ b/engine/core.h
+@@ -84,9 +84,17 @@ enum {
+ #define RO_MD_LOOTER 0x2
+ #define RO_MD_AGGRESSIVE 0x4
+ #define RO_MD_ASSIST 0x8
++#define RO_MD_CASTSENSOR_IDLE 0x10
+ #define RO_MD_NORANDOMWALK 0x20
++#define RO_MD_NOCAST 0x40
+ #define RO_MD_CANATTACK 0x80
++#define RO_MD_CASTSENSOR_CHASE 0x200
++#define RO_MD_ANGRY 0x800
++#define RO_MD_TARGETWEAK 0x4000
++#define RO_MD_DETECTOR 0x10000
++#define RO_MD_STATUSIMMUNE 0x40000
+ #define RO_MD_MVP 0x80000
++#define RO_MD_KNOCKBACKIMMUNE 0x200000
+ 
+ /* Items are rAthena item ids (0 = empty slot). */
+ #define ITEM_NONE 0
+@@ -371,6 +379,8 @@ typedef struct {
+     int stolen;                    /* 1 once TF_STEAL succeeded on this monster (not saved) */
+     int snare_t;                   /* HT_ANKLESNARE immobilization ticks remaining (not saved) */
+     int quagmire_t;                /* WZ_QUAGMIRE slow/AGI-DEX debuff ticks remaining (not saved) */
++    int enraged;                   /* 1 once MVP triggered low-HP Power Up / AGI Up this life (not saved) */
++    int agi_up_t;                  /* MVP Power Up / AGI Up buff ticks remaining (+30% ATK, +25% speed) */
+ } RoMonster;
+ 
+ typedef struct {
+@@ -695,7 +705,10 @@ int  ro_mon_size(int mon_type);                           /* RO_SIZE_SMALL, RO_S
+ int  ro_mon_element(int mon_type);                        /* RO_ELE_NEUTRAL .. RO_ELE_UNDEAD */
+ int  ro_mon_race(int mon_type);                           /* RO_RACE_FORMLESS .. RO_RACE_DRAGON */
+ int  ro_mon_is_boss(int mon_type);                        /* 1 if MVP boss (Osiris, Baphomet), 0 otherwise */
+-int  ro_mon_apply_status(RoMonster *m, int poison_t, int stun_t); /* apply Poison/Stun (bosses are immune) */
++int  ro_mon_is_knockback_immune(int mon_type);            /* 1 if boss or RO_MD_KNOCKBACKIMMUNE */
++int  ro_mon_is_status_immune(int mon_type);               /* 1 if boss or RO_MD_STATUSIMMUNE */
++int  ro_mon_detects_cloak(int mon_type);                  /* 1 if boss, Detector, Insect, or Demon */
++int  ro_mon_apply_status(RoMonster *m, int poison_t, int stun_t); /* apply Poison/Stun (bosses/status-immune ignore) */
+ int  ro_spawn_quest_mob(RoWorld *w, int mob_id, int tx, int ty, int count); /* NPC `monster` command (#163) */
+ int  ro_clear_quest_mobs(RoWorld *w);                     /* NPC `killmonster` command (#163) */
+ int  ro_count_quest_mobs(const RoWorld *w);               /* NPC `mobcount` command (#163) */
+diff --git a/engine/test_monsters.c b/engine/test_monsters.c
+index 8c27d1430cb67cb8726a6ea7f6bebf5384fc4e9e..8e8962126c4aea84bff7db4d54b7061f057d834c 100644
+--- a/engine/test_monsters.c
++++ b/engine/test_monsters.c
+@@ -319,12 +319,144 @@ static void test_map_transition_and_save_reload(void) {
+     remove("m3_save.dat");
+ }
+ 
++
++static void test_extended_mode_flags_ag_nh04(void) {
++    /* Verify rAthena mode-flags: CastSensorIdle, TargetWeak, KnockBackImmune, StatusImmune, Detector, Looter seek,
++     * plus Lv20+ non-boss monster elemental skill & RO_MD_NOCAST suppression. */
++    static const MobSpec EXT[6] = {
++        { 2001, "CasterHunter", "caster", 30,  800, 10, 20,  5, 100, 80, 200, 800, 1, 8, 12,
++          RO_SIZE_MEDIUM, RO_RACE_DEMIHUMAN, RO_ELE_NEUTRAL, RO_MD_CANMOVE | RO_MD_CANATTACK | RO_MD_CASTSENSOR_IDLE, 501 },
++        { 2002, "BullyMob",     "bully",  20,  500,  8, 15,  2,  60, 40, 200, 800, 1, 8, 12,
++          RO_SIZE_SMALL,  RO_RACE_BRUTE,     RO_ELE_NEUTRAL, RO_MD_CANMOVE | RO_MD_CANATTACK | RO_MD_AGGRESSIVE | RO_MD_TARGETWEAK, 501 },
++        { 2003, "IronGolem",    "golem",  45, 3000, 40, 60, 25, 300,200, 250,1000, 1, 8, 12,
++          RO_SIZE_LARGE,  RO_RACE_FORMLESS,  RO_ELE_EARTH,   RO_MD_CANMOVE | RO_MD_CANATTACK | RO_MD_AGGRESSIVE | RO_MD_DETECTOR | RO_MD_STATUSIMMUNE | RO_MD_KNOCKBACKIMMUNE, 501 },
++        { 2004, "BlindWolf",    "wolf",   25,  600, 12, 22,  5,  80, 60, 200, 800, 1, 8, 12,
++          RO_SIZE_MEDIUM, RO_RACE_BRUTE,     RO_ELE_NEUTRAL, RO_MD_CANMOVE | RO_MD_CANATTACK | RO_MD_AGGRESSIVE, 501 },
++        { 2005, "LootSlime",    "slime",   5,  100,  5, 10,  0,  10, 10, 150, 800, 1, 8, 12,
++          RO_SIZE_MEDIUM, RO_RACE_PLANT,     RO_ELE_WATER,   RO_MD_CANMOVE | RO_MD_LOOTER, 501 },
++        { 2006, "FireImp",      "imp",    28,  900, 40, 50,  5, 120, 90, 200, 800, 1, 8, 12,
++          RO_SIZE_SMALL,  RO_RACE_DEMON,     RO_ELE_FIRE,    RO_MD_CANMOVE | RO_MD_CANATTACK | RO_MD_AGGRESSIVE, 501 },
++    };
++    size_t ml = 6 + 6 * 130;
++    uint8_t *mb = (uint8_t *)calloc(1, ml);
++    memcpy(mb, "RMOB", 4);
++    wr16(mb + 4, 6);
++    for (int i = 0; i < 6; i++) {
++        const MobSpec *sp = &EXT[i];
++        uint8_t *q = mb + 6 + (size_t)i * 130;
++        wr16(q + 0, sp->id);
++        snprintf((char *)(q + 2), 24, "%s", sp->name);
++        snprintf((char *)(q + 26), 24, "%s", sp->sprite);
++        wr16(q + 50, sp->lv);
++        wr32(q + 52, sp->hp);
++        wr16(q + 56, sp->atk_min);
++        wr16(q + 58, sp->atk_max);
++        wr16(q + 60, sp->def);
++        q[64] = 5; q[65] = 1; q[66] = 1; q[67] = 1; q[68] = 40; q[69] = 1;
++        wr32(q + 70, sp->bexp);
++        wr32(q + 74, sp->jexp);
++        wr16(q + 78, sp->walk_ms);
++        wr16(q + 80, sp->atk_delay);
++        q[86] = sp->range; q[87] = sp->skill_range; q[88] = sp->chase_range;
++        q[89] = sp->size; q[90] = sp->race; q[91] = sp->ele; q[92] = 1;
++        wr32(q + 93, sp->mode);
++        q[97] = 1; wr16(q + 98, sp->drop_id); wr16(q + 100, 10000);
++    }
++    uint8_t ib[6 + 41];
++    memset(ib, 0, sizeof ib);
++    memcpy(ib, "RITM", 4);
++    wr16(ib + 4, 1);
++    wr16(ib + 6, 501); snprintf((char *)(ib + 8), 24, "Red Potion"); ib[32] = 1;
++    wr16(ib + 33, 45); wr16(ib + 35, 65); wr32(ib + 41, 50);
++    CHECK(ro_db_parse(mb, (long)ml, ib, (long)sizeof ib) == 1 && ro_mon_count() == 6,
++          "AG-NH-04: 6-archetype extended mode DB parsed");
++    free(mb);
++
++    CHECK(ro_mon_is_knockback_immune(2) == 1 && ro_mon_is_knockback_immune(3) == 0,
++          "AG-NH-04: RO_MD_KNOCKBACKIMMUNE detected accurately");
++    CHECK(ro_mon_is_status_immune(2) == 1 && ro_mon_is_status_immune(3) == 0,
++          "AG-NH-04: RO_MD_STATUSIMMUNE detected accurately");
++    CHECK(ro_mon_detects_cloak(2) == 1 && ro_mon_detects_cloak(5) == 1 && ro_mon_detects_cloak(3) == 0,
++          "AG-NH-04: RO_MD_DETECTOR and Demon race sense Cloaking; normal mob does not");
++
++    static RoWorld w;
++    if (!ro_world_new(&w, "m3_field_a.rmap")) { fprintf(stderr, "ro_world_new failed\n"); exit(2); }
++    RoPlayer *p = RO_PL(&w);
++    p->pos.x = (float)(6 * RO_TILE); p->pos.y = (float)(6 * RO_TILE);
++    p->job_id = RO_JOB_WIZARD; p->level = 50; p->job_level = 40;
++    ro_recalc_stats(p); p->hp = p->max_hp; p->sp = p->max_sp = 500;
++    RoInput idle = {0};
++
++    /* 1. CastSensorIdle */
++    w.n_mons = 1;
++    memset(&w.mons[0], 0, sizeof w.mons[0]);
++    w.mons[0].type = 0; w.mons[0].hp = w.mons[0].max_hp = 800; w.mons[0].mlevel = 30;
++    w.mons[0].pos.x = p->pos.x + (float)(4 * RO_TILE); w.mons[0].pos.y = p->pos.y;
++    w.mons[0].state = RO_MON_IDLE;
++    ro_player_set_skill(&w, RO_SKILL_SAFETY_WALL);
++    ro_cast_active_skill(&w);
++    CHECK(w.mons[0].state == RO_MON_CHASE,
++          "AG-NH-04: RO_MD_CASTSENSOR_IDLE alerts idle monster when player casts a skill");
++
++    /* 2. TargetWeak */
++    w.mons[0].type = 1; w.mons[0].mlevel = 20; w.mons[0].state = RO_MON_IDLE;
++    w.mons[0].pos.x = p->pos.x + (float)(3 * RO_TILE); w.mons[0].pos.y = p->pos.y;
++    p->level = 50;
++    ro_tick(&w, &idle);
++    CHECK(w.mons[0].state == RO_MON_IDLE, "AG-NH-04: RO_MD_TARGETWEAK ignores high-level player (Lv 50 vs Lv 20)");
++    p->level = 10;
++    ro_tick(&w, &idle);
++    CHECK(w.mons[0].state == RO_MON_CHASE, "AG-NH-04: RO_MD_TARGETWEAK attacks weak player (Lv 10 vs Lv 20)");
++
++    /* 3. StatusImmune + KnockBackImmune + Detector vs Cloaking */
++    w.mons[0].type = 2; w.mons[0].hp = w.mons[0].max_hp = 3000; w.mons[0].mlevel = 45;
++    w.mons[0].state = RO_MON_IDLE;
++    w.mons[0].pos.x = p->pos.x + (float)(2 * RO_TILE); w.mons[0].pos.y = p->pos.y;
++    float gx0 = w.mons[0].pos.x;
++    CHECK(ro_mon_apply_status(&w.mons[0], 400, 120) == 0,
++          "AG-NH-04: RO_MD_STATUSIMMUNE resists Poison and Stun");
++    p->skill_cd = 0; p->sp = 500;
++    ro_cast_fire_wall(&w, 10);
++    CHECK(w.mons[0].pos.x == gx0, "AG-NH-04: RO_MD_KNOCKBACKIMMUNE resists Fire Wall knockback");
++    w.mons[0].state = RO_MON_IDLE;
++    p->cloak_t = 200;
++    ro_tick(&w, &idle);
++    CHECK(w.mons[0].state == RO_MON_CHASE, "AG-NH-04: RO_MD_DETECTOR sees through Cloaking");
++    w.mons[0].type = 3; w.mons[0].state = RO_MON_IDLE;
++    ro_tick(&w, &idle);
++    CHECK(w.mons[0].state == RO_MON_IDLE, "AG-NH-04: normal aggressive monster cannot see Cloaking");
++    p->cloak_t = 0;
++
++    /* 4. Active Looter walks toward ground item 2 cells away and swallows it */
++    w.mons[0].type = 4; w.mons[0].state = RO_MON_IDLE; w.mons[0].loot_item = 0;
++    w.mons[0].pos.x = p->pos.x + (float)(3 * RO_TILE); w.mons[0].pos.y = p->pos.y;
++    w.n_items = 1;
++    w.items[0].id = 1; w.items[0].type = ITEM_POTION;
++    w.items[0].pos.x = w.mons[0].pos.x + (float)(2 * RO_TILE); w.items[0].pos.y = w.mons[0].pos.y;
++    for (int t = 0; t < 60 && w.mons[0].loot_item == 0; t++) ro_tick(&w, &idle);
++    CHECK(w.mons[0].loot_item == ITEM_POTION && w.n_items == 0,
++          "AG-NH-04: RO_MD_LOOTER actively walks to nearby ground item and swallows it");
++
++    /* 5. Mid/High-level elemental monster (Lv 28 FireImp) casts Elemental Attack */
++    w.mons[0].type = 5; w.mons[0].hp = w.mons[0].max_hp = 900; w.mons[0].mlevel = 28;
++    w.mons[0].atk_min = 40; w.mons[0].atk_max = 50;
++    w.mons[0].pos.x = p->pos.x + (float)RO_TILE; w.mons[0].pos.y = p->pos.y;
++    w.mons[0].state = RO_MON_ATTACK; w.mons[0].skill_cd = 0; w.mons[0].attack_cd = 99;
++    p->hp = p->max_hp = 5000; p->safety_wall_t = 0; p->kyrie_t = 0;
++    ro_tick(&w, &idle);
++    CHECK(p->hp < 5000 && w.mons[0].skill_cd > 0,
++          "AG-NH-04: Lv20+ elemental monster casts Elemental Attack and sets skill_cd");
++
++    ro_world_free(&w);
++}
++
+ int main(void) {
+     load_12_species_db();
+     write_rmap_pair();
+     test_all_12_species_lifecycle();
+     test_ai_archetypes();
+     test_map_transition_and_save_reload();
++    test_extended_mode_flags_ag_nh04();
+     ro_db_reset();
+     remove("m3_field_a.rmap"); remove("m3_field_a.rinfo");
+     remove("m3_field_b.rmap"); remove("m3_field_b.rinfo");
+diff --git a/engine/test_mvp_combat.c b/engine/test_mvp_combat.c
+index bf4965306dcd73e8b67f0893f8cf805f23895470..5565dad9f20bc9aebcd30dc468a8fece9e766693 100644
+--- a/engine/test_mvp_combat.c
++++ b/engine/test_mvp_combat.c
+@@ -310,6 +310,33 @@ int main(void) {
+     }
+     check(p->status_stun_t > 0, "MVP Baphomet inflicts Stun on hit");
+ 
++
++    /* 8. AG-NH-04: MVP Power Up / AGI Up (<35% HP), Dispell strip, and MVP Ranged Elemental Strike */
++    p->job_id = RO_JOB_SAGE; p->level = 90; p->job_level = 50;
++    ro_recalc_stats(p);
++    p->hp = p->max_hp = 50000; p->sp = p->max_sp = 1000;
++    p->status_poison_t = p->status_curse_t = p->status_blind_t = p->status_stun_t = 0;
++    w.n_mons = 1;
++    setup_mob(&w, 0, t_bapho, 7, 6, 10000);
++    w.mons[0].slave_summoned = 1;
++    w.mons[0].hp = 3000; /* 30% HP -> triggers Power Up / AGI Up */
++    w.mons[0].skill_cd = 0;
++    w.mons[0].state = RO_MON_CHASE;
++    ro_tick(&w, &none);
++    check(w.mons[0].enraged == 1 && w.mons[0].agi_up_t > 0,
++          "AG-NH-04: MVP Baphomet triggers Power Up / AGI Up below 35%% HP");
++    ro_cast_dispell(&w, 0, 5);
++    check(w.mons[0].agi_up_t == 0,
++          "AG-NH-04: Sage Dispell strips MVP Power Up / AGI Up buff");
++
++    /* MVP ranged elemental strike when player is 6 cells away (>5-cell AoE, <=8-cell ranged) */
++    w.mons[0].hp = 9000; w.mons[0].skill_cd = 0; w.mons[0].state = RO_MON_CHASE;
++    w.mons[0].pos.x = p->pos.x + (float)(6 * RO_TILE); w.mons[0].pos.y = p->pos.y;
++    int hp_ranged0 = p->hp;
++    ro_tick(&w, &none);
++    check(p->hp < hp_ranged0 && w.mons[0].skill_cd > 0,
++          "AG-NH-04: MVP fires Ranged Elemental Strike when player kites at 6 cells");
++
+     ro_world_free(&w);
+     ro_db_reset();
+     remove(map_path);

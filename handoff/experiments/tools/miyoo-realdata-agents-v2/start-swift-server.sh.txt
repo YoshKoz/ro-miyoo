@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Swift optimized (IQ3_S-mtp) on RTX 5080 Laptop GPU with llama.cpp CUDA.
+# Run in its own WSL terminal and leave the process open.
+set -Eeuo pipefail
+MODEL='hf.co/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-GGUF:IQ3_S-mtp'
+SERVER="$HOME/tools/llama-b12845/llama-b12845/llama-server"
+CUDA_LIB_DIR='/usr/local/lib/ollama/cuda_v12'
+
+if [ ! -x "$SERVER" ]; then echo "ERROR: llama-server ontbreekt: $SERVER" >&2; exit 2; fi
+if [ ! -d "$CUDA_LIB_DIR" ]; then echo "ERROR: CUDA runtime ontbreekt: $CUDA_LIB_DIR" >&2; exit 2; fi
+export LD_LIBRARY_PATH="$CUDA_LIB_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+if curl -fsS --max-time 2 http://127.0.0.1:8091/health >/dev/null 2>&1; then
+  echo 'ERROR: er draait al een llama-server op poort 8091; stop die eerst met Ctrl+C.' >&2
+  exit 2
+fi
+
+if [ "${1:-}" != '' ]; then
+  MODEL_FILE=$1
+  case "$(basename -- "$MODEL_FILE")" in
+    *IQ3_S-mtp.gguf) :;;
+    *) echo 'ERROR: verwacht expliciet een IQ3_S-mtp.gguf-bestand' >&2; exit 2;;
+  esac
+else
+  if ! command -v ollama >/dev/null; then
+    echo 'ERROR: Ollama ontbreekt. Geef handmatig het pad naar een IQ3_S-mtp.gguf als argument.' >&2; exit 2
+  fi
+  MODEL_FILE=$(ollama show --modelfile "$MODEL" 2>/dev/null | sed -n 's/^FROM //p' | head -n 1 || true)
+  if [ -z "$MODEL_FILE" ] || [ ! -f "$MODEL_FILE" ]; then
+    echo "ERROR: Swift MTP-variant ontbreekt in Ollama: $MODEL" >&2
+    echo "Probeer eerst: ollama pull '$MODEL'" >&2
+    echo 'Alternatief: download het officiële IQ3_S-mtp.gguf-bestand via Hugging Face en geef het pad als argument.' >&2
+    exit 2
+  fi
+fi
+if [ ! -f "$MODEL_FILE" ]; then echo "ERROR: modelbestand ontbreekt: $MODEL_FILE" >&2; exit 2; fi
+
+if ldd "$HOME/tools/llama-b12845/llama-b12845/libggml-cuda.so" | grep -q 'not found'; then
+  echo 'ERROR: nog steeds ontbrekende CUDA-bibliotheken:' >&2
+  ldd "$HOME/tools/llama-b12845/llama-b12845/libggml-cuda.so" | grep 'not found' >&2
+  exit 2
+fi
+if ! "$SERVER" --list-devices 2>&1 | grep -q 'CUDA0:'; then
+  echo 'ERROR: llama.cpp detecteert geen CUDA0; geen CPU-only benchmark uitvoeren.' >&2; exit 2
+fi
+
+HELP=$("$SERVER" --help 2>&1 || true)
+for flag in 'draft-mtp' '--spec-draft-n-max' '--cache-type-k' '--cache-type-v'; do
+  if ! grep -Fq -- "$flag" <<<"$HELP"; then
+    echo "ERROR: deze llama.cpp ondersteunt niet: $flag" >&2; exit 2
+  fi
+done
+
+echo 'SWIFT_PROFILE=IQ3_S-mtp + CUDA + MTP draft3 + Q8 KV + context16384'
+echo "MODEL_FILE=$MODEL_FILE"
+echo 'Start server; laat deze terminal open. Bij CUDA OOM: deel het serverlog, pas instellingen niet stilzwijgend aan.'
+exec "$SERVER" \
+  --model "$MODEL_FILE" --alias swift-opt \
+  --host 127.0.0.1 --port 8091 \
+  --ctx-size 16384 --parallel 1 \
+  -ngl 99 --flash-attn on --jinja \
+  --cache-type-k q8_0 --cache-type-v q8_0 \
+  --spec-type draft-mtp --spec-draft-n-max 3 \
+  --reasoning on --reasoning-effort medium

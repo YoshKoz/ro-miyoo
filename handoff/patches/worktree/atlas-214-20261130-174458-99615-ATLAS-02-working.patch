@@ -1,0 +1,151 @@
+diff --git a/build.sh b/build.sh
+index 0a6ec48c3d04e57e3dd60d2965692b0c01207f15..dc9f5abc79a698079652eafefba503d6c4644b5f 100755
+--- a/build.sh
++++ b/build.sh
+@@ -184,6 +184,7 @@ test_() {
+     python3 tools/test_mapcheck_reachability.py
+     python3 tools/test_mapcheck_inventory.py
+     python3 tools/test_region_gate_io.py
++    python3 tools/test_atlas_graph.py
+     python3 tools/test_world_graph.py
+     python3 tools/test_ro_regions.py
+     python3 tools/test_save_dump.py
+diff --git a/tools/atlas_graph.py b/tools/atlas_graph.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..ece2bb3f932b384291d9cb752e4382a16e0475a7
+--- /dev/null
++++ b/tools/atlas_graph.py
+@@ -0,0 +1,133 @@
++"""ATLAS-02: deterministic SCC and directed warp graph verifier."""
++from collections import deque
++
++
++def _validate_catalog(catalog):
++    """Validate catalog structure and raise ValueError on malformed input."""
++    if not isinstance(catalog, dict):
++        raise ValueError("catalog must be a dict")
++    maps = catalog.get('maps')
++    if not isinstance(maps, dict):
++        raise ValueError("catalog['maps'] must be a dict")
++    for name, meta in maps.items():
++        if not isinstance(meta, dict):
++            raise ValueError(f"map {name!r} metadata must be a dict")
++        warps = meta.get('warps_out', [])
++        if not isinstance(warps, list):
++            raise ValueError(f"map {name!r} warps_out must be a list")
++        for i, warp in enumerate(warps):
++            if not isinstance(warp, (list, tuple)) or len(warp) < 3:
++                raise ValueError(f"map {name!r} warp[{i}] must be a sequence with index 2")
++            if not isinstance(warp[2], str):
++                raise ValueError(f"map {name!r} warp[{i}] destination must be a string")
++
++
++def _build_graph(catalog):
++    """Build directed graph from maps with status == 'content'."""
++    _validate_catalog(catalog)
++    maps = catalog['maps']
++    nodes = {name for name, meta in maps.items() if meta.get('status') == 'content'}
++    edges = set()
++    for name in nodes:
++        for warp in maps[name].get('warps_out', []):
++            dest = warp[2]
++            if dest in nodes:
++                edges.add((name, dest))
++    return nodes, edges
++
++
++def _iterative_dfs(start, adj):
++    """Iterative DFS returning (visit_order, visited_set)."""
++    visited = set()
++    order = []
++    stack = [(start, iter(adj.get(start, [])))]
++    visited.add(start)
++    while stack:
++        node, it = stack[-1]
++        advanced = False
++        for nxt in it:
++            if nxt not in visited:
++                visited.add(nxt)
++                stack.append((nxt, iter(adj.get(nxt, []))))
++                advanced = True
++                break
++        if not advanced:
++            order.append(node)
++            stack.pop()
++    return order, visited
++
++
++def _kosaraju_scc(nodes, edges):
++    """Deterministic iterative Kosaraju SCC."""
++    adj = {n: [] for n in nodes}
++    radj = {n: [] for n in nodes}
++    for u, v in edges:
++        adj[u].append(v)
++        radj[v].append(u)
++    for n in adj:
++        adj[n].sort()
++        radj[n].sort()
++    order, _ = _iterative_dfs(sorted(nodes)[0], adj) if nodes else ([], set())
++    # Need full order from all nodes; do a full pass
++    visited = set()
++    order = []
++    for n in sorted(nodes):
++        if n not in visited:
++            o, v = _iterative_dfs(n, adj)
++            order.extend(o)
++            visited.update(v)
++    comp_of = {}
++    comp_id = 0
++    for n in reversed(order):
++        if n in comp_of:
++            continue
++        # BFS/DFS on radj to collect component
++        stack = [n]
++        comp_of[n] = comp_id
++        while stack:
++            u = stack.pop()
++            for v in radj[u]:
++                if v not in comp_of:
++                    comp_of[v] = comp_id
++                    stack.append(v)
++        comp_id += 1
++    sizes = [0] * comp_id
++    for n, c in comp_of.items():
++        sizes[c] += 1
++    return sizes, comp_of
++
++
++def audit(catalog, start='prontera'):
++    """Audit the warp graph and return summary dict."""
++    nodes, edges = _build_graph(catalog)
++    if start not in nodes:
++        raise ValueError(f"start {start!r} not in graph")
++    adj = {n: [] for n in nodes}
++    for u, v in edges:
++        adj[u].append(v)
++    for n in adj:
++        adj[n].sort()
++    # BFS forward reachability
++    reachable = set()
++    if start in nodes:
++        q = deque([start])
++        reachable.add(start)
++        while q:
++            u = q.popleft()
++            for v in adj[u]:
++                if v not in reachable:
++                    reachable.add(v)
++                    q.append(v)
++    unreachable = sorted(nodes - reachable)
++    scc_sizes, comp_of = _kosaraju_scc(nodes, edges)
++    scc_sizes.sort(reverse=True)
++    cross = sum(1 for u, v in edges if comp_of[u] != comp_of[v])
++    return {
++        'nodes': len(nodes),
++        'edges': len(edges),
++        'reachable_count': len(reachable),
++        'unreachable': unreachable,
++        'scc_sizes': scc_sizes,
++        'cross_component_edges': cross,
++        'device_status': 'NOT_RUN',
++    }

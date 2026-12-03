@@ -1,0 +1,87 @@
+diff --git a/tools/decor_view_matrix.py b/tools/decor_view_matrix.py
+index dfb1e85ef26252b7dfa0897eb6a4b58e7b4ddec1..50eebc8b861243357b47489f72d1f3456d930b12 100644
+--- a/tools/decor_view_matrix.py
++++ b/tools/decor_view_matrix.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Capture named, disposable real-game checkpoints at all eight camera angles.
++"""Capture named, disposable real-game checkpoints at all sixteen camera angles.
+ 
+ Input cases: [{"id":"landmark", "map":"prontera", "x":100,"y":100,
+                "radius":20,"purpose":"..."}]. Outputs are private; never update goldens.
+@@ -75,7 +75,7 @@ def main():
+     for c in cases:
+         root = a.out / c["id"]; root.mkdir()
+         run("fixture", [a.helper, a.assets, c["map"], c["x"], c["y"], root / "seed.dat", c["radius"]], root)
+-        for yaw in range(8):
++        for yaw in range(16):
+             case = root / str(yaw); case.mkdir()
+             shutil.copyfile(root / "seed.dat", case / "disposable.dat")
+             run("capture", [a.host, "--map", a.assets / "maps" / (c["map"] + ".rmap"),
+@@ -84,7 +84,7 @@ def main():
+                 "--save-path", case / "disposable.dat", "--no-perf"], case)
+             rows[-1]["frame_sha256"] = digest(case / "frame.ppm")
+             (a.out / "executions.json").write_text(json.dumps(rows, indent=2))
+-    print(json.dumps({"cases": len(cases), "frames": len(cases) * 8, "status": "CAPTURED; visual review separate"}))
++    print(json.dumps({"cases": len(cases), "frames": len(cases) * 16, "status": "CAPTURED; visual review separate"}))
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/tools/test_decor_view_matrix.py b/tools/test_decor_view_matrix.py
+index 8dc3089cc758b714c3e91a0cbe55d900d1d7ab6b..9c6047c06dd560b9a12938b16f5cec4ac73e1d6d 100644
+--- a/tools/test_decor_view_matrix.py
++++ b/tools/test_decor_view_matrix.py
+@@ -86,4 +86,53 @@ class Cases(unittest.TestCase):
+             self.assertIn("5.png missing or size mismatch", p.stderr)
+ 
+ 
++class TestSixteenYawCapture(unittest.TestCase):
++    def test_real_capture_schedule_has_sixteen_distinct_yaws(self):
++        """Mock the runner, not the camera count; no game assets or real visual PASS."""
++        import contextlib
++        import io
++        import json
++        from unittest.mock import patch
++        from types import SimpleNamespace
++        import sys
++        import decor_view_matrix as matrix
++
++        with tempfile.TemporaryDirectory() as t:
++            root = Path(t)
++            assets = root / "assets"
++            (assets / "maps").mkdir(parents=True)
++            (assets / "fonts").mkdir()
++            (assets / "maps/prontera.rmap").write_bytes(b"map")
++            (assets / "fonts/ro_font.ttf").write_bytes(b"font")
++            host, helper = root / "host", root / "helper"
++            host.write_bytes(b"host")
++            helper.write_bytes(b"helper")
++            cases = root / "cases.json"
++            cases.write_text(json.dumps([{"id": "one", "map": "prontera",
++                                         "x": 1, "y": 1, "radius": 1}]))
++            out = root / "new-captures"
++            observed = []
++
++            def fake_run(argv, **kwargs):
++                if "--shot" in argv:
++                    yaw = argv[argv.index("--yaw") + 1]
++                    observed.append(int(yaw))
++                    Path(argv[argv.index("--shot") + 1]).write_bytes(b"ppm")
++                else:
++                    Path(argv[5]).write_bytes(b"save")
++                return SimpleNamespace(returncode=0, stdout=b"", stderr=b"")
++
++            argv = ["decor_view_matrix.py", "--host", str(host), "--helper", str(helper),
++                    "--assets", str(assets), "--cases", str(cases), "--out", str(out)]
++            with patch.object(sys, "argv", argv), patch.object(matrix.subprocess, "run", fake_run):
++                with contextlib.redirect_stdout(io.StringIO()) as stdout:
++                    matrix.main()
++            self.assertEqual(observed, list(range(16)))
++            self.assertEqual(json.loads(stdout.getvalue())["frames"], 16)
++            rows = json.loads((out / "executions.json").read_text())
++            self.assertEqual(len(rows), 17)  # 1 fixture + 16 captures
++            self.assertTrue(all(x["exit"] == 0 for x in rows))
++            self.assertEqual(len(list((out / "one").glob("*/frame.ppm"))), 16)
++
++
+ if __name__ == "__main__": unittest.main()

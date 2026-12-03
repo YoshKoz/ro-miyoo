@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+REPO="${RO_REPO:-$HOME/projects/ro-miyoo-roadmap}"
+BASE="${RO_STEP1_BASE:?Run via run-all.sh}"
+SDK="${RO_SDK:-$HOME/toolchains/ro-miyoo/20261120}"
+[[ -d "$REPO/.git" ]] || { echo "BLOCKED: repository not found: $REPO"; exit 11; }
+[[ -f "$SDK/env.sh" ]] || { echo "NOT_RUN/BLOCKED: SDK env missing at $SDK/env.sh"; exit 10; }
+[[ ! -e "$BASE/verify-baseline" ]] || { echo 'BLOCKED: verification checkout already exists'; exit 11; }
+# Clone on host BEFORE allowing any worker to run; verifier checkout is never exposed to Aider.
+git clone --no-local "$REPO" "$BASE/verify-baseline"
+git -C "$BASE/verify-baseline" remote remove origin || true
+COMMON=(--rm --network=none --userns=keep-id --user "$(id -u):$(id -g)" \
+ --cap-drop=ALL --security-opt=no-new-privileges --read-only --memory=8g \
+ --tmpfs /tmp:rw,nosuid,nodev,size=1g --pids-limit=256 \
+ -e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache \
+ -v "$BASE/verify-baseline:/verify:rw" -v "$SDK:$SDK:ro")
+# SDK may contain links to paths outside this mount; fail NOT_RUN rather than changing SDK or weakening isolation.
+podman run -i "${COMMON[@]}" -e SDK_PATH="$SDK" -w /verify \
+ --entrypoint /bin/bash ro-g14-verifier:step1 -s <<'INSIDE_VERIFY'
+set -euo pipefail
+[[ -r /sys/fs/cgroup/memory.max ]] || { echo 'BLOCKED: no memory.max'; exit 12; }
+limit=$(cat /sys/fs/cgroup/memory.max)
+[[ "$limit" =~ ^[0-9]+$ && "$limit" -le 8589934592 ]] || { echo 'BLOCKED: memory limit not enforced'; exit 12; }
+echo '=== BASELINE: bash build.sh test ==='
+bash build.sh test
+echo '=== SDK: pinned input verification ==='
+[[ -f "$SDK_PATH/env.sh" ]] || { echo 'NOT_RUN: SDK not mounted'; exit 10; }
+source "$SDK_PATH/env.sh"
+python3 toolchain/setup_wsl.py verify --root "$RO_MIYOO_SDK_ROOT" --sdlc "$SDLC"
+echo 'PASS: baseline host tests and SDK verification in isolated verifier'
+INSIDE_VERIFY

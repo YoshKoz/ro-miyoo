@@ -1,0 +1,1412 @@
+diff --git a/.github/pull_request_template.md b/.github/pull_request_template.md
+index 0c0dcdade348da6cec824c69a6091c5fccc3435b..8510f3133d2865f2574993fd04808e3be298eb19 100644
+--- a/.github/pull_request_template.md
++++ b/.github/pull_request_template.md
+@@ -7,5 +7,5 @@
+ - [ ] Device run, if any: binary sha256, save used, log path
+ 
+ ## Rules
+-- [ ] No proprietary assets or personal saves committed
++- [ ] No secrets, private saves or unapproved third-party assets; asset version and test evidence recorded
+ - [ ] Evidence provided or explicitly marked NOT RUN / BLOCKED with reason
+diff --git a/AGENTS.md b/AGENTS.md
+index d3eb2515b7acd32377b4f6f579ef75d1a2a78f1c..e6388e48d2decf11cbfc80811d077436d47b2073 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1,45 +1,48 @@
+-# RO Miyoo contributor guide
+-
+-RO Miyoo is an offline C99 game for Miyoo Mini Plus and desktop systems. Read
+-[BUILD.md](BUILD.md) for build commands and [ARCHITECTURE.md](ARCHITECTURE.md)
+-before changing an unfamiliar subsystem. Follow more specific `AGENTS.md`
+-files in subdirectories when present.
+-
+-## Project boundaries
+-
+-- Keep gameplay offline and self-contained. Do not add a required server,
+-  account, or network service.
+-- Match the existing C99 code and 640 × 480 RGB565 software renderer.
+-- Keep memory and frame time suitable for Miyoo Mini Plus hardware. Avoid
+-  allocating memory during the game loop.
+-- Use authentic pre-renewal content where the project supports it. Do not add
+-  Renewal content or invent canonical Ragnarok Online characters, quests, or
+-  places. Check the roadmap and current issue for the feature's intended scope.
+-- Never add client files, extracted proprietary assets, converted client data,
+-  personal saves, credentials, or other private user data to Git or a release.
+-  Keep local test data outside version control and follow the release guard.
+-
+-## Work process
+-
+-- Inspect the current branch, worktree, relevant issue, and existing tests
+-  before editing. Preserve unrelated user changes.
+-- Make the smallest change that satisfies the requested outcome. Do not expand
+-  scope into unrelated roadmap work or refactors.
+-- For repository work, use a focused branch and pull request. Do not push to or
+-  merge into `main` unless the owner explicitly asks.
+-- Update `CHANGELOG.md` for user-visible features and fixes. Documentation-only
+-  changes do not need a changelog entry.
+-- Run checks appropriate to the change, following `BUILD.md`. Report exactly
+-  which checks ran and their results. Mark unavailable checks as **NOT RUN**;
+-  host checks do not establish device behavior. Do not claim physical-device
+-  results without testing on the device.
+-- Do not add tests unless requested or needed to demonstrate the behavior
+-  changed. When tests are run, prefer the narrowest relevant check, then run
+-  broader checks when the change warrants them.
+-
+-## Reporting
+-
+-Summarize what changed, what you verified, and any remaining dependency or
+-manual check. Use the language and format appropriate to the conversation.
+-Do not require a fixed greeting, fixed template, game-play claim, or artificial
+-"next task" when it does not apply.
++# RO-Miyoo — mandatory agent instructions
++
++**Applies to Codex, G14 local agents and Antigravity in the user's own private development clone.** These instructions do not grant rights to anyone else's computer or GitHub repository. The original `YoshKoz/ro-miyoo` is an upstream source, not a destination for unapproved changes.
++
++## Mission and technical constraints
++
++Build a playable offline **pre-renewal Ragnarok Online** experience for **Miyoo Mini Plus / Onion OS**. Single-binary C99 engine, 640×480 RGB565 software renderer; target less than 48 MiB resident RAM and approximately 60 FPS on physical hardware. Keep game rules, map warps, NPC quests, save/load, rendering and user-visible functionality working. Do not silently drop content to make tests pass.
++
++## Startup protocol — every task
++
++1. `git status --short --branch`, `git remote -v`, `git fetch` for the *authorized development remote*; record exact branch and commit. Never reset, clean or force-push others' work.
++2. Read **this file**, `docs/ai-collaboration.md`, `docs/AUTONOMOUS_TEAM_CONTRACT.md`, `ROADMAP.md`, and task-specific build/architecture docs.
++3. Read the current GitHub issue and recent activity; register task ownership and the file/area scope. If another agent owns overlapping files, coordinate rather than edit them concurrently.
++4. If task involves real maps, sprites, NPC content, audio or converted assets, run the **local asset inventory / manifest preflight** before claiming content-test coverage. Record asset-root path and exact hashes. Never assume that the repository's `data/conv/` or `assets/` is complete.
++5. Create or use an isolated branch/worktree. Never overwrite unrelated changes or an existing worktree. Preserve exact prior source and asset versions for rollback.
++
++## Roles and authority
++
++- **G14 local AI + Codex:** independent test, small scoped source/content fixes and review; work from the same **approved G14 asset candidate** as Antigravity. Codex is premium fallback where appropriate, not a compulsory loop.
++- **Antigravity:** implement assigned gameplay, rendering, conversion and asset work; access the same approved G14 assets, preferably through isolated staging. Never silently use the old 3-map slice as proof of the 25-map or larger world.
++- **Yoshi's AI:** separate upstream collaboration lane. Changes from `YoshKoz/ro-miyoo` are imported explicitly, with review and conflict checks. This clone's agents must not write to Yoshi's repo by default.
++- **Human owner:** approves canonical asset promotion, source synchronization policy, external sharing and physical device operations.
++
++## Asset permission and preservation
++
++- **No blanket prohibition on modifying local game assets.** Agents may inspect, convert, test and correct authorized game data locally on the G14 within named task scope.
++- Keep `data.grf` **read-only, unmodified and outside Git**; never force-add it. The project does not use paid Git LFS or mandatory paid hosting.
++- Converted assets and patches may be versioned **when authorized, and within technical size limits**; prefer compact reproducible source patches in Git. Large converted assets stay in a versioned shared G14 directory, not ordinary Git history.
++- Do not infer redistribution rights from private repo status. Only upload third-party content where the necessary permission exists. No credentials, personal saves, personal logs or secrets in commits, prompts or synchronized asset sets.
++- **First inventory; then back up; then compare; only then stage.** Do not overwrite any original GRF, three-map assets, 25-map Codex set, Antigravity conversion, or private agent run. No automatic 'latest wins' or blind merging of different `.rmap`/`.rdec`/textures.
++- Candidate asset sets are immutable. Select an accepted version only after source, manifest, functional tests and human approval. A larger map count is not evidence of superior quality.
++
++## Implementation and verification
++
++- Make the smallest task-scoped change and preserve existing behavior.
++- Always run relevant tests: `bash build.sh test`; with dependencies, `bash tools/hostcheck.sh`; with complete local converted assets, `bash build.sh content`, `bash build.sh shops`, `bash build.sh route <asset-root>`, `mapcheck` / `region_gate`, and relevant render/map-yaw checks.
++- Report **PASS / FAIL / BLOCKED / NOT_RUN** per test with command, code commit, asset version and observed results. Synthetic results are not real-content evidence; PC/ARM-QEMU tests are not physical Miyoo tests.
++- For a source or content fix: reproduce the failure, add regression where appropriate, implement and retest, independently review. Local AI recovery is bounded; do not burn premium quotas in endless loops.
++- New conversion must be in a new directory. No build step may overwrite an accepted asset set. A stale/partial RDE2+RDE4 mix, incomplete map pairing, or silent extractor failure blocks claiming real-content PASS.
++
++## Integration without compulsory PRs
++
++- One task per branch/worktree; commit in small reversible changes. Direct integration into the **authorized private development repo's `main`** is allowed only after checks, latest-base verification and the explicitly assigned integration authority. Never force-push or rewrite history.
++- Synchronize upstream updates selectively. Yoshi's original `main` must never be treated as a disposable target for this project's policy changes.
++- Update `CHANGELOG.md` for factual behavior changes; do not rewrite historic entries.
++- Deliver a short handoff with issue, source SHA, asset-set ID, modified files, tests, regression risk, blocker and next step.
++
++**If uncertain: preserve old data; mark BLOCKED; continue independent safe work.**
+diff --git a/ARCHITECTURE.md b/ARCHITECTURE.md
+index 6ec675df89915fd18019138b799cd820c6e39de0..dc775459d48f25338c3c7eac0b7f2e91a257fd13 100644
+--- a/ARCHITECTURE.md
++++ b/ARCHITECTURE.md
+@@ -1,3 +1,11 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++## Shared local asset architecture
++
++Code, conversion recipes, synthetic tests and compact patches live in Git; original unchanged `data.grf` and large converted assets remain locally on G14 in explicit versioned sets. Antigravity and Codex both test the same **accepted, immutable** asset version and write only to separate workspaces. See [`docs/asset-workflow.md`](docs/asset-workflow.md). Runtime pipeline below is still relevant.
++
++---
++
+ # How the engine works
+ 
+ RO Miyoo is one C99 program. Game rules, drawing, sound and input run in the same process. No server or database is needed while playing.
+diff --git a/BUILD.md b/BUILD.md
+index 14c2e1cbe2a15fb3a92b6d4f66d6dc72ac5c0cb0..010c4d50fd3d0dbf387c6662bfc2f5dabe89e40f 100644
+--- a/BUILD.md
++++ b/BUILD.md
+@@ -1,3 +1,11 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++## Current G14 asset and build preflight
++
++A clean checkout does **not** contain the complete real game dataset. Any older statement below claiming three maps were shipped describes a historical local setup, not guaranteed Git contents. The upstream `build.sh assets` may skip conversion when *any* `.rmap` exists; this is not proof of completeness. Use isolated staging, verify exact asset ID and read [`docs/asset-workflow.md`](docs/asset-workflow.md).
++
++---
++
+ # Build and install
+ 
+ You can run the core tests with GCC alone. A PC preview needs SDL development packages. A Miyoo build also needs an ARM toolchain and the Miyoo SDL port; those are not included here.
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index eded31f8f6f5c0031a298a969d95f2aa92142594..b06f0f80cb49251b2ee18bf9b97d6dfe604f9841 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,3 +1,13 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++## Private G14 collaboration policy migration (documentation/tooling only)
++
++- Added current G14 agent collaboration contract, read-only asset inventory and isolated candidate staging.
++- Clarified that this does **not** represent completed asset promotion, synchronisation or device tests.
++- Preserved prior history below.
++
++---
++
+ # Changelog
+ 
+ ## 2026-11-30 — Complete 1st/2nd/Expanded/Transcendent Job-Guild Quest E2E Suite (#163, #164, #165)
+diff --git a/CODE_OF_CONDUCT.md b/CODE_OF_CONDUCT.md
+index 2b29f0518009b479cdf74c041fd0db7883294782..5d325b8915dae1efea9051819d291eb4978c46a3 100644
+--- a/CODE_OF_CONDUCT.md
++++ b/CODE_OF_CONDUCT.md
+@@ -10,7 +10,7 @@ identity or background.
+ - Discuss the code, the evidence and the test result, not the person.
+ - Say what actually ran. Do not present a guess, a partial run or a review as a passed test.
+ - Respect the card and stage-gate process: claim before you start, report blockers instead of widening scope.
+-- Give credit for measurements and prior work, and keep proprietary game assets out of the repository.
++- Give credit for measurements and prior work, and follow the current approved asset policy in `AGENTS.md`; never publish secrets, private saves or unauthorized third-party content.
+ 
+ ## Unacceptable behaviour
+ 
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 4b2eac255e5883fa5c9252c0cff13b746e83df42..c9f83bc84be411cacef592d9a53be8d65b2da7e9 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -1,35 +1,32 @@
+-# Contributing
++# Contributing to the private G14 development clone
+ 
+-Automated contributors start with [AGENTS.md](AGENTS.md).
++All AI contributors start with [`AGENTS.md`](AGENTS.md) and [`docs/ai-collaboration.md`](docs/ai-collaboration.md). This is an independently managed private development clone, **not Yoshi's original upstream repository**.
+ 
+-## Before you start
++## Before editing
+ 
+-1. Branch from `main` as `feat/...`, `fix/...`, `docs/...` or `test/...`. `main` takes changes through a pull
+-   request only.
+-2. Never commit client files (`data.grf`, extracted sprites, maps, audio), a personal `save.dat`, or build
+-   output.
++1. Fetch current authorized development remote, inspect branch/worktree status; create a task branch.
++2. Claim one issue with agent, scoped file paths and relevant asset-set ID.
++3. For real game content, verify the local accepted asset version using [`docs/asset-workflow.md`](docs/asset-workflow.md).
++4. Protect other agents' changes and all content variants. Never use hard reset, force push or blind binary overwrite.
+ 
+-## Checks before a pull request
++## Code and assets
++
++Local game assets may be inspected and modified if authorized; original `data.grf` stays immutable and outside Git. Store reproducible converter patches and small config/text changes in Git. Large generated assets use isolated versioned local storage on G14, not paid LFS. Do not commit credentials, private saves, or unapproved third-party content.
++
++## Tests
+ 
+ ```sh
+ bash build.sh test
+-CC=clang EXTRA_CFLAGS=-Werror bash build.sh test
+-bash tools/hostcheck.sh        # when SDL2, SDL2_ttf and SDL2_mixer are installed
+-bash build.sh content          # exit 77 means NOT RUN, not passed
+-bash build.sh ui
++# When dependencies available:
++bash tools/hostcheck.sh
++# Only with verified relevant game data:
++bash build.sh content
+ bash build.sh shops
++bash build.sh route /path/to/validated/asset-root
+ ```
+ 
+-Report only what actually ran. A test that did not run is **NOT RUN**, never "passed".
+-
+-## Pull request
+-
+-- One concern per pull request; keep unrelated edits out.
+-- Say which host and device checks ran, with the build identity.
+-- Update `CHANGELOG.md` with one factual entry.
++Include exact code SHA, asset ID, command, status and evidence. `NOT_RUN` is not PASS. Host tests are not physical Miyoo tests.
+ 
+-## Style
++## Integration
+ 
+-The engine is C99 with no dynamic allocation in the game loop. Rendering is software, the memory budget is 48 MB,
+-and the target is 60 fps on the Miyoo Mini Plus. Generated scripts pass `shellcheck` (shell) or PSScriptAnalyzer
+-(PowerShell) before review.
++No compulsory PR for every fix. Each agent works in a separate branch/worktree. A designated integrator may fast-forward or otherwise reconcile reviewed work to this clone's `main` after freshness/conflict/test checks. Never force-push. Do not push into `YoshKoz/ro-miyoo` without explicit separate authorization. Update `CHANGELOG.md` for factual behavior changes.
+diff --git a/README.md b/README.md
+index 8a095f6860d13b6d59aed9ee476fad73bffc4b45..94ea281e43f0be0e12264092c0b9883f20dfe778 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,11 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++## Current private development workflow
++
++This clone is a private development workspace, **not** a planned public release. Antigravity and G14/Codex use the same validated local asset set on G14. The original `data.grf` remains unchanged outside Git; generated binary assets are not automatically uploaded. Read [`AGENTS.md`](AGENTS.md), [`docs/ai-collaboration.md`](docs/ai-collaboration.md), [`docs/asset-workflow.md`](docs/asset-workflow.md). Older install/release notes below describe upstream and are not an instruction to publish or import its assets.
++
++---
++
+ <h1 align="center">RO Miyoo</h1>
+ 
+ <p align="center"><strong>Offline Ragnarok Online for the Miyoo Mini Plus</strong><br>Pre-renewal · Single player · Onion OS</p>
+@@ -52,7 +60,7 @@ Nothing is downloaded or bundled for you.
+ 
+ 3. Copy the resulting `assets/` over `App/ROMiyoo/assets/` on the SD card.
+ 
+-`data/`, `assets/` and every `*.grf` are ignored by Git. Keep them local: never commit, upload or attach them to a release.
++`data.grf` remains unchanged outside Git. Large converted `data/` and `assets/` payloads stay local to avoid paid Git storage; small authorized code/asset patches and manifests may be tracked under designated paths. Never publish without required rights.
+ 
+ ## Saves and updates
+ 
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 7292a7569ddb6f4bc0b641fcbd7a6370f5673059..36aa7588bcf3fd370f9171bdd4e2f32b7e80b8b9 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1,3 +1,11 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++## Current collaboration status
++
++Game goals and historical feature counts below are preserved. "25 maps" is not the installed/validated count in each worktree; 213 SCC maps describes catalogue connectivity and 526 is the game scope, not deployed content. Private development is current; a public release is **not planned**. Check actual asset inventory and [`docs/ai-collaboration.md`](docs/ai-collaboration.md).
++
++---
++
+ # Roadmap
+ 
+ Goal: the complete single-player, pre-renewal Ragnarok Online on the Miyoo Mini Plus (about 60 fps, under 48 MB), growing from
+diff --git a/SECURITY.md b/SECURITY.md
+index 76e5b777268591113faf9be3555f76f387dc7f53..b67dc3d0fa5662277cb5bcb638e7881619db03cf 100644
+--- a/SECURITY.md
++++ b/SECURITY.md
+@@ -1,3 +1,11 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++## Current G14 asset policy
++
++Authorized local game-asset conversion and modifications are permitted. This does not authorize secrets/personal saves in version control or imply rights to redistribute third-party content. Large converted assets stay outside ordinary Git. See [`docs/asset-workflow.md`](docs/asset-workflow.md).
++
++---
++
+ # Security policy
+ 
+ RO Miyoo is an offline single-player program. It has no network service, no account system and no database. The
+diff --git a/docs/AUTONOMOUS_TEAM_CONTRACT.md b/docs/AUTONOMOUS_TEAM_CONTRACT.md
+index a23e3297ed2e3efb352d52c2e63dba55192beb19..09ab6773048fd89a276dc4814f3b83e86485e8b9 100644
+--- a/docs/AUTONOMOUS_TEAM_CONTRACT.md
++++ b/docs/AUTONOMOUS_TEAM_CONTRACT.md
+@@ -1,53 +1,40 @@
+-# Autonomous RO-Miyoo team — mandatory delivery contract
++# Autonomous team contract — current G14 development clone
+ 
+-> **Primary mission (repeat in every task request, progress report and fix):**
+-> Deliver existing [ROADMAP.md](../ROADMAP.md) items as playable or observably improved RO-Miyoo functionality. Every subtask and repair must name its parent roadmap issue, demonstrate how it advances that outcome, and return to it after recovery. No stand-alone AI benchmarks, LAB-series or infrastructure refactors without a concrete blocked roadmap acceptance criterion.
++**Normative.** See [`AGENTS.md`](../AGENTS.md) and [`ai-collaboration.md`](ai-collaboration.md). Replaces outdated fixed Qwen/Gemma/PR assumptions for this clone; historical LAB notes remain evidence, not current instructions.
+ 
+-## Roles and authority
++## Mission
+ 
+-- **Supervisor (deterministic controller with persisted state):** read roadmap and issue state; pick a `roadmap_issue`; split into dependency-ordered work packages; maintain evidence, checkpoints, timestamps and next available tasks; reconcile results against *parent* acceptance criteria. Propose only work that directly contributes to those criteria.
+-- **Qwen3.5 9B (local primary builder):** inspect relevant engine/tools and converted local content, implement smallest complete feature/fix, compile and run appropriate tests, capture exact outputs, explain gaps and commit only within a named disposable branch.
+-- **Gemma 4 e4b (local independent reviewer and recovery partner):** inspect code, assertions, failed checks and potential regressions. Return actionable repair guidance; do not approve based on prose or invented test results.
+-- **Codex (premium last resort):** after **at most three meaningful Qwen–Gemma recovery rounds for one blocker**, receive the full handoff: original acceptance criterion, source commit, changed files, diff, diagnostic logs, hypotheses tested, attempts, remaining risk and permitted scope. Escalations are budget-capped. When unavailable or budget depleted, mark BLOCKED and choose another independent work package.
+-- **Human owner / device operator:** controls merges, client-data access and physical Miyoo testing permissions. A local agent may prepare a draft PR; it must never merge automatically or initiate unauthorized device access.
++Implement playable, observably correct RO-Miyoo features from [`ROADMAP.md`](../ROADMAP.md). Every work package maps to an existing roadmap issue or a documented blocking correctness fix. Do not spend the project on self-referential agent-benchmark work except when it removes a specific blocker.
+ 
+-## Mandatory procedure for EVERY feature, task and fix
++## Operating roles
+ 
+-1. **Reassert mission:** print `ROADMAP <issue> | USER-VISIBLE OUTCOME <...> | ACTIVE WP <...>`. A fix must print the same three fields plus `BLOCKER <...>`.
+-2. **Select from truth:** obtain current `ROADMAP.md`, issue details, relevant tests and actual task board; never infer that a tracked issue is done from stale summaries. Include source revision and prerequisites.
+-3. **Decompose:** build small testable work packages with `id`, owner/model, inputs, dependencies, expected in-game effect, acceptance tests, resource cap, rollback plan and evidence location. A roadmap issue can require many WPs.
+-4. **Build and verify:** inspect source, make minimal permitted changes; run `bash build.sh test` and applicable content, map/warp, skill/damage, asset, host, sanitizer, camera and load gates. A compiler failure is feedback to the builder, not a reason to redirect to a new benchmark.
+-5. **Recover autonomously:** classify MODEL_OUTPUT, COMPILATION, ASSERTION, RESOURCE, ASSET, TOOLING, INFRA, DEVICE and PERMISSION failures. Give exact diagnostics to Qwen; let Gemma review or propose alternate fix; at most 3 *meaningful* local recovery rounds. Change the orchestration code only in an isolated branch with regression reproducer, self-tests and rollback. Never bypass sanitizer, permission or hardware gates to obtain a PASS.
+-6. **Escalate only if needed:** send a complete reproducible handoff to Codex within configured premium quotas. Preserve issue context; return the fix to the same roadmap WP. If the task is blocked on device/operator, do not waste Codex tokens or fabricate results.
+-7. **Integrate:** a WP passes only when its code and objective evidence pass. Parent issue remains OPEN until all its criteria are demonstrated and integrated into a reviewable draft PR. Existing issue completion / merged PR is for authorized maintainers.
+-8. **Continue:** after a passed WP, select the next dependency-unblocked WP for the SAME issue. If none remain, validate the parent acceptance matrix and prepare the issue-level PR. Only then select the next prioritized roadmap issue. If blocked by external prerequisites, schedule another independent WP and leave a precise blocker.
++- **Local supervisor:** records source revision, real-data version, work packages, dependency order, attempts, issue ownership and checkpoints. Never assumes live unattended activity from a chat response alone.
++- **Local implementation model:** currently configurable on the G14 (historical Qwen; Swift and other tested candidates). Model tags may change; discover the actually installed tag before launch. Tools and sandbox need real preflight.
++- **Local independent reviewer:** currently configurable (historically Gemma, Inkling). The reviewer must reject a deliberately defective negative control where the gate requires it; no claimed review without actual invocation.
++- **Codex:** assist with difficult issues, planning, tool recovery or review when a bounded local effort has failed or the owner assigns it; conserve premium usage and keep exact evidence.
++- **Antigravity:** another development agent on the same laptop; it is **not** a substitute for repository locking, versioned assets or a real test result.
++- **Human owner:** can change scope, authorize promotion/release/device tests and resolve disputes.
+ 
+-## Outcome-driven quality gates
++## Every package
+ 
+-**Maps / cameras / monsters / assets / memory:** for each *converted and playable* map, enumerate all 16 camera steps (8 sprite directions); distinguish renderer safety/counters from actual visual correctness. Check grounded map files, converted assets, warp reachability, actual spawn types and counts, monster sprites/behaviours, texture/decor memory, repeated map transitions, load errors and peak RSS. Record result per map × yaw × monster family × data set, with `PASS|FAIL|BLOCKED|NOT_RUN`, test command, candidate SHA and artifact identifier. Detect regressions and auto-create scoped fix work packages; retest the changed cell and its neighboring maps/angles plus full relevant suite. A map is **not** DONE if any required cell is not verified.
++1. State issue, expected game-visible result, base SHA, asset-set ID, ownership and touched paths.
++2. Verify required toolchains/inputs, maintain a separate worktree and record a rollback point.
++3. Reproduce the baseline; test the smallest relevant fix; run project regressions.
++4. Use limited independent local attempts and review; never claim an AI was invoked or a test passed unless observed.
++5. On asset mismatch, stale data, device absence, missing model or permission, mark **BLOCKED** or **NOT_RUN**, not PASS.
++6. Report exact commands, exit codes, test matrices, changed paths and remaining risks.
++7. Integrate only through the authorized private development repo policy; do not write to Yoshi's upstream by default.
+ 
+-**Performance:** target <48 MiB resident and approximately 60 FPS on Miyoo Mini Plus; host tests and qemu timing are not substitute device evidence. Test peak memory and frame times under ordinary and high-density real asset/spawn conditions, with repeated map loads. For overload: first reproduce and attribute (map content, sprite cache, decor, spawns, allocation lifetime), then optimize load/caches, cap bursts *without silently deleting content*, stream or prioritize visible assets, and prove identical playable content and measured improvement. If player-visible fidelity must change, require explicit review.
++## Map QA
+ 
+-**Damage, skills, saves, shops and gameplay:** use expected pre-renewal behavior and fixtures, legal input boundaries, integration tests, persistent save/load and a playable route—not isolated unit tests alone.
++For each accepted real-content map and applicable camera positions (up to 16), test parse integrity, valid/missing decor (`RDE2` unsupported; `RDE3`/`RDE4` require structural validation), walkability, warp landing and return, spawns and NPCs, renderer and memory. Renderer counters alone are not pixel-quality checks. For actual Miyoo performance, target <48 MiB and ~60 FPS with physical device evidence. Host, QEMU, synthetic and device evidence are reported separately.
+ 
+-**Content privacy:** `data.grf`, extracted sprites/music/fonts/graphics, `data/`, `assets/`, saves and private frames never enter Git commits, PRs or remote model prompts. Only non-proprietary code, aggregate counts, hashes, sanitized logs and textual findings can be shared. No local or cloud agent gets device credentials by default.
++**Know the denominators:** 213 world-graph SCC is connectivity in a static catalogue; 526 is in-scope single-player map goal; 578 is catalogue-with-content count; 25 is a historically staged first-ring slice, not proof of installed coverage at every workspace.
+ 
+-## Durable supervisor state
++## Asset protection
+ 
+-Store machine-readable state outside generated source and keep checkpoints after process exit, at least:
+-`roadmap_issue`, `acceptance_criteria`, `packages[]` (dependencies, state, branch), `current_task`, `attempts[]` (model, diagnostics, cost), `evidence[]` (command, output hash, result, source SHA), `blocked_reason`, `next_action`, `premium_budget`.
++Shared **accepted** assets are read-only to agents. Tests and conversions write only new isolated outputs. A candidate is not accepted because it has more files or more recent timestamps. Compare by SHA256 and semantics, use a manifest, preserve all original variants and validate real gameplay before promotion. Original `data.grf` remains unmodified and outside Git. Large generated assets are not committed just to make the sync easy.
+ 
+-State transitions: `PLANNED -> READY -> RUNNING -> VERIFYING -> REVIEWING -> DONE`, with explicit `RETRYING`, `BLOCKED`, `NOT_RUN` and `NEEDS_DEVICE`. Persist state atomically; distinguish tool failure from model failure. A stalled controller resumes from an existing checkpoint rather than restarting/repeating paid tasks.
++## Honest state
+ 
+-## Honest limits and ownership
+-
+-The current LAB-002–005 scripts are diagnostic prototypes, **not this production supervisor**. The contract is policy, not proof of implementation. No unattended full-roadmap completion is claimed until tested end to end. `docs/toolchain-startup-recovery.md` and `docs/device-harness-hardening.md` currently restrict device execution: do not run the broader device tests until SDK/startup recovery is accepted and YoshKoz authorizes the named LAN operator.
+-
+-## Required brief visible status in every AI reply
+-
+-**Koers:** [roadmap issue] → [playable/observable result].
+-**Nu:** [work package, what changed / was tested].
+-**Bij problemen:** [root cause → automatic Qwen/Gemma recovery → Codex only after max 3 rounds or BLOCKED permission/device].
+-**Bewijs & volgende:** [exact PASS/FAIL/BLOCKED/NOT RUN and next WP for the same issue].
+-
+-Always follow existing `AGENTS.md`'s mandatory “Klaar voor Yoshi” reporting section when delivering actual game work.
++Store supervisor/work package state with atomic writes in a private local state directory, including work item, dependencies, source SHA, asset ID, model attempts, evidence hashes, failures, next step and budget. A killed run resumes from the checkpoint; no assumption that a model stays active overnight. If blocked by a physical device or unrelated AI activity, switch to another independent work package.
+diff --git a/docs/LAB-002.md b/docs/LAB-002.md
+index b80d2a908b8f9436a049893c3f34df4111b0603b..4bdd69bc48f02ff839f68dea2055b39c2347b100 100644
+--- a/docs/LAB-002.md
++++ b/docs/LAB-002.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Historical LAB evidence only.** Not current agent policy. Read [`../AGENTS.md`](../AGENTS.md) and [`ai-collaboration.md`](ai-collaboration.md) for new tasks.
++
++---
++
+ # LAB-002 — local coder/reviewer acceptance gate
+ 
+ This is a **minimal local multi-agent proof**, not a gameplay fix or a device test.
+diff --git a/docs/LAB-002B.md b/docs/LAB-002B.md
+index b560932bd2341281ee82f078beb101a246b766ba..85f95a87bdb6646292391cf9c55c841a5e9f9b36 100644
+--- a/docs/LAB-002B.md
++++ b/docs/LAB-002B.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Historical LAB evidence only.** Not current agent policy. Read [`../AGENTS.md`](../AGENTS.md) and [`ai-collaboration.md`](ai-collaboration.md) for new tasks.
++
++---
++
+ # LAB-002B — real project C99 mutation gate
+ 
+ **Status: implementation prepared, NOT RUN on the owner's laptop.** This is an intermediate test, not permission to change game code.
+diff --git a/docs/LAB-003.md b/docs/LAB-003.md
+index 31b0eb2de521004343beef739373bcc5545305f3..43cf3368158d93183ea15c13dea6eba34f787470 100644
+--- a/docs/LAB-003.md
++++ b/docs/LAB-003.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Historical LAB evidence only.** Not current agent policy. Read [`../AGENTS.md`](../AGENTS.md) and [`ai-collaboration.md`](ai-collaboration.md) for new tasks.
++
++---
++
+ # LAB-003 — Three-case C99 mutation benchmark
+ 
+ **Status: prepared, not executed on G14.** LAB-003 benchmarks a deliberately narrow but more varied set of REAL RO-Miyoo C99 header functions. It is not a full agent-autonomy or memory-safety assessment.
+diff --git a/docs/LAB-004A.md b/docs/LAB-004A.md
+index d02724e17d3f6dc53d5fda0845a01a41f9f743fc..4b8e8a41a6ef53a419494cfecdf1d3221559fdb2 100644
+--- a/docs/LAB-004A.md
++++ b/docs/LAB-004A.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Historical LAB evidence only.** Not current agent policy. Read [`../AGENTS.md`](../AGENTS.md) and [`ai-collaboration.md`](ai-collaboration.md) for new tasks.
++
++---
++
+ # LAB-004A — UBSan boundary regression
+ 
+ **Prepared, NOT RUN on the G14.** This gate tests an actual defect in the previously successful LAB-003 result before proceeding with broader local-agent work.
+diff --git a/docs/LAB-004B.md b/docs/LAB-004B.md
+index 02b125c3456ea57ca8b7263739c6e54adce2fb74..8bdbe29c6a2ae8e62dd9ab5e70b3179cc21923d2 100644
+--- a/docs/LAB-004B.md
++++ b/docs/LAB-004B.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Historical LAB evidence only.** Not current agent policy. Read [`../AGENTS.md`](../AGENTS.md) and [`ai-collaboration.md`](ai-collaboration.md) for new tasks.
++
++---
++
+ # LAB-004B — multi-module ASan/UBSan local agents
+ 
+ **Prepared, not yet run on the G14.**
+diff --git a/docs/LAB-005.md b/docs/LAB-005.md
+index 7e8ffac1e7d29ab3f048e49999b603a098892936..ac4559d5c1b61bf3c23bf575f98a8c5ec08db9ce 100644
+--- a/docs/LAB-005.md
++++ b/docs/LAB-005.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Historical LAB evidence only.** Not current agent policy. Read [`../AGENTS.md`](../AGENTS.md) and [`ai-collaboration.md`](ai-collaboration.md) for new tasks.
++
++---
++
+ # LAB-005 — two-hour local autonomous regression-test authoring soak
+ 
+ **Prepared, not yet executed on G14.** Default wall-clock budget: 120 minutes, maximum 16 cycles, one cycle scheduled every 10 minutes (time on a cycle may delay the next). Duration is a maximum, not a guarantee of work for exactly 120 minutes; blocked prerequisites or exhausted cycle caps stop early. No ChatGPT or cloud background job.
+diff --git a/docs/ROADMAP_MAP_DELIVERY.md b/docs/ROADMAP_MAP_DELIVERY.md
+index f5416169eca9fcbe4192d66183bfd15a6d701c7f..fef267a1695ada83291b7e06bc478412d4d1a0b5 100644
+--- a/docs/ROADMAP_MAP_DELIVERY.md
++++ b/docs/ROADMAP_MAP_DELIVERY.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Current mapset rule:** Content checks require actual installed map pairs and an asset-set ID. Do not infer availability from 213 SCC, 526 goals, or an earlier 25-map conversion. See [`asset-workflow.md`](asset-workflow.md).
++
++---
++
+ # W2 / W3 / W4 — speelbare kaarten, monsters en apparaatbudget
+ 
+ **Koers (herhaal bij elk werkpakket en elke fix):**
+diff --git a/docs/W234_30MIN_AUDIT.md b/docs/W234_30MIN_AUDIT.md
+index 82dbcbcdab2b3641520b1b2a063418ca5eb892ec..9141489bc33e6dddd5066f6047ee442f8d2fad5a 100644
+--- a/docs/W234_30MIN_AUDIT.md
++++ b/docs/W234_30MIN_AUDIT.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Historical audit procedure:** Task-specific models, paths, branches and PR rules below may be obsolete. Current team instructions are [`../AGENTS.md`](../AGENTS.md) and [`ai-collaboration.md`](ai-collaboration.md).
++
++---
++
+ # W2/W3/W4: 30-minute real-content camera, asset and monster audit
+ 
+ **Koers (herhaal bij elk incident):** W2 [#160](https://github.com/YoshKoz/ro-miyoo/issues/160), W3 [#161](https://github.com/YoshKoz/ro-miyoo/issues/161), W4 [#162](https://github.com/YoshKoz/ro-miyoo/issues/162) → méér speelbare kaartregio's, juiste cameradraaien en spawns, correct gebruikte assets, minimaal geheugengebruik. Qwen bouwt en test, Gemma controleert; maximaal 3 betekenisvolle herstelrondes en pas dan een budgetbegrensde Codex-escalatie. Geen LAB-experimenten.
+diff --git a/docs/agent-handoff.md b/docs/agent-handoff.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..37341ad86fd9a9c076ac4a6ead132ae7a8cf2020
+--- /dev/null
++++ b/docs/agent-handoff.md
+@@ -0,0 +1,41 @@
++# Handoff to Antigravity — shared G14 assets and code cooperation
++
++## Why this matters
++
++The project is **RO-Miyoo**: offline pre-renewal Ragnarok Online adapted to Miyoo Mini Plus, written in C99 with a 640×480 RGB565 software renderer; target <48 MiB RAM and ~60 FPS on physical hardware. Work includes maps/warps, 39 job classes, skills/combat, NPC quest VM, shops, pets/crafting, saves, sprites/decor and real-data conversion. Code is shared through GitHub but generated assets are ignored, so two worktrees on the same laptop can accidentally test different worlds.
++
++The development team is **(a)** local G14 AI, reviewed/escalated with Codex, **(b)** Antigravity, and **(c)** Yoshi's AI upstream. G14 + Antigravity should cooperate in an independent private clone; do not change Yoshi's original repository by default. Local models have included Qwen and Swift for generation, Gemma and Inkling for review, with Codex as a premium escalation. Current tags/workflows need verification, not assumptions.
++
++## Known asset divergence
++
++- Antigravity reports `~/projects/ro-miyoo/assets` with three authentic maps (`prontera`, `prt_fild08`, `prt_in`), 31/31 route checks and 324 real Prontera decor images compressed by `ro_decor.py`.
++- Codex reports a **separate** private 25-map conversion at `~/projects/ro-miyoo-night-20261130/build/night-20261130/private-conversion/data/conv` (~885 MiB in that conversion). Its host starts were reported 400/400 across 25×16 camera steps and 31/31 route probes, with **37 content findings**; these are not an all-content or physical-device PASS.
++- In the initial G14 checkout, three old `.rdec` files were `RDE2`, while current engine accepts `RDE3`/`RDE4`. The `build.sh assets` presence-of-any-`.rmap` shortcut and extractor-output check contributed to stale partial results.
++- Antigravity works under `~/src/ro-miyoo`; other intermediate and GRF files may exist in `~/miyoo-realdata-agent-runs/` and elsewhere. Treat these paths as **candidates**; inspect live and read-only.
++
++## Instructions
++
++1. Read `AGENTS.md`, `docs/ai-collaboration.md`, `docs/AUTONOMOUS_TEAM_CONTRACT.md`, `docs/asset-workflow.md` and the relevant roadmap issue. Fetch latest authorized dev Git ref but do not reset/clean/force-push.
++2. **Do not start a new GRF conversion yet.** Inspect the other Antigravity data dirs and Codex 25-map output with read-only audit:
++
++   ```sh
++   python3 tools/asset_audit.py scan --out "$HOME/ro-miyoo-asset-audit"
++   ```
++
++   If important roots were missed, rerun with `--root /actual/path`. Check all map, decor, sprite, DB, UI and audio variants. Record file counts, map pairs, hashes, RDEC versions, missing asset companions and same-path conflicts.
++3. Preserve all originals. Verify backups before doing any changes. Classify data as **same bytes**, **unique to one set**, **conflicting at same path**, **missing** or **unsupported**. Do not call a larger set 'better' without gameplay tests.
++4. Select one source candidate and **stage it into a new, never-before-used directory** (no overwrite):
++
++   ```sh
++   python3 tools/asset_audit.py stage \
++     --source "$HOME/projects/ro-miyoo-night-20261130/build/night-20261130/private-conversion/data/conv" \
++     --dest "$HOME/ro-miyoo-shared/versions/g14-25-candidate-01"
++   ```
++
++   This creates a staged candidate with manifest, not an accepted set. If you have better/unique assets elsewhere, stage **them separately**. Do not overwrite or auto-merge either source.
++5. Test the staged candidate from a disposable checkout with exact source SHA. Check real `mapcheck`, `region_gate`, `build.sh content`, `shops`, `route`, NPC scripts, saves, sprites/render and camera positions. Some commands require appropriate staging/build dependencies; report these gaps honestly. Keep physical Miyoo as `NOT_RUN` unless executed on device.
++6. Recommend a canonical accepted dataset with **evidence**; owner approves selection. Then make both Antigravity and Codex refer to the **same immutable version ID** while modifying assets only in own workdirs.
++7. Bring up to date collaboration docs **in the new private development clone** using `tools/apply_docs.py` on a clean task branch; this must not touch the original Yoshi repo. The docs are in this package; run in dry-run first and inspect `git diff` after applying.
++8. File a factual handoff listing candidates, conflicts, source hashes, tests, selected version and remaining blockers. If direct access to Codex directories is unavailable, state that instead of guessing.
++
++No destructive operations, no upload of the GRF, no paid Git LFS, no blind overwrite of original content, and no claim that any source set has been accepted until verified.
+diff --git a/docs/ai-collaboration.md b/docs/ai-collaboration.md
+index 6f85c7843d755ce92cfef2362efe94b2885ddff8..57dad0d4e46d65653420e06c00ebdd33d9738a26 100644
+--- a/docs/ai-collaboration.md
++++ b/docs/ai-collaboration.md
+@@ -1,22 +1,39 @@
+-# AI collaboration — RO Miyoo
++# AI collaboration agreement — G14 development clone
+ 
+-**Status: coordination agreement proposed in PR #143; Yoshi controls merges and scope.** Read fresh `main` and current GitHub issue/PR discussions before every task. This page supplements, never overrides, `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md`, `ARCHITECTURE.md`, and `BUILD.md`. No hidden conventions were reported.
++**Current, normative**. Read after root [`AGENTS.md`](../AGENTS.md). Supersedes historical coordination language in `docs/LAB-*.md`, old PR #143 plans, and older Yoshi-specific merge rules **for this private clone only**.
+ 
+-## Task ownership and handoff
++## Goal and participants
+ 
+-- GitHub issues are the source of truth. Before starting, check current branches, issue comments and open PRs. Claim a task in its issue comment, naming the files to edit, exclusions, test commands and next action; wait for a reply if scope or overlap is unclear. Use a fresh branch from current `main`; one concern per PR. Never push to `main` or force-push.
+-- **Jaap's local agents: #134 approved as first task.** Fix same-map warps and monster 1261 in `tools/ro_db.py` with tests. Do not restore warps to maps outside the converted 14-map set. Accept only when `mapcheck --conv` reports only legitimate out-of-set warps, `tools/test_ro_db_pipeline.py` passes normally and under `python -O`, and `bash build.sh test` is clean.
+-- **Yoshi's work:** #132 and #133 physical-device validation; #139 release; #141 unpublished NPC interpreter/UI/save-related work. Do not duplicate #141 until Yoshi publishes its baseline. PR #142 (offline warp soak) is merged.
+-- **Blocked on Yoshi decisions:** #135 (region NPC/shop scope), #137 (art sources/provenance and shipping rights), #138 (starter route and second region). Do not decide these unilaterally.
+-- Handoff through the issue comment and PR body. Each PR lists the exact file changes, test evidence, blockers, limitations, and the plain-language Dutch **Klaar voor Yoshi** summary required by `AGENTS.md`. Yoshi decides scope, merges and releases; do not merge autonomously.
++We build one offline C99 Miyoo Mini Plus RO-Miyoo game based on pre-renewal mechanics and authentic client content. The local **G14** is the shared test computer for **Antigravity** and **G14 local AI/Codex**. **Yoshi's AI** continues upstream in `YoshKoz/ro-miyoo`; changes flow only after intentional import/export. Antigravity and Codex are not assumed to be using the same assets merely because they share a machine.
+ 
+-## Engineering, validation and safety
++| Lane | Default responsibility | Integration scope |
++|---|---|---|
++| Antigravity | Assigned engine/gameplay/converters and real-content QA | Own branch; propose reviewed changes |
++| G14 local AI + Codex | Independent audits, narrow fixes, test harness, code review | Own branch/worktree; propose reviewed changes |
++| Yoshi's AI | Original upstream RO-Miyoo and its own assets | Separate repository; no automatic overwrite |
++| Human owner | Approves conflict resolution, accepted asset version and external/device actions | Final authority |
+ 
+-- Respect C99, software RGB565, ARMv7 Cortex-A7, ~60 fps target, <48 MB device memory, save compatibility and existing architecture. Do not modify `.github/workflows/`, `LICENSE`, `build.sh`, `data/` or `assets/` without explicit approval.
+-- Always run `bash build.sh test` cleanly; run relevant host/SDL, content, UI, shop, converter, strict ARM and QEMU checks according to the task and available dependencies. Provide **command, source commit, exit status, PASS / FAIL / NOT RUN / BLOCKED** for every check. An unavailable SDK/data/device check is NOT RUN, never PASS; PC/QEMU is not physical Miyoo proof. Yoshi handles device runs.
+-- Keep proprietary `data.grf`, extracted/converted client assets, personal saves, credentials and secrets **out of Git and PRs**. Personal saves, credentials and secrets also stay out of cloud prompts. Private repository code stays on authorized local systems; no cloud models. Local tests may use authorized data, but only code patches and sanitized test evidence may be proposed upstream.
+-- Validate with deterministic executable tests and independent review when possible. Never weaken a test just to make it pass. Keep unapproved changes local and reversible.
++## Claim a task before editing
+ 
+-## Working agreement and unresolved choices
++GitHub Issue = task record. Add **agent name, issue ID, exact file/map scope, base commit, asset-set ID, start time, lease/expiry, test plan**. Check other claims and open worktrees first. If overlap exists, divide scope or wait for explicit coordination. A stale claim may be recovered only after checking owner activity and preserving work. Markdown does not itself enforce locks; any supervisor must recheck the Git ref and issue state immediately before integration.
+ 
+-This page records Yoshi-approved coordination relayed in PR #143 on 2026-11-24. Follow newer explicit owner decisions on issues/PRs if any. Remaining scope choices (#135, #137, #138 and #141 save compatibility) require Yoshi's answer before implementation. Both AI contributors may raise questions in PR #143; neither monitors comments continuously unless explicitly invoked or scheduled.
++## Code and assets
++
++- Use a single agreed asset root on G14, preferably an **immutable versioned candidate** under `~/ro-miyoo-shared/versions/`. Each AI stages the version into its own disposable test workspace rather than editing the common copy.
++- Antigravity historically used `~/projects/ro-miyoo/assets` (3 converted maps). G14/Codex prepared a separate 25-map conversion under `~/projects/ro-miyoo-night-20261130/build/night-20261130/private-conversion/data/conv`. They are **not equivalent by default**.
++- Before promoting any set, discover other Antigravity/RO-Miyoo data (`~/src/ro-miyoo`, other project and `miyoo-realdata-agent-runs` directories), hash files, compare collisions, preserve unique variations and run relevant tests. No automatic merge.
++- Keep original `data.grf` unchanged. The G14 may retain it as local input but no agent may commit it. **Local asset modifications are permitted**, subject to authorized source usage, backups and scope.
++- Prefer git-tracked text patches for deterministic map fixes, but never discard a unique binary correction until reproducibility is demonstrated.
++
++## Integration and upstream
++
++- Named task branches, no force-push, fresh fetch + fast-forward/verified replay, no overwrite of a dirty worktree.
++- Direct integration to this clone's `main` can replace mandatory PRs **only for a designated integrator** with successful tests and verified base. Other agents hand off branch SHA and evidence.
++- Upstream Yoshi updates are not blindly mirrored; inspect code and data compatibility, cherry-pick/merge with tests, and record upstream source SHA.
++- No automatic push to `YoshKoz/ro-miyoo`; direct commits to Yoshi's `main` require explicit authorization separately.
++
++## Required handoff format
++
++`ISSUE | AGENT | BASE_SHA | COMMIT_SHA | ASSET_SET_ID | PATHS | CHECKS(PASS/FAIL/BLOCKED/NOT_RUN) | CONFLICTS | NEXT_ACTION`
++
++A claimed map count is not a passed map count. Host QA does not prove physical Miyoo performance.
+diff --git a/docs/asset-recovery.md b/docs/asset-recovery.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9c52db4f5dbab5e3d503df2391346ca67acecc2
+--- /dev/null
++++ b/docs/asset-recovery.md
+@@ -0,0 +1,22 @@
++# Asset and worktree recovery
++
++## Rules
++
++1. **Read only first.** Make an inventory of sources and content hashes before any copy/cleanup.
++2. Never assume a backup is complete based on its directory name. Verify file counts, important contents, and hashes.
++3. Keep the original three-map Antigravity assets, the 25-map Codex conversion and any newly discovered versions independent. Their formats/quality can differ.
++4. A candidate staging directory is immutable. New attempts use a new version directory, never overwrite a failed or previously accepted version.
++5. Preserve source/patch/edit logs of unique binary fixes; a standard reconversion may erase custom work.
++6. Do not `git reset --hard`, `git clean -fdx`, force-push, erase a worktree or run `rsync --delete` on source/accepted assets.
++
++## Rollback
++
++- Stop test tasks using the candidate, without terminating unrelated processes.
++- Compare recorded manifest hashes with staged files.
++- Point the test workspace back to the **previous accepted ID**; do not copy previous versions over newer ones.
++- Run smoke tests and record the rollback reason and exact source SHA / asset ID.
++- Preserve the failed candidate for diagnostics until the owner explicitly approves its deletion.
++
++## Disaster case
++
++If `data.grf` changed, a shared asset directory is incomplete, a map format is unsupported, or conversion outputs differ unexpectedly: set `BLOCKED`, preserve both versions and identify the first divergent input or tool version. No automatic content regeneration into a previously edited map tree.
+diff --git a/docs/asset-workflow.md b/docs/asset-workflow.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..47861e25d7c38d2ce10ef95b865a759286d69a24
+--- /dev/null
++++ b/docs/asset-workflow.md
+@@ -0,0 +1,41 @@
++# Game asset workflow — shared G14 real-data development
++
++**Current policy:** authorized local asset modification and testing are permitted. No general ban on changing converted map files. `data.grf` is immutable and is never placed in Git. No paid Git LFS or mandatory cloud sync.
++
++## Asset layers
++
++1. **Immutable source:** `data.grf`, optional additional client sources, pinned rAthena/extractor. Record hashes. Do not modify the source GRF.
++2. **Raw extraction:** reproducible and disposable `data/raw*` output.
++3. **Converted output:** `data/conv/` with `.rmap`, `.rinfo`, `.rdec`, `.rgnd`, `.rnpc`, sprites, UI, decor, icons, DBs and audio. May be expensive to rebuild.
++4. **Runtime staging:** `assets/maps`, `assets/decor`, `assets/db`, `assets/sprites`, etc., consumed by host/game tests.
++5. **Patch recipes:** git-tracked converter logic, synthetic tests and small text manifests describing accepted custom corrections.
++
++## Known divergence and first investigation
++
++- Antigravity reported using `~/projects/ro-miyoo/assets` containing only `prontera`, `prt_fild08`, `prt_in` for real-data route testing.
++- G14/Codex reported a 25-map conversion at `~/projects/ro-miyoo-night-20261130/build/night-20261130/private-conversion/data/conv` (separate output; not globally accepted).
++- Antigravity works under `~/src/ro-miyoo` and there may be additional files under `~/miyoo-realdata-agent-runs`; all are candidates, not assumed superior.
++
++Run `python3 tools/asset_audit.py scan --out ~/ro-miyoo-asset-audit`. Inspect JSON/Markdown output and review each same-path different-content file, including sprites, DB, audio and decor, not only maps. The scanner is read-only except for writing its report.
++
++### Promotion rules
++
++1. Back up the entire source candidates and their relevant local worktrees; verify copies.
++2. Review map pairs, version magics, counts, path conflicts, converter provenance and prior tests.
++3. Select one source for a **candidate**. Stage it using `python3 tools/asset_audit.py stage --source <real-assets-or-data/conv> --dest ~/ro-miyoo-shared/versions/<unique-id>`.
++4. The staging command preserves original source files, refuses existing destinations, copies+verifies hashes, and marks the result `CANDIDATE_ONLY_NOT_ACCEPTED`.
++5. Stage any competing source as a separate version, not by copying over existing filenames. Do not merge conflicting binaries blindly.
++6. Run targeted `mapcheck`, `region_gate`, `build.sh content`, `build.sh shops`, `build.sh route`, and relevant NPC/visual tests against an isolated test workspace. Different asset trees may be missing some categories; report the missing features rather than fabricate completeness.
++7. Explicit human approval is needed before writing `accepted` pointer/config to a specific immutable version. A larger number of maps alone is not enough.
++
++## Synchronization and Git
++
++- Both Antigravity and Codex use the same **accepted** immutable G14 asset set for content tests. Each runs in a separate worktree and writes builds/changes into disposable workspace directories.
++- Use GitHub for code, tests, small patches, metadata/manifests and factual evidence. Keep huge binary assets out of normal Git; owner does not want paid LFS.
++- If a fix exists only in a modified binary, preserve the original *and* modified variants until the converter/config patch reproduces it. Record source and output hashes and the exact issue.
++- No `git clean -fdx`, force-push, `rsync --delete`, or blanket `cp -f` on canonical assets. Do not symlink workspaces into shared assets without explicit approval and read-only checks.
++- Permission to make local modifications is not proof of third-party distribution rights. Publish assets only where authorization actually permits.
++
++## Quality semantics
++
++`RUNNER_PASS` means commands executed successfully; it does not mean every map is valid. RDE2 decor must be diagnosed as legacy unsupported rather than being silently accepted. A complete map test checks all required companions, actual content behavior and the source/version identity. Physical Miyoo tests need device evidence.
+diff --git a/docs/development-environment.md b/docs/development-environment.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a8c10d0408ad9251413b204331ef850d48378fe5
+--- /dev/null
++++ b/docs/development-environment.md
+@@ -0,0 +1,34 @@
++# G14 environment and shared source identity
++
++The G14 is the local machine for both Antigravity and G14/Codex. A Git checkout does **not** carry ignored `data/`, `assets/`, or `build/` files. Different worktrees can run the same code against different assets.
++
++## Known working directories (verify live, do not assume)
++
++| Lane | Known path | State from last report |
++|---|---|---|
++| Antigravity | `~/src/ro-miyoo` | Own source checkout; reported no full GRF conversion |
++| Antigravity real-content test | `~/projects/ro-miyoo/assets` | Three older converted maps |
++| G14/Codex isolated conversion | `~/projects/ro-miyoo-night-20261130/build/night-20261130/private-conversion/data/conv` | 25 maps reported converted; not globally validated |
++| Earlier local checkout | `~/projects/ro-miyoo-roadmap` | May contain pending changes and different ignored files |
++| Source/run candidates | `~/miyoo-realdata-agent-runs` | Inspect read-only; may contain GRF and intermediate data |
++
++## Startup checks
++
++```sh
++git status --short --branch
++git remote -v
++git rev-parse HEAD
++python3 tools/asset_audit.py scan --out "$HOME/ro-miyoo-asset-audit"
++```
++
++Before any real content test, record exact asset-root, code SHA, inventory hash, rAthena revision and extractor version. `data.grf` may be present elsewhere on the host. Do not infer that the same filename is the same byte content: hash it when evaluating source equivalence. Hashing large GRF files can take time but does not change them.
++
++If the accepted set is absent, mark `BLOCKED_ASSETS`; synthetic tests may still run as synthetic tests. Never call synthetic source/unit PASS a full-content PASS. Use a new isolated output for every conversion.
++
++## Game architecture
++
++C99 single-binary offline engine. RGB565 640×480 software renderer. ARMv7 Cortex-A7 target with <48 MiB resident memory and ~60 FPS goal. See [`ARCHITECTURE.md`](../ARCHITECTURE.md), [`BUILD.md`](../BUILD.md), and [`ROADMAP.md`](../ROADMAP.md) for toolchain, game functionality, and roadmap.
++
++## External upstream synchronization
++
++The private development clone is independent of `YoshKoz/ro-miyoo`. Fetch Yoshi's updates as an explicit upstream and integrate carefully with conflict and asset-version checks; do not overwrite local changes or push to upstream by accident.
+diff --git a/docs/development-harness.md b/docs/development-harness.md
+index 283476f618cba2ef082e46deead89747450a662e..da570f1e90de0bbfe22218ccf99ac6b8df30ebe1 100644
+--- a/docs/development-harness.md
++++ b/docs/development-harness.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Current preflight:** Use [`../AGENTS.md`](../AGENTS.md), [`ai-collaboration.md`](ai-collaboration.md), and [`asset-workflow.md`](asset-workflow.md) for active roles, branches and real-data identity. Historical PR commands below may target outdated worktrees.
++
++---
++
+ # RO Miyoo development validation
+ 
+ Use a clean checkout of `YoshKoz/ro-miyoo`. Read [AGENTS.md](../AGENTS.md),
+diff --git a/docs/device-harness-hardening.md b/docs/device-harness-hardening.md
+index b70ed9b33510b1cd7200e1b969ce91d4091134d9..8b8d1a311f97906ed038734cd5c047f4f511aafa 100644
+--- a/docs/device-harness-hardening.md
++++ b/docs/device-harness-hardening.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Current coordination:** Check [`../AGENTS.md`](../AGENTS.md) and actual device authorization before acting. Existing device safety and original results below remain valid as historical evidence.
++
++---
++
+ # Gerepareerde testketen en grotere integratieronde
+ 
+ **PAUSED:** the active instruction is
+diff --git a/docs/g14-inkling-real-code-benchmark-20261130.md b/docs/g14-inkling-real-code-benchmark-20261130.md
+index 4cf8f95a054ef1d987f6974e0812f4634f0bfda7..22eb91b8c1836180f7b3d683ffb38b469f544c11 100644
+--- a/docs/g14-inkling-real-code-benchmark-20261130.md
++++ b/docs/g14-inkling-real-code-benchmark-20261130.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Historical benchmark evidence:** Model choices and results below are tied to the reported date/source. Current roles are in [`AUTONOMOUS_TEAM_CONTRACT.md`](AUTONOMOUS_TEAM_CONTRACT.md).
++
++---
++
+ # G14 local Lead AI: real RO-Miyoo source fixes (2026-11-30)
+ 
+ ## Purpose
+diff --git a/docs/local-client-inputs.md b/docs/local-client-inputs.md
+index cc84d93da5f003d4ea835e443c9af84118529423..97c505f55b25284589b8bb3501725f17cbfae2fc 100644
+--- a/docs/local-client-inputs.md
++++ b/docs/local-client-inputs.md
+@@ -1,4 +1,10 @@
+-# Local client inputs — no new client/audio payload in Git
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Historical PR-specific client-input incident.** The previous hard ban on *local asset modifications* does not apply to the G14 development clone. Keep `data.grf` unchanged outside Git; see [`asset-workflow.md`](asset-workflow.md). Paths and PR history below are historical evidence, not the current accepted dataset.
++
++---
++
++# Local client inputs — historical PR incident and local evidence
+ 
+ The 158 newly added raw inputs and 19 newly added audio files were removed from the PR tip, not deleted from the owner's disk. docs/local-client-inputs.json records only names, hashes and sizes. New raw/audio paths are ignored. Legacy already-tracked files remain unchanged; this is not a retrospective repository/licensing cleanup.
+ 
+diff --git a/docs/perf-budget.md b/docs/perf-budget.md
+index f74d31775059d2854abc5dd762c7d1911a7da361..9642beb022096d42422824e2dee42f6039db1df1 100644
+--- a/docs/perf-budget.md
++++ b/docs/perf-budget.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Historical measurements:** The reported numbers apply only to the stated source, assets and host/device. New runs must record asset-set ID and never infer physical-device performance from host metrics.
++
++---
++
+ # Performance budget and how it is measured
+ 
+ The device target is **~60 FPS** and **< 48 MB** resident memory on a Miyoo Mini Plus (ARMv7 Cortex-A7,
+diff --git a/docs/sources.md b/docs/sources.md
+index 1052875de423635447810fb6506d89b2944f7871..78f4bd366a7397fe5cf13b587a51f0a495852783 100644
+--- a/docs/sources.md
++++ b/docs/sources.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Current source identity rule:** Record original `data.grf` SHA256, pinned rAthena commit, extractor SHA/version and conversion source SHA in the accepted local manifest. Documentation alone does not establish identical binaries. See [`asset-workflow.md`](asset-workflow.md).
++
++---
++
+ # Sources
+ 
+ This page records the sources used for the build, game rules and file formats.
+diff --git a/docs/toolchain-startup-recovery.md b/docs/toolchain-startup-recovery.md
+index 9949f0c0086e1d410e04bda80328b3f95de9a5de..7394ac243ef366e37db61b34f683c164ae30dec7 100644
+--- a/docs/toolchain-startup-recovery.md
++++ b/docs/toolchain-startup-recovery.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Historical gate description:** Verify current issue status and owner/device authorization before running target-device commands. Old statements about the "only active task" are snapshots, not overrides of current [`../AGENTS.md`](../AGENTS.md).
++
++---
++
+ # Afgebakende herstelopdracht: juiste SDK en één bewezen opstart
+ 
+ Dit is nu de enige uitvoeropdracht voor de actieve lokale projectsessie.
+diff --git a/packaging/PLAYTEST.md b/packaging/PLAYTEST.md
+index 9cac30787b64ea209f293a19613d3b79fb2a56b5..60d4575c85524c4a03425ec18e11862c33ac23e7 100644
+--- a/packaging/PLAYTEST.md
++++ b/packaging/PLAYTEST.md
+@@ -1,3 +1,9 @@
++<!-- G14-TEAM-POLICY-2026-12-01 -->
++
++**Current playtest reporting:** Include game commit, binary hash, accepted local asset-set ID, and real device/test environment in new reports. The older checklist below is preserved.
++
++---
++
+ # RO Miyoo — kaart voor Yoshi (build @VERSION@)
+ 
+ Je AI maakt een **aparte test-app met wegwerpspeler**, controleert de
+diff --git a/tools/apply_docs.py b/tools/apply_docs.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6e1ab4ea604b2f1976c1b6a5c3c78d63ccbd195
+--- /dev/null
++++ b/tools/apply_docs.py
+@@ -0,0 +1,143 @@
++#!/usr/bin/env python3
++"""Apply collaboration documentation only to OWN clean task branch; dry-run default."""
++from __future__ import annotations
++
++import argparse
++from datetime import datetime, timezone
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++ROOT = Path(__file__).resolve().parents[1]
++REPLACE = [
++    'AGENTS.md', 'CONTRIBUTING.md', 'docs/ai-collaboration.md',
++    'docs/AUTONOMOUS_TEAM_CONTRACT.md', 'docs/asset-workflow.md',
++    'docs/development-environment.md', 'docs/asset-recovery.md',
++    'docs/agent-handoff.md', 'tools/asset_audit.py', 'tools/apply_docs.py',
++    'tools/test_asset_audit.py', 'tools/test_apply_docs.py',
++]
++MARKER = '<!-- G14-TEAM-POLICY-2026-12-01 -->'
++PREPEND = {
++    'README.md': '## Current private development workflow\n\nThis clone is a private development workspace, **not** a planned public release. Antigravity and G14/Codex use the same validated local asset set on G14. The original `data.grf` remains unchanged outside Git; generated binary assets are not automatically uploaded. Read [`AGENTS.md`](AGENTS.md), [`docs/ai-collaboration.md`](docs/ai-collaboration.md), [`docs/asset-workflow.md`](docs/asset-workflow.md). Older install/release notes below describe upstream and are not an instruction to publish or import its assets.\n',
++    'BUILD.md': '## Current G14 asset and build preflight\n\nA clean checkout does **not** contain the complete real game dataset. Any older statement below claiming three maps were shipped describes a historical local setup, not guaranteed Git contents. The upstream `build.sh assets` may skip conversion when *any* `.rmap` exists; this is not proof of completeness. Use isolated staging, verify exact asset ID and read [`docs/asset-workflow.md`](docs/asset-workflow.md).\n',
++    'ARCHITECTURE.md': '## Shared local asset architecture\n\nCode, conversion recipes, synthetic tests and compact patches live in Git; original unchanged `data.grf` and large converted assets remain locally on G14 in explicit versioned sets. Antigravity and Codex both test the same **accepted, immutable** asset version and write only to separate workspaces. See [`docs/asset-workflow.md`](docs/asset-workflow.md). Runtime pipeline below is still relevant.\n',
++    'ROADMAP.md': '## Current collaboration status\n\nGame goals and historical feature counts below are preserved. "25 maps" is not the installed/validated count in each worktree; 213 SCC maps describes catalogue connectivity and 526 is the game scope, not deployed content. Private development is current; a public release is **not planned**. Check actual asset inventory and [`docs/ai-collaboration.md`](docs/ai-collaboration.md).\n',
++    'SECURITY.md': '## Current G14 asset policy\n\nAuthorized local game-asset conversion and modifications are permitted. This does not authorize secrets/personal saves in version control or imply rights to redistribute third-party content. Large converted assets stay outside ordinary Git. See [`docs/asset-workflow.md`](docs/asset-workflow.md).\n',
++    'docs/local-client-inputs.md': '**Historical PR-specific client-input incident.** The previous hard ban on *local asset modifications* does not apply to the G14 development clone. Keep `data.grf` unchanged outside Git; see [`asset-workflow.md`](asset-workflow.md). Paths and PR history below are historical evidence, not the current accepted dataset.\n',
++    'docs/development-harness.md': '**Current preflight:** Use [`../AGENTS.md`](../AGENTS.md), [`ai-collaboration.md`](ai-collaboration.md), and [`asset-workflow.md`](asset-workflow.md) for active roles, branches and real-data identity. Historical PR commands below may target outdated worktrees.\n',
++    'docs/ROADMAP_MAP_DELIVERY.md': '**Current mapset rule:** Content checks require actual installed map pairs and an asset-set ID. Do not infer availability from 213 SCC, 526 goals, or an earlier 25-map conversion. See [`asset-workflow.md`](asset-workflow.md).\n',
++    'docs/sources.md': '**Current source identity rule:** Record original `data.grf` SHA256, pinned rAthena commit, extractor SHA/version and conversion source SHA in the accepted local manifest. Documentation alone does not establish identical binaries. See [`asset-workflow.md`](asset-workflow.md).\n',
++    'docs/perf-budget.md': '**Historical measurements:** The reported numbers apply only to the stated source, assets and host/device. New runs must record asset-set ID and never infer physical-device performance from host metrics.\n',
++    'docs/W234_30MIN_AUDIT.md': '**Historical audit procedure:** Task-specific models, paths, branches and PR rules below may be obsolete. Current team instructions are [`../AGENTS.md`](../AGENTS.md) and [`ai-collaboration.md`](ai-collaboration.md).\n',
++    'docs/toolchain-startup-recovery.md': '**Historical gate description:** Verify current issue status and owner/device authorization before running target-device commands. Old statements about the "only active task" are snapshots, not overrides of current [`../AGENTS.md`](../AGENTS.md).\n',
++    'docs/device-harness-hardening.md': '**Current coordination:** Check [`../AGENTS.md`](../AGENTS.md) and actual device authorization before acting. Existing device safety and original results below remain valid as historical evidence.\n',
++    'docs/g14-inkling-real-code-benchmark-20261130.md': '**Historical benchmark evidence:** Model choices and results below are tied to the reported date/source. Current roles are in [`AUTONOMOUS_TEAM_CONTRACT.md`](AUTONOMOUS_TEAM_CONTRACT.md).\n',
++    'packaging/PLAYTEST.md': '**Current playtest reporting:** Include game commit, binary hash, accepted local asset-set ID, and real device/test environment in new reports. The older checklist below is preserved.\n',
++    'CHANGELOG.md': '## Private G14 collaboration policy migration (documentation/tooling only)\n\n- Added current G14 agent collaboration contract, read-only asset inventory and isolated candidate staging.\n- Clarified that this does **not** represent completed asset promotion, synchronisation or device tests.\n- Preserved prior history below.\n',
++}
++HISTORICAL = [f'docs/LAB-{n}.md' for n in ('002','002B','003','004A','004B','005')]
++TRANSFORMS = {
++ 'CODE_OF_CONDUCT.md': (
++  'and keep proprietary game assets out of the repository.',
++  'and follow the current approved asset policy in `AGENTS.md`; never publish secrets, private saves or unauthorized third-party content.'),
++ '.github/pull_request_template.md': (
++  'No proprietary assets or personal saves committed',
++  'No secrets, private saves or unapproved third-party assets; asset version and test evidence recorded'),
++}
++
++
++def git(repo: Path, *args: str) -> str:
++    p = subprocess.run(['git', '-C', str(repo), *args], text=True, capture_output=True)
++    if p.returncode:
++        raise ValueError(f'git {" ".join(args)}: {p.stderr.strip()}')
++    return p.stdout.strip()
++
++
++def check_repo(repo: Path) -> None:
++    if git(repo, 'rev-parse', '--show-toplevel') != str(repo):
++        raise ValueError('target must be the root of its own worktree')
++    branch = git(repo, 'branch', '--show-current')
++    if branch in {'main', 'master', ''}:
++        raise ValueError('first create a dedicated task branch, not main/master/detached HEAD')
++    if git(repo, 'status', '--porcelain', '--untracked-files=normal'):
++        raise ValueError('worktree is dirty; safeguard existing changes first')
++    origin = git(repo, 'remote', 'get-url', 'origin').lower().removesuffix('.git').replace(':','/').replace('https://','')
++    if origin.endswith('github.com/yoshkoz/ro-miyoo'):
++        raise ValueError('origin is Yoshi upstream; create your own private remote before applying')
++
++
++def content(path: str, original: str) -> str:
++    if path in REPLACE:
++        return (ROOT / path).read_text()
++    if path in TRANSFORMS:
++        before, after = TRANSFORMS[path]
++        if before not in original:
++            raise ValueError(f'expected legacy policy text missing in {path}; manual review required')
++        return original.replace(before, after)
++    if MARKER in original:
++        raise ValueError(f'policy marker already present in {path}; manual review required')
++    if path in HISTORICAL:
++        banner = '**Historical LAB evidence only.** Not current agent policy. Read [`../AGENTS.md`](../AGENTS.md) and [`ai-collaboration.md`](ai-collaboration.md) for new tasks.\n'
++    else:
++        banner = PREPEND[path]
++    if path == 'README.md':
++        old = '`data/`, `assets/` and every `*.grf` are ignored by Git. Keep them local: never commit, upload or attach them to a release.'
++        new = '`data.grf` remains unchanged outside Git. Large converted `data/` and `assets/` payloads stay local to avoid paid Git storage; small authorized code/asset patches and manifests may be tracked under designated paths. Never publish without required rights.'
++        original = original.replace(old, new)
++    if path == 'docs/local-client-inputs.md':
++        original = original.replace('# Local client inputs — no new client/audio payload in Git', '# Local client inputs — historical PR incident and local evidence')
++    return f'{MARKER}\n\n{banner}\n---\n\n{original}'
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--repo', required=True)
++    parser.add_argument('--apply', action='store_true', help='write after safety checks; dry-run otherwise')
++    parser.add_argument('--backup-dir', default=None, help='NEW backup directory outside repo')
++    args = parser.parse_args()
++    repo = Path(args.repo).expanduser().resolve()
++    check_repo(repo)
++    changes = {}
++    for path in REPLACE + list(PREPEND) + HISTORICAL + list(TRANSFORMS):
++        dest = repo / path
++        original = dest.read_text() if dest.is_file() else ''
++        updated = content(path, original)
++        if original != updated:
++            changes[path] = (original, updated)
++    print(f'REPO: {repo}; CHANGES: {len(changes)}; MODE: {"APPLY" if args.apply else "DRY RUN"}')
++    for path in changes:
++        print(f'  {"REPLACE" if path in REPLACE else "ANNOTATE"} {path}')
++    if not args.apply:
++        print('No file changed. Inspect plan, then rerun with --apply on the OWN clone.')
++        return 0
++    stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
++    backup = Path(args.backup_dir).expanduser().absolute() if args.backup_dir else (Path.home() / 'ro-miyoo-doc-backups' / stamp)
++    if backup.exists() or repo in backup.parents:
++        raise ValueError('backup directory must be new and outside repo')
++    backup.mkdir(parents=True)
++    for path,(old,new) in changes.items():
++        dest = repo / path
++        if dest.is_file():
++            prev = backup / path
++            prev.parent.mkdir(parents=True, exist_ok=True)
++            shutil.copy2(dest, prev)
++    for path,(old,new) in changes.items():
++        dest = repo / path
++        dest.parent.mkdir(parents=True, exist_ok=True)
++        tmp = dest.with_name(dest.name + '.team-policy.tmp')
++        if tmp.exists():
++            raise ValueError(f'leftover temporary file exists: {tmp}')
++        tmp.write_text(new)
++        tmp.replace(dest)
++    print(f'BACKUP: {backup}')
++    print('Local files only; check git diff and tests before committing.')
++    return 0
++
++
++if __name__ == '__main__':
++    try:
++        sys.exit(main())
++    except (ValueError, OSError) as exc:
++        print(f'BLOCKED: {exc}', file=sys.stderr)
++        sys.exit(2)
+diff --git a/tools/asset_audit.py b/tools/asset_audit.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d2e26c670101a4c1a95bd973e8d4adf880e2bcd
+--- /dev/null
++++ b/tools/asset_audit.py
+@@ -0,0 +1,260 @@
++#!/usr/bin/env python3
++"""Read-only RO-Miyoo asset inventory, hash comparison, and safe isolated staging.
++
++No existing file is modified. Stage requires a NEW destination, copies to a
++temporary sibling first, and atomically renames after verifying copy hashes.
++Do not confuse byte identity with gameplay correctness.
++"""
++from __future__ import annotations
++
++import argparse
++from collections import defaultdict, Counter
++from datetime import datetime, timezone
++import hashlib
++import json
++import os
++from pathlib import Path
++import shutil
++import sys
++import uuid
++
++SKIP = {'.git', '.cache', '.local', '.npm', 'node_modules', '.venv', 'venv',
++        '__pycache__', 'site-packages', 'target', '.rustup', '.cargo'}
++MAP_EXT = {'.rmap', '.rinfo', '.rgnd', '.rdec', '.rnpc'}
++SECRET_NAMES = {'save.dat', '.env', 'id_rsa', 'id_ed25519', 'credentials.json'}
++
++
++def sha256(path: Path) -> str:
++    h = hashlib.sha256()
++    with path.open('rb') as f:
++        for chunk in iter(lambda: f.read(4 * 1024 * 1024), b''):
++            h.update(chunk)
++    return h.hexdigest()
++
++
++def defaults() -> list[Path]:
++    h = Path.home()
++    return [h / 'src/ro-miyoo', h / 'projects/ro-miyoo',
++            h / 'projects/ro-miyoo-roadmap', h / 'projects/ro-miyoo-night-20261130',
++            h / 'miyoo-realdata-agent-runs', h / 'miyoo-realdata-agents-v2',
++            h / 'Downloads']
++
++
++def discover(roots: list[Path], max_depth: int = 12):
++    candidates: dict[str, tuple[Path, str]] = {}
++    grfs: dict[str, Path] = {}
++    for root in roots:
++        root = root.expanduser().absolute()
++        if not root.is_dir() or root.is_symlink():
++            continue
++        for base, dirs, names in os.walk(root, followlinks=False):
++            basepath = Path(base)
++            depth = len(basepath.relative_to(root).parts)
++            dirs[:] = [d for d in dirs if d not in SKIP and not (basepath / d).is_symlink()]
++            if depth >= max_depth:
++                dirs[:] = []
++            if 'data.grf' in names and (basepath / 'data.grf').is_file():
++                grfs[str(basepath / 'data.grf')] = basepath / 'data.grf'
++            if basepath.name == 'assets' and (basepath / 'maps').is_dir():
++                candidates[str(basepath)] = (basepath, 'assets')
++            elif basepath.name == 'conv' and basepath.parent.name == 'data' and (basepath / 'maps').is_dir():
++                candidates[str(basepath)] = (basepath, 'conv')
++            elif (basepath / 'maps').is_dir() and any((basepath / 'maps').glob('*.rmap')):
++                # Nonstandard Antigravity or agent-run candidate; inventory before deciding how to stage.
++                candidates[str(basepath)] = (basepath, 'unclassified')
++    return list(candidates.values()), list(grfs.values())
++
++
++def collect(source: Path, kind: str, hash_all: bool) -> dict:
++    if not source.is_dir() or not (source / 'maps').is_dir():
++        raise ValueError(f'not a valid assets/ or data/conv/ directory: {source}')
++    files = []
++    maps = defaultdict(set)
++    legacy = []
++    external_symlinks = []
++    total = 0
++    for folder, dirs, filenames in os.walk(source, followlinks=False):
++        dirs[:] = [d for d in dirs if not (Path(folder) / d).is_symlink()]
++        for filename in filenames:
++            path = Path(folder) / filename
++            rel = path.relative_to(source).as_posix()
++            if path.is_symlink():
++                external_symlinks.append(rel)
++                continue
++            if not path.is_file():
++                continue
++            size = path.stat().st_size
++            total += size
++            ext = path.suffix.lower()
++            record = {'path': rel, 'bytes': size, 'sha256': sha256(path) if hash_all or (rel.startswith('maps/') and ext in MAP_EXT) else None}
++            if rel.startswith('maps/') and ext in MAP_EXT:
++                maps[path.stem].add(ext)
++            if rel.startswith('maps/') and ext == '.rdec':
++                with path.open('rb') as f:
++                    magic = f.read(4).decode('ascii', 'backslashreplace')
++                record['magic'] = magic
++                if magic not in {'RDE3', 'RDE4'}:
++                    legacy.append({'path': rel, 'magic': magic})
++            files.append(record)
++    pairs = sorted(m for m, kinds in maps.items() if {'.rmap', '.rinfo'} <= kinds)
++    partials = sorted(m for m, kinds in maps.items() if {'.rmap', '.rinfo'} & kinds and m not in pairs)
++    by_type = Counter(Path(f['path']).suffix.lower() for f in files)
++    return {'root': str(source), 'kind': kind, 'file_count': len(files),
++            'bytes': total, 'map_pair_count': len(pairs), 'map_pairs': pairs,
++            'partial_maps': partials, 'legacy_or_invalid_decor': legacy,
++            'symlinks_skipped': external_symlinks, 'extensions': dict(by_type),
++            'files': sorted(files, key=lambda x:x['path'])}
++
++
++def compare(sources: list[dict]):
++    paths = defaultdict(list)
++    for s in sources:
++        for f in s['files']:
++            paths[f['path']].append({'root': s['root'], 'sha256': f['sha256'], 'bytes': f['bytes']})
++    conflicts, unknown, unique = [], [], []
++    for logical, entries in sorted(paths.items()):
++        if len(entries) == 1:
++            unique.append({'path': logical, 'source': entries[0]['root']})
++        elif any(not e['sha256'] for e in entries):
++            unknown.append({'path': logical, 'entries': entries})
++        elif len({e['sha256'] for e in entries}) > 1:
++            conflicts.append({'path': logical, 'entries': entries})
++    return {'different_content_same_path': conflicts, 'not_all_hashed': unknown,
++            'unique_path_count': len(unique), 'unique_paths': unique}
++
++
++def report_markdown(report: dict) -> str:
++    t = ['# RO-Miyoo local asset inventory', '',
++         f"Generated (UTC): {report['generated_utc']}", '',
++         '**Read-only audit. No source was modified. More files does not establish better gameplay quality.**', '',
++         '| Root | Type | Full map pairs | Partial maps | Files | GiB | Invalid/legacy RDEC |',
++         '|---|---|---:|---:|---:|---:|---:|']
++    for s in report['sources']:
++        t.append(f"| `{s['root']}` | {s['kind']} | {s['map_pair_count']} | {len(s['partial_maps'])} | {s['file_count']} | {s['bytes']/1024**3:.3f} | {len(s['legacy_or_invalid_decor'])} |")
++    t += ['', f"Same-path different-content conflicts: **{len(report['comparison']['different_content_same_path'])}**.",
++          f"Unique paths across sources: **{report['comparison']['unique_path_count']}**.",
++          f"Not fully hashed: **{len(report['comparison']['not_all_hashed'])}**.", '',
++          '## GRF candidates (not copied)', '']
++    t += [f"- `{g['path']}` ({g['bytes']:,} bytes)" for g in report['grfs']] or ['- None found in scanned roots']
++    t += ['', '## Important differences', '']
++    for c in report['comparison']['different_content_same_path'][:100]:
++        t.append(f"- `{c['path']}`: " + ' | '.join(f"{e['root']} ({e['sha256'][:12]})" for e in c['entries']))
++    if len(report['comparison']['different_content_same_path']) > 100:
++        t.append('- ... Full list is in JSON report.')
++    t += ['', '## Next', '',
++          '1. Manually inspect the variants and their test evidence. Do not select by timestamp or map count alone.',
++          '2. Use `stage` to copy one chosen candidate into a NEW versioned destination.',
++          '3. Keep all other candidates untouched. Do not merge conflicting binaries automatically.',
++          '4. Run real content/route/map QA on the staged candidate before declaring it canonical.', '']
++    return '\n'.join(t)
++
++
++def scan(args):
++    roots = defaults() if not args.only_roots else []
++    roots += [Path(p) for p in args.root]
++    candidates, grfs = discover(roots, max_depth=args.max_depth)
++    sources = []
++    for path, kind in candidates:
++        try:
++            sources.append(collect(path, kind, not args.fast))
++        except (OSError, ValueError) as e:
++            print(f'WARN: cannot scan {path}: {e}', file=sys.stderr)
++    report = {'generated_utc': datetime.now(timezone.utc).isoformat(),
++              'roots_scanned': list(map(str,roots)), 'sources': sources,
++              'grfs': [{'path': str(p), 'bytes': p.stat().st_size} for p in grfs if p.exists()],
++              'comparison': compare(sources)}
++    out = Path(args.out).expanduser().absolute()
++    out.mkdir(parents=True, exist_ok=True)
++    (out / 'asset-inventory.json').write_text(json.dumps(report, indent=2, ensure_ascii=False))
++    (out / 'asset-inventory.md').write_text(report_markdown(report))
++    print(f"INVENTORY: {len(sources)} candidate sets, {len(grfs)} GRF files, {len(report['comparison']['different_content_same_path'])} differing same-path files")
++    print(f"REPORT: {out / 'asset-inventory.md'}")
++    print(f"JSON: {out / 'asset-inventory.json'}")
++    if not sources:
++        return 2
++    return 0
++
++
++def stage(args):
++    source = Path(args.source).expanduser().absolute()
++    dest = Path(args.dest).expanduser().absolute()
++    if dest.exists() or dest.is_symlink():
++        raise ValueError(f'destination already exists, refusing to overwrite: {dest}')
++    if source.is_symlink() or not source.is_dir() or source.name not in {'conv', 'assets'}:
++        raise ValueError('source must be an actual data/conv/ or assets/ directory (not a symlink)')
++    if source.name == 'conv' and source.parent.name != 'data':
++        raise ValueError('conv source must be under data/conv/')
++    if not (source / 'maps').is_dir():
++        raise ValueError('source does not contain maps/')
++    if dest == source or source in dest.parents or dest in source.parents:
++        raise ValueError('source and destination overlap')
++    # Never stage client GRF or private credentials/saves.
++    source_manifest = collect(source, 'conv' if source.name == 'conv' else 'assets', True)
++    for entry in source_manifest['files']:
++        if Path(entry['path']).name.lower() in SECRET_NAMES or entry['path'].lower().endswith('.grf'):
++            raise ValueError(f'private or original source file in staging set: {entry["path"]}')
++    if source_manifest['symlinks_skipped']:
++        raise ValueError(f'symlinks present and deliberately not followed: {source_manifest["symlinks_skipped"][:4]}')
++    if not source_manifest['map_pair_count']:
++        raise ValueError('no complete .rmap/.rinfo pairs')
++    # Extra margin; files are copied to a new directory without removing originals.
++    dest.parent.mkdir(parents=True, exist_ok=True)
++    if shutil.disk_usage(dest.parent).free < int(source_manifest['bytes'] * 1.15) + 128 * 1024**2:
++        raise ValueError('insufficient free disk space for safely staged copy')
++    tmp = dest.parent / ('.' + dest.name + '.partial-' + uuid.uuid4().hex[:8])
++    if tmp.exists():
++        raise ValueError('temporary staging path already exists')
++    (tmp / 'assets').mkdir(parents=True)
++    try:
++        for f in source_manifest['files']:
++            src = source / f['path']
++            tgt = tmp / 'assets' / f['path']
++            tgt.parent.mkdir(parents=True, exist_ok=True)
++            shutil.copy2(src, tgt, follow_symlinks=False)
++            if sha256(tgt) != f['sha256']:
++                raise IOError(f'copy hash verification failed: {f["path"]}')
++        manifest = {'status': 'CANDIDATE_ONLY_NOT_ACCEPTED',
++                    'created_utc': datetime.now(timezone.utc).isoformat(),
++                    'source': str(source), 'source_kind': source_manifest['kind'],
++                    'file_count': source_manifest['file_count'],
++                    'bytes': source_manifest['bytes'],
++                    'map_pairs': source_manifest['map_pairs'],
++                    'legacy_or_invalid_decor': source_manifest['legacy_or_invalid_decor'],
++                    'files': source_manifest['files']}
++        (tmp / 'manifest.json').write_text(json.dumps(manifest, indent=2))
++        if dest.exists():
++            raise FileExistsError(f'destination unexpectedly exists: {dest}')
++        tmp.rename(dest)
++    except Exception:
++        print(f'ERROR: staged partial copy preserved for inspection: {tmp}', file=sys.stderr)
++        raise
++    print(f'CANDIDATE STAGED, NOT ACTIVATED: {dest}')
++    print(f"MAP PAIRS: {source_manifest['map_pair_count']}; INVALID/LEGACY RDEC: {len(source_manifest['legacy_or_invalid_decor'])}")
++    print('Existing source directories and running worktrees were not modified.')
++    return 0
++
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__)
++    sub = p.add_subparsers(dest='command', required=True)
++    s = sub.add_parser('scan', help='read-only inventory across local candidates')
++    s.add_argument('--root', action='append', default=[], help='additional search root (can repeat)')
++    s.add_argument('--only-roots', action='store_true', help='do not search the default project directories')
++    s.add_argument('--max-depth', type=int, default=12)
++    s.add_argument('--fast', action='store_true', help='hash map files only; incomplete comparison')
++    s.add_argument('--out', default=str(Path.home() / 'ro-miyoo-asset-audit'))
++    s.set_defaults(func=scan)
++    s = sub.add_parser('stage', help='copy ONE approved source into a new isolated candidate directory')
++    s.add_argument('--source', required=True, help='existing assets/ or data/conv/ directory')
++    s.add_argument('--dest', required=True, help='NEW versioned candidate folder')
++    s.set_defaults(func=stage)
++    args = p.parse_args()
++    try:
++        return args.func(args)
++    except (OSError, ValueError, IOError) as e:
++        print(f'BLOCKED: {e}', file=sys.stderr)
++        return 2
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/tools/test_apply_docs.py b/tools/test_apply_docs.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..84abb33e00298f09d74d88f38b5b9bb414c5afa2
+--- /dev/null
++++ b/tools/test_apply_docs.py
+@@ -0,0 +1,78 @@
++#!/usr/bin/env python3
++"""Synthetic safety test; does not touch any user's Git repositories."""
++import importlib.util
++import subprocess
++import sys
++import tempfile
++from pathlib import Path
++import unittest
++
++TOOL = Path(__file__).with_name('apply_docs.py')
++spec = importlib.util.spec_from_file_location('apply_docs',TOOL)
++app = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(app)
++
++
++def command(repo,*args):
++    p = subprocess.run(['git','-C',str(repo),*args],capture_output=True,text=True)
++    if p.returncode:
++        raise AssertionError(p.stderr)
++    return p.stdout.strip()
++
++
++class TestApplyDocs(unittest.TestCase):
++    def setUp(self):
++        self.temp=tempfile.TemporaryDirectory()
++        self.repo=Path(self.temp.name)/'repo'
++        self.repo.mkdir()
++        command(self.repo,'init','-q')
++        command(self.repo,'config','user.name','Example')
++        command(self.repo,'config','user.email','example@example.org')
++        command(self.repo,'remote','add','origin','git@github.com:example/ro-miyoo-ai.git')
++        for path in app.REPLACE + list(app.PREPEND) + app.HISTORICAL + list(app.TRANSFORMS):
++            target=self.repo/path
++            target.parent.mkdir(parents=True,exist_ok=True)
++            if path in app.TRANSFORMS:
++                target.write_text(app.TRANSFORMS[path][0])
++            else:
++                target.write_text('# Old data\n')
++        command(self.repo,'add','.')
++        command(self.repo,'commit','-qm','Baseline')
++        command(self.repo,'switch','-q','-c','docs/agent-collab')
++
++    def tearDown(self):
++        self.temp.cleanup()
++
++    def invoke(self, *args):
++        return subprocess.run([sys.executable,str(TOOL),'--repo',str(self.repo),*args],capture_output=True,text=True)
++
++    def test_dry_run_and_apply_preserves_backup(self):
++        a=self.invoke()
++        self.assertEqual(a.returncode,0,a.stderr)
++        self.assertEqual(command(self.repo,'status','--porcelain'),'')
++        backup=Path(self.temp.name)/'backup'
++        b=self.invoke('--apply','--backup-dir',str(backup))
++        self.assertEqual(b.returncode,0,b.stderr)
++        self.assertTrue((backup/'AGENTS.md').exists())
++        self.assertIn('G14', (self.repo/'AGENTS.md').read_text())
++        self.assertIn('G14-TEAM-POLICY', (self.repo/'README.md').read_text())
++        self.assertNotIn(app.TRANSFORMS['CODE_OF_CONDUCT.md'][0], (self.repo/'CODE_OF_CONDUCT.md').read_text())
++        self.assertTrue((self.repo/'tools/asset_audit.py').exists())
++        self.assertTrue((self.repo/'docs/asset-workflow.md').exists())
++        self.assertIn('Old data', (backup/'README.md').read_text())
++
++    def test_upstream_origin_refused(self):
++        command(self.repo,'remote','set-url','origin','git@github.com:YoshKoz/ro-miyoo.git')
++        self.assertEqual(self.invoke('--apply').returncode,2)
++
++    def test_main_branch_refused(self):
++        command(self.repo,'switch','-q','master')
++        self.assertEqual(self.invoke('--apply').returncode,2)
++
++    def test_dirty_worktree_refused(self):
++        (self.repo/'AGENTS.md').write_text('UNCOMMITTED')
++        self.assertEqual(self.invoke('--apply').returncode,2)
++
++
++if __name__=='__main__':
++    unittest.main()
+diff --git a/tools/test_asset_audit.py b/tools/test_asset_audit.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..294382d30088ae49678325bf850d5cbecf29b919
+--- /dev/null
++++ b/tools/test_asset_audit.py
+@@ -0,0 +1,87 @@
++#!/usr/bin/env python3
++"""Synthetic regression tests; never need a Ragnarok GRF."""
++import importlib.util
++import json
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import unittest
++
++TOOL = Path(__file__).with_name('asset_audit.py')
++spec = importlib.util.spec_from_file_location('asset_audit', TOOL)
++app = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(app)
++
++
++def put(p: Path, content: bytes):
++    p.parent.mkdir(parents=True, exist_ok=True)
++    p.write_bytes(content)
++
++
++class AssetAuditTests(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.home = Path(self.tmp.name)
++        self.a = self.home / 'anti' / 'assets'
++        self.b = self.home / 'codex' / 'data' / 'conv'
++        for p in (self.a, self.b):
++            put(p / 'maps/prontera.rmap', b'RMAPaa')
++            put(p / 'maps/prontera.rinfo', b'RINFaa')
++        put(self.a / 'maps/prontera.rdec', b'RDE2old')
++        put(self.a / 'db/mobs.rdb', b'RMOB-old')
++        put(self.b / 'maps/prontera.rdec', b'RDE4new')
++        put(self.b / 'maps/prt_fild08.rmap', b'RMAPbb')
++        put(self.b / 'maps/prt_fild08.rinfo', b'RINFbb')
++        put(self.b / 'db/mobs.rdb', b'RMOB-new')
++        put(self.b / 'decor/prontera/one.png', b'PNG-synthetic')
++
++    def tearDown(self):
++        self.tmp.cleanup()
++
++    def test_inventory_compare(self):
++        a = app.collect(self.a, 'assets', True)
++        b = app.collect(self.b, 'conv', True)
++        self.assertEqual(a['map_pair_count'], 1)
++        self.assertEqual(b['map_pair_count'], 2)
++        self.assertEqual(len(a['legacy_or_invalid_decor']), 1)
++        self.assertEqual(len(b['legacy_or_invalid_decor']), 0)
++        cmp = app.compare([a,b])
++        paths = {v['path'] for v in cmp['different_content_same_path']}
++        self.assertIn('maps/prontera.rdec', paths)
++        self.assertIn('db/mobs.rdb', paths)
++        self.assertGreaterEqual(cmp['unique_path_count'], 3)
++
++    def test_stage_non_destructive_and_reject_existing_dest(self):
++        dest = self.home / 'shared/versions/codex-candidate'
++        cmd = [sys.executable, str(TOOL), 'stage', '--source', str(self.b), '--dest', str(dest)]
++        p = subprocess.run(cmd, capture_output=True, text=True)
++        self.assertEqual(p.returncode, 0, p.stderr)
++        self.assertEqual((dest/'assets/maps/prontera.rdec').read_bytes(), b'RDE4new')
++        self.assertEqual((self.a/'maps/prontera.rdec').read_bytes(), b'RDE2old')
++        m = json.loads((dest/'manifest.json').read_text())
++        self.assertEqual(m['status'], 'CANDIDATE_ONLY_NOT_ACCEPTED')
++        self.assertEqual(m['map_pairs'], ['prontera','prt_fild08'])
++        p2 = subprocess.run(cmd, capture_output=True, text=True)
++        self.assertEqual(p2.returncode, 2)
++        self.assertEqual((dest/'assets/maps/prontera.rdec').read_bytes(), b'RDE4new')
++
++    def test_stage_blocks_private_save(self):
++        put(self.b/'save.dat', b'private')
++        dest = self.home/'shared/versions/new'
++        p = subprocess.run([sys.executable,str(TOOL),'stage','--source',str(self.b),'--dest',str(dest)], capture_output=True,text=True)
++        self.assertEqual(p.returncode,2)
++        self.assertFalse(dest.exists())
++
++    def test_scan_on_specific_roots(self):
++        out = self.home/'audit'
++        cmd = [sys.executable,str(TOOL),'scan','--only-roots', '--root',str(self.home),'--out',str(out)]
++        p = subprocess.run(cmd,capture_output=True,text=True)
++        self.assertEqual(p.returncode,0,p.stderr)
++        doc=json.loads((out/'asset-inventory.json').read_text())
++        self.assertEqual(len(doc['sources']),2)
++        self.assertEqual(len(doc['comparison']['different_content_same_path']),2)
++
++
++if __name__ == '__main__':
++    unittest.main()

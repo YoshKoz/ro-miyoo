@@ -1,0 +1,158 @@
+diff --git a/build.sh b/build.sh
+index 0c744e2..0489e74 100755
+--- a/build.sh
++++ b/build.sh
+@@ -186,6 +186,7 @@ test_() {
+     python3 tools/test_region_gate_io.py
+     python3 tools/test_atlas_storage.py
+     python3 tools/test_atlas_catalog.py
++    python3 tools/test_atlas_graph.py
+     python3 tools/test_world_graph.py
+     python3 tools/test_ro_regions.py
+     python3 tools/test_save_dump.py
+diff --git a/tools/atlas_graph.py b/tools/atlas_graph.py
+new file mode 100644
+index 0000000..5173809
+--- /dev/null
++++ b/tools/atlas_graph.py
+@@ -0,0 +1,140 @@
++"""Deterministic SCC and directed warp graph verifier for ATLAS-02."""
++
++from collections import deque
++
++
++def _build_graph(catalog):
++    """Build a directed graph from maps with status == 'content'.
++
++    Returns (nodes, edges) where nodes is a sorted list of map names and
++    edges is a sorted list of (from, to) tuples.
++    """
++    maps = catalog.get('maps', {})
++    content = sorted(name for name, meta in maps.items()
++                     if isinstance(meta, dict) and meta.get('status') == 'content')
++    content_set = set(content)
++    edge_set = set()
++    for name in content:
++        warps = maps[name].get('warps_out', [])
++        if not isinstance(warps, (list, tuple)):
++            continue
++        for warp in warps:
++            if not isinstance(warp, (list, tuple)) or len(warp) < 3:
++                continue
++            dest = warp[2]
++            if dest in content_set:
++                edge_set.add((name, dest))
++    return content, sorted(edge_set)
++
++
++def _iterative_dfs(start, adj, visited):
++    """Iterative DFS returning finish order, accumulating visited."""
++    order = []
++    stack = [(start, iter(adj.get(start, [])))]
++    visited.add(start)
++    while stack:
++        node, it = stack[-1]
++        advanced = False
++        for nxt in it:
++            if nxt not in visited:
++                visited.add(nxt)
++                stack.append((nxt, iter(adj.get(nxt, []))))
++                advanced = True
++                break
++        if not advanced:
++            order.append(node)
++            stack.pop()
++    return order
++
++
++def _kosaraju_scc(nodes, edges):
++    """Compute SCCs using iterative Kosaraju's algorithm.
++
++    Returns a list of SCCs (each a list of node names), sorted by
++    descending size, then lexicographically by first node for stability.
++    """
++    adj = {n: [] for n in nodes}
++    radj = {n: [] for n in nodes}
++    for u, v in edges:
++        adj[u].append(v)
++        radj[v].append(u)
++    for n in nodes:
++        adj[n].sort()
++        radj[n].sort()
++
++    # First pass: finish order on original graph
++    visited = set()
++    finish_order = []
++    for n in nodes:
++        if n not in visited:
++            finish_order.extend(_iterative_dfs(n, adj, visited))
++
++    # Second pass: assign components on reversed graph in reverse finish order
++    comp_of = {}
++    components = []
++    for n in reversed(finish_order):
++        if n in comp_of:
++            continue
++        # BFS/DFS on reversed graph
++        comp = []
++        stack = [n]
++        comp_of[n] = len(components)
++        while stack:
++            u = stack.pop()
++            comp.append(u)
++            for v in radj[u]:
++                if v not in comp_of:
++                    comp_of[v] = len(components)
++                    stack.append(v)
++        components.append(comp)
++
++    # Sort: descending size, then lexicographically by sorted members
++    components.sort(key=lambda c: (-len(c), sorted(c)))
++    return components
++
++
++def audit(catalog, start='prontera'):
++    """Audit a warp graph catalog and return deterministic metrics."""
++    nodes, edges = _build_graph(catalog)
++    node_set = set(nodes)
++
++    if start not in node_set:
++        raise ValueError(f"start map {start!r} not in content graph")
++
++    # Forward reachability from start via BFS
++    adj = {n: [] for n in nodes}
++    for u, v in edges:
++        adj[u].append(v)
++    reachable = set()
++    if start in node_set:
++        queue = deque([start])
++        reachable.add(start)
++        while queue:
++            u = queue.popleft()
++            for v in adj[u]:
++                if v not in reachable:
++                    reachable.add(v)
++                    queue.append(v)
++
++    unreachable = sorted(n for n in nodes if n not in reachable)
++
++    # SCCs
++    components = _kosaraju_scc(nodes, edges)
++    scc_sizes = sorted((len(c) for c in components), reverse=True)
++
++    # Cross-component edges: edges whose endpoints are in different SCCs
++    comp_of = {}
++    for i, comp in enumerate(components):
++        for n in comp:
++            comp_of[n] = i
++    cross = sum(1 for u, v in edges if comp_of[u] != comp_of[v])
++
++    return {
++        'nodes': len(nodes),
++        'edges': len(edges),
++        'reachable_count': len(reachable),
++        'unreachable': unreachable,
++        'scc_sizes': scc_sizes,
++        'cross_component_edges': cross,
++        'device_status': 'NOT_RUN',
++    }

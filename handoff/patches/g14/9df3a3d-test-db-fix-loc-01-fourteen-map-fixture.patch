@@ -1,0 +1,13 @@
+diff --git a/tools/test_ro_db_pipeline.py b/tools/test_ro_db_pipeline.py
+index cb3ee83ffe13b4fb04151e36b3a959769f3150f6..cc2bbcb5ea9b29ba9f073b448e7fdbfd9397dce9 100644
+--- a/tools/test_ro_db_pipeline.py
++++ b/tools/test_ro_db_pipeline.py
+@@ -162,7 +162,7 @@ class Pipeline(unittest.TestCase):
+         self.assertNotIn("fallback", result.stderr.lower())
+ 
+     def test_fourteen_maps_have_deterministic_catalogue_and_amounts(self):
+-        self.maps = list(DEFAULT_MAPS)
++        self.maps = list(DEFAULT_MAPS[:14])
+         self.catalog(range(2000, 2014))
+         self.scripts("".join(f"{name},1,1\tmonster\tFixture\t{2000+i},{i+1}\n" for i, name in enumerate(self.maps)))
+         result = self.cli()

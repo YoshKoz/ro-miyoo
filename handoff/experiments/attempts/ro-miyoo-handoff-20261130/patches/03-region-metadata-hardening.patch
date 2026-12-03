@@ -1,0 +1,35 @@
+--- a/tools/region_gate.py
++++ b/tools/region_gate.py
+@@ -66,13 +66,18 @@
+                           "dest": dest.split(b"\0")[0].decode(), "dx": dx, "dy": dy})
+         (n_npc,) = struct.unpack_from("<H", b, off)
+         off += 2
+-        shops = 0
+-        for _ in range(n_npc):
+-            n_shop = b[off + NPC_HEAD]
+-            shops += n_shop > 0
+-            off += NPC_HEAD + 1 + 2 * n_shop
+     except struct.error as exc:
+         raise ValueError(f"{path.name}: truncated ({exc})") from None
++    shops = 0
++    for _ in range(n_npc):
++        if off + NPC_HEAD >= len(b):
++            raise ValueError(f"{path.name}: truncated NPC record")
++        n_shop = b[off + NPC_HEAD]
++        record_len = NPC_HEAD + 1 + 2 * n_shop
++        if off + record_len > len(b):
++            raise ValueError(f"{path.name}: truncated NPC record")
++        shops += n_shop > 0
++        off += record_len
+     if off != len(b):
+         raise ValueError(f"{path.name}: {len(b) - off} trailing bytes")
+     return {"spawns": n_spawn, "warps": warps, "npcs": n_npc, "shops": shops}
+@@ -170,6 +175,8 @@
+         return name, area
+     # No cell given: the largest walkable area, which is the town floor rather than a fenced-off patch.
+     areas = [a for a in region.grid[name][2] if a >= 0]
++    if not areas:
++        raise ValueError(f"start map {name} has no walkable cells")
+     return name, max(set(areas), key=areas.count)
+ 
+ 

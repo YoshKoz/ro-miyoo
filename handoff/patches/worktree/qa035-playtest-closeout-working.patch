@@ -1,0 +1,212 @@
+diff --git a/BOARD.md b/BOARD.md
+index 732dbb7788aec578823df8aedf0e7decbb8c2656..2a7ba18d251b46c927a4d82087d89ee8e25e5433 100644
+--- a/BOARD.md
++++ b/BOARD.md
+@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
+ 
+ | Ready | Claimed | In review | Blocked | Backlog | Done |
+ |---|---|---|---|---|---|
+-| 0 | 0 | 1 | 8 | 1 | 25 |
++| 0 | 0 | 0 | 8 | 1 | 26 |
+ 
+ ## Ready - unclaimed (0)
+ 
+@@ -16,11 +16,9 @@ _Nothing here._
+ 
+ _Nothing here._
+ 
+-## In review (1)
++## In review (0)
+ 
+-| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+-|---|---|---|---|---|---|---|
+-| QA-035 | Prepare reproducible physical playtest kit and AI evidence handoff | evidence | M6 | high | codex-playtest-20261120 | - |
++_Nothing here._
+ 
+ ## Blocked (8)
+ 
+@@ -41,7 +39,7 @@ _Nothing here._
+ |---|---|---|---|---|---|---|
+ | VIS-033 | Resolve rotated large-building billboard limitations | evidence | M2 | normal | unclaimed | - |
+ 
+-## Done (25)
++## Done (26)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+@@ -49,6 +47,7 @@ _Nothing here._
+ | PKG-007 | Restore and reproduce the pinned Miyoo SDK before any gameplay test | packaging | M0 | high | pi-local-01a1d92a | - |
+ | QA-016 | Review guarded harness and combined expanded-test candidate _(#44)_ | evidence | M5 | high | Perplexity | - |
+ | QA-017 | Prove the real Miyoo video backend before any gameplay run | evidence | M0 | high | YoshKoz-appointed-local-pi | PKG-007 |
++| QA-035 | Prepare reproducible physical playtest kit and AI evidence handoff _(#100)_ | evidence | M6 | high | codex-playtest-20261120 | - |
+ | ENG-008 | Reproduce the sticky input seen during external input injection | input | M3 | normal | pi-local | - |
+ | PIPE-032 | Integrate the scanner with the database conversion pipeline | evidence | M2 | normal | codex-resume-20261120 | UI-031 |
+ | QA-003 | Audit map objects for missing benches, trees and buildings | evidence | M2 | normal | unclaimed | PKG-007, QA-017 |
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 32fdc8eb14fd9775c3866eba8cdcb3e8f4c4fd2c..fd8650795d63f518ec206a88d93ca370a499b7be 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,10 +2,11 @@
+ 
+ Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
+ 
+-## 2026-11-20 — QA-035 physical playtest preparation
++## 2026-11-20 — QA-035 physical playtest preparation (merged #100)
+ - Add a host-only game-API fixture/route inspector, per-launch candidate/runtime identity checks, immutable raw capture, numeric state comparisons and allowlisted evidence export with independent checksum validation.
+ - Preserve FAIL/BLOCKED/NOT RUN and require actual Yoshi observations; retained legacy checker is structural only. No gameplay/runtime changes or device/ARM acceptance inferred.
+ - Verify 35 broad host command groups and 11 final targeted groups; all 36 kit tests pass normally/-O. Full raw logs and retained review regression: playtest-results/2026-11-20-qa035/.
++- Accept host preparation via #100 and release the implementation claim; physical cards stay blocked, next executor is the existing SDK host for PKG-034.
+ - Give Yoshi and his AI one current runbook, corrected prices/SP/log-rotation guidance, extended coverage checklist and a scoped GitHub results/review handoff. SDK-host build and physical/device gates remain separate.
+ 
+ ## 2026-11-20 — PIPE-032 scanner integration (merged #98)
+diff --git a/board/cards/QA-035-physical-playtest-kit.md b/board/cards/QA-035-physical-playtest-kit.md
+index 37fb05764a35a9b3211849275ba8f3978b9591a3..9f9f94084bb0694b4c3edc40dd463d4412d1392c 100644
+--- a/board/cards/QA-035-physical-playtest-kit.md
++++ b/board/cards/QA-035-physical-playtest-kit.md
+@@ -4,11 +4,12 @@ title: Prepare reproducible physical playtest kit and AI evidence handoff
+ milestone: M6
+ lane: evidence
+ priority: high
+-status: review
++status: done
+ owner: codex-playtest-20261120
+ gate: automated
+ claimed-at: 2026-11-20
+ depends-on: []
++pr: 100
+ evidence: [playtest-results/2026-11-20-qa035/RESULTS.md]
+ updated: 2026-11-20
+ ---
+@@ -36,3 +37,11 @@ Base main a74446a87f67b81d822926e55db1bced78d5d25d; branch feat/qa035-physical-p
+ ## Boundaries and next executor
+ 
+ No engine runtime/game logic, existing saves/primary repositories, model configuration or SDK installation changes. Private assets/saves/ZIP/routes remain outside Git. PKG-034 requires the existing SDK host, then the appointed device AI and Yoshi execute their distinct gates. Host proof cannot mark those cards Done. Results/fixes use separate visible claims; shared docs have one integrator.
++
++## Accepted merge
++
++Host preparation accepted and merged via PR #100, merge 2468b0de1ad6228ed6156dc91438db8153a7cae4.
++35 broad + 11 final host groups PASS; 7 additional exact-publication checks PASS;
++all 133 published changed blobs match local evidence/source. See own ACCEPTED.json.
++Done applies only to this host-preparation card. No SDK/device/physical gate closed.
++Source claim released after status integration; next executor follows docs/PLAYTEST-AI.md.
+diff --git a/docs/OPENSTAAND.md b/docs/OPENSTAAND.md
+index 0794711e7e809b93bf21685d1f99d24f40d805bf..b9fba8312d1a674f5adcfcfde1fbc13a50a128de 100644
+--- a/docs/OPENSTAAND.md
++++ b/docs/OPENSTAAND.md
+@@ -26,7 +26,7 @@ Host/dummy-SDL- en sanitizer-RAM zijn geen Miyoo-meting. Leakdetectie stond uit,
+ | Werk | Eigenaar / volgende actie | Exclusieve bestanden |
+ |---|---|---|
+ | PIPE-032 | **Done, PR #98**; bronclaim vrijgegeven | Geen actieve implementatie; regressies blijven verplicht bij wijzigingen |
+-| Gedeelde instructies/status | Codex is integrator voor de actieve QA-035-claim; na merge expliciete overdracht | SAMENWERKING.md, OPENSTAAND.md, progress.md, CHANGELOG.md, gegenereerd BOARD.md |
++| Gedeelde instructies/status | QA-035 afgerond; volgende integrator vóór gedeelde edits expliciet bevestigen | SAMENWERKING.md, OPENSTAAND.md, progress.md, CHANGELOG.md, gegenereerd BOARD.md |
+ | Windows #84/#93 | Andere AI kan raw bewijs onderzoeken na zichtbare claim; eerst scope bevestigen | eigen bewijs/issue; eventuele core/savefix apart reserveren |
+ | VIS-033 / assets / regio | Nog geen implementatieclaim; na PIPE-032 expliciet reserveren | alleen de betreffende kaart/Track B-touchpoints |
+ | Apparaat-/fysiek werk | Aangewezen LAN/Miyoo-AI voor metingen; Yoshi voor hand-play | bestaande device-/playtestprocedures; geen overlap met actieve converterbestanden |
+@@ -79,21 +79,28 @@ De huidige Codex-sessie heeft geen volgende implementatie geclaimd. PKG-034 is h
+ 
+ ## QA-035 — huidige playtestvoorbereiding
+ 
+-Nieuwe expliciete opdracht: Codex bereidt een private kit met native wegwerpsaves,
++Afgerond via PR #100: Codex heeft een private-kitworkflow geleverd met native wegwerpsaves,
+ actuele routes/prijzen, sessie-/build-/launcher/lib-identiteiten, onveranderde captures,
+-statevergelijkingen en beperkte GitHub-export voor. Uitvoering en grenzen staan in
+-[PLAYTEST-AI.md](PLAYTEST-AI.md); status/testbewijs in de QA-035-kaart. Dit verandert
++statevergelijkingen en beperkte GitHub-export. Uitvoering en grenzen staan in
++[PLAYTEST-AI.md](PLAYTEST-AI.md); status Done en testbewijs in de QA-035-kaart. Dit verandert
+ geen spelgedrag en levert hier geen ARM-build of fysieke PASS op.
+ 
+ Volgende AI: lees altijd eerst actuele SAMENWERKING en #92, dan PLAYTEST-AI.
+ PKG-034 bouwen op de bestaande SDK-host; eigen bewijsclaim, geen overlap met
+-Codex' kit-/gedeelde-docsclaim. Daarna aangewezen device-AI voor preflight/shops/24
++andere actuele claims. Codex' bronclaim is afgerond. Daarna aangewezen device-AI voor preflight/shops/24
+ camera's en Yoshi voor P01–P06, corrupt-save-geval en vijf Onion-cycli. Een
+ basistest of mechanisch consistent dossier sluit niet alle overige kaarten.
+ 
+-QA-035-reviewstand: 35 brede + 11 gerichte hostuitvoeringen PASS, waaronder
++QA-035-geaccepteerd via [PR #100](https://github.com/YoshKoz/ro-miyoo/pull/100): 35 brede + 11 gerichte hostuitvoeringen PASS, waaronder
+ 36 nieuwe bewijstests normaal/-O en vijf native fixture-roundtrips per compiler.
+ Bewijs: [QA-035](../playtest-results/2026-11-20-qa035/RESULTS.md). Nieuwe fysieke
+ uitvoerhandleiding: [PLAYTEST-AI.md](PLAYTEST-AI.md). Kitvoorbereiding is hostwerk;
+-PKG-034 en apparaat-/fysieke kaarten blijven open. Bronclaim gaat pas na de
+-werkelijke acceptatie/merge vrij; geen andere AI wijzigt deze bestanden tegelijk.
++PKG-034 en apparaat-/fysieke kaarten blijven open. De werkelijke merge is bevestigd; de bronclaim is vrij. Een nieuwe integrator
++wordt vóór gedeelde documentwijzigingen zichtbaar benoemd.
++
++**Eerstvolgende uitvoerder:** AI op de al werkende SDK-host claimt PKG-034;
++leest PLAYTEST-AI, bouwt actuele schone bron, maakt private kit en vult de
++automatisch gegenereerde build-record.template.json met werkelijke metingen.
++Binden -> afzonderlijke device-preflight -> Yoshi één fysieke opdracht tegelijk.
++Publiceer ook mislukkingen/onvolledige resultaten in een eigen bewijs-PR;
++verify-public exit 0 is mechanische consistentie, geen fysieke waarheid.
+diff --git a/docs/SAMENWERKING.md b/docs/SAMENWERKING.md
+index ca205c70f77fa497ddb340a652793891b4574417..7110930fc071b9549385a0375f69b610d2cd427f 100644
+--- a/docs/SAMENWERKING.md
++++ b/docs/SAMENWERKING.md
+@@ -8,11 +8,13 @@ Dit is het enige startpunt voor samenwerking op YoshKoz/ro-miyoo. Lees het bij e
+ 
+ Yoshi heeft hervatting en merge na review toegestaan. **PR #94 is na zijn definitieve eindronde gemerged; PIPE-032 is eveneens getest en gemerged via PR #98.** De zes PR94-kaarten en PIPE-032 staan Done. Bewijs: [PR94](../playtest-results/2026-11-20-pr94-final/RESULTS.md) en [PIPE-032](../playtest-results/2026-11-20-pipe032/RESULTS.md). De ruwe historische mislukkingen/NOT RUN-standen zijn behouden, niet omgeschreven als PASS.
+ 
+-**QA-035 playtestvoorbereiding: hostgetest, In review; nog geen Done vóór merge**, eigenaar/integrator `codex-playtest-20261120`, branch `feat/qa035-physical-playtest-kit`, werkmap `/home/g14/qa035-playtest-kit`. Exacte scope en bevestiging staan in [#92](https://github.com/YoshKoz/ro-miyoo/issues/92#issuecomment-7028552094) en de kaart. Alleen deze AI schrijft de daarin genoemde gedeelde documenten. Geen game-runtimewijziging of fysieke testclaim.
++**QA-035 is hostgeaccepteerd en gemerged via [PR #100](https://github.com/YoshKoz/ro-miyoo/pull/100)**; de kaart staat Done. Bewijs: [QA-035](../playtest-results/2026-11-20-qa035/RESULTS.md). Vijf echte game-API-fixtures, corrupt-save-testkopie, routehulpen, kandidaat-/runtimebinding en controleerbare bewijsworkflow zijn voorbereid en hostgetest. Dit levert geen ARM-build of fysieke PASS op.
+ 
+-**Yoshi's AI leest hierna [PLAYTEST-AI.md](PLAYTEST-AI.md)** voor de daadwerkelijke kit, stap-voor-stapbegeleiding, bewijsverzameling en GitHub-resultaten-PR. PKG-034 blijft de concrete ARM-bouwactie op de bestaande gepinde SDK-host; deze WSL heeft geen effectieve compiler/sysroot/SDL. Apparaatmetingen en Yoshi's fysieke rondes zijn aparte claims. Die AI kan na zichtbare reservering aan PKG-034/eigen bewijs werken, maar wijzigt geen QA-035-bestanden/gedeelde docs tegelijk. VIS-033/asset-/regiowerk en Windows #84 blijven afzonderlijk.
++**Geen actieve Codex-bronclaim meer. Yoshi's AI leest hierna [PLAYTEST-AI.md](PLAYTEST-AI.md)** voor de startprocedure, één-voor-éénbegeleiding, fysieke gevallen, captures en GitHub-resultaten-PR. Volgende concrete actie: **PKG-034 op de bestaande gepinde SDK-host**; in deze WSL ontbreken effectieve compiler/sysroot/SDL. Geen SDK opnieuw installeren of oude binary als actuele kandidaat gebruiken.
+ 
+-Lees [OPENSTAAND.md](OPENSTAAND.md) voor commando's, eigenaren en restpunten. Meld eerst een concrete AI/sessie, branch/head, werkmap en exacte bestanden in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92). Gedeelde instructies/changelog/BOARD hebben één benoemde integrator, geen gelijktijdige onafhankelijke schrijvers. De eerdere PIPE-032-bronclaim is vrijgegeven; QA-035 is de nieuwe exclusieve claim hierboven. Dat heft geen eventuele apart geregistreerde claim van een andere AI op.
++De opvolger reserveert vóór uitvoering zijn eigen kaart/branch/werkmap en exacte bewijsbestanden in #92. Daarna afzonderlijke apparaat-AI voor preflight/shops/24 camera's en Yoshi voor hand-play, save/corrupt-save en vijf Onion-cycli. **Niet gelijktijdig op dezelfde test-app werken.** Gedeelde docs/changelog/BOARD blijven bij één opnieuw benoemde integrator; een uitvoerder levert daarvoor een voorstel in zijn eigen PR. VIS-033/class-/drop-art/regio en Windows #84 blijven aparte taken.
++
++Lees [OPENSTAAND.md](OPENSTAAND.md) voor commando's, eigenaren en restpunten. Meld eerst een concrete AI/sessie, branch/head, werkmap en exacte bestanden in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92). Gedeelde instructies/changelog/BOARD hebben één benoemde integrator, geen gelijktijdige onafhankelijke schrijvers. De PIPE-032- en QA-035-bronclaims zijn afgerond en vrijgegeven. Dat heft geen eventuele apart geregistreerde claim van een andere AI op.
+ 
+ De historische Qwen-voorstellen uit #93 om QA-019 of PR #86 opnieuw te starten zijn achterhaald. De Windowsmeting daar is alleen een nieuw gemelde claim totdat de raw logs zijn gevalideerd; dat vervolg leeft in #84. Raadpleeg actuele main/kaarten/claims vóór een oude overdracht.
+ 
+diff --git a/docs/progress.md b/docs/progress.md
+index e1ab3746ce985459607b576a37d806af87462650..22cb52a4f39187c0e8cea65f442f3734d1684002 100644
+--- a/docs/progress.md
++++ b/docs/progress.md
+@@ -261,9 +261,14 @@ worden gecontroleerd; nog geen actuele ARM-package op deze WSL en geen fysieke
+ waarnemingen. PKG-034 en de bestaande device-/fysieke kaarten blijven hun eigen
+ afhankelijkheden houden. Geen stage gate gesloten door deze voorbereiding.
+ 
+-QA-035-reviewstand: 35 brede + 11 gerichte hostuitvoeringen PASS, waaronder
++QA-035-geaccepteerd en gemerged via PR #100: 35 brede + 11 gerichte hostuitvoeringen PASS, waaronder
+ 36 nieuwe bewijstests normaal/-O en vijf native fixture-roundtrips per compiler.
+ Bewijs: [QA-035](../playtest-results/2026-11-20-qa035/RESULTS.md). Nieuwe fysieke
+ uitvoerhandleiding: [PLAYTEST-AI.md](PLAYTEST-AI.md). Kitvoorbereiding is hostwerk;
+-PKG-034 en apparaat-/fysieke kaarten blijven open. Bronclaim gaat pas na de
+-werkelijke acceptatie/merge vrij; geen andere AI wijzigt deze bestanden tegelijk.
++PKG-034 en apparaat-/fysieke kaarten blijven open. Bronclaim is na de bevestigde merge vrijgegeven. Volgende eigenaar reserveert
++PKG-034 op de bestaande SDK-host; fysiek werk blijft afzonderlijk.
++
++QA-035 staat Done als **hostvoorbereiding**: 26 Done, 8 Blocked, 1 Backlog
++op deze bordstand. De fysieke en SDK-afhankelijkheden blijven zichtbaar; geen
++nieuwe milestone gesloten. Start andere AI: SAMENWERKING -> PLAYTEST-AI ->
++PKG-034/actuele reservering, dan aparte device- en Yoshi-sessies.
+diff --git a/playtest-results/2026-11-20-qa035/RESULTS.md b/playtest-results/2026-11-20-qa035/RESULTS.md
+index 67cfd8d0c30168768c196ff3272abd96baf14401..a02806c5574374dbedda5a0e55e3ae7e7449a1e4 100644
+--- a/playtest-results/2026-11-20-qa035/RESULTS.md
++++ b/playtest-results/2026-11-20-qa035/RESULTS.md
+@@ -34,3 +34,12 @@ Fixtures: fresh, shop-ready (injured, funds/points), Novice job10, Swordman job4
+ 5. Export/review/verify a results PR even if FAIL/BLOCKED; never commit raw saves/assets or silently omit failing sessions. Human reviews raw data/build receipt and actually confirms observations before acceptance.
+ 
+ See docs/PLAYTEST-AI.md for every command and the reusable AI prompt. The legacy checker is for historical dossiers only. All reference counts above are actual host execution; no new current CI PASS is claimed.
++
++## Accepted integration
++
++PR #100 is actually merged: `2468b0de1ad6228ed6156dc91438db8153a7cae4`.
++The final publication head received seven extra checks; all 133 changed remote
++blobs matched the reviewed local bytes. ACCEPTED.json records the review link
++and scope. QA-035 is Done for host preparation; SDK/device/physical cards and
++milestones are not closed. The implementation claim is released; the next AI
++uses current-main SAMENWERKING -> PLAYTEST-AI and reserves PKG-034/evidence.
+diff --git a/playtest-results/2026-11-20-qa035/SHA256SUMS b/playtest-results/2026-11-20-qa035/SHA256SUMS
+index c3b0a4ed3f90ee3946e5176f66734a49dd9a3082..70c9b46fc4b89485be463cee0ba87a61e00779bc 100644
+--- a/playtest-results/2026-11-20-qa035/SHA256SUMS
++++ b/playtest-results/2026-11-20-qa035/SHA256SUMS
+@@ -1,5 +1,6 @@
++6218f23a69345be305fa950ae5f5c9dc4668674f93e5106532b92101da4698a8  ACCEPTED.json
+ d6de6f8853383876a0e87abf26217fdc58d91f8ee3f4f476eacf3f3dbba05ede  INDEX.json
+-e4255c03fbdba3a2ad70257287f0daf3642816190329f884b994633f8985618a  RESULTS.md
++57f4e170e6c5b806b915bbb537be1a93e320a93cced7152763a1182a32bda8a6  RESULTS.md
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  broad/assets-canonical-font.stderr
+ 6b3f655af3d3e7712265fb1c414afec3f5bd346d210c7fa421cb6c68c96098d3  broad/assets-canonical-font.stdout
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  broad/before.diff

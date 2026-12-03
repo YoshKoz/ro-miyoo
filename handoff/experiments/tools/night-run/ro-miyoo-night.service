@@ -1,0 +1,23 @@
+[Unit]
+Description=RO Miyoo local development supervisor
+StartLimitIntervalSec=900
+StartLimitBurst=3
+
+[Service]
+Type=notify
+WorkingDirectory=%h/projects/ro-miyoo-night-20261130
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/bin/bash %h/projects/ro-miyoo-night-20261130/tools/night-run/start.sh
+NotifyAccess=main
+WatchdogSec=45s
+WatchdogSignal=SIGKILL
+TimeoutStartSec=90s
+TimeoutStopSec=30s
+Restart=on-failure
+RestartSec=10s
+RestartPreventExitStatus=78
+KillMode=control-group
+UMask=0077
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,4466 @@
+{
+  "maps": [
+    "prontera",
+    "1@cata",
+    "1@nyd",
+    "1@orcs",
+    "1@tower",
+    "2@cata",
+    "2@nyd",
+    "2@orcs",
+    "2@tower",
+    "3@tower",
+    "4@tower",
+    "5@tower",
+    "6@tower",
+    "abbey01",
+    "abbey02",
+    "abbey03",
+    "abyss_01",
+    "abyss_02",
+    "abyss_03",
+    "airplane",
+    "airplane_01",
+    "airport",
+    "alb2trea",
+    "alb_ship",
+    "alberta",
+    "alberta_in",
+    "alde_alche",
+    "alde_dun01",
+    "alde_dun02",
+    "alde_dun03",
+    "alde_dun04",
+    "alde_gld",
+    "aldeba_in",
+    "aldebaran",
+    "ama_dun01",
+    "ama_dun02",
+    "ama_dun03",
+    "ama_fild01",
+    "ama_in01",
+    "ama_in02",
+    "ama_test",
+    "amatsu",
+    "anthell01",
+    "anthell02",
+    "aru_gld",
+    "arug_dun01",
+    "arug_que01",
+    "auction_01",
+    "auction_02",
+    "ayo_dun01",
+    "ayo_dun02",
+    "ayo_fild01",
+    "ayo_fild02",
+    "ayo_in01",
+    "ayo_in02",
+    "ayothaya",
+    "bat_a01",
+    "bat_a02",
+    "bat_b01",
+    "bat_b02",
+    "bat_c01",
+    "bat_c02",
+    "bat_c03",
+    "bat_room",
+    "beach_dun",
+    "beach_dun2",
+    "beach_dun3",
+    "bra_dun01",
+    "bra_dun02",
+    "bra_fild01",
+    "bra_in01",
+    "brasilis",
+    "c_tower1",
+    "c_tower2",
+    "c_tower3",
+    "c_tower4",
+    "cave",
+    "cmd_fild01",
+    "cmd_fild02",
+    "cmd_fild03",
+    "cmd_fild04",
+    "cmd_fild05",
+    "cmd_fild06",
+    "cmd_fild07",
+    "cmd_fild08",
+    "cmd_fild09",
+    "cmd_in01",
+    "cmd_in02",
+    "comodo",
+    "e_tower",
+    "ein_dun01",
+    "ein_dun02",
+    "ein_fild01",
+    "ein_fild02",
+    "ein_fild03",
+    "ein_fild04",
+    "ein_fild05",
+    "ein_fild06",
+    "ein_fild07",
+    "ein_fild08",
+    "ein_fild09",
+    "ein_fild10",
+    "ein_in01",
+    "einbech",
+    "einbroch",
+    "force_1-1",
+    "force_1-2",
+    "force_2-1",
+    "force_3-1",
+    "force_4-1",
+    "force_5-1",
+    "gef_dun00",
+    "gef_dun01",
+    "gef_dun02",
+    "gef_dun03",
+    "gef_fild00",
+    "gef_fild01",
+    "gef_fild02",
+    "gef_fild03",
+    "gef_fild04",
+    "gef_fild05",
+    "gef_fild06",
+    "gef_fild07",
+    "gef_fild08",
+    "gef_fild09",
+    "gef_fild10",
+    "gef_fild11",
+    "gef_fild12",
+    "gef_fild13",
+    "gef_fild14",
+    "gef_tower",
+    "gefenia01",
+    "gefenia02",
+    "gefenia03",
+    "gefenia04",
+    "geffen",
+    "geffen_in",
+    "gl_church",
+    "gl_chyard",
+    "gl_dun01",
+    "gl_dun02",
+    "gl_in01",
+    "gl_knt01",
+    "gl_knt02",
+    "gl_prison",
+    "gl_prison1",
+    "gl_sew01",
+    "gl_sew02",
+    "gl_sew03",
+    "gl_sew04",
+    "gl_step",
+    "glast_01",
+    "gon_dun01",
+    "gon_dun02",
+    "gon_dun03",
+    "gon_fild01",
+    "gon_in",
+    "gon_test",
+    "gonryun",
+    "himinn",
+    "hu_fild01",
+    "hu_fild02",
+    "hu_fild03",
+    "hu_fild04",
+    "hu_fild05",
+    "hu_fild06",
+    "hu_fild07",
+    "hu_in01",
+    "hugel",
+    "ice_dun01",
+    "ice_dun02",
+    "ice_dun03",
+    "ice_dun04",
+    "in_hunter",
+    "in_moc_16",
+    "in_orcs01",
+    "in_rogue",
+    "in_sphinx1",
+    "in_sphinx2",
+    "in_sphinx3",
+    "in_sphinx4",
+    "in_sphinx5",
+    "iz_dun00",
+    "iz_dun01",
+    "iz_dun02",
+    "iz_dun03",
+    "iz_dun04",
+    "izlu2dun",
+    "izlude",
+    "izlude_in",
+    "jawaii",
+    "jawaii_in",
+    "job_cru",
+    "job_duncer",
+    "job_hunte",
+    "job_knt",
+    "job_monk",
+    "job_prist",
+    "job_sage",
+    "job_soul",
+    "job_star",
+    "job_sword1",
+    "job_thief1",
+    "job_wiz",
+    "jupe_area1",
+    "jupe_area2",
+    "jupe_cave",
+    "jupe_core",
+    "jupe_ele",
+    "jupe_ele_r",
+    "jupe_gate",
+    "juperos_01",
+    "juperos_02",
+    "kh_dun01",
+    "kh_dun02",
+    "kh_kiehl01",
+    "kh_kiehl02",
+    "kh_mansion",
+    "kh_rossi",
+    "kh_school",
+    "kh_vila",
+    "lhz_airport",
+    "lhz_cube",
+    "lhz_dun01",
+    "lhz_dun02",
+    "lhz_dun03",
+    "lhz_fild01",
+    "lhz_fild02",
+    "lhz_fild03",
+    "lhz_in01",
+    "lhz_in02",
+    "lhz_in03",
+    "lhz_que01",
+    "lighthalzen",
+    "lou_dun01",
+    "lou_dun02",
+    "lou_dun03",
+    "lou_fild01",
+    "lou_in01",
+    "lou_in02",
+    "louyang",
+    "mag_dun01",
+    "mag_dun02",
+    "man_fild01",
+    "man_fild02",
+    "man_fild03",
+    "man_in01",
+    "manuk",
+    "mid_camp",
+    "mid_campin",
+    "mjo_dun01",
+    "mjo_dun02",
+    "mjo_dun03",
+    "mjolnir_01",
+    "mjolnir_02",
+    "mjolnir_03",
+    "mjolnir_04",
+    "mjolnir_05",
+    "mjolnir_06",
+    "mjolnir_07",
+    "mjolnir_08",
+    "mjolnir_09",
+    "mjolnir_10",
+    "mjolnir_11",
+    "mjolnir_12",
+    "moc_fild01",
+    "moc_fild02",
+    "moc_fild03",
+    "moc_fild07",
+    "moc_fild11",
+    "moc_fild12",
+    "moc_fild13",
+    "moc_fild16",
+    "moc_fild17",
+    "moc_fild18",
+    "moc_fild19",
+    "moc_fild20",
+    "moc_fild21",
+    "moc_fild22",
+    "moc_fild22b",
+    "moc_pryd01",
+    "moc_pryd02",
+    "moc_pryd03",
+    "moc_pryd04",
+    "moc_pryd05",
+    "moc_pryd06",
+    "moc_prydb1",
+    "moc_ruins",
+    "monk_in",
+    "monk_test",
+    "morocc",
+    "morocc_in",
+    "moscovia",
+    "mosk_dun01",
+    "mosk_dun02",
+    "mosk_dun03",
+    "mosk_fild01",
+    "mosk_fild02",
+    "mosk_in",
+    "mosk_que",
+    "mosk_ship",
+    "nameless_i",
+    "nameless_in",
+    "nameless_n",
+    "new_1-1",
+    "new_1-2",
+    "new_1-3",
+    "new_1-4",
+    "new_2-1",
+    "new_2-2",
+    "new_2-3",
+    "new_3-1",
+    "new_3-2",
+    "new_3-3",
+    "new_4-1",
+    "new_4-2",
+    "new_4-3",
+    "new_5-1",
+    "new_5-2",
+    "new_5-3",
+    "nif_fild01",
+    "nif_fild02",
+    "nif_in",
+    "niflheim",
+    "nyd_dun01",
+    "nyd_dun02",
+    "odin_tem01",
+    "odin_tem02",
+    "odin_tem03",
+    "orcsdun01",
+    "orcsdun02",
+    "ordeal_1-1",
+    "ordeal_1-2",
+    "ordeal_2-1",
+    "ordeal_2-2",
+    "ordeal_3-1",
+    "ordeal_3-2",
+    "p_track01",
+    "p_track02",
+    "pay_arche",
+    "pay_dun00",
+    "pay_dun01",
+    "pay_dun02",
+    "pay_dun03",
+    "pay_dun04",
+    "pay_fild01",
+    "pay_fild02",
+    "pay_fild03",
+    "pay_fild04",
+    "pay_fild05",
+    "pay_fild06",
+    "pay_fild07",
+    "pay_fild08",
+    "pay_fild09",
+    "pay_fild10",
+    "pay_fild11",
+    "pay_gld",
+    "payon",
+    "payon_in01",
+    "payon_in02",
+    "payon_in03",
+    "poring_w01",
+    "poring_w02",
+    "prt_are01",
+    "prt_castle",
+    "prt_church",
+    "prt_fild00",
+    "prt_fild01",
+    "prt_fild02",
+    "prt_fild03",
+    "prt_fild04",
+    "prt_fild05",
+    "prt_fild06",
+    "prt_fild07",
+    "prt_fild08",
+    "prt_fild09",
+    "prt_fild10",
+    "prt_fild11",
+    "prt_gld",
+    "prt_in",
+    "prt_maze01",
+    "prt_maze02",
+    "prt_maze03",
+    "prt_monk",
+    "prt_sewb1",
+    "prt_sewb2",
+    "prt_sewb3",
+    "prt_sewb4",
+    "que_ba",
+    "que_bingo",
+    "que_dan01",
+    "que_dan02",
+    "que_god01",
+    "que_god02",
+    "que_hugel",
+    "que_job01",
+    "que_ng",
+    "que_qaru01",
+    "que_qaru02",
+    "que_qaru03",
+    "que_qaru04",
+    "que_qaru05",
+    "que_qsch01",
+    "que_qsch02",
+    "que_qsch03",
+    "que_qsch04",
+    "que_qsch05",
+    "que_rachel",
+    "que_san04",
+    "que_sign01",
+    "que_sign02",
+    "que_temsky",
+    "que_thor",
+    "ra_fild01",
+    "ra_fild02",
+    "ra_fild03",
+    "ra_fild04",
+    "ra_fild05",
+    "ra_fild06",
+    "ra_fild07",
+    "ra_fild08",
+    "ra_fild09",
+    "ra_fild10",
+    "ra_fild11",
+    "ra_fild12",
+    "ra_fild13",
+    "ra_in01",
+    "ra_san01",
+    "ra_san02",
+    "ra_san03",
+    "ra_san04",
+    "ra_san05",
+    "ra_temin",
+    "ra_temple",
+    "ra_temsky",
+    "rachel",
+    "sch_gld",
+    "schg_dun01",
+    "schg_que01",
+    "sec_in02",
+    "spl_fild01",
+    "spl_fild02",
+    "spl_fild03",
+    "spl_in01",
+    "spl_in02",
+    "splendide",
+    "tha_scene01",
+    "tha_t01",
+    "tha_t02",
+    "tha_t03",
+    "tha_t04",
+    "tha_t05",
+    "tha_t06",
+    "tha_t07",
+    "tha_t08",
+    "tha_t09",
+    "tha_t10",
+    "tha_t11",
+    "tha_t12",
+    "thana_boss",
+    "thana_step",
+    "thor_camp",
+    "thor_v01",
+    "thor_v02",
+    "thor_v03",
+    "treasure01",
+    "treasure02",
+    "tur_dun01",
+    "tur_dun02",
+    "tur_dun03",
+    "tur_dun04",
+    "tur_dun05",
+    "turbo_e_16",
+    "turbo_e_4",
+    "turbo_e_8",
+    "turbo_n_1",
+    "turbo_n_16",
+    "turbo_n_4",
+    "turbo_n_8",
+    "turbo_room",
+    "um_dun01",
+    "um_dun02",
+    "um_fild01",
+    "um_fild02",
+    "um_fild03",
+    "um_fild04",
+    "um_in",
+    "umbala",
+    "valkyrie",
+    "ve_fild01",
+    "ve_fild02",
+    "ve_fild03",
+    "ve_fild04",
+    "ve_fild05",
+    "ve_fild06",
+    "ve_fild07",
+    "ve_in",
+    "ve_in02",
+    "veins",
+    "xmas",
+    "xmas_dun01",
+    "xmas_dun02",
+    "xmas_fild01",
+    "xmas_in",
+    "y_airport",
+    "yggdrasil01",
+    "yuno",
+    "yuno_fild01",
+    "yuno_fild02",
+    "yuno_fild03",
+    "yuno_fild04",
+    "yuno_fild05",
+    "yuno_fild06",
+    "yuno_fild07",
+    "yuno_fild08",
+    "yuno_fild09",
+    "yuno_fild10",
+    "yuno_fild11",
+    "yuno_fild12",
+    "yuno_in01",
+    "yuno_in02",
+    "yuno_in03",
+    "yuno_in04",
+    "yuno_in05",
+    "yuno_pre",
+    "z_agit"
+  ],
+  "start": "prontera",
+  "checks": {
+    "files": {
+      "verdict": "PASS",
+      "failures": []
+    },
+    "warps": {
+      "verdict": "FAIL",
+      "failures": [
+        "airplane_01 104,100 -> airplane_01 105,227: no walkable cell in the warp area",
+        "airplane_01 103,227 -> airplane_01 102,100: destination cell blocked or off the map",
+        "airplane_01 104,123 -> airplane_01 105,247: no walkable cell in the warp area",
+        "airplane_01 103,247 -> airplane_01 102,123: destination cell blocked or off the map",
+        "airport 142,58 -> einbroch 62,133: destination cell blocked or off the map",
+        "bat_room 197,278 -> bat_room 154,149: no walkable cell in the warp area",
+        "ein_fild01 234,365 -> ein_fild02 258,56: no walkable cell in the warp area",
+        "ein_fild02 257,49 -> ein_fild01 231,359: destination cell blocked or off the map",
+        "einbroch 92,98 -> airplane 224,235: no walkable cell in the warp area",
+        "einbroch 64,145 -> airport 138,68: no walkable cell in the warp area",
+        "lhz_airport 142,59 -> lighthalzen 296,283: destination cell blocked or off the map",
+        "lighthalzen 294,283 -> lhz_airport 143,66: no walkable cell in the warp area",
+        "lighthalzen 308,283 -> airplane 224,241: no walkable cell in the warp area",
+        "pay_fild10 99,386 -> pay_fild10 148,147: no walkable cell in the warp area",
+        "schg_que01 104,59 -> schg_dun01 199,207: destination cell blocked or off the map",
+        "tha_scene01 30,369 -> tha_scene01 131,179: no walkable cell in the warp area",
+        "yuno 47,159 -> y_airport 143,65: no walkable cell in the warp area",
+        "yuno 59,159 -> y_airport 143,65: no walkable cell in the warp area",
+        "yuno 6,138 -> airplane_01 244,241: no walkable cell in the warp area",
+        "yuno 96,138 -> airplane 244,241: no walkable cell in the warp area"
+      ]
+    },
+    "reach": {
+      "verdict": "FAIL",
+      "failures": [
+        "1@cata: not reachable from prontera",
+        "1@nyd: not reachable from prontera",
+        "1@orcs: not reachable from prontera",
+        "1@tower: not reachable from prontera",
+        "2@cata: not reachable from prontera",
+        "2@nyd: not reachable from prontera",
+        "2@orcs: not reachable from prontera",
+        "2@tower: not reachable from prontera",
+        "3@tower: not reachable from prontera",
+        "4@tower: not reachable from prontera",
+        "5@tower: not reachable from prontera",
+        "6@tower: not reachable from prontera",
+        "abbey01: not reachable from prontera",
+        "abbey02: not reachable from prontera",
+        "abbey03: not reachable from prontera",
+        "abyss_01: not reachable from prontera",
+        "abyss_02: not reachable from prontera",
+        "abyss_03: not reachable from prontera",
+        "airplane: not reachable from prontera",
+        "airplane_01: not reachable from prontera",
+        "alb2trea: not reachable from prontera",
+        "alde_dun04: not reachable from prontera",
+        "ama_dun01: not reachable from prontera",
+        "ama_dun02: not reachable from prontera",
+        "ama_dun03: not reachable from prontera",
+        "ama_fild01: not reachable from prontera",
+        "ama_in01: not reachable from prontera",
+        "ama_in02: not reachable from prontera",
+        "ama_test: not reachable from prontera",
+        "amatsu: not reachable from prontera",
+        "anthell01: not reachable from prontera",
+        "anthell02: not reachable from prontera",
+        "arug_dun01: not reachable from prontera",
+        "arug_que01: not reachable from prontera",
+        "auction_01: not reachable from prontera",
+        "auction_02: not reachable from prontera",
+        "ayo_dun01: not reachable from prontera",
+        "ayo_dun02: not reachable from prontera",
+        "ayo_fild01: not reachable from prontera",
+        "ayo_fild02: not reachable from prontera",
+        "ayo_in01: not reachable from prontera",
+        "ayo_in02: not reachable from prontera",
+        "ayothaya: not reachable from prontera",
+        "bat_a01: not reachable from prontera",
+        "bat_a02: not reachable from prontera",
+        "bat_b01: not reachable from prontera",
+        "bat_b02: not reachable from prontera",
+        "bat_c01: not reachable from prontera",
+        "bat_c02: not reachable from prontera",
+        "bat_c03: not reachable from prontera",
+        "bat_room: not reachable from prontera",
+        "beach_dun: not reachable from prontera",
+        "beach_dun2: not reachable from prontera",
+        "beach_dun3: not reachable from prontera",
+        "bra_dun01: not reachable from prontera",
+        "bra_dun02: not reachable from prontera",
+        "bra_fild01: not reachable from prontera",
+        "bra_in01: not reachable from prontera",
+        "brasilis: not reachable from prontera",
+        "c_tower4: not reachable from prontera",
+        "cmd_fild01: not reachable from prontera",
+        "cmd_fild02: not reachable from prontera",
+        "cmd_fild03: not reachable from prontera",
+        "cmd_fild04: not reachable from prontera",
+        "cmd_fild05: not reachable from prontera",
+        "cmd_fild06: not reachable from prontera",
+        "cmd_fild07: not reachable from prontera",
+        "cmd_fild08: not reachable from prontera",
+        "cmd_fild09: not reachable from prontera",
+        "cmd_in01: not reachable from prontera",
+        "cmd_in02: not reachable from prontera",
+        "comodo: not reachable from prontera",
+        "e_tower: not reachable from prontera",
+        "force_1-1: not reachable from prontera",
+        "force_1-2: not reachable from prontera",
+        "force_2-1: not reachable from prontera",
+        "force_3-1: not reachable from prontera",
+        "force_4-1: not reachable from prontera",
+        "force_5-1: not reachable from prontera",
+        "gef_dun03: not reachable from prontera",
+        "gefenia01: not reachable from prontera",
+        "gefenia02: not reachable from prontera",
+        "gefenia03: not reachable from prontera",
+        "gefenia04: not reachable from prontera",
+        "gon_dun01: not reachable from prontera",
+        "gon_dun02: not reachable from prontera",
+        "gon_dun03: not reachable from prontera",
+        "gon_fild01: not reachable from prontera",
+        "gon_in: not reachable from prontera",
+        "gon_test: not reachable from prontera",
+        "gonryun: not reachable from prontera",
+        "himinn: not reachable from prontera",
+        "ice_dun04: not reachable from prontera",
+        "in_hunter: not reachable from prontera",
+        "in_moc_16: not reachable from prontera",
+        "in_rogue: not reachable from prontera",
+        "in_sphinx1: not reachable from prontera",
+        "in_sphinx2: not reachable from prontera",
+        "in_sphinx3: not reachable from prontera",
+        "in_sphinx4: not reachable from prontera",
+        "in_sphinx5: not reachable from prontera",
+        "iz_dun00: not reachable from prontera",
+        "iz_dun01: not reachable from prontera",
+        "iz_dun02: not reachable from prontera",
+        "iz_dun03: not reachable from prontera",
+        "iz_dun04: not reachable from prontera",
+        "izlu2dun: not reachable from prontera",
+        "jawaii: not reachable from prontera",
+        "jawaii_in: not reachable from prontera",
+        "job_cru: not reachable from prontera",
+        "job_duncer: not reachable from prontera",
+        "job_hunte: not reachable from prontera",
+        "job_knt: not reachable from prontera",
+        "job_monk: not reachable from prontera",
+        "job_prist: not reachable from prontera",
+        "job_sage: not reachable from prontera",
+        "job_soul: not reachable from prontera",
+        "job_star: not reachable from prontera",
+        "job_sword1: not reachable from prontera",
+        "job_thief1: not reachable from prontera",
+        "job_wiz: not reachable from prontera",
+        "jupe_area1: not reachable from prontera",
+        "jupe_area2: not reachable from prontera",
+        "jupe_core: not reachable from prontera",
+        "jupe_ele: not reachable from prontera",
+        "jupe_ele_r: not reachable from prontera",
+        "jupe_gate: not reachable from prontera",
+        "juperos_02: not reachable from prontera",
+        "kh_dun01: not reachable from prontera",
+        "kh_dun02: not reachable from prontera",
+        "kh_kiehl01: not reachable from prontera",
+        "kh_kiehl02: not reachable from prontera",
+        "kh_rossi: not reachable from prontera",
+        "kh_school: not reachable from prontera",
+        "kh_vila: not reachable from prontera",
+        "lhz_cube: not reachable from prontera",
+        "lhz_dun01: not reachable from prontera",
+        "lhz_dun02: not reachable from prontera",
+        "lhz_dun03: not reachable from prontera",
+        "lhz_que01: not reachable from prontera",
+        "lou_dun01: not reachable from prontera",
+        "lou_dun02: not reachable from prontera",
+        "lou_dun03: not reachable from prontera",
+        "lou_fild01: not reachable from prontera",
+        "lou_in01: not reachable from prontera",
+        "lou_in02: not reachable from prontera",
+        "louyang: not reachable from prontera",
+        "man_fild01: not reachable from prontera",
+        "man_fild02: not reachable from prontera",
+        "man_fild03: not reachable from prontera",
+        "man_in01: not reachable from prontera",
+        "manuk: not reachable from prontera",
+        "mid_camp: not reachable from prontera",
+        "mid_campin: not reachable from prontera",
+        "moc_fild07: not reachable from prontera",
+        "moc_fild11: not reachable from prontera",
+        "moc_fild12: not reachable from prontera",
+        "moc_fild16: not reachable from prontera",
+        "moc_fild17: not reachable from prontera",
+        "moc_fild18: not reachable from prontera",
+        "moc_fild19: not reachable from prontera",
+        "moc_fild21: not reachable from prontera",
+        "moc_fild22: not reachable from prontera",
+        "moc_fild22b: not reachable from prontera",
+        "moc_pryd01: not reachable from prontera",
+        "moc_pryd02: not reachable from prontera",
+        "moc_pryd03: not reachable from prontera",
+        "moc_pryd04: not reachable from prontera",
+        "moc_pryd05: not reachable from prontera",
+        "moc_pryd06: not reachable from prontera",
+        "moc_prydb1: not reachable from prontera",
+        "moc_ruins: not reachable from prontera",
+        "morocc: not reachable from prontera",
+        "morocc_in: not reachable from prontera",
+        "moscovia: not reachable from prontera",
+        "mosk_dun01: not reachable from prontera",
+        "mosk_dun02: not reachable from prontera",
+        "mosk_dun03: not reachable from prontera",
+        "mosk_fild01: not reachable from prontera",
+        "mosk_fild02: not reachable from prontera",
+        "mosk_in: not reachable from prontera",
+        "mosk_que: not reachable from prontera",
+        "mosk_ship: not reachable from prontera",
+        "nameless_i: not reachable from prontera",
+        "nameless_in: not reachable from prontera",
+        "nameless_n: not reachable from prontera",
+        "new_1-1: not reachable from prontera",
+        "new_1-2: not reachable from prontera",
+        "new_1-3: not reachable from prontera",
+        "new_1-4: not reachable from prontera",
+        "new_2-1: not reachable from prontera",
+        "new_2-2: not reachable from prontera",
+        "new_2-3: not reachable from prontera",
+        "new_3-1: not reachable from prontera",
+        "new_3-2: not reachable from prontera",
+        "new_3-3: not reachable from prontera",
+        "new_4-1: not reachable from prontera",
+        "new_4-2: not reachable from prontera",
+        "new_4-3: not reachable from prontera",
+        "new_5-1: not reachable from prontera",
+        "new_5-2: not reachable from prontera",
+        "new_5-3: not reachable from prontera",
+        "nif_fild01: not reachable from prontera",
+        "nif_fild02: not reachable from prontera",
+        "nif_in: not reachable from prontera",
+        "niflheim: not reachable from prontera",
+        "nyd_dun01: not reachable from prontera",
+        "nyd_dun02: not reachable from prontera",
+        "odin_tem01: not reachable from prontera",
+        "odin_tem02: not reachable from prontera",
+        "odin_tem03: not reachable from prontera",
+        "ordeal_1-1: not reachable from prontera",
+        "ordeal_1-2: not reachable from prontera",
+        "ordeal_2-1: not reachable from prontera",
+        "ordeal_2-2: not reachable from prontera",
+        "ordeal_3-1: not reachable from prontera",
+        "ordeal_3-2: not reachable from prontera",
+        "p_track01: not reachable from prontera",
+        "p_track02: not reachable from prontera",
+        "pay_dun04: not reachable from prontera",
+        "poring_w01: not reachable from prontera",
+        "poring_w02: not reachable from prontera",
+        "prt_are01: not reachable from prontera",
+        "prt_sewb1: not reachable from prontera",
+        "prt_sewb2: not reachable from prontera",
+        "prt_sewb3: not reachable from prontera",
+        "prt_sewb4: not reachable from prontera",
+        "que_ba: not reachable from prontera",
+        "que_dan01: not reachable from prontera",
+        "que_god02: not reachable from prontera",
+        "que_hugel: not reachable from prontera",
+        "que_job01: not reachable from prontera",
+        "que_qaru01: not reachable from prontera",
+        "que_qaru02: not reachable from prontera",
+        "que_qaru03: not reachable from prontera",
+        "que_qaru04: not reachable from prontera",
+        "que_qaru05: not reachable from prontera",
+        "que_qsch01: not reachable from prontera",
+        "que_qsch02: not reachable from prontera",
+        "que_qsch03: not reachable from prontera",
+        "que_qsch04: not reachable from prontera",
+        "que_qsch05: not reachable from prontera",
+        "que_rachel: not reachable from prontera",
+        "que_san04: not reachable from prontera",
+        "que_sign01: not reachable from prontera",
+        "que_sign02: not reachable from prontera",
+        "que_temsky: not reachable from prontera",
+        "que_thor: not reachable from prontera",
+        "ra_san01: not reachable from prontera",
+        "ra_san02: not reachable from prontera",
+        "ra_san03: not reachable from prontera",
+        "ra_san04: not reachable from prontera",
+        "ra_san05: not reachable from prontera",
+        "ra_temin: not reachable from prontera",
+        "ra_temsky: not reachable from prontera",
+        "schg_dun01: not reachable from prontera",
+        "schg_que01: not reachable from prontera",
+        "sec_in02: not reachable from prontera",
+        "spl_fild01: not reachable from prontera",
+        "spl_fild02: not reachable from prontera",
+        "spl_fild03: not reachable from prontera",
+        "spl_in01: not reachable from prontera",
+        "spl_in02: not reachable from prontera",
+        "splendide: not reachable from prontera",
+        "tha_scene01: not reachable from prontera",
+        "tha_t01: not reachable from prontera",
+        "tha_t02: not reachable from prontera",
+        "tha_t03: not reachable from prontera",
+        "tha_t04: not reachable from prontera",
+        "tha_t05: not reachable from prontera",
+        "tha_t06: not reachable from prontera",
+        "tha_t07: not reachable from prontera",
+        "tha_t08: not reachable from prontera",
+        "tha_t09: not reachable from prontera",
+        "tha_t10: not reachable from prontera",
+        "tha_t11: not reachable from prontera",
+        "tha_t12: not reachable from prontera",
+        "thana_boss: not reachable from prontera",
+        "thana_step: not reachable from prontera",
+        "thor_camp: not reachable from prontera",
+        "treasure01: not reachable from prontera",
+        "treasure02: not reachable from prontera",
+        "tur_dun01: not reachable from prontera",
+        "tur_dun02: not reachable from prontera",
+        "tur_dun03: not reachable from prontera",
+        "tur_dun04: not reachable from prontera",
+        "tur_dun05: not reachable from prontera",
+        "turbo_e_16: not reachable from prontera",
+        "turbo_e_4: not reachable from prontera",
+        "turbo_e_8: not reachable from prontera",
+        "turbo_n_1: not reachable from prontera",
+        "turbo_n_16: not reachable from prontera",
+        "turbo_n_4: not reachable from prontera",
+        "turbo_n_8: not reachable from prontera",
+        "turbo_room: not reachable from prontera",
+        "um_dun01: not reachable from prontera",
+        "um_dun02: not reachable from prontera",
+        "um_fild01: not reachable from prontera",
+        "um_fild02: not reachable from prontera",
+        "um_fild03: not reachable from prontera",
+        "um_fild04: not reachable from prontera",
+        "um_in: not reachable from prontera",
+        "umbala: not reachable from prontera",
+        "valkyrie: not reachable from prontera",
+        "xmas: not reachable from prontera",
+        "xmas_dun01: not reachable from prontera",
+        "xmas_dun02: not reachable from prontera",
+        "xmas_fild01: not reachable from prontera",
+        "xmas_in: not reachable from prontera",
+        "yggdrasil01: not reachable from prontera",
+        "z_agit: not reachable from prontera"
+      ]
+    },
+    "return": {
+      "verdict": "FAIL",
+      "failures": [
+        "moc_fild01 101,383 -> moc_fild20 210,57: no way back",
+        "moc_fild13 32,228 -> moc_fild20 349,220: no way back",
+        "prt_fild09 246,382 -> moc_fild20 209,66: no way back",
+        "prt_fild09 95,380 -> moc_fild20 209,66: no way back",
+        "prt_fild10 263,297 -> moc_fild20 209,66: no way back",
+        "prt_maze03 125,94 -> prt_maze03 58,8: no way back",
+        "prt_maze03 194,105 -> prt_maze03 151,177: no way back",
+        "ve_fild04 115,349 -> ve_fild06 80,216: no way back",
+        "ve_fild05 359,207 -> ve_fild06 80,216: no way back"
+      ]
+    },
+    "catalog": {
+      "verdict": "PASS",
+      "failures": []
+    }
+  },
+  "verdict": "FAIL",
+  "gaps": [
+    "alde_gld 48,240 -> aldeg_cas01 34,33016",
+    "alde_gld 95,66 -> aldeg_cas02 88,32931",
+    "alde_gld 142,238 -> aldeg_cas03 114,33054",
+    "alde_gld 243,77 -> aldeg_cas04 149,32785",
+    "alde_gld 259,229 -> aldeg_cas05 216,32871",
+    "aru_gld 155,125 -> arug_cas01 275,32861",
+    "aru_gld 78,352 -> arug_cas02 139,32799",
+    "aru_gld 68,249 -> arug_cas03 141,32813",
+    "aru_gld 289,52 -> arug_cas04 141,32813",
+    "aru_gld 287,292 -> arug_cas05 141,32813",
+    "gef_fild13 150,345 -> gefg_cas01 34,32908",
+    "gef_fild13 210,324 -> gefg_cas01 95,32946",
+    "gef_fild13 308,155 -> gefg_cas02 70,32911",
+    "gef_fild13 77,115 -> gefg_cas03 60,33054",
+    "gef_fild13 112,130 -> gefg_cas03 100,33048",
+    "gef_fild13 139,159 -> gefg_cas03 125,33018",
+    "gef_fild13 83,214 -> gefg_cas03 89,32927",
+    "gef_fild13 196,118 -> gefg_cas04 24,32917",
+    "gef_fild13 256,342 -> gefg_cas05 11,32902",
+    "gef_fild13 305,316 -> gefg_cas05 99,32968",
+    "glast_01 199,77 -> gl_cas02 104,32957",
+    "glast_01 200,102 -> gl_cas01 199,32797",
+    "izlude 125,42 -> iz_ac01 99,32797",
+    "izlude 130,42 -> iz_ac01 99,32797",
+    "pay_gld 121,161 -> payg_cas01 214,32816",
+    "pay_gld 291,283 -> payg_cas02 272,32825",
+    "pay_gld 323,106 -> payg_cas03 226,32794",
+    "pay_gld 140,243 -> payg_cas04 252,33039",
+    "pay_gld 204,129 -> payg_cas05 62,32995",
+    "prt_gld 129,254 -> prtg_cas01 99,32800",
+    "prt_gld 240,195 -> prtg_cas02 43,32997",
+    "prt_gld 153,178 -> prtg_cas03 168,32780",
+    "prt_gld 107,79 -> prtg_cas04 86,32781",
+    "prt_gld 212,79 -> prtg_cas05 17,33003",
+    "que_qaru01 345,376 -> arug_cas01 157,33137",
+    "que_qaru02 345,376 -> arug_cas02 349,33123",
+    "que_qaru03 345,376 -> arug_cas03 321,32921",
+    "que_qaru04 345,376 -> arug_cas04 321,32921",
+    "que_qaru05 345,376 -> arug_cas05 321,32921",
+    "que_qsch01 345,376 -> schg_cas01 369,33074",
+    "que_qsch02 345,376 -> schg_cas02 177,33123",
+    "que_qsch03 345,376 -> schg_cas03 81,32863",
+    "que_qsch04 345,376 -> schg_cas04 369,33074",
+    "que_qsch05 345,376 -> schg_cas05 369,33074",
+    "sch_gld 293,309 -> schg_cas01 119,32776",
+    "sch_gld 288,141 -> schg_cas02 339,32846",
+    "sch_gld 97,216 -> schg_cas03 337,33098",
+    "sch_gld 137,301 -> schg_cas04 119,32776",
+    "sch_gld 65,84 -> schg_cas05 119,32776",
+    "prontera: 84 scripted NPCs not converted (#141)",
+    "1@cata: 46 scripted NPCs not converted (#141)",
+    "1@nyd: 5 scripted NPCs not converted (#141)",
+    "1@orcs: 11 scripted NPCs not converted (#141)",
+    "1@tower: 30 scripted NPCs not converted (#141)",
+    "2@cata: 19 scripted NPCs not converted (#141)",
+    "2@nyd: 28 scripted NPCs not converted (#141)",
+    "2@orcs: 24 scripted NPCs not converted (#141)",
+    "2@tower: 28 scripted NPCs not converted (#141)",
+    "3@tower: 28 scripted NPCs not converted (#141)",
+    "4@tower: 27 scripted NPCs not converted (#141)",
+    "5@tower: 6 scripted NPCs not converted (#141)",
+    "6@tower: 11 scripted NPCs not converted (#141)",
+    "abbey02: 1 scripted NPCs not converted (#141)",
+    "abbey03: 2 scripted NPCs not converted (#141)",
+    "airplane: 27 scripted NPCs not converted (#141)",
+    "airplane_01: 34 scripted NPCs not converted (#141)",
+    "airport: 9 scripted NPCs not converted (#141)",
+    "alb2trea: 2 scripted NPCs not converted (#141)",
+    "alberta: 49 scripted NPCs not converted (#141)",
+    "alberta_in: 26 scripted NPCs not converted (#141)",
+    "alde_alche: 13 scripted NPCs not converted (#141)",
+    "alde_dun02: 1 scripted NPCs not converted (#141)",
+    "alde_dun03: 3 scripted NPCs not converted (#141)",
+    "alde_dun04: 1 scripted NPCs not converted (#141)",
+    "alde_gld: 17 scripted NPCs not converted (#141)",
+    "aldeba_in: 23 scripted NPCs not converted (#141)",
+    "aldebaran: 44 scripted NPCs not converted (#141)",
+    "ama_dun01: 1 scripted NPCs not converted (#141)",
+    "ama_in01: 4 scripted NPCs not converted (#141)",
+    "ama_in02: 14 scripted NPCs not converted (#141)",
+    "ama_test: 11 scripted NPCs not converted (#141)",
+    "amatsu: 24 scripted NPCs not converted (#141)",
+    "aru_gld: 18 scripted NPCs not converted (#141)",
+    "arug_dun01: 4 scripted NPCs not converted (#141)",
+    "arug_que01: 69 scripted NPCs not converted (#141)",
+    "auction_01: 7 scripted NPCs not converted (#141)",
+    "auction_02: 7 scripted NPCs not converted (#141)",
+    "ayo_dun01: 31 scripted NPCs not converted (#141)",
+    "ayo_dun02: 7 scripted NPCs not converted (#141)",
+    "ayo_fild01: 1 scripted NPCs not converted (#141)",
+    "ayo_fild02: 1 scripted NPCs not converted (#141)",
+    "ayo_in01: 2 scripted NPCs not converted (#141)",
+    "ayothaya: 18 scripted NPCs not converted (#141)",
+    "bat_a01: 43 scripted NPCs not converted (#141)",
+    "bat_a02: 43 scripted NPCs not converted (#141)",
+    "bat_b01: 40 scripted NPCs not converted (#141)",
+    "bat_b02: 40 scripted NPCs not converted (#141)",
+    "bat_c01: 18 scripted NPCs not converted (#141)",
+    "bat_c02: 18 scripted NPCs not converted (#141)",
+    "bat_c03: 18 scripted NPCs not converted (#141)",
+    "bat_room: 50 scripted NPCs not converted (#141)",
+    "beach_dun3: 1 scripted NPCs not converted (#141)",
+    "bra_dun01: 1 scripted NPCs not converted (#141)",
+    "bra_dun02: 3 scripted NPCs not converted (#141)",
+    "bra_fild01: 18 scripted NPCs not converted (#141)",
+    "bra_in01: 14 scripted NPCs not converted (#141)",
+    "brasilis: 21 scripted NPCs not converted (#141)",
+    "c_tower2: 2 scripted NPCs not converted (#141)",
+    "c_tower3: 4 scripted NPCs not converted (#141)",
+    "c_tower4: 5 scripted NPCs not converted (#141)",
+    "cave: 9 scripted NPCs not converted (#141)",
+    "cmd_fild01: 1 scripted NPCs not converted (#141)",
+    "cmd_fild04: 4 scripted NPCs not converted (#141)",
+    "cmd_fild07: 5 scripted NPCs not converted (#141)",
+    "cmd_fild09: 2 scripted NPCs not converted (#141)",
+    "cmd_in01: 12 scripted NPCs not converted (#141)",
+    "cmd_in02: 20 scripted NPCs not converted (#141)",
+    "comodo: 45 scripted NPCs not converted (#141)",
+    "e_tower: 5 scripted NPCs not converted (#141)",
+    "ein_in01: 67 scripted NPCs not converted (#141)",
+    "einbech: 37 scripted NPCs not converted (#141)",
+    "einbroch: 54 scripted NPCs not converted (#141)",
+    "force_1-1: 11 scripted NPCs not converted (#141)",
+    "force_1-2: 13 scripted NPCs not converted (#141)",
+    "force_2-1: 11 scripted NPCs not converted (#141)",
+    "force_3-1: 11 scripted NPCs not converted (#141)",
+    "force_4-1: 11 scripted NPCs not converted (#141)",
+    "force_5-1: 21 scripted NPCs not converted (#141)",
+    "gef_dun01: 2 scripted NPCs not converted (#141)",
+    "gef_fild05: 1 scripted NPCs not converted (#141)",
+    "gef_fild07: 1 scripted NPCs not converted (#141)",
+    "gef_fild08: 3 scripted NPCs not converted (#141)",
+    "gef_fild09: 2 scripted NPCs not converted (#141)",
+    "gef_fild10: 5 scripted NPCs not converted (#141)",
+    "gef_fild13: 24 scripted NPCs not converted (#141)",
+    "gef_tower: 7 scripted NPCs not converted (#141)",
+    "geffen: 46 scripted NPCs not converted (#141)",
+    "geffen_in: 32 scripted NPCs not converted (#141)",
+    "gl_dun02: 8 scripted NPCs not converted (#141)",
+    "gl_prison: 1 scripted NPCs not converted (#141)",
+    "gl_prison1: 3 scripted NPCs not converted (#141)",
+    "glast_01: 1 scripted NPCs not converted (#141)",
+    "gon_dun01: 16 scripted NPCs not converted (#141)",
+    "gon_dun02: 19 scripted NPCs not converted (#141)",
+    "gon_dun03: 23 scripted NPCs not converted (#141)",
+    "gon_fild01: 3 scripted NPCs not converted (#141)",
+    "gon_in: 6 scripted NPCs not converted (#141)",
+    "gon_test: 4 scripted NPCs not converted (#141)",
+    "gonryun: 16 scripted NPCs not converted (#141)",
+    "himinn: 1 scripted NPCs not converted (#141)",
+    "hu_fild01: 1 scripted NPCs not converted (#141)",
+    "hu_fild04: 3 scripted NPCs not converted (#141)",
+    "hu_fild05: 17 scripted NPCs not converted (#141)",
+    "hu_fild06: 10 scripted NPCs not converted (#141)",
+    "hu_in01: 35 scripted NPCs not converted (#141)",
+    "hugel: 45 scripted NPCs not converted (#141)",
+    "ice_dun02: 2 scripted NPCs not converted (#141)",
+    "ice_dun03: 11 scripted NPCs not converted (#141)",
+    "ice_dun04: 1 scripted NPCs not converted (#141)",
+    "in_hunter: 1 scripted NPCs not converted (#141)",
+    "in_moc_16: 115 scripted NPCs not converted (#141)",
+    "in_orcs01: 3 scripted NPCs not converted (#141)",
+    "in_rogue: 42 scripted NPCs not converted (#141)",
+    "in_sphinx2: 4 scripted NPCs not converted (#141)",
+    "izlu2dun: 3 scripted NPCs not converted (#141)",
+    "izlude: renewal layout, 3 warps and 3 shops in the region converted, 7 warps and 4 shops in the pre-re catalog",
+    "izlude: 26 scripted NPCs not converted (#141)",
+    "izlude_in: 11 scripted NPCs not converted (#141)",
+    "jawaii: 12 scripted NPCs not converted (#141)",
+    "jawaii_in: 15 scripted NPCs not converted (#141)",
+    "job_cru: 16 scripted NPCs not converted (#141)",
+    "job_duncer: 22 scripted NPCs not converted (#141)",
+    "job_hunte: 390 scripted NPCs not converted (#141)",
+    "job_knt: 4 scripted NPCs not converted (#141)",
+    "job_monk: 1 scripted NPCs not converted (#141)",
+    "job_prist: 19 scripted NPCs not converted (#141)",
+    "job_sage: 2 scripted NPCs not converted (#141)",
+    "job_soul: 6 scripted NPCs not converted (#141)",
+    "job_star: 3 scripted NPCs not converted (#141)",
+    "job_sword1: 189 scripted NPCs not converted (#141)",
+    "job_wiz: 11 scripted NPCs not converted (#141)",
+    "jupe_area1: 14 scripted NPCs not converted (#141)",
+    "jupe_area2: 14 scripted NPCs not converted (#141)",
+    "jupe_ele: 7 scripted NPCs not converted (#141)",
+    "jupe_ele_r: 7 scripted NPCs not converted (#141)",
+    "jupe_gate: 2 scripted NPCs not converted (#141)",
+    "juperos_01: 7 scripted NPCs not converted (#141)",
+    "juperos_02: 3 scripted NPCs not converted (#141)",
+    "kh_dun01: 17 scripted NPCs not converted (#141)",
+    "kh_dun02: 1 scripted NPCs not converted (#141)",
+    "kh_kiehl01: 21 scripted NPCs not converted (#141)",
+    "kh_kiehl02: 10 scripted NPCs not converted (#141)",
+    "kh_mansion: 5 scripted NPCs not converted (#141)",
+    "kh_rossi: 5 scripted NPCs not converted (#141)",
+    "kh_school: 13 scripted NPCs not converted (#141)",
+    "kh_vila: 21 scripted NPCs not converted (#141)",
+    "lhz_airport: 6 scripted NPCs not converted (#141)",
+    "lhz_cube: 38 scripted NPCs not converted (#141)",
+    "lhz_dun01: 4 scripted NPCs not converted (#141)",
+    "lhz_dun02: 9 scripted NPCs not converted (#141)",
+    "lhz_dun03: 4 scripted NPCs not converted (#141)",
+    "lhz_fild01: 2 scripted NPCs not converted (#141)",
+    "lhz_fild02: 2 scripted NPCs not converted (#141)",
+    "lhz_in01: 92 scripted NPCs not converted (#141)",
+    "lhz_in02: 53 scripted NPCs not converted (#141)",
+    "lhz_in03: 24 scripted NPCs not converted (#141)",
+    "lhz_que01: 6 scripted NPCs not converted (#141)",
+    "lighthalzen: 90 scripted NPCs not converted (#141)",
+    "lou_fild01: 5 scripted NPCs not converted (#141)",
+    "lou_in01: 16 scripted NPCs not converted (#141)",
+    "lou_in02: 24 scripted NPCs not converted (#141)",
+    "louyang: 24 scripted NPCs not converted (#141)",
+    "man_fild01: 14 scripted NPCs not converted (#141)",
+    "man_fild02: 11 scripted NPCs not converted (#141)",
+    "man_fild03: 13 scripted NPCs not converted (#141)",
+    "man_in01: 24 scripted NPCs not converted (#141)",
+    "manuk: 25 scripted NPCs not converted (#141)",
+    "mid_camp: 51 scripted NPCs not converted (#141)",
+    "mid_campin: 13 scripted NPCs not converted (#141)",
+    "mjo_dun02: 3 scripted NPCs not converted (#141)",
+    "mjolnir_01: 15 scripted NPCs not converted (#141)",
+    "mjolnir_02: 11 scripted NPCs not converted (#141)",
+    "mjolnir_03: 2 scripted NPCs not converted (#141)",
+    "mjolnir_04: 7 scripted NPCs not converted (#141)",
+    "mjolnir_05: 2 scripted NPCs not converted (#141)",
+    "mjolnir_06: 3 scripted NPCs not converted (#141)",
+    "mjolnir_07: 6 scripted NPCs not converted (#141)",
+    "mjolnir_08: 5 scripted NPCs not converted (#141)",
+    "mjolnir_09: 10 scripted NPCs not converted (#141)",
+    "mjolnir_10: 7 scripted NPCs not converted (#141)",
+    "mjolnir_11: 4 scripted NPCs not converted (#141)",
+    "mjolnir_12: 4 scripted NPCs not converted (#141)",
+    "moc_fild07: 1 scripted NPCs not converted (#141)",
+    "moc_fild11: 4 scripted NPCs not converted (#141)",
+    "moc_fild12: 6 scripted NPCs not converted (#141)",
+    "moc_fild16: 11 scripted NPCs not converted (#141)",
+    "moc_fild17: 4 scripted NPCs not converted (#141)",
+    "moc_fild18: 7 scripted NPCs not converted (#141)",
+    "moc_fild19: 1 scripted NPCs not converted (#141)",
+    "moc_fild20: 9 scripted NPCs not converted (#141)",
+    "moc_fild21: 6 scripted NPCs not converted (#141)",
+    "moc_fild22b: 5 scripted NPCs not converted (#141)",
+    "moc_pryd04: 2 scripted NPCs not converted (#141)",
+    "moc_prydb1: 3 scripted NPCs not converted (#141)",
+    "moc_ruins: 46 scripted NPCs not converted (#141)",
+    "monk_in: 4 scripted NPCs not converted (#141)",
+    "monk_test: 56 scripted NPCs not converted (#141)",
+    "morocc: 42 scripted NPCs not converted (#141)",
+    "morocc_in: 22 scripted NPCs not converted (#141)",
+    "moscovia: 32 scripted NPCs not converted (#141)",
+    "mosk_dun01: 12 scripted NPCs not converted (#141)",
+    "mosk_dun02: 12 scripted NPCs not converted (#141)",
+    "mosk_dun03: 4 scripted NPCs not converted (#141)",
+    "mosk_fild01: 3 scripted NPCs not converted (#141)",
+    "mosk_fild02: 16 scripted NPCs not converted (#141)",
+    "mosk_in: 20 scripted NPCs not converted (#141)",
+    "mosk_que: 3 scripted NPCs not converted (#141)",
+    "mosk_ship: 6 scripted NPCs not converted (#141)",
+    "nameless_i: 5 scripted NPCs not converted (#141)",
+    "nameless_in: 5 scripted NPCs not converted (#141)",
+    "nameless_n: 4 scripted NPCs not converted (#141)",
+    "new_1-1: 4 scripted NPCs not converted (#141)",
+    "new_1-2: 11 scripted NPCs not converted (#141)",
+    "new_1-3: 2 scripted NPCs not converted (#141)",
+    "new_1-4: 2 scripted NPCs not converted (#141)",
+    "new_2-1: 4 scripted NPCs not converted (#141)",
+    "new_2-2: 1 scripted NPCs not converted (#141)",
+    "new_2-3: 2 scripted NPCs not converted (#141)",
+    "new_3-1: 4 scripted NPCs not converted (#141)",
+    "new_3-2: 1 scripted NPCs not converted (#141)",
+    "new_3-3: 2 scripted NPCs not converted (#141)",
+    "new_4-1: 4 scripted NPCs not converted (#141)",
+    "new_4-2: 1 scripted NPCs not converted (#141)",
+    "new_4-3: 2 scripted NPCs not converted (#141)",
+    "new_5-1: 4 scripted NPCs not converted (#141)",
+    "new_5-2: 1 scripted NPCs not converted (#141)",
+    "new_5-3: 2 scripted NPCs not converted (#141)",
+    "nif_in: 13 scripted NPCs not converted (#141)",
+    "niflheim: 26 scripted NPCs not converted (#141)",
+    "nyd_dun01: 9 scripted NPCs not converted (#141)",
+    "nyd_dun02: 89 scripted NPCs not converted (#141)",
+    "odin_tem01: 4 scripted NPCs not converted (#141)",
+    "odin_tem03: 6 scripted NPCs not converted (#141)",
+    "p_track01: 92 scripted NPCs not converted (#141)",
+    "p_track02: 94 scripted NPCs not converted (#141)",
+    "pay_arche: 17 scripted NPCs not converted (#141)",
+    "pay_dun03: 4 scripted NPCs not converted (#141)",
+    "pay_dun04: 1 scripted NPCs not converted (#141)",
+    "pay_fild08: 1 scripted NPCs not converted (#141)",
+    "pay_fild10: 1 scripted NPCs not converted (#141)",
+    "pay_gld: 21 scripted NPCs not converted (#141)",
+    "payon: 69 scripted NPCs not converted (#141)",
+    "payon_in01: 10 scripted NPCs not converted (#141)",
+    "payon_in02: 5 scripted NPCs not converted (#141)",
+    "payon_in03: 24 scripted NPCs not converted (#141)",
+    "poring_w01: 18 scripted NPCs not converted (#141)",
+    "poring_w02: 16 scripted NPCs not converted (#141)",
+    "prt_are01: 11 scripted NPCs not converted (#141)",
+    "prt_castle: 50 scripted NPCs not converted (#141)",
+    "prt_church: 31 scripted NPCs not converted (#141)",
+    "prt_fild00: 1 scripted NPCs not converted (#141)",
+    "prt_fild01: 1 scripted NPCs not converted (#141)",
+    "prt_fild02: 2 scripted NPCs not converted (#141)",
+    "prt_fild03: 1 scripted NPCs not converted (#141)",
+    "prt_fild05: 3 scripted NPCs not converted (#141)",
+    "prt_fild08: 2 scripted NPCs not converted (#141)",
+    "prt_gld: 21 scripted NPCs not converted (#141)",
+    "prt_in: 68 scripted NPCs not converted (#141)",
+    "prt_maze02: 9 scripted NPCs not converted (#141)",
+    "prt_maze03: 4 scripted NPCs not converted (#141)",
+    "prt_monk: 18 scripted NPCs not converted (#141)",
+    "que_ba: 15 scripted NPCs not converted (#141)",
+    "que_bingo: 152 scripted NPCs not converted (#141)",
+    "que_dan01: 11 scripted NPCs not converted (#141)",
+    "que_dan02: 8 scripted NPCs not converted (#141)",
+    "que_god01: 29 scripted NPCs not converted (#141)",
+    "que_god02: 16 scripted NPCs not converted (#141)",
+    "que_hugel: 3 scripted NPCs not converted (#141)",
+    "que_job01: 21 scripted NPCs not converted (#141)",
+    "que_ng: 14 scripted NPCs not converted (#141)",
+    "que_qaru01: 54 scripted NPCs not converted (#141)",
+    "que_qaru02: 53 scripted NPCs not converted (#141)",
+    "que_qaru03: 53 scripted NPCs not converted (#141)",
+    "que_qaru04: 53 scripted NPCs not converted (#141)",
+    "que_qaru05: 53 scripted NPCs not converted (#141)",
+    "que_qsch01: 53 scripted NPCs not converted (#141)",
+    "que_qsch02: 53 scripted NPCs not converted (#141)",
+    "que_qsch03: 53 scripted NPCs not converted (#141)",
+    "que_qsch04: 53 scripted NPCs not converted (#141)",
+    "que_qsch05: 53 scripted NPCs not converted (#141)",
+    "que_rachel: 12 scripted NPCs not converted (#141)",
+    "que_san04: 4 scripted NPCs not converted (#141)",
+    "que_sign01: 15 scripted NPCs not converted (#141)",
+    "que_sign02: 1 scripted NPCs not converted (#141)",
+    "que_temsky: 4 scripted NPCs not converted (#141)",
+    "que_thor: 6 scripted NPCs not converted (#141)",
+    "ra_fild01: 1 scripted NPCs not converted (#141)",
+    "ra_fild03: 1 scripted NPCs not converted (#141)",
+    "ra_fild12: 3 scripted NPCs not converted (#141)",
+    "ra_in01: 14 scripted NPCs not converted (#141)",
+    "ra_san01: 1 scripted NPCs not converted (#141)",
+    "ra_san04: 1 scripted NPCs not converted (#141)",
+    "ra_temin: 32 scripted NPCs not converted (#141)",
+    "ra_temple: 13 scripted NPCs not converted (#141)",
+    "ra_temsky: 9 scripted NPCs not converted (#141)",
+    "rachel: 49 scripted NPCs not converted (#141)",
+    "sch_gld: 13 scripted NPCs not converted (#141)",
+    "schg_dun01: 4 scripted NPCs not converted (#141)",
+    "schg_que01: 69 scripted NPCs not converted (#141)",
+    "sec_in02: 16 scripted NPCs not converted (#141)",
+    "spl_fild01: 10 scripted NPCs not converted (#141)",
+    "spl_fild02: 17 scripted NPCs not converted (#141)",
+    "spl_fild03: 7 scripted NPCs not converted (#141)",
+    "spl_in01: 24 scripted NPCs not converted (#141)",
+    "spl_in02: 3 scripted NPCs not converted (#141)",
+    "splendide: 44 scripted NPCs not converted (#141)",
+    "tha_t01: 2 scripted NPCs not converted (#141)",
+    "tha_t02: 2 scripted NPCs not converted (#141)",
+    "tha_t03: 1 scripted NPCs not converted (#141)",
+    "tha_t04: 1 scripted NPCs not converted (#141)",
+    "tha_t05: 1 scripted NPCs not converted (#141)",
+    "tha_t06: 3 scripted NPCs not converted (#141)",
+    "tha_t08: 17 scripted NPCs not converted (#141)",
+    "tha_t12: 11 scripted NPCs not converted (#141)",
+    "thana_boss: 8 scripted NPCs not converted (#141)",
+    "thor_camp: 34 scripted NPCs not converted (#141)",
+    "thor_v01: 1 scripted NPCs not converted (#141)",
+    "thor_v02: 3 scripted NPCs not converted (#141)",
+    "treasure01: 5 scripted NPCs not converted (#141)",
+    "tur_dun01: 4 scripted NPCs not converted (#141)",
+    "tur_dun02: 4 scripted NPCs not converted (#141)",
+    "tur_dun03: 6 scripted NPCs not converted (#141)",
+    "tur_dun04: 1 scripted NPCs not converted (#141)",
+    "turbo_e_16: 318 scripted NPCs not converted (#141)",
+    "turbo_e_4: 287 scripted NPCs not converted (#141)",
+    "turbo_e_8: 286 scripted NPCs not converted (#141)",
+    "turbo_n_1: 313 scripted NPCs not converted (#141)",
+    "turbo_n_16: 314 scripted NPCs not converted (#141)",
+    "turbo_n_4: 284 scripted NPCs not converted (#141)",
+    "turbo_n_8: 285 scripted NPCs not converted (#141)",
+    "turbo_room: 19 scripted NPCs not converted (#141)",
+    "um_in: 10 scripted NPCs not converted (#141)",
+    "umbala: 25 scripted NPCs not converted (#141)",
+    "valkyrie: 15 scripted NPCs not converted (#141)",
+    "ve_fild03: 10 scripted NPCs not converted (#141)",
+    "ve_fild05: 1 scripted NPCs not converted (#141)",
+    "ve_fild06: 1 scripted NPCs not converted (#141)",
+    "ve_fild07: 3 scripted NPCs not converted (#141)",
+    "ve_in: 32 scripted NPCs not converted (#141)",
+    "ve_in02: 3 scripted NPCs not converted (#141)",
+    "veins: 50 scripted NPCs not converted (#141)",
+    "xmas: 13 scripted NPCs not converted (#141)",
+    "xmas_fild01: 1 scripted NPCs not converted (#141)",
+    "xmas_in: 4 scripted NPCs not converted (#141)",
+    "y_airport: 8 scripted NPCs not converted (#141)",
+    "yuno: 55 scripted NPCs not converted (#141)",
+    "yuno_fild02: 3 scripted NPCs not converted (#141)",
+    "yuno_fild03: 1 scripted NPCs not converted (#141)",
+    "yuno_fild04: 1 scripted NPCs not converted (#141)",
+    "yuno_fild08: 5 scripted NPCs not converted (#141)",
+    "yuno_fild09: 1 scripted NPCs not converted (#141)",
+    "yuno_fild12: 1 scripted NPCs not converted (#141)",
+    "yuno_in01: 17 scripted NPCs not converted (#141)",
+    "yuno_in02: 3 scripted NPCs not converted (#141)",
+    "yuno_in03: 72 scripted NPCs not converted (#141)",
+    "yuno_in04: 28 scripted NPCs not converted (#141)",
+    "yuno_in05: 14 scripted NPCs not converted (#141)",
+    "yuno_pre: 7 scripted NPCs not converted (#141)",
+    "z_agit: 6 scripted NPCs not converted (#141)"
+  ],
+  "counts": {
+    "prontera": {
+      "warps": 20,
+      "spawns": 1,
+      "npcs": 10,
+      "shops": 10
+    },
+    "1@cata": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "1@nyd": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "1@orcs": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "1@tower": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "2@cata": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "2@nyd": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "2@orcs": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "2@tower": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "3@tower": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "4@tower": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "5@tower": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "6@tower": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "abbey01": {
+      "warps": 4,
+      "spawns": 46,
+      "npcs": 0,
+      "shops": 0
+    },
+    "abbey02": {
+      "warps": 2,
+      "spawns": 29,
+      "npcs": 0,
+      "shops": 0
+    },
+    "abbey03": {
+      "warps": 1,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "abyss_01": {
+      "warps": 2,
+      "spawns": 19,
+      "npcs": 0,
+      "shops": 0
+    },
+    "abyss_02": {
+      "warps": 2,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "abyss_03": {
+      "warps": 1,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "airplane": {
+      "warps": 4,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "airplane_01": {
+      "warps": 8,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "airport": {
+      "warps": 6,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "alb2trea": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    },
+    "alb_ship": {
+      "warps": 5,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "alberta": {
+      "warps": 11,
+      "spawns": 1,
+      "npcs": 1,
+      "shops": 1
+    },
+    "alberta_in": {
+      "warps": 25,
+      "spawns": 0,
+      "npcs": 6,
+      "shops": 6
+    },
+    "alde_alche": {
+      "warps": 16,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    },
+    "alde_dun01": {
+      "warps": 3,
+      "spawns": 2,
+      "npcs": 0,
+      "shops": 0
+    },
+    "alde_dun02": {
+      "warps": 4,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "alde_dun03": {
+      "warps": 4,
+      "spawns": 23,
+      "npcs": 0,
+      "shops": 0
+    },
+    "alde_dun04": {
+      "warps": 6,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "alde_gld": {
+      "warps": 6,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "aldeba_in": {
+      "warps": 24,
+      "spawns": 0,
+      "npcs": 4,
+      "shops": 4
+    },
+    "aldebaran": {
+      "warps": 14,
+      "spawns": 1,
+      "npcs": 1,
+      "shops": 1
+    },
+    "ama_dun01": {
+      "warps": 1,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ama_dun02": {
+      "warps": 2,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ama_dun03": {
+      "warps": 1,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ama_fild01": {
+      "warps": 3,
+      "spawns": 25,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ama_in01": {
+      "warps": 11,
+      "spawns": 0,
+      "npcs": 3,
+      "shops": 3
+    },
+    "ama_in02": {
+      "warps": 9,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ama_test": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "amatsu": {
+      "warps": 10,
+      "spawns": 1,
+      "npcs": 1,
+      "shops": 1
+    },
+    "anthell01": {
+      "warps": 2,
+      "spawns": 94,
+      "npcs": 0,
+      "shops": 0
+    },
+    "anthell02": {
+      "warps": 2,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "aru_gld": {
+      "warps": 6,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "arug_dun01": {
+      "warps": 0,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "arug_que01": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "auction_01": {
+      "warps": 2,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "auction_02": {
+      "warps": 2,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ayo_dun01": {
+      "warps": 1,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ayo_dun02": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ayo_fild01": {
+      "warps": 1,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ayo_fild02": {
+      "warps": 1,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ayo_in01": {
+      "warps": 21,
+      "spawns": 0,
+      "npcs": 3,
+      "shops": 3
+    },
+    "ayo_in02": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ayothaya": {
+      "warps": 15,
+      "spawns": 1,
+      "npcs": 1,
+      "shops": 1
+    },
+    "bat_a01": {
+      "warps": 2,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "bat_a02": {
+      "warps": 2,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "bat_b01": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "bat_b02": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "bat_c01": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "bat_c02": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "bat_c03": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "bat_room": {
+      "warps": 32,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "beach_dun": {
+      "warps": 1,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "beach_dun2": {
+      "warps": 2,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "beach_dun3": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "bra_dun01": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "bra_dun02": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "bra_fild01": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "bra_in01": {
+      "warps": 20,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "brasilis": {
+      "warps": 3,
+      "spawns": 0,
+      "npcs": 3,
+      "shops": 3
+    },
+    "c_tower1": {
+      "warps": 3,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "c_tower2": {
+      "warps": 3,
+      "spawns": 12,
+      "npcs": 0,
+      "shops": 0
+    },
+    "c_tower3": {
+      "warps": 5,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "c_tower4": {
+      "warps": 10,
+      "spawns": 53,
+      "npcs": 0,
+      "shops": 0
+    },
+    "cave": {
+      "warps": 3,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    },
+    "cmd_fild01": {
+      "warps": 6,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "cmd_fild02": {
+      "warps": 3,
+      "spawns": 14,
+      "npcs": 0,
+      "shops": 0
+    },
+    "cmd_fild03": {
+      "warps": 4,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "cmd_fild04": {
+      "warps": 4,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "cmd_fild05": {
+      "warps": 2,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "cmd_fild06": {
+      "warps": 6,
+      "spawns": 32,
+      "npcs": 0,
+      "shops": 0
+    },
+    "cmd_fild07": {
+      "warps": 4,
+      "spawns": 11,
+      "npcs": 3,
+      "shops": 3
+    },
+    "cmd_fild08": {
+      "warps": 8,
+      "spawns": 56,
+      "npcs": 0,
+      "shops": 0
+    },
+    "cmd_fild09": {
+      "warps": 4,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "cmd_in01": {
+      "warps": 7,
+      "spawns": 0,
+      "npcs": 3,
+      "shops": 3
+    },
+    "cmd_in02": {
+      "warps": 12,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "comodo": {
+      "warps": 15,
+      "spawns": 1,
+      "npcs": 2,
+      "shops": 2
+    },
+    "e_tower": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_dun01": {
+      "warps": 2,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_dun02": {
+      "warps": 5,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_fild01": {
+      "warps": 4,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_fild02": {
+      "warps": 4,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_fild03": {
+      "warps": 4,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_fild04": {
+      "warps": 5,
+      "spawns": 12,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_fild05": {
+      "warps": 3,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_fild06": {
+      "warps": 5,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_fild07": {
+      "warps": 3,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_fild08": {
+      "warps": 3,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_fild09": {
+      "warps": 3,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_fild10": {
+      "warps": 2,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ein_in01": {
+      "warps": 33,
+      "spawns": 0,
+      "npcs": 4,
+      "shops": 4
+    },
+    "einbech": {
+      "warps": 8,
+      "spawns": 2,
+      "npcs": 0,
+      "shops": 0
+    },
+    "einbroch": {
+      "warps": 18,
+      "spawns": 1,
+      "npcs": 3,
+      "shops": 3
+    },
+    "force_1-1": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "force_1-2": {
+      "warps": 16,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "force_2-1": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "force_3-1": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "force_4-1": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "force_5-1": {
+      "warps": 8,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_dun00": {
+      "warps": 2,
+      "spawns": 11,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_dun01": {
+      "warps": 2,
+      "spawns": 13,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_dun02": {
+      "warps": 1,
+      "spawns": 13,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_dun03": {
+      "warps": 1,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild00": {
+      "warps": 3,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild01": {
+      "warps": 3,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild02": {
+      "warps": 6,
+      "spawns": 12,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild03": {
+      "warps": 5,
+      "spawns": 25,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild04": {
+      "warps": 4,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild05": {
+      "warps": 3,
+      "spawns": 19,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild06": {
+      "warps": 3,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild07": {
+      "warps": 4,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild08": {
+      "warps": 3,
+      "spawns": 14,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild09": {
+      "warps": 3,
+      "spawns": 14,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild10": {
+      "warps": 9,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild11": {
+      "warps": 2,
+      "spawns": 16,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild12": {
+      "warps": 3,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild13": {
+      "warps": 15,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild14": {
+      "warps": 2,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_tower": {
+      "warps": 21,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gefenia01": {
+      "warps": 3,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gefenia02": {
+      "warps": 4,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gefenia03": {
+      "warps": 4,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gefenia04": {
+      "warps": 3,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "geffen": {
+      "warps": 11,
+      "spawns": 1,
+      "npcs": 2,
+      "shops": 2
+    },
+    "geffen_in": {
+      "warps": 25,
+      "spawns": 0,
+      "npcs": 7,
+      "shops": 7
+    },
+    "gl_church": {
+      "warps": 3,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_chyard": {
+      "warps": 3,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_dun01": {
+      "warps": 2,
+      "spawns": 2,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_dun02": {
+      "warps": 1,
+      "spawns": 2,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_in01": {
+      "warps": 4,
+      "spawns": 18,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_knt01": {
+      "warps": 7,
+      "spawns": 21,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_knt02": {
+      "warps": 3,
+      "spawns": 18,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_prison": {
+      "warps": 1,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_prison1": {
+      "warps": 2,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_sew01": {
+      "warps": 2,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_sew02": {
+      "warps": 6,
+      "spawns": 2,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_sew03": {
+      "warps": 2,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_sew04": {
+      "warps": 2,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gl_step": {
+      "warps": 2,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "glast_01": {
+      "warps": 10,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gon_dun01": {
+      "warps": 2,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gon_dun02": {
+      "warps": 22,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gon_dun03": {
+      "warps": 1,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gon_fild01": {
+      "warps": 1,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gon_in": {
+      "warps": 11,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gon_test": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gonryun": {
+      "warps": 7,
+      "spawns": 1,
+      "npcs": 4,
+      "shops": 4
+    },
+    "himinn": {
+      "warps": 3,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "hu_fild01": {
+      "warps": 2,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "hu_fild02": {
+      "warps": 5,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "hu_fild03": {
+      "warps": 3,
+      "spawns": 12,
+      "npcs": 0,
+      "shops": 0
+    },
+    "hu_fild04": {
+      "warps": 5,
+      "spawns": 14,
+      "npcs": 0,
+      "shops": 0
+    },
+    "hu_fild05": {
+      "warps": 4,
+      "spawns": 26,
+      "npcs": 0,
+      "shops": 0
+    },
+    "hu_fild06": {
+      "warps": 2,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "hu_fild07": {
+      "warps": 4,
+      "spawns": 12,
+      "npcs": 0,
+      "shops": 0
+    },
+    "hu_in01": {
+      "warps": 45,
+      "spawns": 0,
+      "npcs": 5,
+      "shops": 5
+    },
+    "hugel": {
+      "warps": 13,
+      "spawns": 1,
+      "npcs": 2,
+      "shops": 2
+    },
+    "ice_dun01": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ice_dun02": {
+      "warps": 2,
+      "spawns": 20,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ice_dun03": {
+      "warps": 1,
+      "spawns": 20,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ice_dun04": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "in_hunter": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "in_moc_16": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    },
+    "in_orcs01": {
+      "warps": 7,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "in_rogue": {
+      "warps": 8,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "in_sphinx1": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "in_sphinx2": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "in_sphinx3": {
+      "warps": 6,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "in_sphinx4": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "in_sphinx5": {
+      "warps": 9,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "iz_dun00": {
+      "warps": 3,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "iz_dun01": {
+      "warps": 3,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "iz_dun02": {
+      "warps": 2,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "iz_dun03": {
+      "warps": 2,
+      "spawns": 36,
+      "npcs": 0,
+      "shops": 0
+    },
+    "iz_dun04": {
+      "warps": 1,
+      "spawns": 27,
+      "npcs": 0,
+      "shops": 0
+    },
+    "izlu2dun": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "izlude": {
+      "warps": 5,
+      "spawns": 1,
+      "npcs": 3,
+      "shops": 3
+    },
+    "izlude_in": {
+      "warps": 11,
+      "spawns": 0,
+      "npcs": 4,
+      "shops": 4
+    },
+    "jawaii": {
+      "warps": 1,
+      "spawns": 5,
+      "npcs": 1,
+      "shops": 1
+    },
+    "jawaii_in": {
+      "warps": 4,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "job_cru": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "job_duncer": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "job_hunte": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "job_knt": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "job_monk": {
+      "warps": 0,
+      "spawns": 2,
+      "npcs": 0,
+      "shops": 0
+    },
+    "job_prist": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "job_sage": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "job_soul": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "job_star": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "job_sword1": {
+      "warps": 6,
+      "spawns": 18,
+      "npcs": 0,
+      "shops": 0
+    },
+    "job_thief1": {
+      "warps": 1,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "job_wiz": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "jupe_area1": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "jupe_area2": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "jupe_cave": {
+      "warps": 2,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "jupe_core": {
+      "warps": 0,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "jupe_ele": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "jupe_ele_r": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "jupe_gate": {
+      "warps": 3,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "juperos_01": {
+      "warps": 1,
+      "spawns": 13,
+      "npcs": 0,
+      "shops": 0
+    },
+    "juperos_02": {
+      "warps": 0,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "kh_dun01": {
+      "warps": 4,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "kh_dun02": {
+      "warps": 0,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "kh_kiehl01": {
+      "warps": 0,
+      "spawns": 21,
+      "npcs": 0,
+      "shops": 0
+    },
+    "kh_kiehl02": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "kh_mansion": {
+      "warps": 2,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "kh_rossi": {
+      "warps": 35,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "kh_school": {
+      "warps": 11,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "kh_vila": {
+      "warps": 17,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lhz_airport": {
+      "warps": 6,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lhz_cube": {
+      "warps": 16,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lhz_dun01": {
+      "warps": 4,
+      "spawns": 34,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lhz_dun02": {
+      "warps": 4,
+      "spawns": 28,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lhz_dun03": {
+      "warps": 1,
+      "spawns": 108,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lhz_fild01": {
+      "warps": 3,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lhz_fild02": {
+      "warps": 3,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lhz_fild03": {
+      "warps": 2,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lhz_in01": {
+      "warps": 21,
+      "spawns": 1,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lhz_in02": {
+      "warps": 34,
+      "spawns": 0,
+      "npcs": 13,
+      "shops": 13
+    },
+    "lhz_in03": {
+      "warps": 15,
+      "spawns": 0,
+      "npcs": 3,
+      "shops": 3
+    },
+    "lhz_que01": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lighthalzen": {
+      "warps": 21,
+      "spawns": 1,
+      "npcs": 6,
+      "shops": 6
+    },
+    "lou_dun01": {
+      "warps": 2,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lou_dun02": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lou_dun03": {
+      "warps": 1,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lou_fild01": {
+      "warps": 1,
+      "spawns": 17,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lou_in01": {
+      "warps": 5,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "lou_in02": {
+      "warps": 15,
+      "spawns": 0,
+      "npcs": 3,
+      "shops": 3
+    },
+    "louyang": {
+      "warps": 13,
+      "spawns": 1,
+      "npcs": 1,
+      "shops": 1
+    },
+    "mag_dun01": {
+      "warps": 2,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mag_dun02": {
+      "warps": 1,
+      "spawns": 17,
+      "npcs": 0,
+      "shops": 0
+    },
+    "man_fild01": {
+      "warps": 3,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "man_fild02": {
+      "warps": 2,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "man_fild03": {
+      "warps": 1,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "man_in01": {
+      "warps": 28,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "manuk": {
+      "warps": 13,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mid_camp": {
+      "warps": 5,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mid_campin": {
+      "warps": 20,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjo_dun01": {
+      "warps": 2,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjo_dun02": {
+      "warps": 3,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjo_dun03": {
+      "warps": 2,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_01": {
+      "warps": 2,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_02": {
+      "warps": 4,
+      "spawns": 39,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_03": {
+      "warps": 3,
+      "spawns": 21,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_04": {
+      "warps": 3,
+      "spawns": 24,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_05": {
+      "warps": 3,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_06": {
+      "warps": 5,
+      "spawns": 15,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_07": {
+      "warps": 6,
+      "spawns": 16,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_08": {
+      "warps": 5,
+      "spawns": 12,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_09": {
+      "warps": 5,
+      "spawns": 16,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_10": {
+      "warps": 5,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_11": {
+      "warps": 2,
+      "spawns": 18,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_12": {
+      "warps": 3,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild01": {
+      "warps": 8,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild02": {
+      "warps": 7,
+      "spawns": 19,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild03": {
+      "warps": 4,
+      "spawns": 13,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild07": {
+      "warps": 2,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild11": {
+      "warps": 4,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild12": {
+      "warps": 3,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild13": {
+      "warps": 4,
+      "spawns": 28,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild16": {
+      "warps": 4,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild17": {
+      "warps": 3,
+      "spawns": 14,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild18": {
+      "warps": 3,
+      "spawns": 15,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild19": {
+      "warps": 3,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild20": {
+      "warps": 0,
+      "spawns": 13,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild21": {
+      "warps": 1,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild22": {
+      "warps": 1,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild22b": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_pryd01": {
+      "warps": 3,
+      "spawns": 2,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_pryd02": {
+      "warps": 2,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_pryd03": {
+      "warps": 5,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_pryd04": {
+      "warps": 4,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_pryd05": {
+      "warps": 2,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_pryd06": {
+      "warps": 1,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_prydb1": {
+      "warps": 8,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_ruins": {
+      "warps": 3,
+      "spawns": 0,
+      "npcs": 14,
+      "shops": 14
+    },
+    "monk_in": {
+      "warps": 12,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "monk_test": {
+      "warps": 5,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "morocc": {
+      "warps": 13,
+      "spawns": 1,
+      "npcs": 0,
+      "shops": 0
+    },
+    "morocc_in": {
+      "warps": 36,
+      "spawns": 0,
+      "npcs": 3,
+      "shops": 3
+    },
+    "moscovia": {
+      "warps": 7,
+      "spawns": 1,
+      "npcs": 2,
+      "shops": 2
+    },
+    "mosk_dun01": {
+      "warps": 1,
+      "spawns": 12,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mosk_dun02": {
+      "warps": 0,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mosk_dun03": {
+      "warps": 0,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mosk_fild01": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mosk_fild02": {
+      "warps": 1,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mosk_in": {
+      "warps": 16,
+      "spawns": 0,
+      "npcs": 3,
+      "shops": 3
+    },
+    "mosk_que": {
+      "warps": 1,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mosk_ship": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "nameless_i": {
+      "warps": 3,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "nameless_in": {
+      "warps": 3,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "nameless_n": {
+      "warps": 1,
+      "spawns": 23,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_1-1": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_1-2": {
+      "warps": 5,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    },
+    "new_1-3": {
+      "warps": 0,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_1-4": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_2-1": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_2-2": {
+      "warps": 5,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_2-3": {
+      "warps": 0,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_3-1": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_3-2": {
+      "warps": 5,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_3-3": {
+      "warps": 0,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_4-1": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_4-2": {
+      "warps": 5,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_4-3": {
+      "warps": 0,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_5-1": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_5-2": {
+      "warps": 5,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "new_5-3": {
+      "warps": 0,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "nif_fild01": {
+      "warps": 1,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "nif_fild02": {
+      "warps": 2,
+      "spawns": 15,
+      "npcs": 0,
+      "shops": 0
+    },
+    "nif_in": {
+      "warps": 12,
+      "spawns": 0,
+      "npcs": 3,
+      "shops": 3
+    },
+    "niflheim": {
+      "warps": 7,
+      "spawns": 5,
+      "npcs": 1,
+      "shops": 1
+    },
+    "nyd_dun01": {
+      "warps": 1,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "nyd_dun02": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "odin_tem01": {
+      "warps": 2,
+      "spawns": 11,
+      "npcs": 0,
+      "shops": 0
+    },
+    "odin_tem02": {
+      "warps": 4,
+      "spawns": 12,
+      "npcs": 0,
+      "shops": 0
+    },
+    "odin_tem03": {
+      "warps": 2,
+      "spawns": 19,
+      "npcs": 0,
+      "shops": 0
+    },
+    "orcsdun01": {
+      "warps": 2,
+      "spawns": 11,
+      "npcs": 0,
+      "shops": 0
+    },
+    "orcsdun02": {
+      "warps": 2,
+      "spawns": 11,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ordeal_1-1": {
+      "warps": 16,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ordeal_1-2": {
+      "warps": 8,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ordeal_2-1": {
+      "warps": 16,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ordeal_2-2": {
+      "warps": 8,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ordeal_3-1": {
+      "warps": 16,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ordeal_3-2": {
+      "warps": 8,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "p_track01": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "p_track02": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_arche": {
+      "warps": 5,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_dun00": {
+      "warps": 2,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_dun01": {
+      "warps": 2,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_dun02": {
+      "warps": 2,
+      "spawns": 47,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_dun03": {
+      "warps": 1,
+      "spawns": 55,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_dun04": {
+      "warps": 4,
+      "spawns": 15,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_fild01": {
+      "warps": 5,
+      "spawns": 20,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_fild02": {
+      "warps": 5,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_fild03": {
+      "warps": 4,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_fild04": {
+      "warps": 2,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_fild05": {
+      "warps": 2,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_fild06": {
+      "warps": 2,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_fild07": {
+      "warps": 4,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_fild08": {
+      "warps": 3,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_fild09": {
+      "warps": 2,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_fild10": {
+      "warps": 3,
+      "spawns": 12,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_fild11": {
+      "warps": 2,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "pay_gld": {
+      "warps": 7,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "payon": {
+      "warps": 16,
+      "spawns": 1,
+      "npcs": 3,
+      "shops": 3
+    },
+    "payon_in01": {
+      "warps": 19,
+      "spawns": 0,
+      "npcs": 4,
+      "shops": 4
+    },
+    "payon_in02": {
+      "warps": 9,
+      "spawns": 1,
+      "npcs": 1,
+      "shops": 1
+    },
+    "payon_in03": {
+      "warps": 37,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "poring_w01": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "poring_w02": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_are01": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_castle": {
+      "warps": 41,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_church": {
+      "warps": 7,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    },
+    "prt_fild00": {
+      "warps": 5,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild01": {
+      "warps": 8,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild02": {
+      "warps": 6,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild03": {
+      "warps": 2,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild04": {
+      "warps": 6,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild05": {
+      "warps": 8,
+      "spawns": 7,
+      "npcs": 1,
+      "shops": 1
+    },
+    "prt_fild06": {
+      "warps": 2,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild07": {
+      "warps": 9,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild08": {
+      "warps": 6,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild09": {
+      "warps": 8,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild10": {
+      "warps": 5,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild11": {
+      "warps": 4,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_gld": {
+      "warps": 7,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_in": {
+      "warps": 27,
+      "spawns": 0,
+      "npcs": 6,
+      "shops": 6
+    },
+    "prt_maze01": {
+      "warps": 62,
+      "spawns": 44,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_maze02": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_maze03": {
+      "warps": 58,
+      "spawns": 29,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_monk": {
+      "warps": 4,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    },
+    "prt_sewb1": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_sewb2": {
+      "warps": 6,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_sewb3": {
+      "warps": 2,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_sewb4": {
+      "warps": 1,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_ba": {
+      "warps": 3,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_bingo": {
+      "warps": 5,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_dan01": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_dan02": {
+      "warps": 2,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_god01": {
+      "warps": 6,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_god02": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_hugel": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_job01": {
+      "warps": 4,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_ng": {
+      "warps": 10,
+      "spawns": 0,
+      "npcs": 4,
+      "shops": 4
+    },
+    "que_qaru01": {
+      "warps": 2,
+      "spawns": 45,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_qaru02": {
+      "warps": 2,
+      "spawns": 45,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_qaru03": {
+      "warps": 2,
+      "spawns": 45,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_qaru04": {
+      "warps": 2,
+      "spawns": 45,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_qaru05": {
+      "warps": 2,
+      "spawns": 45,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_qsch01": {
+      "warps": 2,
+      "spawns": 45,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_qsch02": {
+      "warps": 2,
+      "spawns": 45,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_qsch03": {
+      "warps": 2,
+      "spawns": 45,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_qsch04": {
+      "warps": 2,
+      "spawns": 45,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_qsch05": {
+      "warps": 2,
+      "spawns": 45,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_rachel": {
+      "warps": 6,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_san04": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_sign01": {
+      "warps": 2,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_sign02": {
+      "warps": 1,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_temsky": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "que_thor": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild01": {
+      "warps": 2,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild02": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild03": {
+      "warps": 2,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild04": {
+      "warps": 4,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild05": {
+      "warps": 3,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild06": {
+      "warps": 2,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild07": {
+      "warps": 2,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild08": {
+      "warps": 3,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild09": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild10": {
+      "warps": 1,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild11": {
+      "warps": 4,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild12": {
+      "warps": 3,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_fild13": {
+      "warps": 2,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_in01": {
+      "warps": 47,
+      "spawns": 0,
+      "npcs": 4,
+      "shops": 4
+    },
+    "ra_san01": {
+      "warps": 1,
+      "spawns": 22,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_san02": {
+      "warps": 4,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_san03": {
+      "warps": 4,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_san04": {
+      "warps": 4,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_san05": {
+      "warps": 1,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_temin": {
+      "warps": 8,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_temple": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ra_temsky": {
+      "warps": 7,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "rachel": {
+      "warps": 18,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    },
+    "sch_gld": {
+      "warps": 6,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "schg_dun01": {
+      "warps": 0,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "schg_que01": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "sec_in02": {
+      "warps": 0,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "spl_fild01": {
+      "warps": 1,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "spl_fild02": {
+      "warps": 6,
+      "spawns": 2,
+      "npcs": 0,
+      "shops": 0
+    },
+    "spl_fild03": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "spl_in01": {
+      "warps": 14,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "spl_in02": {
+      "warps": 11,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "splendide": {
+      "warps": 17,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_scene01": {
+      "warps": 2,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_t01": {
+      "warps": 2,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_t02": {
+      "warps": 1,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_t03": {
+      "warps": 2,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_t04": {
+      "warps": 3,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_t05": {
+      "warps": 3,
+      "spawns": 25,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_t06": {
+      "warps": 0,
+      "spawns": 25,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_t07": {
+      "warps": 1,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_t08": {
+      "warps": 1,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_t09": {
+      "warps": 1,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_t10": {
+      "warps": 1,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_t11": {
+      "warps": 1,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tha_t12": {
+      "warps": 0,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "thana_boss": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "thana_step": {
+      "warps": 6,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "thor_camp": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "thor_v01": {
+      "warps": 2,
+      "spawns": 16,
+      "npcs": 0,
+      "shops": 0
+    },
+    "thor_v02": {
+      "warps": 2,
+      "spawns": 13,
+      "npcs": 0,
+      "shops": 0
+    },
+    "thor_v03": {
+      "warps": 1,
+      "spawns": 16,
+      "npcs": 0,
+      "shops": 0
+    },
+    "treasure01": {
+      "warps": 22,
+      "spawns": 87,
+      "npcs": 0,
+      "shops": 0
+    },
+    "treasure02": {
+      "warps": 11,
+      "spawns": 50,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tur_dun01": {
+      "warps": 1,
+      "spawns": 5,
+      "npcs": 1,
+      "shops": 1
+    },
+    "tur_dun02": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tur_dun03": {
+      "warps": 2,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tur_dun04": {
+      "warps": 1,
+      "spawns": 25,
+      "npcs": 0,
+      "shops": 0
+    },
+    "tur_dun05": {
+      "warps": 2,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "turbo_e_16": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "turbo_e_4": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "turbo_e_8": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "turbo_n_1": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "turbo_n_16": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "turbo_n_4": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "turbo_n_8": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "turbo_room": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    },
+    "um_dun01": {
+      "warps": 3,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "um_dun02": {
+      "warps": 14,
+      "spawns": 30,
+      "npcs": 0,
+      "shops": 0
+    },
+    "um_fild01": {
+      "warps": 2,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "um_fild02": {
+      "warps": 4,
+      "spawns": 33,
+      "npcs": 0,
+      "shops": 0
+    },
+    "um_fild03": {
+      "warps": 4,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "um_fild04": {
+      "warps": 2,
+      "spawns": 23,
+      "npcs": 0,
+      "shops": 0
+    },
+    "um_in": {
+      "warps": 10,
+      "spawns": 0,
+      "npcs": 2,
+      "shops": 2
+    },
+    "umbala": {
+      "warps": 8,
+      "spawns": 1,
+      "npcs": 1,
+      "shops": 1
+    },
+    "valkyrie": {
+      "warps": 2,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ve_fild01": {
+      "warps": 4,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ve_fild02": {
+      "warps": 5,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ve_fild03": {
+      "warps": 3,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ve_fild04": {
+      "warps": 3,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ve_fild05": {
+      "warps": 2,
+      "spawns": 13,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ve_fild06": {
+      "warps": 1,
+      "spawns": 3,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ve_fild07": {
+      "warps": 1,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "ve_in": {
+      "warps": 19,
+      "spawns": 0,
+      "npcs": 6,
+      "shops": 6
+    },
+    "ve_in02": {
+      "warps": 1,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "veins": {
+      "warps": 12,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "xmas": {
+      "warps": 13,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    },
+    "xmas_dun01": {
+      "warps": 2,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "xmas_dun02": {
+      "warps": 1,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "xmas_fild01": {
+      "warps": 3,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "xmas_in": {
+      "warps": 11,
+      "spawns": 0,
+      "npcs": 4,
+      "shops": 4
+    },
+    "y_airport": {
+      "warps": 5,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yggdrasil01": {
+      "warps": 3,
+      "spawns": 19,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno": {
+      "warps": 22,
+      "spawns": 1,
+      "npcs": 6,
+      "shops": 6
+    },
+    "yuno_fild01": {
+      "warps": 4,
+      "spawns": 12,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_fild02": {
+      "warps": 5,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_fild03": {
+      "warps": 6,
+      "spawns": 13,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_fild04": {
+      "warps": 6,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_fild05": {
+      "warps": 3,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_fild06": {
+      "warps": 4,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_fild07": {
+      "warps": 7,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_fild08": {
+      "warps": 6,
+      "spawns": 13,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_fild09": {
+      "warps": 7,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_fild10": {
+      "warps": 1,
+      "spawns": 5,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_fild11": {
+      "warps": 4,
+      "spawns": 10,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_fild12": {
+      "warps": 4,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_in01": {
+      "warps": 10,
+      "spawns": 0,
+      "npcs": 3,
+      "shops": 3
+    },
+    "yuno_in02": {
+      "warps": 2,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_in03": {
+      "warps": 25,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    },
+    "yuno_in04": {
+      "warps": 15,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_in05": {
+      "warps": 3,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "yuno_pre": {
+      "warps": 11,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "z_agit": {
+      "warps": 0,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    }
+  }
+}

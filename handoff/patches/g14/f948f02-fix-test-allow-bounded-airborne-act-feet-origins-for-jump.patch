@@ -1,0 +1,45 @@
+diff --git a/engine/test_content.c b/engine/test_content.c
+index ce9a6e6f36363a46cff580adb5c90e9fb2d8f1dc..061168952ad39e235a081f586da41f9fa3b400bb 100644
+--- a/engine/test_content.c
++++ b/engine/test_content.c
+@@ -499,12 +499,17 @@ static void placement(void) {
+             int ok = sb && ro_rspr_parse(sb, len, &s);
+             if (!ok || s.n_actions < 1 || s.a[0].n < 1) spriteless++;
+             if (ok) {
+-                /* The .act feet origin (ox, oy) is the ground point draw_frame uses. It has to land inside the
+-                 * frame the atlas cuts, or the sprite floats above or sinks into its cell. */
++                /* The .act feet origin (ox, oy) is the ground point draw_frame uses. Horizontally it stays
++                 * inside the frame; vertically airborne/jumping frames (e.g. npc_4_poring bounce frames 4..9,
++                 * lift up to +8 px) legitimately place ground oy below the sprite bottom (oy > h), so allow
++                 * bounded lift up to 64 px while requiring at least one grounded frame in action 0. */
++                int grounded = 0;
+                 for (int fr = 0; fr < s.a[0].n; fr++) {
+                     const RoSprFrame *f = &s.a[0].f[fr];
+-                    if (f->ox < 0 || f->oy < 0 || f->ox > f->w || f->oy > f->h) bad_anchor++;
++                    if (f->oy <= f->h) grounded++;
++                    if (f->ox < 0 || f->oy < 0 || f->ox > f->w || f->oy > f->h + 64) bad_anchor++;
+                 }
++                if (s.a[0].n > 0 && grounded == 0) bad_anchor++;
+                 ro_rspr_free(&s);
+             }
+             free(sb);
+diff --git a/engine/test_regress.c b/engine/test_regress.c
+index d1f50aeb959d1d653ff480184e75fa3f018c74b4..3e14bb318d67d326a1dfd6ed0819e350a6a8b176 100644
+--- a/engine/test_regress.c
++++ b/engine/test_regress.c
+@@ -247,6 +247,15 @@ int main(void) {
+         RoSprMeta m;
+         CHECK(ro_rspr_parse(sp, p, &m) && m.n_actions == 2 && m.a[0].n == 2 && m.a[0].f[1].h == 32, "valid .rspr parses");
+         ro_rspr_free(&m);
++        /* Airborne jumping frame (e.g. npc_4_poring bounce): ground origin oy > h stays preserved cleanly */
++        {
++            unsigned char air[sizeof sp];
++            memcpy(air, sp, sizeof sp);
++            air[14 + 16 + 10] = 40; air[14 + 16 + 11] = 0;   /* fr1: h=32, oy=40 (+8 px jump lift above ground) */
++            CHECK(ro_rspr_parse(air, p, &m) && m.a[0].f[1].h == 32 && m.a[0].f[1].oy == 40,
++                  ".rspr preserves airborne jump frame origin (oy > h)");
++            ro_rspr_free(&m);
++        }
+         int t_ok = 1;
+         for (long cut = 0; cut < p; cut++) { if (ro_rspr_parse(sp, cut, &m)) t_ok = 0; ro_rspr_free(&m); }
+         CHECK(t_ok, "all truncated .rspr rejected");

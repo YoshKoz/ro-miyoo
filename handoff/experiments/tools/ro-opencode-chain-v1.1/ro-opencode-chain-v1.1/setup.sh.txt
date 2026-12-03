@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+command -v podman >/dev/null || { echo 'BLOCKED: install Podman first' >&2; exit 10; }
+python3 "$HERE/chain.py" --selftest
+if ! podman image exists localhost/ro-g14-verifier:step1; then
+  echo 'BLOCKED: verifier image missing. Rebuild previous trusted verifier image separately.' >&2
+  exit 10
+fi
+if ! podman image exists localhost/ro-g14-opencode:chain1; then
+  echo 'Building OpenCode image; network used only for initial package installation'
+  podman build -t localhost/ro-g14-opencode:chain1 -f "$HERE/Containerfile.agent" "$HERE"
+fi
+echo 'Image setup complete; no repository changes made.'

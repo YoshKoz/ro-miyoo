@@ -1,0 +1,157 @@
+diff --git a/tools/ro_assets.sh b/tools/ro_assets.sh
+index 70bfe93bfb9b89d0d4052b9833ffa5de5a2b4685..b0da5baa670aef550257dabe36ef0424bc561b34 100755
+--- a/tools/ro_assets.sh
++++ b/tools/ro_assets.sh
+@@ -136,9 +136,17 @@ mkdir -p data/conv/effects
+ uv run --quiet --with pillow python -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGBA").save(sys.argv[2])' \
+     data/raw/data/texture/effect/ring_blue.tga data/conv/effects/ring_blue.png
+ if [ -n "${BGM_DIR:-}" ]; then
+-    while read -r t; do
+-        if [ -f "$BGM_DIR/$t" ]; then cp "$BGM_DIR/$t" data/conv/bgm/; else echo "bgm: $t not in $BGM_DIR"; fi
+-    done < data/conv/db/bgm.txt
++    sort -u data/conv/db/bgm.txt | while read -r t; do
++        [ -n "$t" ] || continue
++        if [ -f "data/conv/bgm/$t" ]; then
++            continue
++        elif [ -f "$BGM_DIR/$t" ]; then
++            cp "$BGM_DIR/$t" "data/conv/bgm/$t"
++        else
++            ci=$(find "$BGM_DIR" -maxdepth 1 -iname "$t" -print -quit 2>/dev/null || true)
++            if [ -n "$ci" ]; then cp "$ci" "data/conv/bgm/$t"; else echo "bgm: $t not in $BGM_DIR"; fi
++        fi
++    done
+ fi
+ echo "bgm: $(find data/conv/bgm -name '*.mp3' | wc -l) tracks"
+ 
+diff --git a/tools/ro_world.py b/tools/ro_world.py
+index f311fd4ccdcb09d637bcf76bac233699563b7b4a..f6d4229f67929837c3fb84385b1580e1035a7181 100755
+--- a/tools/ro_world.py
++++ b/tools/ro_world.py
+@@ -293,16 +293,91 @@ def dump(cat: dict) -> str:
+     return f'{text},\n  "maps": {{\n{body}\n  }}\n}}\n'
+ 
+ 
++
++# Fallback BGM tracks for pre-renewal content maps omitted from client mp3nametable.txt (AG-NM-02).
++BGM_FALLBACKS: dict[str, str] = {
++    "job_sword1": "26.mp3",
++    "que_san04": "95.mp3",
++    "n_castle": "66.mp3",
++    "nguild_alde": "66.mp3",
++    "nguild_gef": "66.mp3",
++    "nguild_pay": "66.mp3",
++    "nguild_prt": "66.mp3",
++    "force_4-1": "44.mp3",
++    "force_5-1": "44.mp3",
++}
++
++
++def parse_mp3nametable(path: Path) -> dict[str, str]:
++    """Parse client data/mp3nametable.txt into {map_name: mp3_basename}."""
++    out: dict[str, str] = {}
++    for raw in path.read_bytes().decode("euc-kr", "replace").splitlines():
++        line = raw.strip()
++        if not line or line.startswith("//"):
++            continue
++        parts = line.split("#")
++        if len(parts) >= 2 and parts[0].strip().lower().endswith(".rsw"):
++            m = parts[0].strip().lower()[:-4]
++            track = parts[1].strip().replace("\\", "/").split("/")[-1]
++            if m and track:
++                out[m] = track
++    return out
++
++
++def bgm_report(maps: list[str], mp3_table: dict[str, str], bgm_dir: Path | None = None) -> dict:
++    """Compute deduplicated BGM coverage for a map list against mp3nametable and optional local MP3 dir."""
++    local_ci = {f.name.lower(): f.name for f in (f for f in bgm_dir.iterdir() if f.is_file() and f.suffix.lower() == ".mp3")} if (bgm_dir and bgm_dir.is_dir()) else None
++    mapping: dict[str, str] = {}
++    unmapped: list[str] = []
++    missing_local: list[tuple[str, str]] = []
++    unique_tracks: set[str] = set()
++    for m in sorted({x.lower() for x in maps}):
++        track = mp3_table.get(m) or BGM_FALLBACKS.get(m)
++        if not track:
++            unmapped.append(m)
++            continue
++        if local_ci is not None:
++            resolved = local_ci.get(track.lower())
++            if not resolved:
++                missing_local.append((m, track))
++                continue
++            track = resolved
++        mapping[m] = track
++        unique_tracks.add(track)
++    return {
++        "maps_total": len({x.lower() for x in maps}),
++        "maps_mapped": len(mapping),
++        "unique_tracks": sorted(unique_tracks),
++        "unmapped": unmapped,
++        "missing_local": missing_local,
++        "mapping": mapping,
++    }
++
++
+ def main() -> int:
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+     ap.add_argument("--rathena", required=True, type=Path)
+     ap.add_argument("--grf", type=Path, help="data.grf to hash into the reference (local only, never committed)")
+     ap.add_argument("--out", type=Path, default=Path("catalog/world.json"))
++    ap.add_argument("--mp3table", type=Path, help="mp3nametable.txt for BGM coverage report")
++    ap.add_argument("--bgm-dir", type=Path, help="local BGM/*.mp3 directory to verify tracks against")
++    ap.add_argument("--bgm-report", action="store_true", help="print BGM coverage report instead of writing world.json")
+     a = ap.parse_args()
+     if not (a.rathena / MAP_LIST).is_file():
+         print(f"error: {a.rathena / MAP_LIST} missing (sparse checkout needs conf/maps_athena.conf)", file=sys.stderr)
+         return 2
+     cat = build(a.rathena, a.grf)
++    if a.bgm_report:
++        if not a.mp3table:
++            print("error: --bgm-report requires --mp3table", file=sys.stderr)
++            return 2
++        sp_maps = [k for k, v in cat["maps"].items()
++                   if v.get("status") == "content" and v.get("region") not in ("guild", "pvp", "bg", "instance")]
++        rep = bgm_report(sp_maps, parse_mp3nametable(a.mp3table), a.bgm_dir)
++        print(f"bgm-report: {rep['maps_mapped']}/{rep['maps_total']} maps mapped, "
++              f"{len(rep['unique_tracks'])} unique MP3s, "
++              f"{len(rep['unmapped'])} unmapped, {len(rep['missing_local'])} missing local")
++        return 0 if not rep["unmapped"] and not rep["missing_local"] else 1
+     a.out.parent.mkdir(parents=True, exist_ok=True)
+     a.out.write_text(dump(cat), encoding="utf-8")
+     t = cat["totals"]
+diff --git a/tools/test_ro_world.py b/tools/test_ro_world.py
+index a14b33b9074b904aa535a987f2508075757e6b88..10e5f31eed2a225c08b7f9e46d007add58380576 100755
+--- a/tools/test_ro_world.py
++++ b/tools/test_ro_world.py
+@@ -170,5 +170,31 @@ class WorldTest(unittest.TestCase):
+                 mapcheck.read_rinfo(p)
+ 
+ 
++    def test_bgm_mapping_dedup_and_fallbacks(self):
++        with tempfile.TemporaryDirectory() as d:
++            root = Path(d)
++            tbl = root / "mp3nametable.txt"
++            tbl.write_text(
++                "// comment\n"
++                "prontera.rsw#bgm\\08.mp3#\n"
++                "prt_fild08.rsw#bgm\\08.mp3#\n"
++                "geffen.rsw#bgm\\13.mp3#\n",
++                encoding="utf-8",
++            )
++            bgm_dir = root / "BGM"
++            bgm_dir.mkdir()
++            (bgm_dir / "08.MP3").write_bytes(b"mp3")
++            (bgm_dir / "13.mp3").write_bytes(b"mp3")
++            (bgm_dir / "26.mp3").write_bytes(b"mp3")
++            parsed = ro_world.parse_mp3nametable(tbl)
++            self.assertEqual(parsed, {"prontera": "08.mp3", "prt_fild08": "08.mp3", "geffen": "13.mp3"})
++            rep = ro_world.bgm_report(["prontera", "prt_fild08", "geffen", "job_sword1"], parsed, bgm_dir)
++            self.assertEqual(rep["maps_mapped"], 4)
++            self.assertEqual(rep["unmapped"], [])
++            self.assertEqual(rep["missing_local"], [])
++            # prontera + prt_fild08 share 08.MP3 -> 3 unique deduplicated tracks for 4 maps
++            self.assertEqual(len(rep["unique_tracks"]), 3)
++
++
+ if __name__ == "__main__":
+     unittest.main()

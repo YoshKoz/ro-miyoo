@@ -1,0 +1,759 @@
+item	label	view	client_resource	male_pair	female_pair	candidate_item	candidate_overlay
+2209	Ribbon	17	_리본	1	1	0	0
+2220	Hat	16	_햇	1	1	1	0
+2285	Apple of Archer	72	_명사수의사과	1	1	0	0
+2207	Fancy Flower	4	_꽃	1	1	1	0
+2267	Cigarette	54	_담배	1	1	1	0
+2264	Munak Hat	51	_무낙모자	1	1	0	0
+2233	Circlet	18	_서클릿	1	1	0	0
+2259	Mini Propeller	46	_프로펠라	1	1	1	0
+2235	Crown	45	_크라운	1	1	0	0
+5053	Sphinx Hat	137	_스핑크스모자	1	1	0	0
+2256	Majestic Goat	41	_마제스틱고우트	1	1	0	0
+5160	Majestic Goat	41	_마제스틱고우트	1	1	0	0
+5014	Fin Helm	100	_핀헬름	1	1	0	0
+2258	Spiky Band	43	_샤프헤드기어	1	1	0	0
+5015	Egg Shell	101	_장식용알껍질	1	1	0	0
+2298	Green Feeler	85	_초록더듬이	1	1	1	0
+2213	Kitty Band	2	_고양이머리띠	1	1	1	0
+2249	Coronet	33	_코로넷	1	1	0	0
+2289	Poo Poo Hat	76	_거시기	1	1	1	0
+2262	Clown Nose	49	_광대코	1	1	1	0
+2241	Grampa Beard	25	_흰수염	1	1	0	0
+2257	Unicorn Horn	42	_새하얀뿔	1	1	0	0
+2287	Pirate Bandana	74	_해적두건	1	1	0	0
+2211	Bandana	6	_두건	1	1	0	0
+2221	Hat	16	_햇	1	1	0	0
+2269	Romantic Flower	56	_꽃잎	1	1	1	0
+2270	Romantic Leaf	57	_풀잎	1	1	1	0
+2246	Golden Gear	30	_골든헤드기어	1	1	0	0
+2247	Romantic Gent	31	_올드스터로맨스	1	1	1	0
+2244	Big Ribbon	28	_왕리본	1	1	1	0
+5125	Angel's Kiss	255	_천사의입맞춤	1	1	1	0
+2245	Sweet Gent	29	_스위트젠틀	1	1	0	0
+2248	Western Grace	32	_웨스턴그레이스	1	1	1	0
+2250	Cute Ribbon	34	_머리끈	1	1	1	0
+2254	Angel Wing	38	_천사의머리띠	1	1	0	0
+2282	Halo	69	_영혼고리	1	1	0	0
+2252	Wizard Hat	36	_위저드햇	1	1	0	0
+5011	Aerial	97	_안테나	1	1	0	0
+5019	Corsair	105	_커세어	1	1	0	0
+2291	Masquerade	78	_나비가면	1	1	1	0
+2268	Pipe	55	_파이프담배	1	1	0	0
+2217	Biretta	11	_비레타	1	1	0	0
+2253	Sunflower	37	_장식용해바라기	1	1	1	0
+2274	Ghost Bandana	61	_망자의머리띠	1	1	0	0
+2286	Elven Ears	73	_요정의귀	1	1	0	0
+2227	Cap	14	_캡	1	1	0	0
+2297	Goblin Mask	84	_고블린족가면	1	1	0	0
+5010	Indian Fillet	96	_원주민머리띠	1	1	0	0
+2275	Red Bandana	62	_반다나	1	1	0	0
+5088	Surprised Mask	172	_고블린가면2호	1	1	0	0
+5087	Poker Face	171	_고블린가면1호	1	1	0	0
+2263	Zorro Masque	50	_의적안대	1	1	0	0
+5089	Annoyed Mask	173	_고블린가면3호	1	1	0	0
+2279	Bomb Wick	66	_심지	1	1	0	0
+5017	Bone Helm	103	_본헬름	1	1	0	0
+2294	Stellar	81	_스타더스트	1	1	0	0
+5141	Marionette Doll	212	_마리오넷모자	1	1	0	0
+2225	Goggles	1	_고글	1	1	1	0
+5009	Safety Helmet	95	_안전모	1	1	1	0
+2224	Goggles	1	_고글	1	1	1	0
+2234	Tiara	19	_티아라	1	1	0	0
+5005	Gas Mask	91	_가스마스크	1	1	0	0
+2299	Orc Helm	86	_오크족헬름	1	1	0	0
+5002	Jewel Crown	88	_쥬얼크라운	1	1	0	0
+2288	Mr. Scream	75	_스크래치마스크	1	1	0	0
+2266	Iron Cain	53	_아이언케인	1	1	0	0
+2276	Angled Glasses	63	_도끼눈	1	1	1	0
+2277	Nurse Cap	64	_간호모	1	1	0	0
+2265	Gangster Mask	52	_시위용마스크	1	1	0	0
+5046	Bongun Hat	139	_본건모자	1	1	0	0
+5007	Grand Circlet	93	_로드서클릿	1	1	0	0
+2206	Wedding Veil	44	_면사포	1	1	1	0
+5035	Poring Hat	120	_포링모자	1	1	0	0
+5030	Panda Hat	115	_팬더곰모자	1	1	0	0
+2251	Monk Hat	35	_성직자의모자	1	1	0	0
+5037	Nut Shell	122	_열매껍질	1	1	1	0
+2229	Helm	40	_헬름	1	1	0	0
+5162	Bone Helm	103	_본헬름	1	1	0	0
+5093	Coif	177	_수녀모자	1	1	0	0
+5085	Small Ribbons	169	_양쪽귀밑리본	1	1	0	0
+2272	Stop Post	59	_정지표지판	1	1	0	0
+5012	Ph.D Hat	98	_학사모	1	1	0	0
+5118	Puppy Headband	199	_강아지귀	1	1	0	0
+2255	Evil Wing	39	_악마의머리띠	1	1	0	0
+5045	Magician Hat	130	_마술사의모자	1	1	0	0
+5090	Goblin Leader Mask	174	_고블린가면4호	1	1	0	0
+5113	Angry Snarl	194	_분노입	1	1	0	0
+5008	Puppy Love	94	_풋사랑	1	1	0	0
+2226	Cap	14	_캡	1	1	1	0
+5066	Succubus Horn	150	_서큐버스뿔	1	1	0	0
+5072	Incubus Horn	156	_인큐버스뿔	1	1	0	0
+5111	Galapago Cap	192	_오리모자	1	1	0	0
+5096	Assassin Mask	180	_어새신마스크	1	1	0	0
+5116	Banana Hat	197	_바나나모자	1	1	0	0
+2296	Binoculars	83	_망원경	1	1	0	0
+2231	Gemmed Sallet	0		0	0	0	0
+5104	Dark Blinder	187	_검은눈가리개	1	1	0	0
+5119	Super Novice Hat	193	_슈노모자	1	1	0	0
+5042	Bao Bao	127	_머리포자기	1	1	0	0
+5120	Bucket Hat	195	_벙거지모자	1	1	0	0
+2210	Hair Band	9	_머리띠	1	1	0	0
+5128	Goibne's Helm	258	_게브네이투구	1	1	0	0
+5122	Magni's Cap	250	_메긴캡	1	1	0	0
+5126	Morpheus's Hood	256	_모르피셔스두건	1	1	0	0
+5127	Morrigane's Helm	257	_모리아네헬름	1	1	0	0
+5124	Fricca's Circlet	251	_프리카서클릿	1	1	0	0
+5172	Beret	226	_베레모	1	1	0	0
+5123	Ulle's Cap	254	_울캡	1	1	0	0
+2208	Ribbon	17	_리본	1	1	0	0
+5808	Dark Bacilium	364	_다크바실리움	1	1	0	0
+5399	Mandragora Cap	402	_만드라고라캡	1	1	0	0
+5398	Bone Head	401	_본헤드	1	1	0	0
+2243	Geek Glasses	27	_스핀글래스	1	1	0	0
+2203	Glasses	3	_글래스	1	1	0	0
+2201	Sunglasses	12	_선글래스	1	1	0	0
+2205	Diver Goggles	10	_물안경	1	1	0	0
+2228	Helm	40	_헬름	1	1	1	0
+5114	Bucket Hat	195	_벙거지모자	1	1	0	0
+2218	Flu Mask	8	_마스크	1	1	0	0
+2230	Gemmed Sallet	0		0	0	0	0
+2232	Circlet	18	_서클릿	1	1	0	0
+5112	Super Novice Hat	193	_슈노모자	1	1	0	0
+2212	Eye Patch	13	_안대	1	1	0	0
+2242	Purple Glasses	26	_고급선글래스	1	1	0	0
+2216	Biretta	11	_비레타	1	1	1	0
+5092	Coif	176	_수녀모자	1	1	1	0
+2239	Monocle	23	_외눈안경	1	1	1	0
+2222	Turban	7	_둥근모자	1	1	0	0
+2202	Sunglasses	12	_선글래스	1	1	0	0
+2204	Glasses	3	_글래스	1	1	0	0
+2214	Bunny Band	15	_토끼머리띠	1	1	0	0
+2215	Flower Band	5	_꽃머리띠	1	1	0	0
+2219	Flu Mask	8	_마스크	1	1	0	0
+2223	Turban	7	_둥근모자	1	1	0	0
+2236	Santa Hat	20	_산타모자	1	1	0	0
+2237	Bandit Beard	21	_턱수염	1	1	0	0
+2240	Beard	24	_수염	1	1	0	0
+2260	Mini Glasses	47	_미니글래스	1	1	0	0
+2261	Army Cap	48	_프론테라군모	1	1	0	0
+2271	Jack be Dandy	58	_머리안경	1	1	0	0
+2273	Doctor Band	60	_의사머리띠	1	1	0	0
+2278	Mr. Smile	65	_스마일	1	1	0	0
+2280	Sakkat	67	_삿갓	1	1	0	0
+2281	Opera Masque	68	_오페라가면	1	1	0	0
+2283	Ear Muffs	70	_귀마개	1	1	0	0
+2284	Antlers	71	_사슴뿔	1	1	0	0
+2290	Funeral Hat	77	_장례건	1	1	0	0
+2292	Welding Mask	79	_용접마스크	1	1	0	0
+2293	Pretend Murdered	80	_연극소도구	1	1	0	0
+2295	Blinker	82	_눈가리개	1	1	0	0
+2686	Elven Ears	73	_요정의귀	1	1	0	0
+2687	Steel Flower	56	_꽃잎	1	1	0	0
+5001	Headset	87	_헤드폰	1	1	0	0
+5003	Joker Jester	89	_광대모자	1	1	0	0
+5004	Oxygen Mask	90	_산소마스크	1	1	0	0
+5006	Machoman's Glasses	92	_하트파운데이션	1	1	0	0
+5013	Lord Kaho's Horn	99	_로드카호의뿔	1	1	0	0
+5016	Boy's Cap	102	_학생모	1	1	0	0
+5018	Feather Bonnet	104	_깃털모자	1	1	0	0
+5020	Kafra Band	106	_카프라의머리띠	1	1	0	0
+5021	Grief for Greed	107	_돈잃은자의마음	1	1	0	0
+5022	Hat of the Sun God	138	_태양신의모자	1	1	0	0
+5023	Parcel Hat	108	_보따리모	1	1	0	0
+5024	Cake Hat	109	_케이크모자	1	1	0	0
+5025	Helm of Angel	110	_천사의투구	1	1	0	0
+5026	Chef Hat	111	_요리사의모자	1	1	0	0
+5027	Mage Hat	112	_마법사의모자	1	1	0	0
+5028	Candle	113	_촛불	1	1	0	0
+5029	Spore Hat	114	_스포아모자	1	1	0	0
+5031	Mine Hat	116	_광산헬멧	1	1	0	0
+5032	Sunday Hat	117	_나들이모자	1	1	0	0
+5033	Raccoon Hat	118	_너구리모자	1	1	0	0
+5034	Bulb Band	119	_전구머리띠	1	1	0	0
+5036	Cross Hat	121	_십자머리띠	1	1	0	0
+5038	Deviruchi Hat	123	_새끼악마모자	1	1	0	0
+5039	Rainbow Eggshell	124	_알록달록알껍질	1	1	0	0
+5040	Blush	125	_발그레	1	1	0	0
+5041	Heart Hairpin	126	_하트머리핀	1	1	0	0
+5043	Opera Phantom Mask	128	_오페라유령가면	1	1	0	0
+5044	Evil Wing Ears	129	_악마의날개	1	1	0	0
+5047	Fashionable Glasses	131	_패션선글래스	1	1	0	0
+5048	Cresent Hairpin	132	_초승달머리핀	1	1	0	0
+5049	Striped Hairband	133	_줄무늬머리띠	1	1	0	0
+5050	Wonder Nutshell	134	_신비한열매껍질	1	1	0	0
+5051	Pussy Cat Bell	135	_고양이방울	1	1	0	0
+5052	Blue Hairband	136	_청색머리띠	1	1	0	0
+5054	Assassin Mask	180	_어새신마스크	1	1	0	0
+5055	Novice False Eggshell	101	_장식용알껍질	1	1	0	0
+5056	Fruit of Love	140	_사랑의열매	1	1	0	0
+5057	Black Cat Ears	141	_검은고양이귀	1	1	0	0
+5058	Drooping Cat	142	_늘어진고양이	1	1	0	0
+5059	Teddybear Hat	143	_곰돌이모자	1	1	0	0
+5060	Party Hat	144	_꼬깔모자	1	1	0	0
+5061	Flower Hairpin	145	_꽃머리핀	1	1	0	0
+5062	Straw Hat	146	_밀짚모자	1	1	0	0
+5063	Giant Band Aid	147	_반창고	1	1	0	0
+5064	Smokie Leaf	148	_나뭇잎투구	1	1	0	0
+5065	Blue Fish	149	_생선모자	1	1	0	0
+5067	Sombrero	151	_솜브레로	1	1	0	0
+5068	Evil Wing Ears	152	_악마날개귀	1	1	0	0
+5069	Kitsune Mask	153	_여우가면	1	1	0	0
+5070	Hot-blooded Headband	154	_열혈머리띠	1	1	0	0
+5071	Indian Headband	155	_인디안머리띠	1	1	0	0
+5073	Model Training Hat	157	_자세교정모자	1	1	0	0
+5074	Angel Wing Ears	158	_천사날개귀	1	1	0	0
+5075	Cowboy Hat	159	_카우보이모자	1	1	0	0
+5076	Beanie	160	_털모자	1	1	0	0
+5077	Tulip Hairpin	161	_튤립머리핀	1	1	0	0
+5078	Sea-Otter Hat	162	_해달모자	1	1	0	0
+5079	X Hairpin	163	_X자머리핀	1	1	0	0
+5080	Crown of Ancient Queen	164	_여왕의투구	1	1	0	0
+5081	Crown of Mistress	165	_미스트레스왕관	1	1	0	0
+5082	Decorative Mushroom	166	_버섯머리띠	1	1	0	0
+5083	Red Ribbon	167	_빨간테일리본	1	1	0	0
+5084	Lazy Smokie	168	_귀찮은너구리	1	1	0	0
+5086	Alarm Mask	170	_알람가면	1	1	0	0
+5091	Decorative Golden Bell	175	_대형금방울	1	1	0	0
+5094	Helmet of Orc Hero	178	_오크히어로투구	1	1	0	0
+5097	Holiday Hat	144	_꼬깔모자	1	1	0	0
+5098	Tiger Mask	181	_타이거마스크	1	1	0	0
+5099	Neko Mimi	182	_고양이모자	1	1	0	0
+5100	Sales Banner	183	_세일표지판	1	1	0	0
+5101	Takius's Blindfold	184	_타키우스눈가리개	1	1	0	0
+5102	Blank Eyes	185	_배틀온라인	1	1	0	0
+5103	Sunflower Hairpin	186	_해바라기핀	1	1	0	0
+5105	2nd Anniversary Hat	109	_케이크모자	1	1	0	0
+5106	2nd Anniversary Hat	144	_꼬깔모자	1	1	0	0
+5107	Crunch Toast	188	_토스트	1	1	0	0
+5108	Renown Detective's Cap	189	_탐정모자	1	1	0	0
+5109	Red Bonnet	190	_차양모자	1	1	0	0
+5110	Baby Pacifier	191	_젖꼭지	1	1	0	0
+5115	Winter Hat	196	_방한모자	1	1	0	0
+5117	Mystic Rose	198	_미스틱로즈	1	1	0	0
+5121	Zealotus Mask	200	_지르타스가면	1	1	0	0
+5129	Bird Nest	201	_새둥지	1	1	0	0
+5130	Lion Mask	202	_라이온마스크	1	1	0	0
+5131	Close Helmet	203	_클로스헬멧	1	1	0	0
+5132	Angeling Hat	204	_엔젤링모자	1	1	0	0
+5133	Sheep Hat	205	_양모자	1	1	0	0
+5134	Pumpkin-Head	206	_호박모자	1	1	0	0
+5135	Cyclop's Eye	207	_사이클롭스아이	1	1	0	0
+5136	Antonio's Santa Hat	20	_산타모자	1	1	0	0
+5137	Alice Doll	208	_엘리스모자	1	1	0	0
+5138	Magic Eyes	209	_매직아이즈	1	1	0	0
+5139	Hibiscus	210	_부용	1	1	0	0
+5140	Charming Ribbon	211	_예쁜리본	1	1	0	0
+5142	Crescent Helm	213	_초승달투구	1	1	0	0
+5143	Kabuki Mask	214	_가부키가면	1	1	0	0
+5144	Gambler Hat	16	_햇	1	1	0	0
+5145	Carnival Joker Jester	89	_광대모자	1	1	0	0
+5146	Elephant Hat	215	_코끼리모자	1	1	0	0
+5147	Baseball Cap	216	_야구모자	1	1	0	0
+5148	Phrygian Cap	217	_국경일모자	1	1	0	0
+5149	Silver Tiara	218	_실버티아라	1	1	0	0
+5150	Joker Jester	219	_광대모자_	1	1	0	0
+5151	Note Headphones	220	_음표헤드폰	1	1	0	0
+5152	Chinese Crown	221	_봉관	1	1	0	0
+5153	Angeling Hairpin	222	_엔젤링핀	1	1	0	0
+5154	Father's Sunglasses	12	_선글래스	1	1	0	0
+5155	Father's White Moustach	25	_흰수염	1	1	0	0
+5156	Father's Mask	8	_마스크	1	1	0	0
+5157	Orc Helm	86	_오크족헬름	1	1	0	0
+5158	Monk Hat	35	_성직자의모자	1	1	0	0
+5159	Golden Gear	30	_골든헤드기어	1	1	0	0
+5161	Spiky Band	43	_샤프헤드기어	1	1	0	0
+5163	Corsair	105	_커세어	1	1	0	0
+5164	Tiara	19	_티아라	1	1	0	0
+5165	Crown	45	_크라운	1	1	0	0
+5166	Sphinx Hat	137	_스핑크스모자	1	1	0	0
+5167	Munak Hat	51	_무낙모자	1	1	0	0
+5168	Bongun Hat	139	_본건모자	1	1	0	0
+5169	Bride Mask	223	_각시탈	1	1	0	0
+5170	Feather Beret	224	_깃털베레모	1	1	0	0
+5171	Valkyrie Helm	225	_발키리투구	1	1	0	0
+5173	Magistrate Hat	227	_사또모자	1	1	0	0
+5174	Ayam	228	_아얌	1	1	0	0
+5175	Censor Bar	229	_익명요청	1	1	0	0
+5176	Hahoe Mask	230	_하회탈	1	1	0	0
+5177	Mythical Lion Mask	231	_사자탈	1	1	0	0
+5178	Candle	113	_촛불	1	1	0	0
+5179	Golden Tiara	232	_골드티아라	1	1	0	0
+5180	France Holiday Hat	217	_국경일모자	1	1	0	0
+5181	Helm of Darkness	233	_암흑의투구	1	1	0	0
+5182	Puppy Hat	234	_강아지모자	1	1	0	0
+5183	Bird Nest Hat	235	_새둥지모자	1	1	0	0
+5184	Captain's Hat	236	_선장의모자	1	1	0	0
+5185	Laurel Wreath	237	_월계수관	1	1	0	0
+5186	Geographer Band	238	_장식용지오그래퍼	1	1	0	0
+5187	Twin Ribbon	239	_트윈리본	1	1	0	0
+5188	Wandering Minstrel Hat	240	_음유시인모자	1	1	0	0
+5189	Autumn Leaves	241	_낙엽	1	1	0	0
+5190	Independence Memorial H	216	_야구모자	1	1	0	0
+5191	Black Ribbon	242	_리본_검정	1	1	0	0
+5192	Yellow Ribbon	243	_리본_노랑	1	1	0	0
+5193	Green Ribbon	244	_리본_초록	1	1	0	0
+5194	Pink Ribbon	245	_리본_분홍	1	1	0	0
+5195	Red Ribbon	246	_리본_빨강	1	1	0	0
+5196	Orange Ribbon	247	_리본_주홍	1	1	0	0
+5197	White Ribbon	248	_리본_하양	1	1	0	0
+5198	Drooping Bunny	249	_늘어진토끼	1	1	0	0
+5199	Baseball Cap	216	_야구모자	1	1	0	0
+5200	Coppola	252	_코폴라	1	1	0	0
+5201	Party Hat	144	_꼬깔모자	1	1	0	0
+5202	Fantastic Pumpkin-Head	206	_호박모자	1	1	0	0
+5203	Smiling Mask	253	_메롱가면	1	1	0	0
+5204	Rudolph's Nose	49	_광대코	1	1	0	0
+5205	Emperor's Laurel Crown	261	_월계관	1	1	0	0
+5206	Romantic White Flower	259	_하얀꽃잎	1	1	0	0
+5207	Angel Blessing	260	_금색고리	1	1	0	0
+5208	Rideword Hat	262	_라이드워드	1	1	0	0
+5209	Love Dad Cap	263	_노란야구모자	1	1	0	0
+5210	Flapping Angel Wing	264	_비상하는천사	1	1	0	0
+5211	Dress Hat	265	_드레스햇	1	1	0	0
+5212	Satellite Hairband	266	_새틀라이트헤어밴드	1	1	0	0
+5213	Sheila Hairnet	267	_검은토끼머리띠	1	1	0	0
+5214	Moonlight Flower Hat	268	_월야화모자	1	1	0	0
+5215	Evolved Angel Wing	38	_천사의머리띠	1	1	0	0
+5216	Evolved Evil Wing	39	_악마의머리띠	1	1	0	0
+5217	Evolved Majestic Goat	41	_마제스틱고우트	1	1	0	0
+5218	Evolved Bunny Band	15	_토끼머리띠	1	1	0	0
+5219	Evolved Drooping Cat	142	_늘어진고양이	1	1	0	0
+5220	Evolved Pipe	55	_파이프담배	1	1	0	0
+5221	Evolved Pair of Red Rib	169	_양쪽귀밑리본	1	1	0	0
+5222	Evolved Blue Fish	149	_생선모자	1	1	0	0
+5223	Evolved Big Golden Bell	175	_대형금방울	1	1	0	0
+5224	Evolved Orc Hero Helm	178	_오크히어로투구	1	1	0	0
+5225	Parade Hat	269	_마칭햇	1	1	0	0
+5226	Mini Propeller	270	_프로펠라_	1	1	0	0
+5227	Red Deviruchi Hat	271	_빨강새끼악마모자	1	1	0	0
+5228	Gray Deviruchi Hat	272	_흰색새끼악마모자	1	1	0	0
+5229	Brown Deviruchi Hat	273	_회색새끼악마모자	1	1	0	0
+5230	Gray Drooping Cat	274	_흰색늘어진고양이	1	1	0	0
+5231	Brown Drooping Cat	275	_회색늘어진고양이	1	1	0	0
+5232	Pink Drooping Cat	276	_분홍늘어진고양이	1	1	0	0
+5233	Blue Drooping Cat	277	_파랑늘어진고양이	1	1	0	0
+5234	Yellow Drooping Cat	278	_노랑늘어진고양이	1	1	0	0
+5235	Brown Beanie	279	_회색털모자	1	1	0	0
+5236	Blue Beanie	280	_파랑털모자	1	1	0	0
+5237	Pink Beanie	281	_분홍털모자	1	1	0	0
+5238	Red Mage Hat	282	_빨강마법사의모자	1	1	0	0
+5239	Gray Mage Hat	283	_흰색마법사의모자	1	1	0	0
+5240	Brown Mage Hat	284	_회색마법사의모자	1	1	0	0
+5241	Blue Mage Hat	285	_파랑마법사의모자	1	1	0	0
+5242	Yellow Mage Hat	286	_노랑마법사의모자	1	1	0	0
+5243	Shafka	287	_귀마개모자	1	1	0	0
+5244	Elven Blindfold	288	_눈가리개	1	1	0	0
+5245	Elven Sunglasses	289	_선글래스	1	1	0	0
+5246	Angelic Helm	290	_천사의머리띠	1	1	0	0
+5247	Satanic Helm	291	_악마의머리띠	1	1	0	0
+5248	Robotic Blindfold	292	_요정의귀	1	1	0	0
+5249	Human Blindfold	293	_요정의귀	1	1	0	0
+5250	Robotic Ears	294	_요정의귀	1	1	0	0
+5251	Round Ears	295	_요정의귀	1	1	0	0
+5252	Drooping Ninetail	296	_늘어진구미호	1	1	0	0
+5253	Lif Doll Hat	297	_리프인형모자	1	1	0	0
+5254	Deviling Hat	298	_데빌링모자	1	1	0	0
+5255	Triple Poring Hat	299	_포링겹모자	1	1	0	0
+5256	Valkyrie Feather Band	300	_발키리깃털모자	1	1	0	0
+5257	Soul Ring	301	_소울리스윙	1	1	0	0
+5258	Afro Wig	302	_아프로가발	1	1	0	0
+5259	Elephant Hat	215	_코끼리모자	1	1	0	0
+5260	Cookie Hat	217	_국경일모자	1	1	0	0
+5261	Silver Tiara	218	_실버티아라	1	1	0	0
+5262	Golden Tiara	232	_골드티아라	1	1	0	0
+5263	Pagdayaw	303	_아티아티모자	1	1	0	0
+5264	Australian Flag Hat	304	_호주국기모자	1	1	0	0
+5265	Apple of Archer	72	_명사수의사과	1	1	0	0
+5266	Bunny Band	15	_토끼머리띠	1	1	0	0
+5267	Sakkat	67	_삿갓	1	1	0	0
+5268	Grand Circlet	93	_로드서클릿	1	1	0	0
+5269	Flapping Angel Wing	264	_비상하는천사	1	1	0	0
+5270	Autumn Leaves	241	_낙엽	1	1	0	0
+5271	Phoenix Crown	221	_봉관	1	1	0	0
+5272	Tongue Mask	253	_메롱가면	1	1	0	0
+5273	Happy Wig	305	_행복한가발	1	1	0	0
+5274	Shiny Wig	306	_눈부신가발	1	1	0	0
+5275	Marvelous Wig	307	_놀라운가발	1	1	0	0
+5276	Fantastic Wig	308	_환상적인가발	1	1	0	0
+5277	Yellow Bandana	309	_노란색두건	1	1	0	0
+5278	Yellow Ribbon	310	_노란색리본	1	1	0	0
+5279	Refined Drooping Cat	142	_늘어진고양이	1	1	0	0
+5280	Baphomet Horns	41	_마제스틱고우트	1	1	0	0
+5281	Refined Deviruchi Hat	123	_새끼악마모자	1	1	0	0
+5282	Europe Baseball Cap	216	_야구모자	1	1	0	0
+5283	Chick Hat	311	_병아리모자	1	1	0	0
+5284	Water Lily Crown	312	_수련왕관	1	1	0	0
+5285	Vane Hairpin	313	_풍차비녀	1	1	0	0
+5286	Pecopeco Hairband	314	_페코페코머리띠	1	1	0	0
+5287	Vacation Hat	315	_바캉스모자	1	1	0	0
+5288	Red Glasses	316	_빨간안경	1	1	0	0
+5289	Vanilmirth Hat	317	_바닐미르스모자	1	1	0	0
+5290	Drooping Bunny	249	_늘어진토끼	1	1	0	0
+5291	Kettle Hat	318	_주전자모자	1	1	0	0
+5292	Dragon Skull	319	_용의해골	1	1	0	0
+5293	Ramen Hat	320	_라면모자	1	1	0	0
+5294	Whisper Mask	321	_위스퍼마스크	1	1	0	0
+5295	Golden Bandana	138	_태양신의모자	1	1	0	0
+5296	Drooping Nine Tail	296	_늘어진구미호	1	1	0	0
+5297	Soul Wing	301	_소울리스윙	1	1	0	0
+5298	Dokebi's Wig	307	_놀라운가발	1	1	0	0
+5299	Pagdayaw	303	_아티아티모자	1	1	0	0
+5300	Bullock Helm	322	_뿔투구모자	1	1	0	0
+5301	Victory Hairband	323	_러시아리본	0	0	0	0
+5302	Flower Lily	324	_연꽃모자	1	1	0	0
+5303	Flower Crown	325	_화관	1	1	0	0
+5304	Cap Of Blindness	326	_맹목모	1	1	0	0
+5305	Pirate Dagger	327	_해적의대거	1	1	0	0
+5306	Freya's Crown	328	_프레이야의크라운	0	0	0	0
+5307	Carmen Miranda's Hat	329	_열대과일모자	1	1	0	0
+5308	Brazil National Flag Ha	330	_브라질국기모자	0	0	0	0
+5309	Wool Mask	331	_모히칸	1	1	0	0
+5310	Shining Electric Bulb H	332	_반짝전구머리띠	0	0	0	0
+5311	Large Hisbiscus	333	_큰하이비스커스	0	0	0	0
+5312	Ayothaya King's Hat	334	_아요타야모자	1	1	0	0
+5313	Diadem	335	_다이아뎀	1	1	0	0
+5314	Hockey Mask	336	_하키마스크	1	1	0	0
+5315	Observer	337	_옵저버	1	1	0	0
+5316	Umbrella Hat	338	_우산모자	0	0	0	0
+5317	Fisherman's Hat	339	_어부의모자	0	0	0	0
+5318	Poring Party Hat	340	_포링파티모자	1	1	0	0
+5319	Hello Mother Hat	341	_파란엔젤링모자	1	1	0	0
+5320	Champion Wreath	261	_월계관	1	1	0	0
+5321	Bandana Merah Putih	342	_인도네시아헤어밴드	0	0	0	0
+5322	Kerchief	343	_스카프	0	0	0	0
+5323	Misstrance Crown	165	_미스트레스왕관	1	1	0	0
+5324	Little Angel Doll	344	_리틀엔젤돌	1	1	0	0
+5325	Robo Eye	345	_로보아이	1	1	0	0
+5326	Masquerade C	78	_나비가면	1	1	0	0
+5327	Refined Helmet of Orc H	178	_오크히어로투구	1	1	0	0
+5328	Evil Wing Ears C	152	_악마날개귀	1	1	0	0
+5329	Dark Blindfold C	187	_검은눈가리개	1	1	0	0
+5330	kRO Drooping Kitty C	142	_늘어진고양이	1	1	0	0
+5331	Corsair C	105	_커세어	1	1	0	0
+5332	Loki Mask	346	_로키마스크	1	1	0	0
+5333	Radio Antenna	347	_전파안테나	1	1	0	0
+5334	Flapping Angeling	348	_날고싶은엔젤링	1	1	0	0
+5335	Jumping Poring	349	_폴짝이는포링	1	1	0	0
+5336	Guildsman Recruiter Hat	350	_길드원모집모자	1	1	0	0
+5337	Party Recruiter Hat	351	_파티구함모자	1	1	0	0
+5338	Bf Recruiter Hat	352	_남친구함모자	1	1	0	0
+5339	Friend Recruiter Hat	353	_친구구함모자	1	1	0	0
+5340	Defolty Doll Hat	354	_디포르테인형모자	1	1	0	0
+5341	Glaris Doll Hat	355	_글라리스인형모자	1	1	0	0
+5342	Sorin Doll Hat	356	_소린인형모자	1	1	0	0
+5343	Telling Doll Hat	357	_테일링인형모자	1	1	0	0
+5344	Bennit Doll Hat	358	_비닛인형모자	1	1	0	0
+5345	W Doll Hat	359	_더블류인형모자	1	1	0	0
+5346	Gf Recruiter Hat	360	_여친구함모자	1	1	0	0
+5347	Ph.D Hat	98	_학사모	1	1	0	0
+5348	Big Ribbon	28	_왕리본	1	1	0	0
+5349	Boy's Cap	102	_학생모	1	1	0	0
+5350	Pirate Bandana	74	_해적두건	1	1	0	0
+5351	Sunflower	37	_장식용해바라기	1	1	0	0
+5352	Poporing Cap	361	_포포링모자	1	1	0	0
+5353	Hat of the Sun God	138	_태양신의모자	1	1	0	0
+5354	Muslim Hat M	362	_무슬림남자모	1	1	0	0
+5355	Selendang	363	_무슬림여자모	1	1	0	0
+5356	Festival Pumpkin Hat	206	_호박모자	1	1	0	0
+5357	Wings Of Victory	365	_승리의날개	1	1	0	0
+5358	Peco Ears	366	_페코페코날개귀	0	0	0	0
+5359	Ship Captain Hat	367	_선장모자	1	1	0	0
+5360	Hyuke's Black Cat Ears	368	_휘케바인의귀	1	1	0	0
+5361	Gangster Scarf	369	_갱스카프	1	1	0	0
+5362	Ninja Scroll	370	_닌자의두루마리	1	1	0	0
+5363	Helm Of Abyss	371	_심연의투구	1	1	0	0
+5364	Evil Snake Lord Hat	372	_흑사왕의모자	1	1	0	0
+5365	Magnolia Hat	373	_계란후라이	1	1	0	0
+5366	Love Dad Bandana	374	_왕의모자	0	0	0	0
+5367	Hyegun Hat	375	_혜군모자	1	1	0	0
+5368	White Wing	38	_천사의머리띠	1	1	0	0
+5369	Dark Wing	39	_악마의머리띠	1	1	0	0
+5370	Orchid Hairband	376	_난초머리띠	1	1	0	0
+5371	Judge Hat	377	_판관모자	1	1	0	0
+5372	Koneko Hat	378	_늘어진하얀고양이	1	1	0	0
+5373	Dark Randgris Helm	379	_다크네스헬름	1	1	0	0
+5374	Gigantic Majestic Goat	380	_대형마제스틱고우트	1	1	0	0
+5375	Orc Hero Headdress	381	_대형오크히어로투구	1	1	0	0
+5376	Flying Evil Wing	382	_사타닉체인	0	0	0	0
+5377	Gentleman's Pipe	383	_앤티크담뱃대	1	1	0	0
+5378	Bunny Top Hat	384	_토끼귀모자	1	1	0	0
+5379	Tam	385	_벌룬햇	1	1	0	0
+5380	Fish Head Hat	386	_물고기머리모자	1	1	0	0
+5381	Santa Poring Hat	387	_산타포링모자	1	1	0	0
+5382	Bell Ribbon	388	_방울리본	1	1	0	0
+5383	Hunter's Cap	389	_헌팅캡	1	1	0	0
+5384	Twin Pompom By JB	390	_양갈래산타모자	1	1	0	0
+5385	Yoyo Hat	391	_요요모자	0	0	0	0
+5386	Ayam	228	_아얌	1	1	0	0
+5387	Neko Mimi Kafra	392	_네코미미카프라	1	1	0	0
+5388	Snake Head Hat	393	_뱀머리모자	0	0	0	0
+5389	Angel Spirit	394	_천사의유령	1	1	0	0
+5390	Frozen Twin Pompom	395	_파란양갈래산타모자	1	1	0	0
+5391	Toast	188	_토스트	1	1	0	0
+5392	Luoyang NewYear Hat	396	_뤄양의설날모자	0	0	0	0
+5393	Love Valentine's Hat	397	_발렌타인모자	1	1	0	0
+5394	Bubblegum	0		0	0	0	0
+5395	Striped Hat	398	_티라야보넷	1	1	0	0
+5396	Jasper Crest	399	_재스퍼크레스트	1	1	0	0
+5397	Scuba Gear	400	_스쿠버마스크	1	1	0	0
+5400	Fox Hat	403	_여우모자	1	1	0	0
+5401	Black Frame Glasses	404	_검은뿔테안경	1	1	0	0
+5402	Mischievous Fairy	405	_장난꾸러기요정	0	0	0	0
+5403	Fish In Mouth	406	_입에문물고기	1	1	0	0
+5404	Blue Ribbon	407	_블루리본	1	1	0	0
+5405	Filir Hat	408	_필리르모자	1	1	0	0
+5406	Academy Freshman Hat	409	_아카데미신입생모자	0	0	0	0
+5407	Academy Completion Hat	410	_아카데미1수료모자	0	0	0	0
+5408	Old Bandana	6	_두건	1	1	0	0
+5409	Purple Cowboy Hat	411	_신카우보이모자	1	1	0	0
+5410	Brown Paperbag Hat	412	_빵봉투2	0	0	0	0
+5411	White Snake Hat	413	_하얀뱀모자	1	1	0	0
+5412	Sweet Candy	414	_달콤한사탕	1	1	0	0
+5413	Pop Corn Hat	415	_팝콘모자	1	1	0	0
+5414	Camp Fire Hat	416	_캠프파이어모자	0	0	0	0
+5415	Poring Cake Hat	417	_포링케이크모자	1	1	0	0
+5416	Beer Hat	418	_맥주모자	0	0	0	0
+5417	Crown Parrots	419	_왕관앵무	0	0	0	0
+5418	Legionnaire Hat	420	_병정모자	1	0	0	0
+5419	Leaves Of Grass	57	_풀잎	1	1	0	0
+5420	Mask Of Ifrit	421	_이프리트가면	1	1	0	0
+5421	Ears Of Ifrit	422	_이프리트의귀	1	1	0	0
+5422	Linguistic Book Hat	423	_문자책모자	0	0	0	0
+5423	I Love China	424	_알럽차이나모자	0	0	0	0
+5424	Fanta Orange Can Hat	425	_환타오렌지캔	0	0	0	0
+5425	Fanta Grape Can Hat	426	_환타그레이프캔	0	0	0	0
+5426	Karada Meguricha Hat	427	_카라다메구리차모자	0	0	0	0
+5427	Black Tea Kochakaden Ha	428	_홍차화전모자	0	0	0	0
+5428	RWC Anniversary Bread E	429	_빵봉투1	1	1	0	0
+5429	Bogy Cap	430	_도깨비모자	0	0	0	0
+5430	Torch Cap	431	_성화관	0	0	0	0
+5431	Chicken Hat	432	_꼬꼬댁모자	1	1	0	0
+5432	bRO 4th Anniversary Hat	433	_브라질4주년모자	0	0	0	0
+5433	Golden Laurel	434	_황금월계수	0	0	0	0
+5435	Red Minstrel Hat	436	_코카콜라모자	1	1	0	0
+5436	Bride's Corolla	437	_신부의화관	1	1	0	0
+5437	Fairy Flower	438	_선녀의꽃	1	1	0	0
+5438	Cute Green Ribbon	439	_머리끈_녹색	1	1	0	0
+5439	Cute Red Ribbon	440	_머리끈_빨강	1	1	0	0
+5440	Cute Blue Ribbon	441	_머리끈_파랑	1	1	0	0
+5441	Cute White Ribbon	442	_머리끈_하양	1	1	0	0
+5442	Necktie	443	_넥타이	1	1	0	0
+5443	Statue Of Baby Angel	444	_아기천사상	1	1	0	0
+5444	Hair Brush	445	_머리빗	1	1	0	0
+5445	Candy Cane In Mouth	446	_입에무는막대사탕	1	1	0	0
+5446	Catfoot Hairpin	447	_고양이발머리핀	1	1	0	0
+5447	Frog Hat	448	_개구리모자	1	1	0	0
+5448	Soloplay Box1	449	_혼자놀기상자1	1	1	0	0
+5449	Soloplay Box2	450	_혼자놀기상자2	1	1	0	0
+5450	Solar Hat	451	_태양모자	0	0	0	0
+5451	RWC 2008 Dragon Helm Go	452	_용투구_금	1	1	0	0
+5452	RWC 2008 Dragon Helm Si	453	_용투구_은	1	1	0	0
+5453	RWC 2008 Dragon Helm Co	454	_용투구_동	1	1	0	0
+5454	Puppy Hat	234	_강아지모자	1	1	0	0
+5455	Decorative Geographer	238	_장식용지오그래퍼	1	1	0	0
+5456	Summer Hat	315	_바캉스모자	1	1	0	0
+5457	Moon Rabbit Hat	455	_옥토끼모자	1	1	0	0
+5458	Pinwheel Hat	456	_바람개비모자	1	1	0	0
+5459	Drooping Bunny	249	_늘어진토끼	1	1	0	0
+5460	Evolved Dragon Skull Ha	457	_진화된용의해골	0	0	0	0
+5461	Evolved Whisper Mask	458	_진화된위스퍼마스크	1	1	0	0
+5462	Spiked Scarf	459	_대못박힌스카프	1	1	0	0
+5463	Rainbow Scarf	460	_무지개스카프	1	1	0	0
+5464	Zaha Doll Hat	461	_자하인형모자	1	1	0	0
+5476	Grand Peco Hairband	473	_그랜드페코의머리띠	1	1	0	0
+5477	Brazilian Flag Hat	474	_브라질국기두건	0	0	0	0
+5478	Classic Hat	475	_클래식햇	0	0	0	0
+5479	Shaman's Hair Decoratio	476	_샤먼의머리장식	1	1	0	0
+5480	Bijofnil Wings	477	_비조프닐날개장식	1	1	0	0
+5481	Hermode Cap	478	_헤르모즈캡	1	1	0	0
+5482	Dark Knight Mask	479	_다크나이트마스크	1	1	0	0
+5483	Odin Mask	480	_오딘마스크	1	1	0	0
+5485	Tiger Face	483	_호랑이얼굴	0	0	0	0
+5486	Anniversary Hat	395	_파란양갈래산타모자	1	1	0	0
+5487	Poring Cake Hat	417	_포링케이크모자	1	1	0	0
+5488	Twin Santa Hat	390	_양갈래산타모자	1	1	0	0
+5489	Love Daddy Hat	484	_러브대디	1	1	0	0
+5490	Anubis Helm	485	_아누비스투구	1	1	0	0
+5491	Bandit Hat	486	_무법자모자	0	0	0	0
+5492	Student Cap	102	_학생모	1	1	0	0
+5493	Ulle's Cap	254	_울캡	1	1	0	0
+5494	Sphinx Hat	137	_스핑크스모자	1	1	0	0
+5495	Power Of Thor	493	_뇌신지력	1	1	0	0
+5496	Dice Hat	494	_주사위모자	0	0	0	0
+5497	King Tiger Doll Hat	495	_호랑이왕인형모자	1	1	0	0
+5498	Wandering Wolf Helm	490	_떠돌이늑대왕투구	1	1	0	0
+5499	Pizza Hat	487	_피자모자	0	0	0	0
+5500	Icecream Hat	488	_아이스크림모자	0	0	0	0
+5501	Pirate's Pride	496	_해적의자존심	0	0	0	0
+5502	Necromancer's Hood	491	_강령술사의두건	1	1	0	0
+5503	Magic Rabit Hat	497	_토끼마술모자	1	1	0	0
+5504	Wedding Weil	489	_5주년기념면사포	0	0	0	0
+5505	Asara Fairy Hat	492	_아사라요정모자	1	1	0	0
+5506	Blue Night Cap	501	_파란파자마모자	1	1	0	0
+5507	Pink Night Cap	502	_핑크파자마모자	1	1	0	0
+5508	Shark Hat	503	_상어모자	1	1	0	0
+5509	Sting hat	504	_스팅모자	1	1	0	0
+5510	Shower Cap	507	_샤워캡	0	0	0	0
+5511	Samambaia	508	_사만바이아	1	1	0	0
+5512	Aquarius Diadem	509	_보병궁보관	1	1	0	0
+5513	Aquarius Crown	510	_보병궁왕관	1	1	0	0
+5514	Pisces Diadem	511	_쌍어궁보관	1	1	0	0
+5515	Pisces Crown	512	_쌍어궁왕관	1	1	0	0
+5516	hawk Eyes	23	_외눈안경	1	1	0	0
+5517	Hawk Eyes	23	_외눈안경	1	1	0	0
+5518	Gigantic Majestic Goat	513	_대형마제스틱고우트2	1	1	0	0
+5519	Peacock Feather	514	_공작새깃털	0	0	0	0
+5520	Rabbit Earplugs	515	_토끼귀마개	1	1	0	0
+5521	Angry Mouth	194	_분노입	1	1	0	0
+5522	Fanta Zero Lemon Hat	516	_환타제로레몬모자	0	0	0	0
+5523	Sakura Mist Hat	517	_사쿠라미스트모자	0	0	0	0
+5524	Sakura Milk Tea Hat	518	_사쿠라밀크티모자	0	0	0	0
+5525	Flower Hat	519	_일차화모자	0	0	0	0
+5526	Tanigumi Girl Doll	520	_타니아가씨인형	0	0	0	0
+5527	Lunatic Hat	521	_루나틱모자	1	1	0	0
+5528	Frog King Hat	522	_개구리왕자모자	0	0	0	0
+5529	Satanic Bone Helm	523	_마왕의뼈투구	1	1	0	0
+5530	Raven Cap	524	_까마귀모자	1	1	0	0
+5531	Baby Dragon Hat	525	_아기드래곤	1	1	0	0
+5532	Pirate Dagger	327	_해적의대거	1	1	0	0
+5533	Emperor Wreath	261	_월계관	1	1	0	0
+5535	Side Cap	529	_사이드캡	1	1	0	0
+5536	Spare Card	526	_스페어카드	1	1	0	0
+5537	Kwati Hat	527	_콰티모자	1	1	0	0
+5538	Tucan Hat	528	_투칸모자	1	1	0	0
+5539	Jaguar Hat	530	_재규어모자	1	1	0	0
+5540	Freyja SCirclet7	18	_서클릿	1	1	0	0
+5541	Freyja SCirclet30	18	_서클릿	1	1	0	0
+5542	Freyja SCirclet60	18	_서클릿	1	1	0	0
+5543	Freyja SCirclet90	18	_서클릿	1	1	0	0
+5544	Time Keeper Hat	240	_음유시인모자	1	1	0	0
+5545	Aries Diadem	531	_백양궁보관	1	1	0	0
+5546	Aries Crown	532	_백양궁왕관	1	1	0	0
+5547	RJC Katusa Flower	533	_RJC카츄사	1	1	0	0
+5548	Scarlet Rose	534	_진홍의장미	1	1	0	0
+5549	Taurus Diadem	535	_금우궁보관	1	1	0	0
+5550	Taurus Crown	536	_금우궁왕관	1	1	0	0
+5552	Festival Grand Circlet	93	_로드서클릿	1	1	0	0
+5553	Festival Bunny Band	15	_토끼머리띠	1	1	0	0
+5554	Octopus Hat	538	_문어모자	1	1	0	0
+5555	Leaf Cat Hat	539	_리프캣모자	1	1	0	0
+5556	Seal Hat	540	_퍼씰모자	1	1	0	0
+5557	Wild Rose Hat	541	_와일드로즈모자	1	1	0	0
+5558	Luxury Hat	542	_사치의모자	0	0	0	0
+5559	Piece Of White Cloth	543	_무슬림여자모	1	1	0	0
+5560	Bullock Helm	322	_뿔투구모자	1	1	0	0
+5561	Magic Rabbit Hat	497	_토끼마술모자	1	1	0	0
+5562	Luxurious Wedding Veil	489	_5주년기념면사포	0	0	0	0
+5564	Crown of Deceit	544	_사기의왕관	0	0	0	0
+5565	Dragon Arhat Mask	545	_항룡나한가면	1	1	0	0
+5566	Tiger Arhat Mask	546	_복호나한가면	1	1	0	0
+5567	Bright Fury	548	_광휘의격노	1	1	0	0
+5568	Rabbit Bonnet	549	_토끼보닛	1	1	0	0
+5569	Gemini Diadem	550	_쌍자궁보관	1	1	0	0
+5570	Gemini Crown	551	_쌍자궁왕관	1	1	0	0
+5572	Savage Babe Hat	553	_세비지베베모자	1	1	0	0
+5573	Dokebi Horn	554	_도깨비뿔	1	1	0	0
+5574	Well-Chewed Pencil	555	_입에무는연필	1	1	0	0
+5575	Rice Ball Hat	556	_주먹밥모자	1	1	0	0
+5577	Dark Knight Mask	479	_다크나이트마스크	1	1	0	0
+5578	Voyage_Hat	236	_선장의모자	1	1	0	0
+5579	Wanderer's Sakkat	558	_배회하는자의삿갓	1	1	0	0
+5581	Cancer Diadem	560	_거해궁보관	1	1	0	0
+5582	Cancer Crown	561	_거해궁왕관	0	0	0	0
+5583	Eden Team Hat	465	_퍼레이드모자	1	1	0	0
+5584	Majestic Evil Horns	562	_마제스틱데빌혼	1	1	0	0
+5585	Rune Cloth Circlet	564	_룬매듭머리띠	1	1	0	0
+5586	Mosquito Coil	563	_모기향	1	1	0	0
+5587	Mosquito Coil	563	_모기향	1	1	0	0
+5590	Poring Cake Hat	417	_포링케이크모자	1	1	0	0
+5592	Sigrun's Wings	568	_사이그룬의날개	1	1	0	0
+5593	Rabbit Bonnet	549	_토끼보닛	1	1	0	0
+5594	Donut In Mouth	569	_입에문도넛	1	1	0	0
+5596	4Leaf Clover In Mouth	571	_입에문네잎클로버	1	1	0	0
+5597	Bubble Gum In Mouth	572	_입에문풍선껌	1	1	0	0
+5600	Brazil Twin Ribbon	575	_브라질트윈리본	1	1	0	0
+5603	RTC First Place	577	_RTC우승자전용	1	1	0	0
+5604	RTC Second Place	578	_RTC준우승자전용	1	1	0	0
+5605	RTC Third Place	579	_RTC3등전용	1	1	0	0
+5653	Darkness Helm	586	_다크네스헬름	1	1	0	0
+5654	Holy Marching Hat	587	_신성한마칭햇	1	1	0	0
+5658	Imp Hat	589	_임프모자	1	1	0	0
+5659	Sleeper Hat	590	_슬리퍼모자	0	0	0	0
+5660	Gryphon Hat	591	_그리폰모자	1	1	0	0
+5664	Filir's Pinions	595	_필리르의날개	1	1	0	0
+5665	Shaman Hat	596	_무속인의모자	1	1	0	0
+5666	Golden Crown	597	_금관모자	1	1	0	0
+5667	Skull Hood	598	_해골후드	1	1	0	0
+5668	Weird Pumpkin Hat	206	_호박모자	1	1	0	0
+5671	Drooping Morocc Minion	600	_늘어진모로크의현신	1	1	0	0
+5681	Green Ribbon	244	_리본_초록	1	1	0	0
+5682	Triangle Rune Cap	610	_트라이앵글룬캡	1	1	0	0
+5683	Baphomet Horns	41	_마제스틱고우트	1	1	0	0
+5684	Ornate Crown	88	_쥬얼크라운	1	1	0	0
+5685	Army Cap	48	_프론테라군모	1	1	0	0
+5686	Nice Hat Feather	104	_깃털모자	1	1	0	0
+5687	Orc Helm	86	_오크족헬름	1	1	0	0
+5690	Red Wing Hat	613	_프리스트의모자	1	1	0	0
+5691	Sailor's Bandana	542	_사치의모자	0	0	0	0
+5692	Sea Cat Hat	539	_리프캣모자	1	1	0	0
+5738	Snowman Hat	616	_눈사람모자	1	1	0	0
+5741	Eternal Egg Shell	101	_장식용알껍질	1	1	0	0
+5742	Rudolph Santa Hat	619	_루돌프산타모	1	1	0	0
+5770	Splash Hat	349	_폴짝이는포링	1	1	0	0
+5771	Family Hat	109	_케이크모자	1	1	0	0
+5775	Choco Donut In Mouth	653	_입에문초코도넛	1	1	0	0
+5781	Persika	659	_페르시카	1	1	0	0
+5786	Ancient Elven Ear	665	_고대요정의귀	1	1	0	0
+5788	3D Glasses	661	_3D안경	1	1	0	0
+5792	Fish Pin	669	_물고기핀	1	1	0	0
+5793	Ribbon Of Life	575	_브라질트윈리본	1	1	0	0
+5794	3D Glasses	661	_3D안경	1	1	0	0
+5796	Cheer Scarf	369	_갱스카프	1	1	0	0
+5797	Cheer Scarf2	369	_갱스카프	1	1	0	0
+5798	Cheer Scarf3	369	_갱스카프	1	1	0	0
+5799	Cheer Scarf4	369	_갱스카프	1	1	0	0
+5800	Blush of Groom	125	_발그레	1	1	0	0
+5801	Red Tailed Ribbon	167	_빨간테일리본	1	1	0	0
+5802	Upgraded Elephant Hat	215	_코끼리모자	1	1	0	0
+5803	Love Flower Hat	5	_꽃머리띠	1	1	0	0
+5804	Pirate Eye Bandage	13	_안대	1	1	0	0
+5805	Victorious Coronet	43	_샤프헤드기어	1	1	0	0
+5806	Poet Natalie's Hat	67	_삿갓	1	1	0	0
+5807	October Fest Cap	104	_깃털모자	1	1	0	0
+5809	Boom Boom Hat	216	_야구모자	1	1	0	0
+5810	Ph.D Hat V	98	_학사모	1	1	0	0
+5811	Santa's Beard	25	_흰수염	1	1	0	0
+5812	Hat Of Expert	16	_햇	1	1	0	0
+5815	Classic Hat	475	_클래식햇	0	0	0	0
+5816	Purple Cowboy Hat	411	_신카우보이모자	1	1	0	0
+5818	Carnival Hat	505	_카니발모자	1	1	0	0
+5819	Carnival Circlet	506	_카니발서클릿	0	0	0	0
+5821	Gold Tulip Hairpin	499	_황금튤립머리핀	0	0	0	0
+5822	Love Chick Hat	500	_사랑의병아리모자	0	0	0	0
+5824	Fools Day Hat	265	_드레스햇	1	1	0	0
+5826	Valkyrie Helmet	225	_발키리투구	1	1	0	0
+5827	Book File Hat	423	_문자책모자	0	0	0	0
+5846	Buzzy Ball Gum	572	_입에문풍선껌	1	1	0	0
+5851	Summer Knight	138	_태양신의모자	1	1	0	0
+5856	Passion FB Hat	671	_열정의축구공모자	1	1	0	0
+5857	Cool FB Hat	672	_냉철의축구공모자	1	1	0	0
+5858	Victory FB Hat	673	_승리의축구공모자	1	1	0	0
+5859	Glory FB Hat	674	_영광의축구공모자	1	1	0	0
+18500	Cheer Scarf6	369	_갱스카프	1	1	0	0
+18501	Cheer Scarf8	369	_갱스카프	1	1	0	0
+18502	Cheer Scarf10	369	_갱스카프	1	1	0	0
+18503	Small Devil Horns	562	_마제스틱데빌혼	1	1	0	0
+18505	Umbala Spirit	675	_움발라의혼	1	1	0	0
+18506	Hattah Black	676	_하타블랙	1	1	0	0
+18507	Elven Ears	73	_요정의귀	1	1	0	0
+18539	Skull Cap	713	_스컬캡	0	0	0	0
+18595	Horn of Ancient	757	_고대인의뿔	1	1	0	0
+18596	Sprout Hat	758	_새싹모자	1	1	0	0
+18597	Mercury Riser	759	_머큐리의투구	1	1	0	0
+18600	Cat Ear Beret	761	_고양이귀베레모	1	1	0	0
+18612	White Musang Hat	770	_백무상모자	1	1	0	0
+18613	Black Musang Hat	771	_흑무상모자	1	1	0	0
+18620	Heart Eyepatch	779	_하트안대	0	0	0	0
+18656	Witch's Pumpkin Hat	717	_마녀의모자	1	1	0	0

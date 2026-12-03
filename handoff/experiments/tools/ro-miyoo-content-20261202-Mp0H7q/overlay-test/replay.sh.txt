@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+here=$(dirname "$(realpath "$0")")
+state=$(dirname "$here")
+repo=$(cat "$state/worktree")
+cd "$repo"
+out=$(mktemp -d "$state/overlay-replay-XXXXXXXX")
+printf 'Replay output %s\n' "$out"
+mkdir -p "$out/assets/sprites" "$out/saves" "$out/shots"
+
+grf="$HOME/miyoo-realdata-agent-runs/ro-input-V98sbx/data.grf"
+printf '%s  %s\n' 04e7ed042187e35f28d3d8d1d583899e0f59ec738020590130736f6617edcfbc "$grf" | sha256sum -c -
+node "$HOME/ro-data/extract-grf.mjs" --extract "$out/raw" --grf "$grf" \
+    --match '^data\\sprite\\(악세사리\\남\\남_(캡|햇|로드카호의뿔)|인간족\\초보자\\초보자_남_(단검|검))\.(spr|act)$'
+for dir in assets/*; do
+    case "${dir##*/}" in sprites|db) continue ;; esac
+    ln -s "$PWD/$dir" "$out/assets/${dir##*/}"
+done
+ln -s "$state/world-runtime/db" "$out/assets/db"
+for file in assets/sprites/*; do
+    case "${file##*/}" in
+        headgear_v14.*|headgear_v16.*|headgear_v99.*|novice_m_body_w1.*|novice_m_body_w2.*|weapon_1101.*|weapon_1201.*|weapon_c1.*|weapon_c2.*)
+            printf 'The control assets already contain an overlay: %s\n' "$file" >&2
+            exit 1
+            ;;
+    esac
+    ln -s "$PWD/$file" "$out/assets/sprites/${file##*/}"
+done
+for mapping in '14:캡' '16:햇' '99:로드카호의뿔'; do
+    base="$out/raw/data/sprite/악세사리/남/남_${mapping#*:}"
+    uv run --offline --quiet tools/ro_convert.py sprite "$base.spr" "$base.act" \
+        "$out/assets/sprites/headgear_v${mapping%%:*}"
+done
+for mapping in '1:단검' '2:검'; do
+    base="$out/raw/data/sprite/인간족/초보자/초보자_남_${mapping#*:}"
+    uv run --offline --quiet tools/ro_convert.py sprite "$base.spr" "$base.act" \
+        "$out/assets/sprites/novice_m_body_w${mapping%%:*}"
+done
+gcc -std=c99 -pedantic-errors -O2 -Wall -Wextra -Werror -Iengine -o "$out/make-overlay-save" \
+    "$here/make-overlay-save.c" engine/{core,npcvm,ro_jobs}.c -lm
+gcc -std=c99 -D_DEFAULT_SOURCE -O2 -Wall -Wextra -Werror -Iengine -o "$out/attack-overlay" \
+    "$here/attack-overlay.c" engine/{core,npcvm,ro_jobs,assets,atlas,soft_gfx,render}.c \
+    $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
+CC=gcc EXTRA_CFLAGS=-Werror bash build.sh host
+
+export SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=dummy
+asset="$out/assets"
+map="$asset/maps/prontera.rmap"
+font="$asset/fonts/ro_font.ttf"
+for record in plain:0:0 hat:2220:0 knife:0:1201 both:2220:1201 sword:0:1101 horn:5013:0; do
+    IFS=: read -r label head weapon <<< "$record"
+    "$out/make-overlay-save" "$asset/db" "$map" "$out/saves/$label.dat" "$head" "$weapon"
+    for yaw in $(seq 0 15); do
+        build/ro_host --slot 0 --map "$map" --font "$font" --assets "$asset" \
+            --save-path "$out/saves/$label.dat" --shot "$out/shots/$label-$yaw.ppm" \
+            --shot-ticks 1 --yaw "$yaw" --no-perf > "$out/shots/$label-$yaw.log" 2>&1
+    done
+done
+for label in knife sword; do
+    "$out/attack-overlay" "$asset/db" "$map" "$out/saves/$label.dat" "$font" "$asset" "$PWD/assets" \
+        > "$out/$label-attack.log" 2>&1
+done
+test "$(find "$out/shots" -type f -name '*.ppm' -size +0 | wc -l)" -eq 96
+printf 'PASS 96 renders and attack overlays in all eight directions for Knife and Sword\n'

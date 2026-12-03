@@ -1,0 +1,675 @@
+diff --git a/build.sh b/build.sh
+index 5336e9199a1fcf9f774aa6f4348de706604a87ec..511a789cb1290cd667be466af0bd877bd8bb2622 100755
+--- a/build.sh
++++ b/build.sh
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env bash
+-# Build ro-miyoo. Usage: ./build.sh [assets|test|content|route|shops|host|ui|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
++# Build ro-miyoo. Usage: ./build.sh [assets|test|content|route|quests|shops|host|ui|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
+ #
+ # Paths are configurable through the environment (defaults in brackets):
+ #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
+@@ -200,6 +200,7 @@ test_() {
+     python3 tools/test_release_guard.py
+     playtest_fixtures
+     python3 tools/test_physical_evidence.py
++    python3 tools/test_hw_telemetry.py
+     python3 tools/test_playtest_kit.py
+     # the decor tests need numpy/pillow, which the CI's system python lacks
+     if python3 -c 'import numpy, PIL' 2>/dev/null; then python3 tools/test_decor.py
+@@ -232,6 +233,26 @@ route() {
+     ./build/ro_route --real "$dir"
+ }
+ 
++# Real-data .rnpc quest & service chains (Kafra, Vurewell, Hollgrehenn, Swordman Guild, Smile Girl, Culvert + v9 reload). Exit 77 = NOT RUN.
++quests() {
++    local dir="${1:-assets}"
++    mkdir -p build
++    local san; sanitizers
++    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_quests engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c \
++        engine/test_quests.c -lm
++    ./build/ro_quests --real "$dir"
++}
++
++# Real-data .rnpc quest & service chains (Kafra, Vurewell, Hollgrehenn, Swordman Guild, Smile Girl, Culvert + v9 reload). Exit 77 = NOT RUN.
++quests() {
++    local dir="${1:-assets}"
++    mkdir -p build
++    local san; sanitizers
++    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_quests engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c \
++        engine/test_quests.c -lm
++    ./build/ro_quests --real "$dir"
++}
++
+ # Packaged-content tests: the real maps and db staged in assets/ (run `assets` first). Exit 77 = NOT RUN.
+ content() {
+     mkdir -p build
+@@ -476,6 +497,8 @@ case "${1:-all}" in
+     test) test_ ;;
+     content) content ;;
+     route) shift; route "$@" ;;
++    quests) shift; quests "$@" ;;
++    quests) shift; quests "$@" ;;
+     shops) shift; shops "$@" ;;
+     host) host ;;
+     playtest-fixtures) playtest_fixtures ;;
+diff --git a/docs/MIYOO-TELEMETRY-RUNBOOK.md b/docs/MIYOO-TELEMETRY-RUNBOOK.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..04b2ba46e8f197283eac5a4f8bd38065424e375e
+--- /dev/null
++++ b/docs/MIYOO-TELEMETRY-RUNBOOK.md
+@@ -0,0 +1,60 @@
++# Miyoo Mini Plus / RedOnion — Hardware Telemetrie & Geheugenbudget Runbook (`CDX-07` / `AG-OH-02`)
++
++Dit runbook beschrijft hoe je op een fysieke **Miyoo Mini Plus** (ARMv7 Cortex-A7 @ 1.2 GHz, 128 MB RAM, OnionOS / RedOnion) een reproduceerbare meetsessie uitvoert om echte hardwaredata (`TECH-HW-LOGS`) te verzamelen voor **`AG-OH-02`** (het RAM-beslispunt `48 MiB` vs `56/64 MiB` + Cortex-A7 performance).
++
++> **Eerlijkheidsregel:** Host- en QEMU-cijfers gelden nooit als apparaatbewijs. Alleen onbewerkte `log.txt` en `trace.jsonl` van een echte Miyoo-sessie tellen mee voor `AG-OH-02` en `AG-OH-04`.
++
++---
++
++## 1. Wat de geïnstrumenteerde build automatisch logt
++`App/ROMiyoo/launch.sh` en `ro_miyoo` schrijven tijdens het spelen automatisch naar `App/ROMiyoo/log.txt` en `App/ROMiyoo/trace.jsonl` (eerdere sessies schuiven veilig door naar `log.1.txt`, `trace.1.jsonl`, enz.):
++- **Pre-launch & post-exit `/proc/meminfo` snapshot**: `MemTotal`, `MemFree`, `MemAvailable`, `Buffers`, `Cached` (page-cache), `SwapTotal`, `SwapFree`, CPU-governor en kloksnelheid (`scaling_cur_freq`).
++- **Elke map-load & warp (`mapload`)**: exacte `total_ms` (`core_ms` voor `.rmap`/`.rnpc`/`.rinfo` + `render_ms` voor `RPK1`-decor/ground/eerste frame) inclusief `VmRSS`, `VmHWM`, `VmSwap`, `MemAvailable`, `Cached` en `SwapUsed`.
++- **Elke 10 seconden (`perf`, `prof`, `sysmem`)**:
++  - `FPS`, `worst_frame` (ms), en de volledige software-renderer uitsplitsing (`tick`, `clear`, `ground`, `shadow`, `sprite`, `hud`, `text`, `copy`, `present`).
++  - Procesgeheugen (`VmRSS`, `VmHWM`, `VmSwap`), vrij systeemgeheugen (`MemFree`, `MemAvailable`), Linux page-cache (`Buffers`, `Cached`) en swapgebruik (`SwapUsed`).
++- **Afsluiting (`exit` + `sysmem_exit`)**: totale speeltijd, gemiddelde FPS, piek `VmHWM`, eind-swap en `exit code: 0`.
++
++---
++
++## 2. Installatie van het compacte `RPK1`-testpakket op de SD-kaart
++1. Gebruik het gecontroleerde `RPK1`-pakket (`/tmp/ROMiyoo-rpk1-preview.zip`, ~`183 MB`, slechts `26` decorbestanden i.p.v. `26.051`).
++2. Pak het archief uit naar de hoofdmap van de Miyoo SD-kaart zodat **`/mnt/SDCARD/App/ROMiyoo/`** ontstaat (met `ro_miyoo`, `launch.sh`, `config.json`, `lib/` en `assets/`).
++3. Controleer vóór de test:
++   - Batterij >= 30%, geen achtergrond-downloads/FTP zwaar actief tijdens de meting.
++   - Bestaande persoonlijke saves hoeven niet gewist te worden; gebruik bij voorkeur een leeg karakter-slot voor een schone startmeting.
++
++---
++
++## 3. Standaard 8–10 minuten meetroute op de Miyoo Mini Plus
++Start **RO Miyoo** vanuit het Onion/RedOnion Apps-menu en doorloop deze vaste route:
++
++1. **Stad & 8 camerahoeken (`prontera`, ~90 s)**
++   - Maak/open een testkarakter in `prontera`.
++   - Draai met **`L` / `R`** stap voor stap alle **8 camerahoeken** (360°) rond terwijl je van het middenplein naar de zuidpoort loopt (triggert `RPK1` directionele decor-cache onder alle hoeken).
++2. **Druk veldgevecht & drops (`prt_fild08`, ~150 s)**
++   - Loop door de zuidpoort naar `prt_fild08`.
++   - Vecht ~2,5 minuut actief (houd **`A`** vast, gebruik **`X`** voor Bash/skill, raap drops op, draai 2–3 keer de camera).
++3. **Interieur, shop, Kafra & smid (`prontera` → `prt_in`, ~90 s)**
++   - Loop terug naar `prontera`, praat met een **Kafra Employee** (`Save` of `Use Storage`), en ga een winkel/smederij in `prt_in` binnen (opent UI-panelen, icon-cache en `.rnpc` VM).
++4. **Zware decor-/monster-warpketen (~120 s)**
++   - Bezoek minimaal nog twee zwaardere maps (bijv. via westpoort `prt_fild05` of noordwaarts richting `prt_castle` / `prt_maze01` / `izlude`) zodat meerdere opeenvolgende warps de LRU-caches (`DECOR_BUDGET` 6 MiB & `MOB_SPR_BUDGET` 8 MiB) belasten.
++5. **Save & koude herstart (`SELECT`, ~60 s)**
++   - Druk op **`SELECT`** om op te slaan en netjes terug te keren naar Onion (`log.txt` sluit af met `exit code: 0`).
++   - Start **RO Miyoo** nog één keer op, laad hetzelfde karakter (verifieert koude v9 reload-tijd op SD-kaart) en sluit na ~30 s weer af met **`SELECT`**.
++
++---
++
++## 4. Logs uitlezen & analyseren voor `AG-OH-02`
++Kopieer na afloop de bestanden uit `/mnt/SDCARD/App/ROMiyoo/` naar je pc/WSL:
++- Laatste sessie (koude reload): `log.txt` en `trace.jsonl`
++- Hoofdsessie (de lange route ervoor): `log.1.txt` en `trace.1.jsonl`
++
++Draai vervolgens in WSL de telemetrie-analyzer:
++
++```bash
++python3 tools/ro_hw_telemetry.py /pad/naar/log.1.txt --trace /pad/naar/trace.1.jsonl --json /tmp/hw-session-main.json
++python3 tools/ro_hw_telemetry.py /pad/naar/log.txt   --trace /pad/naar/trace.jsonl   --json /tmp/hw-session-reload.json
++```
++
++Lever `log.1.txt`, `trace.1.jsonl`, `log.txt` en de gegenereerde JSON-samenvatting aan als **`TECH-HW-LOGS`**. Daarmee zijn **`AG-OH-02`** en aansluitend **`AG-OH-04`** direct uitvoerbaar.
+diff --git a/engine/main.c b/engine/main.c
+index e361f0e6a8e15b4f8f2213312f511101b6430165..7fdd26422f8ece87a68ad6231342e232548bac93 100644
+--- a/engine/main.c
++++ b/engine/main.c
+@@ -57,6 +57,11 @@ static long meminfo_kb(const char *key) {
+     return v;
+ }
+ 
++static long swap_used_kb(void) {
++    long st = meminfo_kb("SwapTotal:"), sf = meminfo_kb("SwapFree:");
++    return (st >= 0 && sf >= 0 && st >= sf) ? (st - sf) : -1;
++}
++
+ static int write_shot(const char *path, const uint16_t *fb) {
+     FILE *f = fopen(path, "wb");
+     if (!f) return 0;
+@@ -233,6 +238,8 @@ int main(int argc, char **argv) {
+     char slot_save[300];
+     slot_save_path(slot_save, sizeof slot_save, save_path, chosen_slot);
+     RoWorld world;
++    const double boot_freq_ms = (double)SDL_GetPerformanceFrequency() / 1000.0;
++    Uint64 boot_c0 = SDL_GetPerformanceCounter();
+     if (!want_select && !fresh && ro_load(&world, slot_save, map_path)) {
+         printf("loaded save %s\n", slot_save);
+     } else {
+@@ -254,6 +261,8 @@ int main(int argc, char **argv) {
+             return 1;
+         }
+     }
++    double pending_core_load_ms = boot_freq_ms > 0.0
++        ? (double)(SDL_GetPerformanceCounter() - boot_c0) / boot_freq_ms : 0.0;
+     printf("map %s %dx%d, %d monsters, %d warps, bgm %s\n", world.map.name, world.map.w, world.map.h, world.n_mons,
+            world.map.n_warps, world.map.bgm[0] ? world.map.bgm : "-");
+     if (trace_path) {
+@@ -359,6 +368,8 @@ int main(int argc, char **argv) {
+     double tick_ms = 0, draw_ms = 0, copy_ms = 0, present_ms = 0, busy_max = 0;
+     long busy_over = 0, ticks_run = 0;
+     const double freq_ms = (double)SDL_GetPerformanceFrequency() / 1000.0;
++    int logged_map_gen = -1;
++    char logged_map_name[RO_NAME_LEN] = "";
+     while (running) {
+         SDL_Event e;
+         RoUiKeys uk;
+@@ -400,16 +411,22 @@ int main(int argc, char **argv) {
+             const char *path = ui.slots[s].path;
+             RoWorld loaded;
+             ui.done = 0;
++            Uint64 sc0 = SDL_GetPerformanceCounter();
+             if (ro_load(&loaded, path, map_path)) {
++                pending_core_load_ms = (double)(SDL_GetPerformanceCounter() - sc0) / freq_ms;
+                 ro_world_free(&world);
+                 world = loaded;
++                logged_map_gen = -1;
+                 snprintf(slot_save, sizeof slot_save, "%s", path);
+                 ui.mode = RO_UI_NONE;
+                 playing = 1;
+                 printf("slot %d: loaded %s\n", s + 1, slot_save);
+             } else {
+                 ro_world_free(&world);
++                sc0 = SDL_GetPerformanceCounter();
+                 if (!new_game_world(&world, map_path)) { running = 0; break; }
++                pending_core_load_ms = (double)(SDL_GetPerformanceCounter() - sc0) / freq_ms;
++                logged_map_gen = -1;
+                 snprintf(slot_save, sizeof slot_save, "%s", path);
+                 ro_ui_open_create(&ui, s);
+                 printf("slot %d: new character (%s)\n", s + 1, slot_save);
+@@ -476,6 +493,27 @@ int main(int argc, char **argv) {
+         ro_ui_draw(&ui, &world, r);
+         if (perf_line[0]) ro_draw_text(r, perf_line, 470, 40, 180, 255, 180);
+         Uint64 c2 = SDL_GetPerformanceCounter();
++        if (playing && world.map_gen != logged_map_gen) {
++            double c_ms = (logged_map_gen < 0 ? pending_core_load_ms : 0.0) + (double)(c1 - c0) / freq_ms;
++            double r_ms = (double)(c2 - c1) / freq_ms;
++            if (logged_map_gen < 0) {
++                printf("mapload kind=initial map=%s total_ms=%.1f core_ms=%.1f render_ms=%.1f "
++                       "VmRSS=%ld kB VmHWM=%ld kB VmSwap=%ld kB MemAvailable=%ld kB Cached=%ld kB SwapUsed=%ld kB\n",
++                       world.map.name, c_ms + r_ms, c_ms, r_ms,
++                       proc_kb("VmRSS:"), proc_kb("VmHWM:"), proc_kb("VmSwap:"),
++                       meminfo_kb("MemAvailable:"), meminfo_kb("Cached:"), swap_used_kb());
++            } else {
++                printf("mapload kind=warp from=%s map=%s total_ms=%.1f core_ms=%.1f render_ms=%.1f "
++                       "VmRSS=%ld kB VmHWM=%ld kB VmSwap=%ld kB MemAvailable=%ld kB Cached=%ld kB SwapUsed=%ld kB\n",
++                       logged_map_name[0] ? logged_map_name : "-", world.map.name, c_ms + r_ms, c_ms, r_ms,
++                       proc_kb("VmRSS:"), proc_kb("VmHWM:"), proc_kb("VmSwap:"),
++                       meminfo_kb("MemAvailable:"), meminfo_kb("Cached:"), swap_used_kb());
++            }
++            fflush(stdout);
++            pending_core_load_ms = 0.0;
++            logged_map_gen = world.map_gen;
++            snprintf(logged_map_name, sizeof logged_map_name, "%s", world.map.name);
++        }
+         int up = SDL_UpdateTexture(tex, NULL, ro_render_pixels(r), RO_SCREEN_W * 2);
+         int cp = SDL_RenderCopy(ren, tex, NULL, NULL);
+         Uint64 c3 = SDL_GetPerformanceCounter();
+@@ -536,6 +574,13 @@ int main(int argc, char **argv) {
+                    rp.ms[RP_HUD] / rf, rp.ms[RP_TEXT] / rf, copy_ms / nf, present_ms / nf, busy_max, busy_over, frames,
+                    (double)ticks_run / nf, rp.text_renders, (double)rp.cells / rf, (double)rp.sprites / rf,
+                    (double)rp.ground_submits / rf);
++            printf("sysmem t=%lus VmRSS=%ld kB VmHWM=%ld kB VmSwap=%ld kB MemFree=%ld kB MemAvailable=%ld kB "
++                   "Buffers=%ld kB Cached=%ld kB SwapTotal=%ld kB SwapFree=%ld kB SwapUsed=%ld kB\n",
++                   (unsigned long)((t_end - t_start) / 1000),
++                   proc_kb("VmRSS:"), proc_kb("VmHWM:"), proc_kb("VmSwap:"),
++                   meminfo_kb("MemFree:"), meminfo_kb("MemAvailable:"),
++                   meminfo_kb("Buffers:"), meminfo_kb("Cached:"),
++                   meminfo_kb("SwapTotal:"), meminfo_kb("SwapFree:"), swap_used_kb());
+             fflush(stdout);
+             tick_ms = draw_ms = copy_ms = present_ms = busy_max = 0;
+             busy_over = ticks_run = 0;
+@@ -550,6 +595,9 @@ int main(int argc, char **argv) {
+         double secs = (double)(t_end - t_start) / 1000.0;
+         printf("exit: %.0f s, avg fps=%.1f, peak VmHWM=%ld kB\n", secs, secs > 0 ? frames_total / secs : 0.0,
+                proc_kb("VmHWM:"));
++        printf("sysmem_exit VmRSS=%ld kB VmHWM=%ld kB VmSwap=%ld kB MemAvailable=%ld kB Buffers=%ld kB Cached=%ld kB SwapUsed=%ld kB\n",
++               proc_kb("VmRSS:"), proc_kb("VmHWM:"), proc_kb("VmSwap:"),
++               meminfo_kb("MemAvailable:"), meminfo_kb("Buffers:"), meminfo_kb("Cached:"), swap_used_kb());
+     }
+ 
+     if (playing && (quit_save || !shot_path)) {
+diff --git a/packaging/launch.sh b/packaging/launch.sh
+index 667330de3c0ba8da70b09cc15c03fee8fc7a74f5..ef7f2cbbb8bcc552c8c67cab9a7ac84f418a75ff 100644
+--- a/packaging/launch.sh
++++ b/packaging/launch.sh
+@@ -15,7 +15,7 @@ while [ -f "log.$n.txt" ]; do n=$((n + 1)); done
+     echo "=== $(date) ==="
+     echo "cpu governor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)"
+     echo "cpu freq kHz: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq 2>/dev/null)"
+-    grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo
++    grep -E '^(MemTotal|MemFree|MemAvailable|Buffers|Cached|SwapTotal|SwapFree):' /proc/meminfo
+ } > log.txt 2>&1
+ MAINUI=$(pidof MainUI)
+ [ -n "$MAINUI" ] && kill -STOP "$MAINUI"
+@@ -25,7 +25,12 @@ if [ -n "$AUDIOSERVER" ]; then
+     sleep 0.3
+ fi
+ ./ro_miyoo --trace trace.jsonl >> log.txt 2>&1
+-echo "exit code: $?" >> log.txt
++rc=$?
++{
++    echo "=== post-exit meminfo ==="
++    grep -E '^(MemTotal|MemFree|MemAvailable|Buffers|Cached|SwapTotal|SwapFree):' /proc/meminfo
++} >> log.txt 2>&1
++echo "exit code: $rc" >> log.txt
+ if [ -n "$AUDIOSERVER" ] && [ -z "$(pidof audioserver)" ]; then
+     # same volume formula as start_audioserver in runtime.sh
+     defvol=$(/customer/app/jsonval vol | awk '{ printf "%.0f\n", 48 * (log(1 + $1) / log(10)) - 60 }')
+diff --git a/tools/ro_hw_telemetry.py b/tools/ro_hw_telemetry.py
+new file mode 100755
+index 0000000000000000000000000000000000000000..0176ff7a2c4119c804fe705aa2bdbeb6d47d111e
+--- /dev/null
++++ b/tools/ro_hw_telemetry.py
+@@ -0,0 +1,304 @@
++#!/usr/bin/env python3
++"""Parse physical Miyoo Mini Plus / RedOnion hardware logs (log.txt + optional trace.jsonl)
++into a structured memory, swap, page-cache, FPS and map-load report for AG-OH-02 / CDX-07.
++
++    python3 tools/ro_hw_telemetry.py <log.txt> [--trace trace.jsonl] [--json out.json]
++
++Never claims physical device acceptance automatically; reports measured facts and budget headroom.
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import re
++import statistics
++import sys
++from pathlib import Path
++
++PERF_RE = re.compile(
++    r"^perf t=(\d+)s fps=([0-9.]+) worst_frame=(\d+)ms VmRSS=(-?\d+) kB "
++    r"VmHWM=(-?\d+) kB MemAvailable=(-?\d+) kB mons=(\d+)(?: map=(\S+) yaw=(\d+))?$"
++)
++SYSMEM_RE = re.compile(
++    r"^sysmem t=(\d+)s VmRSS=(-?\d+) kB VmHWM=(-?\d+) kB VmSwap=(-?\d+) kB "
++    r"MemFree=(-?\d+) kB MemAvailable=(-?\d+) kB Buffers=(-?\d+) kB Cached=(-?\d+) kB "
++    r"SwapTotal=(-?\d+) kB SwapFree=(-?\d+) kB SwapUsed=(-?\d+) kB$"
++)
++SYSMEM_EXIT_RE = re.compile(
++    r"^sysmem_exit VmRSS=(-?\d+) kB VmHWM=(-?\d+) kB VmSwap=(-?\d+) kB "
++    r"MemAvailable=(-?\d+) kB Buffers=(-?\d+) kB Cached=(-?\d+) kB SwapUsed=(-?\d+) kB$"
++)
++MAPLOAD_RE = re.compile(
++    r"^mapload kind=(initial|warp)(?: from=(\S+))? map=(\S+) total_ms=([0-9.]+) "
++    r"core_ms=([0-9.]+) render_ms=([0-9.]+) VmRSS=(-?\d+) kB VmHWM=(-?\d+) kB "
++    r"VmSwap=(-?\d+) kB MemAvailable=(-?\d+) kB Cached=(-?\d+) kB SwapUsed=(-?\d+) kB$"
++)
++EXIT_RE = re.compile(r"^exit: ([0-9.]+) s, avg fps=([0-9.]+), peak VmHWM=(-?\d+) kB$")
++EXIT_CODE_RE = re.compile(r"^exit code: (\d+)$")
++KV_MEM_RE = re.compile(r"^(MemTotal|MemFree|MemAvailable|Buffers|Cached|SwapTotal|SwapFree):\s+(\d+)\s+kB$")
++
++BUDGETS_KIB = {
++    "48_MiB": 48 * 1024,
++    "56_MiB": 56 * 1024,
++    "64_MiB": 64 * 1024,
++}
++
++
++def parse_log(log_text: str, trace_text: str | None = None) -> dict:
++    perf_samples = []
++    sysmem_samples = []
++    maploads = []
++    pre_mem = {}
++    post_mem = {}
++    in_post = False
++    governor = None
++    cpu_khz = None
++    version_line = None
++    exit_info = None
++    exit_codes = []
++
++    for raw in log_text.splitlines():
++        line = raw.strip()
++        if line == "=== post-exit meminfo ===":
++            in_post = True
++            continue
++        if line.startswith("cpu governor:"):
++            governor = line.split(":", 1)[1].strip()
++            continue
++        if line.startswith("cpu freq kHz:"):
++            val = line.split(":", 1)[1].strip()
++            cpu_khz = int(val) if val.isdigit() else None
++            continue
++        if line.startswith("ro-miyoo ") and " start:" in line:
++            version_line = line
++            continue
++        m = KV_MEM_RE.match(line)
++        if m:
++            (post_mem if in_post else pre_mem)[m.group(1)] = int(m.group(2))
++            continue
++        m = PERF_RE.match(line)
++        if m:
++            perf_samples.append({
++                "t_s": int(m.group(1)),
++                "fps": float(m.group(2)),
++                "worst_frame_ms": int(m.group(3)),
++                "VmRSS_kB": int(m.group(4)),
++                "VmHWM_kB": int(m.group(5)),
++                "MemAvailable_kB": int(m.group(6)),
++                "mons": int(m.group(7)),
++                "map": m.group(8) or "",
++                "yaw": int(m.group(9)) if m.group(9) is not None else 0,
++            })
++            continue
++        m = SYSMEM_RE.match(line)
++        if m:
++            sysmem_samples.append({
++                "t_s": int(m.group(1)),
++                "VmRSS_kB": int(m.group(2)),
++                "VmHWM_kB": int(m.group(3)),
++                "VmSwap_kB": int(m.group(4)),
++                "MemFree_kB": int(m.group(5)),
++                "MemAvailable_kB": int(m.group(6)),
++                "Buffers_kB": int(m.group(7)),
++                "Cached_kB": int(m.group(8)),
++                "SwapTotal_kB": int(m.group(9)),
++                "SwapFree_kB": int(m.group(10)),
++                "SwapUsed_kB": int(m.group(11)),
++            })
++            continue
++        m = SYSMEM_EXIT_RE.match(line)
++        if m:
++            sysmem_samples.append({
++                "t_s": -1,
++                "VmRSS_kB": int(m.group(1)),
++                "VmHWM_kB": int(m.group(2)),
++                "VmSwap_kB": int(m.group(3)),
++                "MemFree_kB": -1,
++                "MemAvailable_kB": int(m.group(4)),
++                "Buffers_kB": int(m.group(5)),
++                "Cached_kB": int(m.group(6)),
++                "SwapTotal_kB": pre_mem.get("SwapTotal", -1),
++                "SwapFree_kB": -1,
++                "SwapUsed_kB": int(m.group(7)),
++            })
++            continue
++        m = MAPLOAD_RE.match(line)
++        if m:
++            maploads.append({
++                "kind": m.group(1),
++                "from": m.group(2) or "",
++                "map": m.group(3),
++                "total_ms": float(m.group(4)),
++                "core_ms": float(m.group(5)),
++                "render_ms": float(m.group(6)),
++                "VmRSS_kB": int(m.group(7)),
++                "VmHWM_kB": int(m.group(8)),
++                "VmSwap_kB": int(m.group(9)),
++                "MemAvailable_kB": int(m.group(10)),
++                "Cached_kB": int(m.group(11)),
++                "SwapUsed_kB": int(m.group(12)),
++            })
++            continue
++        m = EXIT_RE.match(line)
++        if m:
++            exit_info = {
++                "duration_s": float(m.group(1)),
++                "avg_fps": float(m.group(2)),
++                "peak_VmHWM_kB": int(m.group(3)),
++            }
++            continue
++        m = EXIT_CODE_RE.match(line)
++        if m:
++            exit_codes.append(int(m.group(1)))
++
++    rss_vals = [x["VmRSS_kB"] for x in (*perf_samples, *sysmem_samples, *maploads) if x["VmRSS_kB"] >= 0]
++    hwm_vals = [x["VmHWM_kB"] for x in (*perf_samples, *sysmem_samples, *maploads) if x["VmHWM_kB"] >= 0]
++    if exit_info and exit_info["peak_VmHWM_kB"] >= 0:
++        hwm_vals.append(exit_info["peak_VmHWM_kB"])
++    avail_vals = [x["MemAvailable_kB"] for x in (*perf_samples, *sysmem_samples, *maploads) if x["MemAvailable_kB"] >= 0]
++    if "MemAvailable" in pre_mem:
++        avail_vals.append(pre_mem["MemAvailable"])
++    cached_vals = [x["Cached_kB"] for x in (*sysmem_samples, *maploads) if x["Cached_kB"] >= 0]
++    for d in (pre_mem, post_mem):
++        if "Cached" in d:
++            cached_vals.append(d["Cached"])
++    vmswap_vals = [x["VmSwap_kB"] for x in (*sysmem_samples, *maploads) if x["VmSwap_kB"] >= 0]
++    swap_used_vals = [x["SwapUsed_kB"] for x in (*sysmem_samples, *maploads) if x["SwapUsed_kB"] >= 0]
++    pre_swap_used = (
++        pre_mem["SwapTotal"] - pre_mem["SwapFree"]
++        if "SwapTotal" in pre_mem and "SwapFree" in pre_mem
++        else (swap_used_vals[0] if swap_used_vals else -1)
++    )
++    if post_mem.get("SwapTotal") is not None and post_mem.get("SwapFree") is not None:
++        swap_used_vals.append(post_mem["SwapTotal"] - post_mem["SwapFree"])
++
++    peak_rss = max(rss_vals) if rss_vals else -1
++    peak_hwm = max(hwm_vals) if hwm_vals else -1
++    min_avail = min(avail_vals) if avail_vals else -1
++    max_vmswap = max(vmswap_vals) if vmswap_vals else -1
++    max_swap_used = max(swap_used_vals) if swap_used_vals else -1
++    swap_delta = (max_swap_used - pre_swap_used) if (max_swap_used >= 0 and pre_swap_used >= 0) else -1
++
++    fps_vals = [s["fps"] for s in perf_samples]
++    worst_vals = [s["worst_frame_ms"] for s in perf_samples]
++    warp_loads = [m for m in maploads if m["kind"] == "warp"]
++    all_load_ms = [m["total_ms"] for m in maploads]
++    slowest_load = max(maploads, key=lambda m: m["total_ms"]) if maploads else None
++
++    trace_events = 0
++    visited_maps = sorted({m["map"] for m in maploads} | {s["map"] for s in perf_samples if s["map"]})
++    yaws_seen = sorted({s["yaw"] for s in perf_samples})
++    if trace_text:
++        for tl in trace_text.splitlines():
++            tl = tl.strip()
++            if not tl:
++                continue
++            trace_events += 1
++            obj = json.loads(tl)
++            if isinstance(obj.get("map"), str) and obj["map"] and obj["map"] not in visited_maps:
++                visited_maps.append(obj["map"])
++            if isinstance(obj.get("yaw"), int) and obj["yaw"] not in yaws_seen:
++                yaws_seen.append(obj["yaw"])
++        visited_maps.sort()
++        yaws_seen.sort()
++
++    budget_eval = {}
++    recommended = None
++    for label, limit_kb in BUDGETS_KIB.items():
++        fits_hwm = 0 <= peak_hwm <= limit_kb
++        no_proc_swap = max_vmswap <= 0
++        low_sys_swap = swap_delta <= 1024
++        safe_headroom = min_avail < 0 or min_avail >= 12288  # >= 12 MiB free kernel/audio headroom
++        ok = fits_hwm and no_proc_swap and low_sys_swap and safe_headroom
++        budget_eval[label] = {
++            "limit_kB": limit_kb,
++            "headroom_kB": (limit_kb - peak_hwm) if peak_hwm >= 0 else None,
++            "fits": ok,
++        }
++        if ok and recommended is None:
++            recommended = label
++
++    return {
++        "clean_exit": exit_codes == [0] and exit_info is not None,
++        "exit_codes": exit_codes,
++        "version_line": version_line,
++        "cpu": {"governor": governor, "freq_kHz": cpu_khz},
++        "memory_kB": {
++            "MemTotal": pre_mem.get("MemTotal", -1),
++            "peak_VmRSS": peak_rss,
++            "peak_VmHWM": peak_hwm,
++            "max_VmSwap": max_vmswap,
++            "min_MemAvailable": min_avail,
++            "min_Cached": min(cached_vals) if cached_vals else -1,
++            "max_Cached": max(cached_vals) if cached_vals else -1,
++            "pre_SwapUsed": pre_swap_used,
++            "max_SwapUsed": max_swap_used,
++            "swap_delta": swap_delta,
++        },
++        "fps": {
++            "samples": len(perf_samples),
++            "avg_fps": exit_info["avg_fps"] if exit_info else (round(statistics.mean(fps_vals), 1) if fps_vals else 0.0),
++            "min_10s_fps": min(fps_vals) if fps_vals else 0.0,
++            "max_worst_frame_ms": max(worst_vals) if worst_vals else 0,
++            "duration_s": exit_info["duration_s"] if exit_info else 0.0,
++        },
++        "map_loads": {
++            "total_count": len(maploads),
++            "warp_count": len(warp_loads),
++            "median_ms": round(statistics.median(all_load_ms), 1) if all_load_ms else 0.0,
++            "max_ms": round(max(all_load_ms), 1) if all_load_ms else 0.0,
++            "slowest": slowest_load,
++            "events": maploads,
++        },
++        "coverage": {
++            "visited_maps": visited_maps,
++            "yaws_seen": yaws_seen,
++            "trace_events": trace_events,
++        },
++        "ag_oh_02_budget_gate": {
++            "evaluations": budget_eval,
++            "recommended_tier": recommended or "NEEDS_OPTIMIZATION_OR_64_MIB_REVIEW",
++        },
++    }
++
++
++def format_report(summary: dict) -> str:
++    m = summary["memory_kB"]
++    f = summary["fps"]
++    ml = summary["map_loads"]
++    bg = summary["ag_oh_02_budget_gate"]
++    lines = [
++        "=== RO-MIYOO HARDWARE TELEMETRY SUMMARY (CDX-07 / AG-OH-02) ===",
++        f"Clean exit       : {summary['clean_exit']} (codes={summary['exit_codes']})",
++        f"CPU              : governor={summary['cpu']['governor'] or '?'} freq={summary['cpu']['freq_kHz'] or '?'} kHz",
++        f"Duration & FPS   : {f['duration_s']:.0f}s | avg={f['avg_fps']:.1f} fps | min(10s)={f['min_10s_fps']:.1f} fps | worst_frame={f['max_worst_frame_ms']} ms",
++        f"Process Memory   : peak VmRSS={m['peak_VmRSS']} kB ({m['peak_VmRSS']/1024.0:.2f} MiB) | peak VmHWM={m['peak_VmHWM']} kB ({m['peak_VmHWM']/1024.0:.2f} MiB) | VmSwap={m['max_VmSwap']} kB",
++        f"System & Cache   : MemTotal={m['MemTotal']} kB | min MemAvailable={m['min_MemAvailable']} kB | page-cache Cached={m['min_Cached']}..{m['max_Cached']} kB",
++        f"Swap Activity    : pre={m['pre_SwapUsed']} kB -> max={m['max_SwapUsed']} kB (delta={m['swap_delta']} kB)",
++        f"Map Load Timing  : {ml['total_count']} loads ({ml['warp_count']} warps) | median={ml['median_ms']:.1f} ms | max={ml['max_ms']:.1f} ms"
++        + (f" ({ml['slowest']['map']} @ {ml['slowest']['total_ms']:.1f} ms)" if ml["slowest"] else ""),
++        f"Visited Maps ({len(summary['coverage']['visited_maps'])}): {', '.join(summary['coverage']['visited_maps']) or '-'}",
++        f"AG-OH-02 Tier    : {bg['recommended_tier']} "
++        + " | ".join(f"{k}={'OK' if v['fits'] else 'OVER'}" for k, v in bg["evaluations"].items()),
++    ]
++    return "\n".join(lines)
++
++
++def main(argv: list[str] | None = None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
++    ap.add_argument("log", type=Path, help="Path to Miyoo App/ROMiyoo/log.txt")
++    ap.add_argument("--trace", type=Path, help="Optional path to App/ROMiyoo/trace.jsonl")
++    ap.add_argument("--json", type=Path, help="Write full structured summary JSON to this path")
++    args = ap.parse_args(argv)
++
++    log_txt = args.log.read_text(encoding="utf-8", errors="replace")
++    trace_txt = args.trace.read_text(encoding="utf-8", errors="replace") if args.trace and args.trace.is_file() else None
++    summary = parse_log(log_txt, trace_txt)
++    if args.json:
++        args.json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
++    print(format_report(summary))
++    return 0 if summary["clean_exit"] else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tools/test_hw_telemetry.py b/tools/test_hw_telemetry.py
+new file mode 100755
+index 0000000000000000000000000000000000000000..fc1acb09c8dbf74cf23aaaa7e1d5e0782d368711
+--- /dev/null
++++ b/tools/test_hw_telemetry.py
+@@ -0,0 +1,93 @@
++#!/usr/bin/env python3
++"""Unit tests for tools/ro_hw_telemetry.py (CDX-07 / AG-OH-02)."""
++import json
++import tempfile
++import unittest
++from pathlib import Path
++import sys
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import ro_hw_telemetry as hw
++
++
++SAMPLE_LOG_48 = """\
++=== Wed Dec  2 10:00:00 UTC 2026 ===
++cpu governor: performance
++cpu freq kHz: 1200000
++MemTotal:         124500 kB
++MemFree:           58000 kB
++MemAvailable:      92000 kB
++Buffers:            2100 kB
++Cached:            31000 kB
++SwapTotal:         65532 kB
++SwapFree:          65000 kB
++ro-miyoo aeeb2f1 start: map=assets/maps/prontera.rmap assets=assets MemAvailable=91800 kB
++map prontera 312x392, 0 monsters, 12 warps, bgm 08
++init done: VmRSS=18400 kB
++mapload kind=initial map=prontera total_ms=142.5 core_ms=31.2 render_ms=111.3 VmRSS=29400 kB VmHWM=30100 kB VmSwap=0 kB MemAvailable=78500 kB Cached=38200 kB SwapUsed=532 kB
++perf t=10s fps=59.8 worst_frame=19ms VmRSS=34200 kB VmHWM=35800 kB MemAvailable=71200 kB mons=0 map=prontera yaw=2
++prof t=10s ms/frame: tick=0.40 draw=8.20 (clear=0.20 ground=3.10 shadow=0.30 sprite=3.80 hud=0.40 text=0.40) copy=1.10 present=0.50 | busy_max=14.2ms busy>16.7ms=0/598 ticks/frame=0.67 text_renders=4 cells/frame=420 sprites/frame=28.0 ground_submits/frame=1.0
++sysmem t=10s VmRSS=34200 kB VmHWM=35800 kB VmSwap=0 kB MemFree=29100 kB MemAvailable=71200 kB Buffers=2200 kB Cached=41500 kB SwapTotal=65532 kB SwapFree=65000 kB SwapUsed=532 kB
++mapload kind=warp from=prontera map=prt_fild08 total_ms=96.4 core_ms=18.0 render_ms=78.4 VmRSS=38900 kB VmHWM=41200 kB VmSwap=0 kB MemAvailable=66400 kB Cached=44100 kB SwapUsed=532 kB
++perf t=20s fps=58.5 worst_frame=24ms VmRSS=40100 kB VmHWM=42600 kB MemAvailable=64800 kB mons=140 map=prt_fild08 yaw=4
++sysmem t=20s VmRSS=40100 kB VmHWM=42600 kB VmSwap=0 kB MemFree=21000 kB MemAvailable=64800 kB Buffers=2200 kB Cached=45200 kB SwapTotal=65532 kB SwapFree=64980 kB SwapUsed=552 kB
++exit: 24 s, avg fps=59.1, peak VmHWM=42600 kB
++sysmem_exit VmRSS=40100 kB VmHWM=42600 kB VmSwap=0 kB MemAvailable=64800 kB Buffers=2200 kB Cached=45200 kB SwapUsed=552 kB
++=== post-exit meminfo ===
++MemTotal:         124500 kB
++MemFree:           59200 kB
++MemAvailable:      96100 kB
++Buffers:            2200 kB
++Cached:            45200 kB
++SwapTotal:         65532 kB
++SwapFree:          64980 kB
++exit code: 0
++"""
++
++
++class TestHwTelemetry(unittest.TestCase):
++    def test_parses_48_mib_clean_session(self):
++        trace = '{"t":1,"kind":"start","map":"prontera","yaw":0}\n{"t":12,"kind":"warp","map":"prt_fild08","yaw":6}\n'
++        s = hw.parse_log(SAMPLE_LOG_48, trace)
++        self.assertTrue(s["clean_exit"])
++        self.assertEqual(s["cpu"]["governor"], "performance")
++        self.assertEqual(s["cpu"]["freq_kHz"], 1200000)
++        self.assertEqual(s["memory_kB"]["peak_VmRSS"], 40100)
++        self.assertEqual(s["memory_kB"]["peak_VmHWM"], 42600)
++        self.assertEqual(s["memory_kB"]["max_VmSwap"], 0)
++        self.assertEqual(s["memory_kB"]["min_MemAvailable"], 64800)
++        self.assertEqual(s["memory_kB"]["min_Cached"], 31000)
++        self.assertEqual(s["memory_kB"]["max_Cached"], 45200)
++        self.assertEqual(s["memory_kB"]["swap_delta"], 20)
++        self.assertEqual(s["map_loads"]["total_count"], 2)
++        self.assertEqual(s["map_loads"]["warp_count"], 1)
++        self.assertAlmostEqual(s["map_loads"]["max_ms"], 142.5)
++        self.assertEqual(s["ag_oh_02_budget_gate"]["recommended_tier"], "48_MiB")
++        self.assertIn(6, s["coverage"]["yaws_seen"])
++
++    def test_selects_56_mib_when_hwm_above_48_mib(self):
++        over48 = SAMPLE_LOG_48.replace("42600", "53200")
++        s = hw.parse_log(over48)
++        self.assertFalse(s["ag_oh_02_budget_gate"]["evaluations"]["48_MiB"]["fits"])
++        self.assertTrue(s["ag_oh_02_budget_gate"]["evaluations"]["56_MiB"]["fits"])
++        self.assertEqual(s["ag_oh_02_budget_gate"]["recommended_tier"], "56_MiB")
++
++    def test_flags_swap_thrashing_and_non_zero_exit(self):
++        bad = SAMPLE_LOG_48.replace("VmSwap=0 kB", "VmSwap=4096 kB").replace("exit code: 0", "exit code: 137")
++        s = hw.parse_log(bad)
++        self.assertFalse(s["clean_exit"])
++        self.assertEqual(s["ag_oh_02_budget_gate"]["recommended_tier"], "NEEDS_OPTIMIZATION_OR_64_MIB_REVIEW")
++
++    def test_cli_writes_json_and_report(self):
++        with tempfile.TemporaryDirectory() as td:
++            lp = Path(td) / "log.txt"
++            jp = Path(td) / "out.json"
++            lp.write_text(SAMPLE_LOG_48, encoding="utf-8")
++            rc = hw.main([str(lp), "--json", str(jp)])
++            self.assertEqual(rc, 0)
++            data = json.loads(jp.read_text(encoding="utf-8"))
++            self.assertEqual(data["ag_oh_02_budget_gate"]["recommended_tier"], "48_MiB")
++
++
++if __name__ == "__main__":
++    unittest.main()

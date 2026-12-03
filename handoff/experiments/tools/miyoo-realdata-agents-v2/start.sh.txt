@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT="$HOME/miyoo-realdata-agent-runs";mkdir -p "$ROOT";chmod 700 "$ROOT"
+LOG="$ROOT/launcher-$(date -u +%Y%m%d-%H%M%S)-$$.log"
+# run-all owns both model servers, but must be started with no other listener on 8091.
+nohup bash "$HERE/run-all.sh" > "$LOG" 2>&1 </dev/null &
+PID=$!
+sleep 2
+if ! kill -0 "$PID" 2>/dev/null; then
+  echo "START_FAILED LOG=$LOG";tail -n 40 "$LOG";exit 3
+fi
+echo "RUN_STARTED PID=$PID"
+echo "RUN_LOG=$LOG"
+echo "Monitor: tail -f '$LOG'"
+echo 'Only this subprocess controls its own Swift and Inkling model servers; no GitHub writes.'

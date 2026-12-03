@@ -1,0 +1,116 @@
+diff --git a/tools/ro_monster_audit.py b/tools/ro_monster_audit.py
+index b6dba425e6911691e613e01e5e6ff6b69d7f9d4c..74862768bb43ea674b41edaa262adcf3c95d244d 100644
+--- a/tools/ro_monster_audit.py
++++ b/tools/ro_monster_audit.py
+@@ -235,6 +235,84 @@ def read_actions(
+     return (atlas_w, atlas_h), actions
+ 
+ 
++def plant_spawn_diagnostic(rinfo_path, grid, mob_id=1080):
++    """Read-only diagnostic for a plant mob spawn area (e.g. prt_fild06 Green Plant 1080).
++
++    Exposes official spawn coordinates, parsed GAT/.rmap passability,
++    conversion provenance, area bounds, and a reasoned result separating
++    source error from runtime behavior. Reports cannot_be_placed without
++    altering maps, spawns, or engine rules.
++    """
++    w, h, walk = grid
++    raw = rinfo_path.read_bytes()
++    (spawn_count,) = struct.unpack_from("<H", raw, 20)
++
++    entry = None
++    for i in range(spawn_count):
++        mid, count, x, row, xs, ys, _, _ = struct.unpack_from("<6H2I", raw, 22 + 20 * i)
++        if mid == mob_id:
++            entry = (count, x, row, xs, ys)
++            break
++
++    if entry is None:
++        return {
++            "mob_id": mob_id,
++            "requested_count": 0,
++            "observed_count": 0,
++            "spawn_coords": None,
++            "area_bounds": None,
++            "grid_size": (w, h),
++            "walkable_cells": 0,
++            "passability": "no_spawn_entry",
++            "provenance": {"source": str(rinfo_path), "format": "RINF", "spawn_count": spawn_count},
++            "result": "cannot_be_placed",
++            "reasoning": f"mob {mob_id} has no spawn entry in {rinfo_path.name}; source data omits this mob.",
++        }
++
++    count, x, row, xs, ys = entry
++
++    if x == 0 and row == 0:
++        x0, y0, x1, y1 = 0, 0, w - 1, h - 1
++    else:
++        x0, x1 = max(0, x - xs), min(w - 1, x + xs)
++        y0, y1 = max(0, row - ys), min(h - 1, row + ys)
++
++    walkable = sum(
++        1 for y in range(y0, y1 + 1)
++        for xx in range(x0, x1 + 1)
++        if walk[y * w + xx]
++    )
++
++    passability = "fully_blocked" if walkable == 0 else "has_walkable"
++    result = "cannot_be_placed" if walkable == 0 else "placeable"
++
++    if walkable == 0:
++        reasoning = (
++            f"Source error: rinfo declares {count}x mob {mob_id} at ({x},{row})±({xs},{ys}), "
++            f"but the parsed GAT/.rmap grid ({w}x{h}) has zero walkable cells in that area. "
++            f"Runtime behavior: engine cannot place any instance; no map, spawn, or engine rule is altered."
++        )
++    else:
++        reasoning = (
++            f"mob {mob_id} at ({x},{row})±({xs},{ys}) has {walkable} walkable cells; "
++            f"spawn is placeable under current grid passability."
++        )
++
++    return {
++        "mob_id": mob_id,
++        "requested_count": count,
++        "observed_count": 0,
++        "spawn_coords": (x, row),
++        "area_bounds": (x0, y0, x1, y1),
++        "grid_size": (w, h),
++        "walkable_cells": walkable,
++        "passability": passability,
++        "provenance": {"source": str(rinfo_path), "format": "RINF", "spawn_count": spawn_count},
++        "result": result,
++        "reasoning": reasoning,
++    }
++
++
+ def spawn_area_findings(rinfo_path, grid):
+     w, h, walk = grid
+     raw = rinfo_path.read_bytes()
+diff --git a/tools/test_ro_monster_audit.py b/tools/test_ro_monster_audit.py
+index bad86505664e7ee5606618140752ae9c45295600..2187a79add8fe6774b303a3e9da8b60a4d60ec0f 100644
+--- a/tools/test_ro_monster_audit.py
++++ b/tools/test_ro_monster_audit.py
+@@ -94,5 +94,22 @@ class TestRoMonsterAudit(unittest.TestCase):
+             data[4] = 1
+             self.assertEqual(audit.spawn_area_findings(path, (3, 3, bytes(data))), [])
+ 
++    def test_plant_spawn_diagnostic_fully_blocked(self):
++        with tempfile.TemporaryDirectory() as tmpdir:
++            path = Path(tmpdir) / "prt_fild06.rinfo"
++            path.write_bytes(b"RINF" + bytes(16) + struct.pack("<H6H2IHH", 1, 1080, 15, 1, 1, 0, 0, 900000, 450000, 0, 0))
++            grid = (3, 3, bytes(9))
++            diag = audit.plant_spawn_diagnostic(path, grid, mob_id=1080)
++            self.assertEqual(diag["result"], "cannot_be_placed")
++            self.assertEqual(diag["requested_count"], 15)
++            self.assertEqual(diag["observed_count"], 0)
++            self.assertEqual(diag["spawn_coords"], (1, 1))
++            self.assertEqual(diag["area_bounds"], (1, 1, 1, 1))
++            self.assertEqual(diag["grid_size"], (3, 3))
++            self.assertEqual(diag["walkable_cells"], 0)
++            self.assertEqual(diag["passability"], "fully_blocked")
++            self.assertIn("prt_fild06.rinfo", diag["provenance"]["source"])
++            self.assertEqual(diag["provenance"]["format"], "RINF")
++
+ if __name__ == "__main__":
+     unittest.main()

@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# Swift lead -> trusted Podman oracle + full suite -> Inkling reviewer with independent controls.
+# Only manages the two llama-server child PIDs started by THIS script; refuses an occupied port.
+set -Eeuo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT="$HOME/miyoo-realdata-agent-runs"
+REPO="${RO_MIYOO_REPO:-$HOME/projects/ro-miyoo-roadmap}"
+MAPS="${RO_MIYOO_MAPS_DIR:-}"
+SWIFT_GGUF="${SWIFT_GGUF:-$HOME/models/swift-mtp/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf}"
+mkdir -p "$ROOT"
+chmod 700 "$ROOT"
+RUNLOG="$ROOT/launch-$(date -u +%Y%m%d-%H%M%S)-$$.log"
+SERVER_PID=''
+stop_owned() {
+  if [[ -n "$SERVER_PID" ]] && kill -0 "$SERVER_PID" 2>/dev/null; then
+    kill -INT "$SERVER_PID" 2>/dev/null || true
+    for _ in {1..6}; do
+      [[ "$(ps -p "$SERVER_PID" -o stat= 2>/dev/null || true)" == Z* ]] && break
+      kill -0 "$SERVER_PID" 2>/dev/null || break
+      sleep 1
+    done
+    if kill -0 "$SERVER_PID" 2>/dev/null; then
+      kill -TERM "$SERVER_PID" 2>/dev/null || true
+      for _ in {1..6}; do
+        [[ "$(ps -p "$SERVER_PID" -o stat= 2>/dev/null || true)" == Z* ]] && break
+        kill -0 "$SERVER_PID" 2>/dev/null || break
+        sleep 1
+      done
+    fi
+    if kill -0 "$SERVER_PID" 2>/dev/null && [[ "$(ps -p "$SERVER_PID" -o stat= 2>/dev/null || true)" != Z* ]]; then
+      kill -KILL "$SERVER_PID" 2>/dev/null || true
+    fi
+    wait "$SERVER_PID" 2>/dev/null || true
+  fi
+  SERVER_PID=''
+}
+trap stop_owned EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+port_occupied() { curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:8091/health >/dev/null 2>&1; }
+wait_ready() {
+  local alias="$1"
+  for i in {1..120}; do
+    if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+      echo "SERVER_EXITED before $alias ready" >&2
+      return 1
+    fi
+    if python3 - "$HERE" "$alias" <<'PY' >/dev/null 2>&1
+import sys
+sys.path.insert(0,sys.argv[1])
+from runner import health
+health(sys.argv[2])
+PY
+    then return 0; fi
+    sleep 2
+  done
+  echo "SERVER_NOT_READY $alias after bounded startup checks" >&2
+  return 1
+}
+exec > >(tee "$RUNLOG") 2>&1
+  echo "AGENT_TEST_START=$(date -u +%FT%TZ)"
+  echo "REPO=$REPO"
+  echo 'No commits, no network in Podman, no private assets uploaded.'
+  if port_occupied; then
+    echo 'BLOCKED: another llama.cpp server uses 127.0.0.1:8091. Stop it in its terminal with Ctrl+C first.' >&2
+    exit 2
+  fi
+  if [[ ! -f "$SWIFT_GGUF" ]]; then
+    echo "BLOCKED: Swift GGUF file not found: $SWIFT_GGUF" >&2
+    exit 2
+  fi
+  echo 'STEP=LOCAL_REAL_DATA_LOCATION_CHECK'
+  python3 - "$HERE" "$REPO" "$MAPS" <<'PYCHK'
+import sys
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+from runner import safe_repo,discover_maps
+repo=Path(sys.argv[2]).expanduser().resolve(strict=True)
+print('REPO_PIN='+safe_repo(repo))
+real=discover_maps(repo,Path(sys.argv[3]) if sys.argv[3] else None)
+print('CONVERTED_MAPS_DIR='+str(real))
+PYCHK
+  echo 'STEP=SWIFT_SERVER_START' 
+  bash "$HERE/start-swift-server.sh" "$SWIFT_GGUF" >"${RUNLOG%.log}.swift-server.log" 2>&1 &
+  SERVER_PID=$!
+  wait_ready swift-opt
+  echo 'STEP=SWIFT_CODER_AND_PODMAN'
+  args=(swift --repo "$REPO")
+  [[ -z "$MAPS" ]] || args+=(--maps-dir "$MAPS")
+  set +e
+  python3 -u "$HERE/runner.py" "${args[@]}" 2>&1 | tee "${RUNLOG%.log}.swift-run.log"
+  swift_rc=${PIPESTATUS[0]}
+  set -e
+  echo "SWIFT_RUN_EXIT=$swift_rc"
+  RUN_DIR="$(sed -n 's/^RUN_DIR=//p' "${RUNLOG%.log}.swift-run.log" | head -n 1)"
+  if [[ -z "$RUN_DIR" || ! -f "$RUN_DIR/state.json" ]]; then
+    echo 'BLOCKED: Swift produced no usable state.json; review cannot run.' >&2
+    exit 3
+  fi
+  if [[ ! -f "$RUN_DIR/candidate.patch" ]]; then
+    echo 'BLOCKED: Swift produced no candidate.patch; reviewer cannot grade a nonexistent code edit.' >&2
+    exit 3
+  fi
+  echo 'STEP=SWITCH_GPU_FROM_SWIFT_TO_INKLING'
+  stop_owned
+  if port_occupied; then
+    echo 'BLOCKED: port still occupied after stopping our Swift child; do not start a second server.' >&2
+    exit 3
+  fi
+  echo 'STEP=INKLING_CPP_SERVER_START'
+  bash "$HERE/start-inkling-server.sh" >"${RUNLOG%.log}.inkling-server.log" 2>&1 &
+  SERVER_PID=$!
+  wait_ready inkling-test
+  echo 'STEP=INKLING_REVIEW_AND_NEGATIVE_CONTROLS'
+  set +e
+  python3 -u "$HERE/runner.py" review --run "$RUN_DIR" 2>&1 | tee "${RUNLOG%.log}.inkling-review.log"
+  review_rc=${PIPESTATUS[0]}
+  set -e
+  echo "INKLING_REVIEW_EXIT=$review_rc"
+  echo "FINAL_STATE_FILE=$RUN_DIR/state.json"
+  echo "FINAL_RUN=$RUN_DIR"
+  echo "AGENT_TEST_END=$(date -u +%FT%TZ)"
+  [[ "$review_rc" -eq 0 ]] && [[ "$swift_rc" -eq 0 ]]
+

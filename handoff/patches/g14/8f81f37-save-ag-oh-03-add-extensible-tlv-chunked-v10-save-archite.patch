@@ -1,0 +1,374 @@
+diff --git a/engine/core.c b/engine/core.c
+index f059b23792f5d9f74503dfbbbba2a1825f0c27be..9b69b856e7b2987226b325dd0559da8448084e36 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -7098,14 +7098,14 @@ static int replace_file(const char *tmp, const char *path) {
+ #endif
+ }
+ 
+-int ro_save(const RoWorld *w, const char *path) {
++static int ro_save_versioned(const RoWorld *w, const char *path, uint32_t save_ver) {
+     char tmp[512];
+     if (snprintf(tmp, sizeof tmp, "%s.tmp", path) >= (int)sizeof tmp) return 0;
+     FILE *f = fopen(tmp, "wb");
+     if (!f) return 0;
+     Io io = { f, 1 };
+     put_bytes(&io, (const uint8_t *)RO_SAVE_MAGIC, 4);
+-    put_u32(&io, RO_SAVE_VERSION);
++    put_u32(&io, save_ver);
+     put_name(&io, w->map.name);
+     put_u32(&io, clamp_u32(w->tick));
+     put_u32(&io, clamp_u32(w->kills));
+@@ -7185,12 +7185,51 @@ int ro_save(const RoWorld *w, const char *path) {
+         if (str) { size_t sl = strlen(str); put_u8(&io, (uint32_t)sl); put_bytes(&io, (const uint8_t *)str, sl); }
+         else put_u32(&io, (uint32_t)ival);
+     }
++    if (save_ver >= RO_SAVE_V10_VERSION) {
++        /* AG-OH-03: extensible TLV-chunked v10 trailer (u16 n_chunks, then u16 tag + u32 len + payload). */
++        uint16_t n_sk = 0;
++        for (int si = 1; si < RO_SKILL_COUNT; si++)
++            if (p->skill_lv[si] > 0) n_sk++;
++        put_u16(&io, 3u); /* 3 chunks: SKILLS, CARDS, PET */
++        /* Chunk 1: RO_S10_TAG_SKILLS */
++        put_u16(&io, RO_S10_TAG_SKILLS);
++        put_u32(&io, 6u + (uint32_t)n_sk * 3u);
++        put_u16(&io, clamp_u32(p->skill_points));
++        put_u16(&io, clamp_u32(p->active_skill));
++        put_u16(&io, n_sk);
++        for (int si = 1; si < RO_SKILL_COUNT; si++) {
++            if (p->skill_lv[si] > 0) {
++                put_u16(&io, (uint32_t)si);
++                put_u8(&io, p->skill_lv[si]);
++            }
++        }
++        /* Chunk 2: RO_S10_TAG_CARDS (4 weapon card slots + 4 armor card slots; slot 0 mirrors legacy card_weapon/armor) */
++        put_u16(&io, RO_S10_TAG_CARDS);
++        put_u32(&io, 16u);
++        for (int ci = 0; ci < RO_MAX_EQUIP_CARDS; ci++) {
++            int cid = (ci == 0 && p->card_weapon_slots[0] == 0) ? p->card_weapon : p->card_weapon_slots[ci];
++            put_u16(&io, clamp_u32(cid));
++        }
++        for (int ci = 0; ci < RO_MAX_EQUIP_CARDS; ci++) {
++            int cid = (ci == 0 && p->card_armor_slots[0] == 0) ? p->card_armor : p->card_armor_slots[ci];
++            put_u16(&io, clamp_u32(cid));
++        }
++        /* Chunk 3: RO_S10_TAG_PET */
++        put_u16(&io, RO_S10_TAG_PET);
++        put_u32(&io, 6u);
++        put_u16(&io, clamp_u32(p->pet_egg));
++        put_u16(&io, clamp_u32(p->pet_intimacy));
++        put_u16(&io, clamp_u32(p->pet_hunger));
++    }
+     if (fflush(f) != 0) io.ok = 0;
+     if (fclose(f) != 0) io.ok = 0;
+     if (!io.ok || !replace_file(tmp, path)) { remove(tmp); return 0; }
+     return 1;
+ }
+ 
++int ro_save(const RoWorld *w, const char *path) { return ro_save_versioned(w, path, RO_SAVE_VERSION); }
++int ro_save_v10(const RoWorld *w, const char *path) { return ro_save_versioned(w, path, RO_SAVE_V10_VERSION); }
++
+ /* A saved position must be a finite pixel position whose hitbox is walkable. */
+ static int pos_valid(const RoWorld *w, RVec2 pos) {
+     if (!isfinite(pos.x) || !isfinite(pos.y)) return 0;
+@@ -7217,7 +7256,7 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
+     uint8_t magic[4];
+     get_bytes(&io, magic, 4);
+     uint32_t ver = get_u32(&io);
+-    int ok = io.ok && memcmp(magic, RO_SAVE_MAGIC, 4) == 0 && ver >= 2 && ver <= RO_SAVE_VERSION;
++    int ok = io.ok && memcmp(magic, RO_SAVE_MAGIC, 4) == 0 && ver >= 2 && ver <= RO_SAVE_V10_VERSION;
+     char map_name[RO_NAME_LEN] = { 0 };
+     if (ok && ver >= 3) ok = get_map_name(&io, map_name);
+     if (ok) {
+@@ -7347,6 +7386,8 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
+         p->refine_armor = (int)ref_a;
+         p->card_weapon = (int)card_w;
+         p->card_armor = (int)card_a;
++        p->card_weapon_slots[0] = (int)card_w;
++        p->card_armor_slots[0] = (int)card_a;
+         p->weapon_ele = (int)wele;
+         p->sitting = (int)sit;
+         p->status_poison_t = (int)pois;
+@@ -7426,6 +7467,79 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
+         ok = io.ok && is_str <= 1 && strlen(name) == nl && idx <= 0x7FFFFFFFu &&
+              ro_vm_perm_set(t.vm, (int)scope, name, (int)idx, (int)ival, is_str ? str : NULL);
+     }
++    /* AG-OH-03: v10 extensible TLV chunk trailer (strictly bounded, forward-compatible skip on unknown tags). */
++    int v10_has_skills = 0, v10_has_cards = 0, v10_has_pet = 0;
++    uint16_t v10_spts = 0, v10_active = 0;
++    uint8_t v10_sklv[RO_SKILL_COUNT];
++    int v10_wcards[RO_MAX_EQUIP_CARDS] = { 0, 0, 0, 0 };
++    int v10_acards[RO_MAX_EQUIP_CARDS] = { 0, 0, 0, 0 };
++    int v10_pegg = 0, v10_pint = 0, v10_phun = 0;
++    memset(v10_sklv, 0, sizeof v10_sklv);
++    if (ok && ver >= RO_SAVE_V10_VERSION) {
++        uint32_t n_chunks = get_u16(&io);
++        ok = io.ok && n_chunks <= 32u;
++        for (uint32_t ci = 0; ok && ci < n_chunks; ci++) {
++            uint32_t tag = get_u16(&io);
++            uint32_t clen = get_u32(&io);
++            ok = io.ok && clen <= 65536u;
++            if (!ok) break;
++            if (tag == RO_S10_TAG_SKILLS) {
++                if (clen < 6u) { ok = 0; break; }
++                v10_spts = (uint16_t)get_u16(&io);
++                v10_active = (uint16_t)get_u16(&io);
++                uint32_t n_sk = get_u16(&io);
++                if (!io.ok || clen != 6u + n_sk * 3u || v10_spts > 500u || v10_active >= (uint32_t)RO_SKILL_COUNT) {
++                    ok = 0; break;
++                }
++                memset(v10_sklv, 0, sizeof v10_sklv);
++                for (uint32_t k = 0; k < n_sk; k++) {
++                    uint32_t sid = get_u16(&io);
++                    uint32_t lv = get_u8(&io);
++                    if (!io.ok || sid == 0 || sid >= (uint32_t)RO_SKILL_COUNT ||
++                        lv == 0 || (int)lv > ro_skill_max_level((RoSkillId)sid)) {
++                        ok = 0; break;
++                    }
++                    v10_sklv[sid] = (uint8_t)lv;
++                }
++                v10_has_skills = 1;
++            } else if (tag == RO_S10_TAG_CARDS) {
++                if (clen != 16u) { ok = 0; break; }
++                for (int k = 0; k < RO_MAX_EQUIP_CARDS; k++) {
++                    uint32_t cid = get_u16(&io);
++                    if (!io.ok || (cid != 0 && (!ro_item_known((int)cid) || ro_item_def((int)cid)->type != RO_ITEM_CARD))) {
++                        ok = 0; break;
++                    }
++                    v10_wcards[k] = (int)cid;
++                }
++                for (int k = 0; ok && k < RO_MAX_EQUIP_CARDS; k++) {
++                    uint32_t cid = get_u16(&io);
++                    if (!io.ok || (cid != 0 && (!ro_item_known((int)cid) || ro_item_def((int)cid)->type != RO_ITEM_CARD))) {
++                        ok = 0; break;
++                    }
++                    v10_acards[k] = (int)cid;
++                }
++                v10_has_cards = 1;
++            } else if (tag == RO_S10_TAG_PET) {
++                if (clen != 6u) { ok = 0; break; }
++                uint32_t pegg = get_u16(&io), pint = get_u16(&io), phun = get_u16(&io);
++                if (!io.ok || (pegg != 0 && !find_pet_by_egg((int)pegg)) || pint > 1000u || phun > 100u) {
++                    ok = 0; break;
++                }
++                v10_pegg = (int)pegg; v10_pint = (int)pint; v10_phun = (int)phun;
++                v10_has_pet = 1;
++            } else {
++                /* Forward-compatible skip of unknown future v10.x chunks. */
++                uint8_t skip[256];
++                uint32_t rem = clen;
++                while (rem > 0 && io.ok) {
++                    uint32_t step = rem > sizeof skip ? (uint32_t)sizeof skip : rem;
++                    get_bytes(&io, skip, step);
++                    rem -= step;
++                }
++                ok = io.ok;
++            }
++        }
++    }
+     /* trailing garbage means this is not a file we wrote */
+     uint8_t extra;
+     if (ok && fread(&extra, 1, 1, f) == 1) ok = 0;
+@@ -7468,6 +7582,37 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
+     }
+     t.tick = (int)tick;
+     t.kills = (int)kills;
++    if (ver >= RO_SAVE_V10_VERSION) {
++        RoPlayer *tp = &t.players[0];
++        int need_recalc = 0;
++        if (v10_has_skills) {
++            tp->skill_points = (int)v10_spts;
++            tp->active_skill = (int)v10_active;
++            memcpy(tp->skill_lv, v10_sklv, sizeof v10_sklv);
++        }
++        if (v10_has_cards) {
++            for (int k = 0; k < RO_MAX_EQUIP_CARDS; k++) {
++                tp->card_weapon_slots[k] = v10_wcards[k];
++                tp->card_armor_slots[k] = v10_acards[k];
++            }
++            tp->card_weapon = v10_wcards[0];
++            tp->card_armor = v10_acards[0];
++            need_recalc = 1;
++        }
++        if (v10_has_pet) {
++            tp->pet_egg = v10_pegg;
++            tp->pet_intimacy = v10_pint;
++            tp->pet_hunger = v10_phun;
++            need_recalc = 1;
++        }
++        if (need_recalc) {
++            int shp = tp->hp, ssp = tp->sp;
++            ro_recalc_stats(tp);
++            tp->hp = shp > tp->max_hp ? tp->max_hp : shp;
++            tp->sp = ssp > tp->max_sp ? tp->max_sp : ssp;
++            if (tp->hp <= 0) tp->hp = 1;
++        }
++    }
+     *w = t;
+     memset(&t, 0, sizeof t);
+     return 1;
+diff --git a/engine/core.h b/engine/core.h
+index 60ba0820dc7b051fd0d830da766e904672136689..e2d2e1e8f8e9f2a372366391e6882db7a66ca413 100644
+--- a/engine/core.h
++++ b/engine/core.h
+@@ -526,8 +526,10 @@ typedef struct {
+     int equip_acc;                 /* equipped accessory item id, 0 = none */
+     int refine_weapon;             /* weapon refinement level 0..RO_MAX_REFINE (+0..+10) */
+     int refine_armor;              /* body armor refinement level 0..RO_MAX_REFINE (+0..+10) */
+-    int card_weapon;               /* compounded weapon card item id (4001..4099), 0 = none */
+-    int card_armor;                /* compounded armor card item id (4001..4099), 0 = none */
++    int card_weapon;               /* compounded weapon card item id (4001..4500), 0 = none */
++    int card_armor;                /* compounded armor card item id (4001..4500), 0 = none */
++    int card_weapon_slots[4];      /* AG-OH-03: multi-slot weapon cards (slot 0 mirrors card_weapon) */
++    int card_armor_slots[4];       /* AG-OH-03: multi-slot armor cards (slot 0 mirrors card_armor) */
+     int pet_egg;                   /* active hatched pet egg item id (9001..), 0 = none (saved via v9 vars) */
+     int pet_intimacy;              /* 0..1000 (>=750 Cordial, >=910 Loyal grants passive pet stat bonuses) */
+     int pet_hunger;                /* 0..100 (0 = starving, 100 = stuffed; optimal feed <=75) */
+@@ -1009,10 +1011,16 @@ void ro_trace_mark(const RoWorld *w, const char *kind, const char *text);
+  * returned (old or corrupt saves are rejected, never partially applied).
+  * map_path gives the map folder (and, for a v2 save, the map itself: v2 had no map name). */
+ int  ro_save(const RoWorld *w, const char *path);
++int  ro_save_v10(const RoWorld *w, const char *path); /* AG-OH-03: extensible TLV-chunked v10 save */
+ int  ro_load(RoWorld *w, const char *path, const char *map_path);
+ 
+ #define RO_SAVE_PATH "save.dat"
+ #define RO_SAVE_MAGIC "ROMS"
+ #define RO_SAVE_VERSION 9
++#define RO_SAVE_V10_VERSION 10
++#define RO_MAX_EQUIP_CARDS 4
++#define RO_S10_TAG_SKILLS 0x0001u  /* skill_points, active_skill, allocated skill levels */
++#define RO_S10_TAG_CARDS  0x0002u  /* multi-slot weapon_cards[4] & armor_cards[4] */
++#define RO_S10_TAG_PET    0x0003u  /* explicit pet_egg, pet_intimacy, pet_hunger */
+ 
+ #endif /* RO_CORE_H */
+diff --git a/engine/test_headless.c b/engine/test_headless.c
+index e29f5bfabb17de0b5d9285eebd5547ed62595f09..90c7465bb3f041c54beee6a026c23d648831a8b3 100644
+--- a/engine/test_headless.c
++++ b/engine/test_headless.c
+@@ -360,6 +360,76 @@ int main(void) {
+         }
+     }
+ 
++    /* AG-OH-03: v10 TLV save architecture round-trip, forward-compat unknown chunk, and corruption rejection. */
++    {
++        RoWorld w10, r10;
++        CHECK(ro_world_new(&w10, map_path), "v10: created test world");
++        RoPlayer *p10 = &w10.players[0];
++        p10->job_id = RO_JOB_KNIGHT; p10->level = 55; p10->job_level = 35;
++        p10->skill_points = 17;
++        p10->active_skill = RO_SKILL_BOWLING_BASH;
++        p10->skill_lv[RO_SKILL_BASH] = 10;
++        p10->skill_lv[RO_SKILL_BOWLING_BASH] = 5;
++        p10->equip_weapon = ITEM_KATANA;
++        p10->equip_armor = ITEM_CHAIN_MAIL;
++        p10->card_weapon = ITEM_FABRE_CARD;
++        p10->card_weapon_slots[0] = ITEM_FABRE_CARD;
++        p10->card_weapon_slots[1] = ITEM_HYDRA_CARD;
++        p10->card_weapon_slots[2] = ITEM_DROPS_CARD;
++        p10->card_armor = ITEM_PUPA_CARD;
++        p10->card_armor_slots[0] = ITEM_PUPA_CARD;
++        p10->card_armor_slots[1] = ITEM_PORING_CARD;
++        p10->pet_egg = ITEM_PORING_EGG;
++        p10->pet_intimacy = 820;
++        p10->pet_hunger = 77;
++        ro_recalc_stats(p10);
++        CHECK(ro_save_v10(&w10, save_path), "v10: ro_save_v10 writes TLV-chunked save");
++        CHECK(ro_load(&r10, save_path, map_path), "v10: ro_load reads v10 save");
++        CHECK(r10.players[0].skill_points == 17 && r10.players[0].active_skill == RO_SKILL_BOWLING_BASH &&
++              r10.players[0].skill_lv[RO_SKILL_BASH] == 10 && r10.players[0].skill_lv[RO_SKILL_BOWLING_BASH] == 5,
++              "v10: Skill-Tree points, active skill & allocated levels round-trip");
++        CHECK(r10.players[0].card_weapon_slots[0] == ITEM_FABRE_CARD &&
++              r10.players[0].card_weapon_slots[1] == ITEM_HYDRA_CARD &&
++              r10.players[0].card_weapon_slots[2] == ITEM_DROPS_CARD &&
++              r10.players[0].card_armor_slots[0] == ITEM_PUPA_CARD &&
++              r10.players[0].card_armor_slots[1] == ITEM_PORING_CARD,
++              "v10: multi-slot weapon & armor cards round-trip");
++        CHECK(r10.players[0].pet_egg == ITEM_PORING_EGG && r10.players[0].pet_intimacy == 820 &&
++              r10.players[0].pet_hunger == 77,
++              "v10: explicit pet companion state round-trips");
++        ro_world_free(&r10);
++
++        /* Forward-compatibility: append an unknown chunk (tag 0x00FF, len 5) and increment n_chunks 3 -> 4. */
++        FILE *fi = fopen(save_path, "rb");
++        uint8_t v10buf[8192];
++        size_t v10len = fi ? fread(v10buf, 1, sizeof v10buf - 16, fi) : 0;
++        if (fi) fclose(fi);
++        /* Locate n_chunks=3 right before RO_S10_TAG_SKILLS (0x0001). */
++        size_t nc_off = 0;
++        for (size_t i = 8; i + 6 < v10len; i++) {
++            if (v10buf[i] == 3 && v10buf[i + 1] == 0 && v10buf[i + 2] == 1 && v10buf[i + 3] == 0) {
++                nc_off = i; /* last match is the trailer */
++            }
++        }
++        CHECK(nc_off > 0, "v10: located TLV trailer header");
++        if (nc_off > 0) {
++            v10buf[nc_off] = 4; /* 4 chunks */
++            uint8_t unk[11] = { 0xFF, 0x00, 5, 0, 0, 0, 'v', '1', '0', 'x', '!' };
++            memcpy(v10buf + v10len, unk, sizeof unk);
++            FILE *fo = fopen(save_path, "wb");
++            if (fo) { fwrite(v10buf, 1, v10len + sizeof unk, fo); fclose(fo); }
++            CHECK(ro_load(&r10, save_path, map_path) && r10.players[0].skill_points == 17,
++                  "v10: forward-compatible skip of unknown TLV chunk 0x00FF");
++            ro_world_free(&r10);
++            /* Truncate 1 byte from unknown chunk -> must be rejected atomically. */
++            fo = fopen(save_path, "wb");
++            if (fo) { fwrite(v10buf, 1, v10len + sizeof unk - 1, fo); fclose(fo); }
++            CHECK(!ro_load(&r10, save_path, map_path), "v10: truncated TLV chunk rejected atomically");
++            ro_world_free(&r10);
++        }
++        ro_world_free(&w10);
++    }
++
+     ro_world_free(&w);
+     remove(map_path);
+     remove(save_path);
+diff --git a/engine/test_regress.c b/engine/test_regress.c
+index 11bd2ffb8f9111cf6468275a6287833bb2103945..0ce8f9ae97145ad7121f89788ccf542585c834da 100644
+--- a/engine/test_regress.c
++++ b/engine/test_regress.c
+@@ -227,6 +227,45 @@ int main(void) {
+     }
+     free(buf);
+     CHECK(fuzz_ok, "4000 bit-flipped saves: rejected or loaded into a valid state");
++    /* AG-OH-03: 4000 bit-flip fuzz iterations on a v10 TLV-chunked save (skills + multi-cards + pet). */
++    {
++        RoWorld wv10;
++        ro_world_new(&wv10, MAP);
++        wv10.players[0].job_id = RO_JOB_KNIGHT; wv10.players[0].level = 40; wv10.players[0].job_level = 25;
++        wv10.players[0].skill_points = 12;
++        wv10.players[0].skill_lv[RO_SKILL_BASH] = 10;
++        wv10.players[0].card_weapon_slots[0] = ITEM_FABRE_CARD;
++        wv10.players[0].card_weapon_slots[1] = ITEM_HYDRA_CARD;
++        wv10.players[0].pet_egg = ITEM_PORING_EGG;
++        wv10.players[0].pet_intimacy = 750;
++        wv10.players[0].pet_hunger = 60;
++        ro_recalc_stats(&wv10.players[0]);
++        CHECK(ro_save_v10(&wv10, "rt_v10.dat"), "AG-OH-03: wrote v10 save for 4000-iter bit-flip fuzz");
++        long n10 = 0;
++        unsigned char *good10 = (unsigned char *)ro_slurp("rt_v10.dat", &n10);
++        unsigned char *buf10 = (unsigned char *)malloc((size_t)(n10 > 0 ? n10 : 1));
++        int fuzz10_ok = good10 && buf10 && n10 > 0;
++        for (int it = 0; fuzz10_ok && it < 4000; it++) {
++            memcpy(buf10, good10, (size_t)n10);
++            int flips = 1 + (int)(rnd() % 4);
++            for (int k = 0; k < flips; k++) buf10[rnd() % (unsigned)n10] ^= (unsigned char)(1u << (rnd() % 8));
++            write_file("rt_fz10.dat", buf10, (size_t)n10);
++            memset(&w2, 0xEF, sizeof w2);
++            if (ro_load(&w2, "rt_fz10.dat", MAP)) {
++                const RoPlayer *p = &w2.players[0];
++                if (p->hp < 1 || p->hp > p->max_hp || p->skill_points < 0 || p->skill_points > 500 ||
++                    p->active_skill < 0 || p->active_skill >= RO_SKILL_COUNT ||
++                    p->pet_intimacy < 0 || p->pet_intimacy > 1000 || p->pet_hunger < 0 || p->pet_hunger > 100) {
++                    fuzz10_ok = 0;
++                }
++                ro_world_free(&w2);
++            }
++        }
++        CHECK(fuzz10_ok, "AG-OH-03: 4000 bit-flipped v10 TLV saves rejected or loaded into valid state");
++        free(good10); free(buf10);
++        remove("rt_v10.dat"); remove("rt_fz10.dat");
++        ro_world_free(&wv10);
++    }
+     free(good);
+     ro_world_free(&w);
+ 

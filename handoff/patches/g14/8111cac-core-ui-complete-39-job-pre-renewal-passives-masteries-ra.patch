@@ -1,0 +1,859 @@
+diff --git a/build.sh b/build.sh
+index 622d82adfbd18bc17fef7ff90b728ce0879b52fb..5336e9199a1fcf9f774aa6f4348de706604a87ec 100755
+--- a/build.sh
++++ b/build.sh
+@@ -160,7 +160,8 @@ test_() {
+     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_rule_bounds engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_rule_bounds.c -lm
+     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_db_scale engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_db_scale.c -lm
+     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_items_sys engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_items_systems.c -lm
+-    (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_monsters && ./ro_mvp_combat && ./ro_jobs && ./ro_uiwin && ./ro_skills && ./ro_rule_bounds && ./ro_db_scale && ./ro_items_sys)
++    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_passives engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c engine/test_passives.c -lm
++    (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_monsters && ./ro_mvp_combat && ./ro_jobs && ./ro_uiwin && ./ro_skills && ./ro_rule_bounds && ./ro_db_scale && ./ro_items_sys && ./ro_passives)
+     # NPC scripts: compiler unit tests, then the engine runs scripts that tools/ro_npc.py compiled from a fixture
+     python3 tools/test_ro_npc.py
+     python3 tools/test_script_census.py
+diff --git a/engine/core.c b/engine/core.c
+index 562348a5cc4d0b7905ab2b4df02fe7b37efabc41..452cceba46090e4326d1f021bcf2cd5f8aac3867 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -1079,17 +1079,136 @@ static void sync_class_skills(RoPlayer *p) {
+     if (want > p->bash_lv) p->bash_lv = want;
+ }
+ 
++static int scaled_lv(int jlv, int max_lv) {
++    int lv = (jlv + 4) / 5;
++    if (lv < 1) lv = 1;
++    if (lv > max_lv) lv = max_lv;
++    return lv;
++}
++
++static int is_trans_job(int job_id) {
++    return ro_job_spec((RoJobId)job_id)->tier == RO_TIER_TRANS;
++}
++
+ int ro_improve_dodge_bonus(const RoPlayer *p) {
+     if (!p) return 0;
+     int ej = effective_job(p->job_id);
+     if (ej != RO_JOB_THIEF && ej != RO_JOB_ASSASSIN && ej != RO_JOB_ROGUE) return 0;
+-    int lv = ej == RO_JOB_THIEF ? (p->job_level + 4) / 5 : 10;
+-    if (lv < 1) lv = 1;
+-    if (lv > 10) lv = 10;
++    int lv = ej == RO_JOB_THIEF ? scaled_lv(p->job_level, 10) : 10;
+     int mult = (ej == RO_JOB_ASSASSIN || ej == RO_JOB_ROGUE) ? 4 : 3;
+     return lv * mult;
+ }
+ 
++int ro_passive_flee_bonus(const RoPlayer *p) {
++    if (!p) return 0;
++    int dodge = ro_improve_dodge_bonus(p);
++    if (dodge > 0) return dodge;
++    int ej = effective_job(p->job_id);
++    if (ej == RO_JOB_MONK) {
++        static const uint8_t MONK_FLEE[11] = { 0, 1, 3, 4, 6, 7, 9, 10, 12, 13, 15 };
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return (int)MONK_FLEE[lv];
++    }
++    if (ej == RO_JOB_SUPERNOVICE) {
++        return scaled_lv(p->job_level, 10) * 3; /* TF_MISS up to +30 FLEE */
++    }
++    return 0;
++}
++
++int ro_passive_hit_bonus(const RoPlayer *p) {
++    if (!p) return 0;
++    int ej = effective_job(p->job_id);
++    const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
++    /* AC_VULTURE (Vulture's Eye): +1..+10 HIT when wielding a Bow (authentic pre-renewal status.cpp). */
++    if ((ej == RO_JOB_ARCHER || ej == RO_JOB_HUNTER || ej == RO_JOB_BARD || ej == RO_JOB_DANCER) &&
++        es && es->wclass == WC_BOW) {
++        int lv = ej == RO_JOB_ARCHER ? scaled_lv(p->job_level, 10) : 10;
++        return lv;
++    }
++    /* BS_WEAPONRESEARCH (Weaponry Research): +2..+20 HIT for Blacksmith / Whitesmith. */
++    if (ej == RO_JOB_BLACKSMITH) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 2;
++    }
++    /* GS_SNAKEEYE (+10 HIT) + GS_SINGLEACTION (+20 HIT) for Gunslinger. */
++    if (ej == RO_JOB_GUNSLINGER) {
++        return scaled_lv(p->job_level, 10) * 3;
++    }
++    if (ej == RO_JOB_SUPERNOVICE && es && es->wclass == WC_BOW) {
++        return scaled_lv(p->job_level, 10);
++    }
++    return 0;
++}
++
++int ro_passive_maxhp_bonus(const RoPlayer *p) {
++    if (!p) return 0;
++    int ej = effective_job(p->job_id);
++    /* CR_TRUST (Faith): +200..+2000 MaxHP for Crusader / Paladin. */
++    if (ej == RO_JOB_CRUSADER) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 200;
++    }
++    return 0;
++}
++
++int ro_passive_holy_resist_pct(const RoPlayer *p) {
++    if (!p) return 0;
++    int ej = effective_job(p->job_id);
++    /* CR_TRUST (Faith): 5%..50% Holy damage resistance for Crusader / Paladin. */
++    if (ej == RO_JOB_CRUSADER) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 5;
++    }
++    return 0;
++}
++
++int ro_passive_katar_pct(const RoPlayer *p) {
++    if (!p || p->job_id != RO_JOB_ASSASSIN_CROSS) return 0;
++    const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
++    /* ASC_KATAR (Advanced Katar Mastery Lv 5): +20% Katar damage for Assassin Cross. */
++    return (es && es->wclass == WC_KATAR) ? 20 : 0;
++}
++
++int ro_passive_racial_atk(const RoPlayer *p, int race) {
++    if (!p) return 0;
++    int ej = effective_job(p->job_id);
++    /* HT_BEASTBANE (Beast Bane): +4..+40 ATK vs Brute and Insect for Hunter / Sniper. */
++    if (ej == RO_JOB_HUNTER && (race == RO_RACE_BRUTE || race == RO_RACE_INSECT)) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 4;
++    }
++    /* AL_DEMONBANE (Demon Bane): +3..+30 ATK vs Undead and Demon for Acolyte / Priest / Monk / Crusader trees. */
++    if ((ej == RO_JOB_ACOLYTE || ej == RO_JOB_PRIEST || ej == RO_JOB_MONK || ej == RO_JOB_CRUSADER) &&
++        (race == RO_RACE_UNDEAD || race == RO_RACE_DEMON)) {
++        int lv = (ej == RO_JOB_ACOLYTE) ? scaled_lv(p->job_level, 10) : 10;
++        return lv * 3;
++    }
++    return 0;
++}
++
++int ro_passive_racial_pct(const RoPlayer *p, int race) {
++    if (!p || race != RO_RACE_DRAGON) return 0;
++    int ej = effective_job(p->job_id);
++    /* SA_DRAGONOLOGY: +4%..+20% damage vs Dragon for Sage / Professor. */
++    if (ej == RO_JOB_SAGE) {
++        int lv = is_trans_job(p->job_id) ? 5 : scaled_lv(p->job_level, 5);
++        return lv * 4;
++    }
++    return 0;
++}
++
++int ro_passive_racial_def(const RoPlayer *p, int race) {
++    if (!p) return 0;
++    int ej = effective_job(p->job_id);
++    /* AL_DP (Divine Protection): +3..+30 DEF vs Undead and Demon. */
++    if ((ej == RO_JOB_ACOLYTE || ej == RO_JOB_PRIEST || ej == RO_JOB_MONK || ej == RO_JOB_CRUSADER) &&
++        (race == RO_RACE_UNDEAD || race == RO_RACE_DEMON)) {
++        int lv = (ej == RO_JOB_ACOLYTE) ? scaled_lv(p->job_level, 10) : 10;
++        return lv * 3;
++    }
++    return 0;
++}
++
+ /* Pre-renewal player stats. Sources @ 1ca3e77009:
+  *   max HP/SP: ro_jobs.c (JobDatabase::calc_basehp / calc_basesp + status_calc_maxhp_pc / status_calc_maxsp_pc)
+  *   job stat bonuses: ro_job_bonus_stats (db/pre-re/job_stats.yml)
+@@ -1128,15 +1247,23 @@ void ro_recalc_stats(RoPlayer *p) {
+     }
+     if (p->gloria_t > 0) luk += 30;
+ 
+-    /* Archer / Hunter / Bard / Dancer (+ Transcendent) Owl's Eye passive (+1..+10 DEX, WP-A23) */
+-    int ej_owl = effective_job(p->job_id);
+-    if (ej_owl == RO_JOB_ARCHER || ej_owl == RO_JOB_HUNTER ||
+-        ej_owl == RO_JOB_BARD   || ej_owl == RO_JOB_DANCER) {
+-        int owl = ej_owl == RO_JOB_ARCHER ? (p->job_level + 4) / 5 : 10;
+-        if (owl < 1) owl = 1;
+-        if (owl > 10) owl = 10;
++    /* Pre-renewal class stat passives (Owl's Eye, Hilt Binding, Dragonology, Running) */
++    int ej_pas = effective_job(p->job_id);
++    if (ej_pas == RO_JOB_ARCHER || ej_pas == RO_JOB_HUNTER ||
++        ej_pas == RO_JOB_BARD   || ej_pas == RO_JOB_DANCER ||
++        ej_pas == RO_JOB_SUPERNOVICE) {
++        int owl = (ej_pas == RO_JOB_ARCHER || ej_pas == RO_JOB_SUPERNOVICE) ? scaled_lv(p->job_level, 10) : 10;
+         dex += owl;
+     }
++    if (ej_pas == RO_JOB_BLACKSMITH) str += 1; /* BS_HILTBINDING (+1 STR) */
++    if (ej_pas == RO_JOB_SAGE) {
++        int dlv = is_trans_job(p->job_id) ? 5 : scaled_lv(p->job_level, 5);
++        intel += (dlv + 1) / 2; /* SA_DRAGONOLOGY (+1..+3 INT) */
++    }
++    if (ej_pas == RO_JOB_TAEKWON || ej_pas == RO_JOB_STAR_GLADIATOR) {
++        int rlv = ej_pas == RO_JOB_STAR_GLADIATOR ? 10 : scaled_lv(p->job_level, 10);
++        str += rlv; /* TK_RUN Spurt (+1..+10 STR) */
++    }
+ 
+     /* Compounded card stat bonuses (WP-A43, #166) */
+     if (p->card_armor == ITEM_PORING_CARD) luk += 2;
+@@ -1158,7 +1285,7 @@ void ro_recalc_stats(RoPlayer *p) {
+     /* Status ailment Curse: LUK becomes 0 (WP-A49) */
+     if (p->status_curse_t > 0) luk = 0;
+ 
+-    p->max_hp = ro_job_calc_max_hp((RoJobId)p->job_id, p->level, vit);
++    p->max_hp = ro_job_calc_max_hp((RoJobId)p->job_id, p->level, vit) + ro_passive_maxhp_bonus(p);
+     p->max_sp = ro_job_calc_max_sp((RoJobId)p->job_id, p->level, intel);
+     if (p->equip_acc == ITEM_CLIP) p->max_sp += 10;
+     if (p->card_armor == ITEM_PUPA_CARD) p->max_hp += 700;
+@@ -1194,8 +1321,8 @@ void ro_recalc_stats(RoPlayer *p) {
+     p->mdef = intel + vit / 2;
+ 
+     p->def = vit;
+-    p->hit = p->level + dex + (p->card_weapon == ITEM_DROPS_CARD ? 3 : 0) + (pet ? pet->hit : 0);
+-    p->flee = p->level + agi + ro_improve_dodge_bonus(p) + (pet ? pet->flee : 0);
++    p->hit = p->level + dex + ro_passive_hit_bonus(p) + (p->card_weapon == ITEM_DROPS_CARD ? 3 : 0) + (pet ? pet->hit : 0);
++    p->flee = p->level + agi + ro_passive_flee_bonus(p) + (pet ? pet->flee : 0);
+     if (p->status_blind_t > 0) {
+         p->hit = (p->hit * 75) / 100;
+         p->flee = (p->flee * 75) / 100;
+@@ -1251,10 +1378,31 @@ int ro_hp_recovery_lv(const RoPlayer *p) {
+ int ro_sp_recovery_lv(const RoPlayer *p) {
+     if (!p) return 0;
+     int ej = effective_job(p->job_id);
+-    if (ej == RO_JOB_WIZARD || ej == RO_JOB_SAGE || ej == RO_JOB_PRIEST) return 10;
+-    if (ej == RO_JOB_MAGE) {
+-        int lv = (p->job_level + 4) / 5;
+-        return lv < 1 ? 1 : (lv > 10 ? 10 : lv);
++    if (ej == RO_JOB_WIZARD || ej == RO_JOB_SAGE || ej == RO_JOB_PRIEST || ej == RO_JOB_SOUL_LINKER) return 10;
++    if (ej == RO_JOB_MAGE || ej == RO_JOB_NINJA || ej == RO_JOB_SUPERNOVICE)
++        return scaled_lv(p->job_level, 10);
++    if (ej == RO_JOB_MONK)
++        return is_trans_job(p->job_id) ? 5 : scaled_lv(p->job_level, 5); /* MO_SPIRITSRECOVERY */
++    return 0;
++}
++
++int ro_passive_potion_pct(const RoPlayer *p) {
++    if (!p) return 0;
++    int pct = ro_hp_recovery_lv(p) * 10; /* SM_RECOVERY (+10%..+100% HP potions) */
++    int ej = effective_job(p->job_id);
++    if (ej == RO_JOB_ALCHEMIST) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        pct += lv * 5; /* AM_LEARNINGPOTION (+5%..+50% HP potions) */
++    }
++    return pct;
++}
++
++int ro_passive_sp_potion_pct(const RoPlayer *p) {
++    if (!p) return 0;
++    int ej = effective_job(p->job_id);
++    if (ej == RO_JOB_ALCHEMIST) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 5; /* AM_LEARNINGPOTION (+5%..+50% SP potions) */
+     }
+     return 0;
+ }
+@@ -1283,16 +1431,114 @@ int ro_auto_guard_chance(const RoPlayer *p) {
+ int ro_weapon_mastery_atk(const RoPlayer *p) {
+     if (!p) return 0;
+     int ej = effective_job(p->job_id);
+-    if (ej == RO_JOB_SWORDMAN) {
+-        int lv = (p->job_level + 4) / 5;
+-        if (lv < 1) lv = 1;
+-        if (lv > 10) lv = 10;
+-        return 4 * lv;
+-    }
++    const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
++    int wc = es ? es->wclass : WC_NONE;
++    /* Swordman / Knight / Lord Knight / Crusader / Paladin: SM_SWORD / SM_TWOHAND / KN_SPEARMASTERY */
++    if (ej == RO_JOB_SWORDMAN) return 4 * scaled_lv(p->job_level, 10);
+     if (ej == RO_JOB_KNIGHT || ej == RO_JOB_CRUSADER) return 40;
++    /* Blacksmith / Whitesmith: BS_WEAPONRESEARCH (+2..+20 ATK) + BS_HILTBINDING (+4 ATK) */
++    if (ej == RO_JOB_BLACKSMITH) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 2 + 4;
++    }
++    /* Alchemist / Creator: AM_AXEMASTERY (+3..+30 ATK with Axe or 1H Sword) */
++    if (ej == RO_JOB_ALCHEMIST && (wc == WC_AXE || wc == WC_1HSWORD)) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 3;
++    }
++    /* Assassin / Assassin Cross: AS_KATAR (+3..+30 ATK with Katar) */
++    if (ej == RO_JOB_ASSASSIN && wc == WC_KATAR) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 3;
++    }
++    /* Rogue / Stalker: RG_SWORD (+4..+40 ATK with Dagger or 1H Sword) */
++    if (ej == RO_JOB_ROGUE && (wc == WC_DAGGER || wc == WC_1HSWORD)) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 4;
++    }
++    /* Priest / High Priest: PR_MACEMASTERY (+3..+30 ATK with Mace) */
++    if (ej == RO_JOB_PRIEST && wc == WC_MACE) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 3;
++    }
++    /* Monk / Champion: MO_IRONHAND (+3..+30 ATK unarmed or with Knuckle) */
++    if (ej == RO_JOB_MONK && (p->equip_weapon == 0 || wc == WC_KNUCKLE)) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 3;
++    }
++    /* Sage / Professor: SA_ADVANCEDBOOK (+3..+30 ATK with Book) */
++    if (ej == RO_JOB_SAGE && wc == WC_BOOK) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 3;
++    }
++    /* Bard / Clown (BA_MUSICALLESSON) and Dancer / Gypsy (DC_DANCINGLESSON) */
++    if (ej == RO_JOB_BARD && wc == WC_INSTRUMENT) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 3;
++    }
++    if (ej == RO_JOB_DANCER && wc == WC_WHIP) {
++        int lv = is_trans_job(p->job_id) ? 10 : scaled_lv(p->job_level, 10);
++        return lv * 3;
++    }
++    /* Super Novice: SM_SWORD (+4..+40 ATK with Dagger or 1H Sword) */
++    if (ej == RO_JOB_SUPERNOVICE && (wc == WC_DAGGER || wc == WC_1HSWORD))
++        return scaled_lv(p->job_level, 10) * 4;
++    /* Gunslinger: Firearm Mastery (+2..+20 ATK) */
++    if (ej == RO_JOB_GUNSLINGER)
++        return scaled_lv(p->job_level, 10) * 2;
++    /* Ninja: Dagger / Unarmed Mastery (+3..+30 ATK) */
++    if (ej == RO_JOB_NINJA && (p->equip_weapon == 0 || wc == WC_DAGGER))
++        return scaled_lv(p->job_level, 10) * 3;
++    /* Taekwon / Star Gladiator: unarmed kick mastery (+3..+30 ATK) */
++    if ((ej == RO_JOB_TAEKWON || ej == RO_JOB_STAR_GLADIATOR) && p->equip_weapon == 0)
++        return (ej == RO_JOB_STAR_GLADIATOR ? 10 : scaled_lv(p->job_level, 10)) * 3;
+     return 0;
+ }
+ 
++static void append_tag(char *out, size_t n, const char *tag) {
++    if (!out || n == 0 || !tag || !tag[0]) return;
++    size_t cur = strlen(out);
++    if (cur > 0 && cur + 2 < n) { out[cur++] = ' '; out[cur] = 0; }
++    if (cur + 1 < n) snprintf(out + cur, n - cur, "%s", tag);
++}
++
++void ro_passive_summary(const RoPlayer *p, char *out, size_t n) {
++    if (!out || n == 0) return;
++    out[0] = 0;
++    if (!p || p->job_id == RO_JOB_NOVICE) return;
++    char t[32];
++    int wm = ro_weapon_mastery_atk(p);
++    if (wm > 0) { snprintf(t, sizeof t, "Mastery+%d", wm); append_tag(out, n, t); }
++    int kp = ro_passive_katar_pct(p);
++    if (kp > 0) { snprintf(t, sizeof t, "AdvKatar+%d%%", kp); append_tag(out, n, t); }
++    int hb = ro_passive_hit_bonus(p);
++    if (hb > 0) { snprintf(t, sizeof t, "HIT+%d", hb); append_tag(out, n, t); }
++    int fb = ro_passive_flee_bonus(p);
++    if (fb > 0) { snprintf(t, sizeof t, "FLEE+%d", fb); append_tag(out, n, t); }
++    int da = ro_double_attack_chance(p);
++    if (da > 0) { snprintf(t, sizeof t, "DblAtk%d%%", da); append_tag(out, n, t); }
++    int fhp = ro_passive_maxhp_bonus(p);
++    if (fhp > 0) { snprintf(t, sizeof t, "Faith+%dHP", fhp); append_tag(out, n, t); }
++    int hr = ro_passive_holy_resist_pct(p);
++    if (hr > 0) { snprintf(t, sizeof t, "Holy-%d%%", hr); append_tag(out, n, t); }
++    int ag = ro_auto_guard_chance(p);
++    if (ag > 0) { snprintf(t, sizeof t, "Guard%d%%", ag); append_tag(out, n, t); }
++    int bb = ro_passive_racial_atk(p, RO_RACE_BRUTE);
++    if (bb > 0) { snprintf(t, sizeof t, "Beast+%d", bb); append_tag(out, n, t); }
++    int db = ro_passive_racial_atk(p, RO_RACE_UNDEAD);
++    if (db > 0) { snprintf(t, sizeof t, "DemonBane+%d", db); append_tag(out, n, t); }
++    int dr = ro_passive_racial_pct(p, RO_RACE_DRAGON);
++    if (dr > 0) { snprintf(t, sizeof t, "Dragon+%d%%", dr); append_tag(out, n, t); }
++    int dc = ro_discount_pct(p);
++    if (dc > 0) { snprintf(t, sizeof t, "Disc/OC%d%%", dc); append_tag(out, n, t); }
++    int pot = ro_passive_sp_potion_pct(p);
++    if (pot > 0) { snprintf(t, sizeof t, "Pot+%d%%", pot); append_tag(out, n, t); }
++    int hpr = ro_hp_recovery_lv(p);
++    if (hpr > 0) { snprintf(t, sizeof t, "HPRec%d", hpr); append_tag(out, n, t); }
++    int spr = ro_sp_recovery_lv(p);
++    if (spr > 0) { snprintf(t, sizeof t, "SPRec%d", spr); append_tag(out, n, t); }
++}
++
+ /* Pre-renewal monster size from db/pre-re/mob_db.yml (mobs.rdb `Size` / the built-in row). */
+ int ro_mon_size(int mon_type) {
+     int v = ro_mon_def(mon_type)->size;
+@@ -1907,8 +2153,13 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, e
+     }
+     weapon = (weapon * ro_weapon_size_mod(p->equip_weapon, ro_mon_size(m->type))) / 100;
+     if (p->magnum_t > 0) weapon = (weapon * 120) / 100;
+-    /* SM_SWORD / Knight mastery is weapon ATK: it rides in before DEF mitigates, like rAthena's status calc. */
+-    int d = (weapon + p->atk + ro_weapon_mastery_atk(p)) * mult_pct / 100;
++    /* Class weapon mastery & racial ATK (Beast Bane / Demon Bane) ride in before DEF, like rAthena's battle calc. */
++    int race = ro_mon_race(m->type);
++    int d = (weapon + p->atk + ro_weapon_mastery_atk(p) + ro_passive_racial_atk(p, race)) * mult_pct / 100;
++    int katar_pct = ro_passive_katar_pct(p);
++    if (katar_pct > 0) d = (d * (100 + katar_pct)) / 100;
++    int racial_pct = ro_passive_racial_pct(p, race);
++    if (racial_pct > 0) d = (d * (100 + racial_pct)) / 100;
+     /* Elemental modifier when weapon_ele is non-Neutral (WP-A20) */
+     if (p->weapon_ele > RO_ELE_NEUTRAL && p->weapon_ele < RO_ELE_COUNT) {
+         int emod = ro_ele_mod(p->weapon_ele, ro_mon_element(m->type));
+@@ -1981,7 +2232,12 @@ static void ro_monster_attack(RoWorld *w, RoMonster *m) {
+         if (--p->endure_hits <= 0) p->endure_t = 0;
+     }
+     int vdef = p->status_poison_t > 0 ? (p->def * 75) / 100 : p->def;
+-    int d = atk - ro_pc_vit_def(w, vdef) - p->armor_def - ro_refine_armor_def(p->refine_armor) - edef;
++    int rdef = ro_passive_racial_def(p, ro_mon_race(m->type));
++    int d = atk - ro_pc_vit_def(w, vdef) - p->armor_def - ro_refine_armor_def(p->refine_armor) - edef - rdef;
++    int dr_res = ro_passive_racial_pct(p, ro_mon_race(m->type));
++    if (d > 1 && dr_res > 0) d = (d * (100 - dr_res)) / 100;
++    int holy_res = (ro_mon_element(m->type) == RO_ELE_HOLY) ? ro_passive_holy_resist_pct(p) : 0;
++    if (d > 1 && holy_res > 0) d = (d * (100 - holy_res)) / 100;
+     if (p->assumptio_t > 0) d = (d + 1) / 2;
+     if (d < 1) d = 1;
+     p->hp -= d;
+@@ -4560,8 +4816,10 @@ int ro_use_item(RoWorld *w, int id) {
+     }
+     int hp = d->hp_max ? ro_rand_range(w, d->hp_min, d->hp_max) : 0;
+     int sp = d->sp_max ? ro_rand_range(w, d->sp_min, d->sp_max) : 0;
+-    int rec_lv = ro_hp_recovery_lv(p);
+-    if (hp > 0 && rec_lv > 0) hp = hp * (100 + rec_lv * 10) / 100;
++    int pot_hp_pct = ro_passive_potion_pct(p);
++    int pot_sp_pct = ro_passive_sp_potion_pct(p);
++    if (hp > 0 && pot_hp_pct > 0) hp = hp * (100 + pot_hp_pct) / 100;
++    if (sp > 0 && pot_sp_pct > 0) sp = sp * (100 + pot_sp_pct) / 100;
+     p->hp = p->hp + hp > p->max_hp ? p->max_hp : p->hp + hp;
+     p->sp = p->sp + sp > p->max_sp ? p->max_sp : p->sp + sp;
+     sfx(w, RO_SFX_HEAL, 0);
+diff --git a/engine/core.h b/engine/core.h
+index 5720eacb130e99802a84cff1a55318091b02b7b9..b9f7a1b424c3ddf91fb4a65b453b7c9fdb6a8a49 100644
+--- a/engine/core.h
++++ b/engine/core.h
+@@ -5,6 +5,7 @@
+ #define RO_CORE_H
+ 
+ #include <stdint.h>
++#include <stddef.h>
+ #include "ro_jobs.h"
+ 
+ #define RO_SCREEN_W 640
+@@ -666,6 +667,17 @@ int  ro_weapon_mastery_atk(const RoPlayer *p);            /* SM_SWORD / weapon m
+ int  ro_double_attack_chance(const RoPlayer *p);          /* TF_DOUBLE % chance with Dagger (0..50) */
+ int  ro_improve_dodge_bonus(const RoPlayer *p);           /* TF_MISS flat FLEE bonus */
+ int  ro_auto_guard_chance(const RoPlayer *p);             /* CR_AUTOGUARD Shield block % chance */
++int  ro_passive_flee_bonus(const RoPlayer *p);            /* TF_MISS / MO_DODGE / Super Novice FLEE bonus */
++int  ro_passive_hit_bonus(const RoPlayer *p);             /* AC_VULTURE (Bow) / BS_WEAPONRESEARCH / Gunslinger HIT bonus */
++int  ro_passive_maxhp_bonus(const RoPlayer *p);           /* CR_TRUST (Faith) flat MaxHP bonus */
++int  ro_passive_potion_pct(const RoPlayer *p);            /* SM_RECOVERY / AM_LEARNINGPOTION bonus % on HP potions */
++int  ro_passive_sp_potion_pct(const RoPlayer *p);         /* AM_LEARNINGPOTION bonus % on SP potions */
++int  ro_passive_racial_atk(const RoPlayer *p, int race);  /* HT_BEASTBANE / AL_DEMONBANE flat ATK vs race */
++int  ro_passive_racial_pct(const RoPlayer *p, int race);  /* SA_DRAGONOLOGY % damage bonus vs Dragon */
++int  ro_passive_racial_def(const RoPlayer *p, int race);  /* AL_DP flat DEF vs Undead/Demon */
++int  ro_passive_holy_resist_pct(const RoPlayer *p);       /* CR_TRUST (Faith) Holy damage reduction % */
++int  ro_passive_katar_pct(const RoPlayer *p);             /* ASC_KATAR Advanced Katar Mastery % dmg bonus */
++void ro_passive_summary(const RoPlayer *p, char *out, size_t n); /* concise UI summary of active class passives */
+ int  ro_mon_size(int mon_type);                           /* RO_SIZE_SMALL, RO_SIZE_MEDIUM, or RO_SIZE_LARGE */
+ int  ro_mon_element(int mon_type);                        /* RO_ELE_NEUTRAL .. RO_ELE_UNDEAD */
+ int  ro_mon_race(int mon_type);                           /* RO_RACE_FORMLESS .. RO_RACE_DRAGON */
+diff --git a/engine/test_passives.c b/engine/test_passives.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..856212fad2fb4cde40ec2802b2a71eb5977a0510
+--- /dev/null
++++ b/engine/test_passives.c
+@@ -0,0 +1,339 @@
++/* Pre-renewal class passives, weapon masteries, racial bonuses, Merchant shop UI, and save invariance. */
++#include "core.h"
++#include "ui.h"
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++static int checks = 0, fails = 0;
++#define CHECK(cond, msg) do { \
++    checks++; \
++    if (cond) printf("ok   %s\n", msg); \
++    else { printf("FAIL %s (%s:%d)\n", msg, __FILE__, __LINE__); fails++; } \
++} while (0)
++
++/* Minimal render stubs capturing drawn strings for Shop UI & Status tab verification. */
++static char drawn[128][128];
++static int n_drawn = 0;
++
++void ro_draw_text(RoRenderer *r, const char *s, int x, int y, int cr, int cg, int cb) {
++    (void)r; (void)x; (void)y; (void)cr; (void)cg; (void)cb;
++    if (s && n_drawn < 128) {
++        snprintf(drawn[n_drawn], sizeof drawn[n_drawn], "%s", s);
++        n_drawn++;
++    }
++}
++int ro_text_width(RoRenderer *r, const char *s) { (void)r; return s ? (int)strlen(s) * 6 : 0; }
++void ro_draw_rect(RoRenderer *r, int x, int y, int w, int h, int cr, int cg, int cb, int a) {
++    (void)r; (void)x; (void)y; (void)w; (void)h; (void)cr; (void)cg; (void)cb; (void)a;
++}
++void ro_draw_panel(RoRenderer *r, int x, int y, int w, int h, const char *t) {
++    (void)r; (void)x; (void)y; (void)w; (void)h; (void)t;
++}
++void ro_draw_icon(RoRenderer *r, int id, int x, int y) { (void)r; (void)id; (void)x; (void)y; }
++int ro_draw_ui3(RoRenderer *r, const char *l, const char *m, const char *rt, int x, int y, int w) {
++    (void)r; (void)l; (void)m; (void)rt; (void)x; (void)y; (void)w; return 0;
++}
++int ro_draw_ui_icon(RoRenderer *r, const char *n, int x, int y, int w, int h) {
++    (void)r; (void)n; (void)x; (void)y; (void)w; (void)h; return 0;
++}
++void ro_draw_player_preview(RoRenderer *r, int x, int y, int bp, int hp) {
++    (void)r; (void)x; (void)y; (void)bp; (void)hp;
++}
++
++static int drew_substr(const char *sub) {
++    for (int i = 0; i < n_drawn; i++) if (strstr(drawn[i], sub)) return 1;
++    return 0;
++}
++
++static const char *MAP_PATH = "passives_test.map";
++
++static void write_arena(void) {
++    FILE *f = fopen(MAP_PATH, "w");
++    if (!f) return;
++    fputs("16 12\n", f);
++    for (int y = 0; y < 12; y++) {
++        for (int x = 0; x < 16; x++) {
++            char c = (x == 0 || y == 0 || x == 15 || y == 11) ? '#' : '.';
++            if (x == 5 && y == 5) c = '1';
++            fputc(c, f);
++        }
++        fputc('\n', f);
++    }
++    fclose(f);
++}
++
++static int attack_damage_once(RoWorld *w, int mon_type) {
++    RoPlayer *p = RO_PL(w);
++    w->n_mons = 1;
++    memset(&w->mons[0], 0, sizeof w->mons[0]);
++    w->mons[0].type = mon_type;
++    w->mons[0].hp = 5000;
++    w->mons[0].max_hp = 5000;
++    w->mons[0].pos.x = p->pos.x + 20.0f;
++    w->mons[0].pos.y = p->pos.y;
++    w->mons[0].state = RO_MON_IDLE;
++    p->attack_cd = 0;
++    w->rng = 0x12345678u;
++    RoInput in;
++    memset(&in, 0, sizeof in);
++    in.attack = 1;
++    ro_tick(w, &in);
++    return 5000 - w->mons[0].hp;
++}
++
++static void init_char(RoPlayer *p, int job_id, int lv, int jlv, int weapon_id) {
++    memset(p, 0, sizeof *p);
++    p->job_id = job_id;
++    p->level = lv;
++    p->job_level = jlv;
++    p->str = p->agi = p->vit = p->int_ = p->dex = p->luk = 20;
++    p->equip_weapon = weapon_id;
++    p->weapon_atk = weapon_id > 0 ? ro_item_weapon_atk(weapon_id) : RO_WEAPON_ATK;
++    ro_recalc_stats(p);
++    p->hp = p->max_hp;
++    p->sp = p->max_sp;
++}
++
++int main(void) {
++    write_arena();
++
++    /* 1. Weapon Masteries across all 39-job families */
++    {
++        RoPlayer p;
++        init_char(&p, RO_JOB_NOVICE, 10, 10, ITEM_KNIFE);
++        CHECK(ro_weapon_mastery_atk(&p) == 0, "Novice has 0 weapon mastery ATK");
++
++        init_char(&p, RO_JOB_SWORDMAN, 50, 50, ITEM_SWORD);
++        CHECK(ro_weapon_mastery_atk(&p) == 40, "Swordman JLv 50 Sword Mastery +40 ATK");
++
++        init_char(&p, RO_JOB_LORD_KNIGHT, 90, 50, ITEM_CLAYMORE);
++        CHECK(ro_weapon_mastery_atk(&p) == 40, "Lord Knight inherits +40 Sword/Spear mastery ATK");
++
++        init_char(&p, RO_JOB_BLACKSMITH, 70, 50, ITEM_AXE);
++        CHECK(ro_weapon_mastery_atk(&p) == 24 && ro_passive_hit_bonus(&p) == 20,
++              "Blacksmith JLv 50 Weaponry Research (+20 ATK, +20 HIT) + Hilt Binding (+4 ATK)");
++
++        init_char(&p, RO_JOB_WHITESMITH, 90, 1, ITEM_AXE);
++        CHECK(ro_weapon_mastery_atk(&p) == 24 && ro_passive_hit_bonus(&p) == 20,
++              "Whitesmith JLv 1 keeps full Weaponry Research (+24 ATK, +20 HIT)");
++
++        init_char(&p, RO_JOB_ALCHEMIST, 70, 50, ITEM_AXE);
++        CHECK(ro_weapon_mastery_atk(&p) == 30, "Alchemist JLv 50 Axe Mastery +30 ATK with Axe");
++        p.equip_weapon = ITEM_KNIFE;
++        CHECK(ro_weapon_mastery_atk(&p) == 0, "Alchemist Axe Mastery requires Axe or 1H Sword");
++
++        init_char(&p, RO_JOB_ASSASSIN, 70, 50, ITEM_KATAR);
++        CHECK(ro_weapon_mastery_atk(&p) == 30 && ro_passive_katar_pct(&p) == 0,
++              "Assassin JLv 50 Katar Mastery +30 ATK (no Adv. Katar)");
++
++        init_char(&p, RO_JOB_ASSASSIN_CROSS, 90, 1, ITEM_KATAR);
++        CHECK(ro_weapon_mastery_atk(&p) == 30 && ro_passive_katar_pct(&p) == 20,
++              "Assassin Cross gets Katar Mastery +30 ATK and Adv. Katar Mastery +20%");
++
++        init_char(&p, RO_JOB_ROGUE, 70, 50, ITEM_KNIFE);
++        CHECK(ro_weapon_mastery_atk(&p) == 40, "Rogue JLv 50 Dagger/1H Sword Mastery +40 ATK");
++
++        init_char(&p, RO_JOB_PRIEST, 70, 50, ITEM_MACE);
++        CHECK(ro_weapon_mastery_atk(&p) == 30, "Priest JLv 50 Mace Mastery +30 ATK with Mace");
++
++        init_char(&p, RO_JOB_MONK, 70, 50, 0);
++        CHECK(ro_weapon_mastery_atk(&p) == 30 && ro_passive_flee_bonus(&p) == 15,
++              "Monk JLv 50 Iron Fists +30 ATK unarmed and Dodge +15 FLEE");
++        p.equip_weapon = ITEM_WAGHNAK;
++        CHECK(ro_weapon_mastery_atk(&p) == 30, "Monk Iron Fists +30 ATK with Knuckle");
++
++        init_char(&p, RO_JOB_SAGE, 70, 50, ITEM_BOOK);
++        CHECK(ro_weapon_mastery_atk(&p) == 30 && ro_passive_racial_pct(&p, RO_RACE_DRAGON) == 20,
++              "Sage JLv 50 Study +30 ATK with Book and Dragonology +20% vs Dragon");
++
++        init_char(&p, RO_JOB_BARD, 70, 50, ITEM_VIOLIN);
++        CHECK(ro_weapon_mastery_atk(&p) == 30, "Bard JLv 50 Musical Lesson +30 ATK with Instrument");
++
++        init_char(&p, RO_JOB_DANCER, 70, 50, ITEM_ROPE);
++        CHECK(ro_weapon_mastery_atk(&p) == 30, "Dancer JLv 50 Dancing Lesson +30 ATK with Whip");
++
++        init_char(&p, RO_JOB_SUPERNOVICE, 70, 50, ITEM_SWORD);
++        CHECK(ro_weapon_mastery_atk(&p) == 40 && ro_passive_flee_bonus(&p) == 30 && ro_sp_recovery_lv(&p) == 10,
++              "Super Novice JLv 50 Sword Mastery +40, Improve Dodge +30 FLEE, SP Recovery 10");
++
++        init_char(&p, RO_JOB_GUNSLINGER, 70, 50, 0);
++        CHECK(ro_weapon_mastery_atk(&p) == 20 && ro_passive_hit_bonus(&p) == 30,
++              "Gunslinger JLv 50 Firearm Mastery +20 ATK and Snake's Eye/Single Action +30 HIT");
++
++        init_char(&p, RO_JOB_NINJA, 70, 50, ITEM_KNIFE);
++        CHECK(ro_weapon_mastery_atk(&p) == 30 && ro_sp_recovery_lv(&p) == 10,
++              "Ninja JLv 50 Dagger Mastery +30 ATK and Ninpou SP Recovery 10");
++
++        init_char(&p, RO_JOB_STAR_GLADIATOR, 70, 1, 0);
++        RoPlayer nov;
++        init_char(&nov, RO_JOB_NOVICE, 70, 1, 0);
++        CHECK(ro_weapon_mastery_atk(&p) == 30 && p.atk > nov.atk,
++              "Star Gladiator unarmed kick mastery +30 ATK and Running +10 STR");
++    }
++
++    /* 2. Accuracy (Vulture's Eye Bow-only), Faith (+2000 MaxHP + 50% Holy Resist), Dragonology (+3 INT) */
++    {
++        RoPlayer a_unarmed, a_bow;
++        init_char(&a_unarmed, RO_JOB_ARCHER, 50, 50, 0);
++        init_char(&a_bow, RO_JOB_ARCHER, 50, 50, ITEM_BOW);
++        CHECK(ro_passive_hit_bonus(&a_unarmed) == 0 && ro_passive_hit_bonus(&a_bow) == 10 &&
++              a_bow.hit == a_unarmed.hit + 10,
++              "Vulture's Eye adds +10 HIT only when wielding a Bow");
++
++        RoPlayer pal;
++        init_char(&pal, RO_JOB_PALADIN, 80, 1, ITEM_SWORD);
++        int base_hp = ro_job_calc_max_hp(RO_JOB_PALADIN, 80, 20 + ro_job_bonus_stats(RO_JOB_PALADIN, 1).vit);
++        CHECK(ro_passive_maxhp_bonus(&pal) == 2000 && pal.max_hp == base_hp + 2000 &&
++              ro_passive_holy_resist_pct(&pal) == 50,
++              "Paladin Faith adds +2000 MaxHP and 50% Holy resistance");
++
++        RoPlayer prof, wiz;
++        init_char(&prof, RO_JOB_PROFESSOR, 80, 1, 0);
++        init_char(&wiz, RO_JOB_HIGH_WIZARD, 80, 1, 0);
++        /* Professor JLv 1 gets +3 INT from Dragonology -> higher soft MDEF than raw vit/2 + base int */
++        int prof_jb_int = ro_job_bonus_stats(RO_JOB_PROFESSOR, 1).intel;
++        int prof_jb_vit = ro_job_bonus_stats(RO_JOB_PROFESSOR, 1).vit;
++        CHECK(prof.mdef == (20 + prof_jb_int + 3) + (20 + prof_jb_vit) / 2 && wiz.mdef >= 20,
++              "Professor Dragonology grants +3 INT reflected in MATK and soft MDEF");
++    }
++
++    /* 3. Racial Passives: Beast Bane, Demon Bane, Divine Protection */
++    {
++        RoPlayer hunt, pri;
++        init_char(&hunt, RO_JOB_HUNTER, 70, 50, ITEM_BOW);
++        CHECK(ro_passive_racial_atk(&hunt, RO_RACE_BRUTE) == 40 &&
++              ro_passive_racial_atk(&hunt, RO_RACE_INSECT) == 40 &&
++              ro_passive_racial_atk(&hunt, RO_RACE_PLANT) == 0,
++              "Hunter Beast Bane grants +40 ATK vs Brute and Insect only");
++
++        init_char(&pri, RO_JOB_PRIEST, 70, 50, ITEM_MACE);
++        CHECK(ro_passive_racial_atk(&pri, RO_RACE_UNDEAD) == 30 &&
++              ro_passive_racial_atk(&pri, RO_RACE_DEMON) == 30 &&
++              ro_passive_racial_def(&pri, RO_RACE_UNDEAD) == 30 &&
++              ro_passive_racial_def(&pri, RO_RACE_DEMON) == 30 &&
++              ro_passive_racial_def(&pri, RO_RACE_BRUTE) == 0,
++              "Priest Demon Bane (+30 ATK) & Divine Protection (+30 DEF) vs Undead/Demon");
++    }
++
++    /* 4. Live World Tests: Learning Potion (HP & SP), Merchant Shop UI, Status Tab Passives, Save/Reload */
++    {
++        RoWorld w;
++        CHECK(ro_world_new(&w, MAP_PATH) == 1, "arena world loads for live passive tests");
++        RoPlayer *p = RO_PL(&w);
++
++        /* Alchemist / Creator Learning Potion +50% on BOTH HP and SP potions */
++        p->job_id = RO_JOB_CREATOR;
++        p->level = 80;
++        p->job_level = 1;
++        p->str = p->agi = p->vit = p->int_ = p->dex = p->luk = 30;
++        ro_recalc_stats(p);
++        CHECK(ro_passive_potion_pct(p) == 50 && ro_passive_sp_potion_pct(p) == 50,
++              "Creator Learning Potion gives +50% HP and +50% SP potion healing");
++        p->hp = 1; p->sp = 0;
++        ro_inv_add(p, ITEM_POTION, 1);
++        ro_inv_add(p, ITEM_BLUE_POTION, 1);
++        ro_use_item(&w, ITEM_POTION);
++        ro_use_item(&w, ITEM_BLUE_POTION);
++        /* Red Potion base 45..65 -> with +50%: >= 67 HP; Blue Potion base 40..60 -> with +50%: >= 60 SP */
++        CHECK(p->hp >= 1 + 67 && p->sp >= 60,
++              "Creator Learning Potion boosts Red Potion (>=67 HP) and Blue Potion (>=60 SP)");
++
++        /* Merchant Discount / Overcharge in Shop UI and transactions */
++        w.map.n_npcs = 1;
++        memset(&w.map.npcs[0], 0, sizeof w.map.npcs[0]);
++        snprintf(w.map.npcs[0].name, sizeof w.map.npcs[0].name, "Tool Dealer");
++        w.map.npcs[0].shop[0] = ITEM_POTION_WHITE;
++        w.map.npcs[0].n_shop = 1;
++
++        p->gold = 5000;
++        ro_inv_add(p, ITEM_POTION_WHITE, 1);
++        int disc_buy = ro_buy_price(p, ITEM_POTION_WHITE);
++        int over_sell = ro_sell_price_for(p, ITEM_POTION_WHITE);
++        CHECK(disc_buy == 912 && over_sell == 744,
++              "Creator gets 24% Discount (1200->912z) and 24% Overcharge (600->744z)");
++
++        RoUi ui;
++        ro_ui_init(&ui);
++        ui.mode = RO_UI_SHOP;
++        ui.npc = 0;
++        ui.tab = 0; /* Buy tab */
++        n_drawn = 0;
++        ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
++        CHECK(drew_substr("912 z"), "Shop Buy UI renders Discounted price (912 z)");
++
++        ui.tab = 1; /* Sell tab */
++        n_drawn = 0;
++        ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
++        CHECK(drew_substr("744 z"), "Shop Sell UI renders Overcharged price (744 z)");
++
++        int g0 = p->gold;
++        CHECK(ro_shop_buy(&w, ITEM_POTION_WHITE, 1) && p->gold == g0 - 912,
++              "ro_shop_buy charges Discounted price (912 z)");
++        CHECK(ro_shop_sell(&w, ITEM_POTION_WHITE, 1) && p->gold == g0 - 912 + 744,
++              "ro_shop_sell pays Overcharged price (744 z)");
++
++        /* Status tab shows active passives for Creator and omits them for Novice */
++        ui.mode = RO_UI_MENU;
++        ui.tab = RO_TAB_STATUS;
++        n_drawn = 0;
++        ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
++        CHECK(drew_substr("Passives:") && drew_substr("Disc/OC24%") && drew_substr("Pot+50%"),
++              "Status tab renders active passives summary for Creator");
++
++        /* Save & reload invariance for Paladin (Faith +2000 HP) */
++        p->job_id = RO_JOB_PALADIN;
++        p->job_level = 10;
++        ro_recalc_stats(p);
++        int pal_maxhp = p->max_hp;
++        CHECK(ro_save(&w, "passives_save.dat") == 1, "save Paladin state (v9)");
++        RoWorld w2;
++        memset(&w2, 0, sizeof w2);
++        CHECK(ro_load(&w2, "passives_save.dat", MAP_PATH) == 1 && RO_PL(&w2)->max_hp == pal_maxhp &&
++              ro_passive_maxhp_bonus(RO_PL(&w2)) == 2000,
++              "v9 reload preserves Paladin Faith +2000 MaxHP identically");
++        ro_world_free(&w2);
++        remove("passives_save.dat");
++
++        /* Live combat verification: Assassin Cross Adv. Katar Mastery (+20%) vs Assassin */
++        {
++            p->job_id = RO_JOB_ASSASSIN;
++            p->level = 80; p->job_level = 50;
++            p->str = p->agi = p->vit = p->int_ = p->dex = 50; p->luk = 1;
++            p->equip_weapon = ITEM_KATAR;
++            p->weapon_atk = ro_item_weapon_atk(ITEM_KATAR);
++            ro_recalc_stats(p);
++            p->hit = 500; p->cri = 0;
++            int dmg_ass = attack_damage_once(&w, 0);
++
++            p->job_id = RO_JOB_ASSASSIN_CROSS;
++            p->job_level = 50;
++            ro_recalc_stats(p);
++            p->hit = 500; p->cri = 0;
++            int dmg_assx = attack_damage_once(&w, 0);
++            CHECK(dmg_ass > 0 && dmg_assx > dmg_ass + dmg_ass / 8,
++                  "Live combat: Assassin Cross Adv. Katar Mastery deals ~20% more Katar damage");
++            p->equip_weapon = 0;
++            p->weapon_atk = RO_WEAPON_ATK;
++        }
++
++        /* Novice stays completely clean in shop and status UI */
++        p->job_id = RO_JOB_NOVICE;
++        p->job_level = 1;
++        ro_recalc_stats(p);
++        ui.mode = RO_UI_MENU;
++        ui.tab = RO_TAB_STATUS;
++        n_drawn = 0;
++        ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
++        CHECK(!drew_substr("Passives:") && ro_buy_price(p, ITEM_POTION_WHITE) == 1200 &&
++              ro_sell_price_for(p, ITEM_POTION_WHITE) == 600,
++              "Novice keeps base prices (1200z / 600z) and no extra Passives row");
++
++        ro_world_free(&w);
++    }
++
++    remove(MAP_PATH);
++    printf("PASSIVES: %d/%d checks passed\n", checks - fails, checks);
++    return fails ? 1 : 0;
++}
+diff --git a/engine/ui.c b/engine/ui.c
+index 094b0c35208716f0518120adc8f9f27f93e927bd..d34f6d822c53caf15f93293bd4501a827229741c 100644
+--- a/engine/ui.c
++++ b/engine/ui.c
+@@ -389,8 +389,8 @@ static void draw_item_rows(const RoUi *ui, const RoWorld *w, RoRenderer *r, cons
+         int equipped = rows && rows[i] != RO_ROW_INV;
+         if (equipped) ro_draw_text(r, "[E]", PX + 42, y + 4, 40, 120, 40);
+         ro_draw_text(r, d->name, equipped ? PX + 72 : PX + 46, y + 4, 30, 34, 50);
+-        if (kind == 1) snprintf(line, sizeof line, "%d z", d->price);
+-        else if (kind == 2) snprintf(line, sizeof line, "%d z  x%d", ro_sell_price(id), ro_inv_count(RO_PL(w), id));
++        if (kind == 1) snprintf(line, sizeof line, "%d z", ro_buy_price(RO_PL(w), id));
++        else if (kind == 2) snprintf(line, sizeof line, "%d z  x%d", ro_sell_price_for(RO_PL(w), id), ro_inv_count(RO_PL(w), id));
+         else if (kind == 3) snprintf(line, sizeof line, "x %d", ro_storage_count(RO_PL(w), id));
+         else if (kind == 4) {
+             int ref = -1;
+@@ -468,7 +468,7 @@ static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+     snprintf(line, sizeof line, fmt[9], p->gold); ro_draw_text(r, line, x, y, 30, 34, 50);
+ 
+     /* Equipped items, one row each, under the stat list: the client's status window shows them the same way. */
+-    int ey = PY + 236;
++    int ey = PY + 228;
+     for (int i = 0; i < N_EQUIP_ROWS; i++) {
+         int id = ro_equip_id(p, EQUIP_ROWS[i].slot);
+         if (id <= 0) continue;
+@@ -478,7 +478,7 @@ static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+         else snprintf(line, sizeof line, "%s %s", EQUIP_ROWS[i].label, ro_item_def(id)->name);
+         ro_draw_text(r, line, PX + 20 + (i % 2) * 220, ey + (i / 2) * 16, 30, 34, 50);
+     }
+-    /* Cards, class and status effects, then the status points line: all 12 px, two rows above the hint. */
++    /* Cards, class/status effects, active passives, then status points: all cleanly above the hint bar. */
+     char cards[64] = "";
+     if (p->card_weapon) { snprintf(cards, sizeof cards, "W:%s", ro_item_def(p->card_weapon)->name); }
+     if (p->card_armor) {
+@@ -487,7 +487,13 @@ static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+     }
+     if (cards[0]) { snprintf(line, sizeof line, "Cards  %s", cards); ro_draw_text(r, line, PX + 20, ey + 64, 60, 64, 90); }
+     status_effects_line(w, line, sizeof line);
+-    ro_draw_text(r, line, PX + 20, ey + 80, 60, 64, 90);
++    ro_draw_text(r, line, PX + 20, ey + 78, 60, 64, 90);
++    char passives[96];
++    ro_passive_summary(p, passives, sizeof passives);
++    if (passives[0]) {
++        snprintf(line, sizeof line, "Passives: %s", passives);
++        ro_draw_text(r, line, PX + 20, ey + 92, 40, 88, 128);
++    }
+     snprintf(line, sizeof line, "Status points: %d", p->status_points);
+     ro_draw_text(r, line, x, y + 24, p->status_points ? 200 : 60, p->status_points ? 90 : 64, p->status_points ? 20 : 90);
+ }
+diff --git a/tools/arm_qemu_test.sh b/tools/arm_qemu_test.sh
+index f9a4f5165ca9b1f49e24b14298adc3fa49478ee8..9fee76739edbae1c660d381a6d04f0ec242f3f4d 100755
+--- a/tools/arm_qemu_test.sh
++++ b/tools/arm_qemu_test.sh
+@@ -38,11 +38,12 @@ build ro_regress  engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c
+ build ro_soft     engine/soft_gfx.c engine/test_soft.c
+ build ro_gameplay engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_gameplay.c
+ build ro_jobs     engine/ro_jobs.c engine/test_jobs.c
++build ro_passives engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c engine/test_passives.c
+ 
+ printf 'binary: %s\n' "$(file "$OUT/ro_test" | sed 's/^[^:]*: //')"
+ fail=0
+ checks=0
+-for t in ro_test ro_regress ro_soft ro_gameplay ro_jobs; do
++for t in ro_test ro_regress ro_soft ro_gameplay ro_jobs ro_passives; do
+     log=$OUT/$t.log
+     if ( cd "$OUT" && timeout 900 "$QEMU" -cpu cortex-a7 "./$t" ) > "$log" 2>&1; then
+         n=$(grep -cE '^ok' "$log" || true)
+@@ -56,7 +57,7 @@ for t in ro_test ro_regress ro_soft ro_gameplay ro_jobs; do
+         fail=1
+     fi
+ done
+-printf 'ARM (qemu-arm -cpu cortex-a7): %s checks across 5 suites\n' "$checks"
++printf 'ARM (qemu-arm -cpu cortex-a7): %s checks across 6 suites\n' "$checks"
+ 
+ # If an ARM build of the game exists, prove that binary starts and loads real content under qemu.
+ # The renderer cannot run here (SDL's Mini driver needs /dev/mi/*), so only --headless completes.

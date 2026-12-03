@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# Bounded local repair: original run -> red -> Swift -> Podman -> Inkling.
+# No commits/push/GitHub write; only controls servers started by this script.
+set -Eeuo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT="$HOME/miyoo-realdata-agent-runs"
+SOURCE="${1:?Usage: run-all.sh ORIGINAL_RUN_DIR}"
+SWIFT_GGUF="${SWIFT_GGUF:-$HOME/models/swift-mtp/Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf}"
+mkdir -p "$ROOT"
+chmod 700 "$ROOT"
+exec 9>"$ROOT/.autofix.lock"
+if ! flock -n 9; then echo 'BLOCKED: another autofix run is active' >&2;exit 3;fi
+# Protect against overlap with the original v2 runner.
+exec 8>"$ROOT/.runner.lock"
+if ! flock -n 8; then echo 'BLOCKED: original agent runner is active' >&2;exit 3;fi
+PID=''
+stop_owned() {
+  if [[ -n "$PID" ]] && kill -0 "$PID" 2>/dev/null;then
+    kill -INT "$PID" 2>/dev/null || true
+    for _ in {1..8};do
+      kill -0 "$PID" 2>/dev/null || break
+      sleep 1
+    done
+    if kill -0 "$PID" 2>/dev/null;then
+      kill -TERM "$PID" 2>/dev/null || true
+      for _ in {1..6};do
+        kill -0 "$PID" 2>/dev/null || break
+        sleep 1
+      done
+    fi
+    if kill -0 "$PID" 2>/dev/null;then kill -KILL "$PID" 2>/dev/null || true;fi
+    wait "$PID" 2>/dev/null || true
+  fi
+  PID=''
+}
+trap stop_owned EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+port_free() {
+  python3 - <<'PY'
+import socket,sys
+with socket.socket() as s:
+    s.settimeout(1)
+    sys.exit(1 if s.connect_ex(('127.0.0.1',8091))==0 else 0)
+PY
+}
+wait_ready() {
+  local alias="$1"
+  for i in {1..120};do
+    if ! kill -0 "$PID" 2>/dev/null;then
+      echo "BLOCKED: server process exited before $alias ready" >&2;return 3
+    fi
+    if python3 - "$HERE" "$alias" <<'PY' >/dev/null 2>&1
+import sys
+sys.path.insert(0,sys.argv[1])
+from core_runner import health
+health(sys.argv[2])
+PY
+    then return 0;fi
+    sleep 2
+  done
+  echo "BLOCKED: $alias not ready after bounded startup" >&2
+  return 3
+}
+LOG="$ROOT/autofix-launch-$(date -u +%Y%m%d-%H%M%S)-$$.log"
+exec > >(tee "$LOG") 2>&1
+printf 'AUTOFIX_START=%s\n' "$(date -u +%FT%TZ)"
+echo "SOURCE_RUN=$SOURCE"
+echo 'SAFETY=no commits/no pushes/no device tests; Swift edits a scratch copy; only Podman tests are isolated from network.'
+port_free || { echo 'BLOCKED: port 8091 occupied. Stop other llama.cpp server first.' >&2;exit 3;}
+[[ -f "$SWIFT_GGUF" ]] || { echo "BLOCKED: Swift model missing $SWIFT_GGUF" >&2;exit 3;}
+command -v podman >/dev/null || { echo 'BLOCKED: Podman missing' >&2;exit 3;}
+command -v aider >/dev/null || { echo 'BLOCKED: Aider missing' >&2;exit 3;}
+
+echo 'STEP=IMMUTABLE_ORIGINAL_PREFLIGHT'
+set +e
+prepared="$(python3 -u "$HERE/autofix.py" prepare --source "$SOURCE" 2>&1)";prc=$?
+set -e
+printf '%s\n' "$prepared"
+[[ "$prc" == 0 ]] || exit "$prc"
+SESSION="$(sed -n 's/^AUTOFIX_SESSION=//p' <<< "$prepared" | head -1)"
+[[ -n "$SESSION" && -d "$SESSION" ]] || { echo 'BLOCKED: no valid session from preflight' >&2;exit 3;}
+echo "SESSION=$SESSION"
+
+echo 'STEP=TRUSTED_RED_REGRESSION'
+python3 -u "$HERE/autofix.py" red --session "$SESSION" || {
+  echo 'BLOCKED: red regression invalid. No GPU consumed.' >&2;exit 3;}
+
+echo 'STEP=SWIFT_SERVER_START'
+bash "$HERE/start-swift-server.sh" "$SWIFT_GGUF" >"$SESSION/swift-server.log" 2>&1 &
+PID=$!
+wait_ready swift-opt
+echo 'STEP=SWIFT_SINGLE_FILE_REPAIR'
+set +e
+python3 -u "$HERE/autofix.py" repair --session "$SESSION"
+repair_rc=$?
+set -e
+echo "SWIFT_REPAIR_EXIT=$repair_rc"
+stop_owned
+[[ "$repair_rc" -eq 0 ]] || { echo 'BLOCKED: Swift repair did not meet scope/edit/token gate' >&2;exit 2;}
+
+echo 'STEP=INDEPENDENT_OFFLINE_PODMAN_RED_GREEN_ORACLE_AND_SUITE'
+set +e
+python3 -u "$HERE/autofix.py" test --session "$SESSION"
+test_rc=$?
+set -e
+echo "PODMAN_TEST_EXIT=$test_rc"
+[[ "$test_rc" -eq 0 ]] || { echo 'BLOCKED: independent tests failed; reviewer is not permitted to approve' >&2;exit 2;}
+port_free || { echo 'BLOCKED: model port still occupied after Swift shut down' >&2;exit 3;}
+
+echo 'STEP=INKLING_SERVER_START'
+bash "$HERE/start-inkling-server.sh" >"$SESSION/inkling-server.log" 2>&1 &
+PID=$!
+wait_ready inkling-test
+echo 'STEP=INKLING_CALIBRATED_REVIEW'
+set +e
+python3 -u "$HERE/autofix.py" review --session "$SESSION"
+review_rc=$?
+set -e
+echo "INKLING_REVIEW_EXIT=$review_rc"
+echo "FINAL_SESSION=$SESSION"
+echo "FINAL_STATE=$SESSION/autofix-state.json"
+echo "FINAL_PATCH=$SESSION/repaired-candidate.patch"
+echo "AUTOFIX_END=$(date -u +%FT%TZ)"
+[[ "$review_rc" -eq 0 ]]

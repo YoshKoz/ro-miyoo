@@ -1,0 +1,3002 @@
+{
+  "ambiguous_local_tracks": {},
+  "by_map": {
+    "1@cata": [
+      "124.mp3"
+    ],
+    "1@nyd": [
+      "129.mp3"
+    ],
+    "1@orcs": [
+      "48.mp3"
+    ],
+    "1@tower": [
+      "125.mp3"
+    ],
+    "2@cata": [
+      "124.mp3"
+    ],
+    "2@nyd": [
+      "130.mp3"
+    ],
+    "2@orcs": [
+      "48.mp3"
+    ],
+    "2@tower": [
+      "125.mp3"
+    ],
+    "3@tower": [
+      "125.mp3"
+    ],
+    "4@tower": [
+      "125.mp3"
+    ],
+    "5@tower": [
+      "125.mp3"
+    ],
+    "6@tower": [
+      "125.mp3"
+    ],
+    "abbey01": [
+      "113.mp3"
+    ],
+    "abbey02": [
+      "113.mp3"
+    ],
+    "abbey03": [
+      "113.mp3"
+    ],
+    "abyss_01": [
+      "100.mp3"
+    ],
+    "abyss_02": [
+      "100.mp3"
+    ],
+    "abyss_03": [
+      "100.mp3"
+    ],
+    "airplane": [
+      "87.mp3"
+    ],
+    "airplane_01": [
+      "90.mp3"
+    ],
+    "airport": [
+      "86.mp3"
+    ],
+    "alb2trea": [
+      "52.mp3"
+    ],
+    "alb_ship": [
+      "52.mp3"
+    ],
+    "alberta": [
+      "15.mp3"
+    ],
+    "alberta_in": [
+      "15.mp3"
+    ],
+    "alde_alche": [
+      "39.mp3"
+    ],
+    "alde_dun01": [
+      "61.mp3"
+    ],
+    "alde_dun02": [
+      "61.mp3"
+    ],
+    "alde_dun03": [
+      "61.mp3"
+    ],
+    "alde_dun04": [
+      "61.mp3"
+    ],
+    "alde_gld": [
+      "66.mp3"
+    ],
+    "aldeba_in": [
+      "39.mp3"
+    ],
+    "aldebaran": [
+      "39.mp3"
+    ],
+    "ama_dun01": [
+      "77.mp3"
+    ],
+    "ama_dun02": [
+      "77.mp3"
+    ],
+    "ama_dun03": [
+      "77.mp3"
+    ],
+    "ama_fild01": [
+      "73.mp3"
+    ],
+    "ama_in01": [
+      "76.mp3"
+    ],
+    "ama_in02": [
+      "76.mp3"
+    ],
+    "ama_test": [
+      "77.mp3"
+    ],
+    "amatsu": [
+      "76.mp3"
+    ],
+    "anthell01": [
+      "46.mp3"
+    ],
+    "anthell02": [
+      "46.mp3"
+    ],
+    "aru_gld": [
+      "66.mp3"
+    ],
+    "arug_dun01": [
+      "44.mp3"
+    ],
+    "arug_que01": [
+      "109.mp3"
+    ],
+    "auction_01": [
+      "08.mp3"
+    ],
+    "auction_02": [
+      "70.mp3"
+    ],
+    "ayo_dun01": [
+      "82.mp3"
+    ],
+    "ayo_dun02": [
+      "82.mp3"
+    ],
+    "ayo_fild01": [
+      "81.mp3"
+    ],
+    "ayo_fild02": [
+      "82.mp3"
+    ],
+    "ayo_in01": [
+      "81.mp3"
+    ],
+    "ayo_in02": [
+      "81.mp3"
+    ],
+    "ayothaya": [
+      "81.mp3"
+    ],
+    "bat_a01": [
+      "123.mp3"
+    ],
+    "bat_a02": [
+      "123.mp3"
+    ],
+    "bat_b01": [
+      "123.mp3"
+    ],
+    "bat_b02": [
+      "123.mp3"
+    ],
+    "bat_c01": [
+      "123.mp3"
+    ],
+    "bat_c02": [
+      "123.mp3"
+    ],
+    "bat_c03": [
+      "123.mp3"
+    ],
+    "bat_room": [
+      "102.mp3"
+    ],
+    "beach_dun": [
+      "41.mp3"
+    ],
+    "beach_dun2": [
+      "41.mp3"
+    ],
+    "beach_dun3": [
+      "41.mp3"
+    ],
+    "bra_dun01": [
+      "135.mp3"
+    ],
+    "bra_dun02": [
+      "135.mp3"
+    ],
+    "bra_fild01": [
+      "134.mp3"
+    ],
+    "bra_in01": [
+      "133.mp3"
+    ],
+    "brasilis": [
+      "133.mp3"
+    ],
+    "c_tower1": [
+      "60.mp3"
+    ],
+    "c_tower2": [
+      "60.mp3"
+    ],
+    "c_tower3": [
+      "60.mp3"
+    ],
+    "c_tower4": [
+      "60.mp3"
+    ],
+    "cave": [
+      "122.mp3"
+    ],
+    "cmd_fild01": [
+      "63.mp3"
+    ],
+    "cmd_fild02": [
+      "63.mp3"
+    ],
+    "cmd_fild03": [
+      "63.mp3"
+    ],
+    "cmd_fild04": [
+      "63.mp3"
+    ],
+    "cmd_fild05": [
+      "63.mp3"
+    ],
+    "cmd_fild06": [
+      "63.mp3"
+    ],
+    "cmd_fild07": [
+      "63.mp3"
+    ],
+    "cmd_fild08": [
+      "37.mp3"
+    ],
+    "cmd_fild09": [
+      "63.mp3"
+    ],
+    "cmd_in01": [
+      "62.mp3"
+    ],
+    "cmd_in02": [
+      "62.mp3"
+    ],
+    "comodo": [
+      "62.mp3"
+    ],
+    "e_tower": [
+      "100.mp3"
+    ],
+    "ein_dun01": [
+      "88.mp3"
+    ],
+    "ein_dun02": [
+      "88.mp3"
+    ],
+    "ein_fild01": [
+      "87.mp3"
+    ],
+    "ein_fild02": [
+      "87.mp3"
+    ],
+    "ein_fild03": [
+      "87.mp3"
+    ],
+    "ein_fild04": [
+      "87.mp3"
+    ],
+    "ein_fild05": [
+      "87.mp3"
+    ],
+    "ein_fild06": [
+      "87.mp3"
+    ],
+    "ein_fild07": [
+      "87.mp3"
+    ],
+    "ein_fild08": [
+      "87.mp3"
+    ],
+    "ein_fild09": [
+      "87.mp3"
+    ],
+    "ein_fild10": [
+      "87.mp3"
+    ],
+    "ein_in01": [
+      "86.mp3"
+    ],
+    "einbech": [
+      "86.mp3"
+    ],
+    "einbroch": [
+      "86.mp3"
+    ],
+    "force_1-1": [
+      "18.mp3"
+    ],
+    "force_1-2": [
+      "18.mp3"
+    ],
+    "force_2-1": [
+      "18.mp3"
+    ],
+    "force_3-1": [
+      "18.mp3"
+    ],
+    "force_4-1": [],
+    "force_5-1": [],
+    "gef_dun00": [
+      "21.mp3"
+    ],
+    "gef_dun01": [
+      "21.mp3"
+    ],
+    "gef_dun02": [
+      "50.mp3"
+    ],
+    "gef_dun03": [
+      "50.mp3"
+    ],
+    "gef_fild00": [
+      "25.mp3"
+    ],
+    "gef_fild01": [
+      "23.mp3"
+    ],
+    "gef_fild02": [
+      "35.mp3"
+    ],
+    "gef_fild03": [
+      "35.mp3"
+    ],
+    "gef_fild04": [
+      "25.mp3"
+    ],
+    "gef_fild05": [
+      "23.mp3"
+    ],
+    "gef_fild06": [
+      "23.mp3"
+    ],
+    "gef_fild07": [
+      "25.mp3"
+    ],
+    "gef_fild08": [
+      "23.mp3"
+    ],
+    "gef_fild09": [
+      "23.mp3"
+    ],
+    "gef_fild10": [
+      "35.mp3"
+    ],
+    "gef_fild11": [
+      "04.mp3"
+    ],
+    "gef_fild12": [
+      "64.mp3"
+    ],
+    "gef_fild13": [
+      "66.mp3"
+    ],
+    "gef_fild14": [
+      "64.mp3"
+    ],
+    "gef_tower": [
+      "13.mp3"
+    ],
+    "gefenia01": [
+      "44.mp3"
+    ],
+    "gefenia02": [
+      "44.mp3"
+    ],
+    "gefenia03": [
+      "44.mp3"
+    ],
+    "gefenia04": [
+      "44.mp3"
+    ],
+    "geffen": [
+      "13.mp3"
+    ],
+    "geffen_in": [
+      "13.mp3"
+    ],
+    "gl_church": [
+      "40.mp3"
+    ],
+    "gl_chyard": [
+      "40.mp3"
+    ],
+    "gl_dun01": [
+      "42.mp3"
+    ],
+    "gl_dun02": [
+      "42.mp3"
+    ],
+    "gl_in01": [
+      "42.mp3"
+    ],
+    "gl_knt01": [
+      "44.mp3"
+    ],
+    "gl_knt02": [
+      "44.mp3"
+    ],
+    "gl_prison": [
+      "40.mp3"
+    ],
+    "gl_prison1": [
+      "40.mp3"
+    ],
+    "gl_sew01": [
+      "48.mp3"
+    ],
+    "gl_sew02": [
+      "48.mp3"
+    ],
+    "gl_sew03": [
+      "48.mp3"
+    ],
+    "gl_sew04": [
+      "48.mp3"
+    ],
+    "gl_step": [
+      "42.mp3"
+    ],
+    "glast_01": [
+      "42.mp3"
+    ],
+    "gon_dun01": [
+      "75.mp3"
+    ],
+    "gon_dun02": [
+      "75.mp3"
+    ],
+    "gon_dun03": [
+      "75.mp3"
+    ],
+    "gon_fild01": [
+      "73.mp3"
+    ],
+    "gon_in": [
+      "74.mp3"
+    ],
+    "gon_test": [
+      "75.mp3"
+    ],
+    "gonryun": [
+      "74.mp3"
+    ],
+    "himinn": [
+      "09.mp3"
+    ],
+    "hu_fild01": [
+      "72.mp3"
+    ],
+    "hu_fild02": [
+      "91.mp3"
+    ],
+    "hu_fild03": [
+      "91.mp3"
+    ],
+    "hu_fild04": [
+      "72.mp3"
+    ],
+    "hu_fild05": [
+      "99.mp3"
+    ],
+    "hu_fild06": [
+      "109.mp3"
+    ],
+    "hu_fild07": [
+      "72.mp3"
+    ],
+    "hu_in01": [
+      "93.mp3"
+    ],
+    "hugel": [
+      "93.mp3"
+    ],
+    "ice_dun01": [
+      "96.mp3"
+    ],
+    "ice_dun02": [
+      "96.mp3"
+    ],
+    "ice_dun03": [
+      "96.mp3"
+    ],
+    "ice_dun04": [
+      "96.mp3"
+    ],
+    "in_hunter": [
+      "51.mp3"
+    ],
+    "in_moc_16": [
+      "45.mp3"
+    ],
+    "in_orcs01": [
+      "35.mp3"
+    ],
+    "in_rogue": [
+      "60.mp3"
+    ],
+    "in_sphinx1": [
+      "38.mp3"
+    ],
+    "in_sphinx2": [
+      "38.mp3"
+    ],
+    "in_sphinx3": [
+      "38.mp3"
+    ],
+    "in_sphinx4": [
+      "38.mp3"
+    ],
+    "in_sphinx5": [
+      "38.mp3"
+    ],
+    "iz_dun00": [
+      "29.mp3"
+    ],
+    "iz_dun01": [
+      "29.mp3"
+    ],
+    "iz_dun02": [
+      "29.mp3"
+    ],
+    "iz_dun03": [
+      "49.mp3"
+    ],
+    "iz_dun04": [
+      "49.mp3"
+    ],
+    "izlu2dun": [
+      "52.mp3"
+    ],
+    "izlude": [
+      "26.mp3"
+    ],
+    "izlude_in": [
+      "26.mp3"
+    ],
+    "jawaii": [
+      "28.mp3"
+    ],
+    "jawaii_in": [
+      "28.mp3"
+    ],
+    "job_cru": [
+      "02.mp3"
+    ],
+    "job_duncer": [
+      "62.mp3"
+    ],
+    "job_hunte": [
+      "02.mp3"
+    ],
+    "job_knt": [
+      "02.mp3"
+    ],
+    "job_monk": [
+      "28.mp3"
+    ],
+    "job_prist": [
+      "02.mp3"
+    ],
+    "job_sage": [
+      "02.mp3"
+    ],
+    "job_soul": [
+      "47.mp3"
+    ],
+    "job_star": [
+      "65.mp3"
+    ],
+    "job_sword1": [],
+    "job_thief1": [
+      "51.mp3"
+    ],
+    "job_wiz": [
+      "02.mp3"
+    ],
+    "jupe_area1": [
+      "89.mp3"
+    ],
+    "jupe_area2": [
+      "89.mp3"
+    ],
+    "jupe_cave": [
+      "89.mp3"
+    ],
+    "jupe_core": [
+      "89.mp3"
+    ],
+    "jupe_ele": [
+      "89.mp3"
+    ],
+    "jupe_ele_r": [
+      "89.mp3"
+    ],
+    "jupe_gate": [
+      "89.mp3"
+    ],
+    "juperos_01": [
+      "89.mp3"
+    ],
+    "juperos_02": [
+      "89.mp3"
+    ],
+    "kh_dun01": [
+      "92.mp3"
+    ],
+    "kh_dun02": [
+      "92.mp3"
+    ],
+    "kh_kiehl01": [
+      "89.mp3"
+    ],
+    "kh_kiehl02": [
+      "86.mp3"
+    ],
+    "kh_mansion": [
+      "101.mp3"
+    ],
+    "kh_rossi": [
+      "70.mp3"
+    ],
+    "kh_school": [
+      "101.mp3"
+    ],
+    "kh_vila": [
+      "101.mp3"
+    ],
+    "lhz_airport": [
+      "90.mp3"
+    ],
+    "lhz_cube": [
+      "92.mp3"
+    ],
+    "lhz_dun01": [
+      "92.mp3"
+    ],
+    "lhz_dun02": [
+      "92.mp3"
+    ],
+    "lhz_dun03": [
+      "92.mp3"
+    ],
+    "lhz_fild01": [
+      "91.mp3"
+    ],
+    "lhz_fild02": [
+      "91.mp3"
+    ],
+    "lhz_fild03": [
+      "91.mp3"
+    ],
+    "lhz_in01": [
+      "90.mp3"
+    ],
+    "lhz_in02": [
+      "90.mp3"
+    ],
+    "lhz_in03": [
+      "90.mp3"
+    ],
+    "lhz_que01": [
+      "92.mp3"
+    ],
+    "lighthalzen": [
+      "90.mp3"
+    ],
+    "lou_dun01": [
+      "80.mp3"
+    ],
+    "lou_dun02": [
+      "80.mp3"
+    ],
+    "lou_dun03": [
+      "80.mp3"
+    ],
+    "lou_fild01": [
+      "79.mp3"
+    ],
+    "lou_in01": [
+      "79.mp3"
+    ],
+    "lou_in02": [
+      "79.mp3"
+    ],
+    "louyang": [
+      "79.mp3"
+    ],
+    "mag_dun01": [
+      "06.mp3"
+    ],
+    "mag_dun02": [
+      "06.mp3"
+    ],
+    "man_fild01": [
+      "127.mp3"
+    ],
+    "man_fild02": [
+      "127.mp3"
+    ],
+    "man_fild03": [
+      "127.mp3"
+    ],
+    "man_in01": [
+      "131.mp3"
+    ],
+    "manuk": [
+      "131.mp3"
+    ],
+    "mid_camp": [
+      "126.mp3"
+    ],
+    "mid_campin": [
+      "126.mp3"
+    ],
+    "mjo_dun01": [
+      "27.mp3"
+    ],
+    "mjo_dun02": [
+      "27.mp3"
+    ],
+    "mjo_dun03": [
+      "27.mp3"
+    ],
+    "mjolnir_01": [
+      "31.mp3"
+    ],
+    "mjolnir_02": [
+      "33.mp3"
+    ],
+    "mjolnir_03": [
+      "33.mp3"
+    ],
+    "mjolnir_04": [
+      "33.mp3"
+    ],
+    "mjolnir_05": [
+      "34.mp3"
+    ],
+    "mjolnir_06": [
+      "31.mp3"
+    ],
+    "mjolnir_07": [
+      "31.mp3"
+    ],
+    "mjolnir_08": [
+      "33.mp3"
+    ],
+    "mjolnir_09": [
+      "31.mp3"
+    ],
+    "mjolnir_10": [
+      "34.mp3"
+    ],
+    "mjolnir_11": [
+      "34.mp3"
+    ],
+    "mjolnir_12": [
+      "34.mp3"
+    ],
+    "moc_fild01": [
+      "24.mp3"
+    ],
+    "moc_fild02": [
+      "03.mp3"
+    ],
+    "moc_fild03": [
+      "03.mp3"
+    ],
+    "moc_fild07": [
+      "24.mp3"
+    ],
+    "moc_fild11": [
+      "37.mp3"
+    ],
+    "moc_fild12": [
+      "37.mp3"
+    ],
+    "moc_fild13": [
+      "03.mp3"
+    ],
+    "moc_fild16": [
+      "45.mp3"
+    ],
+    "moc_fild17": [
+      "37.mp3"
+    ],
+    "moc_fild18": [
+      "37.mp3"
+    ],
+    "moc_fild19": [
+      "37.mp3"
+    ],
+    "moc_fild20": [
+      "120.mp3"
+    ],
+    "moc_fild21": [
+      "120.mp3"
+    ],
+    "moc_fild22": [
+      "121.mp3"
+    ],
+    "moc_fild22b": [
+      "121.mp3"
+    ],
+    "moc_pryd01": [
+      "22.mp3"
+    ],
+    "moc_pryd02": [
+      "22.mp3"
+    ],
+    "moc_pryd03": [
+      "22.mp3"
+    ],
+    "moc_pryd04": [
+      "22.mp3"
+    ],
+    "moc_pryd05": [
+      "22.mp3"
+    ],
+    "moc_pryd06": [
+      "22.mp3"
+    ],
+    "moc_prydb1": [
+      "22.mp3"
+    ],
+    "moc_ruins": [
+      "52.mp3"
+    ],
+    "monk_in": [
+      "28.mp3"
+    ],
+    "monk_test": [
+      "28.mp3"
+    ],
+    "morocc": [
+      "11.mp3"
+    ],
+    "morocc_in": [
+      "11.mp3"
+    ],
+    "moscovia": [
+      "114.mp3"
+    ],
+    "mosk_dun01": [
+      "116.mp3"
+    ],
+    "mosk_dun02": [
+      "116.mp3"
+    ],
+    "mosk_dun03": [
+      "116.mp3"
+    ],
+    "mosk_fild01": [
+      "117.mp3"
+    ],
+    "mosk_fild02": [
+      "115.mp3"
+    ],
+    "mosk_in": [
+      "114.mp3"
+    ],
+    "mosk_que": [
+      "02.mp3"
+    ],
+    "mosk_ship": [
+      "115.mp3"
+    ],
+    "nameless_i": [
+      "111.mp3"
+    ],
+    "nameless_in": [
+      "111.mp3"
+    ],
+    "nameless_n": [
+      "112.mp3"
+    ],
+    "new_1-1": [
+      "30.mp3"
+    ],
+    "new_1-2": [
+      "30.mp3"
+    ],
+    "new_1-3": [
+      "30.mp3"
+    ],
+    "new_1-4": [
+      "30.mp3"
+    ],
+    "new_2-1": [
+      "30.mp3"
+    ],
+    "new_2-2": [
+      "30.mp3"
+    ],
+    "new_2-3": [
+      "30.mp3"
+    ],
+    "new_3-1": [
+      "30.mp3"
+    ],
+    "new_3-2": [
+      "30.mp3"
+    ],
+    "new_3-3": [
+      "30.mp3"
+    ],
+    "new_4-1": [
+      "30.mp3"
+    ],
+    "new_4-2": [
+      "30.mp3"
+    ],
+    "new_4-3": [
+      "30.mp3"
+    ],
+    "new_5-1": [
+      "30.mp3"
+    ],
+    "new_5-2": [
+      "30.mp3"
+    ],
+    "new_5-3": [
+      "30.mp3"
+    ],
+    "nif_fild01": [
+      "85.mp3"
+    ],
+    "nif_fild02": [
+      "85.mp3"
+    ],
+    "nif_in": [
+      "84.mp3"
+    ],
+    "niflheim": [
+      "84.mp3"
+    ],
+    "nyd_dun01": [
+      "129.mp3"
+    ],
+    "nyd_dun02": [
+      "129.mp3"
+    ],
+    "odin_tem01": [
+      "110.mp3"
+    ],
+    "odin_tem02": [
+      "110.mp3"
+    ],
+    "odin_tem03": [
+      "110.mp3"
+    ],
+    "orcsdun01": [
+      "48.mp3"
+    ],
+    "orcsdun02": [
+      "48.mp3"
+    ],
+    "ordeal_1-1": [
+      "06.mp3"
+    ],
+    "ordeal_1-2": [
+      "06.mp3"
+    ],
+    "ordeal_2-1": [
+      "06.mp3"
+    ],
+    "ordeal_2-2": [
+      "06.mp3"
+    ],
+    "ordeal_3-1": [
+      "06.mp3"
+    ],
+    "ordeal_3-2": [
+      "06.mp3"
+    ],
+    "p_track01": [
+      "02.mp3"
+    ],
+    "p_track02": [
+      "02.mp3"
+    ],
+    "pay_arche": [
+      "14.mp3"
+    ],
+    "pay_dun00": [
+      "20.mp3"
+    ],
+    "pay_dun01": [
+      "20.mp3"
+    ],
+    "pay_dun02": [
+      "20.mp3"
+    ],
+    "pay_dun03": [
+      "47.mp3"
+    ],
+    "pay_dun04": [
+      "47.mp3"
+    ],
+    "pay_fild01": [
+      "03.mp3"
+    ],
+    "pay_fild02": [
+      "03.mp3"
+    ],
+    "pay_fild03": [
+      "03.mp3"
+    ],
+    "pay_fild04": [
+      "03.mp3"
+    ],
+    "pay_fild05": [
+      "36.mp3"
+    ],
+    "pay_fild06": [
+      "36.mp3"
+    ],
+    "pay_fild07": [
+      "36.mp3"
+    ],
+    "pay_fild08": [
+      "03.mp3"
+    ],
+    "pay_fild09": [
+      "36.mp3"
+    ],
+    "pay_fild10": [
+      "36.mp3"
+    ],
+    "pay_fild11": [
+      "03.mp3"
+    ],
+    "pay_gld": [
+      "66.mp3"
+    ],
+    "payon": [
+      "14.mp3"
+    ],
+    "payon_in01": [
+      "14.mp3"
+    ],
+    "payon_in02": [
+      "14.mp3"
+    ],
+    "payon_in03": [
+      "14.mp3"
+    ],
+    "poring_w01": [
+      "52.mp3"
+    ],
+    "poring_w02": [
+      "102.mp3"
+    ],
+    "prontera": [
+      "08.mp3"
+    ],
+    "prt_are01": [
+      "02.mp3"
+    ],
+    "prt_castle": [
+      "09.mp3"
+    ],
+    "prt_church": [
+      "10.mp3"
+    ],
+    "prt_fild00": [
+      "05.mp3"
+    ],
+    "prt_fild01": [
+      "12.mp3"
+    ],
+    "prt_fild02": [
+      "05.mp3"
+    ],
+    "prt_fild03": [
+      "05.mp3"
+    ],
+    "prt_fild04": [
+      "05.mp3"
+    ],
+    "prt_fild05": [
+      "12.mp3"
+    ],
+    "prt_fild06": [
+      "12.mp3"
+    ],
+    "prt_fild07": [
+      "05.mp3"
+    ],
+    "prt_fild08": [
+      "12.mp3"
+    ],
+    "prt_fild09": [
+      "04.mp3"
+    ],
+    "prt_fild10": [
+      "04.mp3"
+    ],
+    "prt_fild11": [
+      "04.mp3"
+    ],
+    "prt_gld": [
+      "66.mp3"
+    ],
+    "prt_in": [
+      "08.mp3"
+    ],
+    "prt_maze01": [
+      "16.mp3"
+    ],
+    "prt_maze02": [
+      "16.mp3"
+    ],
+    "prt_maze03": [
+      "16.mp3"
+    ],
+    "prt_monk": [
+      "28.mp3"
+    ],
+    "prt_sewb1": [
+      "19.mp3"
+    ],
+    "prt_sewb2": [
+      "19.mp3"
+    ],
+    "prt_sewb3": [
+      "19.mp3"
+    ],
+    "prt_sewb4": [
+      "19.mp3"
+    ],
+    "que_ba": [
+      "118.mp3"
+    ],
+    "que_bingo": [
+      "93.mp3"
+    ],
+    "que_dan01": [
+      "72.mp3"
+    ],
+    "que_dan02": [
+      "71.mp3"
+    ],
+    "que_god01": [
+      "70.mp3"
+    ],
+    "que_god02": [
+      "50.mp3"
+    ],
+    "que_hugel": [
+      "69.mp3"
+    ],
+    "que_job01": [
+      "11.mp3"
+    ],
+    "que_ng": [
+      "77.mp3"
+    ],
+    "que_qaru01": [
+      "110.mp3"
+    ],
+    "que_qaru02": [
+      "110.mp3"
+    ],
+    "que_qaru03": [
+      "110.mp3"
+    ],
+    "que_qaru04": [
+      "110.mp3"
+    ],
+    "que_qaru05": [
+      "110.mp3"
+    ],
+    "que_qsch01": [
+      "110.mp3"
+    ],
+    "que_qsch02": [
+      "110.mp3"
+    ],
+    "que_qsch03": [
+      "110.mp3"
+    ],
+    "que_qsch04": [
+      "110.mp3"
+    ],
+    "que_qsch05": [
+      "110.mp3"
+    ],
+    "que_rachel": [
+      "95.mp3"
+    ],
+    "que_san04": [],
+    "que_sign01": [
+      "84.mp3"
+    ],
+    "que_sign02": [
+      "85.mp3"
+    ],
+    "que_temsky": [
+      "95.mp3"
+    ],
+    "que_thor": [
+      "106.mp3"
+    ],
+    "ra_fild01": [
+      "98.mp3"
+    ],
+    "ra_fild02": [
+      "97.mp3"
+    ],
+    "ra_fild03": [
+      "97.mp3"
+    ],
+    "ra_fild04": [
+      "98.mp3"
+    ],
+    "ra_fild05": [
+      "98.mp3"
+    ],
+    "ra_fild06": [
+      "98.mp3"
+    ],
+    "ra_fild07": [
+      "97.mp3"
+    ],
+    "ra_fild08": [
+      "97.mp3"
+    ],
+    "ra_fild09": [
+      "98.mp3"
+    ],
+    "ra_fild10": [
+      "97.mp3"
+    ],
+    "ra_fild11": [
+      "97.mp3"
+    ],
+    "ra_fild12": [
+      "97.mp3"
+    ],
+    "ra_fild13": [
+      "97.mp3"
+    ],
+    "ra_in01": [
+      "94.mp3"
+    ],
+    "ra_san01": [
+      "95.mp3"
+    ],
+    "ra_san02": [
+      "95.mp3"
+    ],
+    "ra_san03": [
+      "95.mp3"
+    ],
+    "ra_san04": [
+      "95.mp3"
+    ],
+    "ra_san05": [
+      "95.mp3"
+    ],
+    "ra_temin": [
+      "95.mp3"
+    ],
+    "ra_temple": [
+      "95.mp3"
+    ],
+    "ra_temsky": [
+      "95.mp3"
+    ],
+    "rachel": [
+      "94.mp3"
+    ],
+    "sch_gld": [
+      "66.mp3"
+    ],
+    "schg_dun01": [
+      "44.mp3"
+    ],
+    "schg_que01": [
+      "109.mp3"
+    ],
+    "sec_in02": [
+      "70.mp3"
+    ],
+    "spl_fild01": [
+      "128.mp3"
+    ],
+    "spl_fild02": [
+      "128.mp3"
+    ],
+    "spl_fild03": [
+      "128.mp3"
+    ],
+    "spl_in01": [
+      "132.mp3"
+    ],
+    "spl_in02": [
+      "132.mp3"
+    ],
+    "splendide": [
+      "132.mp3"
+    ],
+    "tha_scene01": [
+      "102.mp3"
+    ],
+    "tha_t01": [
+      "102.mp3"
+    ],
+    "tha_t02": [
+      "102.mp3"
+    ],
+    "tha_t03": [
+      "107.mp3"
+    ],
+    "tha_t04": [
+      "107.mp3"
+    ],
+    "tha_t05": [
+      "107.mp3"
+    ],
+    "tha_t06": [
+      "107.mp3"
+    ],
+    "tha_t07": [
+      "108.mp3"
+    ],
+    "tha_t08": [
+      "108.mp3"
+    ],
+    "tha_t09": [
+      "108.mp3"
+    ],
+    "tha_t10": [
+      "108.mp3"
+    ],
+    "tha_t11": [
+      "108.mp3"
+    ],
+    "tha_t12": [
+      "108.mp3"
+    ],
+    "thana_boss": [
+      "103.mp3"
+    ],
+    "thana_step": [
+      "108.mp3"
+    ],
+    "thor_camp": [
+      "106.mp3"
+    ],
+    "thor_v01": [
+      "106.mp3"
+    ],
+    "thor_v02": [
+      "106.mp3"
+    ],
+    "thor_v03": [
+      "106.mp3"
+    ],
+    "treasure01": [
+      "17.mp3"
+    ],
+    "treasure02": [
+      "17.mp3"
+    ],
+    "tur_dun01": [
+      "65.mp3"
+    ],
+    "tur_dun02": [
+      "65.mp3"
+    ],
+    "tur_dun03": [
+      "65.mp3"
+    ],
+    "tur_dun04": [
+      "65.mp3"
+    ],
+    "tur_dun05": [
+      "65.mp3"
+    ],
+    "turbo_e_16": [
+      "75.mp3"
+    ],
+    "turbo_e_4": [
+      "75.mp3"
+    ],
+    "turbo_e_8": [
+      "75.mp3"
+    ],
+    "turbo_n_1": [
+      "18.mp3"
+    ],
+    "turbo_n_16": [
+      "18.mp3"
+    ],
+    "turbo_n_4": [
+      "18.mp3"
+    ],
+    "turbo_n_8": [
+      "18.mp3"
+    ],
+    "turbo_room": [
+      "52.mp3"
+    ],
+    "um_dun01": [
+      "69.mp3"
+    ],
+    "um_dun02": [
+      "69.mp3"
+    ],
+    "um_fild01": [
+      "63.mp3"
+    ],
+    "um_fild02": [
+      "78.mp3"
+    ],
+    "um_fild03": [
+      "63.mp3"
+    ],
+    "um_fild04": [
+      "78.mp3"
+    ],
+    "um_in": [
+      "68.mp3"
+    ],
+    "umbala": [
+      "68.mp3"
+    ],
+    "valkyrie": [
+      "09.mp3"
+    ],
+    "ve_fild01": [
+      "105.mp3"
+    ],
+    "ve_fild02": [
+      "105.mp3"
+    ],
+    "ve_fild03": [
+      "105.mp3"
+    ],
+    "ve_fild04": [
+      "105.mp3"
+    ],
+    "ve_fild05": [
+      "105.mp3"
+    ],
+    "ve_fild06": [
+      "104.mp3"
+    ],
+    "ve_fild07": [
+      "105.mp3"
+    ],
+    "ve_in": [
+      "104.mp3"
+    ],
+    "ve_in02": [
+      "104.mp3"
+    ],
+    "veins": [
+      "104.mp3"
+    ],
+    "xmas": [
+      "59.mp3"
+    ],
+    "xmas_dun01": [
+      "58.mp3"
+    ],
+    "xmas_dun02": [
+      "58.mp3"
+    ],
+    "xmas_fild01": [
+      "55.mp3"
+    ],
+    "xmas_in": [
+      "59.mp3"
+    ],
+    "y_airport": [
+      "70.mp3"
+    ],
+    "yggdrasil01": [
+      "83.mp3"
+    ],
+    "yuno": [
+      "70.mp3"
+    ],
+    "yuno_fild01": [
+      "71.mp3"
+    ],
+    "yuno_fild02": [
+      "71.mp3"
+    ],
+    "yuno_fild03": [
+      "72.mp3"
+    ],
+    "yuno_fild04": [
+      "72.mp3"
+    ],
+    "yuno_fild05": [
+      "72.mp3"
+    ],
+    "yuno_fild06": [
+      "72.mp3"
+    ],
+    "yuno_fild07": [
+      "72.mp3"
+    ],
+    "yuno_fild08": [
+      "71.mp3"
+    ],
+    "yuno_fild09": [
+      "71.mp3"
+    ],
+    "yuno_fild10": [
+      "72.mp3"
+    ],
+    "yuno_fild11": [
+      "71.mp3"
+    ],
+    "yuno_fild12": [
+      "71.mp3"
+    ],
+    "yuno_in01": [
+      "70.mp3"
+    ],
+    "yuno_in02": [
+      "70.mp3"
+    ],
+    "yuno_in03": [
+      "70.mp3"
+    ],
+    "yuno_in04": [
+      "70.mp3"
+    ],
+    "yuno_in05": [
+      "70.mp3"
+    ],
+    "yuno_pre": [
+      "70.mp3"
+    ],
+    "z_agit": [
+      "02.mp3"
+    ]
+  },
+  "by_track": {
+    "02.mp3": {
+      "local_files": [
+        "02.mp3"
+      ],
+      "maps": [
+        "job_cru",
+        "job_hunte",
+        "job_knt",
+        "job_prist",
+        "job_sage",
+        "job_wiz",
+        "mosk_que",
+        "p_track01",
+        "p_track02",
+        "prt_are01",
+        "z_agit"
+      ]
+    },
+    "03.mp3": {
+      "local_files": [
+        "03.mp3"
+      ],
+      "maps": [
+        "moc_fild02",
+        "moc_fild03",
+        "moc_fild13",
+        "pay_fild01",
+        "pay_fild02",
+        "pay_fild03",
+        "pay_fild04",
+        "pay_fild08",
+        "pay_fild11"
+      ]
+    },
+    "04.mp3": {
+      "local_files": [
+        "04.mp3"
+      ],
+      "maps": [
+        "gef_fild11",
+        "prt_fild09",
+        "prt_fild10",
+        "prt_fild11"
+      ]
+    },
+    "05.mp3": {
+      "local_files": [
+        "05.mp3"
+      ],
+      "maps": [
+        "prt_fild00",
+        "prt_fild02",
+        "prt_fild03",
+        "prt_fild04",
+        "prt_fild07"
+      ]
+    },
+    "06.mp3": {
+      "local_files": [
+        "06.mp3"
+      ],
+      "maps": [
+        "mag_dun01",
+        "mag_dun02",
+        "ordeal_1-1",
+        "ordeal_1-2",
+        "ordeal_2-1",
+        "ordeal_2-2",
+        "ordeal_3-1",
+        "ordeal_3-2"
+      ]
+    },
+    "08.mp3": {
+      "local_files": [
+        "08.mp3"
+      ],
+      "maps": [
+        "auction_01",
+        "prontera",
+        "prt_in"
+      ]
+    },
+    "09.mp3": {
+      "local_files": [
+        "09.mp3"
+      ],
+      "maps": [
+        "himinn",
+        "prt_castle",
+        "valkyrie"
+      ]
+    },
+    "10.mp3": {
+      "local_files": [
+        "10.mp3"
+      ],
+      "maps": [
+        "prt_church"
+      ]
+    },
+    "100.mp3": {
+      "local_files": [
+        "100.mp3"
+      ],
+      "maps": [
+        "abyss_01",
+        "abyss_02",
+        "abyss_03",
+        "e_tower"
+      ]
+    },
+    "101.mp3": {
+      "local_files": [
+        "101.mp3"
+      ],
+      "maps": [
+        "kh_mansion",
+        "kh_school",
+        "kh_vila"
+      ]
+    },
+    "102.mp3": {
+      "local_files": [
+        "102.mp3"
+      ],
+      "maps": [
+        "bat_room",
+        "poring_w02",
+        "tha_scene01",
+        "tha_t01",
+        "tha_t02"
+      ]
+    },
+    "103.mp3": {
+      "local_files": [
+        "103.mp3"
+      ],
+      "maps": [
+        "thana_boss"
+      ]
+    },
+    "104.mp3": {
+      "local_files": [
+        "104.mp3"
+      ],
+      "maps": [
+        "ve_fild06",
+        "ve_in",
+        "ve_in02",
+        "veins"
+      ]
+    },
+    "105.mp3": {
+      "local_files": [
+        "105.mp3"
+      ],
+      "maps": [
+        "ve_fild01",
+        "ve_fild02",
+        "ve_fild03",
+        "ve_fild04",
+        "ve_fild05",
+        "ve_fild07"
+      ]
+    },
+    "106.mp3": {
+      "local_files": [
+        "106.mp3"
+      ],
+      "maps": [
+        "que_thor",
+        "thor_camp",
+        "thor_v01",
+        "thor_v02",
+        "thor_v03"
+      ]
+    },
+    "107.mp3": {
+      "local_files": [
+        "107.mp3"
+      ],
+      "maps": [
+        "tha_t03",
+        "tha_t04",
+        "tha_t05",
+        "tha_t06"
+      ]
+    },
+    "108.mp3": {
+      "local_files": [
+        "108.mp3"
+      ],
+      "maps": [
+        "tha_t07",
+        "tha_t08",
+        "tha_t09",
+        "tha_t10",
+        "tha_t11",
+        "tha_t12",
+        "thana_step"
+      ]
+    },
+    "109.mp3": {
+      "local_files": [
+        "109.mp3"
+      ],
+      "maps": [
+        "arug_que01",
+        "hu_fild06",
+        "schg_que01"
+      ]
+    },
+    "11.mp3": {
+      "local_files": [
+        "11.mp3"
+      ],
+      "maps": [
+        "morocc",
+        "morocc_in",
+        "que_job01"
+      ]
+    },
+    "110.mp3": {
+      "local_files": [
+        "110.mp3"
+      ],
+      "maps": [
+        "odin_tem01",
+        "odin_tem02",
+        "odin_tem03",
+        "que_qaru01",
+        "que_qaru02",
+        "que_qaru03",
+        "que_qaru04",
+        "que_qaru05",
+        "que_qsch01",
+        "que_qsch02",
+        "que_qsch03",
+        "que_qsch04",
+        "que_qsch05"
+      ]
+    },
+    "111.mp3": {
+      "local_files": [
+        "111.mp3"
+      ],
+      "maps": [
+        "nameless_i",
+        "nameless_in"
+      ]
+    },
+    "112.mp3": {
+      "local_files": [
+        "112.mp3"
+      ],
+      "maps": [
+        "nameless_n"
+      ]
+    },
+    "113.mp3": {
+      "local_files": [
+        "113.mp3"
+      ],
+      "maps": [
+        "abbey01",
+        "abbey02",
+        "abbey03"
+      ]
+    },
+    "114.mp3": {
+      "local_files": [
+        "114.mp3"
+      ],
+      "maps": [
+        "moscovia",
+        "mosk_in"
+      ]
+    },
+    "115.mp3": {
+      "local_files": [
+        "115.mp3"
+      ],
+      "maps": [
+        "mosk_fild02",
+        "mosk_ship"
+      ]
+    },
+    "116.mp3": {
+      "local_files": [
+        "116.mp3"
+      ],
+      "maps": [
+        "mosk_dun01",
+        "mosk_dun02",
+        "mosk_dun03"
+      ]
+    },
+    "117.mp3": {
+      "local_files": [
+        "117.mp3"
+      ],
+      "maps": [
+        "mosk_fild01"
+      ]
+    },
+    "118.mp3": {
+      "local_files": [
+        "118.mp3"
+      ],
+      "maps": [
+        "que_ba"
+      ]
+    },
+    "12.mp3": {
+      "local_files": [
+        "12.mp3"
+      ],
+      "maps": [
+        "prt_fild01",
+        "prt_fild05",
+        "prt_fild06",
+        "prt_fild08"
+      ]
+    },
+    "120.mp3": {
+      "local_files": [
+        "120.mp3"
+      ],
+      "maps": [
+        "moc_fild20",
+        "moc_fild21"
+      ]
+    },
+    "121.mp3": {
+      "local_files": [
+        "121.mp3"
+      ],
+      "maps": [
+        "moc_fild22",
+        "moc_fild22b"
+      ]
+    },
+    "122.mp3": {
+      "local_files": [
+        "122.mp3"
+      ],
+      "maps": [
+        "cave"
+      ]
+    },
+    "123.mp3": {
+      "local_files": [
+        "123.mp3"
+      ],
+      "maps": [
+        "bat_a01",
+        "bat_a02",
+        "bat_b01",
+        "bat_b02",
+        "bat_c01",
+        "bat_c02",
+        "bat_c03"
+      ]
+    },
+    "124.mp3": {
+      "local_files": [
+        "124.mp3"
+      ],
+      "maps": [
+        "1@cata",
+        "2@cata"
+      ]
+    },
+    "125.mp3": {
+      "local_files": [
+        "125.mp3"
+      ],
+      "maps": [
+        "1@tower",
+        "2@tower",
+        "3@tower",
+        "4@tower",
+        "5@tower",
+        "6@tower"
+      ]
+    },
+    "126.mp3": {
+      "local_files": [
+        "126.mp3"
+      ],
+      "maps": [
+        "mid_camp",
+        "mid_campin"
+      ]
+    },
+    "127.mp3": {
+      "local_files": [
+        "127.mp3"
+      ],
+      "maps": [
+        "man_fild01",
+        "man_fild02",
+        "man_fild03"
+      ]
+    },
+    "128.mp3": {
+      "local_files": [
+        "128.mp3"
+      ],
+      "maps": [
+        "spl_fild01",
+        "spl_fild02",
+        "spl_fild03"
+      ]
+    },
+    "129.mp3": {
+      "local_files": [
+        "129.mp3"
+      ],
+      "maps": [
+        "1@nyd",
+        "nyd_dun01",
+        "nyd_dun02"
+      ]
+    },
+    "13.mp3": {
+      "local_files": [
+        "13.mp3"
+      ],
+      "maps": [
+        "gef_tower",
+        "geffen",
+        "geffen_in"
+      ]
+    },
+    "130.mp3": {
+      "local_files": [
+        "130.mp3"
+      ],
+      "maps": [
+        "2@nyd"
+      ]
+    },
+    "131.mp3": {
+      "local_files": [
+        "131.mp3"
+      ],
+      "maps": [
+        "man_in01",
+        "manuk"
+      ]
+    },
+    "132.mp3": {
+      "local_files": [
+        "132.mp3"
+      ],
+      "maps": [
+        "spl_in01",
+        "spl_in02",
+        "splendide"
+      ]
+    },
+    "133.mp3": {
+      "local_files": [
+        "133.mp3"
+      ],
+      "maps": [
+        "bra_in01",
+        "brasilis"
+      ]
+    },
+    "134.mp3": {
+      "local_files": [
+        "134.mp3"
+      ],
+      "maps": [
+        "bra_fild01"
+      ]
+    },
+    "135.mp3": {
+      "local_files": [
+        "135.mp3"
+      ],
+      "maps": [
+        "bra_dun01",
+        "bra_dun02"
+      ]
+    },
+    "14.mp3": {
+      "local_files": [
+        "14.mp3"
+      ],
+      "maps": [
+        "pay_arche",
+        "payon",
+        "payon_in01",
+        "payon_in02",
+        "payon_in03"
+      ]
+    },
+    "15.mp3": {
+      "local_files": [
+        "15.mp3"
+      ],
+      "maps": [
+        "alberta",
+        "alberta_in"
+      ]
+    },
+    "16.mp3": {
+      "local_files": [
+        "16.mp3"
+      ],
+      "maps": [
+        "prt_maze01",
+        "prt_maze02",
+        "prt_maze03"
+      ]
+    },
+    "17.mp3": {
+      "local_files": [
+        "17.mp3"
+      ],
+      "maps": [
+        "treasure01",
+        "treasure02"
+      ]
+    },
+    "18.mp3": {
+      "local_files": [
+        "18.mp3"
+      ],
+      "maps": [
+        "force_1-1",
+        "force_1-2",
+        "force_2-1",
+        "force_3-1",
+        "turbo_n_1",
+        "turbo_n_16",
+        "turbo_n_4",
+        "turbo_n_8"
+      ]
+    },
+    "19.mp3": {
+      "local_files": [
+        "19.mp3"
+      ],
+      "maps": [
+        "prt_sewb1",
+        "prt_sewb2",
+        "prt_sewb3",
+        "prt_sewb4"
+      ]
+    },
+    "20.mp3": {
+      "local_files": [
+        "20.mp3"
+      ],
+      "maps": [
+        "pay_dun00",
+        "pay_dun01",
+        "pay_dun02"
+      ]
+    },
+    "21.mp3": {
+      "local_files": [
+        "21.mp3"
+      ],
+      "maps": [
+        "gef_dun00",
+        "gef_dun01"
+      ]
+    },
+    "22.mp3": {
+      "local_files": [
+        "22.mp3"
+      ],
+      "maps": [
+        "moc_pryd01",
+        "moc_pryd02",
+        "moc_pryd03",
+        "moc_pryd04",
+        "moc_pryd05",
+        "moc_pryd06",
+        "moc_prydb1"
+      ]
+    },
+    "23.mp3": {
+      "local_files": [
+        "23.mp3"
+      ],
+      "maps": [
+        "gef_fild01",
+        "gef_fild05",
+        "gef_fild06",
+        "gef_fild08",
+        "gef_fild09"
+      ]
+    },
+    "24.mp3": {
+      "local_files": [
+        "24.mp3"
+      ],
+      "maps": [
+        "moc_fild01",
+        "moc_fild07"
+      ]
+    },
+    "25.mp3": {
+      "local_files": [
+        "25.mp3"
+      ],
+      "maps": [
+        "gef_fild00",
+        "gef_fild04",
+        "gef_fild07"
+      ]
+    },
+    "26.mp3": {
+      "local_files": [
+        "26.mp3"
+      ],
+      "maps": [
+        "izlude",
+        "izlude_in"
+      ]
+    },
+    "27.mp3": {
+      "local_files": [
+        "27.mp3"
+      ],
+      "maps": [
+        "mjo_dun01",
+        "mjo_dun02",
+        "mjo_dun03"
+      ]
+    },
+    "28.mp3": {
+      "local_files": [
+        "28.mp3"
+      ],
+      "maps": [
+        "jawaii",
+        "jawaii_in",
+        "job_monk",
+        "monk_in",
+        "monk_test",
+        "prt_monk"
+      ]
+    },
+    "29.mp3": {
+      "local_files": [
+        "29.mp3"
+      ],
+      "maps": [
+        "iz_dun00",
+        "iz_dun01",
+        "iz_dun02"
+      ]
+    },
+    "30.mp3": {
+      "local_files": [
+        "30.mp3"
+      ],
+      "maps": [
+        "new_1-1",
+        "new_1-2",
+        "new_1-3",
+        "new_1-4",
+        "new_2-1",
+        "new_2-2",
+        "new_2-3",
+        "new_3-1",
+        "new_3-2",
+        "new_3-3",
+        "new_4-1",
+        "new_4-2",
+        "new_4-3",
+        "new_5-1",
+        "new_5-2",
+        "new_5-3"
+      ]
+    },
+    "31.mp3": {
+      "local_files": [
+        "31.mp3"
+      ],
+      "maps": [
+        "mjolnir_01",
+        "mjolnir_06",
+        "mjolnir_07",
+        "mjolnir_09"
+      ]
+    },
+    "33.mp3": {
+      "local_files": [
+        "33.mp3"
+      ],
+      "maps": [
+        "mjolnir_02",
+        "mjolnir_03",
+        "mjolnir_04",
+        "mjolnir_08"
+      ]
+    },
+    "34.mp3": {
+      "local_files": [
+        "34.mp3"
+      ],
+      "maps": [
+        "mjolnir_05",
+        "mjolnir_10",
+        "mjolnir_11",
+        "mjolnir_12"
+      ]
+    },
+    "35.mp3": {
+      "local_files": [
+        "35.mp3"
+      ],
+      "maps": [
+        "gef_fild02",
+        "gef_fild03",
+        "gef_fild10",
+        "in_orcs01"
+      ]
+    },
+    "36.mp3": {
+      "local_files": [
+        "36.mp3"
+      ],
+      "maps": [
+        "pay_fild05",
+        "pay_fild06",
+        "pay_fild07",
+        "pay_fild09",
+        "pay_fild10"
+      ]
+    },
+    "37.mp3": {
+      "local_files": [
+        "37.mp3"
+      ],
+      "maps": [
+        "cmd_fild08",
+        "moc_fild11",
+        "moc_fild12",
+        "moc_fild17",
+        "moc_fild18",
+        "moc_fild19"
+      ]
+    },
+    "38.mp3": {
+      "local_files": [
+        "38.mp3"
+      ],
+      "maps": [
+        "in_sphinx1",
+        "in_sphinx2",
+        "in_sphinx3",
+        "in_sphinx4",
+        "in_sphinx5"
+      ]
+    },
+    "39.mp3": {
+      "local_files": [
+        "39.mp3"
+      ],
+      "maps": [
+        "alde_alche",
+        "aldeba_in",
+        "aldebaran"
+      ]
+    },
+    "40.mp3": {
+      "local_files": [
+        "40.mp3"
+      ],
+      "maps": [
+        "gl_church",
+        "gl_chyard",
+        "gl_prison",
+        "gl_prison1"
+      ]
+    },
+    "41.mp3": {
+      "local_files": [
+        "41.mp3"
+      ],
+      "maps": [
+        "beach_dun",
+        "beach_dun2",
+        "beach_dun3"
+      ]
+    },
+    "42.mp3": {
+      "local_files": [
+        "42.mp3"
+      ],
+      "maps": [
+        "gl_dun01",
+        "gl_dun02",
+        "gl_in01",
+        "gl_step",
+        "glast_01"
+      ]
+    },
+    "44.mp3": {
+      "local_files": [
+        "44.mp3"
+      ],
+      "maps": [
+        "arug_dun01",
+        "gefenia01",
+        "gefenia02",
+        "gefenia03",
+        "gefenia04",
+        "gl_knt01",
+        "gl_knt02",
+        "schg_dun01"
+      ]
+    },
+    "45.mp3": {
+      "local_files": [
+        "45.mp3"
+      ],
+      "maps": [
+        "in_moc_16",
+        "moc_fild16"
+      ]
+    },
+    "46.mp3": {
+      "local_files": [
+        "46.mp3"
+      ],
+      "maps": [
+        "anthell01",
+        "anthell02"
+      ]
+    },
+    "47.mp3": {
+      "local_files": [
+        "47.mp3"
+      ],
+      "maps": [
+        "job_soul",
+        "pay_dun03",
+        "pay_dun04"
+      ]
+    },
+    "48.mp3": {
+      "local_files": [
+        "48.mp3"
+      ],
+      "maps": [
+        "1@orcs",
+        "2@orcs",
+        "gl_sew01",
+        "gl_sew02",
+        "gl_sew03",
+        "gl_sew04",
+        "orcsdun01",
+        "orcsdun02"
+      ]
+    },
+    "49.mp3": {
+      "local_files": [
+        "49.mp3"
+      ],
+      "maps": [
+        "iz_dun03",
+        "iz_dun04"
+      ]
+    },
+    "50.mp3": {
+      "local_files": [
+        "50.mp3"
+      ],
+      "maps": [
+        "gef_dun02",
+        "gef_dun03",
+        "que_god02"
+      ]
+    },
+    "51.mp3": {
+      "local_files": [
+        "51.mp3"
+      ],
+      "maps": [
+        "in_hunter",
+        "job_thief1"
+      ]
+    },
+    "52.mp3": {
+      "local_files": [
+        "52.mp3"
+      ],
+      "maps": [
+        "alb2trea",
+        "alb_ship",
+        "izlu2dun",
+        "moc_ruins",
+        "poring_w01",
+        "turbo_room"
+      ]
+    },
+    "55.mp3": {
+      "local_files": [
+        "55.mp3"
+      ],
+      "maps": [
+        "xmas_fild01"
+      ]
+    },
+    "58.mp3": {
+      "local_files": [
+        "58.mp3"
+      ],
+      "maps": [
+        "xmas_dun01",
+        "xmas_dun02"
+      ]
+    },
+    "59.mp3": {
+      "local_files": [
+        "59.mp3"
+      ],
+      "maps": [
+        "xmas",
+        "xmas_in"
+      ]
+    },
+    "60.mp3": {
+      "local_files": [
+        "60.mp3"
+      ],
+      "maps": [
+        "c_tower1",
+        "c_tower2",
+        "c_tower3",
+        "c_tower4",
+        "in_rogue"
+      ]
+    },
+    "61.mp3": {
+      "local_files": [
+        "61.mp3"
+      ],
+      "maps": [
+        "alde_dun01",
+        "alde_dun02",
+        "alde_dun03",
+        "alde_dun04"
+      ]
+    },
+    "62.mp3": {
+      "local_files": [
+        "62.mp3"
+      ],
+      "maps": [
+        "cmd_in01",
+        "cmd_in02",
+        "comodo",
+        "job_duncer"
+      ]
+    },
+    "63.mp3": {
+      "local_files": [
+        "63.mp3"
+      ],
+      "maps": [
+        "cmd_fild01",
+        "cmd_fild02",
+        "cmd_fild03",
+        "cmd_fild04",
+        "cmd_fild05",
+        "cmd_fild06",
+        "cmd_fild07",
+        "cmd_fild09",
+        "um_fild01",
+        "um_fild03"
+      ]
+    },
+    "64.mp3": {
+      "local_files": [
+        "64.mp3"
+      ],
+      "maps": [
+        "gef_fild12",
+        "gef_fild14"
+      ]
+    },
+    "65.mp3": {
+      "local_files": [
+        "65.mp3"
+      ],
+      "maps": [
+        "job_star",
+        "tur_dun01",
+        "tur_dun02",
+        "tur_dun03",
+        "tur_dun04",
+        "tur_dun05"
+      ]
+    },
+    "66.mp3": {
+      "local_files": [
+        "66.mp3"
+      ],
+      "maps": [
+        "alde_gld",
+        "aru_gld",
+        "gef_fild13",
+        "pay_gld",
+        "prt_gld",
+        "sch_gld"
+      ]
+    },
+    "68.mp3": {
+      "local_files": [
+        "68.mp3"
+      ],
+      "maps": [
+        "um_in",
+        "umbala"
+      ]
+    },
+    "69.mp3": {
+      "local_files": [
+        "69.mp3"
+      ],
+      "maps": [
+        "que_hugel",
+        "um_dun01",
+        "um_dun02"
+      ]
+    },
+    "70.mp3": {
+      "local_files": [
+        "70.mp3"
+      ],
+      "maps": [
+        "auction_02",
+        "kh_rossi",
+        "que_god01",
+        "sec_in02",
+        "y_airport",
+        "yuno",
+        "yuno_in01",
+        "yuno_in02",
+        "yuno_in03",
+        "yuno_in04",
+        "yuno_in05",
+        "yuno_pre"
+      ]
+    },
+    "71.mp3": {
+      "local_files": [
+        "71.mp3"
+      ],
+      "maps": [
+        "que_dan02",
+        "yuno_fild01",
+        "yuno_fild02",
+        "yuno_fild08",
+        "yuno_fild09",
+        "yuno_fild11",
+        "yuno_fild12"
+      ]
+    },
+    "72.mp3": {
+      "local_files": [
+        "72.mp3"
+      ],
+      "maps": [
+        "hu_fild01",
+        "hu_fild04",
+        "hu_fild07",
+        "que_dan01",
+        "yuno_fild03",
+        "yuno_fild04",
+        "yuno_fild05",
+        "yuno_fild06",
+        "yuno_fild07",
+        "yuno_fild10"
+      ]
+    },
+    "73.mp3": {
+      "local_files": [
+        "73.mp3"
+      ],
+      "maps": [
+        "ama_fild01",
+        "gon_fild01"
+      ]
+    },
+    "74.mp3": {
+      "local_files": [
+        "74.mp3"
+      ],
+      "maps": [
+        "gon_in",
+        "gonryun"
+      ]
+    },
+    "75.mp3": {
+      "local_files": [
+        "75.mp3"
+      ],
+      "maps": [
+        "gon_dun01",
+        "gon_dun02",
+        "gon_dun03",
+        "gon_test",
+        "turbo_e_16",
+        "turbo_e_4",
+        "turbo_e_8"
+      ]
+    },
+    "76.mp3": {
+      "local_files": [
+        "76.mp3"
+      ],
+      "maps": [
+        "ama_in01",
+        "ama_in02",
+        "amatsu"
+      ]
+    },
+    "77.mp3": {
+      "local_files": [
+        "77.mp3"
+      ],
+      "maps": [
+        "ama_dun01",
+        "ama_dun02",
+        "ama_dun03",
+        "ama_test",
+        "que_ng"
+      ]
+    },
+    "78.mp3": {
+      "local_files": [
+        "78.mp3"
+      ],
+      "maps": [
+        "um_fild02",
+        "um_fild04"
+      ]
+    },
+    "79.mp3": {
+      "local_files": [
+        "79.mp3"
+      ],
+      "maps": [
+        "lou_fild01",
+        "lou_in01",
+        "lou_in02",
+        "louyang"
+      ]
+    },
+    "80.mp3": {
+      "local_files": [
+        "80.mp3"
+      ],
+      "maps": [
+        "lou_dun01",
+        "lou_dun02",
+        "lou_dun03"
+      ]
+    },
+    "81.mp3": {
+      "local_files": [
+        "81.mp3"
+      ],
+      "maps": [
+        "ayo_fild01",
+        "ayo_in01",
+        "ayo_in02",
+        "ayothaya"
+      ]
+    },
+    "82.mp3": {
+      "local_files": [
+        "82.mp3"
+      ],
+      "maps": [
+        "ayo_dun01",
+        "ayo_dun02",
+        "ayo_fild02"
+      ]
+    },
+    "83.mp3": {
+      "local_files": [
+        "83.mp3"
+      ],
+      "maps": [
+        "yggdrasil01"
+      ]
+    },
+    "84.mp3": {
+      "local_files": [
+        "84.mp3"
+      ],
+      "maps": [
+        "nif_in",
+        "niflheim",
+        "que_sign01"
+      ]
+    },
+    "85.mp3": {
+      "local_files": [
+        "85.mp3"
+      ],
+      "maps": [
+        "nif_fild01",
+        "nif_fild02",
+        "que_sign02"
+      ]
+    },
+    "86.mp3": {
+      "local_files": [
+        "86.mp3"
+      ],
+      "maps": [
+        "airport",
+        "ein_in01",
+        "einbech",
+        "einbroch",
+        "kh_kiehl02"
+      ]
+    },
+    "87.mp3": {
+      "local_files": [
+        "87.mp3"
+      ],
+      "maps": [
+        "airplane",
+        "ein_fild01",
+        "ein_fild02",
+        "ein_fild03",
+        "ein_fild04",
+        "ein_fild05",
+        "ein_fild06",
+        "ein_fild07",
+        "ein_fild08",
+        "ein_fild09",
+        "ein_fild10"
+      ]
+    },
+    "88.mp3": {
+      "local_files": [
+        "88.mp3"
+      ],
+      "maps": [
+        "ein_dun01",
+        "ein_dun02"
+      ]
+    },
+    "89.mp3": {
+      "local_files": [
+        "89.mp3"
+      ],
+      "maps": [
+        "jupe_area1",
+        "jupe_area2",
+        "jupe_cave",
+        "jupe_core",
+        "jupe_ele",
+        "jupe_ele_r",
+        "jupe_gate",
+        "juperos_01",
+        "juperos_02",
+        "kh_kiehl01"
+      ]
+    },
+    "90.mp3": {
+      "local_files": [
+        "90.mp3"
+      ],
+      "maps": [
+        "airplane_01",
+        "lhz_airport",
+        "lhz_in01",
+        "lhz_in02",
+        "lhz_in03",
+        "lighthalzen"
+      ]
+    },
+    "91.mp3": {
+      "local_files": [
+        "91.mp3"
+      ],
+      "maps": [
+        "hu_fild02",
+        "hu_fild03",
+        "lhz_fild01",
+        "lhz_fild02",
+        "lhz_fild03"
+      ]
+    },
+    "92.mp3": {
+      "local_files": [
+        "92.mp3"
+      ],
+      "maps": [
+        "kh_dun01",
+        "kh_dun02",
+        "lhz_cube",
+        "lhz_dun01",
+        "lhz_dun02",
+        "lhz_dun03",
+        "lhz_que01"
+      ]
+    },
+    "93.mp3": {
+      "local_files": [
+        "93.mp3"
+      ],
+      "maps": [
+        "hu_in01",
+        "hugel",
+        "que_bingo"
+      ]
+    },
+    "94.mp3": {
+      "local_files": [
+        "94.mp3"
+      ],
+      "maps": [
+        "ra_in01",
+        "rachel"
+      ]
+    },
+    "95.mp3": {
+      "local_files": [
+        "95.mp3"
+      ],
+      "maps": [
+        "que_rachel",
+        "que_temsky",
+        "ra_san01",
+        "ra_san02",
+        "ra_san03",
+        "ra_san04",
+        "ra_san05",
+        "ra_temin",
+        "ra_temple",
+        "ra_temsky"
+      ]
+    },
+    "96.mp3": {
+      "local_files": [
+        "96.mp3"
+      ],
+      "maps": [
+        "ice_dun01",
+        "ice_dun02",
+        "ice_dun03",
+        "ice_dun04"
+      ]
+    },
+    "97.mp3": {
+      "local_files": [
+        "97.mp3"
+      ],
+      "maps": [
+        "ra_fild02",
+        "ra_fild03",
+        "ra_fild07",
+        "ra_fild08",
+        "ra_fild10",
+        "ra_fild11",
+        "ra_fild12",
+        "ra_fild13"
+      ]
+    },
+    "98.mp3": {
+      "local_files": [
+        "98.mp3"
+      ],
+      "maps": [
+        "ra_fild01",
+        "ra_fild04",
+        "ra_fild05",
+        "ra_fild06",
+        "ra_fild09"
+      ]
+    },
+    "99.mp3": {
+      "local_files": [
+        "99.mp3"
+      ],
+      "maps": [
+        "hu_fild05"
+      ]
+    }
+  },
+  "counts": {
+    "ambiguous_maps": 0,
+    "covered_maps": 522,
+    "local_mp3s": 208,
+    "maps": 526,
+    "maps_without_mapping": 4,
+    "missing_tracks": 0,
+    "unique_tracks": 125
+  },
+  "maps_with_ambiguous_mapping": [],
+  "maps_without_mapping": [
+    "force_4-1",
+    "force_5-1",
+    "job_sword1",
+    "que_san04"
+  ],
+  "missing_tracks": [],
+  "sources": {
+    "bgm_dir": "/mnt/c/Users/g14/Documents/GitHub/BGM",
+    "catalogue": {
+      "path": "/home/g14/projects/ro-miyoo-content-20261202/catalog/world.json",
+      "sha256": "0cd0f666c23c28e5785f1056fdfd89f86651fec56f5238921dc5bb2608a1fc8d"
+    },
+    "mp3nametable": {
+      "path": "/home/g14/.local/state/ro-miyoo-content-20261202-Mp0H7q/world-source/data/mp3nametable.txt",
+      "sha256": "556439ef129163b3bae24166299e8e629aee240cf6752c234cbea2dc17f32f51"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$HOME/ro-opencode-chain-state-v12"
+WINDOWS="/mnt/c/Users/g14/Downloads"
+mkdir -p "$ROOT"
+chmod 700 "$ROOT"
+LOCAL_LOG="$ROOT/launch-$(date +%Y%m%d-%H%M%S).log"
+exec > >(tee -a "$LOCAL_LOG") 2>&1
+printf 'OpenCode chain v1.2 — ONE TASK ONLY (T01)\n'
+printf 'Current v1/v1.1 state and ~/ro-ai-work are untouched.\n'
+printf 'Local launch log: %s\n' "$LOCAL_LOG"
+if ! timeout --kill-after=2s 10s podman ps --format '{{.Names}}' >/dev/null; then
+  echo 'BLOCKED: podman ps did not finish in 10 seconds.'
+  exit 10
+fi
+if ! timeout --kill-after=2s 10s python3 "$HERE/chain.py" --selftest; then
+  echo 'BLOCKED: chain selftest did not pass.'
+  exit 10
+fi
+if [ -f "$ROOT/state.json" ]; then
+  echo 'Existing v1.2 state detected. Will NOT overwrite it.'
+  echo 'See status: python3 ~/ro-opencode-chain-v1.2/ro-opencode-chain-v1.2/chain.py --status'
+  exit 10
+fi
+set +e
+timeout --signal=TERM --kill-after=15s 240s python3 "$HERE/chain.py" --one T01
+rc=$?
+set -e
+printf 'Controller exitcode: %s\n' "$rc"
+if [[ "$rc" == 124 || "$rc" == 137 ]]; then
+  echo 'BLOCKED: outside timeout reached; inspect podman ps before restarting.'
+fi
+if [ -f "$ROOT/state.json" ]; then
+  echo '=== T01 state ==='
+  python3 - "$ROOT/state.json" <<'PY'
+import json,sys
+s=json.load(open(sys.argv[1]))
+print(json.dumps({'current':s.get('current'),'halted':s.get('halted'),
+                  'task':s.get('tasks',{}).get('T01')},ensure_ascii=False,indent=2))
+PY
+  echo "Agent log: $ROOT/attempts/T01/agent.log"
+  echo "Diagnosis: $ROOT/attempts/T01/diagnosis.json"
+fi
+if command -v notepad.exe >/dev/null 2>&1; then
+  newest="$(find "$WINDOWS" -maxdepth 1 -type f -name 'ro-opencode-chain-*.log' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)"
+  if [[ -n "$newest" ]]; then timeout 5s notepad.exe "$(wslpath -w "$newest")" >/dev/null 2>&1 || true; fi
+fi
+exit "$rc"

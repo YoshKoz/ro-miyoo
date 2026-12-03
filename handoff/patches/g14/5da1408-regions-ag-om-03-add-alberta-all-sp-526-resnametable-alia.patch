@@ -1,0 +1,126 @@
+diff --git a/tools/ro_assets.sh b/tools/ro_assets.sh
+index 7743fd429cb81c123ee4a4289c10aa95f7868505..e8dfef66730b5ef6114d17fcb32243f5efe07a9f 100755
+--- a/tools/ro_assets.sh
++++ b/tools/ro_assets.sh
+@@ -25,7 +25,7 @@ if [[ $# -ge 1 && $1 = --list-maps ]]; then
+         printf '%s\n' "${default_maps[@]}"
+         exit 0
+     else
+-        echo "usage: $0 --list-maps [--region prontera|geffen|glastheim|payon|aldebaran|juno|midgard|world]" >&2
++        echo "usage: $0 --list-maps [--region prontera|geffen|glastheim|payon|alberta|aldebaran|juno|midgard|world|all_sp]" >&2
+         exit 2
+     fi
+ fi
+@@ -46,12 +46,38 @@ fi
+ cd "$(dirname "$0")/.."
+ mkdir -p data/conv/maps data/conv/sprites data/conv/db data/conv/icons data/conv/wav data/conv/bgm
+ 
++node "$ex" --extract data/raw --grf "$grf" --match '^data\\resnametable\.txt$' > /dev/null || true
+ for m in "${maps[@]}"; do
+-    node "$ex" --maps data/rawmaps --grf "$grf" --map "$m" > /dev/null
+-    uv run --quiet tools/ro_convert.py gat "data/rawmaps/$m/$m.gat" "data/conv/maps/$m"
+-    uv run --quiet tools/ro_convert.py gnd "data/rawmaps/$m/$m.gnd" "data/rawmaps/$m/manifest.json" "data/conv/maps/$m"
+-    uv run --quiet --with numpy --with pillow python tools/ro_decor.py "data/rawmaps/$m/manifest.json" --out data/conv > /dev/null
++    src_m="$m"
++    if ! node "$ex" --maps data/rawmaps --grf "$grf" --map "$m" > /dev/null 2>&1; then
++        if [ -f data/raw/data/resnametable.txt ]; then
++            src_m=$(python3 - "$m" data/raw/data/resnametable.txt <<'PY'
++import sys, pathlib
++m, p = sys.argv[1].lower(), pathlib.Path(sys.argv[2])
++al = {}
++for line in p.read_bytes().decode("euc-kr", "replace").splitlines():
++    parts = line.split("#")
++    if len(parts) >= 2 and parts[0].lower().endswith(".gat") and parts[1].lower().endswith(".gat"):
++        al[parts[0].lower()[:-4]] = parts[1].lower()[:-4]
++cur = m
++for _ in range(5):
++    if cur in al: cur = al[cur]
++    else: break
++print(cur)
++PY
++)
++        fi
++        node "$ex" --maps data/rawmaps --grf "$grf" --map "$src_m" > /dev/null
++    fi
++    uv run --quiet tools/ro_convert.py gat "data/rawmaps/$src_m/$src_m.gat" "data/conv/maps/$m"
++    uv run --quiet tools/ro_convert.py gnd "data/rawmaps/$src_m/$src_m.gnd" "data/rawmaps/$src_m/manifest.json" "data/conv/maps/$m"
++    if [ "${SKIP_DECOR:-0}" != "1" ]; then
++        uv run --quiet --with numpy --with pillow python tools/ro_decor.py "data/rawmaps/$src_m/manifest.json" --out data/conv > /dev/null
++    fi
+ done
++if [ "${PACK_DECOR:-0}" = "1" ] && [ "${SKIP_DECOR:-0}" != "1" ]; then
++    uv run --quiet --with numpy --with pillow python tools/ro_decor.py --pack data/conv --codec auto
++fi
+ 
+ node "$ex" --extract data/raw --grf "$grf" --match '^data\\mp3nametable\.txt$' > /dev/null
+ uv run --quiet tools/ro_db.py --rathena "$ra" --mp3table data/raw/data/mp3nametable.txt --conv data/conv "${maps[@]}"
+diff --git a/tools/ro_mob_scan.py b/tools/ro_mob_scan.py
+index 04e92a472e43584e56beaa0ef68d52164100fadd..6d4ed88b3dc4d136f44aa39f8c320379e3f60bbe 100644
+--- a/tools/ro_mob_scan.py
++++ b/tools/ro_mob_scan.py
+@@ -52,7 +52,7 @@ DEFAULT_MAPS = [
+ # rAthena writes most spawns as `map,x,y<TAB>monster<TAB>Name<TAB>id,amount` and the
+ # area variant as `map,x,y,xs,ys<TAB>monster<...>`. Both must parse.
+ SPAWN_LINE_RE = re.compile(
+-    r"^\s*([A-Za-z0-9_]+)\s*,\s*(\d+)\s*,\s*(\d+)"
++    r"^\s*([A-Za-z0-9_@-]+)\s*,\s*(\d+)\s*,\s*(\d+)"
+     r"(?:\s*,\s*\d+){0,2}"
+     r"(?:%TAB%|\t|\s+)"
+     r"(boss_monster|monster)"
+diff --git a/tools/ro_regions.py b/tools/ro_regions.py
+index a5f0275ceca2aaf818602dc9d68abbaf2e6698b1..9488e8881bcfd6e4e1fd1107b07e73ce957c5f57 100644
+--- a/tools/ro_regions.py
++++ b/tools/ro_regions.py
+@@ -68,6 +68,7 @@ REGIONS: dict[str, tuple[str, ...]] = {
+     "geffen": _dedup(PRONTERA, GEFFEN_ADD),
+     "glastheim": _dedup(PRONTERA, GEFFEN_ADD, GLASTHEIM_ADD),
+     "payon": _dedup(PRONTERA, PAYON_ADD),
++    "alberta": _dedup(PRONTERA, PAYON_ADD, ALBERTA_ADD),
+     "aldebaran": _dedup(PRONTERA, ALDEBARAN_ADD),
+     "juno": _dedup(PRONTERA, ALDEBARAN_ADD, JUNO_ADD),
+     "midgard": _dedup(PRONTERA, GEFFEN_ADD, PAYON_ADD, ALDEBARAN_ADD, ALBERTA_ADD),
+@@ -104,11 +105,20 @@ def prontera_world_scc(cat: dict, start: str = "prontera") -> tuple[str, ...]:
+     return tuple([start] + sorted(scc - {start}))
+ 
+ 
++def all_sp_maps(cat: dict, start: str = "prontera") -> tuple[str, ...]:
++    """Return all single-player content maps in catalog/world.json (526 maps, start first)."""
++    sp = sorted(k for k, v in cat["maps"].items()
++                if v.get("status") == "content" and not MULTI_MAP_RE.search(k))
++    if start in sp:
++        return tuple([start] + [m for m in sp if m != start])
++    return tuple(sp)
++
++
+ def resolve_region(name: str, cat: dict | None = None) -> tuple[str, ...]:
+-    if name == "world":
++    if name in ("world", "all_sp"):
+         if cat is None:
+-            raise ValueError("region 'world' requires catalog/world.json")
+-        return prontera_world_scc(cat)
++            raise ValueError(f"region '{name}' requires catalog/world.json")
++        return prontera_world_scc(cat) if name == "world" else all_sp_maps(cat)
+     return REGIONS[name]
+ 
+ 
+@@ -173,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
+     ap.add_argument("--catalog", type=Path, default=Path("catalog/world.json"))
+     g = ap.add_mutually_exclusive_group(required=True)
+     g.add_argument("--list", action="store_true", help="list named region profiles")
+-    g.add_argument("--region", choices=sorted(list(REGIONS.keys()) + ["world"]),
++    g.add_argument("--region", choices=sorted(list(REGIONS.keys()) + ["world", "all_sp"]),
+                    help="print maps in the given region profile")
+     g.add_argument("--verify", action="store_true", help="verify all profiles against catalog/world.json")
+     args = ap.parse_args(argv)
+@@ -184,9 +194,10 @@ def main(argv: list[str] | None = None) -> int:
+         if args.catalog.is_file():
+             cat = json.loads(args.catalog.read_text(encoding="utf-8"))
+             print(f"{'world':<12} {len(prontera_world_scc(cat)):>3} maps")
++            print(f"{'all_sp':<12} {len(all_sp_maps(cat)):>3} maps")
+         return 0
+     if args.region:
+-        cat = json.loads(args.catalog.read_text(encoding="utf-8")) if args.region == "world" else None
++        cat = json.loads(args.catalog.read_text(encoding="utf-8")) if args.region in ("world", "all_sp") else None
+         for m in resolve_region(args.region, cat):
+             print(m)
+         return 0

@@ -1,0 +1,468 @@
+diff --git a/BOARD.md b/BOARD.md
+index 658f656adeda839eb714f35287466843a05baebb..464d74b8e768ffd21dabf83e2982426ef1df73b3 100644
+--- a/BOARD.md
++++ b/BOARD.md
+@@ -6,26 +6,21 @@ How to claim and finish work: [board/README.md](board/README.md).
+ 
+ | Ready | Claimed | In review | Blocked | Backlog | Done |
+ |---|---|---|---|---|---|
+-| 0 | 0 | 6 | 7 | 2 | 18 |
++| 0 | 1 | 0 | 7 | 1 | 24 |
+ 
+ ## Ready - unclaimed (0)
+ 
+ _Nothing here._
+ 
+-## Claimed (0)
+-
+-_Nothing here._
+-
+-## In review (6)
++## Claimed (1)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+-| QA-003 | Audit map objects for missing benches, trees and buildings | evidence | M2 | normal | unclaimed | PKG-007, QA-017 |
+-| QA-029 | Offline host font fallback without installing packages | evidence | M2 | normal | codex | - |
+-| QA-030 | Capture completed screenshots without removing realtime fade | evidence | M2 | normal | codex | - |
+-| UI-031 | Show job-stat bonuses in the Status window | evidence | M2 | normal | codex | - |
+-| CBT-009 | Balance and rule coverage pass against the pinned rAthena formulas | combat | M4 | low | unclaimed | - |
+-| CNT-010 | Novice-to-Knight job progression and change-job rules | content | M5 | low | unclaimed | - |
++| PIPE-032 | Integrate the scanner with the database conversion pipeline | evidence | M2 | normal | codex-resume-20261120 | UI-031 |
++
++## In review (0)
++
++_Nothing here._
+ 
+ ## Blocked (7)
+ 
+@@ -39,14 +34,13 @@ _Nothing here._
+ | QA-002 | Record all eight camera-angle device timings _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M1 | normal | unclaimed | PKG-007, QA-017 |
+ | CNT-011 | Add a second map region beyond the three-map slice _(waits on: verified owned second-region inputs and a declared region selection)_ | content | M5 | low | unclaimed | CNT-010 |
+ 
+-## Backlog (2)
++## Backlog (1)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+-| PIPE-032 | Integrate the scanner with the database conversion pipeline | evidence | M2 | normal | unclaimed | UI-031 |
+ | VIS-033 | Resolve rotated large-building billboard limitations | evidence | M2 | normal | unclaimed | - |
+ 
+-## Done (18)
++## Done (24)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+@@ -55,6 +49,7 @@ _Nothing here._
+ | QA-016 | Review guarded harness and combined expanded-test candidate _(#44)_ | evidence | M5 | high | Perplexity | - |
+ | QA-017 | Prove the real Miyoo video backend before any gameplay run | evidence | M0 | high | YoshKoz-appointed-local-pi | PKG-007 |
+ | ENG-008 | Reproduce the sticky input seen during external input injection | input | M3 | normal | pi-local | - |
++| QA-003 | Audit map objects for missing benches, trees and buildings | evidence | M2 | normal | unclaimed | PKG-007, QA-017 |
+ | QA-013 | Shared host test basis, evidence and S05 parser fix _(#44)_ | evidence | M5 | normal | Perplexity | - |
+ | QA-018 | WP-B01a fourteen-map scanner regression coverage | evidence | M2 | normal | codex | - |
+ | QA-019 | Deduplicate overlapping spawn paths | evidence | M2 | normal | codex | - |
+@@ -67,4 +62,9 @@ _Nothing here._
+ | QA-026 | Stream SHA-256 checks with bounded memory | evidence | M2 | normal | codex | - |
+ | QA-027 | Plan and stage verified local inputs without overwrites | evidence | M2 | normal | codex | - |
+ | QA-028 | Submit finished cards for review before done | evidence | M2 | normal | codex | - |
++| QA-029 | Offline host font fallback without installing packages | evidence | M2 | normal | codex | - |
++| QA-030 | Capture completed screenshots without removing realtime fade | evidence | M2 | normal | codex | - |
++| UI-031 | Show job-stat bonuses in the Status window | evidence | M2 | normal | codex | - |
++| CBT-009 | Balance and rule coverage pass against the pinned rAthena formulas | combat | M4 | low | unclaimed | - |
++| CNT-010 | Novice-to-Knight job progression and change-job rules | content | M5 | low | unclaimed | - |
+ | PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 893cee76d5da9fd4638030313df46f45f7e974f7..07b8d520b144389e748f72ea9921a41122c5359f 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,10 +2,11 @@
+ 
+ Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
+ 
+-## 2026-11-20 — Host tooling, screenshot and Status follow-up (in review)
++## 2026-11-20 — Host tooling, screenshot and Status follow-up (merged #94)
+ - Scanner/input safety work QA-019..028 merged in #90/#91; review status now precedes Done.
+ - Add 21-job boundary coverage, offline font fallback and still-capture transition regression tests; normal realtime fade remains.
+-- Show job-stat bonuses in Status. GCC/Clang standard tests pass; final SDL/golden review remains with the successor (issue #92).
++- Show job-stat bonuses in Status. Final GCC/Clang host/content/shops/real UI and isolated eight-frame golden checks passed without baseline changes; exact source/log evidence in playtest-results/2026-11-20-pr94-final/.
++- Resume the owner-authorized plan with exclusive PIPE-032 claim and current collaboration/progress instructions; physical, Windows and Actions acceptance remain separate.
+ 
+ ## 2026-11-19 — Hostcheck strict-C99/glibc fix
+ - Enable `_DEFAULT_SOURCE` only in the hostcheck compile flags so `putenv` has its declaration. No engine/save/ARM logic changed. Direct GCC/Clang hostcheck runs pass without the external wrapper; see the separate fix dossier.
+diff --git a/board/cards/CBT-009-rule-balance-pass.md b/board/cards/CBT-009-rule-balance-pass.md
+index f2dedfa6daa9c0aed4df5d4e08b4de88e74a843c..442cf03c7033c81165397839076038c980a0aac3 100644
+--- a/board/cards/CBT-009-rule-balance-pass.md
++++ b/board/cards/CBT-009-rule-balance-pass.md
+@@ -4,11 +4,11 @@ title: Balance and rule coverage pass against the pinned rAthena formulas
+ milestone: M4
+ lane: combat
+ priority: low
+-status: review
++status: done
+ owner: unclaimed
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md, playtest-results/2026-11-20-pr94-final/RESULTS.md]
+ updated: 2026-11-20
+ ---
+ 
+@@ -36,3 +36,7 @@ with tests for the formulas that are still missing.
+ ## Overdracht 20 november 2026
+ 
+ Bestaande formulebronnen en expliciete afwijkingen blijven docs/sources.md; nieuwe 21-job-grensmatrix en bestaande rules/gameplay/content/death/stat-cap tests PASS. Scope is de huidige gedocumenteerde pre-renewal subset, niet volledige rAthena-pariteit.
++
++## Definitieve acceptatie — 20 november 2026
++
++PR #94 is werkelijk gemerged. Exacte eindronde: 35 gerichte uitvoeringen, GCC/Clang, echte UI32/32 en afzonderlijk acht synthetische goldens per compiler PASS; geen baselines veranderd. Dit is hostacceptatie van de kaart, geen Windows-/device-/releaseacceptatie. Merge: https://github.com/YoshKoz/ro-miyoo/pull/94. Bewijs: playtest-results/2026-11-20-pr94-final/RESULTS.md.
+diff --git a/board/cards/CNT-010-job-progression.md b/board/cards/CNT-010-job-progression.md
+index 95ef7771c45e2ade5ebedbfba8255539679f9918..0e8ee0f2abdb64f48ba2bfe606f9f1225d461bc4 100644
+--- a/board/cards/CNT-010-job-progression.md
++++ b/board/cards/CNT-010-job-progression.md
+@@ -4,11 +4,11 @@ title: Novice-to-Knight job progression and change-job rules
+ milestone: M5
+ lane: content
+ priority: low
+-status: review
++status: done
+ owner: unclaimed
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md, playtest-results/2026-11-20-pr94-final/RESULTS.md]
+ updated: 2026-11-20
+ ---
+ 
+@@ -37,3 +37,7 @@ up to base level 99.
+ ## Overdracht 20 november 2026
+ 
+ Bestaande WP-A01..A05-eisen: Novice JLv10 → Swordman; Swordman JLv40+ → Knight; JLv reset1, basestats/equipment en eerdere skills behouden. Skills zijn automatisch; vrije skillpuntenboom en volledige artwork/wereldinrichting zijn deferred Track B. Host-soak+save/load PASS; echte spelerroute op apparaat niet geclaimd.
++
++## Definitieve acceptatie — 20 november 2026
++
++PR #94 is werkelijk gemerged. Exacte eindronde: 35 gerichte uitvoeringen, GCC/Clang, echte UI32/32 en afzonderlijk acht synthetische goldens per compiler PASS; geen baselines veranderd. Dit is hostacceptatie van de kaart, geen Windows-/device-/releaseacceptatie. Merge: https://github.com/YoshKoz/ro-miyoo/pull/94. Bewijs: playtest-results/2026-11-20-pr94-final/RESULTS.md.
+diff --git a/board/cards/PIPE-032-host-closeout.md b/board/cards/PIPE-032-host-closeout.md
+index 60258dc434ee452cc0e2177dd7b7dba6f1ce7d51..160e3e354fd789e70c0f8b7caeec8739feea6de7 100644
+--- a/board/cards/PIPE-032-host-closeout.md
++++ b/board/cards/PIPE-032-host-closeout.md
+@@ -4,9 +4,10 @@ title: Integrate the scanner with the database conversion pipeline
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: backlog
+-owner: unclaimed
++status: claimed
++owner: codex-resume-20261120
+ gate: automated
++claimed-at: 2026-11-20
+ depends-on: [UI-031]
+ evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
+ updated: 2026-11-20
+@@ -14,7 +15,7 @@ updated: 2026-11-20
+ 
+ ## Goal
+ 
+-Remaining WP-B01 wiring. NOT STARTED because Yoshi requested immediate handoff. Dynamic spawn-driven selection already exists in ro_db.py; this package must integrate the standalone scanner without changing valid converted output.
++Remaining WP-B01 wiring. De eerdere snelle overdracht is hervat door Yoshi; dit pakket volgt nu op de gemergede eindacceptatie. Dynamic spawn-driven selection already exists in ro_db.py; this package must integrate the standalone scanner without changing valid converted output.
+ 
+ ## Acceptance criteria
+ 
+@@ -28,3 +29,7 @@ Remaining WP-B01 wiring. NOT STARTED because Yoshi requested immediate handoff.
+ - tools/ro_assets.sh only if needed
+ - tools/test_ro_db_pipeline.py (new)
+ - tools/ro_mob_scan.py only after a separate explicit transfer if the API must change
++
++## Reservering hervatting
++
++Codex-sessie codex-resume-20261120; bevestiging issue #92. Basis gelezen main 7d5e55a9eb1a1ca56359bdc327f181a7234b5867. Eigen branch feat/pipe032-scanner-db en werkmap /home/g14/pipe032-validation. Exclusief tools/ro_db.py, nieuw tools/test_ro_db_pipeline.py, deze kaart/eigen bewijs en gedeelde integrator-documenten achtereenvolgens. Geen wijzigingen aan core/renderer of primaire repositories. Eerst reproducerende tests, dan implementatie, normale/-O conversietests, strikte hostsuites en relevante contentcontrole.
+diff --git a/board/cards/QA-003-map-object-audit.md b/board/cards/QA-003-map-object-audit.md
+index 12b6dcdf51dd05c14a46a9ed20a2f29b4d386cc2..c324d1a54e5562d30536e2b2ee818324c2ddceac 100644
+--- a/board/cards/QA-003-map-object-audit.md
++++ b/board/cards/QA-003-map-object-audit.md
+@@ -4,11 +4,11 @@ title: Audit map objects for missing benches, trees and buildings
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: unclaimed
+ gate: automated
+ depends-on: [PKG-007, QA-017]
+-evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md, playtest-results/2026-11-20-pr94-final/RESULTS.md]
+ updated: 2026-11-20
+ ---
+ 
+@@ -46,3 +46,7 @@ wrong place, and record what is missing instead of leaving it silent.
+ ## Overdracht 20 november 2026
+ 
+ Negen echte hostbeelden op vaste posities bekeken en na QA-030 herhaald. Hashes/logs staan in dit dossier; private beelden blijven lokaal. Bekende camera-billboardbeperking naar VIS-033; geen hele-kaart-objectvolledigheid of device-PASS.
++
++## Definitieve acceptatie — 20 november 2026
++
++PR #94 is werkelijk gemerged. Exacte eindronde: 35 gerichte uitvoeringen, GCC/Clang, echte UI32/32 en afzonderlijk acht synthetische goldens per compiler PASS; geen baselines veranderd. Dit is hostacceptatie van de kaart, geen Windows-/device-/releaseacceptatie. Merge: https://github.com/YoshKoz/ro-miyoo/pull/94. Bewijs: playtest-results/2026-11-20-pr94-final/RESULTS.md.
+diff --git a/board/cards/QA-029-host-closeout.md b/board/cards/QA-029-host-closeout.md
+index 5607c3dc75a167588973dc50e726748926a94369..9a315e5f5fc172ff17d4febc1f86c07a2b78974b 100644
+--- a/board/cards/QA-029-host-closeout.md
++++ b/board/cards/QA-029-host-closeout.md
+@@ -4,11 +4,11 @@ title: Offline host font fallback without installing packages
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md, playtest-results/2026-11-20-pr94-final/RESULTS.md]
+ updated: 2026-11-20
+ ---
+ 
+@@ -20,8 +20,12 @@ Offline host font fallback without installing packages. Reservation issue #92.
+ 
+ - [x] Original defect reproduced and preserved.
+ - [x] Relevant GCC/Clang host checks and refusal/regression checks pass.
+-- [ ] Successor reviews the final PR head and records the merge.
++- [x] Successor reviews the final PR head and records the merge.
+ 
+ ## Touch points
+ 
+ - build.sh; engine/main.c; engine/render.c; engine/render.h; tools/test_shot_transition.py; tools/hostcheck.sh (only the relevant subset per card).
++
++## Definitieve acceptatie — 20 november 2026
++
++PR #94 is werkelijk gemerged. Exacte eindronde: 35 gerichte uitvoeringen, GCC/Clang, echte UI32/32 en afzonderlijk acht synthetische goldens per compiler PASS; geen baselines veranderd. Dit is hostacceptatie van de kaart, geen Windows-/device-/releaseacceptatie. Merge: https://github.com/YoshKoz/ro-miyoo/pull/94. Bewijs: playtest-results/2026-11-20-pr94-final/RESULTS.md.
+diff --git a/board/cards/QA-030-host-closeout.md b/board/cards/QA-030-host-closeout.md
+index 66a560445f900f53dfbaf0e18ab9b2e5e342e562..d41f00d0b37ac6c83f25b52f5b9f8357aec2744f 100644
+--- a/board/cards/QA-030-host-closeout.md
++++ b/board/cards/QA-030-host-closeout.md
+@@ -4,11 +4,11 @@ title: Capture completed screenshots without removing realtime fade
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md, playtest-results/2026-11-20-pr94-final/RESULTS.md]
+ updated: 2026-11-20
+ ---
+ 
+@@ -20,8 +20,12 @@ Capture completed screenshots without removing realtime fade. Reservation issue
+ 
+ - [x] Original defect reproduced and preserved.
+ - [x] Relevant GCC/Clang host checks and refusal/regression checks pass.
+-- [ ] Successor reviews the final PR head and records the merge.
++- [x] Successor reviews the final PR head and records the merge.
+ 
+ ## Touch points
+ 
+ - build.sh; engine/main.c; engine/render.c; engine/render.h; tools/test_shot_transition.py; tools/hostcheck.sh (only the relevant subset per card).
++
++## Definitieve acceptatie — 20 november 2026
++
++PR #94 is werkelijk gemerged. Exacte eindronde: 35 gerichte uitvoeringen, GCC/Clang, echte UI32/32 en afzonderlijk acht synthetische goldens per compiler PASS; geen baselines veranderd. Dit is hostacceptatie van de kaart, geen Windows-/device-/releaseacceptatie. Merge: https://github.com/YoshKoz/ro-miyoo/pull/94. Bewijs: playtest-results/2026-11-20-pr94-final/RESULTS.md.
+diff --git a/board/cards/UI-031-host-closeout.md b/board/cards/UI-031-host-closeout.md
+index 658019d76afb6eb7aa49b557da1f3ae5496ea952..014d5374ca113d27bd15adac4d869bad86abd475 100644
+--- a/board/cards/UI-031-host-closeout.md
++++ b/board/cards/UI-031-host-closeout.md
+@@ -4,11 +4,11 @@ title: Show job-stat bonuses in the Status window
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md, playtest-results/2026-11-20-pr94-final/RESULTS.md]
+ updated: 2026-11-20
+ ---
+ 
+@@ -20,9 +20,13 @@ Complete the local WP-B03 bonus-display gap, preserving base stats and Novice la
+ 
+ - [x] Missing bonus labels reproduced RED; 24/24 UI tests GREEN, all original 17 preserved.
+ - [x] Final GCC and Clang standard suites -Werror PASS.
+-- [ ] Full SDL/hostcheck/content/shops/golden review on this exact final head, then merge.
++- [x] Full SDL/hostcheck/content/shops/golden review on this exact final head, then merge.
+ 
+ ## Touch points
+ 
+ - engine/ui.c
+ - engine/test_ui_windows.c
++
++## Definitieve acceptatie — 20 november 2026
++
++PR #94 is werkelijk gemerged. Exacte eindronde: 35 gerichte uitvoeringen, GCC/Clang, echte UI32/32 en afzonderlijk acht synthetische goldens per compiler PASS; geen baselines veranderd. Dit is hostacceptatie van de kaart, geen Windows-/device-/releaseacceptatie. Merge: https://github.com/YoshKoz/ro-miyoo/pull/94. Bewijs: playtest-results/2026-11-20-pr94-final/RESULTS.md.
+diff --git a/docs/OPENSTAAND.md b/docs/OPENSTAAND.md
+index 34a1b26d469a66bb6c3ebe960ea021390639f9b8..61478e57f852fe6ee49e6487a4aad6885c1dc101 100644
+--- a/docs/OPENSTAAND.md
++++ b/docs/OPENSTAAND.md
+@@ -1,20 +1,41 @@
+-# Openstaand — concrete overdracht aan de andere AI
++# Actueel stappenplan en samenwerking
+ 
+-Stand 20 november 2026. **Eerst afronden: [hostafrondings-PR #94](https://github.com/YoshKoz/ro-miyoo/pull/94)**, head `96b9e937a86812e4ba1ea3a92c721f7c06b2ebf2`. Deze is bewust draft/review; niet ongecontroleerd mergen. Kaarten/BOARD in die PR beschrijven de nieuwe kandidaat en worden na merge leidend. Main bij de start: `e1c4611898fe90002f11e29f245d39fa434d8376`. Reservering en aanvullingen: [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92).
++Stand 20 november 2026. Gelezen basis-main `7d5e55a9eb1a1ca56359bdc327f181a7234b5867`. Vaste startpagina: [SAMENWERKING.md](SAMENWERKING.md). Taakstatus leeft in de [kaarten/BOARD](../BOARD.md); dit document geeft uitvoerroute en grenzen, geen tweede onafhankelijke takenlijst.
+ 
+-## Startprocedure
++## Waar staan we richting een stabiele eerste Miyoo-versie?
+ 
+-1. Lees actuele `docs/SAMENWERKING.md` op main, daarna deze overdracht, AGENTS.md en de open PR/kaarten. Controleer remote heads en claims; een oude lokale/chatstand is onvoldoende.
+-2. Gebruik een nieuwe eigen checkout/worktree op de PR-head. De primaire `/home/g14/projects/ro-miyoo` en oorspronkelijke Windowsrepo zijn bewust niet gesynchroniseerd of veranderd. Geen blind pull/reset/clean in een vieze checkout. Nieuwe taak eerst zichtbaar claimen en exacte bestanden reserveren in issue/kaart; één actieve implementatie per AI.
+-3. Werk eerst de hieronder genoemde eindreview af. Pas na daadwerkelijke merge gaan nieuwe kaarten van review naar Done, met mergeverwijzing en gegenereerde BOARD.md.
++1. **Hostbasis van de veertien-kaartenslice: geaccepteerd.** PR #86, #88, #90, #91 en nu [#94](https://github.com/YoshKoz/ro-miyoo/pull/94) zijn gemerged. Game/core/jobroute/save/content/UI zijn op Linux getest. De tien QA-pakketten en aanvullende hostreparaties zijn af; dit is geen volledige RO-port of apparaatacceptatie.
++2. **Nu actief: PIPE-032.** De bestaande spawn-afhankelijke monsterselectie koppelen aan de standalone scanner, hoeveelheden controleren en alleen bij volledig ontbrekende scripts een gelabelde catalogusfallback gebruiken. Geen fictieve wereldspawns. Codex is eigenaar.
++3. **Daarna: resterende assets/camerapresentatie.** VIS-033/WP-B09 betreft grote gebouwbillboards bij gedraaide camera. WP-B06/WP-B07 betreft class-/headgear-/drop-art. Voor een tweede regio geldt CNT-011/WP-B10. Begin elk nieuw pakket met een concrete kaart/bestandsreservering en verifieer eigen broninputs; geen nieuwe Gravity-bestanden committen.
++4. **Actuele targetbuild en installatiepakket.** Gebruik de vastgepinde bestaande Miyoo-toolchain en juiste SDL-backend op de daarvoor geschikte host. Deze WSL-sessie heeft geen aangetroffen crosscompiler; er is niets geïnstalleerd. Geen ARM- of package-PASS claimen uit een hostbuild.
++5. **Apparaatproeven.** QA-001 echte shops, QA-002/ENG-012 drie kaarten × acht hoeken en geheugen; daarna Yoshi's DEV-004/005/006 voor vechten, save/reload en vijf Onion-cycli. Apparaatwerk blijft uitgesteld totdat de aangewezen apparaatfase hervat en het doel bereikbaar is.
++6. **Gevonden fouten herstellen en eindkandidaat accepteren.** Herhaal de getroffen routes op dezelfde benoemde build; behoud de ruwe mislukkingen. Voltooien op basis van bewijs, niet op pakket- of checkboxaantallen.
+ 
+-## Huidige PR: wat klopt en wat nog moet
++De eerdere 8–12-pakkettenraming was een schatting voor deze eerste stabiele slice, geen actuele resttelling of garantie voor alle RO-inhoud. Windows-savevraag en GitHub-Actions-budget blijven afzonderlijke restpunten.
+ 
+-PR #88/#90/#91 zijn gemerged; QA-018..028 zijn afgerond. De overdrachts-PR bevat CBT-009/CNT-010-hostbewijs, QA-029-fontfallback, QA-030-screenshotfix, negen echte QA-003-hostgezichtspunten en UI-031-jobbonusweergave. Die nieuwe kaarten staan review.
++## Laatste bewezen resultaat
+ 
+-**45 gerichte testuitvoeringen vóór de laatste UI-wijziging PASS. Na UI-031: GCC/Clang standaard -Werror PASS, UI 24/24 (alle oorspronkelijke 17 behouden). Volledige SDL/hostcheck/content/shops/golden ronde ná die laatste wijziging is NOT RUN op verzoek snel over te dragen.** Dossier `playtest-results/2026-11-20-host-closeout/` bevat ruwe logs, test- en bronhashes per moment en oorspronkelijke mislukte pogingen. Deze standen niet verwisselen.
++[Definitief PR94-dossier](../playtest-results/2026-11-20-pr94-final/RESULTS.md): 35 gerichte uitvoeringen PASS op de uiteindelijke code. GCC/Clang -Werror standaard, 199/199 contentchecks, echte shops, directe hostcheck, echte UI32/32, normale/-O tooling/bord/inputtests, screenshotregressies en ShellCheck. De echte UI slaat goldens met echte maps bewust over; daarom zijn per compiler **apart alle acht synthetische goldens PASS**. Geen baselinewijziging.
+ 
+-Herhaal op de exacte gepubliceerde PR-head (in eigen werkmap):
++De synthetische golden-only-run bewaart raw exit2/34 van36: alleen een shop-NPC en een echte-mapreis ontbreken in de synthetische dataset. Dat is geen volledige UI-PASS; daarvoor is de aparte echte UI32/32-run. De oude overdracht met eindronde NOT RUN blijft als historische meting bewaard; die eindronde is nu daadwerkelijk afgerond.
++
++Host/dummy-SDL- en sanitizer-RAM zijn geen Miyoo-meting. Leakdetectie stond uit, dus geen leak-PASS. Geen nieuwe dependency/model-/Cline-/Ollama-/billinginstellingen veranderd. Primaire WSL-/Windowsrepo en bestaande persoonlijke wijzigingen zijn ongemoeid; werk in eigen actuele checkout/worktree.
++
++## Huidige eigenaar en bestandsgrenzen
++
++| Werk | Eigenaar / volgende actie | Exclusieve bestanden |
++|---|---|---|
++| PIPE-032 | **codex-resume-20261120, actief**; andere AI niet dupliceren | tools/ro_db.py, tools/test_ro_db_pipeline.py, eigen kaart/dossier |
++| Gedeelde instructies/status | Codex als enige integrator; na elk pakket bijwerken | SAMENWERKING.md, OPENSTAAND.md, progress.md, CHANGELOG.md, gegenereerd BOARD.md |
++| Windows #84/#93 | Andere AI kan raw bewijs onderzoeken na zichtbare claim; eerst scope bevestigen | eigen bewijs/issue; eventuele core/savefix apart reserveren |
++| VIS-033 / assets / regio | Nog geen implementatieclaim; na PIPE-032 expliciet reserveren | alleen de betreffende kaart/Track B-touchpoints |
++| Apparaat-/fysiek werk | Aangewezen LAN/Miyoo-AI voor metingen; Yoshi voor hand-play | bestaande device-/playtestprocedures; geen overlap met actieve converterbestanden |
++
++Claim één taak tegelijk. Meld concrete AI/sessie, basis/head, eigen branch/werkmap, exacte bestanden, tests en bewijs in kaart/issue. Nieuwe naam is niet automatisch vrij; gedeelde docs niet onafhankelijk op twee branches aanpassen. Na mainwijziging eerst herlezen/verschil beoordelen, nooit blind pull/reset in een vuile checkout.
++
++## Herhaalbare hostcontrole
++
++Gebruik bestaande dependencies; de private WSL-testomgeving is `/home/g14/pr81-pr82-test-tools/`. Geen stilzwijgende installaties/downloads. Werk op een eigen actuele branch:
+ 
+ ```sh
+ CC=gcc EXTRA_CFLAGS=-Werror bash build.sh test
+@@ -25,36 +46,15 @@ python3 -O tools/test_shot_transition.py
+ python3 tools/board.py check
+ ```
+ 
+-Gebruik bestaande dependencies. De bestaande geïsoleerde testomgeving staat op deze WSL-host onder `/home/g14/pr81-pr82-test-tools/` (venv met NumPy/Pillow en private ShellCheck). Installeer/download niet automatisch iets nieuws. Testlogs vermelden de gebruikte PATH/LD_LIBRARY_PATH. De bronchecks waren read-only en zonder netwerk; build/assets/testoutputs waren apart schrijfbaar.
+-
+-Voor echte content: `python3 tools/check_local_client_inputs.py`; 77 betekent ontbrekende invoer, geen PASS. Bestaande private pack: `/home/g14/pr81-pr82-local-client-inputs`. Stager plant standaard alleen: `python3 tools/stage_local_client_inputs.py --source /pad/naar/pack`; alleen expliciet `--apply` kopieert geverifieerde ontbrekende bestanden zonder overschrijven. Geen Git-add van clientinputs.
+-
+-Voor de bestaande golden-font is de reeds aanwezige `data/raw/fonts/malgun.ttf` bruikbaar via `FONT="$PWD/data/raw/fonts/malgun.ttf" bash build.sh assets`; dit vereist geen nieuwe fontTools/uv-installatie. Daarna `bash build.sh content`, `bash build.sh shops` en `bash build.sh ui`. Zonder subsetter kiest de nieuwe offlinefallback hier DejaVu Sans: dat kan fontgevoelige goldens veranderen. Geen baselines blind verversen. Geen persoonlijke saves gebruiken. Bij echte fout: bronoorzaak en oorspronkelijke exitcode bewaren.
+-
+-Controleer Status op Swordman JLv50: basiswaarden 10 met STR +7, AGI +2, VIT +4, INT +0, DEX +3, LUK +2; kostenknop moet vrij blijven. Novice-opmaak is bij nulbonussen behouden. Bekijk zo nodig echte UI-frames. Voor QA-003: negen vaste bronposities, helper `viewpoint.c`, echte logs en beeldhashes staan in het dossier; lokale private frames zijn op deze host onder `/home/g14/remaining-work-validation/build/visual/`. Niet naar Git uploaden. De screenshotfix is op synthetische content pixelgelijk aan een onafhankelijk volledig ingelopen referentie. Gewone realtimefades moeten blijven werken.
+-
+-Na green en eigen diffreview: PR uit draft halen, mergen, nieuwe reviewkaarten met mergeverwijzing Done maken, BOARD regenereren en dit document bijwerken. Sluit #92 pas bij echte afronding. De 8–12-pakketteninschatting ging over een stabiele eerste Miyoo-versie van de huidige slice; dat is geen garantie of resttelling van een complete RO-port.
+-
+-## Daarna: concrete uitvoerbare volgorde
+-
+-| Kaart/werk | Volgende uitvoerder en actie | Bestanden / acceptatie |
+-|---|---|---|
+-| PIPE-032 / WP-B01 | Andere AI: na bovenstaande merge zichtbaar claimen. **Nog niet gestart** wegens Yoshi's vertrekverzoek. | tools/ro_db.py, eventueel tools/ro_assets.sh, nieuw test_ro_db_pipeline.py. Scanner daadwerkelijk koppelen; ID/hoeveelheden afstemmen; expliciete vier-mob-catalogusfallback alleen bij afwezige NPC-scripts; inconsistentie weigeren. Eerst synthetische multi-map/fallback/mismatchtests. Bestaande systeem-PyYAML is aanwezig. Geen verzonnen world-spawns. |
+-| VIS-033 / WP-B09 | Track B-AI met eigen clientmodelinputs: bekende enkelvoudige billboardbeperking bij gedraaide camera onderzoeken. | tools/ro_decor.py, engine/render.c, test_content/decor-tests. Acht hoeken vergelijken, bedoelde dithering/ruimtebuitenrand onderscheiden van fouten. Geen objectvolledigheid uit positieve tellers. |
+-| WP-B06/WP-B07 | Track B-AI met eigen class/headgear/dropinputs; eerst scoped kaarten/reserveringen toevoegen. | ro_assets.sh, render.h/c, relevante UI-tests. Class-sprites, headgearlaag en grond-drops zijn geen afgeronde gamefeature; fallback + synthetische tests en echte private assetvalidatie nodig. |
+-| CNT-011 / WP-B10 | Track B-AI: expliciet tweede regio kiezen en eigen clientinputs plus pinned rAthena verifiëren. | ro_assets.sh/ro_db.py/BUILD.md, content/travel-tests. Beide richtingen, collisions, mobs/NPCs en herhaald reizen. De 14 bestaande kaarten zijn getest; dat bewijst geen tweede regio. |
+-| QA-001 | AI op benoemde LAN-/Miyoo-host zodra apparaatfase hervat: preflight, dan shops. | docs/device-harness-hardening.md, execute-shop-yaw-results.md. S01–S07 echte zeny/item/stackwaarden; hostshop-PASS is geen device-PASS. |
+-| QA-002 / ENG-012 | Dezelfde apparaat-AI: actuele binaryhash, 3 maps × 8 hoeken, framevensters en piekgeheugen meten. | Zelfde harness; correcte Mini-backend bewijzen; >=30 fps per venster en <48 MiB toetsen. Oude veldmeting uit 2026-11-15 is geen huidige volledige ronde. |
+-| DEV-004/005/006 | Yoshi speelt zelf: vechten, opslaan/quit/herstart vergelijken, vijf Onion-cycli. AI kan package/dossier voorbereiden. | packaging/PLAYTEST.md en docs/physical-closeout.md. Geen AI- of hostresultaat als lichamelijke waarneming. Eerder bevestigde audio niet opnieuw onnodig opvragen. |
+-| Windows-savevraag #84 | AI met oorspronkelijke Windows/MSYS2-compiler/runtime: dezelfde baseline/PR-bron vergelijken. | Schone eigen mappen; eerste errno/CRT vastleggen. UCRT rename EEXIST is een aanwijzing, niet bewezen verklaring van alle 26 oorspronkelijke fouten. Pas na reproductie een aparte Track A-savefix reserveren; bestaande save nooit vooraf verwijderen. |
+-| GitHub Actions | AI/eigenaar met beschikbaar runnerbudget: relevante workflows op actuele head opnieuw laten draaien. | Actions-budget is runnergebruik, geen AI-tokens. Geen billingwijziging/checkbypass; lokale PASS en ontbrekende CI afzonderlijk melden. |
+-
+-Apparaatwerk was uitgesteld tot de grote softwarematig geteste build. Deze sessie heeft geen nieuwe SSH-/device-/ARM-runs gestart. Gebruik op de daarvoor aangewezen host eerst de begrensde commando's uit docs/device-harness-hardening.md: preflight → shops → expanded, met absolute package en echte executor-session. Geen killall, blinde retrylus of persoonlijke saves herstellen. De huidige WSL-host heeft geen aangetroffen Miyoo crosscompiler; niets geïnstalleerd.
++Voor echte content: `python3 tools/check_local_client_inputs.py`; 77 betekent ontbrekende invoer. Stager plant standaard alleen; uitsluitend expliciet --apply kopieert geverifieerde ontbrekende invoer zonder overschrijven. Bestaande private pack: `/home/g14/pr81-pr82-local-client-inputs`. Geen clientbytes in Git.
+ 
+-## Samenwerken zonder overlap
++De bekende eigen font is via `FONT="$PWD/data/raw/fonts/malgun.ttf" bash build.sh assets` te gebruiken zonder nieuwe subsetterinstallatie. Daarna content, shops en ui. De offline-terugval kan DejaVu kiezen, wat fontgevoelige beelden verandert; geen golden-baselines blind verversen. De acht synthetische goldens afzonderlijk uitvoeren zoals het gecontroleerde script in het PR94-dossier; een realcontent-UI-run alleen bewijst die niet.
+ 
+-Codex start na deze versnelde overdracht geen vervolgimplementatie. De opvolger neemt de PR-review zichtbaar over in #92. Claim daarna één kaart tegelijk met concrete AI/sessie, basis/head, eigen branch/werkmap, exacte bestanden en tests. Gedeelde docs/BOARD/CHANGELOG hebben één integrator; een andere AI levert voorstellen. Laat apparaatwerk en niet-overlappende software alleen parallel lopen na zichtbare reservering. Publiceer per pakket PASS/FAIL/BLOCKED/NOT RUN met werkelijke logs; werk deze overdracht bij na een relevante merge.
++## Externe restpunten: precies wat nodig is
+ 
+-## Nieuwe maar nog ongevalideerde Windowsmelding in issue #93
++- **Windows:** #93 meldt een latere UCRT64 GCC16.2-meting met 26 fouten/errno17. Eerst de onderliggende raw logs/commits/CRT verifiëren en #84 actualiseren; de modeltekst alleen is geen bewezen verklaring van alle fouten. Herhaal geen voldoende gedocumenteerde proef onnodig. Een veilige Windows-savefix behoudt de bestaande geldige save bij falende vervanging en krijgt een afzonderlijke Track A-reservering.
++- **Miyoo:** benoemde actuele package+binaryhash, juiste Mini-backend en bereikbare host. Gebruik docs/device-harness-hardening.md: preflight → shops → expanded, met echte executor-session. Geen killall, blind retries of persoonlijke saves herstellen. Oude apparaatmetingen horen bij oude builds.
++- **Yoshi:** hand-play volgens packaging/PLAYTEST.md en docs/physical-closeout.md; een AI vult geen fysieke observaties in. Eerder bevestigde audio niet onnodig opnieuw opvragen.
++- **Actions:** beschikbaar runnerbudget, daarna actuele workflows laten uitvoeren. Geen billingwijziging/checkbypass; lokale PASS en ontbrekende CI apart melden. Actions-budget is geen AI-tokenteller.
+ 
+-[Issue #93](https://github.com/YoshKoz/ro-miyoo/issues/93) meldt een latere MSYS2 UCRT64 GCC16.2-reproductie met 26 identieke fouten en errno17. Deze sessie heeft de onderliggende raw logs daarvan niet gecontroleerd. De Windows-opvolger moet eerst dat nieuwe bewijs opvragen/opzoeken en commit/CRT/testaantallen/errno controleren; herhaal geen al voldoende gedocumenteerde proef onnodig. Een Qwen-samenvatting alleen is geen bewezen rootcause van alle 26 fouten. Leg na validatie de actuele conclusie vast in #84 en reserveer een eventuele veilige Track A-fix. De voorstellen in #93 om QA-019 opnieuw te starten en PR #86 opnieuw te reviewen zijn achterhaald: #86/#88/#90/#91 zijn al gemerged. Deze overdracht en PR #94 zijn actueler.
++Na elk pakket: actueel head/mergebewijs, wat veranderde, daadwerkelijke tests, resterende punten en volgende eigenaar opnemen in kaart, changelog en deze overdracht. Status Review vóór merge, Done ná acceptatie/merge. De andere AI leest altijd eerst SAMENWERKING.md op main en de actuele reserveringen in #92.
+diff --git a/docs/SAMENWERKING.md b/docs/SAMENWERKING.md
+index 8f729455fb77d79e7785c073d1828a143e5fba81..258c8888a71705f9450b86f497583610f5702973 100644
+--- a/docs/SAMENWERKING.md
++++ b/docs/SAMENWERKING.md
+@@ -4,11 +4,13 @@ Status: actief op main sinds PR #83. De versie op main en zichtbare reserveringe
+ 
+ Dit is het enige startpunt voor samenwerking op YoshKoz/ro-miyoo. Lees het bij elke nieuwe taak, na onderbreking en vóór publicatie opnieuw vanaf de actuele GitHub-main. Een oude lokale kopie of chat is niet voldoende. Registreer de gelezen main-SHA in je overdracht. Lees daarna AGENTS.md, docs/process.md en de relevante taakbron in board/cards/. BOARD.md is alleen de gegenereerde weergave.
+ 
+-## Actuele overdracht — 20 november 2026
++## Actuele uitvoering — 20 november 2026
+ 
+-**Lees nu [docs/OPENSTAAND.md](OPENSTAAND.md)**. Yoshi vroeg versneld af te ronden en over te dragen. Eerst [PR #94](https://github.com/YoshKoz/ro-miyoo/pull/94) op exact head `96b9e937a86812e4ba1ea3a92c721f7c06b2ebf2` afreviewen/testen; die PR blijft draft. Daarna PIPE-032, asset-/camerawerk en de benoemde apparaat-/Windows-punten volgens de overdracht. De bron- en teststanden vóór/na de laatste UI-wijziging zijn apart vastgelegd; niet alle eindcontroles zijn al uitgevoerd. PR #88/#90/#91 zijn gemerged. Nieuwe kandidaatkaarten zijn nog review.
++Yoshi heeft Codex expliciet opdracht gegeven de eerdere overdracht te hervatten, na eindcontrole naar main te mergen en door te gaan. **PR #94 is nu gemerged en hostgeaccepteerd.** De ontbrekende ronde na UI-031 is uitgevoerd: GCC/Clang, echte UI32/32, afzonderlijk 8/8 synthetische goldens per compiler en de overige gerichte hostchecks PASS zonder baselinewijzigingen. Bewijs: [definitieve PR94-acceptatie](../playtest-results/2026-11-20-pr94-final/RESULTS.md). Geen device-/Windows-/Actions-PASS uit die cijfers afleiden.
+ 
+-Opvolger: meld in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92) wie de review/volgende kaart overneemt. Codex start na deze overdracht geen nieuwe implementatie. De bestaande afspraken hieronder blijven gelden; historische momentopnamen overrulen deze actuele overdracht niet.
++**Actief: PIPE-032, eigenaar codex-resume-20261120.** Branch `feat/pipe032-scanner-db`, eigen werkmap `/home/g14/pipe032-validation`. Reservering en actuele voortgang: [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92), kaart in `board/cards/`. Exclusief `tools/ro_db.py`, nieuw `tools/test_ro_db_pipeline.py` en eigen kaart/bewijs; gedeelde documentatie schrijft alleen Codex als integrator achtereenvolgens. Andere AI start dit pakket of deze bestanden niet opnieuw.
++
++Lees [OPENSTAAND.md](OPENSTAAND.md) voor het actuele stappenplan. Een andere AI kan afzonderlijk de Windowsmelding in #84/#93 op raw bewijs toetsen na een zichtbare, niet-overlappende reservering. De voorstellen in #93 om QA-019 of PR #86 opnieuw te starten zijn achterhaald. Eerdere "Codex stopt"-overdrachtsinstructies zijn door Yoshi's hervattingsopdracht vervangen.
+ 
+ ## 1. Eén expliciete eigenaar per taak én bestand
+ 
+@@ -73,24 +75,8 @@ Bestaande afspraak: fysieke Miyoo-tests worden uitgesteld tot de grote softwarem
+ 
+ Deze afspraken verminderen overlap, maar garanderen technisch geen nul conflicten. Ze worden nu door reservering, review en één integrator gehandhaafd, niet door een automatische filesystem-lock of CI-enforcer. Overtreding/overlap ontdekt: stop alleen het betrokken werk, behoud wijzigingen en laat de coördinator een overdracht vastleggen.
+ 
+-## 6. PR #81 en #82 — één gezamenlijke afronding
+-
+-Beide PR's missen volledig testbewijs. #81 is de functionele basis; #82 levert documentatie/beelden. Ze zijn niet vrij om door twee AI's tegelijk opnieuw te worden geïmplementeerd.
+-
+-| Werk | Verantwoordelijkheid | Parallel toegestaan? |
+-|---|---|---|
+-| #81 converter/render/content en decor-tests | Bevestigde Track B-eigenaar/PR-auteur; respecteer bestaande uitzonderingen voor o.a. assets-parser en regressietest via expliciete overdracht | Alleen naast aantoonbaar disjunct werk |
+-| Windows-savefouten vergelijken op main/#81 | Bevestigde Track A-eigenaar; eerst analyse, geen onbewezen rename-fix | Ja, in eigen checkout, zonder #81-bestanden te wijzigen |
+-| #82 README/galerij en gedeelde conflicten | Eén aangewezen integrator; andere AI levert alleen voorstellen | Niet parallel met andere gedeelde documentatiewijzigingen |
+-| Gecombineerde kandidaat, FULL-bewijs en afrondadvies | Dezelfde integrator | Eén kandidaat tegelijk; mergebesluit bij Yoshi |
+-
+-Volgorde:
++## 6. Afgeronde integratiehistorie
+ 
+-1. Bevestig concrete eigenaars, reserveringen en actuele PR-heads op GitHub. Geen impliciete claim door deze tabel.
+-2. Vergelijk Windows-savefouten in schone main/#81-checkouts; label baselinefout en regressie afzonderlijk. Geen oude saves verwijderen om een test groen te krijgen.
+-3. Maak een integratiekandidaat van #81+#82. Behoud één galerij, beide changelogbijdragen en consistente informatie over veertien kaarten. Leg base/head-SHA's en treehash vast.
+-4. Voer één volledige hostronde uit: GCC/Clang -Werror, decor-tests expliciet, Python/lint/bord, verse assets, host/smoke, content alle kaarten, shops, echte UI en synthetische goldens. Bewaar de oorspronkelijke hostcheck-uitkomst; de externe _DEFAULT_SOURCE-wrapper is een afzonderlijke terugvalrun. Ontbrekende dependencies of exit 77 mogen verplichte dekking niet groen maken. Geen stilzwijgende downloads.
+-5. Houd fysiek bewijs afzonderlijk en uitgesteld. Vermeld resterende apparaatrisico's; geen device-PASS uit hosttests.
+-6. Na eigenaarreview de schone vervangende integratie-PR aftekenen; #81/#82 niet alsnog afzonderlijk mergen. Vergelijk uiteindelijke bronboom en expliciete private-inputvoorwaarden met het testbewijs. Geen fysieke/Windows/CI-goedkeuring claimen die niet is uitgevoerd.
++PR #81/#82 zijn gesloten als vervangen voorstellen; hun conflicten zijn opgelost via de schone integratie-PR #86, die is gemerged. Niet alsnog de oude PR-historie met uitgesloten clientinputs mergen. PR #88/#90/#91 zijn eveneens gemerged: QA-018..028 niet opnieuw uitvoeren als implementatietaken. PR #94 is nu na aanvullende exacte-head hostcontrole gemerged. De oude dossiers bewaren hun historische PASS/FAIL/NOT RUN-stand; actuele acceptatie staat in het nieuwere dossier, niet in een overschreven oud resultaat.
+ 
+-Historische uitvoerstand (vervangen door de actuele overdracht bovenaan): zie issue #85 en de vervangende integratie-PR #86. #81/#82 zijn bewaard als vervangen voorstellen; hun conflicten waren opgelost, maar hun oude historie bevat uitgesloten clientinputs. De nieuwe integratiecommit is rechtstreeks op main gebaseerd, zonder die historie als ouder. Geen main-merge uitgevoerd. Lees de actuele taakregistratie/heads in plaats van op deze momentopname te vertrouwen.
++Actuele taken en claims komen uit de kaarten/BOARD, issue #92 en OPENSTAAND.md. Een merkbare main- of afhankelijkheidswijziging vereist herlezing en relevante hercontrole vóór publicatie. Het bord en de changelog worden na elk pakket bijgewerkt; alleen een werkelijk gemergede, geaccepteerde kaart gaat Done.
+diff --git a/docs/progress.md b/docs/progress.md
+index 0a8791e77445a86472986aa1973d56e6086931ba..188677cefe0e8ff74924c7f495a35dff4dcd027e 100644
+--- a/docs/progress.md
++++ b/docs/progress.md
+@@ -2,11 +2,9 @@
+ 
+ ## Actuele stand — 20 november 2026
+ 
+-De huidige 14-map-slice is op Linux/WSL getest. PR #88/#90/#91 zijn gemerged. De hostafrondingskandidaat bij issue #92 bevat aanvullende grens-, offline-font- en screenshotreparaties plus Status-jobbonussen. Die kandidaat blijft **in review**: na de laatste UI-wijziging zijn beide strikte standaardsuites PASS; de volledige SDL/golden ronde moet op die eindhead worden herhaald.
++De veertien-kaartenslice is hostgetest en PR #94 is na de volledige aanvullende eindronde gemerged. GCC/Clang standaard/hostcheck/content/shops/echte UI en de afzonderlijke acht synthetische goldenbeelden per compiler slagen. De baanbonussen, offline-fontterugval en schermafdrukreparatie zijn daarmee hostgeaccepteerd. Zie [het definitieve dossier](../playtest-results/2026-11-20-pr94-final/RESULTS.md) voor bronhashes, ruwe exits en precieze scopes.
+ 
+-Novice → Swordman (JLv10) → Knight (JLv40+) en save/load zijn hostgetest. De huidige skills volgen automatisch job/joblevel; een vrije skillboom en complete class-art/wereldinrichting zijn aparte backlog. Realtime mapfades blijven actief; alleen still captures slaan de presentatieovergang over. Zie de actuele GitHub-PR bij issue #92 en [OPENSTAAND.md](OPENSTAAND.md) voor de opvolger.
+-
+-Huidige Miyoo-, Windows/MSYS2- en GitHub-Actions-acceptatie zijn niet uit deze hostresultaten afgeleid. De onderstaande stand uit 2026-11-13 is historische context.
++Actief is nu PIPE-032 (scanner → databasepijplijn), eigenaar codex-resume-20261120. Vervolgens blijven asset-/camerawerk en de actuele package/apparaatacceptatie over. Novice→Swordman→Knight en save/load zijn hostbewezen; een vrije skillboom/alle class-art/volledige wereldinrichting zijn daarmee niet af. Windows-, CI- en fysieke acceptatie blijven afzonderlijk. Volg [SAMENWERKING](SAMENWERKING.md) en [OPENSTAAND](OPENSTAAND.md); de onderstaande oude standen zijn historische context.
+ 
+ ## Historische stand — 2026-11-13
+ 

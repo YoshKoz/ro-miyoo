@@ -1,0 +1,70 @@
+diff --git a/engine/test_jobs.c b/engine/test_jobs.c
+index 6cd4ceb9e8fee39c3d3cb24505d4921bac417ef9..60f98edbd0d39a51a1223ef8e6f067cc9d69f9e7 100644
+--- a/engine/test_jobs.c
++++ b/engine/test_jobs.c
+@@ -242,6 +242,65 @@ static void test_advancement_rules(void)
+     CHECK(slb.intel == 12 && slb.agi == 12, "Soul Linker JLv 50 bonuses (+12 INT, +12 AGI)");
+ }
+ 
++static void test_trans_and_expanded_bounds(void)
++{
++    /* Max JLv boundaries for Transcendent (70) and Expanded (50/99) jobs */
++    CHECK(ro_job_max_job_lv(RO_JOB_LORD_KNIGHT) == 70, "Lord Knight max job lv 70");
++    CHECK(ro_job_max_job_lv(RO_JOB_HIGH_WIZARD) == 70, "High Wizard max job lv 70");
++    CHECK(ro_job_max_job_lv(RO_JOB_SOUL_LINKER) == 50, "Soul Linker max job lv 50");
++    CHECK(ro_job_max_job_lv(RO_JOB_STAR_GLADIATOR) == 50, "Star Gladiator max job lv 50");
++    CHECK(ro_job_max_job_lv(RO_JOB_NINJA) == 70, "Ninja max job lv 70");
++    CHECK(ro_job_max_job_lv(RO_JOB_GUNSLINGER) == 70, "Gunslinger max job lv 70");
++    CHECK(ro_job_max_job_lv(RO_JOB_SUPERNOVICE) == 99, "Super Novice max job lv 99");
++
++    /* MaxHP/MaxSP at Lv 1 and Lv 99 for Transcendent & Expanded jobs */
++    CHECK(ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, 1, 0) == 50, "Lord Knight Lv1 HP");
++    CHECK(ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, 99, 0) == 9973, "Lord Knight Lv99 HP");
++    CHECK(ro_job_calc_max_hp(RO_JOB_HIGH_WIZARD, 1, 0) == 50, "High Wizard Lv1 HP");
++    CHECK(ro_job_calc_max_hp(RO_JOB_HIGH_WIZARD, 99, 0) == 1126, "High Wizard Lv99 HP");
++    CHECK(ro_job_calc_max_hp(RO_JOB_SOUL_LINKER, 1, 0) == 50, "Soul Linker Lv1 HP");
++    CHECK(ro_job_calc_max_hp(RO_JOB_SOUL_LINKER, 99, 0) == 1126, "Soul Linker Lv99 HP");
++    CHECK(ro_job_calc_max_hp(RO_JOB_STAR_GLADIATOR, 1, 0) == 50, "Star Gladiator Lv1 HP");
++    CHECK(ro_job_calc_max_hp(RO_JOB_STAR_GLADIATOR, 99, 0) == 1126, "Star Gladiator Lv99 HP");
++    CHECK(ro_job_calc_max_hp(RO_JOB_NINJA, 1, 0) == 50, "Ninja Lv1 HP");
++    CHECK(ro_job_calc_max_hp(RO_JOB_NINJA, 99, 0) == 1126, "Ninja Lv99 HP");
++    CHECK(ro_job_calc_max_hp(RO_JOB_GUNSLINGER, 1, 0) == 50, "Gunslinger Lv1 HP");
++    CHECK(ro_job_calc_max_hp(RO_JOB_GUNSLINGER, 99, 0) == 1126, "Gunslinger Lv99 HP");
++
++    CHECK(ro_job_calc_max_sp(RO_JOB_LORD_KNIGHT, 1, 0) == 14, "Lord Knight Lv1 SP");
++    CHECK(ro_job_calc_max_sp(RO_JOB_LORD_KNIGHT, 99, 0) == 384, "Lord Knight Lv99 SP");
++    CHECK(ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, 1, 0) == 13, "High Wizard Lv1 SP");
++    CHECK(ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, 99, 0) == 1126, "High Wizard Lv99 SP");
++    CHECK(ro_job_calc_max_sp(RO_JOB_SOUL_LINKER, 1, 0) == 13, "Soul Linker Lv1 SP");
++    CHECK(ro_job_calc_max_sp(RO_JOB_SOUL_LINKER, 99, 0) == 1126, "Soul Linker Lv99 SP");
++    CHECK(ro_job_calc_max_sp(RO_JOB_STAR_GLADIATOR, 1, 0) == 13, "Star Gladiator Lv1 SP");
++    CHECK(ro_job_calc_max_sp(RO_JOB_STAR_GLADIATOR, 99, 0) == 1126, "Star Gladiator Lv99 SP");
++    CHECK(ro_job_calc_max_sp(RO_JOB_NINJA, 1, 0) == 13, "Ninja Lv1 SP");
++    CHECK(ro_job_calc_max_sp(RO_JOB_NINJA, 99, 0) == 1126, "Ninja Lv99 SP");
++    CHECK(ro_job_calc_max_sp(RO_JOB_GUNSLINGER, 1, 0) == 13, "Gunslinger Lv1 SP");
++    CHECK(ro_job_calc_max_sp(RO_JOB_GUNSLINGER, 99, 0) == 1126, "Gunslinger Lv99 SP");
++
++    /* VIT/INT 0 & 99 boundary checks */
++    CHECK(ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, 99, 99) > ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, 99, 0),
++          "Lord Knight VIT 99 increases MaxHP");
++    CHECK(ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, 99, 0) == ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, 99, -10),
++          "Lord Knight negative VIT clamps to 0");
++    CHECK(ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, 99, 99) > ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, 99, 0),
++          "High Wizard INT 99 increases MaxSP");
++    CHECK(ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, 99, 0) == ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, 99, -10),
++          "High Wizard negative INT clamps to 0");
++
++    /* Overflow / clamping boundaries */
++    CHECK(ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, 999, 0) == ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, 99, 0),
++          "Lord Knight base_lv > 99 clamps");
++    CHECK(ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, -5, 0) == ro_job_calc_max_hp(RO_JOB_LORD_KNIGHT, 1, 0),
++          "Lord Knight negative base_lv clamps to 1");
++    CHECK(ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, 999, 0) == ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, 99, 0),
++          "High Wizard base_lv > 99 clamps");
++    CHECK(ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, -5, 0) == ro_job_calc_max_sp(RO_JOB_HIGH_WIZARD, 1, 0),
++          "High Wizard negative base_lv clamps to 1");
++}
++
+ int main(void)
+ {
+     test_specs_and_names();

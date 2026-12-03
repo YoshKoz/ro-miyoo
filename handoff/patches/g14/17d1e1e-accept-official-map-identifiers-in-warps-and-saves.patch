@@ -1,0 +1,164 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index e9f68e2c3265de545bb7cc449e22679f8fc42a7f..cbe32a8da5b8648534437d0ccfea2810736c65df 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -14,6 +14,7 @@
+ 
+ - Move Dvalin to the adjacent quest area on the matching `prt_fild02` client layout, preserving the original script and events.
+ - Correct script and shop placement on the matching Prontera-area layouts. Legacy mercenary administration controls keep their script records and use the internal NPC form.
++- Accept official map names containing `-` and `@` in warp destinations and saved maps.
+ 
+ ## 2026-12-02 — Local LOC and Antigravity integration
+ 
+diff --git a/engine/core.c b/engine/core.c
+index dfad82bb671cf12d14e405cd8156668a7433d455..158ea61756a8edc70143579944bc873a798bac56 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -736,14 +736,23 @@ static uint32_t rd32(const uint8_t *p) {
+ }
+ 
+ /* Fixed-size string field: NUL-terminated inside the field and made only of the allowed characters.
+- * file_safe: lowercase letters, digits and '_' only (the name ends up in a file path). */
+-static int get_name(char *dst, const uint8_t *src, int n, int file_safe) {
++ * mode: NAME_DISPLAY allows printable ASCII, NAME_RESOURCE allows lowercase alnum and underscore,
++ * NAME_MAP allows NAME_RESOURCE plus '-' and '@'. */
++enum {
++    NAME_DISPLAY,
++    NAME_RESOURCE,
++    NAME_MAP
++};
++
++static int get_name(char *dst, const uint8_t *src, int n, int mode) {
+     int len = 0;
+     while (len < n && src[len]) len++;
+     if (len == 0 || len >= n) return 0;
+     for (int i = 0; i < len; i++) {
+         unsigned c = src[i];
+-        int ok = file_safe ? ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_') : (c >= 0x20 && c < 0x7F);
++        int ok = (mode == NAME_DISPLAY) ? (c >= 0x20 && c < 0x7F) :
++                 (mode == NAME_RESOURCE) ? ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_') :
++                 ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '@');
+         if (!ok) return 0;
+     }
+     memcpy(dst, src, (size_t)len);
+@@ -786,7 +795,7 @@ int ro_db_parse(const uint8_t *mb, long ml, const uint8_t *ib, long il) {
+         const uint8_t *q = ib + 6 + (size_t)i * (size_t)item_rec;
+         RoItemDef *d = &item[i];
+         d->id = (int)rd16(q);
+-        if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, 0)) { ok = 0; break; }
++        if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, NAME_DISPLAY)) { ok = 0; break; }
+         d->type = q[26];
+         d->hp_min = (int)rd16(q + 27); d->hp_max = (int)rd16(q + 29);
+         d->sp_min = (int)rd16(q + 31); d->sp_max = (int)rd16(q + 33);
+@@ -837,7 +846,7 @@ int ro_db_parse(const uint8_t *mb, long ml, const uint8_t *ib, long il) {
+         RoMonDef *d = &mon[i];
+         memset(d, 0, sizeof *d);
+         d->id = (int)rd16(q);
+-        if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, 0) || !get_name(d->sprite, q + 26, RO_NAME_LEN, 1)) {
++        if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, NAME_DISPLAY) || !get_name(d->sprite, q + 26, RO_NAME_LEN, NAME_RESOURCE)) {
+             ok = 0; break;
+         }
+         d->level = (int)rd16(q + 50);
+@@ -1023,7 +1032,7 @@ static int parse_rinfo(RoMap *m, const char *path) {
+     int ok = len >= 22 && memcmp(b, "RINF", 4) == 0;
+     long p = 4;
+     if (ok) {
+-        if (b[4]) ok = get_name(m->bgm, b + 4, 16, 0);
++        if (b[4]) ok = get_name(m->bgm, b + 4, 16, NAME_DISPLAY);
+         p = 20;
+     }
+     int ns = ok ? (int)rd16(b + p) : 0;
+@@ -1061,7 +1070,7 @@ static int parse_rinfo(RoMap *m, const char *path) {
+         RoWarp *wp = &m->warps[m->n_warps];
+         wp->x = (int)rd16(b + p); wp->y = (int)rd16(b + p + 2);
+         wp->xs = (int)rd16(b + p + 4); wp->ys = (int)rd16(b + p + 6);
+-        if (!get_name(wp->dest, b + p + 8, 16, 1)) { ok = 0; break; }
++        if (!get_name(wp->dest, b + p + 8, 16, NAME_MAP)) { ok = 0; break; }
+         wp->dx = (int)rd16(b + p + 24); wp->dy = (int)rd16(b + p + 26);
+         wp->dy_ra = wp->dy >> 15;                    /* tools/ro_db.py: destination outside the converted set */
+         wp->dy &= 0x7FFF;
+@@ -1082,7 +1091,7 @@ static int parse_rinfo(RoMap *m, const char *path) {
+         RoNpc *n = &m->npcs[m->n_npcs];
+         memset(n, 0, sizeof *n);
+         n->x = (int)rd16(b + p); n->y = (int)rd16(b + p + 2); n->dir = b[p + 4] & 7;
+-        if (!get_name(n->name, b + p + 5, RO_NAME_LEN, 0) || !get_name(n->sprite, b + p + 29, RO_NAME_LEN, 1) ||
++        if (!get_name(n->name, b + p + 5, RO_NAME_LEN, NAME_DISPLAY) || !get_name(n->sprite, b + p + 29, RO_NAME_LEN, NAME_RESOURCE) ||
+             n->x >= m->w || n->y >= m->h) { ok = 0; break; }
+         int ns = b[p + 53];
+         p += 54;
+@@ -7081,7 +7090,7 @@ static float get_f32(Io *io) { uint32_t u = get_u32(io); float v; memcpy(&v, &u,
+ static int get_map_name(Io *io, char *dst) {
+     uint8_t b[RO_NAME_LEN];
+     get_bytes(io, b, RO_NAME_LEN);
+-    return io->ok && get_name(dst, b, RO_NAME_LEN, 1);
++    return io->ok && get_name(dst, b, RO_NAME_LEN, NAME_MAP);
+ }
+ 
+ static uint32_t clamp_u32(int v) { return v < 0 ? 0u : (uint32_t)v; }
+diff --git a/engine/test_regress.c b/engine/test_regress.c
+index fa33742f77874fb0b027a724e16ffd4a3e4f9883..1cfaeadcd2b925e650d8c97577b73250f9b65654 100644
+--- a/engine/test_regress.c
++++ b/engine/test_regress.c
+@@ -539,21 +539,21 @@ int main(void) {
+         build_db(&mb, &ib, 0x83, "poring");
+         ro_db_parse(mb.b, mb.n, ib.b, ib.n);
+         write_rmap("rt_wa.rmap", 30, 30);
+-        write_rmap("rt_wb.rmap", 20, 20);
++        write_rmap("rt_w@b-1.rmap", 20, 20);
+         Buf ri; ri.n = 0;
+         memcpy(ri.b, "RINF", 4); ri.n = 4; bstr(&ri, "12.mp3", 16);
+         b16(&ri, 2);
+         b16(&ri, 1002); b16(&ri, 5); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b32(&ri, 0); b32(&ri, 0);
+         b16(&ri, 9999); b16(&ri, 3); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b16(&ri, 0); b32(&ri, 0); b32(&ri, 0);
+         b16(&ri, 1);
+-        b16(&ri, 15); b16(&ri, 25); b16(&ri, 1); b16(&ri, 1); bstr(&ri, "rt_wb", 16); b16(&ri, 10); b16(&ri, 10);
++        b16(&ri, 15); b16(&ri, 25); b16(&ri, 1); b16(&ri, 1); bstr(&ri, "rt_w@b-1", 16); b16(&ri, 10); b16(&ri, 10);
+         b16(&ri, 1);                                              /* one shop NPC selling Red Potion + an unknown id */
+         b16(&ri, 5); b16(&ri, 5); b8(&ri, 4); bstr(&ri, "Tool Dealer", 24); bstr(&ri, "1_m_innkeeper", 24);
+         b8(&ri, 2); b16(&ri, 501); b16(&ri, 4242);
+         write_file("rt_wa.rinfo", ri.b, (size_t)ri.n);
+         Buf rb; rb.n = 0;
+         memcpy(rb.b, "RINF", 4); rb.n = 4; bstr(&rb, "", 16); b16(&rb, 0); b16(&rb, 0); b16(&rb, 0);   /* nothing */
+-        write_file("rt_wb.rinfo", rb.b, (size_t)rb.n);
++        write_file("rt_w@b-1.rinfo", rb.b, (size_t)rb.n);
+         RoWorld w;
+         CHECK(ro_world_new(&w, "./rt_wa.rmap") && w.n_mons == 5 && w.map.n_warps == 1 && strcmp(w.map.bgm, "12.mp3") == 0 &&
+                   strcmp(w.map.name, "rt_wa") == 0,
+@@ -589,16 +589,24 @@ int main(void) {
+         w.players[0].pos.x = 15 * RO_TILE; w.players[0].pos.y = 25 * RO_TILE - 16;  /* feet in the warp cell */
+         RoInput none; memset(&none, 0, sizeof none);
+         ro_tick(&w, &none);
+-        CHECK(strcmp(w.map.name, "rt_wb") == 0 && w.map_gen == 1 && w.map.w == 20 && w.n_mons == 0,
+-              "warp: standing in the warp area loads the destination map");
++        CHECK(strcmp(w.map.name, "rt_w@b-1") == 0 && w.map_gen == 1 && w.map.w == 20 && w.n_mons == 0,
++              "warp: standing in the warp area loads a map named with @ and -");
+         CHECK((int)(w.players[0].pos.x / RO_TILE) == 10 && (int)(w.players[0].pos.y / RO_TILE) == 10, "warp: player at the destination cell");
+         w.players[0].gold = 4321;
+         CHECK(ro_save(&w, "rt_v3.dat"), "save on the second map");
+         RoWorld w2;
+-        CHECK(ro_load(&w2, "rt_v3.dat", "./rt_wa.rmap") && strcmp(w2.map.name, "rt_wb") == 0 && w2.players[0].gold == 4321,
+-              "load returns to the saved map (not the default one)");
++        CHECK(ro_load(&w2, "rt_v3.dat", "./rt_wa.rmap") && strcmp(w2.map.name, "rt_w@b-1") == 0 && w2.players[0].gold == 4321,
++              "load returns to the saved map named with @ and -");
+         ro_world_free(&w2);
+         ro_world_free(&w);
++        const size_t warp_name = 4 + 16 + 2 + 2 * 20 + 2 + 8;
++        memset(ri.b + warp_name, 0, 16);
++        memcpy(ri.b + warp_name, "../rt_w@b-1", sizeof "../rt_w@b-1");
++        write_file("rt_wa.rinfo", ri.b, (size_t)ri.n);
++        CHECK(!ro_world_new(&w, "./rt_wa.rmap") && w.map.tiles == NULL,
++              ".rinfo rejects warp path separators and dots");
++        memset(ri.b + warp_name, 0, 16);
++        memcpy(ri.b + warp_name, "rt_w@b-1", sizeof "rt_w@b-1");
+         ri.b[4 + 16 + 2 + 4] = 0xFF; ri.b[4 + 16 + 2 + 5] = 0xFF;   /* spawn area x 65535: outside the map */
+         write_file("rt_wa.rinfo", ri.b, (size_t)ri.n);
+         CHECK(!ro_world_new(&w, "./rt_wa.rmap") && w.map.tiles == NULL, "corrupt .rinfo rejects the map (nothing leaked)");
+@@ -982,7 +990,7 @@ int main(void) {
+ 
+     const char *junk[] = { MAP, SAVE, "rt_bad.txt", "rt_blocked.rmap", "rt_short.rmap", "rt_ok.rmap", "rt_wide.txt",
+                            "rt_cut.dat", "rt_ext.dat", "rt_v1.dat", "rt_fz.dat", "rt_wa.rmap", "rt_wb.rmap",
+-                           "rt_wa.rinfo", "rt_wb.rinfo", "rt_v3.dat", "rt_v2.dat", "rt_v3old.dat", "rt_v4.dat", "rt_v5old.dat", "rt_ag.rmap" };
++                           "rt_wa.rinfo", "rt_wb.rinfo", "rt_w@b-1.rmap", "rt_w@b-1.rinfo", "rt_v3.dat", "rt_v2.dat", "rt_v3old.dat", "rt_v4.dat", "rt_v5old.dat", "rt_ag.rmap" };
+     for (size_t i = 0; i < sizeof junk / sizeof junk[0]; i++) remove(junk[i]);
+     if (fails) { printf("%d FAILURES\n", fails); return 1; }
+     printf("ALL REGRESSION TESTS PASSED\n");

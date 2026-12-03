@@ -1,0 +1,52 @@
+[
+  {
+    "id":"01-release-packaging-security",
+    "paths":["tools/package_zip.py","tools/release_guard.py"],
+    "oracle":"01_release_packaging.py",
+    "prompt":"Investigate and repair two regressions across the private ZIP creator and public release guard. A private installation package must never include a save.dat backup, and the public release guard must refuse traversal entries even when their extensions appear harmless. Preserve valid ZIP creation and the asset allow-list. Fix both listed source files without modifying tests, other files, or generating an archive in the project tree.",
+    "mutations":[
+      {"path":"tools/package_zip.py","before":"if path.name.startswith('save.dat'):","after":"if path.name == 'save.dat':"},
+      {"path":"tools/release_guard.py","before":"if path.is_absolute() or '..' in path.parts or '\\\\' in name:","after":"if path.is_absolute() or '\\\\' in name:"}
+    ]
+  },
+  {
+    "id":"02-client-input-staging",
+    "paths":["tools/check_local_client_inputs.py","tools/stage_local_client_inputs.py"],
+    "oracle":"02_input_staging.py",
+    "prompt":"Repair a two-module regression in the private client-input pipeline. Manifests must reject duplicate file paths; staging must be a no-write preview without --apply and must actually install files when apply=True, including correct SHA-256 integrity and idempotent subsequent staging. Never overwrite conflicting destinations. Work in both listed source files only and preserve all other behavior.",
+    "mutations":[
+      {"path":"tools/check_local_client_inputs.py","before":"if item['path'] in seen:raise ValueError('duplicate input path')","after":"if False and item['path'] in seen:raise ValueError('duplicate input path')"},
+      {"path":"tools/stage_local_client_inputs.py","before":"if not apply:return {'status':'READY','planned':[p['path'] for p in pending],'copied':[]}","after":"if apply:return {'status':'READY','planned':[p['path'] for p in pending],'copied':[]}"}
+    ]
+  },
+  {
+    "id":"03-world-catalogue-integrity",
+    "paths":["tools/ro_world.py","tools/mapcheck.py"],
+    "oracle":"03_world_catalogue.py",
+    "prompt":"Fix two real-code regressions in the world-catalogue and map audit pipeline. Script load-chain delnpc directives must remove exactly the requested previously loaded NPC script while preserving other scripts and import order. Map audit warp-gap accounting must preserve duplicate destinations/multiplicity, not just distinct names. Correct both listed source files, preserve existing catalogue schema and do not touch tests.",
+    "mutations":[
+      {"path":"tools/ro_world.py","before":"files = [f for f in files if f != val]","after":"files = [f for f in files if f == val]"},
+      {"path":"tools/mapcheck.py","before":"return Counter(catalogue_dests) - Counter(kept)","after":"return Counter(set(catalogue_dests)) - Counter(set(kept))"}
+    ]
+  },
+  {
+    "id":"04-physical-evidence-integrity",
+    "paths":["tools/check_physical_evidence.py","tools/device_evidence.py"],
+    "oracle":"04_evidence_integrity.py",
+    "prompt":"Repair fail-closed validation of physical test evidence across both listed modules. A checklist entry that does not explicitly confirm physical testing must not be accepted, even if the property is missing. A game log must have exactly one successful exit marker; repeated exit markers are not evidence of a valid single run. Preserve acceptance of structurally complete legitimate evidence. Do not edit tests or alter project files outside these two source modules.",
+    "mutations":[
+      {"path":"tools/check_physical_evidence.py","before":"if row.get(\"physical_confirmed\") is not True:","after":"if row.get(\"physical_confirmed\") is False:"},
+      {"path":"tools/device_evidence.py","before":"require(exits == [\"0\"], \"missing, duplicate or unsuccessful game exit\")","after":"require(\"0\" in exits, \"missing, duplicate or unsuccessful game exit\")"}
+    ]
+  },
+  {
+    "id":"05-device-startup-gates",
+    "paths":["tools/startgate.py","tools/startup_gate.py"],
+    "oracle":"05_startup_gates.py",
+    "prompt":"Repair a safety-critical regression in two Miyoo startup gate implementations. DEVICE_READY must never be reported merely because the installed candidate has matching identity while either runtime compatibility or actual startup proof is absent. Only the complete combination of all independent proofs qualifies. Preserve all detailed per-gate verdicts and legitimate successful starts; fix both source files only.",
+    "mutations":[
+      {"path":"tools/startgate.py","before":"ready = identity and runtime and startup","after":"ready = identity or runtime or startup"},
+      {"path":"tools/startup_gate.py","before":"\"DEVICE_READY\": identity and runtime and startup,","after":"\"DEVICE_READY\": identity or runtime or startup,"}
+    ]
+  }
+]

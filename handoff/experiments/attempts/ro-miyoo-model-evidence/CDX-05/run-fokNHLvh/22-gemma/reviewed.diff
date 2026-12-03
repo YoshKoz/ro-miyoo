@@ -1,0 +1,303 @@
++def audit_sprites(assets, mobs):
++    rows = []
++    errors = []
++    not_tested = []
++    for mob_id, sprite, mode, drops in mobs:
++        rspr = assets / "sprites" / f"{sprite}.rspr"
++        png = assets / "sprites" / f"{sprite}.png"
++        missing_paths = []
++        if not rspr.exists():
++            missing_paths.append(str(rspr))
++        if not png.exists():
++            missing_paths.append(str(png))
++        if missing_paths:
++            errors.append({"code": "missing_sprite", "detail": f"mob {mob_id} sprite {sprite} missing staged files: {', '.join(missing_paths)}"})
++            not_tested.append({"code": "sprite_actions_not_tested", "detail": f"mob {mob_id} {sprite}"})
++            continue
++        try:
++            with Image.open(png) as img:
++                if img.format != "PNG":
++                    raise ValueError("not PNG")
++                atlas = img.convert("RGBA")
++                alpha = atlas.getchannel("A")
++                atlas_w, atlas_h = atlas.size
++        except (OSError, ValueError) as e:
++            errors.append({"code": "decode_error", "detail": f"mob {mob_id} sprite {sprite} decode failed: {e}"})
++            not_tested.append({"code": "sprite_actions_not_tested", "detail": f"mob {mob_id} {sprite}"})
++            continue
++        try:
++            actions = read_actions(rspr)
++        except (OSError, ValueError) as e:
++            errors.append({"code": "decode_error", "detail": f"mob {mob_id} sprite {sprite} actions failed: {e}"})
++            not_tested.append({"code": "sprite_actions_not_tested", "detail": f"mob {mob_id} {sprite}"})
++            continue
++        (aw, ah), action_list = actions
++        if (aw, ah) != (atlas_w, atlas_h):
++            errors.append({"code": "dimension_mismatch", "detail": f"mob {mob_id} sprite {sprite} atlas mismatch"})
++            not_tested.append({"code": "sprite_actions_not_tested", "detail": f"mob {mob_id} {sprite}"})
++            continue
++        required_groups = [0]
++        if mode & 1:
++            required_groups.append(1)
++        if mode & 0x80:
++            required_groups.append(2)
++        group_names = {0: "idle", 1: "move", 2: "attack"}
++        directions_checked = 0
++        missing_dirs = []
++        for g in required_groups:
++            for d in range(8):
++                idx = g * 8 + d
++                directions_checked += 1
++                if idx >= len(action_list):
++                    missing_dirs.append((group_names[g], d))
++                    continue
++                frames = action_list[idx]
++                rendered = False
++                for (x, y, w, h) in frames:
++                    if w > 0 and h > 0:
++                        crop = alpha.crop((x, y, x + w, y + h))
++                        if crop.getextrema()[1] >= 128:
++                            rendered = True
++                            break
++                if not rendered:
++                    missing_dirs.append((group_names[g], d))
++        rows.append({"mob": mob_id, "sprite": sprite, "directions_checked": directions_checked, "directions_missing": len(missing_dirs)})
++        if missing_dirs:
++            detail_parts = [f"{g} {d}" for g, d in missing_dirs]
++            errors.append({"code": "missing_directions", "detail": f"mob {mob_id} sprite {sprite} missing directions {', '.join(detail_parts)}"})
++    return rows, errors, not_tested
++
++
++def source_item_findings(items, item_map):
++    missing_ids = sorted(set(item_id for item_id in items if item_id not in item_map))
++    return [{"code": "item_missing_from_source", "detail": f"item {item_id} not in source item database"}
++            for item_id in missing_ids]
++
++
++def source_findings(mobs, items, rathena):
++    from ro_db import load_yaml_body
++    errors = []
++    missing_source = []
++    not_tested = []
++    base = Path(rathena) / "db" / "pre-re"
++    files = {
++        "mob": base / "mob_db.yml",
++        "usable": base / "item_db_usable.yml",
++        "etc": base / "item_db_etc.yml",
++        "equip": base / "item_db_equip.yml",
++    }
++    data = {}
++    for key, path in files.items():
++        if not path.exists():
++            missing_source.append({"code": "missing_file", "detail": str(path)})
++        else:
++            data[key] = load_yaml_body(path)
++    if len(data) < 4:
++        not_tested.append({"code": "incomplete_source", "detail": "missing source files"})
++        return errors, missing_source, not_tested
++    mob_map = {m["Id"]: m for m in data["mob"]}
++    item_map = {}
++    for key in ["usable", "etc", "equip"]:
++        for it in data[key]:
++            item_map[it["Id"]] = it
++    errors.extend(source_item_findings(items, item_map))
++    item_name_map = {it["AegisName"]: it["Id"] for it in item_map.values()}
++    for mob in mobs:
++        mid, sprite, mode, drops = mob
++        if mid not in mob_map:
++            missing_source.append({"code": "mob_not_in_source", "detail": f"mob {mid} not in mob_db"})
++            continue
++        src_mob = mob_map[mid]
++        expected_name = src_mob["AegisName"].lower().encode("ascii", "replace")[:23].decode("ascii")
++        if sprite != expected_name:
++            errors.append({"code": "sprite_mismatch", "detail": f"mob {mid} sprite '{sprite}' != '{expected_name}'"})
++        # Build expected drops from source
++        src_drops = []
++        for d in (src_mob.get("Drops") or []) + (src_mob.get("MvpDrops") or []):
++            name = d.get("Item")
++            rate = min(d.get("Rate", 0), 10000)
++            if name in item_name_map:
++                src_drops.append((item_name_map[name], rate))
++            else:
++                missing_source.append({"code": "item_name_unresolved", "detail": f"mob {mid} item '{name}' not in source"})
++        src_drops = tuple(src_drops[:8])
++        staged = tuple(drops)
++        if staged != src_drops:
++            errors.append({"code": "loot_mismatch", "detail": f"mob {mid} staged {staged} != source {src_drops}"})
++    return errors, missing_source, not_tested
++
++
++def build_report(assets, catalogue, rathena):
++    m = read_mobs(assets / "db/mobs.rdb")
++    i = read_items(assets / "db/items.rdb")
++    errors = binary_findings(m, i)
++    se, missing, nt = source_findings(m, i, rathena)
++    maps, me = audit_spawns(assets, catalogue, PRONTERA, {x[0] for x in m})
++    art, ae, ant = audit_sprites(assets, m)
++
++    summary = {
++        "maps_checked": len(maps),
++        "mob_records": len(m),
++        "item_records": len(i),
++        "spawn_rows": sum(row["spawn_rows"] for row in maps),
++        "spawn_instances": sum(row["spawn_instances"] for row in maps),
++        "loot_rows": sum(len(row[3]) for row in m),
++        "sprites_checked": len(art),
++        "directions_checked": sum(row["directions_checked"] for row in art),
++        "directions_missing": sum(row["directions_missing"] for row in art)
++    }
++
++    return {
++        "summary": summary,
++        "errors": errors + se + me + ae,
++        "missing_source": missing,
++        "not_tested": nt + ant,
++        "maps": maps,
++        "scope_notes": ["Hit/death animations and per-species live combat/loot rolls were not assessed."],
++        "sprites": art
++    }
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--assets", required=True, type=Path)
++    parser.add_argument("--catalog", required=True, type=Path)
++    parser.add_argument("--rathena", required=True, type=Path)
++    parser.add_argument("--json", required=True, type=Path)
++    args = parser.parse_args()
++
++    try:
++        catalogue = json.loads(args.catalog.read_text(encoding="utf-8"))
++        if not isinstance(catalogue, dict) or not isinstance(catalogue.get("maps"), dict):
++            raise ValueError(f"{args.catalog}: missing maps dictionary")
++        report = build_report(args.assets, catalogue, args.rathena)
++    except (OSError, ValueError, KeyError, TypeError, struct.error, yaml.YAMLError) as error:
++        report = {
++            "summary": {},
++            "errors": [{"code": "input_error", "detail": str(error)}],
++            "missing_source": [],
++            "not_tested": [{"code": "audit_incomplete", "detail": "Input could not be read or parsed"}],
++        }
++
++    report["inputs"] = {"assets": str(args.assets), "catalog": str(args.catalog),
++                        "rathena": str(args.rathena)}
++    try:
++        with args.json.open("x", encoding="utf-8") as output:
++            json.dump(report, output, indent=2)
++            output.write("\n")
++    except OSError as error:
++        print(f"{args.json}: {error}", file=sys.stderr)
++        return 1
++    print(json.dumps(report["summary"], sort_keys=True))
++    if report["errors"]:
++        return 1
++    return 2 if report["missing_source"] or report["not_tested"] else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tools/test_ro_monster_audit.py b/tools/test_ro_monster_audit.py
+new file mode 100644
+index 0000000..7919cb6
+--- /dev/null
++++ b/tools/test_ro_monster_audit.py
+@@ -0,0 +1,99 @@
++import unittest
++from pathlib import Path
++import struct
++import tempfile
++from PIL import Image
++import ro_monster_audit as audit
++
++
++class TestRoMonsterAudit(unittest.TestCase):
++    def test_read_items(self):
++        for magic, size in [(b"RITM", 41), (b"RIT2", 80)]:
++            with tempfile.TemporaryDirectory() as tmpdir:
++                path = Path(tmpdir) / "items.bin"
++                # magic (4 bytes) + struct.pack("<HH", 1, 909) (4 bytes) + padding
++                payload = magic + struct.pack("<HH", 1, 909) + bytes(size - 2)
++                path.write_bytes(payload)
++                self.assertEqual(audit.read_items(path), [909])
++
++                # Append one byte to trigger ValueError
++                with open(path, "ab") as f:
++                    f.write(b"\x00")
++                with self.assertRaises(ValueError):
++                    audit.read_items(path)
++
++    def test_binary_findings(self):
++        # Test case 1: Invalid item 999 and high rate 10001
++        findings = audit.binary_findings(
++            [(1002, "poring", 129, ((999, 10001),))],
++            [909]
++        )
++        self.assertEqual(set(finding["code"] for finding in findings), {"missing_loot_item", "rate_too_high"})
++
++        # Test case 2: Two repeated valid 909 loot entries yields []
++        findings = audit.binary_findings(
++            [(1002, "poring", 129, ((909, 1), (909, 10000)))],
++            [909]
++        )
++        self.assertEqual(set(finding["code"] for finding in findings), set())
++
++
++    def test_atlas_visibility(self):
++        with tempfile.TemporaryDirectory() as tmpdir:
++            assets = Path(tmpdir)
++            sprites_dir = assets / "sprites"
++            sprites_dir.mkdir()
++
++            # Write poring.rspr
++            rspr_data = b"RSPR" + struct.pack("<3H", 1, 1, 24)
++            # 24 entries of (HH, 4H4h)
++            entry = struct.pack("<HH", 100, 1) + struct.pack("<4H4h", 0, 0, 1, 1, 0, 0, 0, 0)
++            rspr_data += entry * 24
++            (sprites_dir / "poring.rspr").write_bytes(rspr_data)
++
++            # Write poring.png (1x1 RGBA with alpha 127)
++            img = Image.new("RGBA", (1, 1), (0, 0, 0, 127))
++            img.save(sprites_dir / "poring.png")
++
++            # Run audit
++            rows, errors, not_tested = audit.audit_sprites(assets, [(1002, "poring", 129, ())])
++
++            # Assert initial state
++            self.assertEqual(rows[0]["directions_checked"], 24)
++            self.assertEqual(rows[0]["directions_missing"], 24)
++            self.assertTrue(len(errors) > 0)
++
++            # Overwrite fixture PNG with alpha 128
++            img2 = Image.new("RGBA", (1, 1), (0, 0, 0, 128))
++            img2.save(sprites_dir / "poring.png")
++
++            # Re-run audit
++            rows, errors, not_tested = audit.audit_sprites(assets, [(1002, "poring", 129, ())])
++
++            # Assert fixed state
++            self.assertEqual(rows[0]["directions_missing"], 0)
++            self.assertEqual(errors, [])
++
++            # Unlink fixture PNG
++            (sprites_dir / "poring.png").unlink()
++
++            # Re-run audit
++            rows, errors, not_tested = audit.audit_sprites(assets, [(1002, "poring", 129, ())])
++
++            # Assert not_tested is nonempty
++            self.assertTrue(len(not_tested) > 0)
++
++    def test_blocked_spawn_area(self):
++        with tempfile.TemporaryDirectory() as tmpdir:
++            path = Path(tmpdir) / "prt_fild06.rinfo"
++            path.write_bytes(b"RINF" + bytes(16) + struct.pack("<H6H2IHH", 1, 1080, 15, 1, 1, 0, 0, 900000, 450000, 0, 0))
++            grid = (3, 3, bytes(9))
++            findings = audit.spawn_area_findings(path, grid)
++            self.assertEqual([f["code"] for f in findings], ["spawn_area_blocked"])
++            data = bytearray(grid[2])
++            data[4] = 1
++            self.assertEqual(audit.spawn_area_findings(path, (3, 3, bytes(data))), [])
++
++if __name__ == "__main__":
++    unittest.main()
++END_REVIEW

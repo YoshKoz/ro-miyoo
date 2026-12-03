@@ -1,0 +1,186 @@
+diff --git a/tools/ro_save_dump.py b/tools/ro_save_dump.py
+index 32adddc436840972db0d705bf14e2419d3752ab0..844a6296e29f0c865226adad082338e8df43cc92 100755
+--- a/tools/ro_save_dump.py
++++ b/tools/ro_save_dump.py
+@@ -6,9 +6,8 @@ fixture -> result deltas from a dossier on any host. Layout: ro_save()/ro_load()
+ in engine/core.c; constants are read from core.h, so RO_NAME_LEN, RO_MAX_INV and
+ RO_SAVE_VERSION follow the engine instead of being hardcoded here.
+ 
+-Every version the engine can still load is understood (v2..v8); the tool never
+-refuses a save the game would accept. A save newer than the newest layout this
+-tool knows is dumped from its stable prefix and flagged.
++The tool reads layouts v2..v9, including permanent NPC variables in v9. A save
++newer than the newest layout is dumped from its stable prefix and flagged.
+ 
+ Usage: tools/ro_save_dump.py save.dat [...]
+ """
+@@ -22,7 +21,7 @@ HDR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+ 
+ # Newest save layout described here. A higher version number parses the same
+ # prefix (the fields below are appended in version order) and is flagged.
+-KNOWN_VERSION = 9   # v9 only appends NPC script variables after the ground items, past what this tool reads
++KNOWN_VERSION = 9
+ 
+ RO_MAX_STORAGE_DEFAULT = 32
+ 
+@@ -33,6 +32,9 @@ JOB_NAMES = {0: "Novice", 1: "Swordman", 2: "Mage", 3: "Archer",
+ # v2 stored item *types*, not ids (engine/core.c v2_item()).
+ V2_ITEMS = {0: 0, 1: 501, 2: 503}
+ 
++# Permanent RoVarScope values in engine/npcvm.h.
++NPC_SCOPES = {3: "char", 4: "account", 5: "global"}
++
+ 
+ def const(src, name):
+     return int(re.search(r"#define %s\s+(\d+)" % name, src).group(1))
+@@ -58,14 +60,40 @@ class Reader:
+         self.o += size
+         return v[0] if len(v) == 1 else v
+ 
+-    def name(self, n):
++    def read_bytes(self, n):
+         if self.o + n > len(self.b):
+             raise TruncatedError(
+                 "need %d bytes at offset %d, only %d available" % (
+                     n, self.o, len(self.b) - self.o))
+         raw = self.b[self.o:self.o + n]
+         self.o += n
+-        return raw.split(b"\0")[0].decode("ascii", "replace")
++        return raw
++
++    def name(self, n):
++        return self.read_bytes(n).split(b"\0", 1)[0].decode("ascii", "replace")
++
++
++def read_npc_vars(r, name_len):
++    # Save point, monsters and ground items precede the variable count in v9.
++    r.read_bytes(name_len + struct.calcsize("<HH"))
++    r.read_bytes(r.take("H") * struct.calcsize("<HffIBI"))
++    r.read_bytes(r.take("H") * struct.calcsize("<Hff"))
++
++    variables = []
++    for _ in range(r.take("H")):
++        scope, index, length = r.take("BIB")
++        name = r.read_bytes(length).decode("ascii", "backslashreplace")
++        is_string = r.take("B")
++        if is_string == 1:
++            value = repr(r.read_bytes(r.take("B")).decode("utf-8", "surrogateescape"))
++        elif is_string == 0:
++            value = str(r.take("i"))
++        else:
++            raise ValueError("invalid NPC variable type %d" % is_string)
++        if scope not in NPC_SCOPES:
++            raise ValueError("invalid NPC variable scope %d" % scope)
++        variables.append("%s:%s[%d]=%s" % (NPC_SCOPES[scope], name, index, value))
++    return variables
+ 
+ 
+ def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT):
+@@ -140,10 +168,13 @@ def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT):
+             n = r.take("H")
+             if item:
+                 inv.append("%d:%dx%d" % (i, item, n))
++        npc_vars = read_npc_vars(r, name_len) if ver >= 9 else None
+     except TruncatedError as e:
+         return "%s: truncated save payload (%s)" % (path, e)
+     except struct.error as e:
+         return "%s: truncated save payload (%s)" % (path, e)
++    except ValueError as e:
++        return "%s: invalid save payload (%s)" % (path, e)
+ 
+     out = ["%s: v%d map=%s zeny=%d hp=%d sp=%d lv=%d jlv=%d exp=%d" % (
+         os.path.basename(path), ver, map_name, gold, hp, sp, level, job_level, exp)]
+@@ -170,6 +201,8 @@ def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT):
+             out.append("storage=%s" % " ".join(v8["storage"]))
+     out.append("pos=%.0f,%.0f tick=%d kills=%d inv=%s" % (
+         x, y, tick, kills, " ".join(inv) if inv else "-"))
++    if npc_vars is not None:
++        out.append("npc_vars=%s" % (" ".join(npc_vars) if npc_vars else "-"))
+     if ver > KNOWN_VERSION:
+         out.append("(note: version %d is newer than this tool's v%d layout; "
+                    "fields added after v%d are not shown)" % (
+diff --git a/tools/test_save_dump.py b/tools/test_save_dump.py
+index b771004e701a4dc9c3b50b1c2655fbc2375f4072..01b91fdf55f7d0acfec510c1a8148d3f7e834f20 100644
+--- a/tools/test_save_dump.py
++++ b/tools/test_save_dump.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+ """Tests for tools/ro_save_dump.py — the reviewer's independent save reader.
+ 
+-The engine writes v2..v6 saves and keeps loading all of them (ro_load in
++The engine writes v9 saves and keeps loading v2 and later (ro_load in
+ engine/core.c), so the dump tool must read every one of those. These tests build
+ each layout from the engine's own write order and check the fields the tool
+ prints, plus the cases it must refuse or flag.
+@@ -26,7 +26,7 @@ SAVE_VERSION = ro_save_dump.const(SRC, "RO_SAVE_VERSION")
+ RO_MAX_STORAGE = ro_save_dump.const(SRC, "RO_MAX_STORAGE")
+ 
+ 
+-def player_block(ver, *, job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8,
++def player_block(ver, *, monsters=(), ground=(), job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8,
+                  extra=(2104, 2220, 2501, 2401, 2628), storage=((504, 12), (607, 3))):
+     """The player block in ro_save() order, trimmed to what `ver` had."""
+     b = struct.pack("<IIff", 1000, 3, 320.0, 480.0)      # tick, kills, x, y
+@@ -58,16 +58,29 @@ def player_block(ver, *, job=1, bash=7, eq_w=1116, eq_a=2312, watk=60, adef=8,
+     if ver >= 3:
+         b += b"prt_fild08".ljust(NAME_LEN, b"\0")
+         b += struct.pack("<HH", 100, 100)                # save point x, y
+-    b += struct.pack("<H", 0) if ver >= 3 else struct.pack("<B", 0)   # monsters
+-    b += struct.pack("<H", 0) if ver >= 3 else struct.pack("<B", 0)   # ground items
++        b += struct.pack("<H", len(monsters))
++        b += b"".join(struct.pack("<HffIBI", *m) for m in monsters)
++        b += struct.pack("<H", len(ground))
++        b += b"".join(struct.pack("<Hff", *item) for item in ground)
++    else:
++        b += b"\0\0"  # v2 uses byte counts for monsters and ground items.
+     return b
+ 
+ 
+-def save_bytes(ver, **kw):
++def save_bytes(ver, *, variables=(), **kw):
+     b = b"ROMS" + struct.pack("<I", ver)
+     if ver >= 3:
+         b += b"prt_fild08".ljust(NAME_LEN, b"\0")
+-    return b + player_block(ver, **kw)
++    b += player_block(ver, **kw)
++    if ver >= 9:
++        b += struct.pack("<H", len(variables))
++        for scope, index, name, value in variables:
++            b += struct.pack("<BIB", scope, index, len(name)) + name
++            if isinstance(value, bytes):
++                b += struct.pack("<BB", 1, len(value)) + value
++            else:
++                b += struct.pack("<Bi", 0, value)
++    return b
+ 
+ 
+ class SaveDump(unittest.TestCase):
+@@ -92,6 +105,28 @@ class SaveDump(unittest.TestCase):
+                      "weapon=1116", "shield=2104"):
+             self.assertIn(want, out, out)
+ 
++    def test_v9_shows_permanent_npc_variables_after_map_state(self):
++        data = save_bytes(9, monsters=[(1002, 20.0, 30.0, 50, 0, 0)],
++                          ground=[(504, 24.0, 36.0)],
++                          variables=[(3, 4, b"quest_stage", -7),
++                                     (4, 0, b"title$", b"Guild member"),
++                                     (5, 2, b"label$", b"")])
++        out = self.dump(data)
++        self.assertIn("0:504x2", out)
++        self.assertIn("npc_vars=char:quest_stage[4]=-7 account:title$[0]='Guild member' "
++                      "global:label$[2]=''", out)
++        self.assertIn("npc_vars=-", self.dump(save_bytes(9)))
++
++    def test_v9_rejects_each_prefix_of_the_npc_variables_block(self):
++        complete = save_bytes(9, variables=[(3, 1, b"quest", -2),
++                                            (5, 3, b"label$", b"town")])
++        start = len(save_bytes(9)) - 2
++        for end in range(start, len(complete)):
++            with self.subTest(end=end):
++                out = self.dump(complete[:end])
++                self.assertIn("truncated save payload", out)
++                self.assertNotIn("npc_vars=", out)
++
+     def test_v7_has_no_v8_state(self):
+         out = self.dump(save_bytes(7))
+         self.assertIn("v7", out)

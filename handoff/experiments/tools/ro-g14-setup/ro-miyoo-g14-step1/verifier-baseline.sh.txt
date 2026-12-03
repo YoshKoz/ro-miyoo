@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+REPO="${RO_REPO:-$HOME/projects/ro-miyoo-roadmap}"
+BASE="${RO_STEP1_BASE:-$HOME/ro-g14-step1}"
+SDK="${RO_SDK:-$HOME/toolchains/ro-miyoo/20261120}"
+mkdir -p "$BASE"
+if [ -e "$BASE/verify-baseline" ]; then
+  echo "Existing $BASE/verify-baseline: refusing to overwrite" >&2; exit 2
+fi
+[ -d "$REPO" ] || { echo 'Missing repository'; exit 2; }
+git clone --no-local "$REPO" "$BASE/verify-baseline"
+git -C "$BASE/verify-baseline" remote remove origin || true
+# Do not install anything during runtime. Verification always in second container.
+COMMON=(--rm --network=none --userns=keep-id --user "$(id -u):$(id -g)" \
+  --cap-drop=ALL --security-opt=no-new-privileges --read-only \
+  --tmpfs /tmp:rw,nosuid,nodev,size=512m --pids-limit=256 \
+  -v "$BASE/verify-baseline:/verify:rw")
+if [ -f "$SDK/env.sh" ]; then
+  COMMON+=(-v "$SDK:$SDK:ro")
+fi
+podman run "${COMMON[@]}" -e SDK_PATH="$SDK" -w /verify ro-g14-verifier:step1 '
+  set -euo pipefail
+  echo "=== Protected baseline test, inside verifier ==="
+  bash build.sh test
+  if [ -f "$SDK_PATH/env.sh" ]; then
+    echo "=== Existing SDK input verification, inside verifier ==="
+    source "$SDK_PATH/env.sh"
+    python3 toolchain/setup_wsl.py verify --root "$RO_MIYOO_SDK_ROOT" --sdlc "$SDLC"
+  else
+    echo "NOT_RUN: installed SDK not present in configured path"
+  fi
+'

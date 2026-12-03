@@ -1,0 +1,998 @@
+diff --git a/BOARD.md b/BOARD.md
+index 075296861a1c340003ed4a6fe474f724522faa5c..658f656adeda839eb714f35287466843a05baebb 100644
+--- a/BOARD.md
++++ b/BOARD.md
+@@ -6,7 +6,7 @@ How to claim and finish work: [board/README.md](board/README.md).
+ 
+ | Ready | Claimed | In review | Blocked | Backlog | Done |
+ |---|---|---|---|---|---|
+-| 0 | 0 | 14 | 3 | 6 | 5 |
++| 0 | 0 | 6 | 7 | 2 | 18 |
+ 
+ ## Ready - unclaimed (0)
+ 
+@@ -16,45 +16,37 @@ _Nothing here._
+ 
+ _Nothing here._
+ 
+-## In review (14)
++## In review (6)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+-| ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(#42)_ | rendering | M6 | normal | PR-42 | - |
+-| QA-013 | Shared host test basis, evidence and S05 parser fix _(#44)_ | evidence | M5 | normal | Perplexity | - |
+-| QA-018 | WP-B01a fourteen-map scanner regression coverage | evidence | M2 | normal | codex | - |
+-| QA-019 | Deduplicate overlapping spawn paths | evidence | M2 | normal | codex | - |
+-| QA-020 | Missing spawn inputs return BLOCKED | evidence | M2 | normal | codex | - |
+-| QA-021 | Reject conflicting or empty map selectors | evidence | M2 | normal | codex | - |
+-| QA-022 | Preserve hashes in quoted database names | evidence | M2 | normal | codex | - |
+-| QA-023 | Missing explicit mob database returns BLOCKED | evidence | M2 | normal | codex | - |
+-| QA-024 | Validate private-input manifest schema and byte sizes | evidence | M2 | normal | codex | - |
+-| QA-025 | Reject unsafe input paths and internal symlink parents | evidence | M2 | normal | codex | - |
+-| QA-026 | Stream SHA-256 checks with bounded memory | evidence | M2 | normal | codex | - |
+-| QA-027 | Plan and stage verified local inputs without overwrites | evidence | M2 | normal | codex | - |
+-| QA-028 | Submit finished cards for review before done | evidence | M2 | normal | codex | - |
+-| PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |
++| QA-003 | Audit map objects for missing benches, trees and buildings | evidence | M2 | normal | unclaimed | PKG-007, QA-017 |
++| QA-029 | Offline host font fallback without installing packages | evidence | M2 | normal | codex | - |
++| QA-030 | Capture completed screenshots without removing realtime fade | evidence | M2 | normal | codex | - |
++| UI-031 | Show job-stat bonuses in the Status window | evidence | M2 | normal | codex | - |
++| CBT-009 | Balance and rule coverage pass against the pinned rAthena formulas | combat | M4 | low | unclaimed | - |
++| CNT-010 | Novice-to-Knight job progression and change-job rules | content | M5 | low | unclaimed | - |
+ 
+-## Blocked (3)
++## Blocked (7)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+ | DEV-004 | M03 physical - confirm field combat by hand _(waits on: owner hand-play on the device)_ | device | M4 | high | YoshKoz | - |
+ | DEV-005 | M04 physical - complete the save and reload comparison _(waits on: owner hand-play on the device)_ | device | M3 | high | YoshKoz | - |
++| QA-001 | Measure shop transactions S01-S07 and record the result _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M5 | high | unclaimed | PKG-007, QA-017 |
+ | DEV-006 | M06 physical - repeated launch and quit through Onion _(waits on: owner hand-play on the device)_ | device | M6 | normal | YoshKoz | - |
++| ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(waits on: current Miyoo memory and camera acceptance for the new scenery build)_ | rendering | M6 | normal | PR-42 | - |
++| QA-002 | Record all eight camera-angle device timings _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M1 | normal | unclaimed | PKG-007, QA-017 |
++| CNT-011 | Add a second map region beyond the three-map slice _(waits on: verified owned second-region inputs and a declared region selection)_ | content | M5 | low | unclaimed | CNT-010 |
+ 
+-## Backlog (6)
++## Backlog (2)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+-| QA-001 | Measure shop transactions S01-S07 and record the result | evidence | M5 | high | unclaimed | PKG-007, QA-017 |
+-| QA-002 | Record all eight camera-angle device timings | evidence | M1 | normal | unclaimed | PKG-007, QA-017 |
+-| QA-003 | Audit map objects for missing benches, trees and buildings | evidence | M2 | normal | unclaimed | PKG-007, QA-017 |
+-| CBT-009 | Balance and rule coverage pass against the pinned rAthena formulas | combat | M4 | low | unclaimed | - |
+-| CNT-010 | Novice-to-Knight job progression and change-job rules | content | M5 | low | unclaimed | - |
+-| CNT-011 | Add a second map region beyond the three-map slice | content | M5 | low | unclaimed | CNT-010 |
++| PIPE-032 | Integrate the scanner with the database conversion pipeline | evidence | M2 | normal | unclaimed | UI-031 |
++| VIS-033 | Resolve rotated large-building billboard limitations | evidence | M2 | normal | unclaimed | - |
+ 
+-## Done (5)
++## Done (18)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+@@ -63,3 +55,16 @@ _Nothing here._
+ | QA-016 | Review guarded harness and combined expanded-test candidate _(#44)_ | evidence | M5 | high | Perplexity | - |
+ | QA-017 | Prove the real Miyoo video backend before any gameplay run | evidence | M0 | high | YoshKoz-appointed-local-pi | PKG-007 |
+ | ENG-008 | Reproduce the sticky input seen during external input injection | input | M3 | normal | pi-local | - |
++| QA-013 | Shared host test basis, evidence and S05 parser fix _(#44)_ | evidence | M5 | normal | Perplexity | - |
++| QA-018 | WP-B01a fourteen-map scanner regression coverage | evidence | M2 | normal | codex | - |
++| QA-019 | Deduplicate overlapping spawn paths | evidence | M2 | normal | codex | - |
++| QA-020 | Missing spawn inputs return BLOCKED | evidence | M2 | normal | codex | - |
++| QA-021 | Reject conflicting or empty map selectors | evidence | M2 | normal | codex | - |
++| QA-022 | Preserve hashes in quoted database names | evidence | M2 | normal | codex | - |
++| QA-023 | Missing explicit mob database returns BLOCKED | evidence | M2 | normal | codex | - |
++| QA-024 | Validate private-input manifest schema and byte sizes | evidence | M2 | normal | codex | - |
++| QA-025 | Reject unsafe input paths and internal symlink parents | evidence | M2 | normal | codex | - |
++| QA-026 | Stream SHA-256 checks with bounded memory | evidence | M2 | normal | codex | - |
++| QA-027 | Plan and stage verified local inputs without overwrites | evidence | M2 | normal | codex | - |
++| QA-028 | Submit finished cards for review before done | evidence | M2 | normal | codex | - |
++| PKG-014 | Merge the actions/checkout 4 to 7 dependency bump _(#40)_ | ci | none | low | PR-40 | - |
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index cf34c8c4c81e68847c169da4ba48d3b099ad68cc..893cee76d5da9fd4638030313df46f45f7e974f7 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,11 @@
+ 
+ Selected changes from git history and the recorded tests. No release has been published. Results apply to the named build, assets and test conditions.
+ 
++## 2026-11-20 — Host tooling, screenshot and Status follow-up (in review)
++- Scanner/input safety work QA-019..028 merged in #90/#91; review status now precedes Done.
++- Add 21-job boundary coverage, offline font fallback and still-capture transition regression tests; normal realtime fade remains.
++- Show job-stat bonuses in Status. GCC/Clang standard tests pass; final SDL/golden review remains with the successor (issue #92).
++
+ ## 2026-11-19 — Hostcheck strict-C99/glibc fix
+ - Enable `_DEFAULT_SOURCE` only in the hostcheck compile flags so `putenv` has its declaration. No engine/save/ARM logic changed. Direct GCC/Clang hostcheck runs pass without the external wrapper; see the separate fix dossier.
+ 
+diff --git a/board/cards/CBT-009-rule-balance-pass.md b/board/cards/CBT-009-rule-balance-pass.md
+index b76068c76fea4226cbabd19e80c2e7505604301f..f2dedfa6daa9c0aed4df5d4e08b4de88e74a843c 100644
+--- a/board/cards/CBT-009-rule-balance-pass.md
++++ b/board/cards/CBT-009-rule-balance-pass.md
+@@ -4,12 +4,12 @@ title: Balance and rule coverage pass against the pinned rAthena formulas
+ milestone: M4
+ lane: combat
+ priority: low
+-status: backlog
++status: review
+ owner: unclaimed
+ gate: automated
+ depends-on: []
+-evidence: []
+-updated: 2026-11-14
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -19,10 +19,10 @@ with tests for the formulas that are still missing.
+ 
+ ## Acceptance criteria
+ 
+-- [ ] Implemented formulas listed against their `docs/sources.md` reference
+-- [ ] Missing rules chosen explicitly: implement now, or record as out of scope
+-- [ ] Overflow, zero and maximum values covered by tests
+-- [ ] Leveling, death and stat caps rechecked after any change
++- [x] Implemented formulas listed against their `docs/sources.md` reference
++- [x] Missing rules chosen explicitly: implement now, or record as out of scope
++- [x] Overflow, zero and maximum values covered by tests
++- [x] Leveling, death and stat caps rechecked after any change
+ 
+ ## Touch points
+ 
+@@ -32,3 +32,7 @@ with tests for the formulas that are still missing.
+ ## Notes
+ 
+ - Keep the scope pre-renewal; do not drift into renewal formulas.
++
++## Overdracht 20 november 2026
++
++Bestaande formulebronnen en expliciete afwijkingen blijven docs/sources.md; nieuwe 21-job-grensmatrix en bestaande rules/gameplay/content/death/stat-cap tests PASS. Scope is de huidige gedocumenteerde pre-renewal subset, niet volledige rAthena-pariteit.
+diff --git a/board/cards/CNT-010-job-progression.md b/board/cards/CNT-010-job-progression.md
+index fea171055ae186f5b92874765793d8499e397775..95ef7771c45e2ade5ebedbfba8255539679f9918 100644
+--- a/board/cards/CNT-010-job-progression.md
++++ b/board/cards/CNT-010-job-progression.md
+@@ -4,12 +4,12 @@ title: Novice-to-Knight job progression and change-job rules
+ milestone: M5
+ lane: content
+ priority: low
+-status: backlog
++status: review
+ owner: unclaimed
+ gate: automated
+ depends-on: []
+-evidence: []
+-updated: 2026-11-15
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -19,10 +19,10 @@ up to base level 99.
+ 
+ ## Acceptance criteria
+ 
+-- [ ] Change-job requirements written down before implementation
+-- [ ] Job-specific stats and skill points implemented or listed as deferred
++- [x] Change-job requirements written down before implementation
++- [x] Job-specific stats and skill points implemented or listed as deferred
+ - [x] Save format extended without breaking existing saves (v5 with weapon_atk and armor_def, backwards-compatible with v2..v4 in TASK-05)
+-- [ ] Progress page updated with what is playable
++- [x] Progress page updated with what is playable
+ 
+ ## Touch points
+ 
+@@ -33,3 +33,7 @@ up to base level 99.
+ 
+ - This is the largest open content item; split it into cards rather than one large change.
+ - 2026-11-15: Save format v5 implemented in TASK-05 (adds equipped weapon ATK and armour DEF; loads v2-v4 cleanly). Job mechanics (TASK-06 / TASK-07) remain open in backlog.
++
++## Overdracht 20 november 2026
++
++Bestaande WP-A01..A05-eisen: Novice JLv10 → Swordman; Swordman JLv40+ → Knight; JLv reset1, basestats/equipment en eerdere skills behouden. Skills zijn automatisch; vrije skillpuntenboom en volledige artwork/wereldinrichting zijn deferred Track B. Host-soak+save/load PASS; echte spelerroute op apparaat niet geclaimd.
+diff --git a/board/cards/CNT-011-second-region.md b/board/cards/CNT-011-second-region.md
+index 6d7fb14f9c714434e1ea089811004a4173b58eec..351c4869c82901e70c6a8233e7e6c279711192f8 100644
+--- a/board/cards/CNT-011-second-region.md
++++ b/board/cards/CNT-011-second-region.md
+@@ -4,12 +4,13 @@ title: Add a second map region beyond the three-map slice
+ milestone: M5
+ lane: content
+ priority: low
+-status: backlog
++status: blocked
+ owner: unclaimed
+ gate: automated
+ depends-on: [CNT-010]
+-evidence: []
+-updated: 2026-11-15
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++blocked-by: verified owned second-region inputs and a declared region selection
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -33,3 +34,7 @@ content checks and travel tests that the slice already uses.
+ 
+ - Do not commit Gravity assets. The user supplies their own.
+ - 2026-11-15: TASK-04 expanded the default conversion slice to 14 maps around Prontera/Izlude (prt_fild01..prt_fild08, izlude, izlude_in, prt_church, prt_castle). Adding a second region outside the Prontera area remains backlog.
++
++## Overdracht 20 november 2026
++
++Tweede regio ontbreekt in de geverifieerde lokale invoerset. De huidige 14 kaarten zijn getest; een tweede stad/velden vragen eigen lawful clientinputs plus pinned rAthena en bidirectionele routes/soak. Dit is geen herstel van de reeds werkende 14-map-slice.
+diff --git a/board/cards/ENG-012-warp-sprite-yaw.md b/board/cards/ENG-012-warp-sprite-yaw.md
+index 8699f19f1c46925286c03b06c8d3a47fcce9653d..ba0170b6e3945efc49e40f36192b3f3eeb010af1 100644
+--- a/board/cards/ENG-012-warp-sprite-yaw.md
++++ b/board/cards/ENG-012-warp-sprite-yaw.md
+@@ -4,13 +4,14 @@ title: RSW yaw for decor, warp portal sprite and menu chrome
+ milestone: M6
+ lane: rendering
+ priority: normal
+-status: review
++status: blocked
+ owner: PR-42
+ gate: automated
+ depends-on: []
+ pr: 42
+-evidence: []
+-updated: 2026-11-14
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++blocked-by: current Miyoo memory and camera acceptance for the new scenery build
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -32,3 +33,7 @@ the client menu chrome and font.
+ ## Notes
+ 
+ - This card tracks an open PR; it does not gate the physical release checklist.
++
++## Overdracht 20 november 2026
++
++PR #42 is al gemerged; niet opnieuw implementeren/mergen. Actuele host/scenerylogs beschikbaar. Kaart blijft open omdat de huidige apparaat-RAM/cameraacceptatie niet bewezen is.
+diff --git a/board/cards/PKG-014-actions-checkout.md b/board/cards/PKG-014-actions-checkout.md
+index e2250c49fa792225d84b255107252ac87742635e..1bfa8cd4c6968c73419bad92a568651262d3304e 100644
+--- a/board/cards/PKG-014-actions-checkout.md
++++ b/board/cards/PKG-014-actions-checkout.md
+@@ -4,13 +4,13 @@ title: Merge the actions/checkout 4 to 7 dependency bump
+ milestone: none
+ lane: ci
+ priority: low
+-status: review
++status: done
+ owner: PR-40
+ gate: automated
+ depends-on: []
+ pr: 40
+-evidence: []
+-updated: 2026-11-14
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -19,9 +19,9 @@ Land PR #40 after confirming the three workflows still pass on the new action.
+ 
+ ## Acceptance criteria
+ 
+-- [ ] lint, host-tests and board checks green on the PR
+-- [ ] copilot-setup-steps still installs the host toolchain
+-- [ ] No behaviour change recorded beyond the version bump
++- [x] Original PR lint/test/copilot-setup-steps checks succeeded; current board checks pass locally
++- [x] copilot-setup-steps still installs the host toolchain
++- [x] No behaviour change recorded beyond the version bump
+ 
+ ## Touch points
+ 
+@@ -30,3 +30,7 @@ Land PR #40 after confirming the three workflows still pass on the new action.
+ ## Notes
+ 
+ - Keep the dependabot config in step so the next bump is one PR, not three.
++
++## Overdracht 20 november 2026
++
++PR #40 is al gemerged. Originele checkruns lint/test/copilot-setup-steps success (historical-checks.json); huidige boardtests slagen lokaal. Geen actuele Actions-PASS geclaimd.
+diff --git a/board/cards/QA-001-shop-transactions.md b/board/cards/QA-001-shop-transactions.md
+index 6f891f4cc8b769b877f7a88cecd2bb0c62f05640..c337ad6c199be41f299036e8d75a5fad1342f9ca 100644
+--- a/board/cards/QA-001-shop-transactions.md
++++ b/board/cards/QA-001-shop-transactions.md
+@@ -4,12 +4,13 @@ title: Measure shop transactions S01-S07 and record the result
+ milestone: M5
+ lane: evidence
+ priority: high
+-status: backlog
++status: blocked
+ owner: unclaimed
+ gate: automated
+ depends-on: [PKG-007, QA-017]
+-evidence: []
+-updated: 2026-11-15
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++blocked-by: named current package and reachable Miyoo; device phase remains deferred
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -51,3 +52,7 @@ pending assignment in `docs/execute-shop-yaw-results.md`.
+   regression test `59dec39`) and the device then dropped off the network before
+   the fix could be exercised. No shop numbers exist yet; see
+   `playtest-results/2026-11-13-expanded-harness/59dec39/SHOPS-BLOCKED.md`.
++
++## Overdracht 20 november 2026
++
++Hostshop- en contentcontroles PASS zijn aanvullend bewijs. Deze kaart vraagt echte apparaatmetingen; die zijn NIET uitgevoerd. Gebruik de benoemde actuele package en docs/device-harness-hardening.md; geen oude installed helper of herhaalde blinde startupretries.
+diff --git a/board/cards/QA-002-camera-angle-timings.md b/board/cards/QA-002-camera-angle-timings.md
+index 88ed7c6abe367fe73258181c0278171f8daae277..12bbcdb89f3c796654b40c73a9550a46ce1faa38 100644
+--- a/board/cards/QA-002-camera-angle-timings.md
++++ b/board/cards/QA-002-camera-angle-timings.md
+@@ -4,12 +4,13 @@ title: Record all eight camera-angle device timings
+ milestone: M1
+ lane: evidence
+ priority: normal
+-status: backlog
++status: blocked
+ owner: unclaimed
+ gate: automated
+ depends-on: [PKG-007, QA-017]
+-evidence: []
+-updated: 2026-11-15
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++blocked-by: named current package and reachable Miyoo; device phase remains deferred
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -49,3 +50,7 @@ measured number instead of an assumption.
+   correctly reports the copied cache chunk. Data:
+   `playtest-results/2026-11-13-expanded-harness/2ec179f/`. The `prontera` and
+   `prt_in` angles are still **NOT RUN**, so the card stays open.
++
++## Overdracht 20 november 2026
++
++Hostshop- en contentcontroles PASS zijn aanvullend bewijs. Deze kaart vraagt echte apparaatmetingen; die zijn NIET uitgevoerd. Gebruik de benoemde actuele package en docs/device-harness-hardening.md; geen oude installed helper of herhaalde blinde startupretries.
+diff --git a/board/cards/QA-003-map-object-audit.md b/board/cards/QA-003-map-object-audit.md
+index e915582b9a2d074944ebba0886dc93809fbd0e2d..12b6dcdf51dd05c14a46a9ed20a2f29b4d386cc2 100644
+--- a/board/cards/QA-003-map-object-audit.md
++++ b/board/cards/QA-003-map-object-audit.md
+@@ -4,12 +4,12 @@ title: Audit map objects for missing benches, trees and buildings
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: backlog
++status: review
+ owner: unclaimed
+ gate: automated
+ depends-on: [PKG-007, QA-017]
+-evidence: []
+-updated: 2026-11-14
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -19,10 +19,10 @@ wrong place, and record what is missing instead of leaving it silent.
+ 
+ ## Acceptance criteria
+ 
+-- [ ] Three viewpoints checked per map in the three-map slice
+-- [ ] Each missing or misplaced bench, tree or building listed with a screenshot or log reference
+-- [ ] Findings filed as defects rather than edited into the results as passes
+-- [ ] Comparison repeated after any scenery fix
++- [x] Three viewpoints checked per map in the three-map slice
++- [x] Each missing or misplaced bench, tree or building listed with a screenshot or log reference
++- [x] Findings filed as defects rather than edited into the results as passes
++- [x] Comparison repeated after any scenery fix
+ 
+ ## Touch points
+ 
+@@ -42,3 +42,7 @@ wrong place, and record what is missing instead of leaving it silent.
+ - Silent asset omissions block a release; a documented gap is acceptable evidence.
+ - The assignment asks for one results/fix PR covering QA-001, QA-002 and
+   QA-003. Claim them together under one owner if you run them as one pass.
++
++## Overdracht 20 november 2026
++
++Negen echte hostbeelden op vaste posities bekeken en na QA-030 herhaald. Hashes/logs staan in dit dossier; private beelden blijven lokaal. Bekende camera-billboardbeperking naar VIS-033; geen hele-kaart-objectvolledigheid of device-PASS.
+diff --git a/board/cards/QA-013-shared-host-basis.md b/board/cards/QA-013-shared-host-basis.md
+index 6c6ca3c65dd1f19e4904b1bb9065ad1731b743ac..ec2df22604e9aed5db7c6a6aee3e36af3b0fe079 100644
+--- a/board/cards/QA-013-shared-host-basis.md
++++ b/board/cards/QA-013-shared-host-basis.md
+@@ -4,13 +4,13 @@ title: Shared host test basis, evidence and S05 parser fix
+ milestone: M5
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: Perplexity
+-pr: 44
+ gate: automated
+ depends-on: []
+-evidence: []
+-updated: 2026-11-14
++pr: 44
++evidence: [playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -21,10 +21,10 @@ and the demonstrated S05 false-green regression.
+ 
+ ## Acceptance criteria
+ 
+-- [ ] `./build.sh test` green on the PR
+-- [ ] The S05 parser bug reproduced before the fix
+-- [ ] Evidence files included and readable without external assets
+-- [ ] The two shop cards (QA-001) can rely on this harness afterwards
++- [x] `./build.sh test` green on the PR
++- [x] The S05 parser bug reproduced before the fix
++- [x] Evidence files included and readable without external assets
++- [x] The two shop cards (QA-001) can rely on this harness afterwards
+ 
+ ## Touch points
+ 
+@@ -35,3 +35,7 @@ and the demonstrated S05 false-green regression.
+ - Merging this card's PR still does not by itself prove S01-S07 ran.
+ - The combined candidate supersedes the standalone PR41 delivery; do not
+   merge an older runner to start a new device round.
++
++## Overdracht 20 november 2026
++
++PR #44 is al gemerged. Historisch S05-fout/fixbewijs in docs/shared-host-reconciliation.md en 2537e74-dossier; actuele parser/harnesstests normaal/-O en directe hostcheck PASS. QA-001 blijft apparaatwerk.
+diff --git a/board/cards/QA-018-monster-scan-14-maps.md b/board/cards/QA-018-monster-scan-14-maps.md
+index 655c33b6173a8bdb209e15e5aaf12935b4ca4792..61777d6d4d7bbcc148c46a10093ccd4151e2cf2a 100644
+--- a/board/cards/QA-018-monster-scan-14-maps.md
++++ b/board/cards/QA-018-monster-scan-14-maps.md
+@@ -4,13 +4,13 @@ title: WP-B01a fourteen-map scanner regression coverage
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ claimed-at: 2026-11-19
+ depends-on: []
+-evidence: [playtest-results/2026-11-19-qa-018/RESULTS.md]
+-updated: 2026-11-19
++evidence: [playtest-results/2026-11-19-qa-018/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -35,3 +35,7 @@ Validate the existing 14-map monster scanner with synthetic stdlib-only fixtures
+ ## Notes
+ 
+ Owner dispatch/reservation: GitHub issue #87. Codex coordinates; no other active reservation for these paths found. New instructions read from main d48bb6969f89b4825537411124081ddfebc84938. No changes in the primary WSL/Windows repositories. A local model may propose tests; independent execution decides results. Full asset conversion and physical acceptance are NOT RUN in this test-only task.
++
++## Overdracht 20 november 2026
++
++Werkelijk gemerged in PR #88; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.
+diff --git a/board/cards/QA-019-batch-a.md b/board/cards/QA-019-batch-a.md
+index a0bae35d94ece116c0cab7ef997cffeaab4d4854..d3d9b706f7d7127e2848968f4100fd2d3e8b64fc 100644
+--- a/board/cards/QA-019-batch-a.md
++++ b/board/cards/QA-019-batch-a.md
+@@ -4,12 +4,12 @@ title: Deduplicate overlapping spawn paths
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md]
+-updated: 2026-11-19
++evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -27,3 +27,7 @@ Explicit batch assignment from Yoshi, package QA-019: Deduplicate overlapping sp
+ - tools/ro_mob_scan.py
+ - tools/test_mob_scan.py
+ - This card, generated BOARD.md and playtest-results/2026-11-19-batch-a/
++
++## Overdracht 20 november 2026
++
++Werkelijk gemerged in PR #90; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.
+diff --git a/board/cards/QA-020-batch-a.md b/board/cards/QA-020-batch-a.md
+index abc16841527fc6dbdfc9b299b23c44f282a29da2..c5c073ccb6382defe0aaa02f57c6c00bcf516a4a 100644
+--- a/board/cards/QA-020-batch-a.md
++++ b/board/cards/QA-020-batch-a.md
+@@ -4,12 +4,12 @@ title: Missing spawn inputs return BLOCKED
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md]
+-updated: 2026-11-19
++evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -27,3 +27,7 @@ Explicit batch assignment from Yoshi, package QA-020: Missing spawn inputs retur
+ - tools/ro_mob_scan.py
+ - tools/test_mob_scan.py
+ - This card, generated BOARD.md and playtest-results/2026-11-19-batch-a/
++
++## Overdracht 20 november 2026
++
++Werkelijk gemerged in PR #90; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.
+diff --git a/board/cards/QA-021-batch-a.md b/board/cards/QA-021-batch-a.md
+index 23870d65fd6c89ef19ba5b7284940bee7c275825..5a6c567344eee7dfc525f880191041693fe3a3c1 100644
+--- a/board/cards/QA-021-batch-a.md
++++ b/board/cards/QA-021-batch-a.md
+@@ -4,12 +4,12 @@ title: Reject conflicting or empty map selectors
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md]
+-updated: 2026-11-19
++evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -27,3 +27,7 @@ Explicit batch assignment from Yoshi, package QA-021: Reject conflicting or empt
+ - tools/ro_mob_scan.py
+ - tools/test_mob_scan.py
+ - This card, generated BOARD.md and playtest-results/2026-11-19-batch-a/
++
++## Overdracht 20 november 2026
++
++Werkelijk gemerged in PR #90; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.
+diff --git a/board/cards/QA-022-batch-a.md b/board/cards/QA-022-batch-a.md
+index 4dc5aa9eb9017a930fa960ed39223a835e2feab6..69dd4d221e087aa9590dab3ba6a1904ffe3ee718 100644
+--- a/board/cards/QA-022-batch-a.md
++++ b/board/cards/QA-022-batch-a.md
+@@ -4,12 +4,12 @@ title: Preserve hashes in quoted database names
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md]
+-updated: 2026-11-19
++evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -27,3 +27,7 @@ Explicit batch assignment from Yoshi, package QA-022: Preserve hashes in quoted
+ - tools/ro_mob_scan.py
+ - tools/test_mob_scan.py
+ - This card, generated BOARD.md and playtest-results/2026-11-19-batch-a/
++
++## Overdracht 20 november 2026
++
++Werkelijk gemerged in PR #90; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.
+diff --git a/board/cards/QA-023-batch-a.md b/board/cards/QA-023-batch-a.md
+index e6c3d84d398cc692942e098505d7cef0dce1681c..dd2e77d1c55eb26208006efedeecb55fdaf58215 100644
+--- a/board/cards/QA-023-batch-a.md
++++ b/board/cards/QA-023-batch-a.md
+@@ -4,12 +4,12 @@ title: Missing explicit mob database returns BLOCKED
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md]
+-updated: 2026-11-19
++evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -27,3 +27,7 @@ Explicit batch assignment from Yoshi, package QA-023: Missing explicit mob datab
+ - tools/ro_mob_scan.py
+ - tools/test_mob_scan.py
+ - This card, generated BOARD.md and playtest-results/2026-11-19-batch-a/
++
++## Overdracht 20 november 2026
++
++Werkelijk gemerged in PR #90; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.
+diff --git a/board/cards/QA-024-batch-b.md b/board/cards/QA-024-batch-b.md
+index 0838305a35bf259607bb7f85a97e1c1771072d41..746113aa0b529792d0e99f1cd8a25b030f99b6e0 100644
+--- a/board/cards/QA-024-batch-b.md
++++ b/board/cards/QA-024-batch-b.md
+@@ -4,12 +4,12 @@ title: Validate private-input manifest schema and byte sizes
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-19-batch-b/RESULTS.md]
+-updated: 2026-11-19
++evidence: [playtest-results/2026-11-19-batch-b/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -26,3 +26,7 @@ Explicit owner batch assignment, sequential package QA-024. Reservation issue #8
+ 
+ - tools/check_local_client_inputs.py, tools/test_local_client_inputs.py, tools/stage_local_client_inputs.py, tools/test_stage_local_client_inputs.py, tools/board.py, tools/test_board.py, board/README.md
+ - This card, generated BOARD.md and playtest-results/2026-11-19-batch-b/
++
++## Overdracht 20 november 2026
++
++Werkelijk gemerged in PR #91; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.
+diff --git a/board/cards/QA-025-batch-b.md b/board/cards/QA-025-batch-b.md
+index 6858b42aeb60a7876f27102fd76495a242eede43..46c35153a4d1b1b71c488029549647eaf223b068 100644
+--- a/board/cards/QA-025-batch-b.md
++++ b/board/cards/QA-025-batch-b.md
+@@ -4,12 +4,12 @@ title: Reject unsafe input paths and internal symlink parents
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-19-batch-b/RESULTS.md]
+-updated: 2026-11-19
++evidence: [playtest-results/2026-11-19-batch-b/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -26,3 +26,7 @@ Explicit owner batch assignment, sequential package QA-025. Reservation issue #8
+ 
+ - tools/check_local_client_inputs.py, tools/test_local_client_inputs.py, tools/stage_local_client_inputs.py, tools/test_stage_local_client_inputs.py, tools/board.py, tools/test_board.py, board/README.md
+ - This card, generated BOARD.md and playtest-results/2026-11-19-batch-b/
++
++## Overdracht 20 november 2026
++
++Werkelijk gemerged in PR #91; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.
+diff --git a/board/cards/QA-026-batch-b.md b/board/cards/QA-026-batch-b.md
+index eae744417ed1cdcadba7a898dd07d35ab7900c7c..3f958f7c0431e5d470af5a90c0b1cc9b11691850 100644
+--- a/board/cards/QA-026-batch-b.md
++++ b/board/cards/QA-026-batch-b.md
+@@ -4,12 +4,12 @@ title: Stream SHA-256 checks with bounded memory
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-19-batch-b/RESULTS.md]
+-updated: 2026-11-19
++evidence: [playtest-results/2026-11-19-batch-b/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -26,3 +26,7 @@ Explicit owner batch assignment, sequential package QA-026. Reservation issue #8
+ 
+ - tools/check_local_client_inputs.py, tools/test_local_client_inputs.py, tools/stage_local_client_inputs.py, tools/test_stage_local_client_inputs.py, tools/board.py, tools/test_board.py, board/README.md
+ - This card, generated BOARD.md and playtest-results/2026-11-19-batch-b/
++
++## Overdracht 20 november 2026
++
++Werkelijk gemerged in PR #91; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.
+diff --git a/board/cards/QA-027-batch-b.md b/board/cards/QA-027-batch-b.md
+index 7a472bb0d9841541b08a06d2a55b64558a41ddb9..d4a4568eab8d372d40f9a585b96765a0fe052b2f 100644
+--- a/board/cards/QA-027-batch-b.md
++++ b/board/cards/QA-027-batch-b.md
+@@ -4,12 +4,12 @@ title: Plan and stage verified local inputs without overwrites
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-19-batch-b/RESULTS.md]
+-updated: 2026-11-19
++evidence: [playtest-results/2026-11-19-batch-b/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -26,3 +26,7 @@ Explicit owner batch assignment, sequential package QA-027. Reservation issue #8
+ 
+ - tools/check_local_client_inputs.py, tools/test_local_client_inputs.py, tools/stage_local_client_inputs.py, tools/test_stage_local_client_inputs.py, tools/board.py, tools/test_board.py, board/README.md
+ - This card, generated BOARD.md and playtest-results/2026-11-19-batch-b/
++
++## Overdracht 20 november 2026
++
++Werkelijk gemerged in PR #91; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.
+diff --git a/board/cards/QA-028-batch-b.md b/board/cards/QA-028-batch-b.md
+index d75dfc897cc03bf428d6f74d6b1ffeb1416e69fa..c09dcff2802898d5bc2236cd6a590ea1b74a827e 100644
+--- a/board/cards/QA-028-batch-b.md
++++ b/board/cards/QA-028-batch-b.md
+@@ -4,12 +4,12 @@ title: Submit finished cards for review before done
+ milestone: M2
+ lane: evidence
+ priority: normal
+-status: review
++status: done
+ owner: codex
+ gate: automated
+ depends-on: []
+-evidence: [playtest-results/2026-11-19-batch-b/RESULTS.md]
+-updated: 2026-11-19
++evidence: [playtest-results/2026-11-19-batch-b/RESULTS.md, playtest-results/2026-11-20-host-closeout/RESULTS.md]
++updated: 2026-11-20
+ ---
+ 
+ ## Goal
+@@ -26,3 +26,7 @@ Explicit owner batch assignment, sequential package QA-028. Reservation issue #8
+ 
+ - tools/check_local_client_inputs.py, tools/test_local_client_inputs.py, tools/stage_local_client_inputs.py, tools/test_stage_local_client_inputs.py, tools/board.py, tools/test_board.py, board/README.md
+ - This card, generated BOARD.md and playtest-results/2026-11-19-batch-b/
++
++## Overdracht 20 november 2026
++
++Werkelijk gemerged in PR #91; bewijs van de eigen kaart blijft behouden. Geen apparaatacceptatie geïmpliceerd.
+diff --git a/build.sh b/build.sh
+index 6ea4849fce357b01d3498d1c5791e7008f68fefc..11d5e85561918a10990e9110a002c2258dfffb67 100755
+--- a/build.sh
++++ b/build.sh
+@@ -33,11 +33,17 @@ VERSION="${RO_VERSION:-$(git -c safe.directory='*' describe --always --dirty 2>/
+ find_font() {
+     if [ -n "${FONT:-}" ]; then echo "$FONT"; return; fi
+     for f in /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf \
++             /usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf \
+              /usr/share/fonts/liberation/LiberationSans-Regular.ttf \
+              /usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf; do
+         [ -f "$f" ] && { echo "$f"; return; }
+     done
+-    echo "no Liberation Sans font found; set FONT=" >&2
++    # fontconfig may supply a compatible installed face on distributions without Liberation.
++    if command -v fc-match >/dev/null 2>&1; then
++        f=$(fc-match -f '%{file}' 'Liberation Sans' 2>/dev/null || true)
++        [ -f "$f" ] && { echo "$f"; return; }
++    fi
++    echo "no usable system font found; set FONT=" >&2
+     return 1
+ }
+ 
+@@ -97,11 +103,15 @@ assets() {
+     # the game prints; FONT= overrides with any TTF, and without either source Liberation Sans is used.
+     if [ -n "${FONT:-}" ]; then
+         cp "$FONT" assets/fonts/ro_font.ttf
+-    elif [ -f data/raw/fonts/malgun.ttf ]; then
++    elif [ -f data/raw/fonts/malgun.ttf ] && python3 -c "import fontTools" 2>/dev/null; then
++        python3 tools/ro_font.py data/raw/fonts/malgun.ttf assets/fonts/ro_font.ttf
++    elif [ -f data/raw/fonts/malgun.ttf ] && command -v uv >/dev/null 2>&1; then
+         uv run --quiet --with fonttools python tools/ro_font.py data/raw/fonts/malgun.ttf assets/fonts/ro_font.ttf
+     else
+-        cp "$(find_font)" assets/fonts/ro_font.ttf
+-        echo "assets: no data/raw/fonts/malgun.ttf, using Liberation Sans"
++        local fallback_font
++        fallback_font=$(find_font)
++        cp "$fallback_font" assets/fonts/ro_font.ttf
++        printf 'assets: no usable Malgun subsetter/source; using %s (override with FONT=)\n' "$fallback_font"
+     fi
+     rm -f assets/fonts/LiberationSans-Regular.ttf   # the name the font had before tools/ro_font.py
+     # The Onion app icon is cosmetic: without uv or Pillow, stage without one instead of failing the
+@@ -130,7 +140,8 @@ test_() {
+     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_gameplay engine/core.c engine/ro_jobs.c engine/test_gameplay.c -lm
+     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_jobs engine/ro_jobs.c engine/test_jobs.c -lm
+     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_uiwin engine/core.c engine/ro_jobs.c engine/ui.c engine/test_ui_windows.c -lm
+-    (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_jobs && ./ro_uiwin)
++    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_rule_bounds engine/core.c engine/ro_jobs.c engine/test_rule_bounds.c -lm
++    (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_jobs && ./ro_uiwin && ./ro_rule_bounds)
+     python3 tools/test_mob_scan.py
+     python3 tools/test_save_dump.py
+     # the decor tests need numpy/pillow, which the CI's system python lacks
+diff --git a/docs/SAMENWERKING.md b/docs/SAMENWERKING.md
+index 8d066cc22e47c51192719381b69976df7037bdbf..8f729455fb77d79e7785c073d1828a143e5fba81 100644
+--- a/docs/SAMENWERKING.md
++++ b/docs/SAMENWERKING.md
+@@ -1,9 +1,15 @@
+ # SAMENWERKING — verplichte startpagina voor iedere AI
+ 
+-Status: voorstel totdat deze wijziging door Yoshi is gemerged. Na merge is de versie op `main` leidend.
++Status: actief op main sinds PR #83. De versie op main en zichtbare reserveringen/PR-heads zijn leidend.
+ 
+ Dit is het enige startpunt voor samenwerking op YoshKoz/ro-miyoo. Lees het bij elke nieuwe taak, na onderbreking en vóór publicatie opnieuw vanaf de actuele GitHub-main. Een oude lokale kopie of chat is niet voldoende. Registreer de gelezen main-SHA in je overdracht. Lees daarna AGENTS.md, docs/process.md en de relevante taakbron in board/cards/. BOARD.md is alleen de gegenereerde weergave.
+ 
++## Actuele overdracht — 20 november 2026
++
++**Lees nu [docs/OPENSTAAND.md](OPENSTAAND.md)**. Yoshi vroeg versneld af te ronden en over te dragen. Eerst [PR #94](https://github.com/YoshKoz/ro-miyoo/pull/94) op exact head `96b9e937a86812e4ba1ea3a92c721f7c06b2ebf2` afreviewen/testen; die PR blijft draft. Daarna PIPE-032, asset-/camerawerk en de benoemde apparaat-/Windows-punten volgens de overdracht. De bron- en teststanden vóór/na de laatste UI-wijziging zijn apart vastgelegd; niet alle eindcontroles zijn al uitgevoerd. PR #88/#90/#91 zijn gemerged. Nieuwe kandidaatkaarten zijn nog review.
++
++Opvolger: meld in [issue #92](https://github.com/YoshKoz/ro-miyoo/issues/92) wie de review/volgende kaart overneemt. Codex start na deze overdracht geen nieuwe implementatie. De bestaande afspraken hieronder blijven gelden; historische momentopnamen overrulen deze actuele overdracht niet.
++
+ ## 1. Eén expliciete eigenaar per taak én bestand
+ 
+ De Track A/B-bestandsdomeinen uit docs/workpackages-plan.md blijven de technische basis. Deze pagina bepaalt de coördinatie bij overlap en gedeelde bestanden; ze geeft geen toestemming om veiligheids- of projecteisen te omzeilen. Bij tegenstrijdige instructies: stop het betrokken werk en vraag Yoshi om een besluit. Kies niet zelf de ruimste bevoegdheid.
+@@ -87,4 +93,4 @@ Volgorde:
+ 5. Houd fysiek bewijs afzonderlijk en uitgesteld. Vermeld resterende apparaatrisico's; geen device-PASS uit hosttests.
+ 6. Na eigenaarreview de schone vervangende integratie-PR aftekenen; #81/#82 niet alsnog afzonderlijk mergen. Vergelijk uiteindelijke bronboom en expliciete private-inputvoorwaarden met het testbewijs. Geen fysieke/Windows/CI-goedkeuring claimen die niet is uitgevoerd.
+ 
+-Actuele uitvoerstand: zie issue #85 en de vervangende integratie-PR #86. #81/#82 zijn bewaard als vervangen voorstellen; hun conflicten waren opgelost, maar hun oude historie bevat uitgesloten clientinputs. De nieuwe integratiecommit is rechtstreeks op main gebaseerd, zonder die historie als ouder. Geen main-merge uitgevoerd. Lees de actuele taakregistratie/heads in plaats van op deze momentopname te vertrouwen.
++Historische uitvoerstand (vervangen door de actuele overdracht bovenaan): zie issue #85 en de vervangende integratie-PR #86. #81/#82 zijn bewaard als vervangen voorstellen; hun conflicten waren opgelost, maar hun oude historie bevat uitgesloten clientinputs. De nieuwe integratiecommit is rechtstreeks op main gebaseerd, zonder die historie als ouder. Geen main-merge uitgevoerd. Lees de actuele taakregistratie/heads in plaats van op deze momentopname te vertrouwen.
+diff --git a/docs/progress.md b/docs/progress.md
+index fd1f65137633858620501a1ec35e9c5be818d2a2..0a8791e77445a86472986aa1973d56e6086931ba 100644
+--- a/docs/progress.md
++++ b/docs/progress.md
+@@ -1,6 +1,14 @@
+ # Progress
+ 
+-## Current status — 2026-11-13
++## Actuele stand — 20 november 2026
++
++De huidige 14-map-slice is op Linux/WSL getest. PR #88/#90/#91 zijn gemerged. De hostafrondingskandidaat bij issue #92 bevat aanvullende grens-, offline-font- en screenshotreparaties plus Status-jobbonussen. Die kandidaat blijft **in review**: na de laatste UI-wijziging zijn beide strikte standaardsuites PASS; de volledige SDL/golden ronde moet op die eindhead worden herhaald.
++
++Novice → Swordman (JLv10) → Knight (JLv40+) en save/load zijn hostgetest. De huidige skills volgen automatisch job/joblevel; een vrije skillboom en complete class-art/wereldinrichting zijn aparte backlog. Realtime mapfades blijven actief; alleen still captures slaan de presentatieovergang over. Zie de actuele GitHub-PR bij issue #92 en [OPENSTAAND.md](OPENSTAAND.md) voor de opvolger.
++
++Huidige Miyoo-, Windows/MSYS2- en GitHub-Actions-acceptatie zijn niet uit deze hostresultaten afgeleid. De onderstaande stand uit 2026-11-13 is historische context.
++
++## Historische stand — 2026-11-13
+ 
+ The game has a working Prontera and field slice with combat, drops, shops, stats, saving, menus and audio support. Full job progression and broader content are unfinished.
+ 
+diff --git a/docs/sources.md b/docs/sources.md
+index 1d5fd5773052d323f5523475fc5b6fd340480143..8da1c397f109ff00ad493eba76db0613c0bc91fe 100644
+--- a/docs/sources.md
++++ b/docs/sources.md
+@@ -94,3 +94,9 @@ comments refer to roBrowser. Exact source links and revisions still need to be a
+   Found by dumping a record; 570 models parse and match the manifest. Not independently confirmed beyond this map.
+ - RSW -> GAT cell: `gat_x = gnd_w + x/5`, `gat_y = gnd_h - z/5`. Verified: of the 8 sign/axis-order variants only this
+   one puts tree centres on dark lightmap cells (mean luminance 165 vs 226 map-wide).
++
++## Host closure scope — 20 November 2026 (CBT-009)
++
++The pinned references above remain the source ledger; this pass does not claim a fresh independent upstream audit. Current coverage: EXP/HP/SP/ATK/HIT/FLEE/DEF/crit and damage in `test_gameplay.c:rules_tests`; class HP/SP/bonuses in `test_jobs.c`; skill/equipment/size/ASPD/weight and 2-2 paths in gameplay/regression suites; leveling and Novice→Knight/save soak in gameplay; death/respawn and travel in `test_content.c`; caps and 21-job endpoint/buff matrix in new `test_rule_bounds.c` (504 states, 3,087 checks). Zero/maximum legal gameplay inputs are covered, not arbitrary hostile INT_MAX attributes outside the validated save domain.
++
++Explicit deviations/deferred scope: no death EXP penalty in this offline game (content A03 tests preservation); only level-1 elemental table; no monster active-cast/assist system; starting stats and pathfinding are this game's; current skills auto-scale rather than a player-allocated skill tree. These are not silently described as full rAthena parity. Physical balance/feel remains owner testing.
+diff --git a/engine/main.c b/engine/main.c
+index 0ab53fe9b497ecfb11cced4b37c51c8aa54b5199..004ca63333b519398f37cef962604b0ec3815225 100644
+--- a/engine/main.c
++++ b/engine/main.c
+@@ -438,6 +438,7 @@ int main(int argc, char **argv) {
+                 }
+             }
+             ro_render_frame(r, &world);
++            ro_render_finish_transition(r);
+             ro_render_frame(r, &world);
+             ro_ui_draw(&ui, &world, r);   /* a screenshot shows what the player sees, an open panel included */
+             int ok = write_shot(shot_path, ro_render_pixels(r));
+diff --git a/engine/render.c b/engine/render.c
+index d5a7c1bb5f43e965fbfaf2ea1d6d4a8f3e37898a..c0d4eadc3fec100ff295b9591d15be423062dd30 100644
+--- a/engine/render.c
++++ b/engine/render.c
+@@ -845,6 +845,10 @@ static void tiles_rotated(RoRenderer *r, const RoWorld *w, const Cam *c, SgSurf
+         }
+ }
+ 
++void ro_render_finish_transition(RoRenderer *r) {
++    if (r) r->fade_start = (double)SDL_GetTicks64() - FADE_MS;
++}
++
+ void ro_render_frame(RoRenderer *r, const RoWorld *w)
+ {
+     if (w->map_gen != r->map_gen || strcmp(w->map.name, r->map_name) != 0) {
+diff --git a/engine/render.h b/engine/render.h
+index e0cffc8600b196bd9da7a78d6ece5cb0536609c9..091aba483499fab8dc228e1ed81cd9f038c04105 100644
+--- a/engine/render.h
++++ b/engine/render.h
+@@ -13,6 +13,9 @@ RoRenderer *ro_render_alloc(void);
+ int  ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir, const char *map_path);
+ void ro_render_free(RoRenderer *r);
+ void ro_render_frame(RoRenderer *r, const RoWorld *w);
++/* Still captures: call after the first scene frame to finish its presentation fade.
++ * Does not advance the simulation or change normal realtime transitions. */
++void ro_render_finish_transition(RoRenderer *r);
+ /* The finished frame: RO_SCREEN_W x RO_SCREEN_H RGB565, valid until ro_render_free. */
+ const uint16_t *ro_render_pixels(const RoRenderer *r);
+ /* Camera yaw in 45-degree steps (0..7). dir = +1 turns the view one step right, -1 left.
+diff --git a/engine/test_ui_windows.c b/engine/test_ui_windows.c
+index e752ab457235518e6a1b453effea12e264ec901b..d6921bab9c70ce4d62db3549837f73ac164517e4 100644
+--- a/engine/test_ui_windows.c
++++ b/engine/test_ui_windows.c
+@@ -1,6 +1,6 @@
+ /* SDL-free tests for the in-game windows: the Items tab's equipped rows (equip / take off), the job-change
+  * confirmation, and the Kafra storage window. ui.c's drawing goes through the render API, so this file provides
+- * no-op drawing stubs and only exercises ro_ui_update(); the pixels are covered by build.sh ui (golden frames) and
++ * captured drawing stubs and exercises ro_ui_update() plus Status text; the pixels are covered by build.sh ui (golden frames) and
+  * tools/hostcheck.sh.
+  *
+  * Run as part of build.sh test. */
+@@ -10,9 +10,17 @@
+ #include "core.h"
+ #include "ui.h"
+ 
+-/* ---- drawing stubs (the window logic never draws) ---- */
++/* ---- captured drawing calls, without SDL ---- */
++static char drawn[128][128];
++static int drawn_count;
++static int text_count(const char *text) {
++    int count=0;
++    for(int i=0;i<drawn_count;i++) if(strcmp(drawn[i],text)==0) count++;
++    return count;
++}
+ void ro_draw_text(RoRenderer *r, const char *s, int x, int y, int cr, int cg, int cb) {
+-    (void)r; (void)s; (void)x; (void)y; (void)cr; (void)cg; (void)cb;
++    (void)r; (void)x; (void)y; (void)cr; (void)cg; (void)cb;
++    if(drawn_count<128) snprintf(drawn[drawn_count++],sizeof drawn[0],"%s",s);
+ }
+ int ro_text_width(RoRenderer *r, const char *s) { (void)r; return s ? (int)strlen(s) * 6 : 0; }
+ void ro_draw_rect(RoRenderer *r, int x, int y, int w, int h, int cr, int cg, int cb, int alpha32) {
+@@ -153,6 +161,23 @@ int main(void) {
+     CHECK(ui.mode == RO_UI_NONE, "B closes the storage window");
+     (void)potions;
+ 
++    /* WP-B03: raw base stats plus the pinned Swordman JLv50 bonuses. */
++    w.player.job_id=RO_JOB_SWORDMAN; w.player.job_level=50;
++    w.player.str=w.player.agi=w.player.vit=w.player.int_=w.player.dex=w.player.luk=10;
++    ro_recalc_stats(&w.player);
++    ui.mode=RO_UI_MENU; ui.tab=RO_TAB_STATUS; ui.sel=0;
++    RoPlayer before_draw=w.player;
++    drawn_count=0; ro_ui_draw(&ui,&w,(RoRenderer *)&ui);
++    CHECK(text_count("10 (+7)")==1,"status shows Swordman STR job bonus +7");
++    CHECK(text_count("10 (+2)")==2,"status shows AGI and LUK job bonus +2");
++    CHECK(text_count("10 (+4)")==1,"status shows VIT job bonus +4");
++    CHECK(text_count("10 (+3)")==1,"status shows DEX job bonus +3");
++    CHECK(text_count("10")==1,"zero INT bonus keeps the plain base value");
++    CHECK(memcmp(&before_draw,&w.player,sizeof before_draw)==0,"drawing bonuses never reapplies them to player stats");
++    w.player.job_id=RO_JOB_NOVICE; w.player.job_level=10; ro_recalc_stats(&w.player);
++    drawn_count=0; ro_ui_draw(&ui,&w,(RoRenderer *)&ui);
++    CHECK(text_count("10")==6,"Novice keeps all six original plain stat values");
++
+     ro_world_free(&w);
+     remove(MAP);
+     if (fails) { printf("%d FAILURES\n", fails); return 1; }
+diff --git a/engine/ui.c b/engine/ui.c
+index 498896a98fd0fd77fa9408a10f7f8d63a3f449f1..1d727a51af40e77e819136cab1d544dacddf89c9 100644
+--- a/engine/ui.c
++++ b/engine/ui.c
+@@ -355,6 +355,8 @@ static void status_effects_line(const RoWorld *w, char *out, size_t n) {
+ 
+ static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+     const RoPlayer *p = &w->player;
++    RoJobStatBonus jb=ro_job_bonus_stats((RoJobId)p->job_id,p->job_level);
++    const int job_bonus[6]={jb.str,jb.agi,jb.vit,jb.intel,jb.dex,jb.luk};
+     char line[128];
+     for (int i = 0; i < 6; i++) {
+         int y = PY + 56 + i * ROW_H;
+@@ -362,12 +364,13 @@ static void draw_status(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
+         int v = ro_stat(p, i);
+         snprintf(line, sizeof line, "%s", STAT_NAMES[i]);
+         ro_draw_text(r, line, PX + 20, y + 4, 30, 34, 50);
+-        snprintf(line, sizeof line, "%d", v);
++        if (job_bonus[i]) snprintf(line, sizeof line, "%d (+%d)", v, job_bonus[i]);
++        else snprintf(line, sizeof line, "%d", v);
+         ro_draw_text(r, line, PX + 80, y + 4, 30, 34, 50);
+         if (v < RO_MAX_STAT) {
+             int cost = ro_stat_cost(v), ok = p->status_points >= cost;
+             snprintf(line, sizeof line, "+  (%d)", cost);
+-            ro_draw_text(r, line, PX + 120, y + 4, ok ? 30 : 150, ok ? 110 : 150, ok ? 40 : 160);
++            ro_draw_text(r, line, PX + (job_bonus[i] ? 180 : 120), y + 4, ok ? 30 : 150, ok ? 110 : 150, ok ? 40 : 160);
+         }
+     }
+     int x = PX + 260, y = PY + 60;
+diff --git a/tools/hostcheck.sh b/tools/hostcheck.sh
+index b1c30ee2ef7d8576f5cc8c6ee527a301f887ab00..7427eb565989341fc0bdb9bce3c5d77f8d09c9e2 100644
+--- a/tools/hostcheck.sh
++++ b/tools/hostcheck.sh
+@@ -102,4 +102,5 @@ python3 tools/gen_host_fixtures.py "$hold_dir/assets"
+ hold_rc=0
+ (cd "$hold_dir" && timeout 60 "$out/ro_input_hold") > "$hold_dir/run.log" 2>&1 || hold_rc=$?
+ python3 tools/check_input_hold.py "$hold_dir" "$hold_rc"
++python3 tools/test_shot_transition.py
+ printf 'Host integration and all negative cases passed. Evidence: %s\n' "$out"

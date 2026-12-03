@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT="$HOME/miyoo-realdata-agent-runs"
+mkdir -p "$ROOT"
+if [[ "${1:-}" == --dry-run ]]; then
+  exec python3 -u "$HERE/runner.py" --dry-run
+fi
+LOG="$ROOT/atlas-marathon-launcher-$(date -u +%Y%m%d-%H%M%S)-$$.log"
+nohup python3 -u "$HERE/runner.py" "$@" >"$LOG" 2>&1 </dev/null &
+PID=$!
+sleep 1
+if ! kill -0 "$PID" 2>/dev/null; then
+  echo "START_FAILED LOG=$LOG"
+  tail -n 40 "$LOG"
+  exit 3
+fi
+printf 'ATLAS_STARTED PID=%s\n' "$PID"
+printf 'ATLAS_LOG=%s\n' "$LOG"
+printf 'MONITOR=tail -n 80 -f %q\n' "$LOG"
+echo 'G14: bounded audit + up to 4 Swift/Inkling tool modules. Only GREEN + reviewer negative-control PASS + host suite allow a NORMAL NONFORCE MAIN PUSH. No PR/Codex.'

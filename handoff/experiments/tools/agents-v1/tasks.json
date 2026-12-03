@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "QA-MONSTERS",
+      "type": "checks",
+      "description": "Existing monster audit unit tests only; not full CDX-05 acceptance",
+      "tests": [
+        [
+          "python3",
+          "tools/test_ro_monster_audit.py"
+        ]
+      ]
+    },
+    {
+      "id": "QA-YAW16",
+      "type": "checks",
+      "description": "Existing 16-yaw unit tests only; not 25-map visual acceptance",
+      "tests": [
+        [
+          "python3",
+          "tools/test_decor_view_matrix.py"
+        ]
+      ]
+    },
+    {
+      "id": "QA-QUESTS",
+      "type": "checks",
+      "description": "Real .rnpc quests with candidate-01; not full M1 E2E",
+      "needs_assets": true,
+      "tests": [
+        [
+          "bash",
+          "build.sh",
+          "quests",
+          "{assets}"
+        ]
+      ]
+    },
+    {
+      "id": "CDX-03A-TEST",
+      "type": "code",
+      "description": "One missing Prontera inventory/save-reload regression assertion, no duplicate CDX-06 checks",
+      "allowed": [
+        "engine/test_quests.c"
+      ],
+      "goal": "Read existing test_quests.c, especially run_real_quests and existing inventory/reload assertions. Add ONE genuinely missing regression CHECK for inventory consistency or another concrete Prontera state invariant after cold save/reload. Only within engine/test_quests.c. Do not remove any existing assertions, change production code, or duplicate a preexisting check. If no such safe assertion fits, return BLOCKED with an exact reason.",
+      "needs_assets": true,
+      "tests": [
+        [
+          "bash",
+          "build.sh",
+          "quests",
+          "{assets}"
+        ],
+        [
+          "bash",
+          "build.sh",
+          "test"
+        ]
+      ],
+      "requires_new_check": true
+    }
+  ]
+}

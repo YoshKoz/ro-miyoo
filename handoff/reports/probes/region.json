@@ -1,0 +1,256 @@
+{
+  "maps": [
+    "gef_fild01",
+    "gef_fild02",
+    "izlude",
+    "izlude_in",
+    "mjolnir_09",
+    "mjolnir_10",
+    "mjolnir_11",
+    "moc_fild01",
+    "prontera",
+    "prt_castle",
+    "prt_church",
+    "prt_fild00",
+    "prt_fild01",
+    "prt_fild02",
+    "prt_fild03",
+    "prt_fild04",
+    "prt_fild05",
+    "prt_fild06",
+    "prt_fild07",
+    "prt_fild08",
+    "prt_fild09",
+    "prt_gld",
+    "prt_in",
+    "prt_maze01",
+    "prt_monk"
+  ],
+  "start": "prontera",
+  "checks": {
+    "files": {
+      "verdict": "PASS",
+      "failures": []
+    },
+    "warps": {
+      "verdict": "PASS",
+      "failures": []
+    },
+    "reach": {
+      "verdict": "PASS",
+      "failures": []
+    },
+    "return": {
+      "verdict": "PASS",
+      "failures": []
+    },
+    "catalog": {
+      "verdict": "PASS",
+      "failures": []
+    }
+  },
+  "verdict": "PASS",
+  "gaps": [
+    "gef_fild01 16,297 -> gef_fild09 368,32860",
+    "gef_fild01 69,382 -> gef_fild03 66,33147",
+    "gef_fild02 266,381 -> prt_fild10 227,33064",
+    "gef_fild02 14,321 -> gef_fild03 379,32845",
+    "gef_fild02 16,124 -> gef_fild03 379,33045",
+    "izlude 125,42 -> iz_ac01 99,32797",
+    "izlude 130,42 -> iz_ac01 99,32797",
+    "mjolnir_09 194,32 -> mjolnir_08 185,32799",
+    "mjolnir_10 15,141 -> mjolnir_08 366,33025",
+    "mjolnir_10 235,18 -> mjolnir_05 235,32787",
+    "moc_fild01 101,383 -> moc_fild20 210,33110",
+    "moc_fild01 301,383 -> moc_fild02 77,33106",
+    "moc_fild01 321,383 -> moc_fild02 77,33106",
+    "moc_fild01 341,383 -> moc_fild02 77,33106",
+    "moc_fild01 379,237 -> pay_fild04 20,32933",
+    "prt_fild00 159,16 -> mjolnir_07 156,32787",
+    "prt_fild00 18,270 -> gef_fild00 376,32908",
+    "prt_fild09 14,275 -> prt_fild10 336,32894",
+    "prt_fild09 14,260 -> prt_fild10 336,32894",
+    "prt_fild09 246,382 -> moc_fild20 209,33101",
+    "prt_fild09 95,380 -> moc_fild20 209,33101",
+    "prt_gld 129,254 -> prtg_cas01 99,32800",
+    "prt_gld 240,195 -> prtg_cas02 43,32997",
+    "prt_gld 153,178 -> prtg_cas03 168,32780",
+    "prt_gld 107,79 -> prtg_cas04 86,32781",
+    "prt_gld 212,79 -> prtg_cas05 17,33003",
+    "prt_maze01 85,25 -> prt_maze02 93,32788",
+    "prt_maze01 14,154 -> mjolnir_12 44,32789",
+    "prt_monk 192,127 -> monk_test 329,32818",
+    "prt_monk 245,193 -> monk_in 98,32798",
+    "prt_monk 245,162 -> monk_in 98,32951",
+    "izlude: renewal layout, 3 warps and 4 shops in the region converted, 7 warps and 4 shops in the pre-re catalog",
+    "izlude: 26 scripted NPCs not converted (#141)",
+    "izlude_in: 11 scripted NPCs not converted (#141)",
+    "mjolnir_09: 10 scripted NPCs not converted (#141)",
+    "mjolnir_10: 7 scripted NPCs not converted (#141)",
+    "mjolnir_11: 4 scripted NPCs not converted (#141)",
+    "prontera: 84 scripted NPCs not converted (#141)",
+    "prt_castle: 50 scripted NPCs not converted (#141)",
+    "prt_church: 31 scripted NPCs not converted (#141)",
+    "prt_fild00: 1 scripted NPCs not converted (#141)",
+    "prt_fild01: 1 scripted NPCs not converted (#141)",
+    "prt_fild02: 2 scripted NPCs not converted (#141)",
+    "prt_fild03: 1 scripted NPCs not converted (#141)",
+    "prt_fild05: 3 scripted NPCs not converted (#141)",
+    "prt_fild08: 2 scripted NPCs not converted (#141)",
+    "prt_gld: 21 scripted NPCs not converted (#141)",
+    "prt_in: 68 scripted NPCs not converted (#141)",
+    "prt_monk: 18 scripted NPCs not converted (#141)"
+  ],
+  "counts": {
+    "gef_fild01": {
+      "warps": 3,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "gef_fild02": {
+      "warps": 6,
+      "spawns": 12,
+      "npcs": 0,
+      "shops": 0
+    },
+    "izlude": {
+      "warps": 5,
+      "spawns": 1,
+      "npcs": 4,
+      "shops": 4
+    },
+    "izlude_in": {
+      "warps": 11,
+      "spawns": 0,
+      "npcs": 4,
+      "shops": 4
+    },
+    "mjolnir_09": {
+      "warps": 5,
+      "spawns": 16,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_10": {
+      "warps": 5,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "mjolnir_11": {
+      "warps": 2,
+      "spawns": 18,
+      "npcs": 0,
+      "shops": 0
+    },
+    "moc_fild01": {
+      "warps": 8,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prontera": {
+      "warps": 20,
+      "spawns": 1,
+      "npcs": 10,
+      "shops": 10
+    },
+    "prt_castle": {
+      "warps": 41,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_church": {
+      "warps": 7,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    },
+    "prt_fild00": {
+      "warps": 5,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild01": {
+      "warps": 8,
+      "spawns": 7,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild02": {
+      "warps": 6,
+      "spawns": 8,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild03": {
+      "warps": 2,
+      "spawns": 9,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild04": {
+      "warps": 6,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild05": {
+      "warps": 8,
+      "spawns": 7,
+      "npcs": 1,
+      "shops": 1
+    },
+    "prt_fild06": {
+      "warps": 2,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild07": {
+      "warps": 9,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild08": {
+      "warps": 6,
+      "spawns": 4,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_fild09": {
+      "warps": 8,
+      "spawns": 6,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_gld": {
+      "warps": 7,
+      "spawns": 0,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_in": {
+      "warps": 27,
+      "spawns": 0,
+      "npcs": 6,
+      "shops": 6
+    },
+    "prt_maze01": {
+      "warps": 62,
+      "spawns": 44,
+      "npcs": 0,
+      "shops": 0
+    },
+    "prt_monk": {
+      "warps": 4,
+      "spawns": 0,
+      "npcs": 1,
+      "shops": 1
+    }
+  }
+}

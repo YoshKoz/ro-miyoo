@@ -1,0 +1,303 @@
+diff --git a/engine/npcvm.c b/engine/npcvm.c
+index 5586a82f7340425de1178c4ca658b8aa315e5730..3150934b7a843a96e9307db2ce096aa48ff5deaa 100644
+--- a/engine/npcvm.c
++++ b/engine/npcvm.c
+@@ -3,6 +3,7 @@
+ #include "core.h"
+ #include "ro_jobs.h"
+ 
++#include <limits.h>
+ #include <stdarg.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -58,6 +59,7 @@ enum {
+     C_NPCSKILL, C_AREAMOBUSESKILL,
+     C_GETPARTYMEMBER, C_IS_PARTY_LEADER, C_IS_GUILD_LEADER, C_GETGUILDNAME, C_GETGUILDMASTER,
+     C_GETCASTLEDATA, C_SETCASTLEDATA, C_GETCASTLENAME, C_AGITCHECK, C_AGITCHECK2, C_OPENMAIL, C_DEBUGMES,
++    C_COPYARRAY,
+     C_COUNT
+ };
+ static const char *const CMD_NAMES[C_COUNT] = {
+@@ -89,6 +91,7 @@ static const char *const CMD_NAMES[C_COUNT] = {
+     "npcskill", "areamobuseskill",
+     "getpartymember", "is_party_leader", "is_guild_leader", "getguildname", "getguildmaster",
+     "getcastledata", "setcastledata", "getcastlename", "agitcheck", "agitcheck2", "openmail", "debugmes",
++    "copyarray",
+ };
+ 
+ struct RoNpcVm {
+@@ -656,6 +659,56 @@ static void delete_array_elems(RoNpcVm *vm, int scope, const char *name, int sta
+     vm->n_vars = k;
+ }
+ 
++typedef struct {
++    const char *name;
++    int scope, owner, start;
++} ArrayRef;
++
++static int array_range_contains(const Var *v, ArrayRef ref, int count) {
++    return v->idx >= ref.start && v->idx - ref.start < count &&
++           v->scope == ref.scope && v->owner == ref.owner && strcmp(v->name, ref.name) == 0;
++}
++
++static int copy_array_elems(RoNpcVm *vm, ArrayRef dst, ArrayRef src, int count) {
++    if (count <= 0 || src.start < 0 || dst.start < 0 ||
++        src.start == INT_MAX || dst.start == INT_MAX) return 1;
++    if (dst.scope == src.scope && dst.owner == src.owner && dst.start == src.start &&
++        strcmp(dst.name, src.name) == 0) return 1;
++
++    /* Keep highest index + 1 representable for getarraysize. */
++    if (count > INT_MAX - dst.start) count = INT_MAX - dst.start;
++    int src_count = count < INT_MAX - src.start ? count : INT_MAX - src.start;
++    int n_copy = 0, n_replace = 0;
++    for (int i = 0; i < vm->n_vars; i++) {
++        n_copy += array_range_contains(&vm->vars[i], src, src_count);
++        n_replace += array_range_contains(&vm->vars[i], dst, count);
++    }
++    if (vm->n_vars - n_replace + n_copy > VM_VARS) return 0;
++
++    /* Snapshot live source elements before removing the destination range.
++     * This handles overlap, clears missing entries, and bounds work by VM_VARS
++     * even if the script requests a huge range with only a few set elements. */
++    struct CopyElem { int offset; Val value; };
++    struct CopyElem *copy = n_copy ? malloc((size_t)n_copy * sizeof *copy) : NULL;
++    if (n_copy && !copy) return 0;
++    int copied = 0, kept = 0;
++    for (int i = 0; i < vm->n_vars; i++) {
++        const Var *v = &vm->vars[i];
++        if (array_range_contains(v, src, src_count))
++            copy[copied++] = (struct CopyElem){ v->idx - src.start, v->v };
++        if (!array_range_contains(v, dst, count)) vm->vars[kept++] = *v;
++    }
++    vm->n_vars = kept;
++    for (int i = 0; i < copied; i++) {
++        /* The caller checks the destination name, and the capacity check
++         * above accounts for every element that can be written. */
++        var_write_owner(vm, dst.scope, dst.owner, dst.name,
++                        dst.start + copy[i].offset, &copy[i].value);
++    }
++    free(copy);
++    return 1;
++}
++
+ static void open_input_menu(RoNpcVm *vm, int scope, const char *name, int idx, int has_min, int minv, int has_max, int maxv) {
+     int cand[6], nc = 0;
+     if (has_min && has_max && maxv >= minv) {
+@@ -1345,6 +1398,24 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+         }
+         return 1;
+     }
++    case C_COPYARRAY: {
++        /* Older RNPC files passed the three argument values, losing both references. */
++        if (argc != 7 || args[0].s || !args[1].s || args[3].s || !args[4].s)
++            return stop_unsupported(w, "copyarray requires compiled array references");
++        int dst_scope = args[0].i, src_scope = args[3].i;
++        const char *dst_name = args[1].str, *src_name = args[4].str;
++        size_t dst_len = strlen(dst_name), src_len = strlen(src_name);
++        if (dst_scope < 0 || dst_scope >= RO_VS_COUNT || src_scope < 0 || src_scope >= RO_VS_COUNT ||
++            dst_len == 0 || dst_len >= VM_NAME || src_len == 0 || src_len >= VM_NAME ||
++            (dst_name[dst_len - 1] == '$') != (src_name[src_len - 1] == '$'))
++            return stop_unsupported(w, "copyarray has invalid array references");
++        if (args[2].s || args[5].s || args[6].s) return 1;
++        ArrayRef dst = { dst_name, dst_scope, owner_of(vm, dst_scope), args[2].i };
++        ArrayRef src = { src_name, src_scope, owner_of(vm, src_scope), args[5].i };
++        if (!copy_array_elems(vm, dst, src, args[6].i))
++            return stop_unsupported(w, "copyarray exceeds available VM variable storage");
++        return 1;
++    }
+     case C_DELETEARRAY:
+         if (argc == 4 && args[1].s) {
+             int sc = ARGI(0);
+diff --git a/engine/test_npcvm.c b/engine/test_npcvm.c
+index 0e2b1c65f3b9518fc556d1c991c320f5558abad9..51f04f0356a17c0bc1e63b37a214e92e56c89086 100644
+--- a/engine/test_npcvm.c
++++ b/engine/test_npcvm.c
+@@ -228,8 +228,8 @@ int main(int argc, char **argv) {
+ 
+     /* Pre-renewal VM commands end-to-end (extmap: PreReProbe & InputNpc) */
+     {
+-        CHECK(ro_world_goto(&w, "extmap", 4, 8) == 1 && ro_vm_npc_count(w.vm) == 3,
+-              "extmap loads with PreReProbe, InputNpc, and Wave2Probe");
++        CHECK(ro_world_goto(&w, "extmap", 4, 8) == 1 && ro_vm_npc_count(w.vm) == 5,
++              "extmap loads all existing and array probe NPCs");
+         /* Equip a sword + card so getequipcardid/getequipcardcnt can be verified live */
+         RO_PL(&w)->equip_weapon = 1101;
+         RO_PL(&w)->card_weapon = 4001;
+@@ -281,6 +281,36 @@ int main(int argc, char **argv) {
+         CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "Wave2Probe returns to idle after close");
+     }
+ 
++    int arrays = ro_vm_npc_find(w.vm, "CopyArrayProbe");
++    CHECK(arrays >= 0 && ro_vm_start(&w, arrays, RO_EV_CLICK) == RO_VM_CLOSE,
++          "copyarray fixture reaches its close dialog");
++    CHECK(line_is(&w, 0, "num 20 30 idx 2"), "copyarray preserves scopes and evaluates a dynamic index once");
++    CHECK(line_is(&w, 1, "right 10 10 20 30"), "copyarray right overlap preserves original source values");
++    CHECK(line_is(&w, 2, "left 10 20 30 30"), "copyarray left overlap and self copy preserve values");
++    CHECK(line_is(&w, 3, "str one two three []") && line_is(&w, 4, "other two three"),
++          "copyarray copies strings in both directions and defaults an unset source");
++    CHECK(line_is(&w, 5, "unchanged 20 30"), "zero or negative count and negative indices are harmless");
++    CHECK(line_is(&w, 6, "edge 61 0 10 2147483647"),
++          "copyarray clamps the destination edge and clears a missing source at the index limit");
++    CHECK(line_is(&w, 7, "sparse 0 99"), "copyarray handles huge sparse ranges without per-index work");
++    ro_vm_resume(&w, 0);
++
++    int capacity = ro_vm_npc_find(w.vm, "CopyCapacityProbe");
++    CHECK(capacity >= 0 &&
++          ro_vm_perm_set(w.vm, RO_VS_CHAR, "copy_src", 0, 10, NULL) &&
++          ro_vm_perm_set(w.vm, RO_VS_CHAR, "copy_src", 1, 20, NULL) &&
++          ro_vm_perm_set(w.vm, RO_VS_CHAR, "copy_dst", 0, 99, NULL),
++          "copyarray capacity fixture initialized");
++    int fill = 0;
++    while (fill < 1024 && ro_vm_perm_set(w.vm, RO_VS_CHAR, "copy_fill", fill, 1, NULL))
++        fill++;
++    CHECK(fill > 0 && fill < 1024, "copyarray capacity fixture fills available variable slots");
++    if (capacity >= 0) ro_vm_start(&w, capacity, RO_EV_CLICK);
++    CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && strstr(ro_vm_line(w.vm, 0), "available VM variable storage") != NULL &&
++          ro_vm_get_int(w.vm, RO_VS_CHAR, "copy_dst", 0) == 99 &&
++          ro_vm_get_int(w.vm, RO_VS_CHAR, "copy_dst", 1) == 0,
++          "copyarray reports capacity exhaustion and preserves the whole destination");
++
+     ro_world_free(&w);
+     printf("%d/%d npcvm checks passed\n", checks - fails, checks);
+     return fails ? 1 : 0;
+diff --git a/tools/ro_npc.py b/tools/ro_npc.py
+index dc1ce44d35be799df65301a6bdeb2dafe656a3f7..e3e655277497767cf8d260f6426bbf605ba7d96b 100644
+--- a/tools/ro_npc.py
++++ b/tools/ro_npc.py
+@@ -88,6 +88,7 @@ VM_COMMANDS = {
+     "npcskill", "areamobuseskill",
+     "getpartymember", "is_party_leader", "is_guild_leader", "getguildname", "getguildmaster",
+     "getcastledata", "setcastledata", "getcastlename", "agitcheck", "agitcheck2", "openmail", "debugmes",
++    "copyarray",
+ }
+ # Handled here, they never reach the VM as a command.
+ COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",
+@@ -792,6 +793,8 @@ class Compiler:
+             return
+         if w not in self.local_funcs:
+             w = w.lower()
++        if w == "copyarray" and not statement:
++            raise CompileError(f"line {line}: copyarray used as a value")
+         paren = self.at("(")
+         if statement and paren:
+             # "cmd (a), b;" vs "cmd(a, b);": a parenthesised list only if the ')' ends the statement
+@@ -895,6 +898,26 @@ class Compiler:
+                 if lv[0] != "var":
+                     raise CompileError(f"line {line}: getarraysize needs a variable")
+                 self.c.op("ARRSIZE", ("H", self.c.s(lv[2])), ("B", lv[1]))
++        elif w == "copyarray":
++            dst = self.lvalue()
++            self.expect(",")
++            src = self.lvalue()
++            self.expect(",")
++            if dst[0] != "var" or src[0] != "var":
++                raise CompileError(f"line {line}: copyarray needs two variables")
++            if dst[2].endswith("$") != src[2].endswith("$"):
++                raise CompileError(f"line {line}: copyarray variable types must match")
++            for _, scope, name, idx in (dst, src):
++                if scope == VS_CHAR and self.env.constant(name) is not None:
++                    raise CompileError(f"line {line}: copyarray needs variables, got constant {name}")
++                self.c.op("PUSH_INT", ("i", scope))
++                self.c.op("PUSH_STR", ("H", self.c.s(name)))
++                if idx:
++                    self.emit_index(idx)
++                else:
++                    self.c.op("PUSH_INT", ("i", 0))
++            self.expr()
++            self.c.op("CMD", ("H", self.c.s(w)), ("B", 7))
+         elif w == "deletearray":
+             lv = self.lvalue()
+             if lv[0] != "var":
+diff --git a/tools/test_ro_npc.py b/tools/test_ro_npc.py
+index f19e8d281592fbe2ef76b17984c744b2bb56c242..a2c3e61155a7367a6d0d10543dae71b1b3c94673 100644
+--- a/tools/test_ro_npc.py
++++ b/tools/test_ro_npc.py
+@@ -18,7 +18,7 @@ import ro_npc  # noqa: E402
+ 
+ SCRIPT_CPP = "".join(f"\tBUILDIN_DEF({c},\"*\"),\n" for c in [
+     "mes", "next", "close", "close2", "select", "menu", "warp", "strcharinfo", "countitem", "getitem", "setarray",
+-    "getarraysize", "callfunc", "getarg", "return", "end", "goto", "guildopenstorage", "rand", "enablenpc", "disablenpc",
++    "getarraysize", "copyarray", "callfunc", "getarg", "return", "end", "goto", "guildopenstorage", "rand", "enablenpc", "disablenpc",
+     "checkquest", "setquest", "completequest", "close3", "basicskillcheck", "getbattleflag",
+     "disable_items", "enable_items", "getgmlevel", "getgroupid", "getpartnerid", "getd", "setd",
+     "donpcevent", "initnpctimer", "stopnpctimer", "startnpctimer", "getnpctimer", "deletearray",
+@@ -236,6 +236,47 @@ S_Helper:
+ \t@helped = 9;
+ \treturn;
+ }
++extmap,14,5,4\tscript\tCopyArrayProbe\t4_M_01,{
++\tsetarray .@nums[0], 10, 20, 30, 40;
++\t.@idx = 1;
++\tcopyarray @numbers[3], .@nums[.@idx++], 2;
++\tmes "num " + @numbers[3] + " " + @numbers[4] + " idx " + .@idx;
++\tcopyarray .@nums[1], .@nums[0], 3;
++\tmes "right " + .@nums[0] + " " + .@nums[1] + " " + .@nums[2] + " " + .@nums[3];
++\tcopyarray(.@nums[0], .@nums[1], 3);
++\tcopyarray .@nums, .@nums, 4;
++\tmes "left " + .@nums[0] + " " + .@nums[1] + " " + .@nums[2] + " " + .@nums[3];
++\tsetarray .@words$[0], "one", "two", "three";
++\tcopyarray .@words$[1], .@words$[0], 3;
++\t.@words$[0] = "changed";
++\t@strings$[4] = "stale";
++\tcopyarray @strings$[2], .@words$[2], 3;
++\tcopyarray .@words$[0], .@words$[1], 3;
++\tmes "str " + .@words$[0] + " " + .@words$[1] + " " + .@words$[2] + " [" + @strings$[4] + "]";
++\tmes "other " + @strings$[2] + " " + @strings$[3];
++\tcopyarray @numbers[3], .@nums[0], 0;
++\tcopyarray @numbers[3], .@nums[0], -2;
++\tcopyarray @numbers[3], .@nums[0], "999999999999999999999";
++\tcopyarray @numbers[3], .@nums[-1], 1;
++\tcopyarray @numbers[-1], .@nums[0], 5;
++\tcopyarray @numbers[3], .@nums[2147483647], 1;
++\tmes "unchanged " + @numbers[3] + " " + @numbers[4];
++\t.@high[2147483646] = 61;
++\tsetarray .@edge[0], 9, 8;
++\tcopyarray .@edge[0], .@high[2147483646], 2;
++\tcopyarray .@high[2147483646], .@nums[0], 3;
++\tmes "edge " + .@edge[0] + " " + .@edge[1] + " " + .@high[2147483646] + " " + getarraysize(.@high);
++\t.@sparse[2147483646] = 99;
++\t.@target[2] = 5;
++\tcopyarray .@target, .@sparse, 2147483647;
++\tmes "sparse " + .@target[2] + " " + .@target[2147483646];
++\tclose;
++}
++extmap,16,5,4\tscript\tCopyCapacityProbe\t4_M_01,{
++\tcopyarray copy_dst[0], copy_src[0], 2;
++\tmes "unexpected success";
++\tclose;
++}
+ function\tscript\tF_Double\t{
+ \treturn getarg(0) * 2;
+ }
+@@ -447,6 +488,31 @@ class Language(unittest.TestCase):
+         self.assertEqual(dict(env.unsup), {})
+         self.assertNotIn(ro_npc.OP["UNSUP"], code.b)
+ 
++    def test_copyarray_compiles_two_references_and_a_count(self):
++        code, env = self.compile('copyarray @Dst[4], .@Src[2], 3;')
++        self.assertEqual(dict(env.unsup), {})
++        op = ro_npc.OP
++        self.assertEqual(code.strs, ["@dst", ".@src", "copyarray"])
++        expected = b"".join((
++            struct.pack("<BiBHBi", op["PUSH_INT"], ro_npc.VS_TEMP, op["PUSH_STR"], 0, op["PUSH_INT"], 4),
++            struct.pack("<BiBHBi", op["PUSH_INT"], ro_npc.VS_LOCAL, op["PUSH_STR"], 1, op["PUSH_INT"], 2),
++            struct.pack("<BiBHB", op["PUSH_INT"], 3, op["CMD"], 2, 7),
++            bytes([op["POP"], op["END"]]),
++        ))
++        self.assertEqual(code.b, expected)
++
++    def test_copyarray_rejects_non_references_and_mixed_types(self):
++        for body in ('copyarray 1, .@a[0], 2;',
++                     'copyarray .@a[0], "text", 2;',
++                     'copyarray MaxHP, .@a[0], 2;',
++                     'copyarray .@a[0], Red_Potion, 2;',
++                     'copyarray .@a[0], .@text$[0], 2;',
++                     'copyarray .@a[0], .@b[0];',
++                     'copyarray .@a[0], .@b[0], 1, 2;',
++                     'mes copyarray(.@a[0], .@b[0], 1);'):
++            with self.subTest(body=body), self.assertRaises(ro_npc.CompileError):
++                self.compile(body)
++
+     def test_wave2_compiler_constructs(self):
+         src = (
+             'callsub s_Case; '

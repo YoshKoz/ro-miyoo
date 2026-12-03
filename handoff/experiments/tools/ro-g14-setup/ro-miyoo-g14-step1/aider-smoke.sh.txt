@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Does not edit any project source: asks Aider to summarize project gate from a disposable git clone.
+REPO="${RO_REPO:-$HOME/projects/ro-miyoo-roadmap}"
+BASE="${RO_STEP1_BASE:-$HOME/ro-g14-step1}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+[ -S "$BASE/run/ollama.sock" ] || { echo 'start gateway first'; exit 2; }
+[ -d "$REPO" ] || { echo 'repo missing'; exit 2; }
+[ -e "$BASE/aider-smoke" ] && { echo 'aider-smoke clone exists; preserve it, do not overwrite'; exit 2; }
+git clone --no-local "$REPO" "$BASE/aider-smoke"
+git -C "$BASE/aider-smoke" remote remove origin
+printf '%s\n' \
+ 'Read AGENTS.md and docs/toolchain-startup-recovery.md. Explain the current allowed PKG-007 host scope in three bullets. DO NOT modify any file or propose device/SSH tests.' \
+ > "$BASE/aider-smoke/step1-message.txt"
+COMMON=(--rm --network=none --userns=keep-id --user "$(id -u):$(id -g)" \
+  --cap-drop=ALL --security-opt=no-new-privileges --read-only \
+  --tmpfs /tmp:rw,nosuid,nodev,size=512m --pids-limit=128 -e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache \
+  -v "$BASE/aider-smoke:/work:rw" \
+  -v "$BASE/run:/run/llm:ro" \
+  -v "$HERE/model-settings.yml:/model-settings.yml:ro")
+podman run "${COMMON[@]}" -w /work -e OLLAMA_API_BASE=http://127.0.0.1:11434 \
+  ro-g14-aider:step1 '
+    set -euo pipefail
+    socat TCP-LISTEN:11434,bind=127.0.0.1,reuseaddr,fork UNIX-CONNECT:/run/llm/ollama.sock &
+    relay_pid=$!
+    trap "kill $relay_pid 2>/dev/null || true" EXIT
+    # Fail closed if loopback or the host gateway is not accessible; never enable networking to work around it.
+    for i in 1 2 3 4 5; do
+       if curl -fsS --max-time 3 http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+       sleep 1
+    done
+    curl -fsS --max-time 5 http://127.0.0.1:11434/api/tags >/dev/null
+    timeout --signal=TERM --kill-after=15s 15m aider \
+      --model ollama_chat/qwen2.5-coder:14b \
+      --config /dev/null --model-settings-file /model-settings.yml \
+      --yes-always --no-auto-commits --no-dirty-commits \
+      --no-auto-lint --no-auto-test --no-gitignore \
+      --edit-format diff --map-tokens 512 --no-stream \
+      --read AGENTS.md --read docs/toolchain-startup-recovery.md \
+      --message-file step1-message.txt
+'
+echo '=== Worktree status (must show NO tracked changes) ==='
+git -C "$BASE/aider-smoke" diff --stat
+if [ -n "$(git -C "$BASE/aider-smoke" diff --name-only)" ]; then echo 'FAIL: AI changed tracked files'; exit 6; fi
+printf 'PASS: no tracked files changed; verify output and GPU use manually before any real PKG-007 edit\n'

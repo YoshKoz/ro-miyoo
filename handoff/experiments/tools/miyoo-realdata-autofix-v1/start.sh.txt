@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Start asynchronous bounded workflow, as with previous v2 runner.
+set -Eeuo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+SOURCE="${1:?Usage: bash start.sh '/home/.../swift-20261130-132604-6376b2'}"
+ROOT="$HOME/miyoo-realdata-agent-runs"
+mkdir -p "$ROOT"
+LOG="$ROOT/autofix-launcher-$(date -u +%Y%m%d-%H%M%S)-$$.log"
+nohup bash "$HERE/run-all.sh" "$SOURCE" >"$LOG" 2>&1 </dev/null &
+PID=$!
+sleep 1
+if ! kill -0 "$PID" 2>/dev/null;then
+  echo "START_FAILED LOG=$LOG"
+  tail -n 35 "$LOG"
+  exit 3
+fi
+printf 'AUTOFIX_RUN_STARTED PID=%s\n' "$PID"
+printf 'AUTOFIX_LOG=%s\n' "$LOG"
+printf "Monitor: tail -f '%s'\n" "$LOG"
+echo 'No automatic GitHub operations; original candidate unchanged.'

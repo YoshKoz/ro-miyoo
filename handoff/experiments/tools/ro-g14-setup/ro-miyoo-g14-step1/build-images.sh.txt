@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if ! command -v podman >/dev/null; then echo 'Missing rootless Podman (stop)'; exit 2; fi
+if [ "$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null)" != true ]; then echo 'Podman must be rootless (stop)'; exit 2; fi
+HERE="$(cd "$(dirname "$0")" && pwd)"
+cd "$HERE"
+# These builds intentionally have network access to acquire reviewed dependencies.
+# Runtime containers below have --network=none.
+podman build --format docker -f Containerfile.aider -t ro-g14-aider:step1 .
+podman build --format docker -f Containerfile.verifier -t ro-g14-verifier:step1 .
+podman image inspect ro-g14-aider:step1 --format 'AIDER image {{.Id}}'
+podman image inspect ro-g14-verifier:step1 --format 'VERIFIER image {{.Id}}'

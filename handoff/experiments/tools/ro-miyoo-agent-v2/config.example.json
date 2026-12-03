@@ -1,0 +1,11 @@
+{
+  "ollama_host": "http://127.0.0.1:11434",
+  "coder_model": "SET_TO_YOUR_INSTALLED_CODER_TAG",
+  "reviewer_model": "",
+  "num_ctx": 16384,
+  "model_timeout_seconds": 240,
+  "tests": {
+    "build": {"argv": ["bash", "build.sh"], "timeout_seconds": 240},
+    "git-diff-check": {"argv": ["git", "diff", "--check"], "timeout_seconds": 30}
+  }
+}

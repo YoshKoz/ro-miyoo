@@ -1,0 +1,256 @@
+diff --git a/tools/ro_monster_audit.py b/tools/ro_monster_audit.py
+new file mode 100644
+index 0000000..db46924
+--- /dev/null
++++ b/tools/ro_monster_audit.py
+@@ -0,0 +1,250 @@
++"""tools/ro_monster_audit.py
++
++Binary reader functions for RO monster/item/sprite audit.
++
++This module provides low-level readers for the RMOB, RITM/RIT2, and RSPR
++binary formats. It is designed to be used by later audit tooling and does
++not perform CLI operations or tests.
++"""
++
++from __future__ import annotations
++
++import struct
++from pathlib import Path
++from typing import List, Tuple
++
++# ---------------------------------------------------------------------------
++# Constants
++# ---------------------------------------------------------------------------
++
++MOB_REC = 130
++ITEM_REC_V1 = 41
++ITEM_REC_V2 = 80
++
++MAGIC_MOB = b"RMOB"
++MAGIC_ITEM_V1 = b"RITM"
++MAGIC_ITEM_V2 = b"RIT2"
++MAGIC_SPR = b"RSPR"
++
++MAX_DROPS = 8
++MAX_MOB_DEFS = 65535
++MAX_ITEM_DEFS = 65535
++MAX_SPR_ACTIONS = 65535
++MAX_SPR_FRAMES = 65535
++
++
++# ---------------------------------------------------------------------------
++# Helpers
++# ---------------------------------------------------------------------------
++
++def _read_u16(data: bytes, offset: int) -> int:
++    return struct.unpack_from("<H", data, offset)[0]
++
++
++def _read_u32(data: bytes, offset: int) -> int:
++    return struct.unpack_from("<I", data, offset)[0]
++
++
++def _read_s16(data: bytes, offset: int) -> int:
++    return struct.unpack_from("<h", data, offset)[0]
++
++
++def _validate_magic(data: bytes, magic: bytes) -> None:
++    if len(data) < 4 or data[:4] != magic:
++        raise ValueError(f"Invalid magic: expected {magic!r}, got {data[:4]!r}")
++
++
++def _validate_exact_length(data: bytes, expected: int, label: str) -> None:
++    if len(data) != expected:
++        raise ValueError(
++            f"{label} length mismatch: expected {expected} bytes, got {len(data)}"
++        )
++
++
++def _read_nul_terminated_lower(data: bytes, offset: int, max_len: int) -> str:
++    end = data.find(b"\x00", offset)
++    if end == -1 or (end - offset) >= max_len:
++        raise ValueError(f"NUL terminator missing or string too long at offset {offset}")
++    raw = data[offset:end]
++    for byte in raw:
++        c = chr(byte)
++        if not ('a' <= c <= 'z' or '0' <= c <= '9' or c == '_'):
++            raise ValueError(f"Invalid character {c!r} at offset {offset}")
++    if not raw:
++        raise ValueError("Empty sprite name")
++    return raw.decode("ascii")
++
++# ---------------------------------------------------------------------------
++# read_mobs
++# ---------------------------------------------------------------------------
++
++def read_mobs(path: Path) -> List[Tuple[int, str, int, Tuple[Tuple[int, int], ...]]]:
++    """Read RMOB binary file and return list of (id, sprite, mode, drops).
++
++    Each drops entry is a tuple of (item_id, rate) pairs.
++    Duplicates and zero IDs are retained for later audit.
++    """
++    data = path.read_bytes()
++
++    _validate_magic(data, MAGIC_MOB)
++
++    if len(data) < 6:
++        raise ValueError("RMOB file too short: need at least 6 bytes for header")
++
++    n_mobs = _read_u16(data, 4)
++    if n_mobs < 1 or n_mobs > MAX_MOB_DEFS:
++        raise ValueError(f"Invalid mob count: {n_mobs}")
++
++    expected_len = 6 + n_mobs * MOB_REC
++    _validate_exact_length(data, expected_len, "RMOB")
++
++    mobs: List[Tuple[int, str, int, Tuple[Tuple[int, int], ...]]] = []
++
++    for i in range(n_mobs):
++        base = 6 + i * MOB_REC
++
++        mob_id = _read_u16(data, base)
++        # Retain zero IDs for audit; do not raise here.
++
++        # Sprite name: NUL-terminated, lower [a-z0-9_], starts at offset 26
++        sprite = _read_nul_terminated_lower(data, base + 26, 24)
++
++        # mode: u32 at offset 93
++        mode = _read_u32(data, base + 93)
++
++        # n_drops: u8 at offset 97
++        n_drops = data[base + 97]
++        if n_drops > MAX_DROPS:
++            raise ValueError(
++                f"Mob {mob_id} has {n_drops} drops, max allowed is {MAX_DROPS}"
++            )
++
++        drops: List[Tuple[int, int]] = []
++        for k in range(n_drops):
++            drop_base = base + 98 + k * 4
++            item_id = _read_u16(data, drop_base)
++            rate = _read_u16(data, drop_base + 2)
++            drops.append((item_id, rate))
++
++        mobs.append((mob_id, sprite, mode, tuple(drops)))
++
++    return mobs
++
++
++# ---------------------------------------------------------------------------
++# read_items
++# ---------------------------------------------------------------------------
++
++def read_items(path: Path) -> List[int]:
++    """Read RITM or RIT2 binary file and return list of item IDs.
++
++    Duplicates and zero IDs are retained for later audit.
++    """
++    data = path.read_bytes()
++
++    if len(data) < 6:
++        raise ValueError("Item file too short: need at least 6 bytes for header")
++
++    magic = data[:4]
++    if magic == MAGIC_ITEM_V1:
++        item_rec = ITEM_REC_V1
++    elif magic == MAGIC_ITEM_V2:
++        item_rec = ITEM_REC_V2
++    else:
++        raise ValueError(f"Invalid item magic: expected RITM or RIT2, got {magic!r}")
++
++    n_items = _read_u16(data, 4)
++    if n_items < 1 or n_items > MAX_ITEM_DEFS:
++        raise ValueError(f"Invalid item count: {n_items}")
++
++    expected_len = 6 + n_items * item_rec
++    _validate_exact_length(data, expected_len, "Item")
++
++    item_ids: List[int] = []
++    for i in range(n_items):
++        base = 6 + i * item_rec
++        item_id = _read_u16(data, base)
++        # Retain zero IDs and duplicates for audit.
++        item_ids.append(item_id)
++
++    return item_ids
++
++
++# ---------------------------------------------------------------------------
++# read_actions
++# ---------------------------------------------------------------------------
++
++def read_actions(
++    path: Path,
++) -> Tuple[Tuple[int, int], List[List[Tuple[int, int, int, int]]]]:
++    """Read RSPR binary file and return ((width, height), actions).
++
++    Each action is a list of (x, y, w, h) frame rectangles.
++    Zero-size frames are allowed if they lie within the atlas bounds.
++    """
++    data = path.read_bytes()
++
++    _validate_magic(data, MAGIC_SPR)
++
++    if len(data) < 10:
++        raise ValueError("RSPR file too short: need at least 10 bytes for header")
++
++    atlas_w = _read_u16(data, 4)
++    atlas_h = _read_u16(data, 6)
++    if atlas_w == 0 or atlas_h == 0:
++        raise ValueError(f"Invalid atlas dimensions: {atlas_w}x{atlas_h}")
++
++    n_actions = _read_u16(data, 8)
++    if n_actions <= 0 or n_actions > MAX_SPR_ACTIONS:
++        raise ValueError(f"Invalid action count: {n_actions}")
++
++    actions: List[List[Tuple[int, int, int, int]]] = []
++    pos = 10
++
++    for i in range(n_actions):
++        if len(data) - pos < 4:
++            raise ValueError(
++                f"Not enough data for action {i}: need 4 bytes, have {len(data) - pos}"
++            )
++
++        # delay = _read_u16(data, pos)  # not needed for audit
++        n_frames = _read_u16(data, pos + 2)
++        pos += 4
++
++        if n_frames > MAX_SPR_FRAMES:
++            raise ValueError(f"Action {i} has too many frames: {n_frames}")
++
++        if n_frames * 16 > len(data) - pos:
++            raise ValueError(
++                f"Not enough data for {n_frames} frames in action {i}: "
++                f"need {n_frames * 16} bytes, have {len(data) - pos}"
++            )
++
++        frames: List[Tuple[int, int, int, int]] = []
++        for k in range(n_frames):
++            q = pos
++            x = _read_u16(data, q)
++            y = _read_u16(data, q + 2)
++            w = _read_u16(data, q + 4)
++            h = _read_u16(data, q + 6)
++            # ox, oy, ax, ay are at q+8..q+14, not needed for audit
++
++            # Validate frame rect bounds: frame must lie inside the atlas.
++            # Zero-size frames (w=0 or h=0) are allowed if x,y are in bounds.
++            if x + w > atlas_w or y + h > atlas_h:
++                raise ValueError(
++                    f"Frame {k} in action {i} out of bounds: "
++                    f"({x},{y},{w},{h}) exceeds atlas {atlas_w}x{atlas_h}"
++                )
++
++            frames.append((x, y, w, h))
++            pos += 16
++
++        actions.append(frames)
++
++    if pos != len(data):
++        raise ValueError(
++            f"RSPR trailing data: expected end at {len(data)}, stopped at {pos}"
++        )
++
++    return (atlas_w, atlas_h), actions

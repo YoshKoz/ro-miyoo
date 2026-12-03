@@ -1,0 +1,286 @@
+diff --git a/engine/render.c b/engine/render.c
+index 229f6633a23c93d4f448e5205ffc90baea0c39c5..12137bd92999e34cd651a99575f069e56210de49 100644
+--- a/engine/render.c
++++ b/engine/render.c
+@@ -98,6 +98,50 @@ typedef struct {
+ enum { SPR_BODY, SPR_HEAD, SPR_COUNT };
+ static const char *SPR_FILES[SPR_COUNT] = { "novice_m_body", "novice_m_head" };
+ 
++/* Pre-renewal job body sprite stems (AG-NH-01 / N2): strictly one body sprite stays resident in r->spr[SPR_BODY]
++ * at a time, swapped in-place on job change with fallback along ro_job_spec(job)->base_job to novice_m_body. */
++static const char *const JOB_BODY_FILES[RO_JOB_COUNT] = {
++    [RO_JOB_NOVICE]         = "novice_m_body",
++    [RO_JOB_SWORDMAN]       = "swordman_m_body",
++    [RO_JOB_MAGE]           = "mage_m_body",
++    [RO_JOB_ARCHER]         = "archer_m_body",
++    [RO_JOB_ACOLYTE]        = "acolyte_m_body",
++    [RO_JOB_MERCHANT]       = "merchant_m_body",
++    [RO_JOB_THIEF]          = "thief_m_body",
++    [RO_JOB_KNIGHT]         = "knight_m_body",
++    [RO_JOB_WIZARD]         = "wizard_m_body",
++    [RO_JOB_HUNTER]         = "hunter_m_body",
++    [RO_JOB_PRIEST]         = "priest_m_body",
++    [RO_JOB_BLACKSMITH]     = "blacksmith_m_body",
++    [RO_JOB_ASSASSIN]       = "assassin_m_body",
++    [RO_JOB_CRUSADER]       = "crusader_m_body",
++    [RO_JOB_MONK]           = "monk_m_body",
++    [RO_JOB_SAGE]           = "sage_m_body",
++    [RO_JOB_ROGUE]          = "rogue_m_body",
++    [RO_JOB_ALCHEMIST]      = "alchemist_m_body",
++    [RO_JOB_BARD]           = "bard_m_body",
++    [RO_JOB_DANCER]         = "dancer_f_body",
++    [RO_JOB_SUPERNOVICE]    = "supernovice_m_body",
++    [RO_JOB_LORD_KNIGHT]    = "lord_knight_m_body",
++    [RO_JOB_HIGH_WIZARD]    = "high_wizard_m_body",
++    [RO_JOB_SNIPER]         = "sniper_m_body",
++    [RO_JOB_HIGH_PRIEST]    = "high_priest_m_body",
++    [RO_JOB_WHITESMITH]     = "whitesmith_m_body",
++    [RO_JOB_ASSASSIN_CROSS] = "assassin_cross_m_body",
++    [RO_JOB_PALADIN]        = "paladin_m_body",
++    [RO_JOB_CHAMPION]       = "champion_m_body",
++    [RO_JOB_PROFESSOR]      = "professor_m_body",
++    [RO_JOB_STALKER]        = "stalker_m_body",
++    [RO_JOB_CREATOR]        = "creator_m_body",
++    [RO_JOB_CLOWN]          = "clown_m_body",
++    [RO_JOB_GYPSY]          = "gypsy_f_body",
++    [RO_JOB_TAEKWON]        = "taekwon_m_body",
++    [RO_JOB_STAR_GLADIATOR] = "star_gladiator_m_body",
++    [RO_JOB_SOUL_LINKER]    = "soul_linker_m_body",
++    [RO_JOB_NINJA]          = "ninja_m_body",
++    [RO_JOB_GUNSLINGER]     = "gunslinger_m_body",
++};
++
+ /* A staged colour variant of one player part (novice_m_body_p3, ...). Loaded on first use and replaced when the
+  * player picks another, so eight palettes cost two extra atlases instead of sixteen on a 48 MB device. */
+ typedef struct { Spr spr; int pal; int state; } PalSpr;   /* state: 0 untried, 1 loaded, -1 not on the card */
+@@ -121,6 +165,9 @@ struct RoRenderer {
+     Spr spr[SPR_COUNT];
+     PalSpr var[SPR_COUNT];         /* colour variants, one per part, loaded on demand */
+     int have_spr;                  /* 1 = real player sprites loaded, 0 = procedural placeholder */
++    int body_job;                  /* RoJobId currently resolved into spr[SPR_BODY] */
++    char body_spr_name[32];        /* actual resident body sprite stem (e.g. "knight_m_body" or fallback) */
++    long body_loads;               /* white-box count of in-place job-body swaps */
+     int hud_on;                    /* 0 = draw the world without the gameplay HUD (select/create screens) */
+     Spr mspr[RO_MAX_MOB_DEFS];     /* per monster definition (ro_mon_def(i)->sprite); tex.px NULL = placeholder */
+     unsigned char mspr_bad[RO_MAX_MOB_DEFS];
+@@ -197,6 +244,43 @@ static int load_spr(Spr *s, const char *dir, const char *name) {
+     return 1;
+ }
+ 
++/* Swap r->spr[SPR_BODY] in-place to match the player's current job, walking base_job -> Novice on missing art.
++ * Keeps strictly one body sprite resident in RAM (0 MiB growth) and avoids redundant reloads on fallback hits. */
++static void ensure_job_body(RoRenderer *r, int job_id) {
++    if (!r->have_spr) return;
++    if (!ro_job_is_valid(job_id)) job_id = RO_JOB_NOVICE;
++    if (r->body_job == job_id) return;
++
++    int cur = job_id;
++    for (int hop = 0; hop < 8; hop++) {
++        const char *name = (cur >= 0 && cur < RO_JOB_COUNT && JOB_BODY_FILES[cur])
++                           ? JOB_BODY_FILES[cur] : SPR_FILES[SPR_BODY];
++        if (strcmp(name, r->body_spr_name) == 0) {
++            r->body_job = job_id;
++            return;
++        }
++        Spr next;
++        memset(&next, 0, sizeof next);
++        if (load_spr(&next, r->asset_dir, name)) {
++            spr_free(&r->spr[SPR_BODY]);
++            r->spr[SPR_BODY] = next;
++            snprintf(r->body_spr_name, sizeof r->body_spr_name, "%s", name);
++            r->body_job = job_id;
++            r->body_loads++;
++            /* Invalidate cached body palette so part_spr() reloads for the new class body. */
++            spr_free(&r->var[SPR_BODY].spr);
++            r->var[SPR_BODY].pal = 0;
++            r->var[SPR_BODY].state = 0;
++            return;
++        }
++        if (cur == RO_JOB_NOVICE) break;
++        int parent = (int)ro_job_spec((RoJobId)cur)->base_job;
++        if (!ro_job_is_valid(parent) || parent == cur) parent = RO_JOB_NOVICE;
++        cur = parent;
++    }
++    r->body_job = job_id;
++}
++
+ /* The sprite to draw for one player part: the base sheet, or the staged colour variant the save asks for.
+  * A variant that is not on the card falls back to the base and is not retried until the player picks another. */
+ static const Spr *part_spr(RoRenderer *r, int part, int pal) {
+@@ -206,8 +290,9 @@ static const Spr *part_spr(RoRenderer *r, int part, int pal) {
+     spr_free(&v->spr);
+     v->pal = pal;
+     v->state = 0;
++    const char *stem = (part == SPR_BODY && r->body_spr_name[0]) ? r->body_spr_name : SPR_FILES[part];
+     char name[64];
+-    snprintf(name, sizeof name, "%s_p%d", SPR_FILES[part], pal);
++    snprintf(name, sizeof name, "%s_p%d", stem, pal);
+     if (!load_spr(&v->spr, r->asset_dir, name)) {
+         v->state = -1;
+         return &r->spr[part];
+@@ -517,6 +602,9 @@ int ro_render_init(RoRenderer *r, const char *font_path, const char *asset_dir,
+     if (!r->have_spr) {
+         for (int i = 0; i < SPR_COUNT; i++) spr_free(&r->spr[i]);
+         fprintf(stderr, "player sprites not found in %s, using the placeholder\n", asset_dir);
++    } else {
++        r->body_job = RO_JOB_NOVICE;
++        snprintf(r->body_spr_name, sizeof r->body_spr_name, "%s", SPR_FILES[SPR_BODY]);
+     }
+     load_map_assets(r, map_path);
+     return 1;
+@@ -1386,6 +1474,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
+             float fy = cam_y(&cam, p->pos.x + 24, p->pos.y + 40);
+             int vface = ro_view_facing(cam.yaw, p->facing);
+             if (r->have_spr) {
++                ensure_job_body(r, p->job_id);
+                 const Spr *bspr = part_spr(r, SPR_BODY, p->body_pal);
+                 const Spr *hspr = part_spr(r, SPR_HEAD, p->head_pal);
+                 /* idle frames are head turns, not an animation: the body faces straight ahead like the head */
+@@ -1483,6 +1572,7 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
+  * variant that is not staged resolves to the base sprite in part_spr(), so the screen stays usable without the art. */
+ void ro_draw_player_preview(RoRenderer *r, int cx, int cy, int body_pal, int head_pal) {
+     if (!r || !r->have_spr) return;
++    ensure_job_body(r, RO_JOB_NOVICE);
+     const Spr *bspr = part_spr(r, SPR_BODY, body_pal);
+     const Spr *hspr = part_spr(r, SPR_HEAD, head_pal);
+     const SprFrame *bf = spr_frame(bspr, 0, 0, 0);   /* group 0 (idle), facing 0 (south), first frame */
+diff --git a/engine/test_render_mem.c b/engine/test_render_mem.c
+index 42a201901a76901aa05b76b52b2d96a1065bb742..253d0b76ecf038402bc0ea24fb439b8faf1633d5 100644
+--- a/engine/test_render_mem.c
++++ b/engine/test_render_mem.c
+@@ -166,6 +166,11 @@ int main(void) {
+     make_sprite(root, "novice_m_head", 8, 8, 40);
+     make_sprite(root, "novice_m_body_p1", 8, 8, 60);
+     make_sprite(root, "novice_m_head_p2", 8, 8, 80);
++    make_sprite(root, "knight_m_body", 8, 8, 100);
++    make_sprite(root, "knight_m_body_p1", 8, 8, 110);
++    make_sprite(root, "wizard_m_body", 8, 8, 120);
++    make_sprite(root, "assassin_m_body", 8, 8, 130);
++    make_sprite(root, "priest_m_body", 8, 8, 140);
+     for (int i = 0; i < 26; i++) {
+         char nm[32];
+         snprintf(nm, sizeof nm, "npc_n%02d", i);
+@@ -230,6 +235,51 @@ int main(void) {
+     load_map_assets(r, "third_map.rmap");
+     CHECK(r->mspr_bytes == 0, "load_map_assets frees all resident monster sprites");
+ 
++    /* 5. Dynamic 39-job body sprites (AG-NH-01 / N2): single active body, fallback chain, palette invalidation. */
++    int valid_job_stems = 0;
++    for (int j = 0; j < RO_JOB_COUNT; j++)
++        if (JOB_BODY_FILES[j] && JOB_BODY_FILES[j][0]) valid_job_stems++;
++    CHECK(valid_job_stems == RO_JOB_COUNT && RO_JOB_COUNT == 39,
++          "AG-NH-01: all %d pre-renewal job body stems defined", valid_job_stems);
++
++    ensure_job_body(r, RO_JOB_KNIGHT);
++    CHECK(strcmp(r->body_spr_name, "knight_m_body") == 0 && r->body_job == RO_JOB_KNIGHT &&
++          r->body_loads == 1 && r->var[SPR_BODY].state == 0 && r->var[SPR_BODY].spr.tex.px == NULL,
++          "AG-NH-01: Knight swaps body in-place (loads=%ld) and invalidates stale Novice palette", r->body_loads);
++
++    /* Repeated call for same job does 0 disk reloads; Knight palette p1 resolves to knight_m_body_p1. */
++    ensure_job_body(r, RO_JOB_KNIGHT);
++    const Spr *kp1 = part_spr(r, SPR_BODY, 1);
++    CHECK(r->body_loads == 1 && kp1 == &r->var[SPR_BODY].spr && kp1->tex.px != NULL,
++          "AG-NH-01: same job is 0-reload no-op and loads knight_m_body_p1 palette");
++
++    /* Transcendent fallback: Lord Knight lacks lord_knight_m_body -> falls back to resident knight_m_body (0 reloads). */
++    ensure_job_body(r, RO_JOB_LORD_KNIGHT);
++    CHECK(strcmp(r->body_spr_name, "knight_m_body") == 0 && r->body_job == RO_JOB_LORD_KNIGHT && r->body_loads == 1,
++          "AG-NH-01: Lord Knight falls back to already-resident knight_m_body with 0 reloads");
++
++    /* Switch to Wizard (no wizard_m_body_p1 on disk -> palette falls back to base wizard_m_body). */
++    ensure_job_body(r, RO_JOB_WIZARD);
++    const Spr *wp1 = part_spr(r, SPR_BODY, 1);
++    CHECK(strcmp(r->body_spr_name, "wizard_m_body") == 0 && r->body_loads == 2 && wp1 == &r->spr[SPR_BODY],
++          "AG-NH-01: Wizard swaps in-place (loads=%ld) and missing palette falls back to wizard base", r->body_loads);
++
++    ensure_job_body(r, RO_JOB_ASSASSIN);
++    CHECK(strcmp(r->body_spr_name, "assassin_m_body") == 0 && r->body_loads == 3,
++          "AG-NH-01: Assassin swaps in-place (loads=%ld)", r->body_loads);
++    ensure_job_body(r, RO_JOB_PRIEST);
++    CHECK(strcmp(r->body_spr_name, "priest_m_body") == 0 && r->body_loads == 4,
++          "AG-NH-01: Priest swaps in-place (loads=%ld)", r->body_loads);
++
++    /* Deep fallback: Paladin -> Crusader -> Swordman -> Novice (none of first 3 on disk). */
++    ensure_job_body(r, RO_JOB_PALADIN);
++    CHECK(strcmp(r->body_spr_name, "novice_m_body") == 0 && r->body_job == RO_JOB_PALADIN && r->body_loads == 5,
++          "AG-NH-01: Paladin falls back cleanly to novice_m_body (loads=%ld)", r->body_loads);
++    /* Preview forces Novice; since novice_m_body is already resident, 0 extra loads. */
++    ro_draw_player_preview(r, 320, 240, 0, 0);
++    CHECK(strcmp(r->body_spr_name, "novice_m_body") == 0 && r->body_job == RO_JOB_NOVICE && r->body_loads == 5,
++          "AG-NH-01: character preview reuses resident novice_m_body with 0 reloads");
++
+     ro_render_free(r);
+     ro_db_reset();
+     printf("RENDER MEM: %d/%d checks passed\n", checks - fails, checks);
+diff --git a/tools/ro_assets.sh b/tools/ro_assets.sh
+index fda6262542707448ece3ba8400b875455b476ad4..70bfe93bfb9b89d0d4052b9833ffa5de5a2b4685 100755
+--- a/tools/ro_assets.sh
++++ b/tools/ro_assets.sh
+@@ -142,8 +142,65 @@ if [ -n "${BGM_DIR:-}" ]; then
+ fi
+ echo "bgm: $(find data/conv/bgm -name '*.mp3' | wc -l) tracks"
+ 
+-uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/몸통/남/초보자_남.spr" \
+-    "data/raw/data/sprite/인간족/몸통/남/초보자_남.act" data/conv/sprites/novice_m_body
++# All 39 pre-renewal player job bodies (AG-NH-01 / N2): engine/render.c loads one active body at a time
++# by RoJobId with fallback along base_job -> novice_m_body, so RAM stays flat at a single body sheet.
++job_bodies=(
++    "novice_m_body:남/초보자_남"
++    "swordman_m_body:남/검사_남"
++    "mage_m_body:남/마법사_남"
++    "archer_m_body:남/궁수_남"
++    "acolyte_m_body:남/성직자_남"
++    "merchant_m_body:남/상인_남"
++    "thief_m_body:남/도둑_남"
++    "knight_m_body:남/기사_남"
++    "wizard_m_body:남/위저드_남"
++    "hunter_m_body:남/헌터_남"
++    "priest_m_body:남/프리스트_남"
++    "blacksmith_m_body:남/제철공_남"
++    "assassin_m_body:남/어세신_남"
++    "crusader_m_body:남/크루세이더_남"
++    "monk_m_body:남/몽크_남"
++    "sage_m_body:남/세이지_남"
++    "rogue_m_body:남/로그_남"
++    "alchemist_m_body:남/연금술사_남"
++    "bard_m_body:남/바드_남"
++    "dancer_f_body:여/무희_여"
++    "supernovice_m_body:남/슈퍼노비스_남"
++    "lord_knight_m_body:남/로드나이트_남"
++    "high_wizard_m_body:남/하이위저드_남"
++    "sniper_m_body:남/스나이퍼_남"
++    "high_priest_m_body:남/하이프리_남"
++    "whitesmith_m_body:남/화이트스미스_남"
++    "assassin_cross_m_body:남/어쌔신크로스_남"
++    "paladin_m_body:남/팔라딘_남"
++    "champion_m_body:남/챔피온_남"
++    "professor_m_body:남/프로페서_남"
++    "stalker_m_body:남/스토커_남"
++    "creator_m_body:남/크리에이터_남"
++    "clown_m_body:남/클라운_남"
++    "gypsy_f_body:여/집시_여"
++    "taekwon_m_body:남/태권소년_남"
++    "star_gladiator_m_body:남/권성_남"
++    "soul_linker_m_body:남/소울링커_남"
++    "ninja_m_body:남/닌자_남"
++    "gunslinger_m_body:남/건너_남"
++)
++job_pat=$(printf '%s\n' "${job_bodies[@]}" | sed 's/^[^:]*://; s|/|\\\\|' | paste -sd'|')
++node "$ex" --extract data/raw --grf "$grf" \
++    --match "^data\\\\sprite\\\\인간족\\\\몸통\\\\($job_pat)\.(spr|act)\$" > /dev/null
++n_jobs=0
++for jb in "${job_bodies[@]}"; do
++    slug=${jb%%:*} rel=${jb#*:}
++    spr="data/raw/data/sprite/인간족/몸통/${rel}.spr"
++    act="data/raw/data/sprite/인간족/몸통/${rel}.act"
++    if [ -f "$spr" ] && [ -f "$act" ]; then
++        uv run --quiet tools/ro_convert.py sprite "$spr" "$act" "data/conv/sprites/$slug"
++        n_jobs=$((n_jobs + 1))
++    else
++        echo "job body missing in GRF (will fall back): $slug ($rel)"
++    fi
++done
++echo "job bodies: $n_jobs of ${#job_bodies[@]} converted"
+ uv run --quiet tools/ro_convert.py sprite "data/raw/data/sprite/인간족/머리통/남/1_남.spr" \
+     "data/raw/data/sprite/인간족/머리통/남/1_남.act" data/conv/sprites/novice_m_head
+ 

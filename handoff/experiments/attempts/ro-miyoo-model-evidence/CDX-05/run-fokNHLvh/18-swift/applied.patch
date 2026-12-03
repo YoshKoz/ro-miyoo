@@ -1,0 +1,93 @@
+diff --git a/tools/test_ro_monster_audit.py b/tools/test_ro_monster_audit.py
+new file mode 100644
+index 0000000..0d88728
+--- /dev/null
++++ b/tools/test_ro_monster_audit.py
+@@ -0,0 +1,87 @@
++import unittest
++from pathlib import Path
++import struct
++import tempfile
++import ro_monster_audit as audit
++
++
++class TestRoMonsterAudit(unittest.TestCase):
++    def test_read_items(self):
++        for magic, size in [(b"RITM", 41), (b"RIT2", 80)]:
++            with tempfile.TemporaryDirectory() as tmpdir:
++                path = Path(tmpdir) / "items.bin"
++                # magic (4 bytes) + struct.pack("<HH", 1, 909) (4 bytes) + padding
++                payload = magic + struct.pack("<HH", 1, 909) + bytes(size - 2)
++                path.write_bytes(payload)
++                self.assertEqual(audit.read_items(path), [909])
++
++                # Append one byte to trigger ValueError
++                with open(path, "ab") as f:
++                    f.write(b"\x00")
++                with self.assertRaises(ValueError):
++                    audit.read_items(path)
++
++    def test_binary_findings(self):
++        # Test case 1: Invalid item 999 and high rate 10001
++        findings = audit.binary_findings(
++            [(1002, "poring", 129, ((999, 10001),))],
++            [909]
++        )
++        self.assertEqual(set(finding["code"] for finding in findings), {"missing_loot_item", "rate_too_high"})
++
++        # Test case 2: Two repeated valid 909 loot entries yields []
++        findings = audit.binary_findings(
++            [(1002, "poring", 129, ((909, 1), (909, 10000)))],
++            [909]
++        )
++        self.assertEqual(set(finding["code"] for finding in findings), set())
++
++
++    def test_atlas_visibility(self):
++        with tempfile.TemporaryDirectory() as tmpdir:
++            assets = Path(tmpdir)
++            sprites_dir = assets / "sprites"
++            sprites_dir.mkdir()
++
++            # Write poring.rspr
++            rspr_data = b"RSPR" + struct.pack("<3H", 1, 1, 24)
++            # 24 entries of (HH, 4H4h)
++            entry = struct.pack("<HH", 100, 1) + struct.pack("<4H4h", 0, 0, 1, 1, 0, 0, 0, 0)
++            rspr_data += entry * 24
++            (sprites_dir / "poring.rspr").write_bytes(rspr_data)
++
++            # Write poring.png (1x1 RGBA with alpha 127)
++            img = Image.new("RGBA", (1, 1), (0, 0, 0, 127))
++            img.save(sprites_dir / "poring.png")
++
++            # Run audit
++            rows, errors, not_tested = audit.audit_sprites(assets, [(1002, "poring", 129, ())])
++
++            # Assert initial state
++            self.assertEqual(rows[0]["directions_checked"], 24)
++            self.assertEqual(rows[0]["directions_missing"], 24)
++            self.assertTrue(len(errors) > 0)
++
++            # Overwrite fixture PNG with alpha 128
++            img2 = Image.new("RGBA", (1, 1), (0, 0, 0, 128))
++            img2.save(sprites_dir / "poring.png")
++
++            # Re-run audit
++            rows, errors, not_tested = audit.audit_sprites(assets, [(1002, "poring", 129, ())])
++
++            # Assert fixed state
++            self.assertEqual(rows[0]["directions_missing"], 0)
++            self.assertEqual(errors, [])
++
++            # Unlink fixture PNG
++            (sprites_dir / "poring.png").unlink()
++
++            # Re-run audit
++            rows, errors, not_tested = audit.audit_sprites(assets, [(1002, "poring", 129, ())])
++
++            # Assert not_tested is nonempty
++            self.assertTrue(len(not_tested) > 0)
++
++if __name__ == "__main__":
++    unittest.main()
++END_REVIEW

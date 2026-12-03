@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT="$HOME/miyoo-realdata-agent-runs"
+mkdir -p "$ROOT"
+if [[ "${1:-}" == "--selftest" ]]; then
+  exec python3 -m unittest discover -s "$HERE/tests" -p 'test_*.py' -v
+fi
+LOG="$ROOT/atlas-supervisor-launcher-$(date -u +%Y%m%d-%H%M%S)-$$.log"
+nohup python3 -u "$HERE/supervisor.py" "$@" >"$LOG" 2>&1 </dev/null &
+PID=$!
+sleep 1
+if ! kill -0 "$PID" 2>/dev/null; then
+  echo "START_FAILED LOG=$LOG"
+  tail -n 40 "$LOG"
+  exit 3
+fi
+printf 'SUPERVISOR_STARTED PID=%s\n' "$PID"
+printf 'SUPERVISOR_LOG=%s\n' "$LOG"
+printf 'MONITOR=tail -n 80 -f %q\n' "$LOG"
+echo 'Supervisor retries only unfinished Atlas tasks with diagnostic evidence. Immutable tests + Inkling + nonforce main gate remain mandatory.'

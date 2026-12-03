@@ -1,0 +1,45 @@
+diff --git a/build.sh b/build.sh
+index 0c744e2e776e7c3167672222707ae5da6c87ffe6..eba31d21f7f188ba1222428f1dc05e0b6379f560 100755
+--- a/build.sh
++++ b/build.sh
+@@ -186,6 +186,7 @@ test_() {
+     python3 tools/test_region_gate_io.py
+     python3 tools/test_atlas_storage.py
+     python3 tools/test_atlas_catalog.py
++    python3 tools/test_atlas_summary.py
+     python3 tools/test_world_graph.py
+     python3 tools/test_ro_regions.py
+     python3 tools/test_save_dump.py
+diff --git a/tools/atlas_summary.py b/tools/atlas_summary.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..33fc40b97e08c67c4e2268badb9a681dd4dd91d4
+--- /dev/null
++++ b/tools/atlas_summary.py
+@@ -0,0 +1,27 @@
++def audit(rows):
++    allowed = {'PASS', 'FAIL', 'WARN', 'NOT_RUN'}
++    counts = {'PASS': 0, 'FAIL': 0, 'WARN': 0, 'NOT_RUN': 0}
++
++    if not hasattr(rows, '__iter__'):
++        raise ValueError("rows must be iterable")
++
++    for row in rows:
++        if not isinstance(row, dict):
++            raise ValueError("Each row must be a dictionary")
++        status = row.get('status')
++        if status not in allowed:
++            raise ValueError(f"Unknown status: {status}")
++        counts[status] += 1
++
++    if counts['FAIL'] > 0:
++        overall = 'FAIL'
++    elif counts['WARN'] > 0 or counts['NOT_RUN'] > 0 or len(rows) == 0:
++        overall = 'INCOMPLETE'
++    else:
++        overall = 'PASS'
++
++    return {
++        'counts': counts,
++        'overall': overall,
++        'device_status': 'NOT_RUN'
++    }

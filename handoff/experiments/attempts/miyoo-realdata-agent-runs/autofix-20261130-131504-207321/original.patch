@@ -1,0 +1,183 @@
+--- a/tools/mapcheck.py
++++ b/tools/mapcheck.py
+@@ -120,6 +120,50 @@
+     return rows, errors
+ 
+ 
++def compute_reachability(conv: Path, start: str) -> tuple[list[str], list[str]]:
++    """BFS over converted maps using directed warp edges from .rinfo files.
++
++    Returns (reachable, unreachable) as sorted lists.  Only maps that have a
++    converted .rinfo are nodes; warps to unconverted maps are ignored.
++    Raises ValueError if *start* is not a converted map.
++    """
++    maps_dir = conv / "maps"
++    warps: dict[str, list[str]] = {}
++    for f in sorted(maps_dir.glob("*.rinfo")):
++        m = f.stem
++        try:
++            r = read_rinfo(f)
++        except (ValueError, struct.error):
++            continue
++        warps[m] = r["warps"]
++
++    if start not in warps:
++        raise ValueError(
++            f"--reachable-from: '{start}' is not a converted map "
++            f"(no {start}.rinfo found in {maps_dir})"
++        )
++
++    # Build adjacency: only edges whose destination is also a converted map.
++    graph: dict[str, set[str]] = {m: set() for m in warps}
++    for m, dests in warps.items():
++        for d in dests:
++            if d in graph:
++                graph[m].add(d)
++
++    # BFS (handles cycles, duplicates, one-way edges, disconnected components).
++    visited: set[str] = {start}
++    queue: list[str] = [start]
++    while queue:
++        cur = queue.pop()
++        for nxt in graph[cur]:
++            if nxt not in visited:
++                visited.add(nxt)
++                queue.append(nxt)
++
++    all_maps = set(warps.keys())
++    return sorted(visited), sorted(all_maps - visited)
++
++
+ def report(cat: dict, rows: list[dict], errors: list[str], mode: str) -> None:
+     t = cat["totals"]
+     ref = cat["reference"]
+@@ -150,7 +194,11 @@
+     g.add_argument("--conv", type=Path, help="converted data dir (data/conv)")
+     g.add_argument("--slice", nargs="+", metavar="MAP", help="map set to check without converted data")
+     ap.add_argument("--json", type=Path, help="also write the rows as JSON")
++    ap.add_argument("--reachable-from", metavar="MAP",
++                    help="BFS reachability from MAP (requires --conv)")
+     a = ap.parse_args()
++    if a.reachable_from and not a.conv:
++        ap.error("--reachable-from requires --conv")
+     cat = json.loads(a.catalog.read_text(encoding="utf-8"))
+     if a.conv:
+         rows, errors = check_conv(cat, a.conv)
+@@ -159,8 +207,21 @@
+         rows, errors = check_slice(cat, a.slice)
+         mode = "slice"
+     report(cat, rows, errors, mode)
++    reachability = None
++    if a.reachable_from:
++        try:
++            reachable, unreachable = compute_reachability(a.conv, a.reachable_from)
++        except ValueError as ex:
++            print(f"error: {ex}", file=sys.stderr)
++            return 1
++        reachability = {"start": a.reachable_from,
++                        "reachable": reachable,
++                        "unreachable": unreachable}
+     if a.json:
+-        a.json.write_text(json.dumps({"mode": mode, "rows": rows, "errors": errors}, indent=1) + "\n")
++        payload: dict = {"mode": mode, "rows": rows, "errors": errors}
++        if reachability is not None:
++            payload["reachability"] = reachability
++        a.json.write_text(json.dumps(payload, indent=1) + "\n")
+     return 1 if errors else 0
+ 
+ 
+--- a/tools/region_gate.py
++++ b/tools/region_gate.py
+@@ -156,6 +156,34 @@
+                 seen.add(nxt)
+                 queue.append(nxt)
+     return seen
++
++
++def trace_route(edges, origin, target_map):
++    """BFS shortest warp-count route from origin (map, area) to any node in target_map.
++    Returns (maps, warps) lists, or (None, None) if unreachable."""
++    if origin[0] == target_map:
++        return [origin[0]], []
++    parent = {origin: (None, None)}
++    queue = deque([origin])
++    while queue:
++        node = queue.popleft()
++        for label, nxt in edges.get(node, ()):
++            if nxt not in parent:
++                parent[nxt] = (node, label)
++                if nxt[0] == target_map:
++                    maps, warps = [], []
++                    cur = nxt
++                    while cur is not None:
++                        maps.append(cur[0])
++                        prev, lbl = parent[cur]
++                        if lbl is not None:
++                            warps.append(lbl)
++                        cur = prev
++                    maps.reverse()
++                    warps.reverse()
++                    return maps, warps
++                queue.append(nxt)
++    return None, None
+ 
+ 
+ def start_node(region, spec):
+@@ -210,7 +238,7 @@
+     return failures, gaps
+ 
+ 
+-def gate(maps_dir, start, maps, catalog):
++def gate(maps_dir, start, maps, catalog, trace_to=None):
+     region = Region(maps_dir, maps)
+     edges = region.edges()
+     report = {"maps": maps, "start": start, "checks": {}}
+@@ -232,6 +260,20 @@
+                     back[nxt] = reach(edges, nxt)
+                 if node not in back[nxt]:
+                     failures["return"].append(f"{label}: no way back")
++    if trace_to is not None:
++        target = trace_to.lower()
++        start_map = start.partition(":")[0]
++        if origin is None or target not in region.grid:
++            report["route"] = {"start": start_map, "target": target,
++                               "reachable": False, "maps": [], "warps": []}
++        else:
++            maps_r, warps_r = trace_route(edges, origin, target)
++            if maps_r is None:
++                report["route"] = {"start": start_map, "target": target,
++                                   "reachable": False, "maps": [], "warps": []}
++            else:
++                report["route"] = {"start": start_map, "target": target,
++                                   "reachable": True, "maps": maps_r, "warps": warps_r}
+     for name in ("files", "warps", "reach", "return"):
+         report["checks"][name] = {"verdict": "FAIL" if failures[name] else "PASS", "failures": failures[name]}
+     if catalog is None or not catalog.is_file():
+@@ -254,11 +296,12 @@
+     ap.add_argument("--maps-dir", type=Path, default=Path("data/conv/maps"))
+     ap.add_argument("--catalog", type=Path, default=Path("catalog/world.json"))
+     ap.add_argument("--start", required=True, help="MAP or MAP:X,Y (engine cells, row 0 = north)")
++    ap.add_argument("--trace-to", help="MAP: report a shortest warp route from start to this map")
+     ap.add_argument("--out", type=Path, help="write the JSON report here")
+     ap.add_argument("maps", nargs="+")
+     a = ap.parse_args(argv)
+     maps = list(dict.fromkeys(m.lower() for m in a.maps))
+-    report = gate(a.maps_dir, a.start.lower(), maps, a.catalog)
++    report = gate(a.maps_dir, a.start.lower(), maps, a.catalog, trace_to=a.trace_to)
+     if a.out:
+         a.out.write_text(json.dumps(report, indent=2) + "\n")
+     for name, check in report["checks"].items():
+@@ -267,6 +310,13 @@
+             print(f"         - {line}")
+     for line in report["gaps"]:
+         print(f"gap      {line}")
++    if "route" in report:
++        r = report["route"]
++        status = "ok" if r["reachable"] else "unreachable"
++        print(f"route    {r['start']} -> {r['target']}  {status}")
++        for i, m in enumerate(r["maps"]):
++            warp = f"  [{r['warps'][i]}]" if i < len(r["warps"]) else ""
++            print(f"         {m}{warp}")
+     print(f"region   {report['verdict']} ({len(maps)} maps, start {a.start})")
+     return {"PASS": 0, "FAIL": 1}.get(report["verdict"], NOT_RUN)
+ 

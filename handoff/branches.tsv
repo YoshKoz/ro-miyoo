@@ -1,0 +1,117 @@
+source	ref	tip	subject
+~/projects/ro-miyoo-local	refs/heads/ai/ag-ready-20261202	0902d20d6bd977d5455e17b4702507cc636d6972	integration: reconcile Antigravity CDX-06/07 with G14 content and CDX-05
+~/projects/ro-miyoo-local	refs/heads/ai/antigravity	3ced486e8ead8d56aa22a5d0dc18637be7b17780	perf(CDX-04): add 25-map x 16-yaw host render/visual QA matrix (400/400 PASS) & report
+~/projects/ro-miyoo-local	refs/heads/ai/autonomous-v1	9502d00a6cd8d87d296be4bce07636c3780324b4	docs: apply G14 Antigravity/Codex collaboration policy and asset audit tooling
+~/projects/ro-miyoo-local	refs/heads/ai/autonomous-v2	9502d00a6cd8d87d296be4bce07636c3780324b4	docs: apply G14 Antigravity/Codex collaboration policy and asset audit tooling
+~/projects/ro-miyoo-local	refs/heads/ai/codex	e7d3e45363fcc3ece9f6ee83202a6f790ba18eb4	tools: automate the local Swift Aider task queue
+~/projects/ro-miyoo-local	refs/heads/ai/g14-aider-20261202-cdx02a-candidate	fadca2ebc5e83c8e7ccfc75206afef084c5f857a	CDX-05B: plants (Swift + Gemma4)
+~/projects/ro-miyoo-local	refs/heads/ai/g14-aider-20261202-cdx03a-e2e	fadca2ebc5e83c8e7ccfc75206afef084c5f857a	CDX-05B: plants (Swift + Gemma4)
+~/projects/ro-miyoo-local	refs/heads/ai/g14-aider-20261202-cdx04a-yaw16	37e3d9d2e331e9ed76fc213784604bb463fc1cad	G14-CTRL-01: queue (Swift + Gemma4)
+~/projects/ro-miyoo-local	refs/heads/ai/g14-aider-20261202-cdx05b-plants	fadca2ebc5e83c8e7ccfc75206afef084c5f857a	CDX-05B: plants (Swift + Gemma4)
+~/projects/ro-miyoo-local	refs/heads/ai/g14-aider-20261202-g14ctrl01-queue	37e3d9d2e331e9ed76fc213784604bb463fc1cad	G14-CTRL-01: queue (Swift + Gemma4)
+~/projects/ro-miyoo-local	refs/heads/ai/g14-aider-20261202-g14ctrl01-wrapper	84996e84befc7d90b31d31af3b98a9851396a3fe	G14-CTRL-01: wrapper (Swift + Gemma4)
+~/projects/ro-miyoo-local	refs/heads/ai/g14-ready-20261202	0902d20d6bd977d5455e17b4702507cc636d6972	integration: reconcile Antigravity CDX-06/07 with G14 content and CDX-05
+~/projects/ro-miyoo-local	refs/heads/ai/g14-recovery-camera16-20261202	c6b4b3126972bdbb2f030fd5818ca2e69b187c36	CDX-04A: capture 16 camera yaws (deterministic fix; Gemma4 reviewed)
+~/projects/ro-miyoo-local	refs/heads/ai/loc-verified	be56bda4eb0a3fca6a2ca86032ca4cedef9f8135	docs: record verified local gameplay and audit changes
+~/projects/ro-miyoo-local	refs/heads/ai/loc01-aider-pilot	9df3a3d15d2eededd2434a1c05dabc7598d5f579	test(db): fix LOC-01 fourteen-map fixture
+~/projects/ro-miyoo-local	refs/heads/ai/loc01-verified	ed6dec1e498e8bdf358858ceef131c5a4ba4cd80	test(db): fix LOC-01 fourteen-map fixture
+~/projects/ro-miyoo-local	refs/heads/ai/loc02-verified	337ea0f8371185ac150158d3cb17ce39d548d13f	test(jobs): cover transcendent and expanded job boundaries
+~/projects/ro-miyoo-local	refs/heads/ai/loc03-verified	aa12ab987335152696678043e18ff471edebc376	tools(save): report permanent NPC variables in v9 dumps
+~/projects/ro-miyoo-local	refs/heads/ai/loc04-verified	30ffce0bad1e937ef3a12465855f89a71a90f148	tools(audio): audit local BGM coverage from the client mapping
+~/projects/ro-miyoo-local	refs/heads/ai/loc05-verified	3b309f3b8591294b68207d288c1ae814c9fb3b12	fix(items): reject oversized additions before stack arithmetic
+~/projects/ro-miyoo-local	refs/heads/ai/loc06-verified	c3ae30f3d8dd1db107aef6a1cf434719820115ec	test(regions): cover warp extents, start areas and truncated files
+~/projects/ro-miyoo-local	refs/heads/ai/loc07-verified	901374b0e526d9c30d1cb2bb953fb5c2fa18d1f6	test(passives): cover null inputs, scaling and summary buffers
+~/projects/ro-miyoo-local	refs/heads/ai/loc08-verified	1c85117c81add5252d3bc3b2bc3752a340cc83f8	feat(npcvm): implement copyarray for numeric and string arrays
+~/projects/ro-miyoo-local	refs/heads/ai/local-v1-cdx-03a-test-20261202T192238Z-745c5b	c6b4b3126972bdbb2f030fd5818ca2e69b187c36	CDX-04A: capture 16 camera yaws (deterministic fix; Gemma4 reviewed)
+~/projects/ro-miyoo-local	refs/heads/ai/ro-miyoo-local-v1	c6b4b3126972bdbb2f030fd5818ca2e69b187c36	CDX-04A: capture 16 camera yaws (deterministic fix; Gemma4 reviewed)
+~/projects/ro-miyoo-local	refs/heads/content/npc-runtime-20261202	f8ff0683816aad88989a2d86dc54d6844a8c3b6d	Render the client novice one-handed sword attack
+~/projects/ro-miyoo-local	refs/heads/g14/cdx05-fokNHLvh	29dcb6b5d9e479f5aa26f0ec7be1e2c3092912a8	Audit the 25-map monster, animation and loot assets
+~/projects/ro-miyoo-local	refs/heads/integration/ag-g14-reconciled-20261202	0902d20d6bd977d5455e17b4702507cc636d6972	integration: reconcile Antigravity CDX-06/07 with G14 content and CDX-05
+~/projects/ro-miyoo-local	refs/heads/integration/loc-ag-20261202	f8361bb5b4571e69f6be8a99417867de0af7aa2c	integration: combine verified LOC work with Antigravity features
+~/projects/ro-miyoo-local	refs/heads/integration/tech-base-20261201	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/projects/ro-miyoo-local	refs/heads/main	9502d00a6cd8d87d296be4bce07636c3780324b4	docs: apply G14 Antigravity/Codex collaboration policy and asset audit tooling
+~/projects/ro-miyoo-local	refs/tags/playtest-20261120-4d9a5a1d	e78f8dbb04928cccddc75a944b5b70cafdc7fce9	docs: accept local WSL SDK and hand off the current ARM build (#103)
+~/projects/ro-miyoo-local	refs/tags/pre-cleanup-20261124	9b4b936b8e70f963cc5e80f6460fe5b4eb131c88	Merge pull request #128 from YoshKoz/add-claude-github-actions-1795515779863
+~/projects/ro-miyoo-local	refs/tags/pre-resign-main	e8d3ac23624e457e36208e52b5d664f781d44768	main before re-signing (all commits signed from here on)
+~/projects/ro-miyoo-local	refs/tags/v0.1.0-alpha.1	fd520f490b476f5ae73cb5f0808db7bda0ad479e	v0.1.0-alpha.1
+~/projects/ro-miyoo-local	refs/tags/v0.1.0-alpha.2	10fb7526e2ac60213f1891ec196a386165bb529a	Send Menu release events in the UI harness
+~/.local/state/ro-miyoo-aider/LOC-02/attempt-0/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-02/attempt-1/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-02/attempt-2/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-02/attempt-3/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-03/attempt-0/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-03/attempt-1/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-03/attempt-2/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-03/attempt-3/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-05/attempt-0/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-05/attempt-1/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-05/attempt-2/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-05/attempt-3/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-06/attempt-0/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-06/attempt-1/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-06/attempt-2/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-06/attempt-3/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-07/attempt-0/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-07/attempt-1/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-07/attempt-2/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/LOC-07/attempt-3/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/archive/LOC-02-old-8k-20261201-200044/attempt-0/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/archive/LOC-02-old-8k-20261201-200044/attempt-1/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/archive/LOC-02-old-8k-20261201-200044/attempt-2/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/.local/state/ro-miyoo-aider/archive/LOC-02-old-8k-20261201-200044/attempt-3/work	refs/heads/loc-checkpoint	a65dafc20e09976096d392a17bb382174f067c96	integration(TECH-BASE): combine ai/antigravity (1f8b682) and ai/codex runner (e7d3e45)
+~/batch-a-validation	refs/heads/test/qa-018-monster-scan-14-maps	3c4c108202c092008da9d2036d576b01cb43e91b	test: QA-018 fourteen-map monster scanner regression coverage
+~/batch-b-validation	refs/heads/docs/five-packages-20261120	3a64e5c9c157aa331bff2674fe3aaa450285f1aa	docs: plan five sequential integration and player-art work packages
+~/batch-b-validation	refs/heads/docs/pipe032-accepted-next-build	b5058555bb6ff748848978e37bcc6a56cd6f0f1b	Merge pull request #98 from YoshKoz/feat/pipe032-scanner-db
+~/batch-b-validation	refs/heads/docs/pkg034-accepted-sdk	51449bfb6a57ff56a03128a76c9b15a425d9c3c6	Merge pull request #102 from YoshKoz/feat/pkg034-wsl-sdk
+~/batch-b-validation	refs/heads/docs/pr94-accepted-plan-current	7d5e55a9eb1a1ca56359bdc327f181a7234b5867	Merge pull request #94 from YoshKoz/fix/remaining-host-and-handoff
+~/batch-b-validation	refs/heads/docs/qa035-accepted-playtest-handoff	2468b0de1ad6228ed6156dc91438db8153a7cae4	Merge pull request #100 from YoshKoz/feat/qa035-physical-playtest-kit
+~/batch-b-validation	refs/heads/feat/pipe032-scanner-db	22d3a1a098fe4473defc80a7cfa79905ef537f0f	Merge pull request #97 from YoshKoz/docs/pr94-accepted-plan-current
+~/batch-b-validation	refs/heads/feat/pkg034-wsl-sdk	4441da409f3ea9abdc6c232fb967eff07105a109	PKG-034 record complete SDK, ARM-ISA and real package acceptance evidence
+~/batch-b-validation	refs/heads/feat/qa035-physical-playtest-kit	b6f83774b3abaf9a2ead42e8084783671238979e	QA-035 record verified host evidence and scoped playtest handoff
+~/batch-b-validation	refs/heads/feat/qa036-integration	2c4f5bd056496b60df49fd48d6b5076d2b650410	Merge remote-tracking branch 'origin/pr106' into feat/qa036-integration
+~/batch-b-validation	refs/heads/feat/vis033-camera-decor	e8a040afe61f255f91a8c8bf55954a62d2c850ea	docs(vis033): record host validation and remaining device acceptance
+~/batch-b-validation	refs/heads/fix/remaining-host-and-handoff	e1c4611898fe90002f11e29f245d39fa434d8376	Merge pull request #91 from YoshKoz/fix/batch-b-inputs-and-review
+~/batch-b-validation	refs/heads/main	d9be81ed53b16551becd1ca6abd17eaf8465c219	Merge pull request #90 from YoshKoz/fix/batch-a-scanner-guards
+~/batch-b-validation	refs/heads/test/pr94-final-validation	96b9e937a86812e4ba1ea3a92c721f7c06b2ebf2	fix(evidence): export original archived attempt streams before path reuse
+~/batch-b-validation	refs/tags/playtest-20261120-4d9a5a1d	4d9a5a1da3f732d01ca74cbbbff5c4befd469603	docs: accept local WSL SDK and hand off the current ARM build (#103)
+~/batch-b-validation	refs/tags/pre-resign-main	b5b1375d8f5959f65a272d97136de93da5c49370	main before re-signing (all commits signed from here on)
+~/miyoo-realdata-agent-runs/atlas-214-20261130-174458-99615/ATLAS-01/worktree	refs/heads/ai/lab005-20261127-165433	2d52a6db69572007fa815e3b134d54993e868b1f	LAB-005: fail closed on blocked agent cycle and preserve immediate report
+~/miyoo-realdata-agent-runs/atlas-214-20261130-174458-99615/ATLAS-01/worktree	refs/heads/ai/laptop-opencode	5ef21efac7679952c05834e5ed1ca60d00135220	Merge pull request #176 from YoshKoz/docs/progress-refresh
+~/miyoo-realdata-agent-runs/atlas-214-20261130-174458-99615/ATLAS-01/worktree	refs/heads/ai/laptop-roadmap-20261127	5ef21efac7679952c05834e5ed1ca60d00135220	Merge pull request #176 from YoshKoz/docs/progress-refresh
+~/miyoo-realdata-agent-runs/atlas-214-20261130-174458-99615/ATLAS-01/worktree	refs/heads/ai/qwen-analysis-roadmap	65ed16a1710396696fc3630b9f57d1b2f3ad5bd2	Merge pull request #72 from YoshKoz/feat/track-a-wp6-to-wp10
+~/miyoo-realdata-agent-runs/atlas-214-20261130-174458-99615/ATLAS-01/worktree	refs/heads/ai/w234-brain-20261127-205627	2dce8a1c8d91f627ecd64c71c18e8f2e4c00eb1e	docs: require Qwen-led roadmap execution, Gemma review and blocked-task continuation before overnight run
+~/miyoo-realdata-agent-runs/atlas-214-20261130-174458-99615/ATLAS-01/worktree	refs/heads/fix/w3-mapcheck-rinf-reachability-g14	2febac25b3dde34e8eb50eeba0910d0274ac466b	fix(tools): reject truncated RINF records in mapcheck (#208)
+~/miyoo-realdata-agent-runs/atlas-214-20261130-174458-99615/ATLAS-01/worktree	refs/heads/main	65ed16a1710396696fc3630b9f57d1b2f3ad5bd2	Merge pull request #72 from YoshKoz/feat/track-a-wp6-to-wp10
+~/miyoo-realdata-agent-runs/atlas-214-20261130-174458-99615/ATLAS-01/worktree	refs/tags/playtest-20261120-4d9a5a1d	4d9a5a1da3f732d01ca74cbbbff5c4befd469603	docs: accept local WSL SDK and hand off the current ARM build (#103)
+~/miyoo-realdata-agent-runs/atlas-214-20261130-174458-99615/ATLAS-01/worktree	refs/tags/pre-cleanup-20261124	9b4b936b8e70f963cc5e80f6460fe5b4eb131c88	Merge pull request #128 from YoshKoz/add-claude-github-actions-1795515779863
+~/miyoo-realdata-agent-runs/atlas-214-20261130-174458-99615/ATLAS-01/worktree	refs/tags/v0.1.0-alpha.1	fd520f490b476f5ae73cb5f0808db7bda0ad479e	v0.1.0-alpha.1
+~/miyoo-realdata-agent-runs/atlas-214-20261130-174458-99615/ATLAS-01/worktree	refs/tags/v0.1.0-alpha.2	10fb7526e2ac60213f1891ec196a386165bb529a	Send Menu release events in the UI harness
+~/pr81-pr82-clean-validation	refs/heads/feat/readme-gallery	fb6e707fb5500ae2f2eff2aee9bc0875e351236c	Merge approved hostcheck fix; record direct verification and update docs
+~/pr81-pr82-validation	refs/heads/feat/readme-gallery	fb6e707fb5500ae2f2eff2aee9bc0875e351236c	Merge approved hostcheck fix; record direct verification and update docs
+~/projects/ro-miyoo-night-20261130	refs/heads/ai/g14-night-20261130	791d5bf871729307b5fffb17f1355f1b440dfe89	test(atlas): independent ATLAS-02 world audit (#214)
+~/projects/ro-miyoo-night-20261130	refs/heads/ai/qwen-analysis-roadmap	65ed16a1710396696fc3630b9f57d1b2f3ad5bd2	Merge pull request #72 from YoshKoz/feat/track-a-wp6-to-wp10
+~/projects/ro-miyoo-night-20261130	refs/heads/main	65ed16a1710396696fc3630b9f57d1b2f3ad5bd2	Merge pull request #72 from YoshKoz/feat/track-a-wp6-to-wp10
+~/projects/ro-miyoo-night-20261130	refs/tags/playtest-20261120-4d9a5a1d	e78f8dbb04928cccddc75a944b5b70cafdc7fce9	docs: accept local WSL SDK and hand off the current ARM build (#103)
+~/projects/ro-miyoo-night-20261130	refs/tags/pre-cleanup-20261124	9b4b936b8e70f963cc5e80f6460fe5b4eb131c88	Merge pull request #128 from YoshKoz/add-claude-github-actions-1795515779863
+~/projects/ro-miyoo-night-20261130	refs/tags/v0.1.0-alpha.1	fd520f490b476f5ae73cb5f0808db7bda0ad479e	v0.1.0-alpha.1
+~/projects/ro-miyoo-night-20261130	refs/tags/v0.1.0-alpha.2	10fb7526e2ac60213f1891ec196a386165bb529a	Send Menu release events in the UI harness
+~/ro-ai-work	refs/heads/ai/laptop-roadmap-20261127	5ef21efac7679952c05834e5ed1ca60d00135220	Merge pull request #176 from YoshKoz/docs/progress-refresh
+~/ro-ai-work	refs/tags/playtest-20261120-4d9a5a1d	4d9a5a1da3f732d01ca74cbbbff5c4befd469603	docs: accept local WSL SDK and hand off the current ARM build (#103)
+~/ro-ai-work	refs/tags/pre-cleanup-20261124	9b4b936b8e70f963cc5e80f6460fe5b4eb131c88	Merge pull request #128 from YoshKoz/add-claude-github-actions-1795515779863
+~/ro-ai-work	refs/tags/v0.1.0-alpha.1	fd520f490b476f5ae73cb5f0808db7bda0ad479e	v0.1.0-alpha.1
+~/ro-ai-work	refs/tags/v0.1.0-alpha.2	10fb7526e2ac60213f1891ec196a386165bb529a	Send Menu release events in the UI harness
+~/ro-data/conversie-test	refs/heads/ai/laptop-opencode	5ef21efac7679952c05834e5ed1ca60d00135220	Merge pull request #176 from YoshKoz/docs/progress-refresh
+~/ro-data/conversie-test	refs/tags/playtest-20261120-4d9a5a1d	4d9a5a1da3f732d01ca74cbbbff5c4befd469603	docs: accept local WSL SDK and hand off the current ARM build (#103)
+~/ro-g14-v2-run-vsVV7jF5/verify-baseline	refs/heads/ai/laptop-roadmap-20261127	5ef21efac7679952c05834e5ed1ca60d00135220	Merge pull request #176 from YoshKoz/docs/progress-refresh
+~/ro-g14-v2-run-vsVV7jF5/verify-baseline	refs/tags/playtest-20261120-4d9a5a1d	4d9a5a1da3f732d01ca74cbbbff5c4befd469603	docs: accept local WSL SDK and hand off the current ARM build (#103)
+~/ro-g14-v2-run-vsVV7jF5/verify-baseline	refs/tags/pre-cleanup-20261124	9b4b936b8e70f963cc5e80f6460fe5b4eb131c88	Merge pull request #128 from YoshKoz/add-claude-github-actions-1795515779863
+~/ro-g14-v2-run-vsVV7jF5/verify-baseline	refs/tags/v0.1.0-alpha.1	fd520f490b476f5ae73cb5f0808db7bda0ad479e	v0.1.0-alpha.1
+~/ro-g14-v2-run-vsVV7jF5/verify-baseline	refs/tags/v0.1.0-alpha.2	10fb7526e2ac60213f1891ec196a386165bb529a	Send Menu release events in the UI harness
+~/src/ro-miyoo	refs/heads/main	ec98768d066ac2e233f6882a22c5c7507bdd4e28	Add complete 1st/2nd/Expanded/Transcendent Job-Guild Quest E2E suite (#163, #164, #165)
+~/src/ro-miyoo	refs/tags/playtest-20261120-4d9a5a1d	e78f8dbb04928cccddc75a944b5b70cafdc7fce9	docs: accept local WSL SDK and hand off the current ARM build (#103)
+~/src/ro-miyoo	refs/tags/pre-cleanup-20261124	9b4b936b8e70f963cc5e80f6460fe5b4eb131c88	Merge pull request #128 from YoshKoz/add-claude-github-actions-1795515779863
+~/src/ro-miyoo	refs/tags/pre-resign-main	e8d3ac23624e457e36208e52b5d664f781d44768	main before re-signing (all commits signed from here on)
+~/src/ro-miyoo	refs/tags/v0.1.0-alpha.1	fd520f490b476f5ae73cb5f0808db7bda0ad479e	v0.1.0-alpha.1
+~/src/ro-miyoo	refs/tags/v0.1.0-alpha.2	10fb7526e2ac60213f1891ec196a386165bb529a	Send Menu release events in the UI harness
+~/wp-b01a-validation	refs/heads/main	d48bb6969f89b4825537411124081ddfebc84938	Integrate #81/#82 safely: local client inputs, verified host build and clean evidence (#86)
+~/wp-b01a-validation	refs/heads/test/qa-018-monster-scan-14-maps	d48bb6969f89b4825537411124081ddfebc84938	Integrate #81/#82 safely: local client inputs, verified host build and clean evidence (#86)

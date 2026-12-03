@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOG="/mnt/c/Users/g14/Downloads/ro-chain-d05-dualtest-$(date +%Y%m%d-%H%M%S).log"
+if [[ ! -d /mnt/c/Users/g14/Downloads ]]; then LOG="$HOME/ro-chain-d05-dualtest-$(date +%Y%m%d-%H%M%S).log"; fi
+printf 'LOG=%s\n' "$LOG"
+# Do not hide failures with the tee exit code.
+python3 "$DIR/dualtest.py" --preflight 2>&1 | tee "$LOG"
+set +e
+python3 "$DIR/dualtest.py" 2>&1 | tee -a "$LOG"
+rc=${PIPESTATUS[0]}
+set -e
+printf 'RUN_EXIT=%s\n' "$rc" | tee -a "$LOG"
+exit "$rc"

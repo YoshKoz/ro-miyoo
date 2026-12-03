@@ -1,0 +1,940 @@
+diff --git a/engine/npcvm.c b/engine/npcvm.c
+index aa85eb4f31ba6c232747805fb25991367f4a4613..5586a82f7340425de1178c4ca658b8aa315e5730 100644
+--- a/engine/npcvm.c
++++ b/engine/npcvm.c
+@@ -47,6 +47,17 @@ enum {
+     C_CHECKOPTION, C_SETOPTION, C_GETNPCID, C_CHECKVENDING, C_CHECKCHATTING,
+     C_GETEQUIPCARDID, C_GETEQUIPCARDCNT, C_GETITEMSLOTS, C_SKILL,
+     C_IMPLODE, C_GETMAPXY, C_LOGMES,
++    /* Wave 2 (AG-NH-05) */
++    C_ATOI, C_REPLACESTR, C_SUBSTR, C_SPRINTF, C_COUNTSTR, C_ESCAPE_SQL, C_INARRAY,
++    C_GETTIME, C_GETTIMESTR,
++    C_AREAMONSTER, C_KILLMONSTERALL, C_GETMAPUSERS, C_MAPWARP, C_AREAWARP, C_SETCELL,
++    C_ISBEGIN_QUEST, C_MAKEITEM, C_GETMONSTERINFO,
++    C_SLEEP, C_PROGRESSBAR, C_SETNPCTIMER, C_GETVARIABLEOFNPC,
++    C_WAITINGROOM, C_DELWAITINGROOM, C_ENABLEWAITINGROOMEVENT, C_DISABLEWAITINGROOMEVENT, C_WARPWAITINGPC,
++    C_SETCART, C_SETFALCON, C_SETRIDING, C_EACLASS, C_VIP_STATUS,
++    C_NPCSKILL, C_AREAMOBUSESKILL,
++    C_GETPARTYMEMBER, C_IS_PARTY_LEADER, C_IS_GUILD_LEADER, C_GETGUILDNAME, C_GETGUILDMASTER,
++    C_GETCASTLEDATA, C_SETCASTLEDATA, C_GETCASTLENAME, C_AGITCHECK, C_AGITCHECK2, C_OPENMAIL, C_DEBUGMES,
+     C_COUNT
+ };
+ static const char *const CMD_NAMES[C_COUNT] = {
+@@ -68,6 +79,16 @@ static const char *const CMD_NAMES[C_COUNT] = {
+     "checkoption", "setoption", "getnpcid", "checkvending", "checkchatting",
+     "getequipcardid", "getequipcardcnt", "getitemslots", "skill",
+     "implode", "getmapxy", "logmes",
++    "atoi", "replacestr", "substr", "sprintf", "countstr", "escape_sql", "inarray",
++    "gettime", "gettimestr",
++    "areamonster", "killmonsterall", "getmapusers", "mapwarp", "areawarp", "setcell",
++    "isbegin_quest", "makeitem", "getmonsterinfo",
++    "sleep", "progressbar", "setnpctimer", "getvariableofnpc",
++    "waitingroom", "delwaitingroom", "enablewaitingroomevent", "disablewaitingroomevent", "warpwaitingpc",
++    "setcart", "setfalcon", "setriding", "eaclass", "vip_status",
++    "npcskill", "areamobuseskill",
++    "getpartymember", "is_party_leader", "is_guild_leader", "getguildname", "getguildmaster",
++    "getcastledata", "setcastledata", "getcastlename", "agitcheck", "agitcheck2", "openmail", "debugmes",
+ };
+ 
+ struct RoNpcVm {
+@@ -292,7 +313,10 @@ RoScriptNpc *ro_vm_npc(RoNpcVm *vm, int i) { return vm && i >= 0 && i < vm->n_np
+ static int name_matches(const char *full, const char *want) {
+     if (strcmp(full, want) == 0) return 1;
+     const char *u = strstr(full, "::");
+-    return u && strcmp(u + 2, want) == 0;
++    if (!u) return 0;
++    if (strcmp(u + 2, want) == 0) return 1;
++    size_t pre = (size_t)(u - full);
++    return strlen(want) == pre && memcmp(full, want, pre) == 0;
+ }
+ 
+ int ro_vm_npc_find(const RoNpcVm *vm, const char *name) {
+@@ -333,17 +357,20 @@ static int owner_of(const RoNpcVm *vm, int scope) {
+     return 0;
+ }
+ 
+-static void var_read(RoNpcVm *vm, int scope, const char *name, int idx, Val *out) {
+-    Var *v = find_var(vm, scope, owner_of(vm, scope), name, idx);
++static void var_read_owner(RoNpcVm *vm, int scope, int owner, const char *name, int idx, Val *out) {
++    Var *v = find_var(vm, scope, owner, name, idx);
+     size_t n = strlen(name);
+     if (v) *out = v->v;
+     else if (n && name[n - 1] == '$') set_str(out, "");
+     else set_int(out, 0);
+ }
+ 
++static void var_read(RoNpcVm *vm, int scope, const char *name, int idx, Val *out) {
++    var_read_owner(vm, scope, owner_of(vm, scope), name, idx, out);
++}
++
+ /* Writing 0 or "" removes the variable, as in rAthena: only set variables take room. */
+-static int var_write(RoNpcVm *vm, int scope, const char *name, int idx, const Val *val) {
+-    int owner = owner_of(vm, scope);
++static int var_write_owner(RoNpcVm *vm, int scope, int owner, const char *name, int idx, const Val *val) {
+     Var *v = find_var(vm, scope, owner, name, idx);
+     int empty = val->s ? val->str[0] == 0 : val->i == 0;
+     if (empty) {
+@@ -371,6 +398,10 @@ static int var_write(RoNpcVm *vm, int scope, const char *name, int idx, const Va
+     return 1;
+ }
+ 
++static int var_write(RoNpcVm *vm, int scope, const char *name, int idx, const Val *val) {
++    return var_write_owner(vm, scope, owner_of(vm, scope), name, idx, val);
++}
++
+ int ro_vm_get_int(const RoNpcVm *vm, int scope, const char *name, int idx) {
+     if (!vm) return 0;
+     for (int i = 0; i < vm->n_vars; i++) {
+@@ -546,17 +577,18 @@ static int parse_dyn_var(const char *spec, int *scope, char *name, size_t nsz, i
+     if (!spec || !spec[0] || nsz < 2) return 0;
+     const char *p = spec;
+     int sc = RO_VS_CHAR;
+-    if (p[0] == '.' && p[1] == '@') { sc = RO_VS_LOCAL; p += 2; }
+-    else if (p[0] == '$' && p[1] == '@') { sc = RO_VS_GTEMP; p += 2; }
+-    else if (p[0] == '#' && p[1] == '#') { sc = RO_VS_ACCOUNT; p += 2; }
+-    else if (p[0] == '.') { sc = RO_VS_NPC; p += 1; }
+-    else if (p[0] == '$') { sc = RO_VS_GLOBAL; p += 1; }
+-    else if (p[0] == '@') { sc = RO_VS_TEMP; p += 1; }
+-    else if (p[0] == '#') { sc = RO_VS_ACCOUNT; p += 1; }
+-    else if (p[0] == '\'') { sc = RO_VS_NPC; p += 1; }
+-    const char *br = strchr(p, '[');
++    size_t sig = 0;
++    if (p[0] == '.' && p[1] == '@') { sc = RO_VS_LOCAL; sig = 2; }
++    else if (p[0] == '$' && p[1] == '@') { sc = RO_VS_GTEMP; sig = 2; }
++    else if (p[0] == '#' && p[1] == '#') { sc = RO_VS_ACCOUNT; sig = 2; }
++    else if (p[0] == '.') { sc = RO_VS_NPC; sig = 1; }
++    else if (p[0] == '$') { sc = RO_VS_GLOBAL; sig = 1; }
++    else if (p[0] == '@') { sc = RO_VS_TEMP; sig = 1; }
++    else if (p[0] == '#') { sc = RO_VS_ACCOUNT; sig = 1; }
++    else if (p[0] == '\'') { sc = RO_VS_NPC; sig = 1; }
++    const char *br = strchr(p + sig, '[');
+     size_t len = br ? (size_t)(br - p) : strlen(p);
+-    if (len == 0 || len >= nsz) return 0;
++    if (len <= sig || len >= nsz) return 0;
+     for (size_t i = 0; i < len; i++) name[i] = (char)tolower((unsigned char)p[i]);
+     name[len] = 0;
+     int ix = 0;
+@@ -702,6 +734,68 @@ static void open_menu(RoNpcVm *vm, Val *args, int argc, int kind) {
+ 
+ /* One command; args are the argc values the compiler pushed. Returns 1 to go on, 0 when the script must stop
+  * (a wait leaves vm->state set; an error ends the script). The result goes to *res. */
++/* Case-insensitive prefix match helper for replacestr(). */
++static int str_prefix_eq(const char *a, const char *b, size_t n, int icase) {
++    for (size_t i = 0; i < n; i++) {
++        unsigned char ca = (unsigned char)a[i], cb = (unsigned char)b[i];
++        if (icase) { ca = (unsigned char)tolower(ca); cb = (unsigned char)tolower(cb); }
++        if (ca != cb) return 0;
++    }
++    return 1;
++}
++
++/* Pre-renewal rAthena EAJ_* bitmask for eaclass(). */
++static int job_to_eaclass(int jid) {
++    enum {
++        EAJL_2_1 = 0x100, EAJL_2_2 = 0x200, EAJL_UPPER = 0x1000,
++        EAJ_NOVICE = 0x0, EAJ_SWORDMAN = 0x1, EAJ_MAGE = 0x2, EAJ_ARCHER = 0x3,
++        EAJ_ACOLYTE = 0x4, EAJ_MERCHANT = 0x5, EAJ_THIEF = 0x6,
++        EAJ_TAEKWON = 0x7, EAJ_GUNSLINGER = 0x9, EAJ_NINJA = 0xA
++    };
++    switch (jid) {
++    case RO_JOB_NOVICE:         return EAJ_NOVICE;
++    case RO_JOB_SWORDMAN:       return EAJ_SWORDMAN;
++    case RO_JOB_MAGE:           return EAJ_MAGE;
++    case RO_JOB_ARCHER:         return EAJ_ARCHER;
++    case RO_JOB_ACOLYTE:        return EAJ_ACOLYTE;
++    case RO_JOB_MERCHANT:       return EAJ_MERCHANT;
++    case RO_JOB_THIEF:          return EAJ_THIEF;
++    case RO_JOB_KNIGHT:         return EAJ_SWORDMAN | EAJL_2_1;
++    case RO_JOB_WIZARD:         return EAJ_MAGE | EAJL_2_1;
++    case RO_JOB_HUNTER:         return EAJ_ARCHER | EAJL_2_1;
++    case RO_JOB_PRIEST:         return EAJ_ACOLYTE | EAJL_2_1;
++    case RO_JOB_BLACKSMITH:     return EAJ_MERCHANT | EAJL_2_1;
++    case RO_JOB_ASSASSIN:       return EAJ_THIEF | EAJL_2_1;
++    case RO_JOB_CRUSADER:       return EAJ_SWORDMAN | EAJL_2_2;
++    case RO_JOB_MONK:           return EAJ_ACOLYTE | EAJL_2_2;
++    case RO_JOB_SAGE:           return EAJ_MAGE | EAJL_2_2;
++    case RO_JOB_ROGUE:          return EAJ_THIEF | EAJL_2_2;
++    case RO_JOB_ALCHEMIST:      return EAJ_MERCHANT | EAJL_2_2;
++    case RO_JOB_BARD:
++    case RO_JOB_DANCER:         return EAJ_ARCHER | EAJL_2_2;
++    case RO_JOB_SUPERNOVICE:    return EAJ_NOVICE | EAJL_2_1;
++    case RO_JOB_LORD_KNIGHT:    return EAJ_SWORDMAN | EAJL_2_1 | EAJL_UPPER;
++    case RO_JOB_HIGH_WIZARD:    return EAJ_MAGE | EAJL_2_1 | EAJL_UPPER;
++    case RO_JOB_SNIPER:         return EAJ_ARCHER | EAJL_2_1 | EAJL_UPPER;
++    case RO_JOB_HIGH_PRIEST:    return EAJ_ACOLYTE | EAJL_2_1 | EAJL_UPPER;
++    case RO_JOB_WHITESMITH:     return EAJ_MERCHANT | EAJL_2_1 | EAJL_UPPER;
++    case RO_JOB_ASSASSIN_CROSS: return EAJ_THIEF | EAJL_2_1 | EAJL_UPPER;
++    case RO_JOB_PALADIN:        return EAJ_SWORDMAN | EAJL_2_2 | EAJL_UPPER;
++    case RO_JOB_CHAMPION:       return EAJ_ACOLYTE | EAJL_2_2 | EAJL_UPPER;
++    case RO_JOB_PROFESSOR:      return EAJ_MAGE | EAJL_2_2 | EAJL_UPPER;
++    case RO_JOB_STALKER:        return EAJ_THIEF | EAJL_2_2 | EAJL_UPPER;
++    case RO_JOB_CREATOR:        return EAJ_MERCHANT | EAJL_2_2 | EAJL_UPPER;
++    case RO_JOB_CLOWN:
++    case RO_JOB_GYPSY:          return EAJ_ARCHER | EAJL_2_2 | EAJL_UPPER;
++    case RO_JOB_TAEKWON:        return EAJ_TAEKWON;
++    case RO_JOB_STAR_GLADIATOR: return EAJ_TAEKWON | EAJL_2_1;
++    case RO_JOB_SOUL_LINKER:    return EAJ_TAEKWON | EAJL_2_2;
++    case RO_JOB_NINJA:          return EAJ_NINJA;
++    case RO_JOB_GUNSLINGER:     return EAJ_GUNSLINGER;
++    default:                    return EAJ_NOVICE;
++    }
++}
++
+ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+     RoNpcVm *vm = w->vm;
+     RoPlayer *p = RO_PL(w);
+@@ -989,7 +1083,9 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+         }
+         return 1;
+     }
+-    case C_CHECKRIDING: case C_CHECKFALCON: case C_CHECKCART: set_int(res, 0); return 1;
++    case C_CHECKRIDING: set_int(res, ro_vm_get_int(vm, RO_VS_CHAR, "__has_riding", 0)); return 1;
++    case C_CHECKFALCON: set_int(res, ro_vm_get_int(vm, RO_VS_CHAR, "__has_falcon", 0)); return 1;
++    case C_CHECKCART:   set_int(res, ro_vm_get_int(vm, RO_VS_CHAR, "__has_cart", 0)); return 1;
+     case C_GETTIMETICK:
+         set_int(res, ARGI(0) == 0 ? (int)(w->tick * RO_TICK_MS) : (int)(w->tick / RO_TICKS_PER_SEC));
+         return 1;
+@@ -1175,10 +1271,21 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+     case C_GETD: {
+         int sc = 0, ix = 0;
+         char vname[VM_NAME];
+-        if (parse_dyn_var(ARGS(0), &sc, vname, sizeof vname, &ix))
+-            var_read(vm, sc, vname, ix, res);
+-        else
++        if (parse_dyn_var(ARGS(0), &sc, vname, sizeof vname, &ix)) {
++            if (argc >= 2 && ARGI(1) == 1) {
++                int owner = owner_of(vm, sc), top = 0;
++                for (int i = 0; i < vm->n_vars; i++) {
++                    const Var *v = &vm->vars[i];
++                    if (v->scope == sc && v->owner == owner && strcmp(v->name, vname) == 0 && v->idx + 1 > top)
++                        top = v->idx + 1;
++                }
++                set_int(res, top);
++            } else {
++                var_read(vm, sc, vname, ix, res);
++            }
++        } else {
+             set_int(res, 0);
++        }
+         return 1;
+     }
+     case C_SETD: {
+@@ -1417,6 +1524,346 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+         set_int(res, 0); /* 0 = success in rAthena */
+         return 1;
+     }
++    /* ---- Wave 2 (AG-NH-05) ---- */
++    case C_ATOI:
++        set_int(res, (int)strtol(ARGS(0), NULL, 10));
++        return 1;
++    case C_REPLACESTR: {
++        const char *src = ARGS(0), *find = ARGS(1), *rep = ARGS(2);
++        int icase = argc >= 4 ? ARGI(3) : 0;
++        size_t flen = strlen(find), rlen = strlen(rep);
++        if (flen == 0) { set_str(res, src); return 1; }
++        char out[RO_VM_STR];
++        size_t o = 0;
++        for (size_t i = 0; src[i] && o + 1 < sizeof out; ) {
++            if (str_prefix_eq(src + i, find, flen, icase)) {
++                size_t cp = rlen;
++                if (o + cp >= sizeof out) cp = sizeof out - 1 - o;
++                if (cp) memcpy(out + o, rep, cp);
++                o += cp;
++                i += flen;
++            } else {
++                out[o++] = src[i++];
++            }
++        }
++        out[o] = 0;
++        set_str(res, out);
++        return 1;
++    }
++    case C_SUBSTR: {
++        const char *s = ARGS(0);
++        int slen = (int)strlen(s);
++        int a = ARGI(1), b = ARGI(2);
++        if (a < 0) a = 0;
++        if (b >= slen) b = slen - 1;
++        if (slen == 0 || a > b || a >= slen) { set_str(res, ""); return 1; }
++        int n = b - a + 1;
++        if (n >= RO_VM_STR) n = RO_VM_STR - 1;
++        char out[RO_VM_STR];
++        memcpy(out, s + a, (size_t)n);
++        out[n] = 0;
++        set_str(res, out);
++        return 1;
++    }
++    case C_SPRINTF: {
++        const char *fmt = ARGS(0);
++        char out[RO_VM_STR];
++        size_t o = 0;
++        int ai = 1;
++        for (size_t i = 0; fmt[i] && o + 1 < sizeof out; i++) {
++            if (fmt[i] != '%' || !fmt[i + 1]) { out[o++] = fmt[i]; continue; }
++            if (fmt[i + 1] == '%') { out[o++] = '%'; i++; continue; }
++            size_t j = i + 1;
++            int zpad = 0, width = 0;
++            if (fmt[j] == '0') { zpad = 1; j++; }
++            while (fmt[j] >= '0' && fmt[j] <= '9') { width = width * 10 + (fmt[j] - '0'); j++; }
++            if (width > 32) width = 32;
++            char spec = fmt[j];
++            if (!spec) break;
++            i = j;
++            char piece[RO_VM_STR];
++            piece[0] = 0;
++            if (spec == 's') {
++                snprintf(piece, sizeof piece, "%s", ai < argc ? ARGS(ai) : "");
++                ai++;
++            } else if (spec == 'd' || spec == 'i') {
++                int v = ai < argc ? ARGI(ai) : 0;
++                ai++;
++                if (width > 0 && zpad) snprintf(piece, sizeof piece, "%0*d", width, v);
++                else if (width > 0) snprintf(piece, sizeof piece, "%*d", width, v);
++                else snprintf(piece, sizeof piece, "%d", v);
++            } else if (spec == 'u') {
++                unsigned v = (unsigned)(ai < argc ? ARGI(ai) : 0);
++                ai++;
++                snprintf(piece, sizeof piece, "%u", v);
++            } else if (spec == 'x' || spec == 'X') {
++                unsigned v = (unsigned)(ai < argc ? ARGI(ai) : 0);
++                ai++;
++                snprintf(piece, sizeof piece, spec == 'x' ? "%x" : "%X", v);
++            } else if (spec == 'c') {
++                int v = ai < argc ? ARGI(ai) : ' ';
++                ai++;
++                piece[0] = (char)(v ? v : ' '); piece[1] = 0;
++            } else {
++                piece[0] = spec; piece[1] = 0;
++            }
++            size_t pl = strlen(piece);
++            if (o + pl >= sizeof out) pl = sizeof out - 1 - o;
++            if (pl) memcpy(out + o, piece, pl);
++            o += pl;
++        }
++        out[o] = 0;
++        set_str(res, out);
++        return 1;
++    }
++    case C_COUNTSTR: {
++        const char *hay = ARGS(0), *ned = ARGS(1);
++        size_t nl = strlen(ned);
++        int cnt = 0;
++        if (nl > 0) {
++            const char *q = hay;
++            while ((q = strstr(q, ned)) != NULL) { cnt++; q += nl; }
++        }
++        set_int(res, cnt);
++        return 1;
++    }
++    case C_ESCAPE_SQL:
++        set_str(res, ARGS(0));
++        return 1;
++    case C_INARRAY: {
++        int found = -1;
++        if (argc == 3 && !args[0].s && args[1].s) {
++            int sc = ARGI(0);
++            const char *aname = ARGS(1);
++            int owner = owner_of(vm, sc);
++            int is_str_arr = aname[0] && aname[strlen(aname) - 1] == '$';
++            for (int i = 0; i < vm->n_vars; i++) {
++                const Var *v = &vm->vars[i];
++                if (v->scope != sc || v->owner != owner || strcmp(v->name, aname) != 0) continue;
++                int eq = is_str_arr ? (strcmp(v->v.s ? v->v.str : "", ARGS(2)) == 0)
++                                    : (as_int(&v->v) == ARGI(2));
++                if (eq && (found < 0 || v->idx < found)) found = v->idx;
++            }
++        }
++        set_int(res, found);
++        return 1;
++    }
++    case C_GETTIME: {
++        /* Deterministic offline clock anchored at 2005-06-15 12:00:00 (Wed) + world elapsed seconds. */
++        int sec_tot = (int)(w->tick / RO_TICKS_PER_SEC);
++        int ss = sec_tot % 60;
++        int mm = (sec_tot / 60) % 60;
++        int hh = (12 + sec_tot / 3600) % 24;
++        int day = 15 + (12 + sec_tot / 3600) / 24;
++        if (day > 30) day = 30;
++        switch (ARGI(0)) {
++        case 1: set_int(res, ss); break;
++        case 2: set_int(res, mm); break;
++        case 3: set_int(res, hh); break;
++        case 4: set_int(res, 3); break;
++        case 5: set_int(res, day); break;
++        case 6: set_int(res, 6); break;
++        case 7: set_int(res, 2005); break;
++        case 8: set_int(res, 20050600 + day); break;
++        default: set_int(res, 0); break;
++        }
++        return 1;
++    }
++    case C_GETTIMESTR: {
++        const char *fmt = ARGS(0);
++        int sec_tot = (int)(w->tick / RO_TICKS_PER_SEC);
++        int ss = sec_tot % 60, mm = (sec_tot / 60) % 60, hh = (12 + sec_tot / 3600) % 24;
++        char out[RO_VM_STR];
++        size_t o = 0;
++        for (size_t i = 0; fmt[i] && o + 1 < sizeof out; i++) {
++            if (fmt[i] != '%' || !fmt[i + 1]) { out[o++] = fmt[i]; continue; }
++            char piece[16];
++            switch (fmt[++i]) {
++            case 'Y': snprintf(piece, sizeof piece, "2005"); break;
++            case 'm': snprintf(piece, sizeof piece, "06"); break;
++            case 'd': snprintf(piece, sizeof piece, "15"); break;
++            case 'H': snprintf(piece, sizeof piece, "%02d", hh); break;
++            case 'M': snprintf(piece, sizeof piece, "%02d", mm); break;
++            case 'S': snprintf(piece, sizeof piece, "%02d", ss); break;
++            default:  piece[0] = fmt[i]; piece[1] = 0; break;
++            }
++            size_t pl = strlen(piece);
++            if (o + pl >= sizeof out) pl = sizeof out - 1 - o;
++            if (pl) memcpy(out + o, piece, pl);
++            o += pl;
++        }
++        out[o] = 0;
++        set_str(res, out);
++        return 1;
++    }
++    case C_AREAMONSTER: {
++        const char *m = ARGS(0);
++        if (strcmp(m, "this") == 0 || strcmp(m, w->map.name) == 0 || m[0] == 0) {
++            int cx = (ARGI(1) + ARGI(3)) / 2;
++            int cy_ra = (ARGI(2) + ARGI(4)) / 2;
++            int mob_id = ARGI(6), amt = ARGI(7);
++            int ey = (cy_ra > 0 && w->map.h > 0) ? ro_row_from_ra(w, cy_ra) : 0;
++            ro_spawn_quest_mob(w, mob_id, cx, ey, amt > 0 ? amt : 1);
++        }
++        return 1;
++    }
++    case C_KILLMONSTERALL: {
++        const char *m = ARGS(0);
++        if (strcmp(m, "this") == 0 || strcmp(m, w->map.name) == 0 || m[0] == 0)
++            ro_clear_quest_mobs(w);
++        return 1;
++    }
++    case C_GETMAPUSERS: {
++        const char *m = ARGS(0);
++        set_int(res, (strcmp(m, "this") == 0 || strcmp(m, w->map.name) == 0) ? 1 : 0);
++        return 1;
++    }
++    case C_MAPWARP: {
++        const char *from = ARGS(0), *to = ARGS(1);
++        if (strcmp(from, "this") == 0 || strcmp(from, w->map.name) == 0) {
++            snprintf(vm->warp_map, sizeof vm->warp_map, "%.*s", (int)sizeof vm->warp_map - 1, to);
++            vm->warp_x = ARGI(2); vm->warp_y = ARGI(3); vm->warp_pending = 1;
++        }
++        return 1;
++    }
++    case C_AREAWARP: {
++        const char *from = ARGS(0), *to = ARGS(5);
++        if (strcmp(from, "this") == 0 || strcmp(from, w->map.name) == 0) {
++            int px = (int)(p->pos.x / RO_TILE);
++            int h = w->map.h > 0 ? w->map.h : 1;
++            int py = h - 1 - (int)(p->pos.y / RO_TILE);
++            int x1 = ARGI(1), y1 = ARGI(2), x2 = ARGI(3), y2 = ARGI(4);
++            if (x1 > x2) { int t = x1; x1 = x2; x2 = t; }
++            if (y1 > y2) { int t = y1; y1 = y2; y2 = t; }
++            if (px >= x1 && px <= x2 && py >= y1 && py <= y2) {
++                snprintf(vm->warp_map, sizeof vm->warp_map, "%.*s", (int)sizeof vm->warp_map - 1, to);
++                vm->warp_x = ARGI(6); vm->warp_y = ARGI(7); vm->warp_pending = 1;
++            }
++        }
++        return 1;
++    }
++    case C_SETCELL:
++        return 1;
++    case C_ISBEGIN_QUEST: {
++        int st = quest_get(vm, ARGI(0));
++        set_int(res, st == 2 ? 2 : st == 1 ? 1 : 0);
++        return 1;
++    }
++    case C_MAKEITEM: {
++        int id = ARGI(0), n = ARGI(1);
++        const char *m = argc >= 3 ? ARGS(2) : "this";
++        if (n > 0 && ro_item_known(id) && (strcmp(m, "this") == 0 || strcmp(m, w->map.name) == 0 || m[0] == 0))
++            (void)ro_inv_add(p, id, n);
++        return 1;
++    }
++    case C_GETMONSTERINFO: {
++        int mid = ARGI(0), info = ARGI(1);
++        const RoMonDef *md = NULL;
++        for (int i = 0; i < ro_mon_count(); i++) {
++            const RoMonDef *cand = ro_mon_def(i);
++            if (cand && cand->id == mid) { md = cand; break; }
++        }
++        if (!md) {
++            if (info == 0) set_str(res, "null");
++            else set_int(res, -1);
++            return 1;
++        }
++        switch (info) {
++        case 0:  set_str(res, md->name); break;
++        case 1:  set_int(res, md->level); break;
++        case 2:  set_int(res, md->hp); break;
++        case 3:  set_int(res, md->exp); break;
++        case 4:  set_int(res, md->job_exp); break;
++        case 5:  set_int(res, md->atk_min); break;
++        case 6:  set_int(res, md->atk_max); break;
++        case 7:  set_int(res, md->def); break;
++        case 8:  set_int(res, md->mdef); break;
++        case 9:  set_int(res, md->str); break;
++        case 10: set_int(res, md->agi); break;
++        case 11: set_int(res, md->vit); break;
++        case 12: set_int(res, md->int_); break;
++        case 13: set_int(res, md->dex); break;
++        case 14: set_int(res, md->luk); break;
++        case 15: set_int(res, md->range); break;
++        case 18: set_int(res, md->size); break;
++        case 19: set_int(res, md->race); break;
++        case 20: set_int(res, md->element); break;
++        case 21: set_int(res, md->mode); break;
++        default: set_int(res, 0); break;
++        }
++        return 1;
++    }
++    case C_SLEEP:
++    case C_PROGRESSBAR:
++        set_int(res, 0);
++        return 1;
++    case C_SETNPCTIMER: {
++        int ms = ARGI(0);
++        int ni = resolve_timer_npc(vm, argc >= 2 && args[1].s ? ARGS(1) : NULL);
++        if (ni >= 0) {
++            vm->npc_timer_elapsed_ms[ni] = ms > 0 ? ms : 0;
++            vm->npc_timer_start_ms[ni] = (int)(w->tick * RO_TICK_MS);
++        }
++        return 1;
++    }
++    case C_GETVARIABLEOFNPC: {
++        const char *vname = ARGS(0);
++        const char *tname = argc >= 2 ? ARGS(1) : "";
++        int ni = resolve_timer_npc(vm, tname[0] ? tname : NULL);
++        if (ni < 0) { set_int(res, 0); return 1; }
++        if (argc >= 3) {
++            var_write_owner(vm, RO_VS_NPC, ni, vname, 0, &args[2]);
++            *res = args[2];
++        } else {
++            var_read_owner(vm, RO_VS_NPC, ni, vname, 0, res);
++        }
++        return 1;
++    }
++    case C_WAITINGROOM:
++    case C_DELWAITINGROOM:
++    case C_ENABLEWAITINGROOMEVENT:
++    case C_DISABLEWAITINGROOMEVENT:
++        return 1;
++    case C_WARPWAITINGPC: {
++        const char *to = ARGS(0);
++        if (to[0]) {
++            snprintf(vm->warp_map, sizeof vm->warp_map, "%.*s", (int)sizeof vm->warp_map - 1, to);
++            vm->warp_x = ARGI(1); vm->warp_y = ARGI(2); vm->warp_pending = 1;
++        }
++        return 1;
++    }
++    case C_SETCART:
++        ro_vm_set_int(vm, RO_VS_CHAR, "__has_cart", 0, (argc == 0 || ARGI(0) != 0) ? 1 : 0);
++        return 1;
++    case C_SETFALCON:
++        ro_vm_set_int(vm, RO_VS_CHAR, "__has_falcon", 0, (argc == 0 || ARGI(0) != 0) ? 1 : 0);
++        return 1;
++    case C_SETRIDING:
++        ro_vm_set_int(vm, RO_VS_CHAR, "__has_riding", 0, (argc == 0 || ARGI(0) != 0) ? 1 : 0);
++        return 1;
++    case C_EACLASS:
++        set_int(res, job_to_eaclass(argc >= 1 ? ARGI(0) : p->job_id));
++        return 1;
++    case C_VIP_STATUS:
++    case C_IS_PARTY_LEADER:
++    case C_IS_GUILD_LEADER:
++    case C_GETCASTLEDATA:
++    case C_AGITCHECK:
++    case C_AGITCHECK2:
++        set_int(res, 0);
++        return 1;
++    case C_GETGUILDNAME:
++    case C_GETGUILDMASTER:
++    case C_GETCASTLENAME:
++        set_str(res, "");
++        return 1;
++    case C_GETPARTYMEMBER:
++    case C_SETCASTLEDATA:
++    case C_OPENMAIL:
++    case C_NPCSKILL:
++    case C_AREAMOBUSESKILL:
++    case C_DEBUGMES:
++        return 1;
+     }
+ #undef ARGI
+ #undef ARGS
+diff --git a/engine/test_npcvm.c b/engine/test_npcvm.c
+index 999f76eb04d90ea7ae317b4fddabbc7541a8d251..0e2b1c65f3b9518fc556d1c991c320f5558abad9 100644
+--- a/engine/test_npcvm.c
++++ b/engine/test_npcvm.c
+@@ -228,8 +228,8 @@ int main(int argc, char **argv) {
+ 
+     /* Pre-renewal VM commands end-to-end (extmap: PreReProbe & InputNpc) */
+     {
+-        CHECK(ro_world_goto(&w, "extmap", 4, 8) == 1 && ro_vm_npc_count(w.vm) == 2,
+-              "extmap loads with PreReProbe and InputNpc");
++        CHECK(ro_world_goto(&w, "extmap", 4, 8) == 1 && ro_vm_npc_count(w.vm) == 3,
++              "extmap loads with PreReProbe, InputNpc, and Wave2Probe");
+         /* Equip a sword + card so getequipcardid/getequipcardcnt can be verified live */
+         RO_PL(&w)->equip_weapon = 1101;
+         RO_PL(&w)->card_weapon = 4001;
+@@ -261,6 +261,24 @@ int main(int argc, char **argv) {
+               "input() writes chosen value into target variable and resumes");
+         ro_vm_resume(&w, 0);
+         CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "InputNpc finishes cleanly");
++
++        /* Wave2Probe (AG-NH-05): monster-sprite NPC + Wave 2 string/array/time/quest/mob/cross-NPC commands */
++        CHECK(ro_vm_npc(w.vm, 2)->sprite && strcmp(ro_vm_npc(w.vm, 2)->sprite, "poring") == 0,
++              "Wave2Probe resolves monster sprite ID 1002 -> poring");
++        ro_vm_start(&w, 2, RO_EV_CLICK);
++        CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE, "Wave2Probe runs all Wave 2 commands cleanly to close");
++        CHECK(line_is(&w, 0, "str2 123 Hi Bar Bar agna Lv-07 2 ok"),
++              "Wave2: atoi, replacestr(icase), substr, sprintf, countstr, escape_sql");
++        CHECK(line_is(&w, 1, "arr2 1 3 sh=77 ev=42 ok=1 h=9"),
++              "Wave2: inarray, getarraysize(getd), set/getvariableofnpc, set() expr, case-insensitive label");
++        CHECK(line_is(&w, 2, "time2 2005 2005-06-15 tmr=1"),
++              "Wave2: gettime, gettimestr, setnpctimer/getnpctimer");
++        CHECK(line_is(&w, 3, "job2 111 ea=4353 q=1/2"),
++              "Wave2: setcart/falcon/riding + check*, eaclass(Lord Knight=0x1101=4353), isbegin_quest 1->2");
++        CHECK(line_is(&w, 4, "mob2 Poring u=1 m=2->0 o=0000"),
++              "Wave2: getmonsterinfo, getmapusers, areamonster/killmonsterall, offline defaults");
++        ro_vm_resume(&w, 0);
++        CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "Wave2Probe returns to idle after close");
+     }
+ 
+     ro_world_free(&w);
+diff --git a/tools/ro_npc.py b/tools/ro_npc.py
+index 72d550ce5ebaa47abe52c080cf3e62547f47e0af..dc1ce44d35be799df65301a6bdeb2dafe656a3f7 100644
+--- a/tools/ro_npc.py
++++ b/tools/ro_npc.py
+@@ -77,6 +77,17 @@ VM_COMMANDS = {
+     "checkoption", "setoption", "getnpcid", "checkvending", "checkchatting",
+     "getequipcardid", "getequipcardcnt", "getitemslots", "skill",
+     "implode", "getmapxy", "logmes",
++    # Wave 2 (AG-NH-05): Regio 1-6+ pre-renewal quests, job trials, string/time & room ops
++    "atoi", "replacestr", "substr", "sprintf", "countstr", "escape_sql", "inarray",
++    "gettime", "gettimestr",
++    "areamonster", "killmonsterall", "getmapusers", "mapwarp", "areawarp", "setcell",
++    "isbegin_quest", "makeitem", "getmonsterinfo",
++    "sleep", "progressbar", "setnpctimer", "getvariableofnpc",
++    "waitingroom", "delwaitingroom", "enablewaitingroomevent", "disablewaitingroomevent", "warpwaitingpc",
++    "setcart", "setfalcon", "setriding", "eaclass", "vip_status",
++    "npcskill", "areamobuseskill",
++    "getpartymember", "is_party_leader", "is_guild_leader", "getguildname", "getguildmaster",
++    "getcastledata", "setcastledata", "getcastlename", "agitcheck", "agitcheck2", "openmail", "debugmes",
+ }
+ # Handled here, they never reach the VM as a command.
+ COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",
+@@ -245,9 +256,10 @@ class Compiler:
+             self.stmt()
+         self.c.op("END")
+         for pos, lab, line in self.fix:
+-            if lab not in self.labels:
++            key = lab.lower()
++            if key not in self.labels:
+                 raise CompileError(f"line {line}: label {lab} not defined")
+-            self.c.patch(pos, self.labels[lab])
++            self.c.patch(pos, self.labels[key])
+ 
+     def label_ref(self, pos, lab, line):
+         self.fix.append((pos, lab, line))
+@@ -282,9 +294,10 @@ class Compiler:
+         if self.at(":", 1) and not self.at(":", 2) and w not in ("default",):
+             self.take()
+             self.take()
+-            if w in self.labels:
++            key = w.lower()
++            if key in self.labels:
+                 self.err(f"label {w} defined twice")
+-            self.labels[w] = self.c.here()
++            self.labels[key] = self.c.here()
+             return
+         lw = w.lower()
+         kw = getattr(self, "kw_" + lw, None)
+@@ -396,15 +409,35 @@ class Compiler:
+         self.store(lv)
+ 
+     # keywords
+-    def kw_set(self):
+-        self.take()
+-        paren = self.at("(")
+-        if paren:
++    def emit_set_target(self):
++        if self.peek()[0] == "id" and self.peek()[1].lower() == "getvariableofnpc":
+             self.take()
++            self.expect("(")
++            lv = self.lvalue()
++            if lv[0] != "var":
++                self.err("getvariableofnpc needs a variable")
++            self.expect(",")
++            self.c.op("PUSH_STR", ("H", self.c.s(lv[2])))
++            self.expr()
++            self.expect(")")
++            self.expect(",")
++            self.expr()
++            self.c.op("CMD", ("H", self.c.s("getvariableofnpc")), ("B", 3))
++            return True
+         lv = self.lvalue()
+         self.expect(",")
+         self.expr()
+         self.store(lv)
++        return False
++
++    def kw_set(self):
++        self.take()
++        paren = self.at("(")
++        if paren:
++            self.take()
++        pushed = self.emit_set_target()
++        if pushed:
++            self.c.op("POP")
+         if paren:
+             self.expect(")")
+         self.expect(";")
+@@ -529,10 +562,8 @@ class Compiler:
+             return
+         if t[1] == "set":
+             self.take()
+-            lv = self.lvalue()
+-            self.expect(",")
+-            self.expr()
+-            self.store(lv)
++            if self.emit_set_target():
++                self.c.op("POP")
+             return
+         lv = self.lvalue()
+         op = self.take()[1]
+@@ -687,7 +718,7 @@ class Compiler:
+             return
+         # a local function body: skip over it in the flow, record its address as a label
+         skip = self.c.jump("JMP")
+-        self.labels["__fn_" + t[1]] = self.c.here()
++        self.labels[("__fn_" + t[1]).lower()] = self.c.here()
+         self.local_funcs[t[1]] = True
+         self.stmt()
+         self.c.op("PUSH_INT", ("i", 0))
+@@ -824,11 +855,46 @@ class Compiler:
+         elif w == "getargcount":
+             self.args_until(end)
+             self.c.op("ARGC")
+-        elif w == "getarraysize":
++        elif w == "set":
++            if self.peek()[0] == "id" and self.peek()[1].lower() == "getvariableofnpc":
++                self.emit_set_target()
++            else:
++                lv = self.lvalue()
++                self.expect(",")
++                self.expr()
++                self.c.op("DUP")
++                self.store(lv)
++        elif w == "getvariableofnpc":
+             lv = self.lvalue()
+             if lv[0] != "var":
+-                raise CompileError(f"line {line}: getarraysize needs a variable")
+-            self.c.op("ARRSIZE", ("H", self.c.s(lv[2])), ("B", lv[1]))
++                raise CompileError(f"line {line}: getvariableofnpc needs a variable")
++            self.expect(",")
++            self.c.op("PUSH_STR", ("H", self.c.s(lv[2])))
++            self.expr()
++            self.c.op("CMD", ("H", self.c.s("getvariableofnpc")), ("B", 2))
++        elif w == "inarray":
++            lv = self.lvalue()
++            if lv[0] != "var":
++                raise CompileError(f"line {line}: inarray needs an array variable")
++            _, scope, name, _ = lv
++            self.expect(",")
++            self.c.op("PUSH_INT", ("i", scope))
++            self.c.op("PUSH_STR", ("H", self.c.s(name)))
++            self.expr()
++            self.c.op("CMD", ("H", self.c.s("inarray")), ("B", 3))
++        elif w == "getarraysize":
++            if self.peek()[0] == "id" and self.peek()[1].lower() == "getd" and self.at("(", 1):
++                self.take()
++                self.take()
++                self.expr()
++                self.expect(")")
++                self.c.op("PUSH_INT", ("i", 1))
++                self.c.op("CMD", ("H", self.c.s("getd")), ("B", 2))
++            else:
++                lv = self.lvalue()
++                if lv[0] != "var":
++                    raise CompileError(f"line {line}: getarraysize needs a variable")
++                self.c.op("ARRSIZE", ("H", self.c.s(lv[2])), ("B", lv[1]))
+         elif w == "deletearray":
+             lv = self.lvalue()
+             if lv[0] != "var":
+@@ -1049,6 +1115,7 @@ class Env:
+         self.consts = self._constants()
+         self.items = self._items()
+         self.jobs = _npc_job_names(rathena)
++        self.mobs = self._mobs()
+         self.functions = {}          # name -> (file, body text, line)
+         self.unsup = Counter()
+         self.code = None
+@@ -1111,6 +1178,17 @@ class Env:
+                 out.setdefault(m.group(2), int(m.group(1)))
+         return out
+ 
++    def _mobs(self):
++        out = {}
++        for rel in ("db/pre-re/mob_db.yml", "db/mob_db.yml"):
++            f = self.rathena / rel
++            if not f.is_file():
++                continue
++            for m in re.finditer(r"^\s*- Id:\s*(\d+)\s*\n\s*AegisName:\s*(\S+)", f.read_text(encoding="utf-8",
++                                                                                         errors="replace"), re.M):
++                out.setdefault(int(m.group(1)), m.group(2).lower())
++        return out
++
+     def constant(self, name):
+         if name in self.consts:
+             return self.consts[name]
+@@ -1136,7 +1214,14 @@ class Env:
+             pos, name, line = self.fn_wait.pop()
+             if name not in self.fn_addr:
+                 if name not in self.functions:
+-                    raise CompileError(f"line {line}: function {name} not found")
++                    start = self.code.here()
++                    self.fn_addr[name] = start
++                    self.unsup[f"callfunc:{name}"] += 1
++                    self.code.op("UNSUP", ("H", self.code.s(f"callfunc:{name}")), ("B", 0))
++                    self.code.op("PUSH_INT", ("i", 0))
++                    self.code.op("RET")
++                    struct.pack_into("<I", self.code.b, pos, start)
++                    continue
+                 f, body, l0 = self.functions[name]
+                 start = self.code.here()
+                 self.fn_addr[name] = start
+@@ -1190,7 +1275,7 @@ def sprite_name(env, tok: str):
+     tok = tok.strip()
+     if tok.lstrip("-").isdigit():
+         v = int(tok)
+-        name = "-1" if v < 0 else env.jobs.get(v)
++        name = "-1" if v < 0 else (env.jobs.get(v) or env.mobs.get(v))
+         if name is None:
+             raise CompileError(f"sprite id {v} not in npc.hpp")
+     else:
+@@ -1369,8 +1454,8 @@ def compile_map(env, m, height, placed, sources):
+             env.fn_wait = []
+             skipped.append((where, str(e)))
+             continue
+-        on_init = comp.labels.get("OnInit", NONE32)
+-        on_touch = comp.labels.get("OnTouch", comp.labels.get("OnTouch_", NONE32))
++        on_init = comp.labels.get("oninit", NONE32)
++        on_touch = comp.labels.get("ontouch", comp.labels.get("ontouch_", NONE32))
+         if spr:
+             sprites.add(spr)
+         if not 0 <= y < height:
+diff --git a/tools/test_ro_npc.py b/tools/test_ro_npc.py
+index 73d339d2a68d881a32590c4dc0090167819ae9b6..f19e8d281592fbe2ef76b17984c744b2bb56c242 100644
+--- a/tools/test_ro_npc.py
++++ b/tools/test_ro_npc.py
+@@ -24,7 +24,17 @@ SCRIPT_CPP = "".join(f"\tBUILDIN_DEF({c},\"*\"),\n" for c in [
+     "donpcevent", "initnpctimer", "stopnpctimer", "startnpctimer", "getnpctimer", "deletearray",
+     "input", "implode", "getmapxy", "logmes", "strtoupper", "strtolower", "getstrlen", "charat",
+     "pow", "min", "max", "checkoption", "setoption", "getnpcid", "checkvending", "checkchatting",
+-    "getequipcardid", "getequipcardcnt", "getitemslots", "skill", "getskilllv"]) + "\tBUILDIN_DEF2(__setr,\"set\",\"rv?\"),\n"
++    "getequipcardid", "getequipcardcnt", "getitemslots", "skill", "getskilllv",
++    "atoi", "replacestr", "substr", "sprintf", "countstr", "escape_sql", "inarray",
++    "gettime", "gettimestr", "areamonster", "killmonsterall", "mobcount", "getmapusers",
++    "mapwarp", "areawarp", "setcell", "isbegin_quest", "makeitem", "getmonsterinfo",
++    "sleep", "progressbar", "setnpctimer", "getvariableofnpc",
++    "waitingroom", "delwaitingroom", "enablewaitingroomevent", "disablewaitingroomevent", "warpwaitingpc",
++    "setcart", "setfalcon", "setriding", "checkcart", "checkfalcon", "checkriding",
++    "eaclass", "vip_status", "npcskill", "areamobuseskill",
++    "getpartymember", "is_party_leader", "is_guild_leader", "getguildname", "getguildmaster",
++    "getcastledata", "setcastledata", "getcastlename", "agitcheck", "agitcheck2", "openmail", "debugmes",
++    "checkre"]) + "\tBUILDIN_DEF2(__setr,\"set\",\"rv?\"),\n"
+ 
+ CONSTANTS = """\
+ \texport_constant(SC_BLESSING);
+@@ -34,6 +44,7 @@ CONSTANTS = """\
+ STATUS_HPP = "enum sc_type : int16 {\n\tSC_NONE = -1,\n\tSC_STONE = 0,\n\tSC_BLESSING = 10,\n};\n"
+ NPC_HPP = "enum e_job_types\n{\n\tJT_WARPNPC = 45,\n\tJT_4_M_01 = 50,\n\tJT_HIDDEN_NPC = 111,\n};\n"
+ ITEM_DB = "Body:\n  - Id: 501\n    AegisName: Red_Potion\n    Name: Red Potion\n"
++MOB_DB = "Body:\n  - Id: 1002\n    AegisName: PORING\n    Name: Poring\n"
+ MAIN_CONF = "npc: npc/test.txt\n"
+ 
+ TEST_TXT = """\
+@@ -193,6 +204,38 @@ extmap,9,7,4\tscript\tInputNpc\t4_M_01,{
+ \tmes "picked " + .@qty;
+ \tclose;
+ }
++extmap,12,7,4\tscript\tWave2Probe\t1002,{
++\t.@r$ = replacestr("Hi Foo foo", "foo", "Bar", 1);
++\t.@sub$ = substr("Ragnarok", 1, 4);
++\t.@fmt$ = sprintf("%s-%02d", "Lv", 7);
++\tsetarray .@nums[0], 10, 20, 30;
++\t.@ix = inarray(.@nums, 20);
++\t.@dsz = getarraysize(getd(".@nums"));
++\tset getvariableofnpc(.shared, "PreReProbe"), 77;
++\t.@sh = getvariableofnpc(.shared, "PreReProbe");
++\tif (set(.@ev, 6 * 7) == 42) .@ok = 1;
++\tsetcart 1; setfalcon 1; setriding 1;
++\tsetquest 7001; .@q1 = isbegin_quest(7001);
++\tcompletequest 7001; .@q2 = isbegin_quest(7001);
++\tareamonster "this", 2, 2, 6, 6, "Poring", 1002, 2;
++\t.@mc1 = mobcount("this", "all");
++\tkillmonsterall "this";
++\t.@mc2 = mobcount("this", "all");
++\tsleep 50; progressbar "0x00ff00", 1; setcell "this", 1, 1, 2, 2, 1, 1;
++\tsetnpctimer 5000;
++\twaitingroom "Test", 1; enablewaitingroomevent; disablewaitingroomevent; delwaitingroom;
++\tdebugmes "w2";
++\tcallsub s_helper;
++\tmes "str2 " + atoi("123") + " " + .@r$ + " " + .@sub$ + " " + .@fmt$ + " " + countstr("ababa", "ab") + " " + escape_sql("ok");
++\tmes "arr2 " + .@ix + " " + .@dsz + " sh=" + .@sh + " ev=" + .@ev + " ok=" + .@ok + " h=" + @helped;
++\tmes "time2 " + gettime(7) + " " + gettimestr("%Y-%m-%d", 16) + " tmr=" + (getnpctimer(0) >= 5000);
++\tmes "job2 " + checkcart() + checkfalcon() + checkriding() + " ea=" + eaclass(21) + " q=" + .@q1 + "/" + .@q2;
++\tmes "mob2 " + getmonsterinfo(1002, 0) + " u=" + getmapusers("this") + " m=" + .@mc1 + "->" + .@mc2 + " o=" + vip_status(0) + is_party_leader() + is_guild_leader() + agitcheck();
++\tclose;
++S_Helper:
++\t@helped = 9;
++\treturn;
++}
+ function\tscript\tF_Double\t{
+ \treturn getarg(0) * 2;
+ }
+@@ -204,7 +247,7 @@ MAP_W = MAP_H = 20
+ def make_rathena(root: Path):
+     files = {
+         "src/map/script.cpp": SCRIPT_CPP, "src/map/script_constants.hpp": CONSTANTS, "src/map/status.hpp": STATUS_HPP,
+-        "src/map/npc.hpp": NPC_HPP, "db/pre-re/item_db_usable.yml": ITEM_DB,
++        "src/map/npc.hpp": NPC_HPP, "db/pre-re/item_db_usable.yml": ITEM_DB, "db/pre-re/mob_db.yml": MOB_DB,
+         "npc/pre-re/scripts_main.conf": MAIN_CONF, "npc/test.txt": TEST_TXT,
+     }
+     for rel, text in files.items():
+@@ -292,7 +335,7 @@ class Compile(unittest.TestCase):
+ 
+     def test_sprite_list_merged(self):
+         lst = (self.out / "conv" / "db" / "npc_sprites.txt").read_text().split()
+-        self.assertEqual(lst, ["4_m_01"])
++        self.assertEqual(lst, ["4_m_01", "poring"])
+ 
+     def test_function_compiled_once(self):
+         # F_Double is called from Counter and its duplicate: one copy of the body in the code
+@@ -404,6 +447,21 @@ class Language(unittest.TestCase):
+         self.assertEqual(dict(env.unsup), {})
+         self.assertNotIn(ro_npc.OP["UNSUP"], code.b)
+ 
++    def test_wave2_compiler_constructs(self):
++        src = (
++            'callsub s_Case; '
++            'set getvariableofnpc(.v, "Other"), 9; '
++            '.@g = getvariableofnpc(.v, "Other"); '
++            'setarray .@a[0], 5, 10; '
++            '.@sz = getarraysize(getd(".@a")); '
++            '.@idx = inarray(.@a, 10); '
++            'if (set(.@x, 3 + 4) == 7) { atoi("42"); replacestr("ab", "a", "c"); substr("abc", 0, 1); } '
++            'if (checkre(0)) callfunc "Missing_Re_Only"; '
++            'end; S_Case: return;'
++        )
++        code, env = self.compile(src)
++        self.assertEqual(dict(env.unsup), {"callfunc:Missing_Re_Only": 1})
++
+ 
+ _ENV = None
+ 

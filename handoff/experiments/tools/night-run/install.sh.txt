@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+root="$HOME/projects/ro-miyoo-night-20261130"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+[[ "$here" == "$root/tools/night-run" ]] || { echo 'Wrong installation source' >&2; exit 78; }
+case "${1:-}" in
+    ""|--start) ;;
+    *) echo "Usage: bash $0 [--start]" >&2; exit 2 ;;
+esac
+systemctl --user show-environment >/dev/null
+units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+install -d "$units"
+install -m 0644 "$here/ro-miyoo-night.service" "$units/ro-miyoo-night.service"
+systemctl --user daemon-reload
+systemctl --user enable ro-miyoo-night.service
+if [[ "${1:-}" == --start ]]; then
+    systemctl --user start ro-miyoo-night.service
+fi

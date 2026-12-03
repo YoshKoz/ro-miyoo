@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+APP="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$HOME/ro-miyoo-crossbench"
+mkdir -p "$ROOT"
+exec 9>"$ROOT/benchmark.lock"
+if ! flock -n 9; then
+  echo 'STOP: een andere benchmark houdt benchmark.lock bezet; geen modellen gestart' >&2
+  exit 2
+fi
+# Absolute wall-clock budget includes preflight, all model calls and reporting.
+# --foreground permits TERM to reach Python to flush its final report.
+OUT="$HOME/ro-reviewer-calibration/$(date +%Y%m%d-%H%M%S)-v2"
+LOG="/mnt/c/Users/g14/Downloads/ro-reviewer-blind-v2-$(date +%Y%m%d-%H%M%S).log"
+mkdir -p "$(dirname "$OUT")" "$(dirname "$LOG")"
+echo "LOG=$LOG"
+echo "OUTPUT=$OUT"
+set +e
+timeout --foreground --signal=TERM --kill-after=8s 1490s \
+  bash -c 'set -euo pipefail; python3 "$1/bench.py" --dry-run && python3 -u "$1/bench.py" --out "$2" --per-case-seconds 75 --max-minutes 23' _ "$APP" "$OUT" \
+  2>&1 | tee "$LOG"
+rc=${PIPESTATUS[0]}
+set -e
+if ((rc==124 || rc==137)); then
+  echo 'HARD_TIMEOUT: 25-minute maximum reached; see partial results if present' | tee -a "$LOG"
+elif ((rc!=0)); then
+  echo "BENCHMARK_FAILED: exit=$rc" | tee -a "$LOG"
+fi
+exit "$rc"

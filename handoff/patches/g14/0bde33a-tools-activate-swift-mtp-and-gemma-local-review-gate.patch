@@ -1,0 +1,498 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index b06f0f80cb49251b2ee18bf9b97d6dfe604f9841..f3cdfa7cf563ce6258d7dc7eeb8d7e7c4430c22a 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,6 +10,10 @@
+ 
+ # Changelog
+ 
++## 2026-12-01 — Local AI programming and review gate
++
++- The local gate streams Swift IQ3_S-MTP with draft depth 3 and uses Gemma4 e4b for independent review. It reserves output space before sending a prompt and keeps separate evidence for completed, partial, timed-out, and retried calls.
++
+ ## 2026-11-30 — Complete 1st/2nd/Expanded/Transcendent Job-Guild Quest E2E Suite (#163, #164, #165)
+ 
+ - Added `tools/gen_job_quest_fixture.py` and `engine/test_job_quests.c` (`ro_job_quests`, 36 checks) wired into `build.sh test`, proving end-to-end progression through compiled `.rnpc` Guild Master scripts and UI dialogs across all 6 first classes (`Swordman`, `Mage`, `Archer`, `Acolyte`, `Merchant`, `Thief`), 6 second classes (`Knight`..`Assassin`), Valkyrie Transcendent Rebirth (`Lord Knight`..`Assassin Cross` with `Upper=1`, +25% HP scaling, and signature `X`-skills), all 4 Expanded branches (`Taekwon`, `Ninja`, `Gunslinger`, `Super Novice`), and cold v9 save/load.
+diff --git a/tools/ro_local_ai_review_gate.py b/tools/ro_local_ai_review_gate.py
+new file mode 100755
+index 0000000000000000000000000000000000000000..e1750c805323159b34a2e763cf6e003b7f56b243
+--- /dev/null
++++ b/tools/ro_local_ai_review_gate.py
+@@ -0,0 +1,303 @@
++#!/usr/bin/env python3
++"""Stream local Swift programming or review, followed by an independent Gemma review.
++
++Run with --task-file, --context-file and a fresh --out-dir. --mode program asks
++Swift for a candidate and Gemma to check it. --coder-only runs Swift by itself.
++Requires curl and an Ollama server on loopback. Never installs models.
++"""
++import argparse
++from datetime import datetime, timezone
++import json
++from pathlib import Path
++import re
++import subprocess
++import sys
++import time
++
++
++HOST = "http://127.0.0.1:11434"
++SWIFT = ("hf.co/ukisai/Swift-1.5-Qwen3.8-27B-GSQ-RCO-GGUF:"
++         "Swift-1.5-Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf")
++GEMMA = "gemma4:e4b"
++MARKER = "END_REVIEW"
++CONTEXTS = (4096, 8192)
++TEMPLATE_RESERVE = 256
++TRANSIENT_HTTP = {408, 429, 500, 502, 503, 504}
++TRANSIENT_CURL = {7, 18, 28, 52, 55, 56}
++CURL = ("curl", "--disable", "--noproxy", "*", "--silent", "--show-error",
++        "--connect-timeout", "5")
++
++
++def timestamp():
++    return datetime.now(timezone.utc).isoformat()
++
++
++def save_json(path, data):
++    temporary = path.with_suffix(".tmp")
++    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
++                         encoding="utf-8")
++    temporary.replace(path)
++
++
++def installed_models(retries):
++    result = subprocess.run(
++        [*CURL, "--fail-with-body", "--max-time", "8", "--retry", str(retries), "--retry-connrefused",
++         "--retry-delay", "1", HOST + "/api/tags"],
++        capture_output=True, check=True, text=True, encoding="utf-8",
++    )
++    return {entry["name"] for entry in json.loads(result.stdout)["models"]}
++
++
++def prompt_for(task, context, mode, role, candidate=None):
++    if role == "coder":
++        instruction = ("Implement the requested change as a complete candidate code block or patch."
++                       if mode == "program" else "Review the supplied code for verifiable issues.")
++    elif mode == "program":
++        instruction = ("Independently verify the candidate against the original source and task. "
++                       "State whether it meets the requirements and identify any concrete defects.")
++    else:
++        instruction = "Independently review the original source and reach your own conclusion."
++    sections = [
++        instruction,
++        "Keep the answer focused on the task. Cite source evidence and never claim to have run tests. "
++        f"End with {MARKER} on a line by itself.",
++        "TASK\n" + task,
++        "ORIGINAL SOURCE\n" + context,
++    ]
++    if candidate is not None:
++        sections.append("SWIFT CANDIDATE TO VERIFY\n" + candidate)
++    return "\n\n".join(sections)
++
++
++def request_for(model, prompt, context_limit, output_tokens):
++    # Ollama has no public tokenizer endpoint here. Budget one token per
++    # UTF-8 byte plus room for model chat-template and special tokens.
++    budget = {"prompt_utf8_bytes": len(prompt.encode("utf-8")),
++              "template_reserve": TEMPLATE_RESERVE, "output_tokens": output_tokens}
++    required = sum(budget.values())
++    context = next((size for size in CONTEXTS if required <= size <= context_limit), None)
++    if context is None:
++        raise ValueError(f"Context budget needs {required} with output reserved, limit {context_limit}. "
++                         "Split the task or supply a smaller source excerpt.")
++    # Gemma can have its own draft default in its Modelfile. Set it
++    # explicitly so the reviewer always uses the same sampling profile.
++    options = {"num_ctx": context, "num_predict": output_tokens,
++               "temperature": 0.1 if model == GEMMA else 0,
++               "draft_num_predict": 3 if model == SWIFT else 0}
++    return {"model": model, "prompt": prompt, "stream": True, "think": False,
++            "keep_alive": 0, "options": options}, budget
++
++
++def http_status(headers):
++    statuses = re.findall(rb"^HTTP/\S+ (\d{3})\b", headers, re.MULTILINE)
++    return int(statuses[-1]) if statuses else None
++
++
++def classify(result, request, final, answer, stream_error):
++    http, curl = result["http"], result["curl_exit"]
++    if result.get("reason") == "Interrupted":
++        return "INTERRUPTED", "Interrupted", False
++    if http is not None and http >= 400:
++        return "HTTP_ERROR", stream_error or f"HTTP {http}", http in TRANSIENT_HTTP
++    if curl == 28:
++        return "TIMEOUT", "curl timed out; see stderr.txt", True
++    if curl:
++        return "TRANSPORT_ERROR", f"curl exited {curl}; see stderr.txt", curl in TRANSIENT_CURL
++    if stream_error:
++        return "PARTIAL", stream_error, False
++    if http != 200 or not final:
++        return "PARTIAL", "Stream ended without a final Ollama record", True
++    if final.get("model") != request["model"]:
++        return "PARTIAL", f"Unexpected response model {final.get('model')!r}", False
++    if final.get("done_reason") != "stop":
++        return "PARTIAL", f"done_reason={final.get('done_reason')!r}", False
++    if not isinstance(final.get("prompt_eval_count"), int) or not final.get("eval_count"):
++        return "PARTIAL", "Missing token statistics", False
++    options = request["options"]
++    if final["prompt_eval_count"] + options["num_predict"] > options["num_ctx"]:
++        return "PARTIAL", "Observed prompt did not leave the requested output budget", False
++    lines = answer.strip().splitlines()
++    if len(lines) < 2 or lines[-1].strip() != MARKER:
++        return "PARTIAL", f"No substantive answer with closing {MARKER} marker", False
++    return "COMPLETE", None, False
++
++
++def generate(attempt_dir, request, budget, timeout):
++    attempt_dir.mkdir(mode=0o700)
++    request_path = attempt_dir / "request.json"
++    result_path = attempt_dir / "result.json"
++    headers = attempt_dir / "headers.txt"
++    save_json(request_path, request)
++    started = time.monotonic()
++    result = {"endpoint": HOST + "/api/generate", "model": request["model"],
++              "started": timestamp(), "status": "RUNNING", "budget": budget}
++    save_json(result_path, result)
++    command = [*CURL, "--no-buffer", "--max-time", str(timeout), "--dump-header", str(headers),
++               "--header", "Content-Type: application/json", "--data-binary", "@" + str(request_path),
++               result["endpoint"]]
++    answer_chunks = []
++    final = {}
++    stream_error = None
++    interrupted = False
++    print(f"{attempt_dir.name} {request['model']} ctx={request['options']['num_ctx']}", flush=True)
++    with (attempt_dir / "stream.jsonl").open("wb") as stream, \
++            (attempt_dir / "answer.txt").open("w", encoding="utf-8") as answer_file, \
++            (attempt_dir / "stderr.txt").open("wb") as stderr:
++        try:
++            process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=stderr)
++        except OSError as exc:
++            result.update(status="TRANSPORT_ERROR", reason=str(exc), retryable=False,
++                          finished=timestamp(), elapsed_seconds=round(time.monotonic() - started, 3))
++            save_json(result_path, result)
++            return result
++        with process:
++            try:
++                for raw in process.stdout:
++                    stream.write(raw)
++                    stream.flush()
++                    if not raw.strip():
++                        continue
++                    try:
++                        chunk = json.loads(raw)
++                        if not isinstance(chunk, dict):
++                            raise ValueError("Expected an Ollama JSON object")
++                    except (ValueError, UnicodeError) as exc:
++                        stream_error = f"Invalid stream record: {exc}"
++                        continue
++                    if chunk.get("error"):
++                        stream_error = str(chunk["error"])
++                    text = chunk.get("response", "")
++                    if not isinstance(text, str):
++                        stream_error = "Invalid Ollama response field"
++                        continue
++                    if text:
++                        answer_chunks.append(text)
++                        answer_file.write(text)
++                        answer_file.flush()
++                        print(text, end="", flush=True)
++                    if chunk.get("done") is True:
++                        final = chunk
++            except KeyboardInterrupt:
++                interrupted = True
++                result["reason"] = "Interrupted"
++                process.kill()
++            result["curl_exit"] = process.wait()
++    if answer_chunks:
++        print(flush=True)
++    answer = "".join(answer_chunks)
++    result.update(http=http_status(headers.read_bytes()) if headers.exists() else None,
++                  finished=timestamp(), elapsed_seconds=round(time.monotonic() - started, 3),
++                  final=final)
++    status, reason, retryable = classify(result, request, final, answer, stream_error)
++    result.update(status=status, reason=reason, retryable=retryable,
++                  has_partial_answer=status != "COMPLETE" and bool(answer.strip()))
++    save_json(result_path, result)
++    print(f"{attempt_dir.name} {status} {reason or ''}".rstrip(), flush=True)
++    if interrupted:
++        raise KeyboardInterrupt
++    return result
++
++
++def run_stage(out, manifest, role, model, prompt, context_limit, tokens, args):
++    stage = {"model": model, "attempts": []}
++    manifest[role] = stage
++    try:
++        request, budget = request_for(model, prompt, context_limit, tokens)
++    except ValueError as exc:
++        stage.update(status="CONTEXT_BUDGET", reason=str(exc))
++        (out / f"{role}-unsubmitted-prompt.txt").write_text(prompt, encoding="utf-8")
++        return None
++    for number in range(1, args.retries + 2):
++        attempt_dir = out / f"{role}-attempt{number}"
++        stage["attempts"].append(attempt_dir.name)
++        save_json(out / "manifest.json", manifest)
++        result = generate(attempt_dir, request, budget, args.max_seconds_per_call)
++        stage.update(status=result["status"], reason=result.get("reason"))
++        if result["status"] == "COMPLETE":
++            return (attempt_dir / "answer.txt").read_text(encoding="utf-8")
++        if not result["retryable"] or result.get("has_partial_answer"):
++            break
++        if number <= args.retries:
++            print(f"{role}: retrying after {result['status']} in {number}s", flush=True)
++            time.sleep(number)
++    return None
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--task-file", type=Path, required=True)
++    parser.add_argument("--context-file", type=Path, required=True)
++    parser.add_argument("--out-dir", type=Path, required=True)
++    parser.add_argument("--mode", choices=("review", "program"), default="review")
++    parser.add_argument("--coder-only", action="store_true")
++    parser.add_argument("--coder-model", default=SWIFT, help="Explicit exact installed tag")
++    parser.add_argument("--reviewer-model", default=GEMMA, help="Explicit exact installed tag")
++    parser.add_argument("--num-ctx", choices=CONTEXTS, type=int, default=8192,
++                        help="Coder context ceiling; fit into 4096 when possible")
++    parser.add_argument("--reviewer-num-ctx", choices=CONTEXTS, type=int, default=8192)
++    parser.add_argument("--coder-max-tokens", type=int, default=2300)
++    parser.add_argument("--reviewer-max-tokens", type=int, default=1000)
++    parser.add_argument("--max-seconds-per-call", type=int, default=180)
++    parser.add_argument("--retries", type=int, choices=(0, 1, 2), default=1)
++    args = parser.parse_args(argv)
++    if min(args.coder_max_tokens, args.reviewer_max_tokens, args.max_seconds_per_call) <= 0:
++        parser.error("Output budgets and the per-call deadline must be positive")
++    if not args.coder_only and args.coder_model == args.reviewer_model:
++        parser.error("The reviewer must be a different model")
++    out = args.out_dir.expanduser().resolve()
++    try:
++        task = args.task_file.expanduser().read_text(encoding="utf-8").strip()
++        context = args.context_file.expanduser().read_text(encoding="utf-8").strip()
++        if not task or not context:
++            parser.error("Task and context must be nonempty")
++        out.mkdir(mode=0o700, parents=True, exist_ok=True)
++        if any(out.iterdir()):
++            parser.error("Use a fresh output directory to preserve previous evidence")
++        out.chmod(0o700)
++    except (OSError, UnicodeError) as exc:
++        parser.error(str(exc))
++    manifest = {"started": timestamp(), "status": "RUNNING", "mode": args.mode,
++                "coder_model": args.coder_model, "reviewer_model": args.reviewer_model,
++                "coder_only": args.coder_only}
++    try:
++        with (out / "manifest.json").open("x", encoding="utf-8") as file:
++            json.dump(manifest, file, ensure_ascii=False, indent=2)
++    except OSError as exc:
++        parser.error(str(exc))
++    try:
++        required = {args.coder_model} if args.coder_only else {args.coder_model, args.reviewer_model}
++        missing = required - installed_models(args.retries)
++        if missing:
++            raise ValueError("Required installed model missing: " + ", ".join(sorted(missing)))
++        coder_prompt = prompt_for(task, context, args.mode, "coder")
++        coder = run_stage(out, manifest, "coder", args.coder_model, coder_prompt,
++                          args.num_ctx, args.coder_max_tokens, args)
++        if coder is None:
++            manifest.update(status="LOCAL_AI_PARTIAL", reason=manifest["coder"]["reason"])
++            return 2
++        if args.coder_only:
++            manifest["status"] = "LOCAL_AI_CODER_COMPLETE"
++            return 0
++        candidate = coder if args.mode == "program" else None
++        reviewer_prompt = prompt_for(task, context, args.mode, "reviewer", candidate)
++        reviewer = run_stage(out, manifest, "reviewer", args.reviewer_model, reviewer_prompt,
++                             args.reviewer_num_ctx, args.reviewer_max_tokens, args)
++        if reviewer is None:
++            manifest.update(status="LOCAL_AI_PARTIAL", reason=manifest["reviewer"]["reason"])
++            return 2
++        manifest["status"] = "LOCAL_AI_REVIEW_COMPLETE"
++        return 0
++    except KeyboardInterrupt:
++        manifest["status"] = "INTERRUPTED"
++        return 130
++    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
++        manifest.update(status="BLOCKED", reason=(getattr(exc, "stderr", None) or str(exc)).strip())
++        return 2
++    finally:
++        manifest["finished"] = timestamp()
++        save_json(out / "manifest.json", manifest)
++        print(f"STATUS={manifest['status']}\nEVIDENCE={out}", flush=True)
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tools/test_ro_local_ai_review_gate.py b/tools/test_ro_local_ai_review_gate.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..64be6fdda2c2411473fc23a5e91d3fbde2366cbe
+--- /dev/null
++++ b/tools/test_ro_local_ai_review_gate.py
+@@ -0,0 +1,168 @@
++#!/usr/bin/env python3
++"""Exercise the local gate against a loopback fixture without loading models."""
++from contextlib import redirect_stdout
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++import io
++import json
++from pathlib import Path
++import tempfile
++import threading
++import unittest
++from unittest.mock import patch
++
++import ro_local_ai_review_gate as gate
++
++
++def answer(request, text="Evidence from the source.\nEND_REVIEW", reason="stop"):
++    return [{"response": text, "done": False},
++            {"model": request["model"], "response": "", "done": True,
++             "done_reason": reason, "prompt_eval_count": 40, "eval_count": 6}]
++
++
++class Fixture(BaseHTTPRequestHandler):
++    def log_message(self, *_):
++        pass
++
++    def send_records(self, status, records):
++        self.send_response(status)
++        self.send_header("Content-Type", "application/x-ndjson")
++        self.end_headers()
++        for record in records:
++            self.wfile.write(json.dumps(record).encode() + b"\n")
++            self.wfile.flush()
++
++    def do_GET(self):
++        self.send_records(200, [{"models": [{"name": name} for name in self.server.models]}])
++
++    def do_POST(self):
++        request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
++        self.server.requests.append((self.path, request))
++        action = self.server.actions.pop(0)
++        if action == "busy":
++            self.send_records(503, [{"error": "temporarily unavailable"}])
++        elif action == "invalid":
++            self.send_records(400, [{"error": "invalid option"}])
++        elif action == "timeout":
++            self.send_records(200, [{"response": "Partial source analysis."}])
++            self.server.release.wait(5)
++        elif action == "length":
++            self.send_records(200, answer(request, reason="length"))
++        else:
++            self.send_records(200, answer(request, text=action))
++
++
++class GateTests(unittest.TestCase):
++    def setUp(self):
++        self.directory = tempfile.TemporaryDirectory()
++        self.addCleanup(self.directory.cleanup)
++        self.root = Path(self.directory.name)
++        (self.root / "task").write_text("Inspect pricing.", encoding="utf-8")
++        (self.root / "context").write_text("int price(void) { return 50; }", encoding="utf-8")
++        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Fixture)
++        self.server.models = [gate.SWIFT, gate.GEMMA, "qwen3.5:9b"]
++        self.server.requests = []
++        self.server.actions = []
++        self.server.release = threading.Event()
++        self.thread = threading.Thread(target=self.server.serve_forever)
++        self.thread.start()
++        self.addCleanup(self.stop_server)
++        self.addCleanup(patch.stopall)
++        patch.object(gate, "HOST", f"http://127.0.0.1:{self.server.server_port}").start()
++
++    def stop_server(self):
++        self.server.release.set()
++        self.server.shutdown()
++        self.server.server_close()
++        self.thread.join()
++
++    def invoke(self, *args):
++        with redirect_stdout(io.StringIO()):
++            return gate.main(["--task-file", str(self.root / "task"),
++                              "--context-file", str(self.root / "context"),
++                              "--out-dir", str(self.root / "out"), *args])
++
++    def record(self, name):
++        return json.loads((self.root / "out" / name).read_bytes())
++
++    def test_program_uses_exact_profiles_and_reviewer_gets_candidate(self):
++        candidate = "int price(void) { return 51; }\nEND_REVIEW"
++        self.server.actions = [candidate, "The return value is 51.\nEND_REVIEW"]
++        self.assertEqual(self.invoke("--mode", "program"), 0)
++        (first, swift), (second, gemma) = self.server.requests
++        self.assertEqual((first, second), ("/api/generate", "/api/generate"))
++        self.assertEqual(swift["model"], gate.SWIFT)
++        self.assertEqual(gemma["model"], gate.GEMMA)
++        self.assertEqual(swift["options"], {"num_ctx": 4096, "num_predict": 2300,
++                                          "temperature": 0, "draft_num_predict": 3})
++        self.assertEqual(gemma["options"], {"num_ctx": 4096, "num_predict": 1000,
++                                          "temperature": 0.1, "draft_num_predict": 0})
++        for payload in (swift, gemma):
++            self.assertTrue(payload["stream"])
++            self.assertIs(payload["think"], False)
++            self.assertEqual(payload["keep_alive"], 0)
++        self.assertIn(candidate, gemma["prompt"])
++        self.assertEqual(self.record("manifest.json")["status"], "LOCAL_AI_REVIEW_COMPLETE")
++        result = self.record("coder-attempt1/result.json")
++        self.assertEqual(result["final"]["eval_count"], 6)
++        self.assertFalse(result["has_partial_answer"])
++
++    def test_budget_reserves_output_and_counts_utf8_bytes(self):
++        request, budget = gate.request_for(gate.SWIFT, "é" * 1000, 8192, 2300)
++        self.assertEqual(budget["prompt_utf8_bytes"], 2000)
++        self.assertEqual(request["options"]["num_ctx"], 8192)
++        (self.root / "context").write_text("é" * 4000, encoding="utf-8")
++        self.assertEqual(self.invoke("--coder-only"), 2)
++        self.assertEqual(self.record("manifest.json")["coder"]["status"], "CONTEXT_BUDGET")
++        self.assertEqual(self.server.requests, [])
++
++    def test_swift_missing_does_not_fall_back(self):
++        self.server.models.remove(gate.SWIFT)
++        self.assertEqual(self.invoke(), 2)
++        self.assertIn(gate.SWIFT, self.record("manifest.json")["reason"])
++        self.assertEqual(self.server.requests, [])
++
++    def test_transient_retry_preserves_evidence_and_review_is_independent(self):
++        self.server.actions = ["busy", "Swift finding.\nEND_REVIEW", "Gemma finding.\nEND_REVIEW"]
++        with patch.object(gate.time, "sleep"):
++            self.assertEqual(self.invoke(), 0)
++        _, swift_retry, gemma = self.server.requests
++        self.assertEqual(swift_retry, self.server.requests[0])
++        self.assertNotIn("Swift finding.", gemma[1]["prompt"])
++        self.assertEqual(self.record("coder-attempt1/result.json")["http"], 503)
++        self.assertEqual(self.record("coder-attempt2/result.json")["status"], "COMPLETE")
++
++    def test_transient_retries_are_bounded(self):
++        self.server.actions = ["busy"] * 3
++        with patch.object(gate.time, "sleep"):
++            self.assertEqual(self.invoke("--retries", "2"), 2)
++        self.assertEqual(len(self.server.requests), 3)
++        self.assertTrue(all(request["model"] == gate.SWIFT for _, request in self.server.requests))
++
++    def test_timeout_keeps_partial_text_and_does_not_repeat_it(self):
++        self.server.actions = ["timeout"]
++        self.assertEqual(self.invoke("--max-seconds-per-call", "1"), 2)
++        result = self.record("coder-attempt1/result.json")
++        self.assertEqual(result["status"], "TIMEOUT")
++        self.assertTrue(result["has_partial_answer"])
++        self.assertEqual((self.root / "out/coder-attempt1/answer.txt").read_text(),
++                         "Partial source analysis.")
++        self.assertEqual(len(self.server.requests), 1)
++
++    def test_length_is_partial_even_with_closing_marker(self):
++        self.server.actions = ["length"]
++        self.assertEqual(self.invoke(), 2)
++        result = self.record("coder-attempt1/result.json")
++        self.assertEqual(result["status"], "PARTIAL")
++        self.assertEqual(result["final"]["done_reason"], "length")
++        self.assertEqual(len(self.server.requests), 1)
++
++    def test_http_400_is_not_retried(self):
++        self.server.actions = ["invalid"]
++        self.assertEqual(self.invoke(), 2)
++        result = self.record("coder-attempt1/result.json")
++        self.assertEqual((result["status"], result["reason"]), ("HTTP_ERROR", "invalid option"))
++        self.assertEqual(len(self.server.requests), 1)
++
++
++if __name__ == "__main__":
++    unittest.main()

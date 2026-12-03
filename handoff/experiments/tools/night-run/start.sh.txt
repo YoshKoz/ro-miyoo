@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+export PYTHONDONTWRITEBYTECODE=1
+root="$HOME/projects/ro-miyoo-night-20261130"
+cd "$root"
+[[ "$(pwd -P)" == "$root" && "$(git rev-parse --show-toplevel)" == "$root" ]] || {
+    echo 'Wrong project directory' >&2
+    exit 78
+}
+exec python3 -u tools/night-run/supervisor.py "$@"

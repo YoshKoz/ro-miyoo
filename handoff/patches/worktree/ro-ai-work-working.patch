@@ -1,0 +1,59 @@
+diff --git a/tools/startup_gate.py b/tools/startup_gate.py
+index 9e2921cd6da346ad1ea3b6e04f5c082e9f03e92a..706cd80e39b8a777db0dff109febddb2dc83dde5 100644
+--- a/tools/startup_gate.py
++++ b/tools/startup_gate.py
+@@ -125,6 +125,8 @@ def runtime_compatible(probe: dict, expected: str = EXPECTED_DRIVER,
+ 
+ def _same_driver(name, expected: str) -> bool:
+     """SDL names the Miyoo driver "Mini"; a case-only difference is the same backend."""
++    if isinstance(name, str):
++        name = name.strip()
+     return isinstance(name, str) and name.lower() == expected.lower()
+ 
+ 
+diff --git a/tools/test_startup_gate.py b/tools/test_startup_gate.py
+index 05230745c876bb465fabd01d66c374030b5ad169..59ab8088218fc459f7c177309798e64d298393c9 100644
+--- a/tools/test_startup_gate.py
++++ b/tools/test_startup_gate.py
+@@ -197,6 +197,8 @@ class StartupTests(unittest.TestCase):
+         self.assertIn("exit summary", " ".join(result["reasons"]["STARTUP_OK"]))
+ 
+ 
++import unittest
++
+ class MockRunTests(unittest.TestCase):
+     """Run a fake probe and a fake game as processes, then gate their real output files."""
+ 
+@@ -234,6 +236,32 @@ class MockRunTests(unittest.TestCase):
+         self.assertFalse(result["RUNTIME_COMPATIBLE"])
+         self.assertFalse(result["STARTUP_OK"])
+ 
++    def test_whitespace_padded_driver_names(self):
++        probe = GOOD_PROBE.replace("probe driver 0 mini", "probe driver 0  mini ").replace(
++            "probe current mini", "probe current  mini ")
++        game = GOOD_GAME.replace("Miyoo Mini", "  Miyoo Mini ").replace("driver=mini", " driver=mini ")
++        probe_reply, game_reply = self.run_mock(
++            f"cat <<'EOF'\n{probe}EOF\nexit 0\n",
++            f"cat <<'EOF'\n{game}EOF\nexit 0\n")
++        result = gate(probe_text=probe_reply.stdout, game_text=game_reply.stdout,
++                      probe_exit=probe_reply.returncode, game_exit=game_reply.returncode)
++        self.assertTrue(result["DEVICE_READY"])
++        self.assertTrue(result["RUNTIME_COMPATIBLE"])
++        self.assertTrue(result["STARTUP_OK"])
++
++    def test_whitespace_only_driver_names(self):
++        probe = GOOD_PROBE.replace("probe driver 0 mini", "probe driver 0     ").replace(
++            "probe current mini", "probe current     ")
++        game = GOOD_GAME.replace("Miyoo Mini", "     ").replace("driver=mini", "     ")
++        probe_reply, game_reply = self.run_mock(
++            f"cat <<'EOF'\n{probe}EOF\nexit 0\n",
++            f"cat <<'EOF'\n{game}EOF\nexit 0\n")
++        result = gate(probe_text=probe_reply.stdout, game_text=game_reply.stdout,
++                      probe_exit=probe_reply.returncode, game_exit=game_reply.returncode)
++        self.assertFalse(result["DEVICE_READY"])
++        self.assertFalse(result["RUNTIME_COMPATIBLE"])
++        self.assertFalse(result["STARTUP_OK"])
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

@@ -1,0 +1,137 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index cbe32a8da5b8648534437d0ccfea2810736c65df..357d8c5c2de44f38655810a1ab346c32d8e000f7 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,11 +10,12 @@
+ 
+ # Changelog
+ 
+-## 2026-12-02 — NPC placements
++## 2026-12-02 — Local content and runtime validation
+ 
+ - Move Dvalin to the adjacent quest area on the matching `prt_fild02` client layout, preserving the original script and events.
+ - Correct script and shop placement on the matching Prontera-area layouts. Legacy mercenary administration controls keep their script records and use the internal NPC form.
+ - Accept official map names containing `-` and `@` in warp destinations and saved maps.
++- Use the client one-handed-sword swing animation and matching weapon overlay for novices.
+ 
+ ## 2026-12-02 — Local LOC and Antigravity integration
+ 
+diff --git a/engine/core.c b/engine/core.c
+index 158ea61756a8edc70143579944bc873a798bac56..421eef0661c404f7382afd136fb57333758be249 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -252,25 +252,6 @@ static const RoPetSpec *find_pet_by_tame(int tame_id) {
+ #define JM_MACE (JM_NOV | JM_SWO | JM_ACO | JM_MER | JM_KNI)
+ #define JM_AXE (JM_NOV | JM_SWO | JM_MER | JM_KNI)
+ 
+-enum {
+-    WC_NONE = 0,
+-    WC_DAGGER = 1,
+-    WC_1HSWORD = 2,
+-    WC_2HSWORD = 3,
+-    WC_1HSPEAR = 4,
+-    WC_2HSPEAR = 5,
+-    WC_AXE = 6,
+-    WC_ROD = 7,
+-    WC_BOW = 8,
+-    WC_KATAR = 9,
+-    WC_MACE = 10,
+-    WC_BOOK = 11,
+-    WC_KNUCKLE = 12,
+-    WC_INSTRUMENT = 13,
+-    WC_WHIP = 14,
+-    WC_COUNT = 15
+-};
+-
+ typedef struct {
+     uint16_t id;
+     uint8_t kind;        /* RO_ITEM_WEAPON or RO_ITEM_ARMOR */
+diff --git a/engine/core.h b/engine/core.h
+index e2d2e1e8f8e9f2a372366391e6882db7a66ca413..5ada2c687b552109d04158c982a602ab012cf1a3 100644
+--- a/engine/core.h
++++ b/engine/core.h
+@@ -666,6 +666,25 @@ int  ro_item_equip_slot(int id);                          /* RO_EQUIP_WEAPON..RO
+ int  ro_item_is_two_handed(int id);                       /* 1 if id is a 2H weapon (incompatible with shields) */
+ int  ro_item_view_id(int id);                             /* rAthena View sprite ID (0 if none; headgear/weapon overlay) */
+ int  ro_item_slots(int id);                               /* card slots (0..4) from RIT2, or 0 */
++/* Weapon class values used by the RIT2 item database and the renderer. */
++enum {
++    WC_NONE = 0,
++    WC_DAGGER = 1,
++    WC_1HSWORD = 2,
++    WC_2HSWORD = 3,
++    WC_1HSPEAR = 4,
++    WC_2HSPEAR = 5,
++    WC_AXE = 6,
++    WC_ROD = 7,
++    WC_BOW = 8,
++    WC_KATAR = 9,
++    WC_MACE = 10,
++    WC_BOOK = 11,
++    WC_KNUCKLE = 12,
++    WC_INSTRUMENT = 13,
++    WC_WHIP = 14,
++    WC_COUNT = 15
++};
+ int  ro_item_weapon_class(int id);                        /* WC_* weapon class (0..14) */
+ int  ro_item_db_version(void);                            /* 0 = built-in, 1 = RITM v1, 2 = RIT2 v2 */
+ RoJobStatBonus ro_item_stat_bonus(int id);                /* stat bonuses granted by accessory/equipment item id */
+diff --git a/engine/render.c b/engine/render.c
+index 008fad621f09d744b4926974e580ac52399678d2..b410983523fb93026756d780c0c5508d04056383 100644
+--- a/engine/render.c
++++ b/engine/render.c
+@@ -818,10 +818,16 @@ static const SprFrame *weapon_frame(const Spr *w, const Spr *b, const SprFrame *
+     return &w->a[wi].f[k % w->a[wi].n];
+ }
+ 
++/* The novice client ACT uses a separate swing for one-handed swords. */
++static int player_attack_group(int job_id, int weapon_class) {
++    if (job_id == RO_JOB_NOVICE && weapon_class == WC_1HSWORD) return 11;
++    return 10;
++}
++
+ /* Authentic RO 8-direction weapon Z-order: when facing away (NW=3, N=4, NE=5) and not swinging,
+  * the weapon held in front of the torso draws behind the body; otherwise it draws in front. */
+ static int weapon_behind_body(int facing, int group) {
+-    if (group == 10) return 0;
++    if (group == 10 || group == 11) return 0;
+     int rd = RO_DIR[facing & 7];
+     return (rd == 3 || rd == 4 || rd == 5) ? 1 : 0;
+ }
+@@ -1713,7 +1719,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
+                             fx - WARPFX_W / 2, fy - WARPFX_CY, (uint16_t)KEY, 32);
+         } else {
+             int attacking = p->attack_cd > 28;
+-            int group = attacking ? 10 : r->moving[w->n_mons] ? 1 : 0;
++            int group = attacking ? player_attack_group(p->job_id, ro_item_weapon_class(p->equip_weapon))
++                                  : r->moving[w->n_mons] ? 1 : 0;
+             /* walk frames advance with the distance covered: the act's 75 ms frames were timed for 6 px a tick */
+             int pt = attacking ? (40 - p->attack_cd) * RO_TICK_MS
+                                : (int)((float)t_ms * (p->running ? RO_RUN_PX : RO_WALK_PX) / 6.0f);
+diff --git a/engine/test_render_mem.c b/engine/test_render_mem.c
+index e0dbf4cf5ea5f4e16b15e1d47ef7816560522202..1e74f6c70c0c0f942edde792ddb80cf49a95cc10 100644
+--- a/engine/test_render_mem.c
++++ b/engine/test_render_mem.c
+@@ -377,6 +377,11 @@ int main(void) {
+           wp != NULL && wp->tex.px != NULL && r->weap_ov_loads == 1,
+           "AG-OM-04: headgear_2220 and weapon_1101 overlays load once into single slots");
+ 
++    CHECK(player_attack_group(RO_JOB_NOVICE, WC_1HSWORD) == 11 &&
++          player_attack_group(RO_JOB_NOVICE, WC_DAGGER) == 10 &&
++          player_attack_group(RO_JOB_NOVICE, WC_NONE) == 10 &&
++          player_attack_group(RO_JOB_SWORDMAN, WC_1HSWORD) == 10,
++          "Novice one-handed swords use their own ACT attack group");
+     /* Verify .act anchor math, frame sync, and 8-direction weapon Z-order across all 8 facings (0..7). */
+     const Spr *bspr = &r->spr[SPR_BODY];
+     int all8_ok = 1;
+@@ -409,8 +414,8 @@ int main(void) {
+         uint16_t center_px = r->fb[240 * RO_SCREEN_W + 320];
+         if (f == 0 && center_px != col_wp) { all8_ok = 0; break; }
+         if (f == 2 && center_px != col_body) { all8_ok = 0; break; }
+-        /* Attacking (group 10) always draws weapon in front even when facing North (f=2) */
+-        if (weapon_behind_body(f, 10) != 0) { all8_ok = 0; break; }
++        /* Attacking (groups 10 and 11) always draws weapon in front even when facing North (f=2) */
++        if (weapon_behind_body(f, 10) || weapon_behind_body(f, 11)) { all8_ok = 0; break; }
+         /* Repeat lookup does 0 reloads */
+         if (ensure_headgear_overlay(r, 2220) != hg || ensure_weapon_overlay(r, RO_JOB_NOVICE, 1101) != wp) {
+             all8_ok = 0; break;

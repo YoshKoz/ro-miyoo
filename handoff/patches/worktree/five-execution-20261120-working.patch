@@ -1,0 +1,165 @@
+diff --git a/BOARD.md b/BOARD.md
+index d4f65768fa3cbcd08592a5c4331f36e8d3517626..3aae0101aa1be0825ee939839513be44dd042f34 100644
+--- a/BOARD.md
++++ b/BOARD.md
+@@ -6,42 +6,41 @@ How to claim and finish work: [board/README.md](board/README.md).
+ 
+ | Ready | Claimed | In review | Blocked | Backlog | Done |
+ |---|---|---|---|---|---|
+-| 0 | 1 | 0 | 8 | 4 | 27 |
++| 0 | 0 | 0 | 12 | 1 | 27 |
+ 
+ ## Ready - unclaimed (0)
+ 
+ _Nothing here._
+ 
+-## Claimed (1)
++## Claimed (0)
+ 
+-| ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+-|---|---|---|---|---|---|---|
+-| QA-036 | Gezamenlijke kandidaat van Windows-save, HUD en camerafix | evidence | M6 | high | codex-five-execution-20261120 | - |
++_Nothing here._
+ 
+ ## In review (0)
+ 
+ _Nothing here._
+ 
+-## Blocked (8)
++## Blocked (12)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+ | DEV-004 | P03 physical - confirm field combat by hand _(waits on: owner hand-play on the device)_ | device | M4 | high | YoshKoz | - |
+ | DEV-005 | P05 physical - complete the save and reload comparison _(waits on: owner hand-play on the device)_ | device | M3 | high | YoshKoz | - |
+ | QA-001 | Measure shop transactions S01-S07 and record the result _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M5 | high | unclaimed | PKG-007, QA-017 |
++| QA-036 | Gezamenlijke kandidaat van Windows-save, HUD en camerafix _(waits on: Owner requested pause pending physical playtest feedback; joint verification is incomplete)_ | evidence | M6 | high | codex-five-execution-20261120 | - |
++| ART-037 | Zichtbare job-sprites met stabiele hoofdankers en paletten _(waits on: Required SPR/ACT client sources are with Yoshi; owner deferred this work pending physical feedback)_ | rendering | M2 | normal | codex-five-execution-20261120 | QA-036 |
++| ART-038 | Echte grond-sprites voor drops met veilige itemfallback _(waits on: Required SPR/ACT client sources are with Yoshi; owner deferred this work pending physical feedback)_ | rendering | M2 | normal | codex-five-execution-20261120 | ART-037 |
++| ART-039 | Headgear zichtbaar op de speler met correcte laagankers _(waits on: Required SPR/ACT client sources are with Yoshi; owner deferred this work pending physical feedback)_ | rendering | M2 | normal | codex-five-execution-20261120 | ART-038 |
+ | DEV-006 | P06 physical - repeated launch and quit through Onion _(waits on: owner hand-play on the device)_ | device | M6 | normal | YoshKoz | - |
+ | ENG-012 | RSW yaw for decor, warp portal sprite and menu chrome _(waits on: current Miyoo memory and camera acceptance for the new scenery build)_ | rendering | M6 | normal | PR-42 | - |
+ | QA-002 | Record all eight camera-angle device timings _(waits on: named current package and reachable Miyoo; device phase remains deferred)_ | evidence | M1 | normal | unclaimed | PKG-007, QA-017 |
+ | VIS-033 | Resolve rotated large-building billboard limitations _(waits on: Miyoo hardware measurements and Yoshi visual acceptance of the new VIS-033 candidate)_ | evidence | M2 | normal | codex-vis033-20261120 | - |
+ | CNT-011 | Add a second map region beyond the three-map slice _(waits on: verified owned second-region inputs and a declared region selection)_ | content | M5 | low | unclaimed | CNT-010 |
+ 
+-## Backlog (4)
++## Backlog (1)
+ 
+ | ID | Task | Lane | Milestone | Priority | Owner | Depends on |
+ |---|---|---|---|---|---|---|
+-| ART-037 | Zichtbare job-sprites met stabiele hoofdankers en paletten | rendering | M2 | normal | codex-five-execution-20261120 | QA-036 |
+-| ART-038 | Echte grond-sprites voor drops met veilige itemfallback | rendering | M2 | normal | codex-five-execution-20261120 | ART-037 |
+-| ART-039 | Headgear zichtbaar op de speler met correcte laagankers | rendering | M2 | normal | codex-five-execution-20261120 | ART-038 |
+ | QA-040 | Veertien-kaarten-eindronde en één herleidbare overdrachtskandidaat | evidence | M6 | normal | codex-five-execution-20261120 | ART-039 |
+ 
+ ## Done (27)
+diff --git a/board/cards/ART-037-job-bodies.md b/board/cards/ART-037-job-bodies.md
+index 5a1174ad33cca7559bd54d09808a9bed861ea958..eaca5391aed888725ad5dd39bdf6db76673f926a 100644
+--- a/board/cards/ART-037-job-bodies.md
++++ b/board/cards/ART-037-job-bodies.md
+@@ -4,8 +4,9 @@ title: Zichtbare job-sprites met stabiele hoofdankers en paletten
+ milestone: M2
+ lane: rendering
+ priority: normal
+-status: backlog
++status: blocked
+ owner: codex-five-execution-20261120
++blocked-by: Required SPR/ACT client sources are with Yoshi; owner deferred this work pending physical feedback
+ gate: automated
+ depends-on: [QA-036]
+ evidence: []
+diff --git a/board/cards/ART-038-ground-drops.md b/board/cards/ART-038-ground-drops.md
+index aa6ebcc087c6094cb2099620973e1bc9bebb3855..fc161523e2f3eb69ab4e2555fd7ad2898b0022fd 100644
+--- a/board/cards/ART-038-ground-drops.md
++++ b/board/cards/ART-038-ground-drops.md
+@@ -4,8 +4,9 @@ title: Echte grond-sprites voor drops met veilige itemfallback
+ milestone: M2
+ lane: rendering
+ priority: normal
+-status: backlog
++status: blocked
+ owner: codex-five-execution-20261120
++blocked-by: Required SPR/ACT client sources are with Yoshi; owner deferred this work pending physical feedback
+ gate: automated
+ depends-on: [ART-037]
+ evidence: []
+diff --git a/board/cards/ART-039-headgear.md b/board/cards/ART-039-headgear.md
+index babb931bbbd9be560ae2966ba1ff8eb57679498f..a74f581e4792e4b775d2e253e8f794861ce7edf1 100644
+--- a/board/cards/ART-039-headgear.md
++++ b/board/cards/ART-039-headgear.md
+@@ -4,8 +4,9 @@ title: Headgear zichtbaar op de speler met correcte laagankers
+ milestone: M2
+ lane: rendering
+ priority: normal
+-status: backlog
++status: blocked
+ owner: codex-five-execution-20261120
++blocked-by: Required SPR/ACT client sources are with Yoshi; owner deferred this work pending physical feedback
+ gate: automated
+ depends-on: [ART-038]
+ evidence: []
+diff --git a/board/cards/QA-036-combined-candidate.md b/board/cards/QA-036-combined-candidate.md
+index 8f82f915d573f7112e63e88a35d574c7454f3ada..24d977cdb1c582753c7a85b91252602b860c39b6 100644
+--- a/board/cards/QA-036-combined-candidate.md
++++ b/board/cards/QA-036-combined-candidate.md
+@@ -4,8 +4,9 @@ title: Gezamenlijke kandidaat van Windows-save, HUD en camerafix
+ milestone: M6
+ lane: evidence
+ priority: high
+-status: claimed
++status: blocked
+ owner: codex-five-execution-20261120
++blocked-by: Owner requested pause pending physical playtest feedback; joint verification is incomplete
+ gate: automated
+ claimed-at: 2026-11-20
+ depends-on: []
+@@ -43,3 +44,5 @@ basis worden pas bij daadwerkelijke start geclaimd en zichtbaar bevestigd.
+ Gedeelde docs/BOARD uitsluitend door de integrator. Geen nieuwe testdownloads
+ uploaden tijdens deze vijfpakkettenopdracht; latere publicatie apart besluiten.
+ Hostcriteria hierboven sluiten geen fysieke kaart automatisch.
++
++Pauze op eigenaarverzoek. PR105/106 in eigen branch ongewijzigd gecombineerd. GCC standaard/hostcheck/content/shops en de echte UI32/32 uitgevoerd; de buitenste UI-shellrun faalde tijdens gelijktijdige testscriptbewerking. bash -n slaagt nu, maar de bevroren volledige eindronde is NIET voltooid. Nieuwe eigen integratietest heeft drie falende savefixturechecks en blijft ongeaccepteerd lokaal WIP. Geen merge/code-PASS geclaimd. Ruwe logs blijven privé onder /home/g14/five-private/qa036.
+diff --git a/build.sh b/build.sh
+index 094ce3784ab5bfb64cdbc983936787b28cf73761..b38c5b8a319bd5dc01d567b45951c9ae8728ba85 100755
+--- a/build.sh
++++ b/build.sh
+@@ -141,6 +141,8 @@ test_() {
+     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_jobs engine/ro_jobs.c engine/test_jobs.c -lm
+     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_uiwin engine/core.c engine/ro_jobs.c engine/ui.c engine/test_ui_windows.c -lm
+     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_rule_bounds engine/core.c engine/ro_jobs.c engine/test_rule_bounds.c -lm
++    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_candidate engine/core.c engine/ro_jobs.c engine/ui.c engine/test_candidate_integration.c -Wl,--wrap=rename -lm
++    (cd build && ./ro_candidate)
+     (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_jobs && ./ro_uiwin && ./ro_rule_bounds)
+     python3 tools/test_mob_scan.py
+     python3 tools/test_save_dump.py
+diff --git a/docs/OPENSTAAND.md b/docs/OPENSTAAND.md
+index e5fc6851c79a0ac2138094da62138abdaf85667f..d8b6aa5d0f59bbaa0b938fa0e0cff3df41ec4c4f 100644
+--- a/docs/OPENSTAAND.md
++++ b/docs/OPENSTAAND.md
+@@ -2,6 +2,10 @@
+ 
+ Stand 20 november 2026. Gelezen basis-main voor PKG-034 `9951140e532387350f3b1ad7bd9716ca7f2a64ab`. Vaste startpagina: [SAMENWERKING.md](SAMENWERKING.md). Taakstatus leeft in de [kaarten/BOARD](../BOARD.md); dit document geeft uitvoerroute en grenzen, geen tweede onafhankelijke takenlijst.
+ 
++## Eerstvolgende actie: fysieke feedback van Yoshi
++
++Op eigenaarverzoek verdere uitvoering gepauzeerd. QA-036 deels getest, geen volledige gezamenlijke acceptatie; lokale WIP en fouten behouden. ART-037/038/039 missen de echte clientbronparen die Yoshi heeft. Eerst resultaten-PR volgens PLAYTEST-AI; daarna feedback en bestaand werk combineren tot een nieuwe kandidaat. Downloads blijven lokaal. Vijf pakketten blijven exclusief Codex, geen overlap door de andere AI.
++
+ ## Nieuwe uitvoeringsserie vóór de volgende downloadoverdracht
+ 
+ [Vijf grote pakketten](VIJF-WERKPAKKETTEN.md): QA-036 gezamenlijke PRintegratie -> ART-037 jobbodies -> ART-038 gronddrops -> ART-039 headgear -> QA-040 volledige slice-/stress-/pakketronde. Kaarten/BOARD zijn de statusbron; de vijf pakketten zijn exclusief aan Codex toegewezen; alleen QA-036 is actief, de overige vier wachten op hun voorganger. Planning is geen gebouwde feature of geslaagde test. Gedeelde render-/stagingbestanden worden na elkaar geclaimd. Nieuwe testbundels blijven lokaal tot een latere uploadopdracht; oude fysieke test blijft apart.
+diff --git a/docs/SAMENWERKING.md b/docs/SAMENWERKING.md
+index 7dd3bf0db07b1541f8b207bbaec2ff9981f9ea8c..f253eb770682c8a395e34046e4cdc02e5cb1bdb0 100644
+--- a/docs/SAMENWERKING.md
++++ b/docs/SAMENWERKING.md
+@@ -12,6 +12,10 @@ Yoshi heeft hervatting en merge na review toegestaan. **PR #94 is na zijn defini
+ 
+ **PKG-034 is afgerond en gemerged via [PR #102](https://github.com/YoshKoz/ro-miyoo/pull/102). De Miyoo-bouwomgeving werkt nu op deze WSL Ubuntu.** Officiële GCC8.2.1, gepinde Mini-SDL-keten, strikte ARM-gamebuild/package, 522 echte ARM-enginechecks onder QEMU en de echte playtestkitbinding zijn bewezen. De ZIP-UTF-8-fout is bij de schrijver hersteld; er zijn geen assets hernoemd of controles versoepeld. [Bewijs](../playtest-results/2026-11-20-pkg034/RESULTS.md).
+ 
++**Pauze op eigenaarverzoek: eerst fysieke feedback en bronassets van Yoshi.** De vijf pakketten blijven exclusief bij Codex, maar er start nu geen nieuw art-/eindpakket. QA-036 is slechts gedeeltelijk uitgevoerd en staat BLOCKED; de eigen integratiebranch/testwijzigingen en ruwe fouten zijn behouden, PR105/106 nog niet gemerged. ART-037/038/039 wachten op Yoshi's echte SPR/ACT-bronnen; QA-040 blijft Backlog. Geen volledige gecombineerde test-PASS of nieuwe downloadupload.
++
++**Feedbackroute:** Yoshi's AI volgt PLAYTEST-AI.md en publiceert één resultaten-PR met de geteste kandidaat/binaryhash, P01–P06-waarnemingen, ruwe log.txt/trace.jsonl/perf-prof, result.json, validatie en checksums; fouten als gelinkte issues met kaart/positie/yaw/handeling/tijd en zo mogelijk beoordeeld beeld. Ontbrekende logs/metingen expliciet NOT RUN. Ruwe saves/clientassets privé houden. Codex gebruikt deze resultaten bij hervatting samen met het bewaarde integratiewerk voor een volgende afzonderlijke kandidaat. Geen oude observaties naar een nieuwe binary overzetten.
++
+ **Exclusieve uitvoeringsopdracht aan Codex: QA-036, ART-037, ART-038, ART-039 en QA-040.** Yoshi heeft deze vijf pakketten bij de andere AI weggehaald en de daadwerkelijke uitvoering aan `codex-five-execution-20261120` gegeven. [Overdracht](https://github.com/YoshKoz/ro-miyoo/issues/92#issuecomment-7046442274). Andere AI start of wijzigt deze vijf pakketten niet; bewaar eventueel reeds begonnen werk en meld branch/head voor overdracht. Er is bij overdracht geen zichtbare andere uitvoeringsclaim aangetroffen; een extern proces is hiermee niet technisch gestopt.
+ 
+ QA-036 is de enige actieve claim, branch `feat/qa036-integration`, werkmap `/home/g14/five-execution-20261120`, basis main `f5f3bbd2889122eca3ac073cba19acd79d32abe6`. ART-037/038/039 en QA-040 blijven Backlog met voorgangerdependency, eigenaar Codex. [Plan](VIJF-WERKPAKKETTEN.md). Renderer/converter/shared docs strikt na elkaar; concrete bestandsclaims per pakket. Codex is integrator voor gedeelde status. PR105/106 eerst ongewijzigd reviewen/testen in eigen integratieomgeving; geen auteurswerk overschrijven.

@@ -1,0 +1,29 @@
+---
+id: QA-021
+title: Reject conflicting or empty map selectors
+milestone: M2
+lane: evidence
+priority: normal
+status: review
+owner: codex
+gate: automated
+depends-on: []
+evidence: [playtest-results/2026-11-19-batch-a/RESULTS.md]
+updated: 2026-11-19
+---
+
+## Goal
+
+Explicit batch assignment from Yoshi, package QA-021: Reject conflicting or empty map selectors. Implemented sequentially under one reserved owner, not in parallel.
+
+## Acceptance criteria
+
+- [x] Reproducing regression failed on the original scanner.
+- [x] Focused regression passes after this package and existing tests remain covered by final batch validation.
+- [x] Evidence separates expected RED from final PASS; no client assets or gameplay code changed.
+
+## Touch points
+
+- tools/ro_mob_scan.py
+- tools/test_mob_scan.py
+- This card, generated BOARD.md and playtest-results/2026-11-19-batch-a/

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+REPO="${RO_REPO:-$HOME/projects/ro-miyoo-roadmap}"
+SDK="${RO_SDK:-$HOME/toolchains/ro-miyoo/20261120}"
+printf '=== Host: %s ===\n' "$(hostname)"
+for cmd in git python3 ollama nvidia-smi podman curl; do
+  if command -v "$cmd" >/dev/null; then
+    printf '%-12s OK (%s)\n' "$cmd" "$(command -v "$cmd")"
+  else
+    printf '%-12s MISSING\n' "$cmd"
+  fi
+done
+if [ -d "$REPO" ]; then
+  echo "REPO: $REPO"
+  git -C "$REPO" rev-parse --short HEAD || true
+  git -C "$REPO" status -sb || true
+else echo "MISSING REPO: $REPO"; fi
+if [ -f "$SDK/env.sh" ]; then echo "SDK env found: $SDK/env.sh"; else echo "SDK env not found: $SDK/env.sh"; fi
+if command -v podman >/dev/null; then
+  podman info --format '{{.Host.Security.Rootless}}' 2>&1 || true
+fi
+if command -v ollama >/dev/null; then ollama list; ollama ps; fi
+echo "=== Existing overnight controllers (read-only) ==="
+ps -eo pid,etime,args | grep -E "[n]ight_watch.py|[w]234_supervisor.py" || true
+if command -v nvidia-smi >/dev/null; then
+  nvidia-smi --query-gpu=name,memory.used,memory.free,memory.total,temperature.gpu,utilization.gpu --format=csv
+fi
+if command -v curl >/dev/null; then
+  curl -fsS --max-time 5 http://127.0.0.1:11434/api/tags >/dev/null && echo 'Ollama loopback API OK' || echo 'Ollama loopback API NOT REACHABLE'
+fi

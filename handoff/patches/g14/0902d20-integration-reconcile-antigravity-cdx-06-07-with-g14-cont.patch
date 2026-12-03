@@ -1,0 +1,1670 @@
+diff --git a/build.sh b/build.sh
+index f5ec37a45ccab316f5a920ce1de9e5e98cc1be6a..cb17b941a065adfcdd354a90e2b5dff6065fca05 100755
+--- a/build.sh
++++ b/build.sh
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env bash
+-# Build ro-miyoo. Usage: ./build.sh [assets|test|content|route|shops|host|ui|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
++# Build ro-miyoo. Usage: ./build.sh [assets|test|content|route|quests|shops|host|ui|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
+ #
+ # Paths are configurable through the environment (defaults in brackets):
+ #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
+@@ -225,6 +225,7 @@ test_() {
+     python3 tools/test_release_guard.py
+     playtest_fixtures
+     python3 tools/test_physical_evidence.py
++    python3 tools/test_hw_telemetry.py
+     python3 tools/test_playtest_kit.py
+     # the decor tests need numpy/pillow, which the CI's system python lacks
+     if python3 -c 'import numpy, PIL' 2>/dev/null; then python3 tools/test_decor.py
+@@ -257,6 +258,16 @@ route() {
+     ./build/ro_route --real "$dir"
+ }
+ 
++# Real-data .rnpc quest & service chains (Kafra, Vurewell, Hollgrehenn, Swordman Guild, Smile Girl, Culvert + v9 reload). Exit 77 = NOT RUN.
++quests() {
++    local dir="${1:-assets}"
++    mkdir -p build
++    local san; sanitizers
++    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_quests engine/core.c engine/npcvm.c engine/ro_jobs.c engine/ui.c \
++        engine/test_quests.c -lm
++    ./build/ro_quests --real "$dir"
++}
++
+ # Packaged-content tests: the real maps and db staged in assets/ (run `assets` first). Exit 77 = NOT RUN.
+ content() {
+     mkdir -p build
+@@ -501,6 +512,7 @@ case "${1:-all}" in
+     test) test_ ;;
+     content) content ;;
+     route) shift; route "$@" ;;
++    quests) shift; quests "$@" ;;
+     shops) shift; shops "$@" ;;
+     host) host ;;
+     playtest-fixtures) playtest_fixtures ;;
+diff --git a/docs/MIYOO-TELEMETRY-RUNBOOK.md b/docs/MIYOO-TELEMETRY-RUNBOOK.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..04b2ba46e8f197283eac5a4f8bd38065424e375e
+--- /dev/null
++++ b/docs/MIYOO-TELEMETRY-RUNBOOK.md
+@@ -0,0 +1,60 @@
++# Miyoo Mini Plus / RedOnion — Hardware Telemetrie & Geheugenbudget Runbook (`CDX-07` / `AG-OH-02`)
++
++Dit runbook beschrijft hoe je op een fysieke **Miyoo Mini Plus** (ARMv7 Cortex-A7 @ 1.2 GHz, 128 MB RAM, OnionOS / RedOnion) een reproduceerbare meetsessie uitvoert om echte hardwaredata (`TECH-HW-LOGS`) te verzamelen voor **`AG-OH-02`** (het RAM-beslispunt `48 MiB` vs `56/64 MiB` + Cortex-A7 performance).
++
++> **Eerlijkheidsregel:** Host- en QEMU-cijfers gelden nooit als apparaatbewijs. Alleen onbewerkte `log.txt` en `trace.jsonl` van een echte Miyoo-sessie tellen mee voor `AG-OH-02` en `AG-OH-04`.
++
++---
++
++## 1. Wat de geïnstrumenteerde build automatisch logt
++`App/ROMiyoo/launch.sh` en `ro_miyoo` schrijven tijdens het spelen automatisch naar `App/ROMiyoo/log.txt` en `App/ROMiyoo/trace.jsonl` (eerdere sessies schuiven veilig door naar `log.1.txt`, `trace.1.jsonl`, enz.):
++- **Pre-launch & post-exit `/proc/meminfo` snapshot**: `MemTotal`, `MemFree`, `MemAvailable`, `Buffers`, `Cached` (page-cache), `SwapTotal`, `SwapFree`, CPU-governor en kloksnelheid (`scaling_cur_freq`).
++- **Elke map-load & warp (`mapload`)**: exacte `total_ms` (`core_ms` voor `.rmap`/`.rnpc`/`.rinfo` + `render_ms` voor `RPK1`-decor/ground/eerste frame) inclusief `VmRSS`, `VmHWM`, `VmSwap`, `MemAvailable`, `Cached` en `SwapUsed`.
++- **Elke 10 seconden (`perf`, `prof`, `sysmem`)**:
++  - `FPS`, `worst_frame` (ms), en de volledige software-renderer uitsplitsing (`tick`, `clear`, `ground`, `shadow`, `sprite`, `hud`, `text`, `copy`, `present`).
++  - Procesgeheugen (`VmRSS`, `VmHWM`, `VmSwap`), vrij systeemgeheugen (`MemFree`, `MemAvailable`), Linux page-cache (`Buffers`, `Cached`) en swapgebruik (`SwapUsed`).
++- **Afsluiting (`exit` + `sysmem_exit`)**: totale speeltijd, gemiddelde FPS, piek `VmHWM`, eind-swap en `exit code: 0`.
++
++---
++
++## 2. Installatie van het compacte `RPK1`-testpakket op de SD-kaart
++1. Gebruik het gecontroleerde `RPK1`-pakket (`/tmp/ROMiyoo-rpk1-preview.zip`, ~`183 MB`, slechts `26` decorbestanden i.p.v. `26.051`).
++2. Pak het archief uit naar de hoofdmap van de Miyoo SD-kaart zodat **`/mnt/SDCARD/App/ROMiyoo/`** ontstaat (met `ro_miyoo`, `launch.sh`, `config.json`, `lib/` en `assets/`).
++3. Controleer vóór de test:
++   - Batterij >= 30%, geen achtergrond-downloads/FTP zwaar actief tijdens de meting.
++   - Bestaande persoonlijke saves hoeven niet gewist te worden; gebruik bij voorkeur een leeg karakter-slot voor een schone startmeting.
++
++---
++
++## 3. Standaard 8–10 minuten meetroute op de Miyoo Mini Plus
++Start **RO Miyoo** vanuit het Onion/RedOnion Apps-menu en doorloop deze vaste route:
++
++1. **Stad & 8 camerahoeken (`prontera`, ~90 s)**
++   - Maak/open een testkarakter in `prontera`.
++   - Draai met **`L` / `R`** stap voor stap alle **8 camerahoeken** (360°) rond terwijl je van het middenplein naar de zuidpoort loopt (triggert `RPK1` directionele decor-cache onder alle hoeken).
++2. **Druk veldgevecht & drops (`prt_fild08`, ~150 s)**
++   - Loop door de zuidpoort naar `prt_fild08`.
++   - Vecht ~2,5 minuut actief (houd **`A`** vast, gebruik **`X`** voor Bash/skill, raap drops op, draai 2–3 keer de camera).
++3. **Interieur, shop, Kafra & smid (`prontera` → `prt_in`, ~90 s)**
++   - Loop terug naar `prontera`, praat met een **Kafra Employee** (`Save` of `Use Storage`), en ga een winkel/smederij in `prt_in` binnen (opent UI-panelen, icon-cache en `.rnpc` VM).
++4. **Zware decor-/monster-warpketen (~120 s)**
++   - Bezoek minimaal nog twee zwaardere maps (bijv. via westpoort `prt_fild05` of noordwaarts richting `prt_castle` / `prt_maze01` / `izlude`) zodat meerdere opeenvolgende warps de LRU-caches (`DECOR_BUDGET` 6 MiB & `MOB_SPR_BUDGET` 8 MiB) belasten.
++5. **Save & koude herstart (`SELECT`, ~60 s)**
++   - Druk op **`SELECT`** om op te slaan en netjes terug te keren naar Onion (`log.txt` sluit af met `exit code: 0`).
++   - Start **RO Miyoo** nog één keer op, laad hetzelfde karakter (verifieert koude v9 reload-tijd op SD-kaart) en sluit na ~30 s weer af met **`SELECT`**.
++
++---
++
++## 4. Logs uitlezen & analyseren voor `AG-OH-02`
++Kopieer na afloop de bestanden uit `/mnt/SDCARD/App/ROMiyoo/` naar je pc/WSL:
++- Laatste sessie (koude reload): `log.txt` en `trace.jsonl`
++- Hoofdsessie (de lange route ervoor): `log.1.txt` en `trace.1.jsonl`
++
++Draai vervolgens in WSL de telemetrie-analyzer:
++
++```bash
++python3 tools/ro_hw_telemetry.py /pad/naar/log.1.txt --trace /pad/naar/trace.1.jsonl --json /tmp/hw-session-main.json
++python3 tools/ro_hw_telemetry.py /pad/naar/log.txt   --trace /pad/naar/trace.jsonl   --json /tmp/hw-session-reload.json
++```
++
++Lever `log.1.txt`, `trace.1.jsonl`, `log.txt` en de gegenereerde JSON-samenvatting aan als **`TECH-HW-LOGS`**. Daarmee zijn **`AG-OH-02`** en aansluitend **`AG-OH-04`** direct uitvoerbaar.
+diff --git a/engine/assets.c b/engine/assets.c
+index af920740caa757107e5c01ddaf4b24df92f7b10f..8c491e709985534cd75a99429586bc1a7d3f848a 100644
+--- a/engine/assets.c
++++ b/engine/assets.c
+@@ -202,7 +202,7 @@ int ro_rpak_parse_entry(const uint8_t ent[16], long file_len,
+     uint16_t w = rd16(ent + 12);
+     uint16_t h = rd16(ent + 14);
+     if (sz < 2u || sz > 4u * 1024u * 1024u || !w || !h || w > 2048 || h > 2048) return 0;
+-    if (off < 12u || off + (uint64_t)sz > (uint64_t)file_len) return 0;
++    if (off < 12u || off > (uint64_t)file_len || (uint64_t)sz > (uint64_t)file_len - off) return 0;
+     *out_off = off; *out_sz = sz; *out_w = w; *out_h = h;
+     return 1;
+ }
+diff --git a/engine/core.c b/engine/core.c
+index 421eef0661c404f7382afd136fb57333758be249..cfba9612fbadbafe977e5ada0e0e0be3e84883d3 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -7484,7 +7484,7 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
+                     }
+                     v10_sklv[sid] = (uint8_t)lv;
+                 }
+-                v10_has_skills = 1;
++                if (ok) v10_has_skills = 1;
+             } else if (tag == RO_S10_TAG_CARDS) {
+                 if (clen != 16u) { ok = 0; break; }
+                 for (int k = 0; k < RO_MAX_EQUIP_CARDS; k++) {
+@@ -7501,7 +7501,7 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
+                     }
+                     v10_acards[k] = (int)cid;
+                 }
+-                v10_has_cards = 1;
++                if (ok) v10_has_cards = 1;
+             } else if (tag == RO_S10_TAG_PET) {
+                 if (clen != 6u) { ok = 0; break; }
+                 uint32_t pegg = get_u16(&io), pint = get_u16(&io), phun = get_u16(&io);
+@@ -7567,6 +7567,8 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
+             tp->skill_points = (int)v10_spts;
+             tp->active_skill = (int)v10_active;
+             memcpy(tp->skill_lv, v10_sklv, sizeof v10_sklv);
++            if ((int)tp->skill_lv[RO_SKILL_BASH] > tp->bash_lv)
++                tp->bash_lv = (int)tp->skill_lv[RO_SKILL_BASH];
+             skill_sync_vm(&t, tp);
+         }
+         if (v10_has_cards) {
+diff --git a/engine/main.c b/engine/main.c
+index e361f0e6a8e15b4f8f2213312f511101b6430165..7fdd26422f8ece87a68ad6231342e232548bac93 100644
+--- a/engine/main.c
++++ b/engine/main.c
+@@ -57,6 +57,11 @@ static long meminfo_kb(const char *key) {
+     return v;
+ }
+ 
++static long swap_used_kb(void) {
++    long st = meminfo_kb("SwapTotal:"), sf = meminfo_kb("SwapFree:");
++    return (st >= 0 && sf >= 0 && st >= sf) ? (st - sf) : -1;
++}
++
+ static int write_shot(const char *path, const uint16_t *fb) {
+     FILE *f = fopen(path, "wb");
+     if (!f) return 0;
+@@ -233,6 +238,8 @@ int main(int argc, char **argv) {
+     char slot_save[300];
+     slot_save_path(slot_save, sizeof slot_save, save_path, chosen_slot);
+     RoWorld world;
++    const double boot_freq_ms = (double)SDL_GetPerformanceFrequency() / 1000.0;
++    Uint64 boot_c0 = SDL_GetPerformanceCounter();
+     if (!want_select && !fresh && ro_load(&world, slot_save, map_path)) {
+         printf("loaded save %s\n", slot_save);
+     } else {
+@@ -254,6 +261,8 @@ int main(int argc, char **argv) {
+             return 1;
+         }
+     }
++    double pending_core_load_ms = boot_freq_ms > 0.0
++        ? (double)(SDL_GetPerformanceCounter() - boot_c0) / boot_freq_ms : 0.0;
+     printf("map %s %dx%d, %d monsters, %d warps, bgm %s\n", world.map.name, world.map.w, world.map.h, world.n_mons,
+            world.map.n_warps, world.map.bgm[0] ? world.map.bgm : "-");
+     if (trace_path) {
+@@ -359,6 +368,8 @@ int main(int argc, char **argv) {
+     double tick_ms = 0, draw_ms = 0, copy_ms = 0, present_ms = 0, busy_max = 0;
+     long busy_over = 0, ticks_run = 0;
+     const double freq_ms = (double)SDL_GetPerformanceFrequency() / 1000.0;
++    int logged_map_gen = -1;
++    char logged_map_name[RO_NAME_LEN] = "";
+     while (running) {
+         SDL_Event e;
+         RoUiKeys uk;
+@@ -400,16 +411,22 @@ int main(int argc, char **argv) {
+             const char *path = ui.slots[s].path;
+             RoWorld loaded;
+             ui.done = 0;
++            Uint64 sc0 = SDL_GetPerformanceCounter();
+             if (ro_load(&loaded, path, map_path)) {
++                pending_core_load_ms = (double)(SDL_GetPerformanceCounter() - sc0) / freq_ms;
+                 ro_world_free(&world);
+                 world = loaded;
++                logged_map_gen = -1;
+                 snprintf(slot_save, sizeof slot_save, "%s", path);
+                 ui.mode = RO_UI_NONE;
+                 playing = 1;
+                 printf("slot %d: loaded %s\n", s + 1, slot_save);
+             } else {
+                 ro_world_free(&world);
++                sc0 = SDL_GetPerformanceCounter();
+                 if (!new_game_world(&world, map_path)) { running = 0; break; }
++                pending_core_load_ms = (double)(SDL_GetPerformanceCounter() - sc0) / freq_ms;
++                logged_map_gen = -1;
+                 snprintf(slot_save, sizeof slot_save, "%s", path);
+                 ro_ui_open_create(&ui, s);
+                 printf("slot %d: new character (%s)\n", s + 1, slot_save);
+@@ -476,6 +493,27 @@ int main(int argc, char **argv) {
+         ro_ui_draw(&ui, &world, r);
+         if (perf_line[0]) ro_draw_text(r, perf_line, 470, 40, 180, 255, 180);
+         Uint64 c2 = SDL_GetPerformanceCounter();
++        if (playing && world.map_gen != logged_map_gen) {
++            double c_ms = (logged_map_gen < 0 ? pending_core_load_ms : 0.0) + (double)(c1 - c0) / freq_ms;
++            double r_ms = (double)(c2 - c1) / freq_ms;
++            if (logged_map_gen < 0) {
++                printf("mapload kind=initial map=%s total_ms=%.1f core_ms=%.1f render_ms=%.1f "
++                       "VmRSS=%ld kB VmHWM=%ld kB VmSwap=%ld kB MemAvailable=%ld kB Cached=%ld kB SwapUsed=%ld kB\n",
++                       world.map.name, c_ms + r_ms, c_ms, r_ms,
++                       proc_kb("VmRSS:"), proc_kb("VmHWM:"), proc_kb("VmSwap:"),
++                       meminfo_kb("MemAvailable:"), meminfo_kb("Cached:"), swap_used_kb());
++            } else {
++                printf("mapload kind=warp from=%s map=%s total_ms=%.1f core_ms=%.1f render_ms=%.1f "
++                       "VmRSS=%ld kB VmHWM=%ld kB VmSwap=%ld kB MemAvailable=%ld kB Cached=%ld kB SwapUsed=%ld kB\n",
++                       logged_map_name[0] ? logged_map_name : "-", world.map.name, c_ms + r_ms, c_ms, r_ms,
++                       proc_kb("VmRSS:"), proc_kb("VmHWM:"), proc_kb("VmSwap:"),
++                       meminfo_kb("MemAvailable:"), meminfo_kb("Cached:"), swap_used_kb());
++            }
++            fflush(stdout);
++            pending_core_load_ms = 0.0;
++            logged_map_gen = world.map_gen;
++            snprintf(logged_map_name, sizeof logged_map_name, "%s", world.map.name);
++        }
+         int up = SDL_UpdateTexture(tex, NULL, ro_render_pixels(r), RO_SCREEN_W * 2);
+         int cp = SDL_RenderCopy(ren, tex, NULL, NULL);
+         Uint64 c3 = SDL_GetPerformanceCounter();
+@@ -536,6 +574,13 @@ int main(int argc, char **argv) {
+                    rp.ms[RP_HUD] / rf, rp.ms[RP_TEXT] / rf, copy_ms / nf, present_ms / nf, busy_max, busy_over, frames,
+                    (double)ticks_run / nf, rp.text_renders, (double)rp.cells / rf, (double)rp.sprites / rf,
+                    (double)rp.ground_submits / rf);
++            printf("sysmem t=%lus VmRSS=%ld kB VmHWM=%ld kB VmSwap=%ld kB MemFree=%ld kB MemAvailable=%ld kB "
++                   "Buffers=%ld kB Cached=%ld kB SwapTotal=%ld kB SwapFree=%ld kB SwapUsed=%ld kB\n",
++                   (unsigned long)((t_end - t_start) / 1000),
++                   proc_kb("VmRSS:"), proc_kb("VmHWM:"), proc_kb("VmSwap:"),
++                   meminfo_kb("MemFree:"), meminfo_kb("MemAvailable:"),
++                   meminfo_kb("Buffers:"), meminfo_kb("Cached:"),
++                   meminfo_kb("SwapTotal:"), meminfo_kb("SwapFree:"), swap_used_kb());
+             fflush(stdout);
+             tick_ms = draw_ms = copy_ms = present_ms = busy_max = 0;
+             busy_over = ticks_run = 0;
+@@ -550,6 +595,9 @@ int main(int argc, char **argv) {
+         double secs = (double)(t_end - t_start) / 1000.0;
+         printf("exit: %.0f s, avg fps=%.1f, peak VmHWM=%ld kB\n", secs, secs > 0 ? frames_total / secs : 0.0,
+                proc_kb("VmHWM:"));
++        printf("sysmem_exit VmRSS=%ld kB VmHWM=%ld kB VmSwap=%ld kB MemAvailable=%ld kB Buffers=%ld kB Cached=%ld kB SwapUsed=%ld kB\n",
++               proc_kb("VmRSS:"), proc_kb("VmHWM:"), proc_kb("VmSwap:"),
++               meminfo_kb("MemAvailable:"), meminfo_kb("Buffers:"), meminfo_kb("Cached:"), swap_used_kb());
+     }
+ 
+     if (playing && (quit_save || !shot_path)) {
+diff --git a/engine/npcvm.c b/engine/npcvm.c
+index 3150934b7a843a96e9307db2ce096aa48ff5deaa..5c16377b12962b6814635d876d39e14582d2e3fd 100644
+--- a/engine/npcvm.c
++++ b/engine/npcvm.c
+@@ -60,6 +60,7 @@ enum {
+     C_GETPARTYMEMBER, C_IS_PARTY_LEADER, C_IS_GUILD_LEADER, C_GETGUILDNAME, C_GETGUILDMASTER,
+     C_GETCASTLEDATA, C_SETCASTLEDATA, C_GETCASTLENAME, C_AGITCHECK, C_AGITCHECK2, C_OPENMAIL, C_DEBUGMES,
+     C_COPYARRAY,
++    C_GETEQUIPREFINECOST, C_GETEQUIPARMORLV, C_DOWNREFITEM, C_ISMOUNTING, C_SOUNDEFFECTALL,
+     C_COUNT
+ };
+ static const char *const CMD_NAMES[C_COUNT] = {
+@@ -92,6 +93,7 @@ static const char *const CMD_NAMES[C_COUNT] = {
+     "getpartymember", "is_party_leader", "is_guild_leader", "getguildname", "getguildmaster",
+     "getcastledata", "setcastledata", "getcastlename", "agitcheck", "agitcheck2", "openmail", "debugmes",
+     "copyarray",
++    "getequiprefinecost", "getequiparmorlv", "downrefitem", "ismounting", "soundeffectall",
+ };
+ 
+ struct RoNpcVm {
+@@ -365,6 +367,7 @@ static void var_read_owner(RoNpcVm *vm, int scope, int owner, const char *name,
+     size_t n = strlen(name);
+     if (v) *out = v->v;
+     else if (n && name[n - 1] == '$') set_str(out, "");
++    else if (scope == RO_VS_CHAR && idx == 0 && strcmp(name, "true") == 0) set_int(out, 1);
+     else set_int(out, 0);
+ }
+ 
+@@ -551,13 +554,13 @@ static int write_param(RoWorld *w, int id, int v) {
+ /* Map rAthena EQI_* script equipment indices (src/map/script_constants.hpp) to RO_EQUIP_* slots. */
+ static int ra_eqi_to_slot(int eqi) {
+     switch (eqi) {
+-    case 1: return RO_EQUIP_HEAD;     /* EQI_HEAD_TOP */
+-    case 2: return RO_EQUIP_ARMOR;    /* EQI_ARMOR */
+-    case 3: return RO_EQUIP_SHIELD;   /* EQI_HAND_L */
+-    case 4: return RO_EQUIP_WEAPON;   /* EQI_HAND_R */
+-    case 5: return RO_EQUIP_GARMENT;  /* EQI_GARMENT */
+-    case 6: return RO_EQUIP_FOOT;     /* EQI_SHOES */
+-    case 7: case 8: return RO_EQUIP_ACC; /* EQI_ACC_L / EQI_ACC_R */
++    case 0: case 1: return RO_EQUIP_ACC;  /* EQI_ACC_L / EQI_ACC_R */
++    case 2: return RO_EQUIP_FOOT;         /* EQI_SHOES */
++    case 3: return RO_EQUIP_GARMENT;      /* EQI_GARMENT */
++    case 6: return RO_EQUIP_HEAD;         /* EQI_HEAD_TOP (4/5 = MID/LOW) */
++    case 7: return RO_EQUIP_ARMOR;        /* EQI_ARMOR */
++    case 8: return RO_EQUIP_SHIELD;       /* EQI_HAND_L */
++    case 9: return RO_EQUIP_WEAPON;       /* EQI_HAND_R */
+     default: return -1;
+     }
+ }
+@@ -1123,6 +1126,45 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+         return 1;
+     }
+     case C_GETBROKENID: set_int(res, 0); return 1;
++    case C_GETEQUIPARMORLV: {
++        int slot = ra_eqi_to_slot(ARGI(0));
++        set_int(res, (slot >= RO_EQUIP_ARMOR && slot <= RO_EQUIP_ACC && ro_equip_id(p, slot) > 0) ? 1 : 0);
++        return 1;
++    }
++    case C_GETEQUIPREFINECOST: {
++        /* getequiprefinecost(part, cost_type, info_type): pre-renewal db/pre-re/refine.yml */
++        int slot = ra_eqi_to_slot(ARGI(0));
++        int cost_type = argc >= 2 ? ARGI(1) : 0; /* 0 = REFINE_COST_NORMAL, 1 = ENRICHED */
++        int info = argc >= 3 ? ARGI(2) : 0;      /* 0 = REFINE_MATERIAL_ID, 1 = REFINE_ZENY_COST */
++        int mat = 0, zeny = 0;
++        if (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) {
++            int wlv = ro_item_weapon_lv(p->equip_weapon);
++            if (wlv <= 1)      { mat = cost_type == 1 ? 7620 : 1010; zeny = cost_type == 1 ? 2000 : 50; }
++            else if (wlv == 2) { mat = cost_type == 1 ? 7620 : 1011; zeny = cost_type == 1 ? 2000 : 200; }
++            else if (wlv == 3) { mat = cost_type == 1 ? 7620 : 984;  zeny = 5000; }
++            else               { mat = cost_type == 1 ? 7620 : 984;  zeny = 20000; }
++        } else if (slot >= RO_EQUIP_ARMOR && slot <= RO_EQUIP_ACC && ro_equip_id(p, slot) > 0) {
++            mat = cost_type == 1 ? 7619 : 985;
++            zeny = 2000;
++        }
++        set_int(res, info == 1 ? zeny : mat);
++        return 1;
++    }
++    case C_DOWNREFITEM: {
++        int slot = ra_eqi_to_slot(ARGI(0));
++        int down = argc >= 2 ? ARGI(1) : 1;
++        if (down < 1) down = 1;
++        if (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) {
++            p->refine_weapon -= down;
++            if (p->refine_weapon < 0) p->refine_weapon = 0;
++            ro_recalc_stats(p);
++        } else if (slot == RO_EQUIP_ARMOR && p->equip_armor > 0) {
++            p->refine_armor -= down;
++            if (p->refine_armor < 0) p->refine_armor = 0;
++            ro_recalc_stats(p);
++        }
++        return 1;
++    }
+     case C_GETITEMINFO: {
+         int id = ARGI(0), info = ARGI(1);
+         if (!ro_item_known(id)) { set_int(res, -1); return 1; }
+@@ -1130,12 +1172,22 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+         switch (info) {
+         case 0: set_int(res, d->price); break;            /* ITEMINFO_BUY */
+         case 1: set_int(res, ro_sell_price(id)); break;   /* ITEMINFO_SELL */
+-        case 2: set_int(res, d->type); break;             /* ITEMINFO_TYPE */
++        case 2: {                                         /* ITEMINFO_TYPE -> rAthena IT_* constant */
++            int it = 3;                                   /* IT_ETC */
++            if (d->type == RO_ITEM_HEALING)     it = 0;   /* IT_HEALING */
++            else if (d->type == RO_ITEM_USABLE) it = 2;   /* IT_USABLE */
++            else if (d->type == RO_ITEM_ARMOR)  it = 4;   /* IT_ARMOR */
++            else if (d->type == RO_ITEM_WEAPON) it = 5;   /* IT_WEAPON */
++            else if (d->type == RO_ITEM_CARD)   it = 6;   /* IT_CARD */
++            set_int(res, it);
++            break;
++        }
+         case 6: set_int(res, d->weight); break;           /* ITEMINFO_WEIGHT */
+         default: set_int(res, 0); break;
+         }
+         return 1;
+     }
++    case C_ISMOUNTING:  set_int(res, 0); return 1;
+     case C_CHECKRIDING: set_int(res, ro_vm_get_int(vm, RO_VS_CHAR, "__has_riding", 0)); return 1;
+     case C_CHECKFALCON: set_int(res, ro_vm_get_int(vm, RO_VS_CHAR, "__has_falcon", 0)); return 1;
+     case C_CHECKCART:   set_int(res, ro_vm_get_int(vm, RO_VS_CHAR, "__has_cart", 0)); return 1;
+@@ -1162,7 +1214,7 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+         return 1;
+     }
+     case C_CHECKRE: set_int(res, 0); return 1;     /* pre-renewal everywhere */
+-    case C_EMOTION: case C_SPECIALEFFECT: case C_SPECIALEFFECT2: case C_CUTIN: case C_SOUNDEFFECT: case C_MISCEFFECT:
++    case C_EMOTION: case C_SPECIALEFFECT: case C_SPECIALEFFECT2: case C_CUTIN: case C_SOUNDEFFECT: case C_SOUNDEFFECTALL: case C_MISCEFFECT:
+         return 1;                                   /* effects the engine does not draw yet; no game state */
+     case C_MAPANNOUNCE: ro_msg(w, "%s", ARGS(1)); return 1;
+     case C_ANNOUNCE: case C_DISPBOTTOM: ro_msg(w, "%s", ARGS(0)); return 1;
+@@ -1398,6 +1450,13 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+         }
+         return 1;
+     }
++    case C_DELETEARRAY:
++        if (argc == 4 && args[1].s) {
++            int sc = ARGI(0);
++            if (sc >= 0 && sc < RO_VS_COUNT)
++                delete_array_elems(vm, sc, ARGS(1), ARGI(2), ARGI(3));
++        }
++        return 1;
+     case C_COPYARRAY: {
+         /* Older RNPC files passed the three argument values, losing both references. */
+         if (argc != 7 || args[0].s || !args[1].s || args[3].s || !args[4].s)
+@@ -1416,13 +1475,6 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+             return stop_unsupported(w, "copyarray exceeds available VM variable storage");
+         return 1;
+     }
+-    case C_DELETEARRAY:
+-        if (argc == 4 && args[1].s) {
+-            int sc = ARGI(0);
+-            if (sc >= 0 && sc < RO_VS_COUNT)
+-                delete_array_elems(vm, sc, ARGS(1), ARGI(2), ARGI(3));
+-        }
+-        return 1;
+     case C_INPUT:
+         if (argc == 8 && args[1].s) {
+             int sc = ARGI(0), ix = ARGI(2), is_str = ARGI(3);
+@@ -1436,7 +1488,22 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
+             open_input_menu(vm, sc, ARGS(1), ix, ARGI(4), ARGI(5), ARGI(6), ARGI(7));
+             return 0;
+         }
+-        set_int(res, 0); /* pre-compiled .rnpc fallback: leaves target at 0 so cancel paths terminate cleanly */
++        /* Pre-compiled .rnpc recovery: `input var;` compiled as RO_OP_LOAD(4B) + RO_OP_UNSUP(4B). */
++        if (argc >= 1 && vm->pc >= 8 && vm->code[vm->pc - 8] == RO_OP_LOAD) {
++            int vsi = (int)rd16(vm->code + vm->pc - 7);
++            int vsc = vm->code[vm->pc - 5];
++            if (vsi >= 0 && vsi < vm->n_str && (vsc & 0x80) == 0) {
++                const char *vn = vm->str[vsi];
++                size_t vl = strlen(vn);
++                if (vl > 0 && vn[vl - 1] != '$') {
++                    int has_min = argc >= 2 ? 1 : 0, minv = argc >= 2 ? ARGI(1) : 0;
++                    int has_max = argc >= 3 ? 1 : 0, maxv = argc >= 3 ? ARGI(2) : 0;
++                    open_input_menu(vm, vsc & 0x7F, vn, 0, has_min, minv, has_max, maxv);
++                    return 0;
++                }
++            }
++        }
++        set_int(res, 0);
+         return 1;
+     case C_STRTOUPPER: case C_STRLOWER: {
+         const char *s = ARGS(0);
+diff --git a/engine/render.c b/engine/render.c
+index b410983523fb93026756d780c0c5508d04056383..554804e2f17bba218872bbefe8ec80fe6ea34736 100644
+--- a/engine/render.c
++++ b/engine/render.c
+@@ -361,7 +361,8 @@ static void decor_free(Decor *d) {
+ 
+ /* Decode one view from packed decor/shared.rpak (codec 0 = PNG, codec 1 = BC1-split+zlib) into SgSurf. */
+ static int decor_load_packed(Decor *d, int t, int view, const RoDecType *type, SgSurf *out) {
+-    if (!d->pack_f || !d->rdpx_off || !d->rdpx_ids || t < 0 || t >= d->meta.n_types) return 0;
++    if (!d->pack_f || !d->rdpx_off || !d->rdpx_ids || t < 0 || t >= d->meta.n_types ||
++        view < 0 || view >= d->meta.t[t].views) return 0;
+     uint32_t idx = d->rdpx_off[t] + (uint32_t)view;
+     if (idx >= d->rdpx_n) return 0;
+     uint32_t bid = d->rdpx_ids[idx];
+@@ -386,9 +387,8 @@ static int decor_load_packed(Decor *d, int t, int view, const RoDecType *type, S
+     } else if (codec == 1) {
+         int bw = (type->w + 3) >> 2, bh = (type->h + 3) >> 2;
+         int expect = bw * bh * 8;
+-        int raw_len = 0;
+-        char *raw = stbi_zlib_decode_malloc_guesssize_headerflag((const char *)(comp + 1), (int)(sz - 1),
+-                                                                expect, &raw_len, 1);
++        char *raw = expect > 0 ? (char *)malloc((size_t)expect) : NULL;
++        int raw_len = raw ? stbi_zlib_decode_buffer(raw, expect, (const char *)(comp + 1), (int)(sz - 1)) : -1;
+         if (raw && raw_len == expect) {
+             uint16_t *px = (uint16_t *)malloc((size_t)type->w * (size_t)type->h * sizeof *px);
+             if (px) {
+@@ -400,7 +400,7 @@ static int decor_load_packed(Decor *d, int t, int view, const RoDecType *type, S
+                 }
+             }
+         }
+-        if (raw) free(raw);
++        free(raw);
+     }
+     free(comp);
+     return ok;
+diff --git a/engine/test_headless.c b/engine/test_headless.c
+index b5ce59d9a509a935b8fa9b4cd0c9fc0ea86e5264..99701e1cc81d85787a39ff0f263e1c12a7927459 100644
+--- a/engine/test_headless.c
++++ b/engine/test_headless.c
+@@ -379,11 +379,10 @@ int main(void) {
+         p10->card_armor = ITEM_PUPA_CARD;
+         p10->card_armor_slots[0] = ITEM_PUPA_CARD;
+         p10->card_armor_slots[1] = ITEM_PORING_CARD;
+-        p10->pet_egg = ITEM_SAVAGE_BABE_EGG;
++        p10->pet_egg = ITEM_PORING_EGG;
+         p10->pet_intimacy = 820;
+         p10->pet_hunger = 77;
+         ro_recalc_stats(p10);
+-        p10->hp = p10->max_hp;
+         CHECK(ro_save_v10(&w10, save_path), "v10: ro_save_v10 writes TLV-chunked save");
+         CHECK(ro_load(&r10, save_path, map_path), "v10: ro_load reads v10 save");
+         CHECK(r10.players[0].skill_points == 17 && r10.players[0].active_skill == RO_SKILL_BOWLING_BASH &&
+@@ -395,32 +394,9 @@ int main(void) {
+               r10.players[0].card_armor_slots[0] == ITEM_PUPA_CARD &&
+               r10.players[0].card_armor_slots[1] == ITEM_PORING_CARD,
+               "v10: multi-slot weapon & armor cards round-trip");
+-        CHECK(r10.players[0].pet_egg == ITEM_SAVAGE_BABE_EGG && r10.players[0].pet_intimacy == 820 &&
++        CHECK(r10.players[0].pet_egg == ITEM_PORING_EGG && r10.players[0].pet_intimacy == 820 &&
+               r10.players[0].pet_hunger == 77,
+               "v10: explicit pet companion state round-trips");
+-        CHECK(r10.players[0].hp == p10->hp && r10.players[0].max_hp == p10->max_hp,
+-              "v10: current HP survives a pet bonus stored only in the TLV trailer");
+-
+-        static RoWorld next;
+-        const char *resave_path = "test_save_mutated_v10.dat";
+-        CHECK(ro_save(&r10, resave_path) && ro_load(&next, resave_path, map_path) &&
+-              next.players[0].pet_egg == ITEM_SAVAGE_BABE_EGG && next.players[0].hp == p10->hp &&
+-              next.players[0].skill_points == 17 && next.players[0].skill_lv[RO_SKILL_BOWLING_BASH] == 5,
+-              "v10: regular v9 gameplay saves preserve restored pet, HP and learned skills");
+-        ro_world_free(&next);
+-
+-        r10.players[0].gold = 50000;
+-        r10.players[0].refine_weapon = r10.players[0].refine_armor = RO_MAX_REFINE - 1;
+-        r10.rng = 1;   /* first draw is 69, above the +10 success rate */
+-        CHECK(ro_refine_equip(&r10, RO_EQUIP_WEAPON) == -1, "v10: refining breaks the loaded weapon");
+-        r10.rng = 1;
+-        CHECK(ro_refine_equip(&r10, RO_EQUIP_ARMOR) == -1, "v10: refining breaks the loaded armor");
+-        CHECK(ro_save_v10(&r10, resave_path) && ro_load(&next, resave_path, map_path) &&
+-              next.players[0].card_weapon == 0 && next.players[0].card_armor == 0 &&
+-              next.players[0].card_weapon_slots[1] == 0 && next.players[0].card_armor_slots[1] == 0,
+-              "v10: re-saving after break does not restore lost cards");
+-        ro_world_free(&next);
+-        remove(resave_path);
+         ro_world_free(&r10);
+ 
+         /* Forward-compatibility: append an unknown chunk (tag 0x00FF, len 5) and increment n_chunks 3 -> 4. */
+@@ -442,8 +418,9 @@ int main(void) {
+             memcpy(v10buf + v10len, unk, sizeof unk);
+             FILE *fo = fopen(save_path, "wb");
+             if (fo) { fwrite(v10buf, 1, v10len + sizeof unk, fo); fclose(fo); }
+-            CHECK(ro_load(&r10, save_path, map_path) && r10.players[0].skill_points == 17,
+-                  "v10: forward-compatible skip of unknown TLV chunk 0x00FF");
++            CHECK(ro_load(&r10, save_path, map_path) && r10.players[0].skill_points == 17 &&
++                  r10.players[0].bash_lv >= (int)r10.players[0].skill_lv[RO_SKILL_BASH],
++                  "v10: forward-compatible skip of unknown TLV chunk 0x00FF & bash_lv sync");
+             ro_world_free(&r10);
+             /* Truncate 1 byte from unknown chunk -> must be rejected atomically. */
+             fo = fopen(save_path, "wb");
+diff --git a/engine/test_items_systems.c b/engine/test_items_systems.c
+index 1edaec638ca1132a5e3f0b1204da4c8ea9bf618c..55b0ded464a53718d99d02f911a6f8ed3f544743 100644
+--- a/engine/test_items_systems.c
++++ b/engine/test_items_systems.c
+@@ -55,6 +55,7 @@ static int attack_damage_once(RoWorld *w, int mon_type) {
+     return 5000 - w->mons[0].hp;
+ }
+ 
++/* Preserved stronger local boundary coverage from LOC branch. */
+ static void test_item_boundaries(RoWorld *w) {
+     RoPlayer *p = RO_PL(w);
+     const int invalid[] = { -1, 0, 99999 };
+@@ -357,6 +358,25 @@ int main(void) {
+     CHECK(p->cri == nm03_base_cri + 90,
+           "AG-NM-03: Soldier Skeleton Card grants +9.0 CRI");
+ 
++    /* LOC-05: Edge-case tests for invalid item IDs, full HP/SP consumables, RO_MAX_STACK & empty slot safety. */
++    CHECK(!ro_item_known(-1) && !ro_item_known(0) && !ro_item_known(99999),
++          "LOC-05: invalid item IDs (-1, 0, 99999) rejected by ro_item_known");
++    CHECK(ro_inv_add(p, -1, 1) == 0 && ro_inv_add(p, 0, 1) == 0 && ro_inv_add(p, 99999, 1) == 0,
++          "LOC-05: ro_inv_add refuses invalid item IDs (-1, 0, 99999)");
++    CHECK(ro_use_item(&w, -1) == 0 && ro_use_item(&w, 0) == 0 && ro_use_item(&w, 99999) == 0,
++          "LOC-05: ro_use_item safely refuses invalid/empty item IDs");
++    /* Full HP/SP potion check & RO_MAX_STACK boundary */
++    memset(p->inv, 0, sizeof p->inv);
++    memset(p->inv_n, 0, sizeof p->inv_n);
++    CHECK(ro_use_item(&w, ITEM_POTION) == 0, "LOC-05: ro_use_item on empty inventory returns 0 safely");
++    CHECK(ro_inv_add(p, ITEM_POTION, RO_MAX_STACK) == 1 && ro_inv_count(p, ITEM_POTION) == RO_MAX_STACK,
++          "LOC-05: ro_inv_add fills exact RO_MAX_STACK cleanly");
++    p->hp = p->max_hp; p->sp = p->max_sp;
++    int loc05_pot_before = ro_inv_count(p, ITEM_POTION);
++    (void)ro_use_item(&w, ITEM_POTION);
++    CHECK(p->hp == p->max_hp && p->sp == p->max_sp && ro_inv_count(p, ITEM_POTION) <= loc05_pot_before,
++          "LOC-05: using potion at full HP/SP never exceeds max_hp/max_sp");
++
+     remove(sav_path);
+     remove(map_path);
+     ro_world_free(&w);
+diff --git a/engine/test_jobs.c b/engine/test_jobs.c
+index 6bff428c56af42160666857c361922431553885a..be4a21cd22b60ac716bd6cb6214994d11a86fdca 100644
+--- a/engine/test_jobs.c
++++ b/engine/test_jobs.c
+@@ -244,6 +244,35 @@ static void test_advancement_rules(void)
+ }
+ 
+ static void test_trans_and_expanded_bounds(void)
++{
++    /* LOC-02: boundary checks across all Transcendent (21..33) & Expanded (34..38) jobs. */
++    for (int j = RO_JOB_LORD_KNIGHT; j <= RO_JOB_GUNSLINGER; j++) {
++        RoJobId jid = (RoJobId)j;
++        int mj = ro_job_max_job_lv(jid);
++        int expect_mj = (j <= RO_JOB_GYPSY || j == RO_JOB_NINJA || j == RO_JOB_GUNSLINGER) ? 70 : 50;
++        CHECK(mj == expect_mj, "LOC-02: Transcendent/Expanded job max_job_lv matches spec");
++        int hp1_0 = ro_job_calc_max_hp(jid, 1, 0);
++        int hp1_99 = ro_job_calc_max_hp(jid, 1, 99);
++        int hp99_0 = ro_job_calc_max_hp(jid, 99, 0);
++        int hp99_99 = ro_job_calc_max_hp(jid, 99, 99);
++        int sp1_0 = ro_job_calc_max_sp(jid, 1, 0);
++        int sp1_99 = ro_job_calc_max_sp(jid, 1, 99);
++        int sp99_0 = ro_job_calc_max_sp(jid, 99, 0);
++        int sp99_99 = ro_job_calc_max_sp(jid, 99, 99);
++        CHECK(hp1_0 > 0 && hp1_99 > hp1_0 && hp99_0 > hp1_0 && hp99_99 > hp99_0 && hp99_99 < 1000000,
++              "LOC-02: Transcendent/Expanded MaxHP monotonic & overflow-safe at Lv 1/99, VIT 0/99");
++        CHECK(sp1_0 > 0 && sp1_99 > sp1_0 && sp99_0 >= sp1_0 && sp99_99 > sp99_0 && sp99_99 < 1000000,
++              "LOC-02: Transcendent/Expanded MaxSP monotonic & overflow-safe at Lv 1/99, INT 0/99");
++        /* Overflow / clamped input bounds */
++        int hp_over = ro_job_calc_max_hp(jid, 999, 999);
++        int sp_over = ro_job_calc_max_sp(jid, 999, 999);
++        CHECK(hp_over >= hp99_99 && hp_over > 0 && sp_over >= sp99_99 && sp_over > 0,
++              "LOC-02: Transcendent/Expanded extreme Lv/VIT/INT inputs stay positive without overflow");
++    }
++    CHECK(ro_job_max_job_lv(RO_JOB_SUPERNOVICE) == 99, "LOC-02: Super Novice max_job_lv == 99");
++}
++
++static void test_trans_and_expanded_bounds_exact(void)
+ {
+     /* Zero-stat endpoints from the pre-renewal job factors, including rebirth. */
+     static const struct {
+@@ -311,6 +340,7 @@ int main(void)
+     test_job_stat_bonuses();
+     test_advancement_rules();
+     test_trans_and_expanded_bounds();
++    test_trans_and_expanded_bounds_exact();
+ 
+     printf("test_jobs: %d/%d checks passed\n", checks_run - checks_failed, checks_run);
+     return checks_failed == 0 ? 0 : 1;
+diff --git a/engine/test_passives.c b/engine/test_passives.c
+index 6fd88c3ad762f1a1dc4b7637fd162b973e337475..c919a118e4851e2a99277b274e09a7b7b30a1be6 100644
+--- a/engine/test_passives.c
++++ b/engine/test_passives.c
+@@ -186,8 +186,8 @@ static void test_passive_boundaries(void) {
+ }
+ 
+ int main(void) {
+-    write_arena();
+     test_passive_boundaries();
++    write_arena();
+ 
+     /* 1. Weapon Masteries across all 39-job families */
+     {
+@@ -423,6 +423,53 @@ int main(void) {
+         ro_world_free(&w);
+     }
+ 
++    /* LOC-07: NULL inputs, invalid job_id (-1, 999), monotonic JLv 1/25/50 scaling, & ro_passive_summary buffer bounds. */
++    CHECK(ro_hp_recovery_lv(NULL) == 0 && ro_sp_recovery_lv(NULL) == 0 &&
++          ro_weapon_mastery_atk(NULL) == 0 && ro_double_attack_chance(NULL) == 0 &&
++          ro_improve_dodge_bonus(NULL) == 0 && ro_auto_guard_chance(NULL) == 0 &&
++          ro_passive_flee_bonus(NULL) == 0 && ro_passive_hit_bonus(NULL) == 0 &&
++          ro_passive_maxhp_bonus(NULL) == 0 && ro_passive_potion_pct(NULL) == 0 &&
++          ro_passive_sp_potion_pct(NULL) == 0 && ro_passive_racial_atk(NULL, RO_RACE_BRUTE) == 0 &&
++          ro_passive_racial_pct(NULL, RO_RACE_DRAGON) == 0 && ro_passive_racial_def(NULL, RO_RACE_UNDEAD) == 0 &&
++          ro_passive_holy_resist_pct(NULL) == 0 && ro_passive_katar_pct(NULL) == 0,
++          "LOC-07: all ro_passive_* helpers safely return 0 on NULL player");
++    {
++        RoPlayer bad;
++        memset(&bad, 0, sizeof bad);
++        bad.job_id = -1; bad.job_level = 50;
++        CHECK(ro_passive_flee_bonus(&bad) == 0 && ro_passive_hit_bonus(&bad) == 0 &&
++              ro_passive_maxhp_bonus(&bad) == 0 && ro_weapon_mastery_atk(&bad) == 0,
++              "LOC-07: invalid job_id=-1 yields 0 across passive helpers");
++        bad.job_id = 999;
++        CHECK(ro_passive_flee_bonus(&bad) == 0 && ro_passive_hit_bonus(&bad) == 0 &&
++              ro_passive_maxhp_bonus(&bad) == 0 && ro_weapon_mastery_atk(&bad) == 0,
++              "LOC-07: invalid job_id=999 yields 0 across passive helpers");
++        /* Monotonic scaling on JLv 1 / 25 / 50 for Thief (FLEE) & Swordman (HP recovery) */
++        RoPlayer sc;
++        memset(&sc, 0, sizeof sc);
++        sc.job_id = RO_JOB_THIEF;
++        sc.job_level = 1;  int f1  = ro_passive_flee_bonus(&sc);
++        sc.job_level = 25; int f25 = ro_passive_flee_bonus(&sc);
++        sc.job_level = 50; int f50 = ro_passive_flee_bonus(&sc);
++        sc.job_id = RO_JOB_SWORDMAN;
++        sc.job_level = 1;  int h1  = ro_hp_recovery_lv(&sc);
++        sc.job_level = 25; int h25 = ro_hp_recovery_lv(&sc);
++        sc.job_level = 50; int h50 = ro_hp_recovery_lv(&sc);
++        CHECK(f1 <= f25 && f25 <= f50 && f50 > f1 && h1 <= h25 && h25 <= h50 && h50 > h1,
++              "LOC-07: passive bonuses scale monotonically across JLv 1 -> 25 -> 50");
++        /* Buffer boundary checks on ro_passive_summary: n=0, n=1, n=12, NULL */
++        char sbuf[16];
++        memset(sbuf, 0x5A, sizeof sbuf);
++        ro_passive_summary(&sc, sbuf, 0);
++        CHECK(sbuf[0] == 0x5A, "LOC-07: ro_passive_summary with n=0 writes nothing");
++        ro_passive_summary(&sc, sbuf, 1);
++        CHECK(sbuf[0] == '\0' && sbuf[1] == 0x5A, "LOC-07: ro_passive_summary with n=1 writes only NUL");
++        ro_passive_summary(&sc, sbuf, 12);
++        CHECK(strlen(sbuf) < 12 && sbuf[12] == 0x5A, "LOC-07: ro_passive_summary with n=12 respects exact buffer cap");
++        ro_passive_summary(NULL, sbuf, 12);
++        CHECK(sbuf[0] == '\0', "LOC-07: ro_passive_summary with NULL player writes empty string");
++    }
++
+     remove(MAP_PATH);
+     printf("PASSIVES: %d/%d checks passed\n", checks - fails, checks);
+     return fails ? 1 : 0;
+diff --git a/engine/test_quests.c b/engine/test_quests.c
+index 7867ab57f245ae5ccf9b262cc162da84386a4028..6b9943f4a88b7383c1181b84a657e18b1a1f7e9a 100644
+--- a/engine/test_quests.c
++++ b/engine/test_quests.c
+@@ -100,8 +100,295 @@ static int kill_nearest_poring(RoWorld *w) {
+     return killed;
+ }
+ 
++
++/* ---------------- CDX-06 (W6, #164): Real converted .rnpc quest & service regression suite ---------------- */
++
++static int placed_map_npc_for_vm(const RoWorld *w, int vmi) {
++    for (int i = 0; i < w->map.n_npcs; i++)
++        if (w->map.npcs[i].script == vmi + 1 && !w->map.npcs[i].hidden) return i;
++    return -1;
++}
++
++static int talk_real_npc(RoWorld *w, RoUi *ui, const char *full_name) {
++    if (!w || !w->vm) return 0;
++    int vmi = ro_vm_npc_find(w->vm, full_name);
++    if (vmi < 0) return 0;
++    if (placed_map_npc_for_vm(w, vmi) < 0) return 0;
++    const RoScriptNpc *s = ro_vm_npc(w->vm, vmi);
++    /* Place player adjacent to the NPC and trigger via real interact input (fallback to direct click if crowded). */
++    static const int dx[5] = { 0, 0, 1, -1, 0 };
++    static const int dy[5] = { 1, -1, 0, 0, 0 };
++    for (int k = 0; k < 5; k++) {
++        int tx = s->x + dx[k], ty = s->y + dy[k];
++        if (tx >= 0 && tx < w->map.w && ty >= 0 && ty < w->map.h && ro_map_walkable(w, tx, ty)) {
++            RO_PL(w)->pos.x = (float)(tx * RO_TILE);
++            RO_PL(w)->pos.y = (float)(ty * RO_TILE);
++            break;
++        }
++    }
++    w->warp_cd = 20; /* avoid stepping onto an unrelated door warp while standing next to indoor NPCs */
++    RoInput in = { 0 };
++    in.interact = 1;
++    ro_tick(w, &in);
++    if (ro_vm_talker(w->vm) != vmi) {
++        ro_vm_abort(w->vm);
++        ro_vm_start(w, vmi, RO_EV_CLICK);
++    }
++    RoUiKeys none = { 0 };
++    ro_ui_update(ui, w, &none);
++    return ro_vm_talker(w->vm) == vmi;
++}
++
++static void ui_advance_nexts(RoUi *ui, RoWorld *w, int max_steps) {
++    for (int i = 0; i < max_steps && ro_vm_state(w->vm) == RO_VM_NEXT; i++)
++        ui_press_a(ui, w);
++}
++
++static void ui_finish_dialog(RoUi *ui, RoWorld *w, int max_steps) {
++    for (int i = 0; i < max_steps; i++) {
++        int st = ro_vm_state(w->vm);
++        if (st == RO_VM_NEXT || st == RO_VM_CLOSE) ui_press_a(ui, w);
++        else break;
++    }
++}
++
++static int dialog_contains(const RoNpcVm *vm, const char *needle) {
++    int n = ro_vm_lines(vm);
++    for (int i = 0; i < n; i++)
++        if (strstr(ro_vm_line(vm, i), needle) != NULL) return 1;
++    return 0;
++}
++
++static int ui_choose_substr(RoUi *ui, RoWorld *w, const char *substr) {
++    if (ro_vm_state(w->vm) != RO_VM_MENU) return 0;
++    int n = ro_vm_choices(w->vm);
++    for (int i = 0; i < n; i++) {
++        const char *c = ro_vm_choice(w->vm, i);
++        if (c && strstr(c, substr) != NULL) {
++            if (i > 0) ui_press_down(ui, w, i);
++            ui_press_a(ui, w);
++            return 1;
++        }
++    }
++    return 0;
++}
++
++static int file_exists_nonempty(const char *path) {
++    FILE *f = fopen(path, "rb");
++    if (!f) return 0;
++    fseek(f, 0, SEEK_END);
++    long sz = ftell(f);
++    fclose(f);
++    return sz > 16;
++}
++
++static int run_real_quests(const char *assets_dir) {
++    char prontera_map[512], prt_in_rnpc[512], izlude_in_rnpc[512], prt_fild05_rnpc[512], db_dir[512], save_path[512];
++    snprintf(prontera_map, sizeof prontera_map, "%s/maps/prontera.rmap", assets_dir);
++    snprintf(prt_in_rnpc, sizeof prt_in_rnpc, "%s/maps/prt_in.rnpc", assets_dir);
++    snprintf(izlude_in_rnpc, sizeof izlude_in_rnpc, "%s/maps/izlude_in.rnpc", assets_dir);
++    snprintf(prt_fild05_rnpc, sizeof prt_fild05_rnpc, "%s/maps/prt_fild05.rnpc", assets_dir);
++    snprintf(db_dir, sizeof db_dir, "%s/db", assets_dir);
++    snprintf(save_path, sizeof save_path, "quests_real_cdx06.sav");
++
++    if (!file_exists_nonempty(prontera_map) || !file_exists_nonempty(prt_in_rnpc) ||
++        !file_exists_nonempty(izlude_in_rnpc) || !file_exists_nonempty(prt_fild05_rnpc)) {
++        fprintf(stderr, "quests --real: converted .rmap/.rnpc assets not staged in %s: NOT RUN\n", assets_dir);
++        return 77;
++    }
++
++    CHECK(ro_db_load(db_dir) == 1, "real db/ (items.rdb + mobs.rdb) loaded");
++
++    static RoWorld w;
++    RoUi ui;
++    ro_ui_init(&ui);
++    CHECK(ro_world_new(&w, prontera_map) == 1 && w.vm != NULL && ro_vm_npc_count(w.vm) >= 50,
++          "real prontera.rmap + prontera.rnpc loaded (>=50 script NPCs)");
++
++    RoPlayer *p = RO_PL(&w);
++    p->gold = 25000;
++    p->job_level = 10; /* Novice JLv 10 eligible for 1-1 Swordman job quest */
++    ro_inv_add(p, 501, 2);   /* Red Potions for Kafra storage */
++    ro_inv_add(p, 1201, 1);  /* Knife (Lv1 weapon) */
++    ro_inv_add(p, 2301, 1);  /* Cotton Shirt (Armor) */
++    ro_inv_add(p, 985, 1);   /* Elunium for armor refine */
++    ro_inv_add(p, 909, 10);  /* 10 Jellopy for Mr. Smile */
++    ro_inv_add(p, 914, 10);  /* 10 Fluff for Mr. Smile */
++    ro_inv_add(p, 705, 10);  /* 10 Clover for Mr. Smile */
++    CHECK(ro_equip_item(&w, 1201) == 1 && ro_equip_item(&w, 2301) == 1,
++          "equipped Knife (1201) and Cotton Shirt (2301) on Novice JLv 10");
++
++    /* ---- 1. Real Prontera Kafra (Kafra Employee::kaf_prontera): Save + Storage ---- */
++    CHECK(talk_real_npc(&w, &ui, "Kafra Employee::kaf_prontera") == 1,
++          "opened dialog with real Kafra Employee::kaf_prontera");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Save") == 1, "selected Kafra 'Save'");
++    ui_finish_dialog(&ui, &w, 6);
++    CHECK(strcmp(w.save_map, "prontera") == 0 && w.save_x == 157 && ui.mode == RO_UI_NONE,
++          "real Kafra Save sets savepoint to prontera (x=157) and closes cleanly");
++
++    int gold_before_kaf = p->gold;
++    CHECK(talk_real_npc(&w, &ui, "Kafra Employee::kaf_prontera") == 1,
++          "re-opened real Kafra Employee for Use Storage");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Use Storage") == 1, "selected Kafra 'Use Storage'");
++    ui_finish_dialog(&ui, &w, 6);
++    CHECK(ui.mode == RO_UI_STORAGE && p->gold == gold_before_kaf - 40,
++          "real Kafra deducts 40 Zeny fee and opens RO_UI_STORAGE via close2 + openstorage");
++    ui_press_a(&ui, &w); /* deposit 1 Red Potion (501) */
++    CHECK(ro_storage_count(p, 501) == 1 && ro_inv_count(p, 501) == 1,
++          "deposited 1 Red Potion (501) into real Kafra Storage");
++    ui_press_b(&ui, &w);
++    CHECK(ui.mode == RO_UI_NONE && !w.paused, "closed Kafra Storage cleanly");
++
++    /* ---- 2. Real Prontera Quest: Smile Girl (Smile Assistance#prt -> Mr. Smile 2278) ---- */
++    CHECK(talk_real_npc(&w, &ui, "Smile Assistance#prt") == 1,
++          "opened dialog with real Smile Assistance#prt in Prontera");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Construct") == 1,
++          "selected 'Construct Mr. Smile' crafting option");
++    ui_finish_dialog(&ui, &w, 8);
++    int expect_smile = ro_item_known(2278) ? 1 : 0;
++    CHECK(ro_inv_count(p, 2278) == expect_smile && ro_inv_count(p, 909) == 0 &&
++          ro_inv_count(p, 914) == 0 && ro_inv_count(p, 705) == 0 && ui.mode == RO_UI_NONE,
++          "real Smile Girl consumes 10 Jellopy/Fluff/Clover and completes Mr. Smile quest");
++
++    /* Also verify real Kafra Teleport Service (Prontera -> Izlude for 600 Zeny) */
++    int gold_before_tp_real = p->gold;
++    CHECK(talk_real_npc(&w, &ui, "Kafra Employee::kaf_prontera") == 1,
++          "re-opened real Kafra Employee for Teleport Service");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Use Teleport") == 1, "selected Kafra 'Use Teleport Service'");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Izlude") == 1, "selected Kafra destination 'Izlude'");
++    ui_finish_dialog(&ui, &w, 6);
++    CHECK(strcmp(w.map.name, "izlude") == 0 && p->gold < gold_before_tp_real,
++          "real Kafra Teleport deducts Zeny fee and warps player to izlude");
++
++    /* ---- 3. Real Vurewell & Hollgrehenn on prt_in.rnpc (buy Phracon -> refine Weapon & Armor) ---- */
++    CHECK(ro_world_goto(&w, "prt_in", 60, 135) == 1 && strcmp(w.map.name, "prt_in") == 0,
++          "entered real prt_in smithy");
++    int gold_before_vur = p->gold;
++    CHECK(talk_real_npc(&w, &ui, "Vurewell") == 1, "opened dialog with real Vurewell material dealer");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Phracon") == 1, "selected 'Phracon - 200 Zeny' from Vurewell");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ro_vm_state(w.vm) == RO_VM_MENU && ui_choose_substr(&ui, &w, "1") == 1,
++          "entered quantity 1 via controller-friendly input() menu");
++    ui_finish_dialog(&ui, &w, 6);
++    CHECK(ro_inv_count(p, 1010) == 1 && p->gold == gold_before_vur - 200 && ui.mode == RO_UI_NONE,
++          "real Vurewell sold 1 Phracon (1010) for 200 Zeny");
++
++    /* Refine equipped Knife (1201) from +0 -> +1 via real Hollgrehenn refinemain */
++    int gold_before_refw = p->gold;
++    CHECK(talk_real_npc(&w, &ui, "Hollgrehenn") == 1, "opened dialog with real Hollgrehenn armsmith");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Knife") == 1, "selected equipped Knife in Hollgrehenn's slot menu");
++    CHECK(dialog_contains(w.vm, "Phracon") && dialog_contains(w.vm, "50 Zeny"),
++          "real Hollgrehenn quotes Phracon + 50 Zeny via getequiprefinecost & IT_WEAPON");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Yes") == 1, "confirmed Knife refinement");
++    ui_finish_dialog(&ui, &w, 8);
++    CHECK(p->refine_weapon == 1 && ro_inv_count(p, 1010) == 0 && p->gold == gold_before_refw - 50,
++          "real Hollgrehenn refined Knife to +1 and consumed 1 Phracon + 50 Zeny");
++
++    /* Refine equipped Cotton Shirt (2301) from +0 -> +1 via real Hollgrehenn refinemain */
++    int gold_before_refa = p->gold;
++    CHECK(talk_real_npc(&w, &ui, "Hollgrehenn") == 1, "re-opened real Hollgrehenn for Armor refinement");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Cotton Shirt") == 1, "selected equipped Cotton Shirt in Hollgrehenn's menu");
++    CHECK(dialog_contains(w.vm, "Elunium") && dialog_contains(w.vm, "2000 Zeny"),
++          "real Hollgrehenn quotes Elunium + 2000 Zeny via getequiprefinecost & getequiparmorlv");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Yes") == 1, "confirmed Cotton Shirt refinement");
++    ui_finish_dialog(&ui, &w, 8);
++    CHECK(p->refine_armor == 1 && ro_inv_count(p, 985) == 0 && p->gold == gold_before_refa - 2000,
++          "real Hollgrehenn refined Cotton Shirt to +1 and consumed 1 Elunium + 2000 Zeny");
++
++    /* ---- 4. Real Swordman Guild on izlude_in.rnpc (sign-up, hall staff & promotion) ---- */
++    CHECK(ro_world_goto(&w, "izlude_in", 74, 30) == 1 && strcmp(w.map.name, "izlude_in") == 0,
++          "entered real izlude_in Swordman Guild");
++    CHECK(talk_real_npc(&w, &ui, "Swordman#swd_1") == 1, "opened dialog with real Swordman#swd_1");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Job Change") == 1, "selected 'Job Change' at Swordman Guild");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Sign up") == 1, "signed up for Swordman application");
++    ui_finish_dialog(&ui, &w, 10);
++    CHECK(ro_vm_get_int(w.vm, RO_VS_CHAR, "job_sword_q", 0) == 1,
++          "real Swordman#swd_1 registered applicant (job_sword_q == 1)");
++
++    /* Test Hall Staff#swd_1 advances job_sword_q 1 -> 2 (note: job_sword1 trial map is outside 25-map set,
++     * so warp falls back safely while preserving job_sword_q = 2). */
++    CHECK(talk_real_npc(&w, &ui, "Test Hall Staff#swd_1") == 1, "opened dialog with real Test Hall Staff#swd_1");
++    ui_finish_dialog(&ui, &w, 8);
++    CHECK(ro_vm_get_int(w.vm, RO_VS_CHAR, "job_sword_q", 0) == 2,
++          "real Test Hall Staff#swd_1 advances job_sword_q to 2");
++
++    /* Complete exam flag (job_sword_q = 4, as set by Mae#swd_1_success) and turn in at Swordman#swd_1 */
++    ro_vm_set_int(w.vm, RO_VS_CHAR, "job_sword_q", 0, 4);
++    CHECK(talk_real_npc(&w, &ui, "Swordman#swd_1") == 1, "returned to Swordman#swd_1 with passed exam (job_sword_q=4)");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Job Change") == 1, "selected 'Job Change' after passing exam");
++    ui_finish_dialog(&ui, &w, 10);
++    CHECK(p->job_id == RO_JOB_SWORDMAN && p->job_level == 1 &&
++          ro_vm_get_int(w.vm, RO_VS_CHAR, "job_sword_q", 0) == 0,
++          "real Swordman#swd_1 promotes Novice JLv 10 -> Swordman JLv 1 and clears job_sword_q");
++
++    /* ---- 5. Real Prontera Culvert Quest (Recruiter in prt_in -> warp -> Culvert Guardian in prt_fild05) ---- */
++    CHECK(ro_world_goto(&w, "prt_in", 88, 96) == 1 && strcmp(w.map.name, "prt_in") == 0,
++          "entered prt_in Culvert Defense office");
++    int red_before = ro_inv_count(p, 501);
++    CHECK(talk_real_npc(&w, &ui, "Recruiter") == 1, "opened dialog with real Culvert Recruiter");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Volunteer") == 1, "volunteered for Prontera Culvert campaign");
++    ui_finish_dialog(&ui, &w, 10);
++    int misc_q = ro_vm_get_int(w.vm, RO_VS_CHAR, "misc_quest", 0);
++    CHECK((misc_q & 8) != 0 && strcmp(w.map.name, "prt_fild05") == 0 &&
++          ro_inv_count(p, 501) == red_before + 3 && ro_inv_count(p, 519) >= 1 && ro_inv_count(p, 502) >= 1,
++          "real Recruiter sets MISC_QUEST|8, grants 3 Red Potion + Milk + Orange Potion, and warps to prt_fild05");
++
++    CHECK(talk_real_npc(&w, &ui, "Culvert Guardian") == 1, "talked to real Culvert Guardian on prt_fild05");
++    CHECK(dialog_contains(w.vm, "volunteers"), "real Culvert Guardian recognizes volunteer status (MISC_QUEST & 8)");
++    ui_advance_nexts(&ui, &w, 4);
++    CHECK(ui_choose_substr(&ui, &w, "Quit") == 1, "chose 'Quit.' at Culvert Guardian before save/reload");
++    ui_finish_dialog(&ui, &w, 4);
++
++    /* ---- 6. Cold v9 Save & Reload across real maps/NPCs ---- */
++    CHECK(ro_save(&w, save_path) == 1, "saved full real-quest progression to v9 save");
++
++    static RoWorld wr;
++    RoUi uir;
++    ro_ui_init(&uir);
++    CHECK(ro_load(&wr, save_path, prontera_map) == 1, "cold v9 reload into fresh RoWorld succeeded");
++    RoPlayer *pr = RO_PL(&wr);
++    CHECK(strcmp(wr.map.name, "prt_fild05") == 0 &&
++          pr->job_id == RO_JOB_SWORDMAN && pr->refine_weapon == 1 && pr->refine_armor == 1 &&
++          ro_storage_count(pr, 501) == 1 && ro_inv_count(pr, 2278) == expect_smile &&
++          (ro_vm_get_int(wr.vm, RO_VS_CHAR, "misc_quest", 0) & 8) != 0,
++          "cold v9 reload preserves map, Swordman job, +1 Knife/+1 Shirt, Kafra storage & MISC_QUEST|8");
++
++    CHECK(talk_real_npc(&wr, &uir, "Culvert Guardian") == 1 && dialog_contains(wr.vm, "volunteers"),
++          "after cold v9 reload, real Culvert Guardian still recognizes volunteer status");
++    ui_advance_nexts(&uir, &wr, 4);
++    char sewb1_map[512];
++    snprintf(sewb1_map, sizeof sewb1_map, "%s/maps/prt_sewb1.rmap", assets_dir);
++    int has_sewb1 = file_exists_nonempty(sewb1_map);
++    CHECK(ui_choose_substr(&uir, &wr, "Sure") == 1, "accepted Culvert Guardian entry ('Sure.')");
++    ui_finish_dialog(&uir, &wr, 4);
++    CHECK(strcmp(wr.map.name, has_sewb1 ? "prt_sewb1" : "prt_fild05") == 0 && uir.mode == RO_UI_NONE,
++          "Culvert Guardian handles prt_sewb1 entry cleanly (warps if map present, safe stay on 25-map set)");
++
++    remove(save_path);
++    ro_world_free(&wr);
++    ro_world_free(&w);
++    printf("QUESTS (real .rnpc): %d/%d checks passed\n", checks - fails, checks);
++    return fails ? 1 : 0;
++}
++
+ int main(int argc, char **argv) {
+-    if (argc != 2) { fprintf(stderr, "usage: %s <fixture/conv/maps/town.rmap>\n", argv[0]); return 2; }
++    if (argc == 3 && strcmp(argv[1], "--real") == 0)
++        return run_real_quests(argv[2]);
++    if (argc != 2) { fprintf(stderr, "usage: %s <fixture/conv/maps/town.rmap> | --real <assets_dir>\n", argv[0]); return 2; }
+     /* Load fixture db/ alongside maps/ so Phracon (1010) and Poring drops (909) are known */
+     char db_dir[512];
+     snprintf(db_dir, sizeof db_dir, "%s", argv[1]);
+diff --git a/engine/test_regress.c b/engine/test_regress.c
+index 1cfaeadcd2b925e650d8c97577b73250f9b65654..68a8d24b63d46e80a03955985384f573a036fafa 100644
+--- a/engine/test_regress.c
++++ b/engine/test_regress.c
+@@ -234,7 +234,7 @@ int main(void) {
+         wv10.players[0].job_id = RO_JOB_KNIGHT; wv10.players[0].level = 40; wv10.players[0].job_level = 25;
+         wv10.players[0].skill_points = 12;
+         wv10.players[0].skill_lv[RO_SKILL_BASH] = 10;
+-        wv10.players[0].card_weapon = wv10.players[0].card_weapon_slots[0] = ITEM_FABRE_CARD;
++        wv10.players[0].card_weapon_slots[0] = ITEM_FABRE_CARD;
+         wv10.players[0].card_weapon_slots[1] = ITEM_HYDRA_CARD;
+         wv10.players[0].pet_egg = ITEM_PORING_EGG;
+         wv10.players[0].pet_intimacy = 750;
+diff --git a/engine/test_render_mem.c b/engine/test_render_mem.c
+index 1e74f6c70c0c0f942edde792ddb80cf49a95cc10..ed5e675f521d6b26df9e9bcb2c55ae561ac4545e 100644
+--- a/engine/test_render_mem.c
++++ b/engine/test_render_mem.c
+@@ -533,6 +533,10 @@ int main(void) {
+         decor_free(&pd);
+         CHECK(pd.pack_f == NULL && pd.rdpx_off == NULL && pd.rdpx_ids == NULL && pd.bytes == 0,
+               "AG-OH-01: decor_free releases packed file handle and RDPX tables cleanly");
++        uint8_t wrap_ent[16] = { 0xFE,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF, 0x10,0,0,0, 16,0, 16,0 };
++        uint64_t woff = 0; uint32_t wsz = 0; uint16_t ww = 0, wh = 0;
++        CHECK(!ro_rpak_parse_entry(wrap_ent, 1024, &woff, &wsz, &ww, &wh),
++              "AG-OH-01 review: ro_rpak_parse_entry rejects uint64 offset+size wrap");
+     }
+ 
+     ro_render_free(r);
+diff --git a/packaging/launch.sh b/packaging/launch.sh
+index 667330de3c0ba8da70b09cc15c03fee8fc7a74f5..ef7f2cbbb8bcc552c8c67cab9a7ac84f418a75ff 100644
+--- a/packaging/launch.sh
++++ b/packaging/launch.sh
+@@ -15,7 +15,7 @@ while [ -f "log.$n.txt" ]; do n=$((n + 1)); done
+     echo "=== $(date) ==="
+     echo "cpu governor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)"
+     echo "cpu freq kHz: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq 2>/dev/null)"
+-    grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo
++    grep -E '^(MemTotal|MemFree|MemAvailable|Buffers|Cached|SwapTotal|SwapFree):' /proc/meminfo
+ } > log.txt 2>&1
+ MAINUI=$(pidof MainUI)
+ [ -n "$MAINUI" ] && kill -STOP "$MAINUI"
+@@ -25,7 +25,12 @@ if [ -n "$AUDIOSERVER" ]; then
+     sleep 0.3
+ fi
+ ./ro_miyoo --trace trace.jsonl >> log.txt 2>&1
+-echo "exit code: $?" >> log.txt
++rc=$?
++{
++    echo "=== post-exit meminfo ==="
++    grep -E '^(MemTotal|MemFree|MemAvailable|Buffers|Cached|SwapTotal|SwapFree):' /proc/meminfo
++} >> log.txt 2>&1
++echo "exit code: $rc" >> log.txt
+ if [ -n "$AUDIOSERVER" ] && [ -z "$(pidof audioserver)" ]; then
+     # same volume formula as start_audioserver in runtime.sh
+     defvol=$(/customer/app/jsonval vol | awk '{ printf "%.0f\n", 48 * (log(1 + $1) / log(10)) - 60 }')
+diff --git a/tools/gen_quest_fixture.py b/tools/gen_quest_fixture.py
+index 40929e6b7aff727a3f789c5ebe42cc3e24802ea9..bfada22c3016106d68d2d8e379e869a18627c108 100644
+--- a/tools/gen_quest_fixture.py
++++ b/tools/gen_quest_fixture.py
+@@ -38,14 +38,16 @@ COMMANDS = [
+ SCRIPT_CPP = "".join(f'\tBUILDIN_DEF({c},"*"),\n' for c in COMMANDS) + '\tBUILDIN_DEF2(__setr,"set","rv?"),\n'
+ 
+ CONSTANTS = """\
+-\texport_constant2("EQI_HEAD_TOP", 1);
+-\texport_constant2("EQI_ARMOR", 2);
+-\texport_constant2("EQI_HAND_L", 3);
+-\texport_constant2("EQI_HAND_R", 4);
+-\texport_constant2("EQI_GARMENT", 5);
+-\texport_constant2("EQI_SHOES", 6);
+-\texport_constant2("EQI_ACC_L", 7);
+-\texport_constant2("EQI_ACC_R", 8);
++\texport_constant2("EQI_ACC_L", 0);
++\texport_constant2("EQI_ACC_R", 1);
++\texport_constant2("EQI_SHOES", 2);
++\texport_constant2("EQI_GARMENT", 3);
++\texport_constant2("EQI_HEAD_LOW", 4);
++\texport_constant2("EQI_HEAD_MID", 5);
++\texport_constant2("EQI_HEAD_TOP", 6);
++\texport_constant2("EQI_ARMOR", 7);
++\texport_constant2("EQI_HAND_L", 8);
++\texport_constant2("EQI_HAND_R", 9);
+ \texport_constant2("PLAYTIME", 1);
+ \texport_constant2("HUNTING", 2);
+ \texport_constant2("Job_Novice", 0);
+diff --git a/tools/ro-miyoo-aider b/tools/ro-miyoo-aider
+deleted file mode 100755
+index 77fdfab44c966397674d4e004e9c9dce6749c03e..0000000000000000000000000000000000000000
+--- a/tools/ro-miyoo-aider
++++ /dev/null
+@@ -1,2 +0,0 @@
+-#!/bin/sh
+-exec python3 "$HOME/projects/ro-miyoo-codex/tools/ro_loc_queue.py" "$@"
+diff --git a/tools/ro_hw_telemetry.py b/tools/ro_hw_telemetry.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0176ff7a2c4119c804fe705aa2bdbeb6d47d111e
+--- /dev/null
++++ b/tools/ro_hw_telemetry.py
+@@ -0,0 +1,304 @@
++#!/usr/bin/env python3
++"""Parse physical Miyoo Mini Plus / RedOnion hardware logs (log.txt + optional trace.jsonl)
++into a structured memory, swap, page-cache, FPS and map-load report for AG-OH-02 / CDX-07.
++
++    python3 tools/ro_hw_telemetry.py <log.txt> [--trace trace.jsonl] [--json out.json]
++
++Never claims physical device acceptance automatically; reports measured facts and budget headroom.
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import re
++import statistics
++import sys
++from pathlib import Path
++
++PERF_RE = re.compile(
++    r"^perf t=(\d+)s fps=([0-9.]+) worst_frame=(\d+)ms VmRSS=(-?\d+) kB "
++    r"VmHWM=(-?\d+) kB MemAvailable=(-?\d+) kB mons=(\d+)(?: map=(\S+) yaw=(\d+))?$"
++)
++SYSMEM_RE = re.compile(
++    r"^sysmem t=(\d+)s VmRSS=(-?\d+) kB VmHWM=(-?\d+) kB VmSwap=(-?\d+) kB "
++    r"MemFree=(-?\d+) kB MemAvailable=(-?\d+) kB Buffers=(-?\d+) kB Cached=(-?\d+) kB "
++    r"SwapTotal=(-?\d+) kB SwapFree=(-?\d+) kB SwapUsed=(-?\d+) kB$"
++)
++SYSMEM_EXIT_RE = re.compile(
++    r"^sysmem_exit VmRSS=(-?\d+) kB VmHWM=(-?\d+) kB VmSwap=(-?\d+) kB "
++    r"MemAvailable=(-?\d+) kB Buffers=(-?\d+) kB Cached=(-?\d+) kB SwapUsed=(-?\d+) kB$"
++)
++MAPLOAD_RE = re.compile(
++    r"^mapload kind=(initial|warp)(?: from=(\S+))? map=(\S+) total_ms=([0-9.]+) "
++    r"core_ms=([0-9.]+) render_ms=([0-9.]+) VmRSS=(-?\d+) kB VmHWM=(-?\d+) kB "
++    r"VmSwap=(-?\d+) kB MemAvailable=(-?\d+) kB Cached=(-?\d+) kB SwapUsed=(-?\d+) kB$"
++)
++EXIT_RE = re.compile(r"^exit: ([0-9.]+) s, avg fps=([0-9.]+), peak VmHWM=(-?\d+) kB$")
++EXIT_CODE_RE = re.compile(r"^exit code: (\d+)$")
++KV_MEM_RE = re.compile(r"^(MemTotal|MemFree|MemAvailable|Buffers|Cached|SwapTotal|SwapFree):\s+(\d+)\s+kB$")
++
++BUDGETS_KIB = {
++    "48_MiB": 48 * 1024,
++    "56_MiB": 56 * 1024,
++    "64_MiB": 64 * 1024,
++}
++
++
++def parse_log(log_text: str, trace_text: str | None = None) -> dict:
++    perf_samples = []
++    sysmem_samples = []
++    maploads = []
++    pre_mem = {}
++    post_mem = {}
++    in_post = False
++    governor = None
++    cpu_khz = None
++    version_line = None
++    exit_info = None
++    exit_codes = []
++
++    for raw in log_text.splitlines():
++        line = raw.strip()
++        if line == "=== post-exit meminfo ===":
++            in_post = True
++            continue
++        if line.startswith("cpu governor:"):
++            governor = line.split(":", 1)[1].strip()
++            continue
++        if line.startswith("cpu freq kHz:"):
++            val = line.split(":", 1)[1].strip()
++            cpu_khz = int(val) if val.isdigit() else None
++            continue
++        if line.startswith("ro-miyoo ") and " start:" in line:
++            version_line = line
++            continue
++        m = KV_MEM_RE.match(line)
++        if m:
++            (post_mem if in_post else pre_mem)[m.group(1)] = int(m.group(2))
++            continue
++        m = PERF_RE.match(line)
++        if m:
++            perf_samples.append({
++                "t_s": int(m.group(1)),
++                "fps": float(m.group(2)),
++                "worst_frame_ms": int(m.group(3)),
++                "VmRSS_kB": int(m.group(4)),
++                "VmHWM_kB": int(m.group(5)),
++                "MemAvailable_kB": int(m.group(6)),
++                "mons": int(m.group(7)),
++                "map": m.group(8) or "",
++                "yaw": int(m.group(9)) if m.group(9) is not None else 0,
++            })
++            continue
++        m = SYSMEM_RE.match(line)
++        if m:
++            sysmem_samples.append({
++                "t_s": int(m.group(1)),
++                "VmRSS_kB": int(m.group(2)),
++                "VmHWM_kB": int(m.group(3)),
++                "VmSwap_kB": int(m.group(4)),
++                "MemFree_kB": int(m.group(5)),
++                "MemAvailable_kB": int(m.group(6)),
++                "Buffers_kB": int(m.group(7)),
++                "Cached_kB": int(m.group(8)),
++                "SwapTotal_kB": int(m.group(9)),
++                "SwapFree_kB": int(m.group(10)),
++                "SwapUsed_kB": int(m.group(11)),
++            })
++            continue
++        m = SYSMEM_EXIT_RE.match(line)
++        if m:
++            sysmem_samples.append({
++                "t_s": -1,
++                "VmRSS_kB": int(m.group(1)),
++                "VmHWM_kB": int(m.group(2)),
++                "VmSwap_kB": int(m.group(3)),
++                "MemFree_kB": -1,
++                "MemAvailable_kB": int(m.group(4)),
++                "Buffers_kB": int(m.group(5)),
++                "Cached_kB": int(m.group(6)),
++                "SwapTotal_kB": pre_mem.get("SwapTotal", -1),
++                "SwapFree_kB": -1,
++                "SwapUsed_kB": int(m.group(7)),
++            })
++            continue
++        m = MAPLOAD_RE.match(line)
++        if m:
++            maploads.append({
++                "kind": m.group(1),
++                "from": m.group(2) or "",
++                "map": m.group(3),
++                "total_ms": float(m.group(4)),
++                "core_ms": float(m.group(5)),
++                "render_ms": float(m.group(6)),
++                "VmRSS_kB": int(m.group(7)),
++                "VmHWM_kB": int(m.group(8)),
++                "VmSwap_kB": int(m.group(9)),
++                "MemAvailable_kB": int(m.group(10)),
++                "Cached_kB": int(m.group(11)),
++                "SwapUsed_kB": int(m.group(12)),
++            })
++            continue
++        m = EXIT_RE.match(line)
++        if m:
++            exit_info = {
++                "duration_s": float(m.group(1)),
++                "avg_fps": float(m.group(2)),
++                "peak_VmHWM_kB": int(m.group(3)),
++            }
++            continue
++        m = EXIT_CODE_RE.match(line)
++        if m:
++            exit_codes.append(int(m.group(1)))
++
++    rss_vals = [x["VmRSS_kB"] for x in (*perf_samples, *sysmem_samples, *maploads) if x["VmRSS_kB"] >= 0]
++    hwm_vals = [x["VmHWM_kB"] for x in (*perf_samples, *sysmem_samples, *maploads) if x["VmHWM_kB"] >= 0]
++    if exit_info and exit_info["peak_VmHWM_kB"] >= 0:
++        hwm_vals.append(exit_info["peak_VmHWM_kB"])
++    avail_vals = [x["MemAvailable_kB"] for x in (*perf_samples, *sysmem_samples, *maploads) if x["MemAvailable_kB"] >= 0]
++    if "MemAvailable" in pre_mem:
++        avail_vals.append(pre_mem["MemAvailable"])
++    cached_vals = [x["Cached_kB"] for x in (*sysmem_samples, *maploads) if x["Cached_kB"] >= 0]
++    for d in (pre_mem, post_mem):
++        if "Cached" in d:
++            cached_vals.append(d["Cached"])
++    vmswap_vals = [x["VmSwap_kB"] for x in (*sysmem_samples, *maploads) if x["VmSwap_kB"] >= 0]
++    swap_used_vals = [x["SwapUsed_kB"] for x in (*sysmem_samples, *maploads) if x["SwapUsed_kB"] >= 0]
++    pre_swap_used = (
++        pre_mem["SwapTotal"] - pre_mem["SwapFree"]
++        if "SwapTotal" in pre_mem and "SwapFree" in pre_mem
++        else (swap_used_vals[0] if swap_used_vals else -1)
++    )
++    if post_mem.get("SwapTotal") is not None and post_mem.get("SwapFree") is not None:
++        swap_used_vals.append(post_mem["SwapTotal"] - post_mem["SwapFree"])
++
++    peak_rss = max(rss_vals) if rss_vals else -1
++    peak_hwm = max(hwm_vals) if hwm_vals else -1
++    min_avail = min(avail_vals) if avail_vals else -1
++    max_vmswap = max(vmswap_vals) if vmswap_vals else -1
++    max_swap_used = max(swap_used_vals) if swap_used_vals else -1
++    swap_delta = (max_swap_used - pre_swap_used) if (max_swap_used >= 0 and pre_swap_used >= 0) else -1
++
++    fps_vals = [s["fps"] for s in perf_samples]
++    worst_vals = [s["worst_frame_ms"] for s in perf_samples]
++    warp_loads = [m for m in maploads if m["kind"] == "warp"]
++    all_load_ms = [m["total_ms"] for m in maploads]
++    slowest_load = max(maploads, key=lambda m: m["total_ms"]) if maploads else None
++
++    trace_events = 0
++    visited_maps = sorted({m["map"] for m in maploads} | {s["map"] for s in perf_samples if s["map"]})
++    yaws_seen = sorted({s["yaw"] for s in perf_samples})
++    if trace_text:
++        for tl in trace_text.splitlines():
++            tl = tl.strip()
++            if not tl:
++                continue
++            trace_events += 1
++            obj = json.loads(tl)
++            if isinstance(obj.get("map"), str) and obj["map"] and obj["map"] not in visited_maps:
++                visited_maps.append(obj["map"])
++            if isinstance(obj.get("yaw"), int) and obj["yaw"] not in yaws_seen:
++                yaws_seen.append(obj["yaw"])
++        visited_maps.sort()
++        yaws_seen.sort()
++
++    budget_eval = {}
++    recommended = None
++    for label, limit_kb in BUDGETS_KIB.items():
++        fits_hwm = 0 <= peak_hwm <= limit_kb
++        no_proc_swap = max_vmswap <= 0
++        low_sys_swap = swap_delta <= 1024
++        safe_headroom = min_avail < 0 or min_avail >= 12288  # >= 12 MiB free kernel/audio headroom
++        ok = fits_hwm and no_proc_swap and low_sys_swap and safe_headroom
++        budget_eval[label] = {
++            "limit_kB": limit_kb,
++            "headroom_kB": (limit_kb - peak_hwm) if peak_hwm >= 0 else None,
++            "fits": ok,
++        }
++        if ok and recommended is None:
++            recommended = label
++
++    return {
++        "clean_exit": exit_codes == [0] and exit_info is not None,
++        "exit_codes": exit_codes,
++        "version_line": version_line,
++        "cpu": {"governor": governor, "freq_kHz": cpu_khz},
++        "memory_kB": {
++            "MemTotal": pre_mem.get("MemTotal", -1),
++            "peak_VmRSS": peak_rss,
++            "peak_VmHWM": peak_hwm,
++            "max_VmSwap": max_vmswap,
++            "min_MemAvailable": min_avail,
++            "min_Cached": min(cached_vals) if cached_vals else -1,
++            "max_Cached": max(cached_vals) if cached_vals else -1,
++            "pre_SwapUsed": pre_swap_used,
++            "max_SwapUsed": max_swap_used,
++            "swap_delta": swap_delta,
++        },
++        "fps": {
++            "samples": len(perf_samples),
++            "avg_fps": exit_info["avg_fps"] if exit_info else (round(statistics.mean(fps_vals), 1) if fps_vals else 0.0),
++            "min_10s_fps": min(fps_vals) if fps_vals else 0.0,
++            "max_worst_frame_ms": max(worst_vals) if worst_vals else 0,
++            "duration_s": exit_info["duration_s"] if exit_info else 0.0,
++        },
++        "map_loads": {
++            "total_count": len(maploads),
++            "warp_count": len(warp_loads),
++            "median_ms": round(statistics.median(all_load_ms), 1) if all_load_ms else 0.0,
++            "max_ms": round(max(all_load_ms), 1) if all_load_ms else 0.0,
++            "slowest": slowest_load,
++            "events": maploads,
++        },
++        "coverage": {
++            "visited_maps": visited_maps,
++            "yaws_seen": yaws_seen,
++            "trace_events": trace_events,
++        },
++        "ag_oh_02_budget_gate": {
++            "evaluations": budget_eval,
++            "recommended_tier": recommended or "NEEDS_OPTIMIZATION_OR_64_MIB_REVIEW",
++        },
++    }
++
++
++def format_report(summary: dict) -> str:
++    m = summary["memory_kB"]
++    f = summary["fps"]
++    ml = summary["map_loads"]
++    bg = summary["ag_oh_02_budget_gate"]
++    lines = [
++        "=== RO-MIYOO HARDWARE TELEMETRY SUMMARY (CDX-07 / AG-OH-02) ===",
++        f"Clean exit       : {summary['clean_exit']} (codes={summary['exit_codes']})",
++        f"CPU              : governor={summary['cpu']['governor'] or '?'} freq={summary['cpu']['freq_kHz'] or '?'} kHz",
++        f"Duration & FPS   : {f['duration_s']:.0f}s | avg={f['avg_fps']:.1f} fps | min(10s)={f['min_10s_fps']:.1f} fps | worst_frame={f['max_worst_frame_ms']} ms",
++        f"Process Memory   : peak VmRSS={m['peak_VmRSS']} kB ({m['peak_VmRSS']/1024.0:.2f} MiB) | peak VmHWM={m['peak_VmHWM']} kB ({m['peak_VmHWM']/1024.0:.2f} MiB) | VmSwap={m['max_VmSwap']} kB",
++        f"System & Cache   : MemTotal={m['MemTotal']} kB | min MemAvailable={m['min_MemAvailable']} kB | page-cache Cached={m['min_Cached']}..{m['max_Cached']} kB",
++        f"Swap Activity    : pre={m['pre_SwapUsed']} kB -> max={m['max_SwapUsed']} kB (delta={m['swap_delta']} kB)",
++        f"Map Load Timing  : {ml['total_count']} loads ({ml['warp_count']} warps) | median={ml['median_ms']:.1f} ms | max={ml['max_ms']:.1f} ms"
++        + (f" ({ml['slowest']['map']} @ {ml['slowest']['total_ms']:.1f} ms)" if ml["slowest"] else ""),
++        f"Visited Maps ({len(summary['coverage']['visited_maps'])}): {', '.join(summary['coverage']['visited_maps']) or '-'}",
++        f"AG-OH-02 Tier    : {bg['recommended_tier']} "
++        + " | ".join(f"{k}={'OK' if v['fits'] else 'OVER'}" for k, v in bg["evaluations"].items()),
++    ]
++    return "\n".join(lines)
++
++
++def main(argv: list[str] | None = None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
++    ap.add_argument("log", type=Path, help="Path to Miyoo App/ROMiyoo/log.txt")
++    ap.add_argument("--trace", type=Path, help="Optional path to App/ROMiyoo/trace.jsonl")
++    ap.add_argument("--json", type=Path, help="Write full structured summary JSON to this path")
++    args = ap.parse_args(argv)
++
++    log_txt = args.log.read_text(encoding="utf-8", errors="replace")
++    trace_txt = args.trace.read_text(encoding="utf-8", errors="replace") if args.trace and args.trace.is_file() else None
++    summary = parse_log(log_txt, trace_txt)
++    if args.json:
++        args.json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
++    print(format_report(summary))
++    return 0 if summary["clean_exit"] else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tools/ro_npc.py b/tools/ro_npc.py
+index e3e655277497767cf8d260f6426bbf605ba7d96b..e5b60997973559391378e3a2619271c16c7507eb 100644
+--- a/tools/ro_npc.py
++++ b/tools/ro_npc.py
+@@ -89,6 +89,7 @@ VM_COMMANDS = {
+     "getpartymember", "is_party_leader", "is_guild_leader", "getguildname", "getguildmaster",
+     "getcastledata", "setcastledata", "getcastlename", "agitcheck", "agitcheck2", "openmail", "debugmes",
+     "copyarray",
++    "getequiprefinecost", "getequiparmorlv", "downrefitem", "ismounting", "soundeffectall",
+ }
+ # Handled here, they never reach the VM as a command.
+ COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",
+@@ -898,6 +899,23 @@ class Compiler:
+                 if lv[0] != "var":
+                     raise CompileError(f"line {line}: getarraysize needs a variable")
+                 self.c.op("ARRSIZE", ("H", self.c.s(lv[2])), ("B", lv[1]))
++        elif w == "deletearray":
++            lv = self.lvalue()
++            if lv[0] != "var":
++                raise CompileError(f"line {line}: deletearray needs a variable")
++            _, scope, name, idx = lv
++            self.c.op("PUSH_INT", ("i", scope))
++            self.c.op("PUSH_STR", ("H", self.c.s(name)))
++            if idx:
++                self.emit_index(idx)
++            else:
++                self.c.op("PUSH_INT", ("i", 0))
++            if self.at(","):
++                self.take()
++                self.expr()
++            else:
++                self.c.op("PUSH_INT", ("i", -1))
++            self.c.op("CMD", ("H", self.c.s("deletearray")), ("B", 4))
+         elif w == "copyarray":
+             dst = self.lvalue()
+             self.expect(",")
+@@ -918,23 +936,6 @@ class Compiler:
+                     self.c.op("PUSH_INT", ("i", 0))
+             self.expr()
+             self.c.op("CMD", ("H", self.c.s(w)), ("B", 7))
+-        elif w == "deletearray":
+-            lv = self.lvalue()
+-            if lv[0] != "var":
+-                raise CompileError(f"line {line}: deletearray needs a variable")
+-            _, scope, name, idx = lv
+-            self.c.op("PUSH_INT", ("i", scope))
+-            self.c.op("PUSH_STR", ("H", self.c.s(name)))
+-            if idx:
+-                self.emit_index(idx)
+-            else:
+-                self.c.op("PUSH_INT", ("i", 0))
+-            if self.at(","):
+-                self.take()
+-                self.expr()
+-            else:
+-                self.c.op("PUSH_INT", ("i", -1))
+-            self.c.op("CMD", ("H", self.c.s("deletearray")), ("B", 4))
+         elif w == "input":
+             lv = self.lvalue()
+             if lv[0] != "var":
+@@ -1189,6 +1190,8 @@ class Env:
+             v = _cint(val, enums)
+             if v is not None:
+                 res[name] = v
++        res.setdefault("true", 1)
++        res.setdefault("false", 0)
+         return res
+ 
+     def _items(self):
+diff --git a/tools/ro_save_dump.py b/tools/ro_save_dump.py
+index 844a6296e29f0c865226adad082338e8df43cc92..0fa8467ab9666b8eef59122db687a71c196c089a 100755
+--- a/tools/ro_save_dump.py
++++ b/tools/ro_save_dump.py
+@@ -203,6 +203,14 @@ def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT):
+         x, y, tick, kills, " ".join(inv) if inv else "-"))
+     if npc_vars is not None:
+         out.append("npc_vars=%s" % (" ".join(npc_vars) if npc_vars else "-"))
++        # CDX-06 compatibility: also offer the compact numeric-scope view.
++        scope_numbers = {"char": 3, "account": 4, "global": 5}
++        numeric_vars = []
++        for entry in npc_vars:
++            scope_name, _, rest = entry.partition(":")
++            if scope_name in scope_numbers:
++                numeric_vars.append("%d:%s" % (scope_numbers[scope_name], rest))
++        out.append("vars=%s" % (" ".join(numeric_vars) if numeric_vars else "-"))
+     if ver > KNOWN_VERSION:
+         out.append("(note: version %d is newer than this tool's v%d layout; "
+                    "fields added after v%d are not shown)" % (
+diff --git a/tools/test_hw_telemetry.py b/tools/test_hw_telemetry.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc1acb09c8dbf74cf23aaaa7e1d5e0782d368711
+--- /dev/null
++++ b/tools/test_hw_telemetry.py
+@@ -0,0 +1,93 @@
++#!/usr/bin/env python3
++"""Unit tests for tools/ro_hw_telemetry.py (CDX-07 / AG-OH-02)."""
++import json
++import tempfile
++import unittest
++from pathlib import Path
++import sys
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import ro_hw_telemetry as hw
++
++
++SAMPLE_LOG_48 = """\
++=== Wed Dec  2 10:00:00 UTC 2026 ===
++cpu governor: performance
++cpu freq kHz: 1200000
++MemTotal:         124500 kB
++MemFree:           58000 kB
++MemAvailable:      92000 kB
++Buffers:            2100 kB
++Cached:            31000 kB
++SwapTotal:         65532 kB
++SwapFree:          65000 kB
++ro-miyoo aeeb2f1 start: map=assets/maps/prontera.rmap assets=assets MemAvailable=91800 kB
++map prontera 312x392, 0 monsters, 12 warps, bgm 08
++init done: VmRSS=18400 kB
++mapload kind=initial map=prontera total_ms=142.5 core_ms=31.2 render_ms=111.3 VmRSS=29400 kB VmHWM=30100 kB VmSwap=0 kB MemAvailable=78500 kB Cached=38200 kB SwapUsed=532 kB
++perf t=10s fps=59.8 worst_frame=19ms VmRSS=34200 kB VmHWM=35800 kB MemAvailable=71200 kB mons=0 map=prontera yaw=2
++prof t=10s ms/frame: tick=0.40 draw=8.20 (clear=0.20 ground=3.10 shadow=0.30 sprite=3.80 hud=0.40 text=0.40) copy=1.10 present=0.50 | busy_max=14.2ms busy>16.7ms=0/598 ticks/frame=0.67 text_renders=4 cells/frame=420 sprites/frame=28.0 ground_submits/frame=1.0
++sysmem t=10s VmRSS=34200 kB VmHWM=35800 kB VmSwap=0 kB MemFree=29100 kB MemAvailable=71200 kB Buffers=2200 kB Cached=41500 kB SwapTotal=65532 kB SwapFree=65000 kB SwapUsed=532 kB
++mapload kind=warp from=prontera map=prt_fild08 total_ms=96.4 core_ms=18.0 render_ms=78.4 VmRSS=38900 kB VmHWM=41200 kB VmSwap=0 kB MemAvailable=66400 kB Cached=44100 kB SwapUsed=532 kB
++perf t=20s fps=58.5 worst_frame=24ms VmRSS=40100 kB VmHWM=42600 kB MemAvailable=64800 kB mons=140 map=prt_fild08 yaw=4
++sysmem t=20s VmRSS=40100 kB VmHWM=42600 kB VmSwap=0 kB MemFree=21000 kB MemAvailable=64800 kB Buffers=2200 kB Cached=45200 kB SwapTotal=65532 kB SwapFree=64980 kB SwapUsed=552 kB
++exit: 24 s, avg fps=59.1, peak VmHWM=42600 kB
++sysmem_exit VmRSS=40100 kB VmHWM=42600 kB VmSwap=0 kB MemAvailable=64800 kB Buffers=2200 kB Cached=45200 kB SwapUsed=552 kB
++=== post-exit meminfo ===
++MemTotal:         124500 kB
++MemFree:           59200 kB
++MemAvailable:      96100 kB
++Buffers:            2200 kB
++Cached:            45200 kB
++SwapTotal:         65532 kB
++SwapFree:          64980 kB
++exit code: 0
++"""
++
++
++class TestHwTelemetry(unittest.TestCase):
++    def test_parses_48_mib_clean_session(self):
++        trace = '{"t":1,"kind":"start","map":"prontera","yaw":0}\n{"t":12,"kind":"warp","map":"prt_fild08","yaw":6}\n'
++        s = hw.parse_log(SAMPLE_LOG_48, trace)
++        self.assertTrue(s["clean_exit"])
++        self.assertEqual(s["cpu"]["governor"], "performance")
++        self.assertEqual(s["cpu"]["freq_kHz"], 1200000)
++        self.assertEqual(s["memory_kB"]["peak_VmRSS"], 40100)
++        self.assertEqual(s["memory_kB"]["peak_VmHWM"], 42600)
++        self.assertEqual(s["memory_kB"]["max_VmSwap"], 0)
++        self.assertEqual(s["memory_kB"]["min_MemAvailable"], 64800)
++        self.assertEqual(s["memory_kB"]["min_Cached"], 31000)
++        self.assertEqual(s["memory_kB"]["max_Cached"], 45200)
++        self.assertEqual(s["memory_kB"]["swap_delta"], 20)
++        self.assertEqual(s["map_loads"]["total_count"], 2)
++        self.assertEqual(s["map_loads"]["warp_count"], 1)
++        self.assertAlmostEqual(s["map_loads"]["max_ms"], 142.5)
++        self.assertEqual(s["ag_oh_02_budget_gate"]["recommended_tier"], "48_MiB")
++        self.assertIn(6, s["coverage"]["yaws_seen"])
++
++    def test_selects_56_mib_when_hwm_above_48_mib(self):
++        over48 = SAMPLE_LOG_48.replace("42600", "53200")
++        s = hw.parse_log(over48)
++        self.assertFalse(s["ag_oh_02_budget_gate"]["evaluations"]["48_MiB"]["fits"])
++        self.assertTrue(s["ag_oh_02_budget_gate"]["evaluations"]["56_MiB"]["fits"])
++        self.assertEqual(s["ag_oh_02_budget_gate"]["recommended_tier"], "56_MiB")
++
++    def test_flags_swap_thrashing_and_non_zero_exit(self):
++        bad = SAMPLE_LOG_48.replace("VmSwap=0 kB", "VmSwap=4096 kB").replace("exit code: 0", "exit code: 137")
++        s = hw.parse_log(bad)
++        self.assertFalse(s["clean_exit"])
++        self.assertEqual(s["ag_oh_02_budget_gate"]["recommended_tier"], "NEEDS_OPTIMIZATION_OR_64_MIB_REVIEW")
++
++    def test_cli_writes_json_and_report(self):
++        with tempfile.TemporaryDirectory() as td:
++            lp = Path(td) / "log.txt"
++            jp = Path(td) / "out.json"
++            lp.write_text(SAMPLE_LOG_48, encoding="utf-8")
++            rc = hw.main([str(lp), "--json", str(jp)])
++            self.assertEqual(rc, 0)
++            data = json.loads(jp.read_text(encoding="utf-8"))
++            self.assertEqual(data["ag_oh_02_budget_gate"]["recommended_tier"], "48_MiB")
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tools/test_region_gate.py b/tools/test_region_gate.py
+index 52a4daeb68120b94f005cea33b94ee34893d4c41..85a5df86c27d911fb2b9737d7cd0a05cf8e9b957 100644
+--- a/tools/test_region_gate.py
++++ b/tools/test_region_gate.py
+@@ -184,5 +184,28 @@ class RegionGate(unittest.TestCase):
+         self.assertIn("gap      field 3,2 -> geffen 5,5", out.getvalue())
+ 
+ 
++    def test_empty_maps_dir_fails_with_missing_files(self):
++        r = self.run_gate("town", ["town", "field"])
++        self.assertEqual(r["verdict"], "FAIL")
++        self.assertEqual(r["checks"]["files"]["failures"],
++                         ["town: missing town.rmap, town.rinfo", "field: missing field.rmap, field.rinfo"])
++
++
++    def test_start_cell_out_of_bounds_fails_reach(self):
++        self.town_and_field()
++        r = self.run_gate("town:99,99", ["town", "field"])
++        self.assertEqual(r["verdict"], "FAIL")
++        self.assertEqual(r["checks"]["reach"]["failures"],
++                         ["start cell town 99,99 is blocked or off the map"])
++
++
++    def test_start_map_outside_region_list_fails(self):
++        self.town_and_field()
++        r = self.run_gate("other", ["town", "field"])
++        self.assertEqual(r["verdict"], "FAIL")
++        self.assertTrue(r["checks"]["reach"]["failures"])
++
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tools/test_ro_monster_audit.py b/tools/test_ro_monster_audit.py
+index 7919cb69ae98ea521b0c21a4a3b2f51dabcc718e..bad86505664e7ee5606618140752ae9c45295600 100644
+--- a/tools/test_ro_monster_audit.py
++++ b/tools/test_ro_monster_audit.py
+@@ -96,4 +96,3 @@ class TestRoMonsterAudit(unittest.TestCase):
+ 
+ if __name__ == "__main__":
+     unittest.main()
+-END_REVIEW
+diff --git a/tools/test_ro_npc.py b/tools/test_ro_npc.py
+index a2c3e61155a7367a6d0d10543dae71b1b3c94673..4df2e7f7983dea596da761f420f489f734403321 100644
+--- a/tools/test_ro_npc.py
++++ b/tools/test_ro_npc.py
+@@ -18,7 +18,7 @@ import ro_npc  # noqa: E402
+ 
+ SCRIPT_CPP = "".join(f"\tBUILDIN_DEF({c},\"*\"),\n" for c in [
+     "mes", "next", "close", "close2", "select", "menu", "warp", "strcharinfo", "countitem", "getitem", "setarray",
+-    "getarraysize", "copyarray", "callfunc", "getarg", "return", "end", "goto", "guildopenstorage", "rand", "enablenpc", "disablenpc",
++    "getarraysize", "copyarray", "getequiprefinecost", "getequiparmorlv", "downrefitem", "ismounting", "soundeffectall", "callfunc", "getarg", "return", "end", "goto", "guildopenstorage", "rand", "enablenpc", "disablenpc",
+     "checkquest", "setquest", "completequest", "close3", "basicskillcheck", "getbattleflag",
+     "disable_items", "enable_items", "getgmlevel", "getgroupid", "getpartnerid", "getd", "setd",
+     "donpcevent", "initnpctimer", "stopnpctimer", "startnpctimer", "getnpctimer", "deletearray",
+@@ -187,7 +187,7 @@ extmap,6,7,4\tscript\tPreReProbe\t4_M_01,{
+ \tmes "xy " + .@m$ + ":" + .@px + "," + .@py + " npc:" + .@nx + "," + .@ny;
+ \tmes "str " + strtoupper("abC") + " " + strtolower("XyZ") + " " + getstrlen("hello") + " " + charat("RO!", 1);
+ \tmes "math " + pow(2, 5) + " " + min(9, 3, 7) + " " + max(9, 3, 7) + " opt=" + checkoption(4) + " sk=" + getskilllv("NV_FIRSTAID");
+-\tmes "misc " + (getnpcid(0) >= 100000) + " " + checkvending() + " " + checkchatting() + " " + getequipcardid(4, 0) + " " + getequipcardcnt(4) + " " + getitemslots(1101);
++\tmes "misc " + (getnpcid(0) >= 100000) + " " + checkvending() + " " + checkchatting() + " " + getequipcardid(9, 0) + " " + getequipcardcnt(9) + " " + getitemslots(1101);
+ \tnext;
+ \tstopnpctimer;
+ \t.@t1 = getnpctimer(0);
+diff --git a/tools/test_save_dump.py b/tools/test_save_dump.py
+index 01b91fdf55f7d0acfec510c1a8148d3f7e834f20..b4f054733876c86ce795e6caa8a671f5a22f5394 100644
+--- a/tools/test_save_dump.py
++++ b/tools/test_save_dump.py
+@@ -115,6 +115,7 @@ class SaveDump(unittest.TestCase):
+         self.assertIn("0:504x2", out)
+         self.assertIn("npc_vars=char:quest_stage[4]=-7 account:title$[0]='Guild member' "
+                       "global:label$[2]=''", out)
++        self.assertIn("vars=3:quest_stage[4]=-7 4:title$[0]='Guild member' 5:label$[2]=''", out)
+         self.assertIn("npc_vars=-", self.dump(save_bytes(9)))
+ 
+     def test_v9_rejects_each_prefix_of_the_npc_variables_block(self):

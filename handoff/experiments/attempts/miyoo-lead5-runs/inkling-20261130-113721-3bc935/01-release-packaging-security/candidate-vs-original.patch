@@ -1,0 +1,28 @@
+--- a/tools/package_zip.py
++++ b/tools/package_zip.py
+@@ -18,7 +18,7 @@
+     paths=sorted(source.rglob('*'))
+     for path in paths:
+         if path.is_symlink() or not (path.is_dir() or path.is_file()):raise ValueError('symlink/special package input refused: '+str(path))
+-        if path.name.startswith('save.dat'):raise ValueError('save file refused in installation package: '+str(path))
++        if path.name == 'save.dat' or path.name.startswith('save.dat.'):raise ValueError('save file refused in installation package: '+str(path))
+     with zipfile.ZipFile(output,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
+         for path in paths:archive.write(path,path.relative_to(source).as_posix())
+     return len(paths)
+--- a/tools/release_guard.py
++++ b/tools/release_guard.py
+@@ -28,11 +28,11 @@
+ 
+ def reason(name, read):
+     """Why the ZIP entry `name` must not ship, or None. `read()` returns its bytes."""
++    path = PurePosixPath(name)
++    if path.is_absolute() or '\\' in name or '..' in path.parts:
++        return 'unsafe path'
+     if name.endswith('/'):
+         return None
+-    path = PurePosixPath(name)
+-    if path.is_absolute() or '..' in path.parts or '\\' in name:
+-        return 'unsafe path'
+     if path.suffix.lower() in BLOCKED_SUFFIXES:
+         return 'client format ' + path.suffix.lower()
+     # The SD card is FAT: the engine finds Assets/ as easily as assets/, so compare case-blind.

@@ -1,0 +1,43 @@
+diff --git a/engine/test_route.c b/engine/test_route.c
+index bc6449d8400c6769bb52c732fd19acb7ba1f8362..4eeb5bb1a61c9c730dba0539eed0015048e61d16 100644
+--- a/engine/test_route.c
++++ b/engine/test_route.c
+@@ -529,6 +529,16 @@ static int run_route(const char *root, int is_real) {
+     ro_ui_update(&ui, &w, &K_B);   /* Close menu */
+     CHECK(ui.mode == RO_UI_NONE && !w.paused, "step 8: B closes Items menu cleanly");
+ 
++    /* Step 8b (AG-NM-01 / M1): Refine equipped Cotton Shirt to +1 (100% safe pre-re +0 -> +1)
++     * and record an active __quest entry on real Prontera assets so both survive cold v9 reload. */
++    if (p->gold < 2000) p->gold = 2000;
++    CHECK(ro_refine_equip(&w, RO_EQUIP_ARMOR) == 1 && p->refine_armor == 1,
++          "step 8b (M1): refined equipped Cotton Shirt to +1 (refine_armor=%d)", p->refine_armor);
++    if (is_real) {
++        CHECK(ro_vm_npc_count(w.vm) > 0, "step 8b (M1): real prt_in script NPCs loaded (%d)", ro_vm_npc_count(w.vm));
++        ro_vm_perm_set(w.vm, RO_VS_CHAR, "__quest", 9001, 1, NULL);
++    }
++
+     /* Step 9: Walk back out of prt_in to prontera and save. */
+     int exit_door = find_warp_to(&w, "prontera", feet_x(&w), feet_y(&w));
+     CHECK(exit_door >= 0, "step 9: exit warp from prt_in to prontera exists");
+@@ -550,9 +560,19 @@ static int run_route(const char *root, int is_real) {
+     if (w2.map.tiles) {
+         const RoPlayer *p2 = RO_PL(&w2);
+         CHECK(strcmp(w2.map.name, "prontera") == 0 && w2.kills == snap_kills && w2.tick == snap_tick &&
+-              same_saved_player(p2, &snap),
+-              "step 10: cold reload preserves map, pos, EXP, zeny, inventory and equipped Cotton Shirt (DEF %d)",
++              same_saved_player(p2, &snap) && p2->refine_armor == 1,
++              "step 10: cold reload preserves map, pos, EXP, zeny, inventory, Cotton Shirt +1 (DEF %d)",
+               p2->armor_def);
++        if (is_real) {
++            CHECK(ro_vm_get_int(w2.vm, RO_VS_CHAR, "__quest", 9001) == 1,
++                  "step 10 (M1): cold reload preserves __quest state on real Prontera");
++            RoInput cont = { 0 };
++            cont.right = 1;
++            int t0 = w2.tick;
++            for (int k = 0; k < 5; k++) ro_tick(&w2, &cont);
++            CHECK(w2.tick == t0 + 5 && !w2.paused,
++                  "step 10 (M1): gameplay continues cleanly after cold v9 reload");
++        }
+         if (guide >= 0) {
+             CHECK(ro_vm_get_int(w2.vm, RO_VS_CHAR, "route_quest", 0) == snap_quest && snap_quest == 1,
+                   "step 10: cold reload preserves v9 NPC quest variable (route_quest=%d)",

@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# This script is invoked ONLY after the original benchmark has released its lock.
+# Parent queue.sh runs this whole worker under a strict 2690s + 10s kill guard.
+set -Eeuo pipefail
+APP="$1"
+ROOT="$2"
+OLD="$3"
+DOWNLOADS="$4"
+BUDGET_START=$(date +%s)
+remaining() {
+  local spent=$(( $(date +%s) - BUDGET_START ))
+  echo $(( 2700 - spent - 25 ))   # reserve 25 seconds for cleanup/reporting
+}
+STAMP=$(date +%Y%m%d-%H%M%S)
+REPORT="$DOWNLOADS/ro-miyoo-crossbench-original-review-$STAMP.md"
+python3 "$APP/report_previous.py" --state "$OLD" --output "$REPORT"
+echo "$(date -Is) ORIGINAL_REPORT_READY=$REPORT"
+# The report is saved even if the original benchmark ended prematurely.
+[[ -f "$OLD/summary.json" && -f "$OLD/RESULTS.md" ]] || {
+  echo 'BLOCKED: original run has no complete summary; report saved; Swift NOT started' >&2
+  exit 12
+}
+cp -- "$OLD/summary.json" "$DOWNLOADS/ro-miyoo-crossbench-original-review-$STAMP-data.json"
+cp -- "$OLD/RESULTS.md" "$DOWNLOADS/ro-miyoo-crossbench-original-review-$STAMP-original-results.md"
+echo "$(date -Is) ORIGINAL_DATA_READY=$DOWNLOADS/ro-miyoo-crossbench-original-review-$STAMP-data.json"
+python3 - "$OLD" <<'PY'
+import json,sys
+from pathlib import Path
+s=Path(sys.argv[1]); x=json.loads((s/'summary.json').read_text())
+outcome=x.get('outcome')
+swift=x.get('by_model',{}).get('swift',{}).get('passed_two_reviews',0)
+allowed=(outcome in ('COMPLETE_MIN_DURATION','COMPLETE_MAX_DURATION','STOP_ATTEMPT_CAP') and swift>=3)
+print(f'ORIGINAL_GATE status={outcome} reviewed_swift={swift} allowed={allowed}', flush=True)
+if not allowed: sys.exit(15)
+PY
+EXPECTED=$(python3 - "$OLD" <<'PY'
+import json,sys
+from pathlib import Path
+print(json.loads((Path(sys.argv[1])/'meta.json').read_text())['commit'])
+PY
+)
+SOURCE=$(python3 - "$OLD" <<'PY'
+import json,sys
+from pathlib import Path
+print(json.loads((Path(sys.argv[1])/'meta.json').read_text())['source'])
+PY
+)
+[[ -d "$SOURCE" ]] || { echo 'BLOCKED: original source has disappeared' >&2; exit 15; }
+CURRENT=$(git -C "$SOURCE" rev-parse HEAD)
+[[ "$CURRENT" == "$EXPECTED" ]] || { echo 'BLOCKED: original source commit changed' >&2; exit 15; }
+export RO_BENCH_SOURCE="$SOURCE"
+python3 "$APP/test_local.py"
+python3 "$APP/test_followup.py"
+python3 "$APP/runner.py" --selftest
+python3 "$APP/runner.py" --preflight
+NEWLOG="$DOWNLOADS/ro-miyoo-swift-45min-$STAMP.log"
+echo "$(date -Is) SWIFT_START: Swift coder, Qwen reviewer, <=45min total; log=$NEWLOG"
+SECONDS_LEFT=$(remaining)
+(( SECONDS_LEFT > 120 )) || { echo 'BLOCKED: insufficient new-test time budget' >&2; exit 15; }
+set +e
+timeout --signal=TERM --kill-after=10s "${SECONDS_LEFT}s" \
+  python3 -u "$APP/runner.py" --minutes 31 --max-minutes 38 --coder-seconds 150 >"$NEWLOG" 2>&1
+RUN_RC=$?
+set -e
+echo "$(date -Is) SWIFT_RUN_EXIT=$RUN_RC"
+NEWSTATE=$(cat "$ROOT/latest.txt")
+if [[ "$NEWSTATE" != "$ROOT/"* || "$NEWSTATE" == "$OLD" || ! -f "$NEWSTATE/meta.json" ]]; then
+  echo 'BLOCKED: no safe new-state reference after Swift run' >&2; exit 22
+fi
+if [[ -f "$NEWSTATE/RESULTS.md" ]]; then
+  cp -- "$NEWSTATE/RESULTS.md" "$DOWNLOADS/ro-miyoo-swift-45min-$STAMP-RESULTS.md"
+  echo "RESULTS=$DOWNLOADS/ro-miyoo-swift-45min-$STAMP-RESULTS.md"
+fi
+if (( RUN_RC != 0 )); then
+  echo 'REVIEWER_CONTROL_NOT_RUN: Swift runner ended abnormally; see log' >&2
+  exit "$RUN_RC"
+fi
+# Calibrate Qwen (not Gemma) on verified good/bad code, with remaining wall budget.
+SECONDS_LEFT=$(remaining)
+if (( SECONDS_LEFT >= 60 )); then
+  if (( SECONDS_LEFT > 240 )); then SECONDS_LEFT=240; fi
+  echo "$(date -Is) QWEN_BLIND_REVIEW_START budget=${SECONDS_LEFT}s"
+  set +e
+  timeout --signal=TERM --kill-after=10s "${SECONDS_LEFT}s" \
+    python3 -u "$APP/calibrate.py" --state "$NEWSTATE" >>"$NEWLOG" 2>&1
+  CAL_RC=$?
+  set -e
+else
+  CAL_RC=77
+  echo 'QWEN_BLIND_REVIEW_NOT_RUN: less than 60 seconds available'
+fi
+if [[ -f "$NEWSTATE/CALIBRATION.md" ]]; then
+  cp -- "$NEWSTATE/CALIBRATION.md" "$DOWNLOADS/ro-miyoo-swift-45min-$STAMP-QWEN.md"
+  echo "QWEN_REVIEW_REPORT=$DOWNLOADS/ro-miyoo-swift-45min-$STAMP-QWEN.md"
+fi
+if (( $(date +%s) - BUDGET_START > 2700 )); then
+  echo 'OVERRUN_WARNING: exceeding strict 45 min ceiling; check worker cleanup' >&2
+  exit 40
+fi
+echo "$(date -Is) DONE: Swift test+Qwen calibration within 45min, calibration_rc=$CAL_RC; log=$NEWLOG"
+exit 0

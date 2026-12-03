@@ -1,0 +1,111 @@
+diff --git a/engine/assets.c b/engine/assets.c
+index af920740caa757107e5c01ddaf4b24df92f7b10f..8c491e709985534cd75a99429586bc1a7d3f848a 100644
+--- a/engine/assets.c
++++ b/engine/assets.c
+@@ -202,7 +202,7 @@ int ro_rpak_parse_entry(const uint8_t ent[16], long file_len,
+     uint16_t w = rd16(ent + 12);
+     uint16_t h = rd16(ent + 14);
+     if (sz < 2u || sz > 4u * 1024u * 1024u || !w || !h || w > 2048 || h > 2048) return 0;
+-    if (off < 12u || off + (uint64_t)sz > (uint64_t)file_len) return 0;
++    if (off < 12u || off > (uint64_t)file_len || (uint64_t)sz > (uint64_t)file_len - off) return 0;
+     *out_off = off; *out_sz = sz; *out_w = w; *out_h = h;
+     return 1;
+ }
+diff --git a/engine/core.c b/engine/core.c
+index 9b69b856e7b2987226b325dd0559da8448084e36..27e5aa5a77a8966f4ee769edb1962e9e61fc7ee8 100644
+--- a/engine/core.c
++++ b/engine/core.c
+@@ -7501,7 +7501,7 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
+                     }
+                     v10_sklv[sid] = (uint8_t)lv;
+                 }
+-                v10_has_skills = 1;
++                if (ok) v10_has_skills = 1;
+             } else if (tag == RO_S10_TAG_CARDS) {
+                 if (clen != 16u) { ok = 0; break; }
+                 for (int k = 0; k < RO_MAX_EQUIP_CARDS; k++) {
+@@ -7518,7 +7518,7 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
+                     }
+                     v10_acards[k] = (int)cid;
+                 }
+-                v10_has_cards = 1;
++                if (ok) v10_has_cards = 1;
+             } else if (tag == RO_S10_TAG_PET) {
+                 if (clen != 6u) { ok = 0; break; }
+                 uint32_t pegg = get_u16(&io), pint = get_u16(&io), phun = get_u16(&io);
+@@ -7589,6 +7589,9 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
+             tp->skill_points = (int)v10_spts;
+             tp->active_skill = (int)v10_active;
+             memcpy(tp->skill_lv, v10_sklv, sizeof v10_sklv);
++            if ((int)tp->skill_lv[RO_SKILL_BASH] > tp->bash_lv)
++                tp->bash_lv = (int)tp->skill_lv[RO_SKILL_BASH];
++            need_recalc = 1;
+         }
+         if (v10_has_cards) {
+             for (int k = 0; k < RO_MAX_EQUIP_CARDS; k++) {
+diff --git a/engine/render.c b/engine/render.c
+index 008fad621f09d744b4926974e580ac52399678d2..a85c77b9515fc8d4628f542e1d42bb87143ebe00 100644
+--- a/engine/render.c
++++ b/engine/render.c
+@@ -361,7 +361,8 @@ static void decor_free(Decor *d) {
+ 
+ /* Decode one view from packed decor/shared.rpak (codec 0 = PNG, codec 1 = BC1-split+zlib) into SgSurf. */
+ static int decor_load_packed(Decor *d, int t, int view, const RoDecType *type, SgSurf *out) {
+-    if (!d->pack_f || !d->rdpx_off || !d->rdpx_ids || t < 0 || t >= d->meta.n_types) return 0;
++    if (!d->pack_f || !d->rdpx_off || !d->rdpx_ids || t < 0 || t >= d->meta.n_types ||
++        view < 0 || view >= d->meta.t[t].views) return 0;
+     uint32_t idx = d->rdpx_off[t] + (uint32_t)view;
+     if (idx >= d->rdpx_n) return 0;
+     uint32_t bid = d->rdpx_ids[idx];
+@@ -386,9 +387,8 @@ static int decor_load_packed(Decor *d, int t, int view, const RoDecType *type, S
+     } else if (codec == 1) {
+         int bw = (type->w + 3) >> 2, bh = (type->h + 3) >> 2;
+         int expect = bw * bh * 8;
+-        int raw_len = 0;
+-        char *raw = stbi_zlib_decode_malloc_guesssize_headerflag((const char *)(comp + 1), (int)(sz - 1),
+-                                                                expect, &raw_len, 1);
++        char *raw = expect > 0 ? (char *)malloc((size_t)expect) : NULL;
++        int raw_len = raw ? stbi_zlib_decode_buffer(raw, expect, (const char *)(comp + 1), (int)(sz - 1)) : -1;
+         if (raw && raw_len == expect) {
+             uint16_t *px = (uint16_t *)malloc((size_t)type->w * (size_t)type->h * sizeof *px);
+             if (px) {
+@@ -400,7 +400,7 @@ static int decor_load_packed(Decor *d, int t, int view, const RoDecType *type, S
+                 }
+             }
+         }
+-        if (raw) free(raw);
++        free(raw);
+     }
+     free(comp);
+     return ok;
+diff --git a/engine/test_headless.c b/engine/test_headless.c
+index 90c7465bb3f041c54beee6a026c23d648831a8b3..99701e1cc81d85787a39ff0f263e1c12a7927459 100644
+--- a/engine/test_headless.c
++++ b/engine/test_headless.c
+@@ -418,8 +418,9 @@ int main(void) {
+             memcpy(v10buf + v10len, unk, sizeof unk);
+             FILE *fo = fopen(save_path, "wb");
+             if (fo) { fwrite(v10buf, 1, v10len + sizeof unk, fo); fclose(fo); }
+-            CHECK(ro_load(&r10, save_path, map_path) && r10.players[0].skill_points == 17,
+-                  "v10: forward-compatible skip of unknown TLV chunk 0x00FF");
++            CHECK(ro_load(&r10, save_path, map_path) && r10.players[0].skill_points == 17 &&
++                  r10.players[0].bash_lv >= (int)r10.players[0].skill_lv[RO_SKILL_BASH],
++                  "v10: forward-compatible skip of unknown TLV chunk 0x00FF & bash_lv sync");
+             ro_world_free(&r10);
+             /* Truncate 1 byte from unknown chunk -> must be rejected atomically. */
+             fo = fopen(save_path, "wb");
+diff --git a/engine/test_render_mem.c b/engine/test_render_mem.c
+index e0dbf4cf5ea5f4e16b15e1d47ef7816560522202..470172ecb0ec61b572aa172a429f7f17952d5727 100644
+--- a/engine/test_render_mem.c
++++ b/engine/test_render_mem.c
+@@ -528,6 +528,10 @@ int main(void) {
+         decor_free(&pd);
+         CHECK(pd.pack_f == NULL && pd.rdpx_off == NULL && pd.rdpx_ids == NULL && pd.bytes == 0,
+               "AG-OH-01: decor_free releases packed file handle and RDPX tables cleanly");
++        uint8_t wrap_ent[16] = { 0xFE,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF, 0x10,0,0,0, 16,0, 16,0 };
++        uint64_t woff = 0; uint32_t wsz = 0; uint16_t ww = 0, wh = 0;
++        CHECK(!ro_rpak_parse_entry(wrap_ent, 1024, &woff, &wsz, &ww, &wh),
++              "AG-OH-01 review: ro_rpak_parse_entry rejects uint64 offset+size wrap");
+     }
+ 
+     ro_render_free(r);

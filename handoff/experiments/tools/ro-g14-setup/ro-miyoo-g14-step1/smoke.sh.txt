@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+BASE="${RO_STEP1_BASE:-$HOME/ro-g14-step1}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+SOCK="$BASE/run/ollama.sock"
+[ -S "$SOCK" ] || { echo "No gateway socket: first start ./start-gateway.sh in another terminal"; exit 2; }
+printf '=== Positive inference endpoint ===\n'
+curl -fsS --max-time 10 --unix-socket "$SOCK" http://localhost/api/tags | python3 -c 'import json,sys; print("Ollama models:", [x["name"] for x in json.load(sys.stdin)["models"]])'
+printf '=== Negative model pull ===\n'
+status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --unix-socket "$SOCK" -X POST -H 'Content-Type: application/json' --data '{"model":"should-not-download"}' http://localhost/api/pull)"
+[ "$status" = 403 ] || { echo "API FILTER FAILED: got $status rather than 403"; exit 5; }
+printf 'PASS: /api/pull refused (403)\n'
+# No mounts of Windows drives, host home, keys or original project checkout.
+COMMON=(--rm --network=none --userns=keep-id --user "$(id -u):$(id -g)" \
+  --cap-drop=ALL --security-opt=no-new-privileges --read-only \
+  --tmpfs /tmp:rw,nosuid,nodev,size=256m --pids-limit=128 -e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache \
+  -v "$BASE/run:/run/llm:ro")
+printf '=== Aider container: offline and socket-only ===\n'
+podman run "${COMMON[@]}" ro-g14-aider:step1 '
+  set -e
+  if [ -e /mnt/c ] || [ -e /home/g14/.ssh ]; then echo "FAIL: host path visible"; exit 7; fi
+  if ip route | grep -q '^default '; then echo "FAIL: default route visible"; exit 8; fi
+  if curl --connect-timeout 2 --max-time 4 -sS http://1.1.1.1:80/ >/dev/null 2>&1; then echo "FAIL: internet reachable"; exit 8; fi
+  curl -fsS --max-time 15 --unix-socket /run/llm/ollama.sock http://localhost/api/tags >/dev/null
+  echo "PASS: offline Aider container, Ollama model catalog reachable via UDS"
+  aider --version
+'
+printf '=== Verifier container: offline, compilers available ===\n'
+podman run --rm --network=none --userns=keep-id --user "$(id -u):$(id -g)" \
+  --cap-drop=ALL --security-opt=no-new-privileges --read-only \
+  --tmpfs /tmp:rw,nosuid,nodev,size=256m --pids-limit=128 -e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache \
+  ro-g14-verifier:step1 '
+    set -e
+    if [ -e /mnt/c ] || [ -e /run/llm ] || [ -e /home/g14/.ssh ]; then echo "FAIL: host path/socket visible"; exit 9; fi
+    gcc --version | head -n 1
+    clang --version | head -n 1
+    python3 --version
+    echo "PASS: verifier isolated; no model socket mounted"
+  '

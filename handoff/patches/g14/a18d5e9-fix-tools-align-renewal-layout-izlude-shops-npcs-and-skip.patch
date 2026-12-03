@@ -1,0 +1,265 @@
+diff --git a/tools/region_gate.py b/tools/region_gate.py
+index a994b6d772ed7774efcf184f3b445febbfe68260..557daf13251331d3ba1d21e296857f122dc59016 100644
+--- a/tools/region_gate.py
++++ b/tools/region_gate.py
+@@ -205,9 +205,10 @@ def catalog_counts(region, catalog):
+                 "spawns": info["spawns"], "shops": info["shops"]}
+         count = {"warps": len(inside), "spawns": len(want["spawns"]), "shops": len(want["shops"])}
+         if m in RENEWAL_LAYOUT:
+-            gaps.append(f"{m}: renewal layout, {have['warps']} warps in the region converted, "
+-                        f"{count['warps']} in the pre-re catalog")
++            gaps.append(f"{m}: renewal layout, {have['warps']} warps and {have['shops']} shops in the region converted, "
++                        f"{count['warps']} warps and {count['shops']} shops in the pre-re catalog")
+             del have["warps"]
++            del have["shops"]
+         for k in have:
+             if count[k] != have[k]:
+                 failures.append(f"{m}: {k} {have[k]} converted, {count[k]} in catalog")
+diff --git a/tools/ro_db.py b/tools/ro_db.py
+index e04f168a40bf4955f89f6b745c140c0d8d791f64..32da0f101551790a798ffc5588ed82aa6c8d994b 100644
+--- a/tools/ro_db.py
++++ b/tools/ro_db.py
+@@ -112,6 +112,9 @@ def npc_sources(root: Path) -> list[Path]:
+     for rel in renewal:
+         if not (root / rel).is_file():
+             raise SystemExit(f"renewal layout warps missing: {rel}")
++    re_shops = "npc/re/merchants/shops.txt"
++    if RENEWAL_LAYOUT and (root / re_shops).is_file():
++        renewal.append(re_shops)
+     return [root / rel for rel in files + renewal]
+ 
+ 
+@@ -177,6 +180,7 @@ def main():
+     npcs = {m: [] for m in maps}
+     open_warps = 0
+     npc_files = npc_sources(a.rathena)
++    has_re_shops = any(f.relative_to(a.rathena).as_posix() == "npc/re/merchants/shops.txt" for f in npc_files)
+     for f in npc_files:
+         for parts in definitions(f.read_text(encoding="utf-8", errors="replace")):
+             if len(parts) < 4:
+@@ -198,6 +202,9 @@ def main():
+                 row = 0 if (x == 0 and y == 0) else h - 1 - y
+                 spawns[m].append((mob_id, count, x, row, xs, ys, d1, d2))
+             elif kind == "shop":
++                renewal_file = "re" in f.relative_to(a.rathena).parts
++                if has_re_shops and renewal_file != (m in RENEWAL_LAYOUT):
++                    continue
+                 name = parts[2].split("#")[0].strip()
+                 v = [t.strip() for t in parts[3].split(",")]
+                 # a job id (4_F_02 = 117), or since the newer scripts its constant name without JT_ (4_F_ALCHE_A)
+diff --git a/tools/ro_npc.py b/tools/ro_npc.py
+index c418db895d769be0dc4419cacac3df4d29720c37..a0f22423b9959e7c9e1cc89abe020dae5d9cc975 100644
+--- a/tools/ro_npc.py
++++ b/tools/ro_npc.py
+@@ -35,6 +35,7 @@ from pathlib import Path
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ from ro_script_census import script_files  # noqa: E402
++from ro_world import RENEWAL_LAYOUT, load_chain  # noqa: E402
+ 
+ VERSION = 1
+ NONE32 = 0xFFFFFFFF
+@@ -1163,10 +1164,43 @@ class _AllMaps:
+         return m not in ("-", "function")
+ 
+ 
++def renewal_layout_coords(rathena: Path):
++    """Map lowercase unique NPC names to their rebuilt-map (map, x, y, dir) in npc/re/ for RENEWAL_LAYOUT maps.
++
++    A current client data.grf ships the rebuilt Izlude map (RENEWAL_LAYOUT), so pre-renewal coordinates strand
++    town NPCs inside walls and water. Keeping the pre-renewal script body while relocating matching NPCs to
++    their rebuilt-map coordinates preserves pre-re gameplay on the actual client map."""
++    conf = "npc/re/scripts_main.conf"
++    if not RENEWAL_LAYOUT or not (rathena / conf).is_file():
++        return {}
++    target_maps = set(RENEWAL_LAYOUT) | {f"{m}_in" for m in RENEWAL_LAYOUT}
++    re_files, _ = load_chain(rathena, conf)
++    coords = {}
++    for rel in re_files:
++        if not rel.startswith("npc/re/"):
++            continue
++        text = (rathena / rel).read_text(encoding="utf-8", errors="replace")
++        for where, kind, src, name, rest, body, line in scripts_of(text):
++            loc = where.split(",")
++            if len(loc) < 3:
++                continue
++            m = loc[0].strip().lower()
++            if m not in target_maps:
++                continue
++            try:
++                rx, ry = int(loc[1]), int(loc[2])
++            except ValueError:
++                continue
++            d = int(loc[3]) if len(loc) > 3 and loc[3].strip().lstrip("-").isdigit() else 0
++            coords.setdefault(unique_name(name).lower(), (m, rx, ry, d))
++    return coords
++
++
+ def collect(env, maps):
+     """Global functions into env.functions, and the placed script NPCs of the given maps."""
+     sources = {}                        # unique name -> (body, line, file, rest)
+     placed = []                         # (map, x, y, dir, name, rest, body or None, dup src, file, line)
++    re_coords = renewal_layout_coords(env.rathena)
+     for rel in script_files(env.rathena):
+         text = (env.rathena / rel).read_text(encoding="utf-8", errors="replace")
+         for where, kind, src, name, rest, body, line in scripts_of(text):
+@@ -1177,9 +1211,16 @@ def collect(env, maps):
+                 sources[unique_name(name)] = (body, line, rel, rest)
+             loc = where.split(",")
+             m = loc[0].strip().lower()
+-            if m in maps and len(loc) >= 3:
+-                d = int(loc[3]) if len(loc) > 3 and loc[3].strip().lstrip("-").isdigit() else 0
+-                placed.append((m, int(loc[1]), int(loc[2]), d, name, rest, body, src, rel, line))
++            if len(loc) < 3:
++                continue
++            x, y = int(loc[1]), int(loc[2])
++            d = int(loc[3]) if len(loc) > 3 and loc[3].strip().lstrip("-").isdigit() else 0
++            if m in RENEWAL_LAYOUT:
++                reloc = re_coords.get(unique_name(name).lower())
++                if reloc is not None:
++                    m, x, y, d = reloc
++            if m in maps:
++                placed.append((m, x, y, d, name, rest, body, src, rel, line))
+     return sources, placed
+ 
+ 
+@@ -1209,6 +1250,10 @@ def compile_map(env, m, height, placed, sources):
+             # War of Emperium castle flags: they show a guild's emblem and owner, and there are no guilds offline
+             skipped.append((where, "guild flag: no guilds in the offline game"))
+             continue
++        if src == "Mercenary_Switch":
++            # GM-only server toggle placed in unreachable map voids (prontera,299,379 / izlude,245,250)
++            skipped.append((where, "GM-only mercenary switch: no GM commands in the offline game"))
++            continue
+         xs = int(fields[1]) if len(fields) > 1 and fields[1].isdigit() else 0
+         ys = int(fields[2]) if len(fields) > 2 and fields[2].isdigit() else 0
+         mark, saved_unsup = code.here(), env.unsup.copy()
+diff --git a/tools/test_region_gate.py b/tools/test_region_gate.py
+index c6bf0e23055c4903e2693464dc2770ac93687dae..21e451483f0e783f869525c8301a8aae5adedc2c 100644
+--- a/tools/test_region_gate.py
++++ b/tools/test_region_gate.py
+@@ -83,6 +83,16 @@ class RegionGate(unittest.TestCase):
+         r = self.run_gate("town", ["town", "field"], cat)
+         self.assertEqual(r["checks"]["catalog"]["failures"], ["field: spawns 2 converted, 3 in catalog"])
+ 
++    def test_renewal_layout_records_warp_and_shop_count_diffs_as_gap(self):
++        rmap(self.dir / "izlude.rmap", OPEN)
++        rinfo(self.dir / "izlude.rinfo", [], npcs=[(501,)])
++        cat = self.dir / "world.json"
++        cat.write_text(json.dumps({"maps": {"izlude": {"warps_out": [[0, 0, "izlude", 1, 1]], "spawns": [],
++                                                       "npcs": {"shop": 2}, "shops": [{}, {}]}}}))
++        r = self.run_gate("izlude", ["izlude"], cat)
++        self.assertEqual(r["verdict"], "PASS")
++        self.assertTrue(any("izlude: renewal layout" in g and "1 shops" in g for g in r["gaps"]))
++
+     def test_one_way_warp_fails_return(self):
+         self.town_and_field()
+         rinfo(self.dir / "field.rinfo", [])
+diff --git a/tools/test_ro_db_pipeline.py b/tools/test_ro_db_pipeline.py
+index 9eb711e3b207ace1aa0540e2cd0dca8810fa6bf2..cb3ee83ffe13b4fb04151e36b3a959769f3150f6 100644
+--- a/tools/test_ro_db_pipeline.py
++++ b/tools/test_ro_db_pipeline.py
+@@ -174,6 +174,48 @@ class Pipeline(unittest.TestCase):
+             self.assertEqual(struct.unpack_from("<H", data, 20)[0], 1)
+             self.assertEqual(struct.unpack_from("<HH", data, 22), (2000+i, i+1))
+ 
++    def test_renewal_layout_uses_re_shops_for_izlude(self):
++        (self.ra / "src/map").mkdir(parents=True, exist_ok=True)
++        (self.ra / "src/map/npc.hpp").write_text("enum e_job_types {\n\tJT_4_M_01 = 53,\n};\n")
++        (self.ra / "db/pre-re/item_db_usable.yml").write_text(
++            json.dumps({"Body": [{"Id": 512, "Name": "Apple", "AegisName": "Apple", "Type": "Healing", "Buy": 15}]})
++        )
++        (self.ra / "npc/pre-re").mkdir(parents=True, exist_ok=True)
++        (self.ra / "npc/pre-re/scripts_main.conf").write_text("npc: npc/pre-re/merchants/shops.txt\n")
++        (self.ra / "npc/pre-re/merchants").mkdir(parents=True, exist_ok=True)
++        (self.ra / "npc/pre-re/merchants/shops.txt").write_text(
++            "izlude,1,1,4\tshop\tOldFruit#iz\t53,512:-1\n"
++            "prontera,2,2,4\tshop\tPrtShop\t53,512:-1\n"
++        )
++        (self.ra / "npc/re/warps/cities").mkdir(parents=True, exist_ok=True)
++        (self.ra / "npc/re/warps/cities/izlude.txt").write_text("")
++        (self.ra / "npc/re/merchants").mkdir(parents=True, exist_ok=True)
++        (self.ra / "npc/re/merchants/shops.txt").write_text(
++            "izlude,3,2,4\tshop\tNewFruit#iz\t53,512:-1\n"
++            "prontera,0,0,4\tshop\tRePrtShop\t53,512:-1\n"
++        )
++        self.maps = ["prontera", "izlude"]
++        result = self.cli()
++        self.assertEqual(result.returncode, 0, result.stderr)
++        # Parse shops from izlude.rinfo and prontera.rinfo
++        def read_shops(m):
++            data = (self.conv / "maps" / (m + ".rinfo")).read_bytes()
++            p = 20
++            p += 2 + 20 * struct.unpack_from("<H", data, p)[0]
++            p += 2 + 28 * struct.unpack_from("<H", data, p)[0]
++            n = struct.unpack_from("<H", data, p)[0]
++            p += 2
++            out = []
++            for _ in range(n):
++                x, y = struct.unpack_from("<HH", data, p)
++                name = data[p + 5:p + 29].split(b"\0")[0].decode()
++                n_items = data[p + 53]
++                out.append((x, y, name))
++                p += 54 + 2 * n_items
++            return out
++        self.assertEqual(read_shops("izlude"), [(3, 1, "NewFruit")])
++        self.assertEqual(read_shops("prontera"), [(2, 1, "PrtShop")])
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tools/test_ro_npc.py b/tools/test_ro_npc.py
+index bed36f93f8daaff20f8eff163f3739813a41dc78..ce3ba25a2ea92377f5ffdc411e888af07a74bf40 100644
+--- a/tools/test_ro_npc.py
++++ b/tools/test_ro_npc.py
+@@ -254,6 +254,50 @@ class Compile(unittest.TestCase):
+         # F_Double is called from Counter and its duplicate: one copy of the body in the code
+         self.assertIn("f ", self.strs)
+ 
++    def test_renewal_layout_relocates_izlude_and_skips_gm_switch(self):
++        with tempfile.TemporaryDirectory() as d:
++            out = Path(d)
++            ra = out / "ra"
++            make_rathena(ra)
++            (ra / "npc/pre-re/scripts_main.conf").write_text(
++                "npc: npc/test.txt\nnpc: npc/iz_pre.txt\n", encoding="utf-8"
++            )
++            (ra / "npc/iz_pre.txt").write_text(
++                "-\tscript\tMercenary_Switch\t-1,{\n\tclose;\n}\n"
++                "izlude,55,74,2\tscript\tBonne#izlude\t4_M_01,{\n\tmes \"pre-re bonne\";\n\tclose;\n}\n"
++                "izlude,171,127,3\tscript\tKenny#iz\t4_M_01,{\n\tmes \"kenny\";\n\tclose;\n}\n"
++                "izlude,245,250,4\tduplicate(Mercenary_Switch)\tMercenary Switch#Sword\t4_M_01\n",
++                encoding="utf-8",
++            )
++            (ra / "npc/re").mkdir(parents=True, exist_ok=True)
++            (ra / "npc/re/scripts_main.conf").write_text("npc: npc/re/iz_re.txt\n", encoding="utf-8")
++            (ra / "npc/re/iz_re.txt").write_text(
++                "izlude,7,9,2\tscript\tBonne#izlude\t4_M_01,{\n\tmes \"re bonne\";\n\tclose;\n}\n"
++                "izlude_in,6,8,5\tscript\tKenny#iz\t4_M_01,{\n\tmes \"re kenny\";\n\tclose;\n}\n",
++                encoding="utf-8",
++            )
++            make_map(out / "conv" / "maps", "izlude")
++            make_map(out / "conv" / "maps", "izlude_in")
++            rep = out / "rep.json"
++            rc = ro_npc.main(["--rathena", str(ra), "--conv", str(out / "conv"), "--report", str(rep),
++                              "izlude", "izlude_in"])
++            self.assertEqual(rc, 0)
++            strs_iz, npcs_iz = read_rnpc(out / "conv" / "maps" / "izlude.rnpc")
++            _, npcs_in = read_rnpc(out / "conv" / "maps" / "izlude_in.rnpc")
++            # Bonne relocated to rebuilt-Izlude (7, 9) while keeping pre-re script body; GM switch skipped
++            self.assertEqual([n["name"] for n in npcs_iz], ["Bonne#izlude"])
++            self.assertEqual((npcs_iz[0]["x"], npcs_iz[0]["y"]), (7, MAP_H - 1 - 9))
++            self.assertIn("pre-re bonne", strs_iz)
++            self.assertNotIn("re bonne", strs_iz)
++            # Kenny relocated indoors to izlude_in (6, 8)
++            self.assertEqual([n["name"] for n in npcs_in], ["Kenny#iz"])
++            self.assertEqual((npcs_in[0]["x"], npcs_in[0]["y"]), (6, MAP_H - 1 - 8))
++            import json
++            report = json.loads(rep.read_text())
++            skipped = {s["script"].split()[-1]: s["why"] for s in report["skipped"]}
++            self.assertIn("Switch#Sword", skipped)
++            self.assertIn("GM-only", skipped["Switch#Sword"])
++
+ 
+ class Language(unittest.TestCase):
+     """Small sources through the compiler: the constructs rAthena scripts rely on."""

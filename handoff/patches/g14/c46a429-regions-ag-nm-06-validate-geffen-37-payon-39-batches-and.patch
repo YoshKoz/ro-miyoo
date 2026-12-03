@@ -1,0 +1,13 @@
+diff --git a/tools/ro_assets.sh b/tools/ro_assets.sh
+index b0da5baa670aef550257dabe36ef0424bc561b34..7743fd429cb81c123ee4a4289c10aa95f7868505 100755
+--- a/tools/ro_assets.sh
++++ b/tools/ro_assets.sh
+@@ -25,7 +25,7 @@ if [[ $# -ge 1 && $1 = --list-maps ]]; then
+         printf '%s\n' "${default_maps[@]}"
+         exit 0
+     else
+-        echo "usage: $0 --list-maps [--region prontera|geffen|payon|aldebaran|midgard]" >&2
++        echo "usage: $0 --list-maps [--region prontera|geffen|glastheim|payon|aldebaran|juno|midgard|world]" >&2
+         exit 2
+     fi
+ fi

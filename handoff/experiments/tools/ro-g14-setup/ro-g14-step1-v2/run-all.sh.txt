@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# RO-Miyoo G14, Step 1 v2.1: conservative first-run pilot, one Windows logfile.
+set -Eeuo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="${RO_REPO:-$HOME/projects/ro-miyoo-roadmap}"
+SDK="${RO_SDK:-$HOME/toolchains/ro-miyoo/20261120}"
+WIN_DIR="${RO_WINDOWS_LOG_DIR:-/mnt/c/Users/g14/Downloads}"
+[[ -d "$WIN_DIR" ]] || { echo "BLOCKED: Windows log directory not found: $WIN_DIR" >&2; exit 11; }
+LOG="$WIN_DIR/ro-miyoo-g14-v2-$(date +%Y%m%d-%H%M%S).log"
+export RO_REPO="$REPO" RO_SDK="$SDK"
+RO_STEP1_BASE="$(mktemp -d "$HOME/ro-g14-v2-run-XXXXXXXX")"
+export RO_STEP1_BASE
+PHASE="START"
+GW_PID=""
+exec > >(tee -a "$LOG") 2>&1
+finish() {
+  rc=$?
+  trap - EXIT
+  set +e
+  if [[ -n "$GW_PID" ]] && kill -0 "$GW_PID" 2>/dev/null; then
+    kill -TERM "$GW_PID" 2>/dev/null
+    wait "$GW_PID" 2>/dev/null
+  fi
+  echo
+  echo '========== GATEWAY tail =========='
+  if [[ -f "$RO_STEP1_BASE/gateway.log" ]]; then tail -n 25 "$RO_STEP1_BASE/gateway.log"; else echo 'Gateway log not generated'; fi
+  echo '========== EINDBEOORDELING =========='
+  if (( rc == 0 )); then
+    echo 'PASS: Stap 1 v2 — containment, baseline, SDK en Aider-no-edit smoke geslaagd.'
+    echo 'LET OP: geen echte C99-reparatie / apparaatvalidatie uitgevoerd.'
+  elif (( rc == 10 )); then
+    echo "NOT_RUN / BLOCKED bij $PHASE: SDK niet beschikbaar of niet gemount (rc=10)."
+  elif (( rc == 11 || rc == 12 )); then
+    echo "BLOCKED bij $PHASE (rc=$rc); geen automatische versoepeling van beveiliging."
+  else
+    echo "FAIL / STOP bij $PHASE (rc=$rc)."
+  fi
+  echo "WERKRUIMTE: $RO_STEP1_BASE"
+  echo "LOGFILE: $LOG"
+  echo "Datum: $(date -Is)"
+  sleep 2
+  if command -v wslpath >/dev/null 2>&1; then
+    winlog="$(wslpath -w "$LOG")"
+    explorer.exe "/select,$winlog" >/dev/null 2>&1 &
+    notepad.exe "$winlog" >/dev/null 2>&1 &
+  fi
+  exit "$rc"
+}
+trap finish EXIT
+cd "$HERE"  # test_gateway.py resolves gateway.py relative to cwd
+
+echo 'RO-MIYOO G14 v2.1 — STAP 1 ISOLATIE + MODEL-SMOKE'
+echo "Start: $(date -Is)"
+echo "Pilot: $HERE"
+echo "Original repo (untouched): $REPO"
+echo "SDK (read-only): $SDK"
+echo "Disposable work: $RO_STEP1_BASE"
+echo "Log: $LOG"
+
+PHASE='oude supervisor'
+if pgrep -af '[n]ight_watch.py|[w]234_supervisor.py'; then echo 'BLOCKED: old supervisor still running'; exit 11; fi
+
+PHASE='repo en SDK preflight'
+git -C "$REPO" rev-parse --is-inside-work-tree 2>/dev/null | grep -qx true || { echo 'BLOCKED: original repo missing'; exit 11; }
+[[ -f "$REPO/docs/toolchain-startup-recovery.md" ]] || { echo 'BLOCKED: active project gate file missing'; exit 11; }
+echo '--- Original Git (read-only) ---'
+git -C "$REPO" status -sb
+git -C "$REPO" rev-parse --short HEAD
+echo '--- SDK env ---'
+if [[ -f "$SDK/env.sh" ]]; then echo "FOUND: $SDK/env.sh"; else echo "NOT_RUN: SDK env missing"; exit 10; fi
+
+PHASE='Podman/Cgroup preflight'
+command -v podman >/dev/null || { echo 'BLOCKED: podman missing'; exit 11; }
+[[ "$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null)" == true ]] || { echo 'BLOCKED: Podman not rootless'; exit 11; }
+echo "Podman: $(podman --version)"
+echo "CgroupsVersion: $(podman info --format '{{.Host.CgroupsVersion}}')"
+if [[ -r /sys/fs/cgroup/cgroup.controllers ]]; then echo "Host cgroup controllers: $(cat /sys/fs/cgroup/cgroup.controllers)"; fi
+command -v pasta >/dev/null || { echo 'BLOCKED: pasta missing, install: sudo apt-get install passt'; exit 11; }
+echo 'PASS: rootless Podman and pasta'
+
+PHASE='Ollama-gateway-zelftests'
+curl -fsS --max-time 10 http://127.0.0.1:11434/api/tags >/dev/null || { echo 'BLOCKED: local Ollama unavailable'; exit 11; }
+python3 "$HERE/test_gateway.py"
+
+PHASE='container-images'
+if podman image exists ro-g14-aider:step1 && podman image exists ro-g14-verifier:step1; then
+  echo 'PASS: existing images present; no rebuild required'
+else
+  "$HERE/build-images.sh"
+fi
+
+PHASE='gefilterde Ollama gateway'
+"$HERE/start-gateway.sh" > "$RO_STEP1_BASE/gateway.log" 2>&1 &
+GW_PID=$!
+for i in $(seq 1 50); do
+  [[ -S "$RO_STEP1_BASE/run/ollama.sock" ]] && break
+  if ! kill -0 "$GW_PID" 2>/dev/null; then echo 'FAIL: gateway exited'; exit 13; fi
+  sleep 0.2
+done
+[[ -S "$RO_STEP1_BASE/run/ollama.sock" ]] || { echo 'FAIL: gateway socket missing'; exit 13; }
+
+PHASE='twee-container isolatie + cgroup memory.max'
+"$HERE/smoke.sh"
+
+PHASE='host-tests en bestaande SDK in verifier-container'
+"$HERE/verifier-baseline.sh"
+
+PHASE='Qwen2.5-Coder 14B beschikbaarheid'
+if ! ollama list | grep -Eq '^qwen2\.5-coder:14b[[:space:]]'; then
+  if [[ "${RO_SKIP_MODEL_DOWNLOAD:-0}" == 1 ]]; then echo 'NOT_RUN: missing model and RO_SKIP_MODEL_DOWNLOAD=1'; exit 11; fi
+  echo '=== Download Qwen2.5-Coder 14B (~9 GB) ==='
+  ollama pull qwen2.5-coder:14b
+fi
+ollama show qwen2.5-coder:14b >/dev/null
+
+PHASE='Aider read-only-intent smoke (no git metadata)'
+"$HERE/aider-smoke.sh"
+
+PHASE='model/GPU inspectie'
+echo '=== Ollama ps (may already have unloaded, CONTEXT not always visible) ==='
+ollama ps
+echo '=== GPU ==='
+nvidia-smi --query-gpu=name,memory.used,memory.free,memory.total,temperature.gpu,utilization.gpu --format=csv
+PHASE='VOLTOOID'

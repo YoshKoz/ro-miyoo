@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+APP="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOG="/mnt/c/Users/g14/Downloads/ro-reviewer-35b-retest-$(date +%Y%m%d-%H%M%S).log"
+OUT="$HOME/ro-reviewer-calibration/$(date +%Y%m%d-%H%M%S)-35b-retest"
+mkdir -p "$HOME/ro-reviewer-calibration"
+echo "LOG=$LOG"
+echo "OUTPUT=$OUT"
+python3 "$APP/bench.py" --only-35b --dry-run
+set +e
+timeout --signal=TERM --kill-after=5s 840s \
+ python3 -u "$APP/bench.py" --only-35b --out "$OUT" --per-case-seconds 75 --max-minutes 12 2>&1 | tee "$LOG"
+RC=${PIPESTATUS[0]}
+set -e
+echo "RUN_EXIT=$RC"
+if [[ -f "$OUT/RESULTS.md" ]]; then echo "RESULTS=$OUT/RESULTS.md"; fi
+if [[ -f "$OUT/results.json" ]]; then echo "DATA=$OUT/results.json"; fi
+exit "$RC"

@@ -1,0 +1,439 @@
+diff --git a/tools/ro_monster_audit.py b/tools/ro_monster_audit.py
+new file mode 100644
+index 0000000..b6dba42
+--- /dev/null
++++ b/tools/ro_monster_audit.py
+@@ -0,0 +1,548 @@
++"""Audit the staged Prontera 25-map monster data against its source definitions.
++
++Requires PyYAML and Pillow. Use --help for the read-only input paths and JSON output.
++Exit 1 reports a failure. Exit 2 reports incomplete source evidence.
++"""
++
++from __future__ import annotations
++
++import argparse
++import json
++import struct
++import sys
++from collections import Counter
++from pathlib import Path
++from typing import List, Tuple
++
++from PIL import Image
++import yaml
++
++import region_gate
++from mapcheck import read_rinfo
++from ro_regions import PRONTERA
++
++MOB_REC = 130
++ITEM_REC_V1 = 41
++ITEM_REC_V2 = 80
++
++MAGIC_MOB = b"RMOB"
++MAGIC_ITEM_V1 = b"RITM"
++MAGIC_ITEM_V2 = b"RIT2"
++MAGIC_SPR = b"RSPR"
++
++MAX_DROPS = 8
++MAX_MOB_DEFS = 1024
++MAX_ITEM_DEFS = 8192
++MAX_SPR_ACTIONS = 1024
++MAX_SPR_FRAMES = 4096
++
++
++def _read_u16(data: bytes, offset: int) -> int:
++    return struct.unpack_from("<H", data, offset)[0]
++
++
++def _read_u32(data: bytes, offset: int) -> int:
++    return struct.unpack_from("<I", data, offset)[0]
++
++
++
++def _validate_magic(data: bytes, magic: bytes) -> None:
++    if len(data) < 4 or data[:4] != magic:
++        raise ValueError(f"Invalid magic: expected {magic!r}, got {data[:4]!r}")
++
++
++def _validate_exact_length(data: bytes, expected: int, label: str) -> None:
++    if len(data) != expected:
++        raise ValueError(
++            f"{label} length mismatch: expected {expected} bytes, got {len(data)}"
++        )
++
++
++def _read_nul_terminated_lower(data: bytes, offset: int, max_len: int) -> str:
++    end = data.find(b"\x00", offset)
++    if end == -1 or (end - offset) >= max_len:
++        raise ValueError(f"NUL terminator missing or string too long at offset {offset}")
++    raw = data[offset:end]
++    for byte in raw:
++        c = chr(byte)
++        if not ('a' <= c <= 'z' or '0' <= c <= '9' or c == '_'):
++            raise ValueError(f"Invalid character {c!r} at offset {offset}")
++    if not raw:
++        raise ValueError("Empty sprite name")
++    return raw.decode("ascii")
++
++def read_mobs(path: Path) -> List[Tuple[int, str, int, Tuple[Tuple[int, int], ...]]]:
++    """Read RMOB binary file and return list of (id, sprite, mode, drops).
++
++    Each drops entry is a tuple of (item_id, rate) pairs.
++    Duplicates and zero IDs are retained for later audit.
++    """
++    data = path.read_bytes()
++
++    _validate_magic(data, MAGIC_MOB)
++
++    if len(data) < 6:
++        raise ValueError("RMOB file too short: need at least 6 bytes for header")
++
++    n_mobs = _read_u16(data, 4)
++    if n_mobs < 1 or n_mobs > MAX_MOB_DEFS:
++        raise ValueError(f"Invalid mob count: {n_mobs}")
++
++    expected_len = 6 + n_mobs * MOB_REC
++    _validate_exact_length(data, expected_len, "RMOB")
++
++    mobs: List[Tuple[int, str, int, Tuple[Tuple[int, int], ...]]] = []
++
++    for i in range(n_mobs):
++        base = 6 + i * MOB_REC
++
++        mob_id = _read_u16(data, base)
++        # Retain zero IDs for audit; do not raise here.
++
++        # Sprite name: NUL-terminated, lower [a-z0-9_], starts at offset 26
++        sprite = _read_nul_terminated_lower(data, base + 26, 24)
++
++        # mode: u32 at offset 93
++        mode = _read_u32(data, base + 93)
++
++        # n_drops: u8 at offset 97
++        n_drops = data[base + 97]
++        if n_drops > MAX_DROPS:
++            raise ValueError(
++                f"Mob {mob_id} has {n_drops} drops, max allowed is {MAX_DROPS}"
++            )
++
++        drops: List[Tuple[int, int]] = []
++        for k in range(n_drops):
++            drop_base = base + 98 + k * 4
++            item_id = _read_u16(data, drop_base)
++            rate = _read_u16(data, drop_base + 2)
++            drops.append((item_id, rate))
++
++        mobs.append((mob_id, sprite, mode, tuple(drops)))
++
++    return mobs
++
++
++def read_items(path: Path) -> List[int]:
++    """Read RITM or RIT2 binary file and return list of item IDs.
++
++    Duplicates and zero IDs are retained for later audit.
++    """
++    data = path.read_bytes()
++
++    if len(data) < 6:
++        raise ValueError("Item file too short: need at least 6 bytes for header")
++
++    magic = data[:4]
++    if magic == MAGIC_ITEM_V1:
++        item_rec = ITEM_REC_V1
++    elif magic == MAGIC_ITEM_V2:
++        item_rec = ITEM_REC_V2
++    else:
++        raise ValueError(f"Invalid item magic: expected RITM or RIT2, got {magic!r}")
++
++    n_items = _read_u16(data, 4)
++    if n_items < 1 or n_items > MAX_ITEM_DEFS:
++        raise ValueError(f"Invalid item count: {n_items}")
++
++    expected_len = 6 + n_items * item_rec
++    _validate_exact_length(data, expected_len, "Item")
++
++    item_ids: List[int] = []
++    for i in range(n_items):
++        base = 6 + i * item_rec
++        item_id = _read_u16(data, base)
++        # Retain zero IDs and duplicates for audit.
++        item_ids.append(item_id)
++
++    return item_ids
++
++
++def read_actions(
++    path: Path,
++) -> Tuple[Tuple[int, int], List[List[Tuple[int, int, int, int]]]]:
++    """Read RSPR binary file and return ((width, height), actions).
++
++    Each action is a list of (x, y, w, h) frame rectangles.
++    Zero-size frames are allowed if they lie within the atlas bounds.
++    """
++    data = path.read_bytes()
++
++    _validate_magic(data, MAGIC_SPR)
++
++    if len(data) < 10:
++        raise ValueError("RSPR file too short: need at least 10 bytes for header")
++
++    atlas_w = _read_u16(data, 4)
++    atlas_h = _read_u16(data, 6)
++    if atlas_w == 0 or atlas_h == 0:
++        raise ValueError(f"Invalid atlas dimensions: {atlas_w}x{atlas_h}")
++
++    n_actions = _read_u16(data, 8)
++    if n_actions <= 0 or n_actions > MAX_SPR_ACTIONS:
++        raise ValueError(f"Invalid action count: {n_actions}")
++
++    actions: List[List[Tuple[int, int, int, int]]] = []
++    pos = 10
++
++    for i in range(n_actions):
++        if len(data) - pos < 4:
++            raise ValueError(
++                f"Not enough data for action {i}: need 4 bytes, have {len(data) - pos}"
++            )
++
++        # delay = _read_u16(data, pos)  # not needed for audit
++        n_frames = _read_u16(data, pos + 2)
++        pos += 4
++
++        if n_frames > MAX_SPR_FRAMES:
++            raise ValueError(f"Action {i} has too many frames: {n_frames}")
++
++        if n_frames * 16 > len(data) - pos:
++            raise ValueError(
++                f"Not enough data for {n_frames} frames in action {i}: "
++                f"need {n_frames * 16} bytes, have {len(data) - pos}"
++            )
++
++        frames: List[Tuple[int, int, int, int]] = []
++        for k in range(n_frames):
++            q = pos
++            x = _read_u16(data, q)
++            y = _read_u16(data, q + 2)
++            w = _read_u16(data, q + 4)
++            h = _read_u16(data, q + 6)
++            # ox, oy, ax, ay are at q+8..q+14, not needed for audit
++
++            # Validate frame rect bounds: frame must lie inside the atlas.
++            # Zero-size frames (w=0 or h=0) are allowed if x,y are in bounds.
++            if x + w > atlas_w or y + h > atlas_h:
++                raise ValueError(
++                    f"Frame {k} in action {i} out of bounds: "
++                    f"({x},{y},{w},{h}) exceeds atlas {atlas_w}x{atlas_h}"
++                )
++
++            frames.append((x, y, w, h))
++            pos += 16
++
++        actions.append(frames)
++
++    if pos != len(data):
++        raise ValueError(
++            f"RSPR trailing data: expected end at {len(data)}, stopped at {pos}"
++        )
++
++    return (atlas_w, atlas_h), actions
++
++
++def spawn_area_findings(rinfo_path, grid):
++    w, h, walk = grid
++    raw = rinfo_path.read_bytes()
++    (spawn_count,) = struct.unpack_from("<H", raw, 20)
++    findings = []
++    for i in range(spawn_count):
++        mob_id, count, x, row, xs, ys, _, _ = struct.unpack_from("<6H2I", raw, 22 + 20 * i)
++        if count == 0:
++            continue
++        if x == 0 and row == 0:
++            if not any(walk):
++                findings.append({"code": "spawn_area_blocked",
++                                 "detail": f"{rinfo_path.name} mob {mob_id} count {count} area whole map has no walkable cells"})
++            continue
++        if x >= w or row >= h or xs > w or ys > h:
++            findings.append({"code":"spawn_area_out_of_bounds","detail":f"{rinfo_path.name} mob {mob_id} invalid area ({x},{row}) +/- ({xs},{ys}) on {w}x{h}"})
++            continue
++        x0, x1 = max(0, x - xs), min(w - 1, x + xs)
++        y0, y1 = max(0, row - ys), min(h - 1, row + ys)
++        walkable = any(any(walk[y * w + x0:y * w + x1 + 1]) for y in range(y0, y1 + 1))
++        if not walkable:
++            findings.append({"code": "spawn_area_blocked",
++                             "detail": f"{rinfo_path.name} mob {mob_id} count {count} area ({x},{row})±({xs},{ys}) has zero walkable cells"})
++    return findings
++
++
++def audit_spawns(assets, catalogue, maps, mob_ids):
++    """Audit spawn rows against catalogue and validate mob IDs."""
++    rows, errors = [], []
++    for name in maps:
++        rinfo_path = assets / "maps" / f"{name}.rinfo"
++        rmap_path = assets / "maps" / f"{name}.rmap"
++        try:
++            rinfo = read_rinfo(rinfo_path)
++        except (OSError, ValueError, struct.error) as error:
++            errors.append({"code": "map_metadata", "detail": f"{rinfo_path}: {error}"})
++            continue
++        try:
++            grid = region_gate.read_rmap(rmap_path)
++        except (OSError, ValueError, struct.error) as error:
++            errors.append({"code": "map_grid", "detail": f"{rmap_path}: {error}"})
++            continue
++        if "spawns" not in rinfo:
++            errors.append({"code": "malformed_metadata", "detail": f"No spawns in {name}"})
++            continue
++        errors.extend(spawn_area_findings(rinfo_path, grid))
++        real_rows = rinfo["spawns"]
++        cat_entry = catalogue.get("maps", {}).get(name)
++        if cat_entry is None:
++            errors.append({"code": "missing_catalogue", "detail": f"No catalogue entry for {name}"})
++            continue
++        cat_spawns = cat_entry.get("spawns", [])
++        real_counter = Counter(tuple(row) for row in real_rows)
++        cat_counter = Counter(tuple(row) for row in cat_spawns)
++        if real_counter != cat_counter:
++            missing = cat_counter - real_counter
++            extra = real_counter - cat_counter
++            errors.append({"code": "mismatch", "detail": f"{name}: missing {dict(missing)}, extra {dict(extra)}"})
++        by_mob = {}
++        total_instances = sum(count for _, count in real_rows)
++        for row in real_rows:
++            if len(row) != 2:
++                errors.append({"code": "malformed_row", "detail": f"Invalid row {row} in {name}"})
++                continue
++            mob_id, count = row
++            if mob_id == 0:
++                errors.append({"code": "zero_mob_id", "detail": f"Zero mob id in {name}"})
++                continue
++            if mob_ids is not None and mob_id not in mob_ids:
++                errors.append({"code": "unknown_mob_id", "detail": f"Unknown mob id {mob_id} in {name}"})
++                continue
++            if count <= 0:
++                errors.append({"code": "nonpositive_count", "detail": f"Nonpositive count {count} for mob {mob_id} in {name}"})
++                continue
++            by_mob[mob_id] = by_mob.get(mob_id, 0) + count
++        rows.append({
++            "map": name,
++            "spawn_rows": len(real_rows),
++            "spawn_instances": total_instances,
++            "by_mob": by_mob
++        })
++    return rows, errors
++
++
++def binary_findings(mobs, items):
++    findings = []
++    mob_ids = [m[0] for m in mobs]
++    item_ids = list(items)
++    # Detect exact duplicated/0 mob and item IDs
++    for val, cnt in Counter(mob_ids).items():
++        if val == 0:
++            findings.append({"code": "zero_mob_id", "detail": "mob id 0 found"})
++        elif cnt > 1:
++            findings.append({"code": "dup_mob_id", "detail": f"mob id {val} duplicated"})
++    for val, cnt in Counter(item_ids).items():
++        if val == 0:
++            findings.append({"code": "zero_item_id", "detail": "item id 0 found"})
++        elif cnt > 1:
++            findings.append({"code": "dup_item_id", "detail": f"item id {val} duplicated"})
++    item_set = set(item_ids)
++    for mob in mobs:
++        mid, sprite, mode, drops = mob
++        for drop in drops:
++            item_id, rate = drop
++            if item_id == 0:
++                findings.append({"code": "zero_loot_id", "detail": f"mob {mid} loot item id 0"})
++            elif item_id not in item_set:
++                findings.append({"code": "missing_loot_item", "detail": f"mob {mid} loot item {item_id} not in items"})
++            if rate > 10000:
++                findings.append({"code": "rate_too_high", "detail": f"mob {mid} loot {item_id} rate {rate} > 10000"})
++    return findings
++
++
+diff --git a/engine/test_monsters.c b/engine/test_monsters.c
+index 8e89621..676d5b0 100644
+--- a/engine/test_monsters.c
++++ b/engine/test_monsters.c
+@@ -450,7 +450,77 @@ static void test_extended_mode_flags_ag_nh04(void) {
+     ro_world_free(&w);
+ }
+ 
+-int main(void) {
++static int audit_candidate(int argc, char **argv)
++{
++    if (argc < 4) {
++        return 1;
++    }
++
++    const char *root = argv[2];
++    int n_maps = argc - 3;
++
++    /* Load the database */
++    char db_path[1024];
++    int len = snprintf(db_path, sizeof(db_path), "%s/db", root);
++    if (len < 0 || (size_t)len >= sizeof(db_path)) {
++        return 1;
++    }
++
++    if (ro_db_load(db_path) != 1) {
++        return 1;
++    }
++
++    int mon_count = ro_mon_count();
++    printf("ASSET_MOBS %d\n", mon_count);
++
++    for (int i = 0; i < n_maps; i++) {
++        const char *map_name = argv[3 + i];
++        char map_path[1024];
++        int plen = snprintf(map_path, sizeof(map_path), "%s/maps/%s.rmap", root, map_name);
++        if (plen < 0 || (size_t)plen >= sizeof(map_path)) {
++            return 1;
++        }
++
++        static RoWorld w;
++        if (ro_world_new(&w, map_path) != 1) {
++            return 1;
++        }
++
++        printf("ASSET_MAP %s %d\n", map_name, w.n_mons);
++
++        for (int m = 0; m < w.n_mons; m++) {
++            int type = w.mons[m].type;
++            if (type < 0 || type >= mon_count) {
++                ro_world_free(&w);
++                return 1;
++            }
++
++            const RoMonDef *def = ro_mon_def(type);
++            if (!def) {
++                ro_world_free(&w);
++                return 1;
++            }
++
++            int tx = w.map.mon_tx[m];
++            int ty = w.map.mon_ty[m];
++
++            if (!ro_map_walkable(&w, tx, ty)) {
++                ro_world_free(&w);
++                return 1;
++            }
++
++            printf("ASSET_SPAWN %s %d\n", map_name, def->id);
++        }
++
++        ro_world_free(&w);
++    }
++
++    return 0;
++}
++
++int main(int argc, char **argv) {
++    if (argc > 1 && strcmp(argv[1], "--audit-assets") == 0)
++        return audit_candidate(argc, argv);
+     load_12_species_db();
+     write_rmap_pair();
+     test_all_12_species_lifecycle();

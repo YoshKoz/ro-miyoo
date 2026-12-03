@@ -1,0 +1,223 @@
+diff --git a/engine/render.c b/engine/render.c
+index b9b578463878be109dafd67bcd1171e6b0d0aac0..515e779d37ed42013d32bc7cde0d48d1f0227252 100644
+--- a/engine/render.c
++++ b/engine/render.c
+@@ -174,6 +174,7 @@ struct RoRenderer {
+     long mspr_used[RO_MAX_MOB_DEFS];
+     long mspr_clock;
+     long mspr_bytes, mspr_loads, mspr_evictions, mspr_peak;
++    int  mspr_resident;
+     char asset_dir[256];
+     char map_name[RO_NAME_LEN];    /* map whose ground and decor are loaded */
+     int map_gen;
+@@ -438,6 +439,7 @@ static void mob_spr_clear(RoRenderer *r) {
+     memset(r->mspr_used, 0, sizeof r->mspr_used);
+     r->mspr_clock = 0;
+     r->mspr_bytes = 0;
++    r->mspr_resident = 0;
+ }
+ 
+ /* Ground, decor and an empty chunk cache for the map at map_path (its folder holds .rgnd / _ground.png;
+@@ -1159,16 +1161,33 @@ static const Spr *mob_sprite(RoRenderer *r, int t) {
+     s.n_actions = s.meta.n_actions;
+     s.a = s.meta.a;
+     const long need = (long)s.meta.atlas_w * (long)s.meta.atlas_h * 2L;
++    /* Reject sheets that cannot fit within MOB_SPR_BUDGET alone before evicting any resident mob. */
++    if (need <= 0 || need > MOB_SPR_BUDGET) {
++        spr_free(&s);
++        r->mspr_bad[t] = 1;
++        return NULL;
++    }
++    /* Verify the companion PNG exists before evicting valid resident sprites (prevents false evictions). */
++    snprintf(path, sizeof path, "%s/sprites/%s.png", r->asset_dir, name);
++    FILE *probe = fopen(path, "rb");
++    if (!probe) {
++        spr_free(&s);
++        r->mspr_bad[t] = 1;
++        return NULL;
++    }
++    fclose(probe);
++    int lim = ro_mon_count();
++    if (lim > RO_MAX_MOB_DEFS) lim = RO_MAX_MOB_DEFS;
+     while (r->mspr_bytes + need > MOB_SPR_BUDGET) {
+         int lru = -1;
+-        for (int i = 0; i < RO_MAX_MOB_DEFS; i++)
++        for (int i = 0; i < lim; i++)
+             if (r->mspr[i].tex.px && (lru < 0 || r->mspr_used[i] < r->mspr_used[lru])) lru = i;
+         if (lru < 0) break;
+         r->mspr_bytes -= (long)r->mspr[lru].tex.w * (long)r->mspr[lru].tex.h * 2L;
+         spr_free(&r->mspr[lru]);
++        if (r->mspr_resident > 0) r->mspr_resident--;
+         r->mspr_evictions++;
+     }
+-    snprintf(path, sizeof path, "%s/sprites/%s.png", r->asset_dir, name);
+     if (!load_png(&s.tex, path) || s.tex.w != s.meta.atlas_w || s.tex.h != s.meta.atlas_h) {
+         spr_free(&s);
+         r->mspr_bad[t] = 1;
+@@ -1177,6 +1196,7 @@ static const Spr *mob_sprite(RoRenderer *r, int t) {
+     r->mspr[t] = s;
+     r->mspr_used[t] = ++r->mspr_clock;
+     r->mspr_bytes += need;
++    r->mspr_resident++;
+     r->mspr_loads++;
+     if (r->mspr_bytes > r->mspr_peak) r->mspr_peak = r->mspr_bytes;
+     return &r->mspr[t];
+diff --git a/engine/test_db_scale.c b/engine/test_db_scale.c
+index bd5d7ad8b5be457f55f4f362eb246e635a3b04ab..e2b06e7322a166bbc2be974d5d5e35bd637171ca 100644
+--- a/engine/test_db_scale.c
++++ b/engine/test_db_scale.c
+@@ -262,6 +262,28 @@ int main(void) {
+     ib2[6 + 44] = 3;
+     free(ib2);
+ 
++    /* AG-OM-02: 526-species SP monster DB with MVP/Detector/StatusImmune/KnockBackImmune modes */
++    long m526_len = 0;
++    uint8_t *m526 = make_mobs(526, last_item_id, &m526_len);
++    CHECK(m526 != NULL, "AG-OM-02: allocated 526-species SP monster DB payload");
++    if (m526) {
++        /* Mark slot 525 as an MVP boss with full implied modes (MVP | StatusImmune | KnockBackImmune | Detector). */
++        uint8_t *q = m526 + 6 + 525u * MOB_REC;
++        wr32(q + 93, RO_MD_CANMOVE | RO_MD_CANATTACK | RO_MD_MVP | RO_MD_STATUSIMMUNE |
++                     RO_MD_KNOCKBACKIMMUNE | RO_MD_DETECTOR);
++        /* Mark slot 100 as a non-boss Detector mob. */
++        uint8_t *q100 = m526 + 6 + 100u * MOB_REC;
++        wr32(q100 + 93, RO_MD_CANMOVE | RO_MD_CANATTACK | RO_MD_DETECTOR);
++        CHECK(ro_db_parse(m526, m526_len, ib, ilen) == 1 && ro_mon_count() == 526,
++              "AG-OM-02: 526-species SP monster DB parses cleanly");
++        CHECK(ro_mon_is_boss(525) && ro_mon_is_status_immune(525) &&
++              ro_mon_is_knockback_immune(525) && ro_mon_detects_cloak(525),
++              "AG-OM-02: MVP boss mode flags flow from mobs.rdb");
++        CHECK(!ro_mon_is_boss(100) && ro_mon_detects_cloak(100),
++              "AG-OM-02: non-boss RO_MD_DETECTOR flag flows from mobs.rdb");
++        free(m526);
++    }
++
+     /* Reset restores built-in tables cleanly */
+     ro_db_reset();
+     CHECK(ro_item_db_version() == 0, "ro_db_reset resets item db version to 0");
+diff --git a/engine/test_render_mem.c b/engine/test_render_mem.c
+index dcc82e8e7f311e2faa1e4e190dfb89c68a52261d..659a84f19549dab832b32eb683481a0e2fd70823 100644
+--- a/engine/test_render_mem.c
++++ b/engine/test_render_mem.c
+@@ -183,12 +183,19 @@ int main(void) {
+         snprintf(nm, sizeof nm, "npc_n%02d", i);
+         make_sprite(root, nm, 8, 8, (uint8_t)(i * 9));
+     }
+-    for (int i = 0; i < 10; i++) {
++    for (int i = 0; i < 24; i++) {
+         char nm[32];
+         snprintf(nm, sizeof nm, "m%02d", i);
+-        make_sprite(root, nm, 64, 16, (uint8_t)(i * 20));   /* 64 * 16 * 2 = 2048 B -> max 2 inside 4096 B budget */
++        make_sprite(root, nm, 64, 16, (uint8_t)(i * 9));    /* 64 * 16 * 2 = 2048 B -> max 2 inside 4096 B budget */
++    }
++    make_sprite(root, "m24", 64, 16, 220);
++    {
++        char png_path[512];
++        snprintf(png_path, sizeof png_path, "%s/sprites/m24.png", root);
++        remove(png_path); /* m24 has .rspr only, missing .png -> 0 false evictions */
+     }
+-    load_test_mobs(10);
++    make_sprite(root, "m25", 64, 64, 240); /* 8192 B > MOB_SPR_BUDGET=4096 B -> reject with 0 evictions */
++    load_test_mobs(26);
+ 
+     RoRenderer *r = ro_render_alloc();
+     CHECK(r != NULL && ro_render_init(r, "no_font.ttf", root, "no_map.rmap") == 1,
+@@ -239,8 +246,31 @@ int main(void) {
+     long mloads = r->mspr_loads;
+     CHECK(mob_sprite(r, 8) != NULL && mob_sprite(r, 9) != NULL && r->mspr_loads == mloads,
+           "recent monster sprites (8, 9) stay resident in LRU cache");
+-    load_map_assets(r, "third_map.rmap");
+-    CHECK(r->mspr_bytes == 0, "load_map_assets frees all resident monster sprites");
++    /* AG-OM-02 heavy-dungeon LRU stress: missing PNG & oversized sheet cause 0 false evictions. */
++    long ev_before = r->mspr_evictions;
++    CHECK(mob_sprite(r, 24) == NULL && r->mspr_bad[24] == 1 && r->mspr_evictions == ev_before,
++          "AG-OM-02: missing monster PNG negative-cached with 0 false evictions");
++    CHECK(mob_sprite(r, 25) == NULL && r->mspr_bad[25] == 1 && r->mspr_evictions == ev_before &&
++          r->mspr_peak <= MOB_SPR_BUDGET,
++          "AG-OM-02: oversized monster sheet (> MOB_SPR_BUDGET) rejected with 0 evictions");
++    /* 200-frame dungeon steady working set (m08, m09 fit in 4096 B) -> 0 reloads, 0 thrashing. */
++    long loads_steady = r->mspr_loads;
++    long ev_steady = r->mspr_evictions;
++    for (int f = 0; f < 200; f++) {
++        (void)mob_sprite(r, (f & 1) ? 8 : 9);
++    }
++    CHECK(r->mspr_loads == loads_steady && r->mspr_evictions == ev_steady && r->mspr_resident == 2,
++          "AG-OM-02: 200-frame dungeon working set stays resident with 0 thrashing");
++    /* Stream all 24 dungeon species across 3 map transitions: strictly bounded, 0 growth. */
++    for (int cycle = 0; cycle < 3; cycle++) {
++        for (int i = 0; i < 24; i++) {
++            const Spr *ms = mob_sprite(r, i);
++            if (!ms || r->mspr_bytes > MOB_SPR_BUDGET) break;
++        }
++        load_map_assets(r, "third_map.rmap");
++    }
++    CHECK(r->mspr_bytes == 0 && r->mspr_resident == 0 && r->mspr_peak <= MOB_SPR_BUDGET,
++          "AG-OM-02: 24-species x 3-map dungeon stream stays within MOB_SPR_BUDGET (peak=%ld B)", r->mspr_peak);
+ 
+     /* 5. Dynamic 39-job body sprites (AG-NH-01 / N2): single active body, fallback chain, palette invalidation. */
+     int valid_job_stems = 0;
+diff --git a/tools/ro_db.py b/tools/ro_db.py
+index abe38918102ffb8da04cb82c4427aaba4ff2cda7..cda3d223c527e15b59a3509395d74b04927db666 100644
+--- a/tools/ro_db.py
++++ b/tools/ro_db.py
+@@ -108,7 +108,9 @@ SIZE_SCRIPT = {"Size_Small": 0, "Size_Medium": 1, "Size_Large": 2}
+ MODE_BITS = {"CanMove": 0x1, "Looter": 0x2, "Aggressive": 0x4, "Assist": 0x8, "CastSensorIdle": 0x10,
+              "NoRandomWalk": 0x20, "NoCast": 0x40, "CanAttack": 0x80, "CastSensorChase": 0x200, "ChangeChase": 0x400,
+              "Angry": 0x800, "ChangeTargetMelee": 0x1000, "ChangeTargetChase": 0x2000, "TargetWeak": 0x4000,
+-             "RandomTarget": 0x8000, "Mvp": 0x80000, "KnockBackImmune": 0x200000}
++             "RandomTarget": 0x8000, "Detector": 0x10000, "StatusImmune": 0x40000, "Mvp": 0x80000,
++             "KnockBackImmune": 0x200000}
++MVP_IMPLIED_MODES = 0x80000 | 0x40000 | 0x200000 | 0x10000  # MVP | StatusImmune | KnockBackImmune | Detector
+ MAX_WARPS = 128      # engine/core.h RO_MAX_WARPS; a map with more is rejected by the engine
+ RA_ROW = 0x8000      # dest_y flag: rAthena row, destination height unknown here
+ STARTER_ITEMS = ["Red_Potion", "Orange_Potion", "Yellow_Potion", "White_Potion", "Blue_Potion", "Wing_Of_Fly", "Wing_Of_Butterfly"]
+@@ -350,6 +352,8 @@ def main():
+     ap.add_argument("--rathena", required=True, type=Path)
+     ap.add_argument("--mp3table", required=True, type=Path)
+     ap.add_argument("--conv", required=True, type=Path)
++    ap.add_argument("--all-sp-mobs", action="store_true",
++                    help="Include all pre-renewal singleplayer-spawned monsters (526 species) in mobs.rdb")
+     ap.add_argument("maps", nargs="+")
+     a = ap.parse_args()
+     maps = [m.lower() for m in a.maps]
+@@ -416,6 +420,14 @@ def main():
+     db_dir = a.rathena / "db" / "pre-re" if (a.rathena / "db" / "pre-re").is_dir() else a.rathena
+     mob_db = {e["Id"]: e for f in find(db_dir, "mob_db.yml") for e in load_yaml_body(f)}
+     used_ids = select_mob_ids(npc_files, maps, spawns, (a.rathena / "npc").exists())
++    if a.all_sp_mobs and npc_files:
++        all_spawn_maps = set()
++        for f in npc_files:
++            for parts in definitions(f.read_text(encoding="utf-8", errors="replace")):
++                if len(parts) >= 4 and parts[1].strip() in ("monster", "boss_monster"):
++                    all_spawn_maps.add(parts[0].split(",")[0].strip().lower())
++        full_rep = collect_spawns(npc_files, all_spawn_maps, {})
++        used_ids = list(dict.fromkeys(used_ids + [entry["id"] for entry in full_rep["unique_mobs"]]))
+     mobs = []
+     for i in used_ids:
+         e = mob_db.get(i)
+@@ -438,8 +450,11 @@ def main():
+                     card_names.append(aegis)
+     by_id = {e["Id"]: e for e in item_db.values()}
+     shop_names = [by_id[i]["AegisName"] for m in maps for n in npcs[m] for i in n[5] if i in by_id]
+-    want = list(dict.fromkeys(STARTER_ITEMS + [d["Item"] for e in mobs for d in (e.get("Drops") or [])] +
+-                              shop_names + equip_names + card_names))
++    want = list(dict.fromkeys(
++        STARTER_ITEMS +
++        [d["Item"] for e in mobs for d in ((e.get("Drops") or []) + (e.get("MvpDrops") or []))] +
++        shop_names + equip_names + card_names
++    ))
+     items = [item_db[n] for n in want if n in item_db]
+     known_ids = {e["Id"] for e in items}
+     jobs = npc_job_names(a.rathena)
+@@ -453,7 +468,10 @@ def main():
+         for k, on in (e.get("Modes") or {}).items():
+             if k in MODE_BITS:
+                 mode = (mode | MODE_BITS[k]) if on else (mode & ~MODE_BITS[k])
+-        drops = [(item_db[d["Item"]]["Id"], d["Rate"]) for d in (e.get("Drops") or []) if d["Item"] in item_db][:8]
++        if (mode & 0x80000) or e.get("MvpExp") or e.get("MvpDrops"):
++            mode |= MVP_IMPLIED_MODES
++        raw_drops = list(e.get("Drops") or []) + list(e.get("MvpDrops") or [])
++        drops = [(item_db[d["Item"]]["Id"], min(10000, int(d["Rate"]))) for d in raw_drops if d["Item"] in item_db][:8]
+         blob += struct.pack("<H", e["Id"]) + cstr(e["Name"], 24) + cstr(e["AegisName"].lower(), 24)
+         blob += struct.pack("<HIHHHH", e.get("Level", 1), e.get("Hp", 1), e.get("Attack", 0), e.get("Attack2", 0),
+                             e.get("Defense", 0), e.get("MagicDefense", 0))

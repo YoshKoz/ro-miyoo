@@ -1,0 +1,12 @@
+--- a/tools/ro_world.py
++++ b/tools/ro_world.py
+@@ -84,7 +84,8 @@
+             elif val not in files:
+                 files.append(val)
+         elif key == "delnpc":
+-            files = [f for f in files if f != val]
++            if val in files:
++                files.remove(val)
+     return files, missing
+ 
+ 

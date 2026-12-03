@@ -1,0 +1,18 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 5104377cca303784b5c617ce50f67bffa6ca7a85..9b14ab99dcdde4bb8bb1316f58be8235732df86b 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -10,6 +10,13 @@
+ 
+ # Changelog
+ 
++## 2026-12-01 — Local gameplay diagnostics and NPC arrays
++
++- Added `copyarray` to the NPC compiler and VM for numeric and string arrays, including overlapping ranges. Recompile scripts that used the previously unsupported command.
++- Inventory additions above the stack limit are rejected before updating the stack count.
++- The save inspector now prints permanent NPC variables from v9 saves and reports truncated variable blocks.
++- Added a read-only BGM coverage audit for the single-player catalogue, the original client table and a local MP3 directory.
++
+ ## 2026-12-01 — Local Aider task queue
+ 
+ - Added sequential Swift/Aider execution for eligible LOC tasks, isolated Git workspaces, fixed test commands, independent Gemma4 review of the applied diff, and resumable local checkpoints.

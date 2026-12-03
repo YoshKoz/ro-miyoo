@@ -1,0 +1,283 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 39d208f4cffbdb8c1bc2f52c01201929388788a0..e9f68e2c3265de545bb7cc449e22679f8fc42a7f 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -13,6 +13,7 @@
+ ## 2026-12-02 — NPC placements
+ 
+ - Move Dvalin to the adjacent quest area on the matching `prt_fild02` client layout, preserving the original script and events.
++- Correct script and shop placement on the matching Prontera-area layouts. Legacy mercenary administration controls keep their script records and use the internal NPC form.
+ 
+ ## 2026-12-02 — Local LOC and Antigravity integration
+ 
+diff --git a/catalog/npc-placements.tsv b/catalog/npc-placements.tsv
+new file mode 100644
+index 0000000000000000000000000000000000000000..0106589a6feabe9d2da55ecd6a73c0e87bc535c3
+--- /dev/null
++++ b/catalog/npc-placements.tsv
+@@ -0,0 +1,29 @@
++# map	kind	name	old_x	old_y	new_x	new_y	rmap_sha256
++# Coordinates are original rAthena cells. '-' targets are server-only script controls.
++# The restored Izlude positions follow the pinned rAthena renewal layout where possible.
++# Other moves use nearby free cells in the same gameplay area. The church tomb is reached by the quest warp.
++prontera	script	Mercenary Switch#Spear	299	379	-	-	26b1056a1a044ad123ccf8c0a5241564d0ef63afc4a2eea4c03db9f7336d83af
++prt_fild02	script	Dvalin#1	185	270	184	269	c4cb91d0be0475ce7eb3079e0adbf8f0022c684a3c708f8a7f7129ecb8b6ec20
++prt_in	script	Ginedin Rephere#pront	284	168	282	168	e81ce687012a7c8a8f111c355c9cfc7bb5409d1273df52cc8f583c9d2a6b21df
++izlude	script	Mailbox#iz	136	94	135	94	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Mercenary Switch#Sword	245	250	-	-	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Airship Staff#izlude	206	55	202	75	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Sailor#izlude	201	181	197	205	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Bonne#izlude	55	74	71	92	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Charfri#izlude	135	78	172	215	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Dega#izlude	150	118	85	103	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Red#izlude	56	126	57	159	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Cebalis#izlude	58	126	55	159	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Honeymoon Helper#Izlude	171	185	180	224	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Magazine Dealer Kenny#iz	171	127	169	139	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Bullet Dealer Tony#iz	171	133	170	138	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Mercenary Manager#Sword	47	139	47	170	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Promotional Staff#iz	99	136	102	171	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Edgar#izlude	182	186	179	219	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	script	Scamp#iz	186	57	172	73	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++izlude	shop	Pet Groomer	164	138	165	138	3de48506805db500c3667e2b02e8db2c829a2e9449eb610809ee70d0db7ab684
++prt_church	script	Bishop#w	100	128	100	123	d81fb06b6459898b6bdfd26bb5855a449ce91198b90f7e7392ca6d4beb7e26e5
++prt_church	script	#prince1	19	111	19	109	d81fb06b6459898b6bdfd26bb5855a449ce91198b90f7e7392ca6d4beb7e26e5
++prt_church	script	#prince2	21	111	21	109	d81fb06b6459898b6bdfd26bb5855a449ce91198b90f7e7392ca6d4beb7e26e5
++prt_church	script	#prince3	24	111	24	109	d81fb06b6459898b6bdfd26bb5855a449ce91198b90f7e7392ca6d4beb7e26e5
++prt_castle	script	Man in Anguish	164	32	164	29	90e37ef57bcedb2b6c7110bfa828e3fdaafe523f5684102f94ef05561e37a59d
+diff --git a/engine/test_content.c b/engine/test_content.c
+index 61ca4cfb2ea6bace8c40a30227d903593730f053..3877bb3a1a21fc1b645b165977d6060bdcecf80f 100644
+--- a/engine/test_content.c
++++ b/engine/test_content.c
+@@ -192,6 +192,20 @@ static void start_and_assets(void) {
+                 want("icon", path);
+             }
+         }
++        /* Legacy candidates can retain administrative switches as internal event records.
++         * The current compiler omits them. Neither form should expose a playable NPC. */
++        const char *switch_name = strcmp(m.map.name, "prontera") == 0 ? "Mercenary Switch#Spear" :
++                                  strcmp(m.map.name, "izlude") == 0 ? "Mercenary Switch#Sword" : NULL;
++        if (switch_name) {
++            int idx = ro_vm_npc_find(m.vm, switch_name);
++            const RoScriptNpc *script = idx < 0 ? NULL : ro_vm_npc(m.vm, idx);
++            int public_switch = 0;
++            for (int i = 0; i < m.map.n_npcs; i++)
++                if (strcmp(m.map.npcs[i].name, "Mercenary Switch") == 0) public_switch = 1;
++            CHECK(!public_switch && (!script || (!script->sprite && !script->xs && !script->ys &&
++                                                 script->on_touch == UINT32_MAX)),
++                  "A01 assets: %s mercenary control cannot be activated by the player", m.map.name);
++        }
+         ro_world_free(&m);
+     }
+ 
+diff --git a/tools/ro_npc_placements.py b/tools/ro_npc_placements.py
+index bc4ca50a0a81883a7011c36a47f0e597b223493e..c32a62ac23a3fba66f45ab9772f1663491ec7e55 100644
+--- a/tools/ro_npc_placements.py
++++ b/tools/ro_npc_placements.py
+@@ -7,47 +7,39 @@ import struct
+ import tempfile
+ from pathlib import Path
+ 
+-from region_gate import read_rmap
++from region_gate import NPC_HEAD, SPAWN_SIZE, WARP, read_rinfo, read_rmap
+ 
+-MAP_NAME = "prt_fild02"
+-EXPECTED_SHA = "c4cb91d0be0475ce7eb3079e0adbf8f0022c684a3c708f8a7f7129ecb8b6ec20"
+-OLD_X, OLD_ROW = 185, 129
+-NEW_X, NEW_ROW = 184, 130
+-NAME = b"Dvalin#1"
+ RECORD = struct.Struct("<HHBHHHHIII")
+-
+-
+-def main():
+-    ap = argparse.ArgumentParser()
+-    ap.add_argument("--maps-dir", type=Path, required=True)
+-    args = ap.parse_args()
+-
+-    map_path = args.maps_dir / f"{MAP_NAME}.rmap"
+-    if not map_path.exists():
+-        print(f"Skipped: {map_path} not found")
+-        return
+-
+-    sha = hashlib.sha256(map_path.read_bytes()).hexdigest()
+-    if sha != EXPECTED_SHA:
+-        print(f"Skipped: SHA-256 mismatch for {map_path}")
+-        return
+-
+-    w, h, walk = read_rmap(map_path)
+-    if not (0 <= NEW_X < w and 0 <= NEW_ROW < h and walk[NEW_ROW * w + NEW_X]):
+-        raise ValueError(f"{map_path}: Dvalin destination is blocked or out of bounds")
+-
+-    rnpc_path = args.maps_dir / f"{MAP_NAME}.rnpc"
+-    if not rnpc_path.exists():
+-        print(f"Skipped: {rnpc_path} not found")
+-        return
+-
+-    raw = bytearray(rnpc_path.read_bytes())
++TSV_PATH = Path(__file__).resolve().parent.parent / "catalog" / "npc-placements.tsv"
++
++
++def load_rules(path):
++    rules = {}
++    for line in path.read_text().splitlines():
++        if not line or line.startswith("#"):
++            continue
++        map_name, kind, name, ox, oy, nx, ny, sha = line.split("\t")
++        if kind not in {"script", "shop"}:
++            raise ValueError(f"{path}: unknown placement layer {kind}")
++        target = None if (nx, ny) == ("-", "-") else (int(nx), int(ny))
++        if target is None and kind != "script":
++            raise ValueError(f"{path}: cannot hide a shop")
++        key = (name.encode("ascii"), int(ox), int(oy))
++        expected, by_layer = rules.setdefault(map_name, (sha, {"script": {}, "shop": {}}))
++        if expected != sha or key in by_layer[kind]:
++            raise ValueError(f"{path}: conflicting rule for {map_name}/{name}")
++        by_layer[kind][key] = target
++    return rules
++
++
++def script_records(path):
++    raw = bytearray(path.read_bytes())
+     if len(raw) < 8 or raw[0:4] != b"RNPC":
+-        raise ValueError(f"{rnpc_path}: invalid RNPC header")
++        raise ValueError(f"{path}: invalid RNPC header")
+ 
+     version, n_str = struct.unpack_from("<HH", raw, 4)
+     if version != 1:
+-        raise ValueError(f"{rnpc_path}: unsupported RNPC version {version}")
++        raise ValueError(f"{path}: unsupported RNPC version {version}")
+ 
+     pos = 8
+     strings = []
+@@ -72,31 +64,107 @@ def main():
+     if pos + count * RECORD.size != len(raw):
+         raise struct.error("record table size mismatch")
+ 
+-    updated = 0
+-    for i in range(count):
+-        off = pos + i * RECORD.size
+-        x, row, _, name_idx, sprite_idx, tx, ty, _, _, touch = RECORD.unpack_from(raw, off)
+-        if name_idx >= n_str or (sprite_idx != 0xFFFF and sprite_idx >= n_str):
+-            raise ValueError(f"{rnpc_path}: NPC {i} has an invalid string index")
+-        if (x, row) == (OLD_X, OLD_ROW) and strings[name_idx] == NAME:
+-            if updated or sprite_idx == 0xFFFF or tx or ty or touch != 0xFFFFFFFF:
+-                raise ValueError(f"{rnpc_path}: unexpected Dvalin record at its old position")
+-            struct.pack_into("<HH", raw, off, NEW_X, NEW_ROW)
+-            updated += 1
+-
+-    if updated:
+-        with tempfile.NamedTemporaryFile(dir=rnpc_path.parent, delete=False) as tmp:
+-            tmp_path = Path(tmp.name)
+-            try:
+-                tmp.write(raw)
+-                tmp.flush()
+-                tmp_path.chmod(rnpc_path.stat().st_mode & 0o777)
+-                os.replace(tmp_path, rnpc_path)
+-            finally:
+-                tmp_path.unlink(missing_ok=True)
+-        print(f"Updated {updated} record(s)")
++    return raw, strings, pos, count
++
++
++def shop_records(raw):
++    pos = 20
++    n_spawn = struct.unpack_from("<H", raw, pos)[0]
++    pos += 2 + SPAWN_SIZE * n_spawn
++    n_warp = struct.unpack_from("<H", raw, pos)[0]
++    pos += 2 + WARP.size * n_warp
++    n_npc = struct.unpack_from("<H", raw, pos)[0]
++    pos += 2
++    for _ in range(n_npc):
++        x, row = struct.unpack_from("<HH", raw, pos)
++        name = bytes(raw[pos + 5:pos + 29]).split(b"\x00", 1)[0]
++        n_shop = raw[pos + NPC_HEAD]
++        if n_shop > 0:
++            yield pos, name, x, row
++        pos += NPC_HEAD + 1 + 2 * n_shop
++
++
++def staged_placements(path, rules, grid, warps):
++    width, height, walk = grid
++    if path.suffix == ".rnpc":
++        raw, strings, pos, count = script_records(path)
++        records = []
++        for i in range(count):
++            off = pos + i * RECORD.size
++            x, row, _, name, sprite, tx, ty, _, _, touch = RECORD.unpack_from(raw, off)
++            if name >= len(strings) or (sprite != 0xFFFF and sprite >= len(strings)):
++                raise ValueError(f"{path}: invalid string index in record {i}")
++            if (strings[name], x, height - 1 - row) in rules and (tx or ty or touch != 0xFFFFFFFF):
++                raise ValueError(f"{path}: record {i} has a touch trigger")
++            records.append((off, strings[name], x, row, sprite == 0xFFFF))
+     else:
+-        print("No matching record found")
++        raw = bytearray(path.read_bytes())
++        records = [(off, name, x, row, False) for off, name, x, row in shop_records(raw)]
++
++    touched = set()
++    updated = 0
++    for off, name, x, row, invisible in records:
++        key = (name, x, height - 1 - row)
++        if key not in rules:
++            continue
++        if key in touched:
++            raise ValueError(f"{path}: duplicate matching records for {name!r}")
++        touched.add(key)
++        target = rules[key]
++        if target is None:
++            if invisible:
++                continue
++            # Keep the original event record and suppress player interaction with the server control.
++            struct.pack_into("<H", raw, off + 7, 0xFFFF)
++        else:
++            nx, ny = target
++            nr = height - 1 - ny
++            if (invisible or not (0 <= nx < width and 0 <= nr < height and walk[nr * width + nx])
++                    or any(abs(v["x"] - nx) <= v["xs"] and abs(v["y"] - nr) <= v["ys"] for v in warps)):
++                raise ValueError(f"{path}: invalid destination {target} for {name!r}")
++            struct.pack_into("<HH", raw, off, nx, nr)
++        updated += 1
++    return raw, updated
++
++
++def atomic_write(path, raw):
++    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
++        tmp_path = Path(tmp.name)
++        try:
++            tmp.write(raw)
++            tmp.flush()
++            tmp_path.chmod(path.stat().st_mode & 0o777)
++            os.replace(tmp_path, path)
++        finally:
++            tmp_path.unlink(missing_ok=True)
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__)
++    ap.add_argument("--maps-dir", type=Path, required=True)
++    args = ap.parse_args()
++
++    replacements = []
++    for name, (expected, by_layer) in load_rules(TSV_PATH).items():
++        map_path = args.maps_dir / f"{name}.rmap"
++        if not map_path.is_file():
++            continue
++        if hashlib.sha256(map_path.read_bytes()).hexdigest() != expected:
++            print(f"Skipped: SHA-256 mismatch for {map_path}")
++            continue
++        grid = read_rmap(map_path)
++        rinfo = map_path.with_suffix(".rinfo")
++        warps = read_rinfo(rinfo)["warps"] if rinfo.is_file() else []
++        for kind, path in (("script", map_path.with_suffix(".rnpc")), ("shop", rinfo)):
++            if by_layer[kind] and path.is_file():
++                raw, updated = staged_placements(path, by_layer[kind], grid, warps)
++                if updated:
++                    replacements.append((path, raw, updated))
++
++    for path, raw, n in replacements:
++        atomic_write(path, raw)
++        print(f"Updated {n} record(s) in {path.name}")
++    print(f"Total updated: {sum(n for _, _, n in replacements)}")
+ 
+ 
+ if __name__ == "__main__":
