@@ -3,10 +3,10 @@
 - **Issue:** [#237](https://github.com/YoshKoz/ro-miyoo/issues/237)
 - **Ownership:** pi
 - **Branch:** `agent/pi/assets-only-policy`
-- **Status:** in progress
+- **Status:** ready for review
 - **Source commit:** `e0a8ab50c0a31b7ccafad8789e45d252b16a20da`
-- **Required asset set:** not applicable; no local assets are modified
-- **Claim expiry:** 2026-12-03 18:00 Europe/Amsterdam
+- **Implementation commit:** `c607e3b335d97b2e520e8b0a79f0ec3c66514d7c`
+- **Required asset set:** not applicable; no local assets were modified
 
 ## Goal
 
@@ -28,31 +28,19 @@ Establish that RO-Miyoo distributes software and tooling only. Users independent
 
 ## Decision recorded
 
-The owner explicitly treats the six existing `docs/media/` gameplay screenshots
-as documentation illustrations, not game-data packages. Keep them; do not
-include them in the game release ZIP.
+The owner explicitly treats the six existing `docs/media/` gameplay screenshots as
+documentation illustrations, not game-data packages. Keep them; do not include
+them in the game release ZIP.
 
-## Verification
+## Verification results
 
-- `python3 -m py_compile` on changed Python files
-- `python3 tools/test_asset_storage.py`
-- `python3 tools/test_doc_policy.py`
-- `python3 tools/test_release_guard.py`
-- `python3 tools/check_asset_storage.py`
-- `python3 tools/check_doc_policy.py`
-- `bash -n tools/release.sh tools/ro_assets.sh`
-- `git diff --check`
-
-## Results
-
-- PASS: ruff, pyright, Python compile checks, asset-storage,
-  documentation-policy and release-guard tests, both policy checkers, shell
-  syntax checks and git diff --check.
-- BLOCKED: bash build.sh test; GCC lacks standard C headers (stdint.h, stdio.h,
-  limits.h). CC=clang reaches linking but cannot find m.lib under the installed
-  Windows/MSVC target.
-- NOT RUN: ShellCheck is not installed; bash -n passed for the changed shell
-  scripts.
+- PASS: ruff, pyright, Python compile checks, asset-storage, documentation-policy
+  and release-guard tests, both policy checkers, shell syntax checks and
+  `git diff --check`.
+- BLOCKED: `bash build.sh test`; GCC lacks standard C headers (`stdint.h`,
+  `stdio.h`, `limits.h`). `CC=clang` reaches linking but cannot find `m.lib` under
+  the installed Windows/MSVC target.
+- NOT RUN: ShellCheck is not installed; `bash -n` passed for changed shell scripts.
 
 ## Non-goals / safety
 

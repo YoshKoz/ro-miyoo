@@ -1,8 +1,0 @@
-{
-  "agent": "pi",
-  "task": "asset-only-policy",
-  "issue": 237,
-  "branch": "agent/pi/assets-only-policy",
-  "status": "in_progress",
-  "source_commit": "e0a8ab50c0a31b7ccafad8789e45d252b16a20da"
-}
