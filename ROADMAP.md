@@ -9,9 +9,14 @@ build. Progress against the whole game is drawn in [docs/media/progress.svg](doc
 ## Current private-development status
 
 The project is a private development environment; a public release is **not
-planned**. W9 and N4 below are retained as roadmap history/backlog context, not
-current delivery targets. See [AGENTS.md](AGENTS.md) for policy and
-[docs/asset-workflow.md](docs/asset-workflow.md) for asset handling.
+planned**. RO-Miyoo distributes software and tooling only; users independently
+provide their own legally obtained game assets. Copyrighted game data is never
+included in the repository or public releases. The six gameplay captures under
+`docs/media/` are documentation illustrations, not asset packages, and are not
+included in the game release ZIP. W9 and N4 below are retained as roadmap
+history/backlog context, not current delivery targets. See
+[AGENTS.md](AGENTS.md) for policy and
+[docs/asset-workflow.md](docs/asset-workflow.md) for local asset handling.
 
 The local workspace contains three converted-map candidates (14 maps, 14 maps,
 and 25 maps). Their overlapping output hashes differ, so none is currently an
@@ -56,7 +61,7 @@ cannot drift from the build. Catalogue counts exclude guild, PvP and arena maps,
 
 | Step | What | Done when | Status |
 |---|---|---|---|
-| W1 | Data pipeline: convert your own `data.grf`, world catalogue, asset gate, release guard | P1, P2 and P5 below | done |
+| W1 | Data pipeline: convert a user's legally obtained `data.grf` locally, world catalogue, asset gate, release guard | P1, P2 and P5 below | done |
 | W2 ([#160](https://github.com/YoshKoz/ro-miyoo/issues/160)) | Full-world device budget: load one map at a time, measure RAM, load time and storage | every map loads on the Miyoo inside the budget below | open |
 | W3 ([#161](https://github.com/YoshKoz/ro-miyoo/issues/161)) | All 526 maps convert, load and link by warp | `mapcheck` and `region_gate` pass for the whole catalogue against one candidate asset set | **open** — coverage unverified; candidate sets differ |
 | W4 ([#162](https://github.com/YoshKoz/ro-miyoo/issues/162)) | All monsters: 516 species, spawns, boss and MVP behaviour | every catalogue spawn line runs | 57 of 516 species, 175 of 3,837 spawn lines |
@@ -86,11 +91,11 @@ The client-data plan and the near-term work in front of it.
 
 | Phase | What | Status |
 |---|---|---|
-| P1 | Convert your own `data.grf` locally (`RO_DATA=... ./build.sh all`) | done |
+| P1 | Convert a user's own legally obtained `data.grf` locally (`RO_DATA=... ./build.sh all`) | done |
 | P2 | World catalogue (`tools/ro_world.py`, `tools/mapcheck.py`): 578 maps with content, 3,120 warps, 186 shops | done |
 | P3 | Measure RAM and map-load time on the Miyoo as maps are added ([#132](https://github.com/YoshKoz/ro-miyoo/issues/132)) | open |
 | P4 | Region gate (`tools/region_gate.py`) and a 20-warp device soak (`tools/devtest.py warps`) | tools done, device run open |
-| P5 | Release guard: no client data in a published ZIP | done |
+| P5 | Release guard: software-only package contains no client data | done |
 
 | Step | What | Status |
 |---|---|---|

@@ -2,10 +2,11 @@
 
 <p align="center"><strong>Offline Ragnarok Online for the Miyoo Mini Plus</strong><br>Pre-renewal · Single player, co-op in progress · Onion OS</p>
 
-**Private development environment. A public release is not currently planned.**
-Keep the GitHub repository private; any public distribution requires a separate
-explicit owner decision. See [AGENTS.md](AGENTS.md) and the
-[asset workflow](docs/asset-workflow.md).
+**Software and tooling only. Users independently provide their own legally obtained game assets.**
+Copyrighted game data is never included in this repository or public releases.
+This remains a private development environment; a public release is not
+currently planned. See [AGENTS.md](AGENTS.md) and the
+[local asset workflow](docs/asset-workflow.md).
 
 An offline port of pre-renewal **Ragnarok Online** for the Miyoo Mini Plus running Onion. It is a C99 engine with a
 software renderer (640×480 RGB565, no game server, no OpenGL). The goal is the whole pre-renewal game across all 39
@@ -37,8 +38,9 @@ Build and test from a clean checkout:
 bash build.sh test
 ```
 
-Real client assets are local inputs and must match the accepted asset set before
-map-dependent work. Start with
+Users independently provide their own legally obtained client assets.
+Original and derived game data stay local and outside Git; the asset lock stores
+provenance metadata and hashes only. Start with
 [the environment guide](docs/development-environment.md) and
 [asset lock](config/assets.lock.json). The current lock is **BLOCKED** because
 the local converted-map copies differ; do not convert, replace or stage them
@@ -109,9 +111,10 @@ supported, and a join starts a fresh world at the host's map spawn (characters c
 ## Source and rights
 
 Engine code is **GNU GPL v3.0** because game rules and formulas derive in part from rAthena; see [LICENSE](LICENSE) and
-[docs/sources.md](docs/sources.md). Ragnarok artwork, maps, audio and client fonts keep their rights holders' terms; the code
-licence does not cover them. Internal asset use is governed by the project owner's permissions; neither this assumption nor
-the private workflow grants public distribution rights.
+[docs/sources.md](docs/sources.md). The repository distributes software and tooling only; users independently provide their own
+legally obtained client assets. Copyrighted game data is not included in the repository or public releases, and the code licence
+does not grant rights to game artwork, maps, audio or fonts. The gameplay captures in `docs/media/` are documentation
+illustrations only and are not included in the game release ZIP.
 
 ## Contributing
 

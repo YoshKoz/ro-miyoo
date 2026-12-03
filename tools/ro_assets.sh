@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build every converted asset the engine needs from your own data.grf (M2 pipeline). Output: data/conv/.
+# Locally convert user-provided, legally obtained game assets (M2 pipeline). Output stays local in data/conv/.
 #
 #   tools/ro_assets.sh <data.grf> <extract-grf.mjs> <rathena dir> [MAP ...]
 #   (default: prontera prt_fild00..prt_fild09 prt_in izlude izlude_in prt_church prt_castle prt_monk prt_gld

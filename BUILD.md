@@ -177,8 +177,10 @@ Use [the asset policy](AGENTS.md#asset-safety),
 [local-client-inputs.md](docs/local-client-inputs.md), and
 [the machine-readable lock](config/assets.lock.json) for storage, checksums and
 sync. Missing local inputs must be reported explicitly, not as complete test
-success. `data.grf` stays local and outside Git; small approved changes are
-handled under `asset-patches/`, and large accepted sets sync directly.
+success. Users independently provide their own legally obtained game assets.
+Original and derived game data and corrections stay local and outside Git;
+`asset-patches/` is not an allowed storage path. Users may transfer their own
+accepted sets between their own authorized machines outside Git.
 
 ## Reproducible user-local WSL Ubuntu SDK (PKG-034)
 

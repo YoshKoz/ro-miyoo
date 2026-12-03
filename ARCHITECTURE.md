@@ -2,36 +2,39 @@
 
 RO Miyoo is one C99 program. Game rules, drawing, sound and input run in the same process. No server or database is needed while playing.
 
-The PC tools do the expensive asset conversion first. The device then reads the converted maps, sprites and game data from its SD card.
+Users independently provide their own legally obtained game assets. Local PC
+software performs any required extraction and conversion; the device then reads
+the resulting local files from its SD card. RO-Miyoo distributes software and
+tooling only, never copyrighted game data.
 
 ```text
-Original GRF (local, read-only) + pinned rAthena data
+User-provided original GRF (local, read-only) + pinned tools
                  |
-       extraction and conversion
+       local extraction and conversion
                  |
-     versioned generated asset set
-       + reproducible corrections
+  local versioned generated asset set
+       + local reproducible corrections
                  |
-     SHA256 manifest + verification
+   non-payload hash manifest + verification
                  |
-   private sync / local runtime package
+ user-managed local transfer / runtime package
                  |
        input -> state -> picture
 ```
 
 The four asset classes remain distinct:
 
-1. **Original source:** the owner's `data.grf`; local, unchanged and outside Git.
-2. **Generated assets:** extracted and converted files. Large accepted sets sync
-   directly between authorized machines; unchanged outputs are local caches.
-3. **Corrections:** preserve as a reproducible patch when possible; only small,
-   approved files may be tracked under `asset-patches/`.
-4. **Runtime assets:** a verified copy staged for the local app/device. It is
+1. **Original source:** the user's `data.grf`; local, unchanged and outside Git.
+2. **Generated assets:** extracted and converted files. Users may transfer
+   their own accepted sets between their own authorized machines outside Git.
+3. **Corrections:** preserve reproducible patches locally; never track them in
+   Git, including under `asset-patches/`.
+4. **Runtime assets:** a verified local copy staged for the app/device. It is
    derived from one accepted asset-set ID, never an unlabelled mixture.
 
-The current inventory has conflicting converted copies and no accepted set.
-See [the lock](config/assets.lock.json); it must report `BLOCKED` until a
-version is selected and verified.
+The current inventory has conflicting converted copies and no selected local
+set. See [the lock](config/assets.lock.json); it remains `BLOCKED` until a
+version is selected and verified locally.
 
 ## Where to look
 

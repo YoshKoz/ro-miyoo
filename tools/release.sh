@@ -8,7 +8,8 @@
 # see BUILD.md and toolchain/build-wsl.sh. The release ZIP never carries client data: `build.sh
 # package-release` stages only the engine, the synthetic playtest map and a free font, and
 # tools/release_guard.py refuses the ZIP before anything is tagged if a converted or raw client file got in.
-# Players convert their own data.grf with tools/ro_assets.sh (README: "Your own game data").
+# Users independently provide their own legally obtained data.grf for local conversion;
+# no copyrighted game data is included in the repository or release package.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
