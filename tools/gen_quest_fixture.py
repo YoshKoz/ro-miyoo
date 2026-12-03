@@ -35,6 +35,7 @@ COMMANDS = [
     "setarray", "getarraysize", "callfunc", "getarg", "return", "end", "goto",
     "input", "deletearray", "getequiprefinecost", "getequiparmorlv", "downrefitem",
     "ismounting", "soundeffectall", "basicskillcheck", "getbattleflag", "implode",
+    "close3", "disable_items", "enable_items",
 ]
 
 SCRIPT_CPP = "".join(f'\tBUILDIN_DEF({c},"*"),\n' for c in COMMANDS) + '\tBUILDIN_DEF2(__setr,"set","rv?"),\n'

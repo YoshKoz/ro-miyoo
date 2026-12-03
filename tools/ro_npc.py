@@ -71,6 +71,7 @@ VM_COMMANDS = {
     "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
     "deletearray", "input", "getequiprefinecost", "getequiparmorlv", "downrefitem",
     "ismounting", "soundeffectall", "basicskillcheck", "getbattleflag", "implode",
+    "close3", "disable_items", "enable_items",
 }
 # Handled here, they never reach the VM as a command.
 COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",

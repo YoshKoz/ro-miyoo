@@ -40,7 +40,8 @@ enum {
     C_SC_START, C_SC_END, C_GETITEM2, C_DELITEM2, C_COUNTITEM2, C_ITEMSKILL,
     C_MONSTER, C_KILLMONSTER, C_MOBCOUNT, C_GETLOOK, C_SETLOOK, C_NPCTALK, C_SLEEP2,
     C_DELETEARRAY, C_INPUT, C_GETEQUIPREFINECOST, C_GETEQUIPARMORLV, C_DOWNREFITEM,
-    C_ISMOUNTING, C_SOUNDEFFECTALL, C_BASICSKILLCHECK, C_GETBATTLEFLAG, C_IMPLODE, C_COUNT
+    C_ISMOUNTING, C_SOUNDEFFECTALL, C_BASICSKILLCHECK, C_GETBATTLEFLAG, C_IMPLODE,
+    C_CLOSE3, C_DISABLE_ITEMS, C_ENABLE_ITEMS, C_COUNT
 };
 static const char *const CMD_NAMES[C_COUNT] = {
     "mes", "next", "close", "close2", "select", "prompt", "menu", "warp", "strcharinfo", "countitem", "delitem",
@@ -56,6 +57,7 @@ static const char *const CMD_NAMES[C_COUNT] = {
     "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
     "deletearray", "input", "getequiprefinecost", "getequiparmorlv", "downrefitem",
     "ismounting", "soundeffectall", "basicskillcheck", "getbattleflag", "implode",
+    "close3", "disable_items", "enable_items",
 };
 
 struct RoNpcVm {
@@ -661,7 +663,7 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         vm->state = RO_VM_NEXT;
         vm->wait_kind = c;
         return 0;
-    case C_CLOSE: case C_CLOSE2:
+    case C_CLOSE: case C_CLOSE2: case C_CLOSE3:
         vm->state = RO_VM_CLOSE;
         vm->wait_kind = c;
         return 0;
@@ -1133,6 +1135,8 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         return 1;
     case C_SLEEP2:
         return 1;
+    case C_DISABLE_ITEMS: case C_ENABLE_ITEMS:
+        return 1;
     case C_BASICSKILLCHECK:
         set_int(res, 1); /* pre-renewal basic_skill_check enabled (NV_BASIC reports Lv 9) */
         return 1;
@@ -1482,7 +1486,7 @@ int ro_vm_resume(RoWorld *w, int choice) {
         vm->n_choices = 0;
     } else {
         vm->n_lines = 0;   /* next / close clear the window */
-        if (st == RO_VM_CLOSE && (vm->end_after_close || kind == C_CLOSE)) { finish(w); return RO_VM_IDLE; }
+        if (st == RO_VM_CLOSE && (vm->end_after_close || kind == C_CLOSE || kind == C_CLOSE3)) { finish(w); return RO_VM_IDLE; }
     }
     if (vm->sp >= VM_STACK) { finish(w); return RO_VM_IDLE; }
     vm->stack[vm->sp++] = res;
