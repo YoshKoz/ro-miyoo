@@ -92,6 +92,19 @@ The G14 B09 branch ([#240](https://github.com/YoshKoz/ro-miyoo/pull/240), review
 **72/112** and adds a real-asset `.rnpc` service suite (Kafra, Smile Girl, Vurewell, Hollgrehenn, Swordman guild and Culvert).
 Those numbers enter this table only after review and merge.
 
+### Current integration lanes
+
+| Lane | Scope | State |
+|---|---|---|
+| B01–B07 | Inventory bound, map identifiers, 16-yaw checkpoint, job curves, region fixtures, save inspection, long NPC menus | merged (#226–#232) |
+| B08 | Overlap-safe `copyarray` in the NPC compiler/VM | PR #238, review open |
+| B09 | Pre-renewal service builtins and real `.rnpc` service/quest suite | PR #240, review open; 56/56 real checks on `corrected-25` |
+| B12 | Route refine and quest state across cold reload | PR #239, review open |
+| B13–B14 | Host yaw matrix and monster/asset audit | merged (#235–#236) |
+| B15–B18, B21 | Monsters/AI, extra skills, passives/modifiers, cards/equipment, quest/buff UI | not ported |
+| B19 | Save v11 migration from upstream v10 and local TLV v10 | delivery gate S1, open |
+| B22 | BGM coverage, regional conversion and SFX | not ported; needs legal audio inputs and a split |
+
 ### W ladder: the whole game
 
 | Step | What | Done when | Status |
