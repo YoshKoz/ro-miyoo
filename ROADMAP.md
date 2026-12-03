@@ -79,27 +79,27 @@ players.
 |---|---|---|---|---|
 | Job classes defined and changeable | 39 | 39 | 100% | `engine/ro_jobs.c`, `engine/test_jobs.c` |
 | Active class skills implemented | 64 | 369 | 17.34% | `engine/core.h`, `engine/test_skills.c` |
-| NPC commands used by the 25-map slice | 60 | 112 | 53.57% | `engine/npcvm.c`, `catalog/progress-model.json` |
+| NPC commands used by the 25-map slice | 72 | 112 | 64.29% | `engine/npcvm.c`, `catalog/progress-model.json` |
 | Service chains with host coverage | 10 | 10 | 100% | `engine/test_quests.c`, `engine/test_route.c`, `engine/test_items_systems.c` |
 | Item/system groups with host coverage | 8 | 8 | 100% | equipment, cards, refine, statuses, crafting, pets, storage, shops |
 | Co-op ladder (C1-C3) | 1 | 3 | 33.33% | `engine/test_net.c` (C1); C2/C3 open |
 
-**Engine area: 67.37%.** The NPC command row is a hard census: the 112 command names referenced by the 25 compiled `.rnpc`
+**Engine area: 69.16%.** The NPC command row is a hard census: the 112 command names referenced by the 25 compiled `.rnpc`
 files in the transferred `corrected-25` set, intersected with the engine's `CMD_NAMES`. The service and item rows are
 marker-checked in the host tests, not hand-counted.
 
-The G14 B09 branch ([#240](https://github.com/YoshKoz/ro-miyoo/pull/240), review open) raises NPC command coverage to
-**72/112** and adds a real-asset `.rnpc` service suite (Kafra, Smile Girl, Vurewell, Hollgrehenn, Swordman guild and Culvert).
-Those numbers enter this table only after review and merge.
+G14 B09 ([#240](https://github.com/YoshKoz/ro-miyoo/pull/240), merged in #242) raised NPC command coverage to
+**72/112** and added a real-asset `.rnpc` service suite (Kafra, Smile Girl, Vurewell, Hollgrehenn, Swordman guild and Culvert).
+Those numbers are counted here; 56/56 real checks passed on `corrected-25`.
 
 ### Current integration lanes
 
 | Lane | Scope | State |
 |---|---|---|
 | B01–B07 | Inventory bound, map identifiers, 16-yaw checkpoint, job curves, region fixtures, save inspection, long NPC menus | merged (#226–#232) |
-| B08 | Overlap-safe `copyarray` in the NPC compiler/VM | PR #238, review open |
-| B09 | Pre-renewal service builtins and real `.rnpc` service/quest suite | PR #240, review open; 56/56 real checks on `corrected-25` |
-| B12 | Route refine and quest state across cold reload | PR #239, review open |
+| B08 | Overlap-safe `copyarray` in the NPC compiler/VM | merged (#238, #242) |
+| B09 | Pre-renewal service builtins and real `.rnpc` service/quest suite | merged (#240, #242); 56/56 real checks on `corrected-25` |
+| B12 | Route refine and quest state across cold reload | merged (#239, #242) |
 | B13–B14 | Host yaw matrix and monster/asset audit | merged (#235–#236) |
 | B15–B18, B21 | Monsters/AI, extra skills, passives/modifiers, cards/equipment, quest/buff UI | not ported |
 | B19 | Save v11 migration from upstream v10 and local TLV v10 | delivery gate S1, open |
@@ -113,8 +113,8 @@ Those numbers enter this table only after review and merge.
 | W2 ([#160](https://github.com/YoshKoz/ro-miyoo/issues/160)) | Full-world device budget: load one map at a time, measure RAM, load time and storage | every map loads on the Miyoo inside the budget below | open |
 | W3 ([#161](https://github.com/YoshKoz/ro-miyoo/issues/161)) | All 526 maps convert, load and link by warp | `mapcheck` and `region_gate` pass for the whole catalogue against one accepted asset set | **BLOCKED** — candidate sets differ; verified coverage not established |
 | W4 ([#162](https://github.com/YoshKoz/ro-miyoo/issues/162)) | All monsters: 516 species, spawns, boss and MVP behaviour | every catalogue spawn line runs | 57 of 516 species, 175 of 3,837 spawn lines |
-| W5 ([#163](https://github.com/YoshKoz/ro-miyoo/issues/163)) | NPC scripts run from the catalogue (`tools/ro_npc.py`, `engine/npcvm.c`) | every script NPC on a playable map talks and acts | 367 of 8,615 NPCs on the playable maps; 60 of 112 commands used by the slice; B09 PR #240 raises this to 72/112 and adds real-asset service tests, review pending |
-| W6 ([#164](https://github.com/YoshKoz/ro-miyoo/issues/164)) | Quests can be finished, including job-change and access quests | every quest NPC chain completes in a host test | 174 of 2,777 quests on the playable maps; Culvert Guard plus synthetic hunting/job-change chains complete; B09 PR #240 adds 56 real-asset service/quest checks, review pending |
+| W5 ([#163](https://github.com/YoshKoz/ro-miyoo/issues/163)) | NPC scripts run from the catalogue (`tools/ro_npc.py`, `engine/npcvm.c`) | every script NPC on a playable map talks and acts | 367 of 8,615 NPCs on the playable maps; 72 of 112 commands used by the slice; B09 #240 adds real-asset service tests and 56/56 real checks |
+| W6 ([#164](https://github.com/YoshKoz/ro-miyoo/issues/164)) | Quests can be finished, including job-change and access quests | every quest NPC chain completes in a host test | 174 of 2,777 quests on the playable maps; Culvert Guard plus synthetic hunting/job-change chains complete; B09 #240 adds 56 real-asset service/quest checks |
 | W7 ([#165](https://github.com/YoshKoz/ro-miyoo/issues/165)) | All 39 classes and their skills: first, second and transcendent jobs, Super Novice, Gunslinger, Ninja, Taekwon, Star Gladiator, Soul Linker | job change and every skill tested | 39 of 39 classes; 64 of 369 active skills, all 64 exercised by `engine/test_skills.c` |
 | W8 ([#166](https://github.com/YoshKoz/ro-miyoo/issues/166)) | Items and systems: equipment, cards, refining, status effects, crafting, pets | the item database loads in full | 8 of 8 system groups have host coverage; a full `item_db` load is a conversion run and remains a delivery gate |
 | W9 ([#167](https://github.com/YoshKoz/ro-miyoo/issues/167)) | Full-world release (ZIP without client data) | one verified candidate on the device | **Not planned**; retained as historical backlog |
@@ -126,7 +126,7 @@ These are binary checks that no percentage should hide.
 | Gate | What it proves | Status |
 |---|---|---|
 | A1 | One accepted asset set: lock, provenance, complete manifest, per-map checks | **BLOCKED** — `config/assets.lock.json` records three disagreeing candidates and no accepted set |
-| A2 | Real converted `.rnpc` service suite against that set | **Review pending** — implemented in PR #240; enters the count only after merge |
+| A2 | Real converted `.rnpc` service suite against that set | **PASS** — 56/56 checks in PR #240, merged in #242 |
 | S1 | Save v11 migration from upstream v10 and the local TLV v10 | **Open** — current writer is v10; no migration yet |
 | D1 | Device world budget: RAM, map-load time, storage and swap on the Miyoo | **Open** — last device run predates the 25-map slice (#132) |
 | C3 | Two Miyoo units over WiFi, measured for latency and frame time | **NOT RUN** |
@@ -227,7 +227,7 @@ becomes the next thing to build.
 | #160 W2 full-world device budget | W2 | open: one-map streaming exists and decor PNGs are already 32.3% smaller in RGB565-exact storage; decor cache pressure and a real 48 MB measurement on the device are open |
 | #161 W3 all 526 maps convert, load, link | W3 | **BLOCKED** on an accepted asset set; catalogue connectivity is not conversion |
 | #162 W4 all monsters, spawns, bosses | W4 | 57 of 516 species, 175 of 3,837 spawn lines |
-| #163 W5 NPC scripts from the catalogue | W5 | 367 of 8,615 NPCs on the playable maps; 60 of 112 commands used by the slice; B09 PR #240 adds 12 commands and real-asset service tests, review pending |
+| #163 W5 NPC scripts from the catalogue | W5 | 367 of 8,615 NPCs on the playable maps; 72 of 112 commands used by the slice; B09 PR #240 adds real-asset service tests and 56/56 real checks |
 | #164 W6 quests can be finished | W6 | 174 of 2,777 quests on the playable maps; `test_quests` and `test_job_quests` cover the first chains and the Culvert Guard chain completes; B09 PR #240 adds 56 real-asset service/quest checks, review pending |
 | #165 W7 all 39 classes and their skills | W7 | 39 of 39 classes, 64 of 369 active skills implemented and tested |
 | #166 W8 items and systems | W8 | capacity and systems done: `RO_MAX_ITEM_DEFS` 8192, `RO_MAX_MOB_DEFS` 1024, `engine/test_db_scale.c`; converters, cards, refining, ailments, crafting and pets tested. Loading a real `item_db` end to end is a conversion run |
