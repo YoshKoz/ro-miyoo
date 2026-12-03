@@ -69,6 +69,8 @@ VM_COMMANDS = {
     "mapannounce", "announce", "message", "dispbottom", "viewpoint", "getitemname", "compare",
     "sc_start", "sc_end", "getitem2", "delitem2", "countitem2", "itemskill",
     "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
+    "deletearray", "input", "getequiprefinecost", "getequiparmorlv", "downrefitem",
+    "ismounting", "soundeffectall",
 }
 # Handled here, they never reach the VM as a command.
 COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",
@@ -813,7 +815,52 @@ class Compiler:
             if lv[0] != "var":
                 raise CompileError(f"line {line}: getarraysize needs a variable")
             self.c.op("ARRSIZE", ("H", self.c.s(lv[2])), ("B", lv[1]))
-        elif w in ("set", "setarray", "cleararray", "goto", "end", "return", "jump_zero"):
+        elif w == "deletearray":
+            lv = self.lvalue()
+            if lv[0] != "var":
+                raise CompileError(f"line {line}: deletearray needs a variable")
+            _, scope, name, idx = lv
+            self.c.op("PUSH_INT", ("i", scope))
+            self.c.op("PUSH_STR", ("H", self.c.s(name)))
+            if idx:
+                self.emit_index(idx)
+            else:
+                self.c.op("PUSH_INT", ("i", 0))
+            if self.at(","):
+                self.take()
+                self.expr()
+            else:
+                self.c.op("PUSH_INT", ("i", -1))
+            self.c.op("CMD", ("H", self.c.s("deletearray")), ("B", 4))
+        elif w == "input":
+            lv = self.lvalue()
+            if lv[0] != "var":
+                raise CompileError(f"line {line}: input needs a variable")
+            _, scope, name, idx = lv
+            self.c.op("PUSH_INT", ("i", scope))
+            self.c.op("PUSH_STR", ("H", self.c.s(name)))
+            if idx:
+                self.emit_index(idx)
+            else:
+                self.c.op("PUSH_INT", ("i", 0))
+            self.c.op("PUSH_INT", ("i", 1 if name.endswith("$") else 0))
+            if self.at(","):
+                self.take()
+                self.c.op("PUSH_INT", ("i", 1))
+                self.expr()
+            else:
+                self.c.op("PUSH_INT", ("i", 0))
+                self.c.op("PUSH_INT", ("i", 0))
+            if self.at(","):
+                self.take()
+                self.c.op("PUSH_INT", ("i", 1))
+                self.expr()
+            else:
+                self.c.op("PUSH_INT", ("i", 0))
+                self.c.op("PUSH_INT", ("i", 0))
+            self.c.op("CMD", ("H", self.c.s("input")), ("B", 8))
+        elif w in ("set", "setarray", "cleararray", "goto", "end", "return", "jump_zero",
+                   "input", "deletearray"):
             raise CompileError(f"line {line}: {w} used as a value")
         else:
             n = self.args_until(end)
@@ -1001,6 +1048,8 @@ class Env:
             v = _cint(val, enums)
             if v is not None:
                 res[name] = v
+        res.setdefault("true", 1)
+        res.setdefault("false", 0)
         return res
 
     def _items(self):

@@ -19,6 +19,7 @@ import ro_npc  # noqa: E402
 SCRIPT_CPP = "".join(f"\tBUILDIN_DEF({c},\"*\"),\n" for c in [
     "mes", "next", "close", "close2", "select", "menu", "warp", "strcharinfo", "countitem", "getitem", "setarray",
     "getarraysize", "callfunc", "getarg", "return", "end", "goto", "guildopenstorage", "rand", "enablenpc", "disablenpc",
+    "input", "deletearray", "getequiprefinecost", "getequiparmorlv", "downrefitem", "ismounting", "soundeffectall",
     "checkquest", "setquest", "completequest"]) + "\tBUILDIN_DEF2(__setr,\"set\",\"rv?\"),\n"
 
 CONSTANTS = """\
