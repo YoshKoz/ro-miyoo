@@ -50,4 +50,53 @@ class Cases(unittest.TestCase):
             self.assertIn("5.png missing or size mismatch", p.stderr)
 
 
+class TestSixteenYawCapture(unittest.TestCase):
+    def test_real_capture_schedule_has_sixteen_distinct_yaws(self):
+        """Mock the runner, not the camera count; no game assets or real visual PASS."""
+        import contextlib
+        import io
+        import json
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        import sys
+        import decor_view_matrix as matrix
+
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            assets = root / "assets"
+            (assets / "maps").mkdir(parents=True)
+            (assets / "fonts").mkdir()
+            (assets / "maps/prontera.rmap").write_bytes(b"map")
+            (assets / "fonts/ro_font.ttf").write_bytes(b"font")
+            host, helper = root / "host", root / "helper"
+            host.write_bytes(b"host")
+            helper.write_bytes(b"helper")
+            cases = root / "cases.json"
+            cases.write_text(json.dumps([{"id": "one", "map": "prontera",
+                                         "x": 1, "y": 1, "radius": 1}]))
+            out = root / "new-captures"
+            observed = []
+
+            def fake_run(argv, **kwargs):
+                if "--shot" in argv:
+                    yaw = argv[argv.index("--yaw") + 1]
+                    observed.append(int(yaw))
+                    Path(argv[argv.index("--shot") + 1]).write_bytes(b"ppm")
+                else:
+                    Path(argv[5]).write_bytes(b"save")
+                return SimpleNamespace(returncode=0, stdout=b"", stderr=b"")
+
+            argv = ["decor_view_matrix.py", "--host", str(host), "--helper", str(helper),
+                    "--assets", str(assets), "--cases", str(cases), "--out", str(out)]
+            with patch.object(sys, "argv", argv), patch.object(matrix.subprocess, "run", fake_run):
+                with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    matrix.main()
+            self.assertEqual(observed, list(range(16)))
+            self.assertEqual(json.loads(stdout.getvalue())["frames"], 16)
+            rows = json.loads((out / "executions.json").read_text())
+            self.assertEqual(len(rows), 17)  # 1 fixture + 16 captures
+            self.assertTrue(all(x["exit"] == 0 for x in rows))
+            self.assertEqual(len(list((out / "one").glob("*/frame.ppm"))), 16)
+
+
 if __name__ == "__main__": unittest.main()
