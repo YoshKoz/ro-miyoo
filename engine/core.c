@@ -546,14 +546,23 @@ static uint32_t rd32(const uint8_t *p) {
 }
 
 /* Fixed-size string field: NUL-terminated inside the field and made only of the allowed characters.
- * file_safe: lowercase letters, digits and '_' only (the name ends up in a file path). */
-static int get_name(char *dst, const uint8_t *src, int n, int file_safe) {
+ * mode: NAME_DISPLAY allows printable ASCII, NAME_RESOURCE allows lowercase alnum and underscore,
+ * NAME_MAP allows NAME_RESOURCE plus '-' and '@'. */
+enum {
+    NAME_DISPLAY,
+    NAME_RESOURCE,
+    NAME_MAP
+};
+
+static int get_name(char *dst, const uint8_t *src, int n, int mode) {
     int len = 0;
     while (len < n && src[len]) len++;
     if (len == 0 || len >= n) return 0;
     for (int i = 0; i < len; i++) {
         unsigned c = src[i];
-        int ok = file_safe ? ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_') : (c >= 0x20 && c < 0x7F);
+        int ok = (mode == NAME_DISPLAY) ? (c >= 0x20 && c < 0x7F) :
+                 (mode == NAME_RESOURCE) ? ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_') :
+                 ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '@');
         if (!ok) return 0;
     }
     memcpy(dst, src, (size_t)len);
@@ -586,7 +595,7 @@ int ro_db_parse(const uint8_t *mb, long ml, const uint8_t *ib, long il) {
         const uint8_t *q = ib + 6 + (size_t)i * ITEM_REC;
         RoItemDef *d = &item[i];
         d->id = (int)rd16(q);
-        if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, 0)) { ok = 0; break; }
+        if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, NAME_DISPLAY)) { ok = 0; break; }
         d->type = q[26];
         d->hp_min = (int)rd16(q + 27); d->hp_max = (int)rd16(q + 29);
         d->sp_min = (int)rd16(q + 31); d->sp_max = (int)rd16(q + 33);
@@ -604,7 +613,7 @@ int ro_db_parse(const uint8_t *mb, long ml, const uint8_t *ib, long il) {
         RoMonDef *d = &mon[i];
         memset(d, 0, sizeof *d);
         d->id = (int)rd16(q);
-        if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, 0) || !get_name(d->sprite, q + 26, RO_NAME_LEN, 1)) {
+        if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, NAME_DISPLAY) || !get_name(d->sprite, q + 26, RO_NAME_LEN, NAME_RESOURCE)) {
             ok = 0; break;
         }
         d->level = (int)rd16(q + 50);
@@ -787,7 +796,7 @@ static int parse_rinfo(RoMap *m, const char *path) {
     int ok = len >= 22 && memcmp(b, "RINF", 4) == 0;
     long p = 4;
     if (ok) {
-        if (b[4]) ok = get_name(m->bgm, b + 4, 16, 0);
+        if (b[4]) ok = get_name(m->bgm, b + 4, 16, NAME_DISPLAY);
         p = 20;
     }
     int ns = ok ? (int)rd16(b + p) : 0;
@@ -825,7 +834,7 @@ static int parse_rinfo(RoMap *m, const char *path) {
         RoWarp *wp = &m->warps[m->n_warps];
         wp->x = (int)rd16(b + p); wp->y = (int)rd16(b + p + 2);
         wp->xs = (int)rd16(b + p + 4); wp->ys = (int)rd16(b + p + 6);
-        if (!get_name(wp->dest, b + p + 8, 16, 1)) { ok = 0; break; }
+        if (!get_name(wp->dest, b + p + 8, 16, NAME_MAP)) { ok = 0; break; }
         wp->dx = (int)rd16(b + p + 24); wp->dy = (int)rd16(b + p + 26);
         wp->dy_ra = wp->dy >> 15;                    /* tools/ro_db.py: destination outside the converted set */
         wp->dy &= 0x7FFF;
@@ -846,7 +855,7 @@ static int parse_rinfo(RoMap *m, const char *path) {
         RoNpc *n = &m->npcs[m->n_npcs];
         memset(n, 0, sizeof *n);
         n->x = (int)rd16(b + p); n->y = (int)rd16(b + p + 2); n->dir = b[p + 4] & 7;
-        if (!get_name(n->name, b + p + 5, RO_NAME_LEN, 0) || !get_name(n->sprite, b + p + 29, RO_NAME_LEN, 1) ||
+        if (!get_name(n->name, b + p + 5, RO_NAME_LEN, NAME_DISPLAY) || !get_name(n->sprite, b + p + 29, RO_NAME_LEN, NAME_RESOURCE) ||
             n->x >= m->w || n->y >= m->h) { ok = 0; break; }
         int ns = b[p + 53];
         p += 54;
@@ -2046,14 +2055,13 @@ int ro_inv_count(const RoPlayer *p, int type) {
 }
 
 int ro_inv_add(RoPlayer *p, int type, int n) {
-    if (!ro_item_known(type) || n <= 0) return 0;
+    if (!ro_item_known(type) || n <= 0 || n > RO_MAX_STACK) return 0;
     for (int i = 0; i < RO_MAX_INV; i++)
         if (p->inv[i] == type) {
             if (p->inv_n[i] + n > RO_MAX_STACK) return 0;
             p->inv_n[i] += n;
             return 1;
         }
-    if (n > RO_MAX_STACK) return 0;
     for (int i = 0; i < RO_MAX_INV; i++)
         if (p->inv[i] == ITEM_NONE) { p->inv[i] = type; p->inv_n[i] = n; return 1; }
     return 0;
@@ -5758,7 +5766,7 @@ static float get_f32(Io *io) { uint32_t u = get_u32(io); float v; memcpy(&v, &u,
 static int get_map_name(Io *io, char *dst) {
     uint8_t b[RO_NAME_LEN];
     get_bytes(io, b, RO_NAME_LEN);
-    return io->ok && get_name(dst, b, RO_NAME_LEN, 1);
+    return io->ok && get_name(dst, b, RO_NAME_LEN, NAME_MAP);
 }
 
 static uint32_t clamp_u32(int v) { return v < 0 ? 0u : (uint32_t)v; }

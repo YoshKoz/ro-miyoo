@@ -8,6 +8,7 @@
  *      element/size damage multipliers in combat, and v9 save/reload persistence.
  *   4. Alchemist Pharmacy potion brewing & Blacksmith weapon forging (job checks, materials, elemental stones).
  */
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,6 +55,45 @@ static int attack_damage_once(RoWorld *w, int mon_type) {
     return 5000 - w->mons[0].hp;
 }
 
+static void test_item_boundaries(RoWorld *w) {
+    RoPlayer *p = RO_PL(w);
+    const int invalid[] = { -1, 0, 99999 };
+    int initial_weight = ro_player_weight(p);
+    for (size_t i = 0; i < sizeof invalid / sizeof invalid[0]; i++) {
+        int id = invalid[i];
+        CHECK(!ro_item_known(id) && !ro_inv_add(p, id, 1) && !ro_use_item(w, id),
+              "invalid item ID is neither admitted nor usable");
+    }
+    CHECK(ro_player_weight(p) == initial_weight, "invalid IDs do not change weight");
+
+    const int potions[] = { ITEM_POTION, ITEM_BLUE_POTION };
+    p->hp = p->max_hp;
+    p->sp = p->max_sp;
+    for (size_t i = 0; i < sizeof potions / sizeof potions[0]; i++) {
+        int id = potions[i];
+        CHECK(ro_inv_count(p, id) == 0 && !ro_use_item(w, id),
+              "a potion absent from inventory cannot be used");
+        CHECK(ro_inv_add(p, id, 1) && ro_use_item(w, id), "full HP/SP still consumes a potion");
+        CHECK(p->hp == p->max_hp && p->sp == p->max_sp && ro_inv_count(p, id) == 0,
+              "potion respects both caps and removes the last item");
+        CHECK(!ro_use_item(w, id) && ro_inv_count(p, id) == 0,
+              "using a potion whose slot became empty is harmless");
+    }
+    CHECK(ro_player_weight(p) == initial_weight, "consuming the last potions restores weight");
+
+    RoPlayer inventory = { 0 };
+    CHECK(!ro_inv_add(&inventory, ITEM_POTION, RO_MAX_STACK + 1) &&
+          ro_inv_count(&inventory, ITEM_POTION) == 0, "oversized addition to empty inventory is rejected");
+    CHECK(ro_inv_add(&inventory, ITEM_POTION, RO_MAX_STACK - 1) &&
+          ro_inv_add(&inventory, ITEM_POTION, 1), "existing stack reaches its exact cap");
+    const int capped_weight = ro_item_def(ITEM_POTION)->weight * RO_MAX_STACK;
+    CHECK(ro_player_weight(&inventory) == capped_weight, "weight includes every item in the capped stack");
+    CHECK(!ro_inv_add(&inventory, ITEM_POTION, 1), "capped stack rejects one more item");
+    CHECK(!ro_inv_add(&inventory, ITEM_POTION, INT_MAX), "capped stack rejects INT_MAX without overflow");
+    CHECK(ro_inv_count(&inventory, ITEM_POTION) == RO_MAX_STACK &&
+          ro_player_weight(&inventory) == capped_weight, "rejected additions preserve count and weight");
+}
+
 int main(void) {
     const char *map_path = "items_sys_arena.txt";
     const char *sav_path = "items_sys_test.sav";
@@ -61,6 +101,7 @@ int main(void) {
 
     static RoWorld w;
     CHECK(ro_world_new(&w, map_path) == 1, "arena map loads for item systems test");
+    test_item_boundaries(&w);
     RoPlayer *p = RO_PL(&w);
     p->job_id = RO_JOB_SWORDMAN;
     p->level = 50;
