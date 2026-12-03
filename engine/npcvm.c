@@ -331,6 +331,9 @@ static int var_write(RoNpcVm *vm, int scope, const char *name, int idx, const Va
     if (n && name[n - 1] == '$') {
         char tmp[16];
         set_str(&v->v, as_str(val, tmp, sizeof tmp));
+        /* Permanent string variables are serialized with a u8 length in save versions 9 and 10 (max 255 bytes). */
+        if ((scope == RO_VS_CHAR || scope == RO_VS_ACCOUNT || scope == RO_VS_GLOBAL) && strlen(v->v.str) > 255)
+            v->v.str[255] = 0;
     } else {
         set_int(&v->v, as_int(val));
     }
@@ -371,7 +374,7 @@ int ro_vm_perm_set(RoNpcVm *vm, int scope, const char *name, int idx, int ival, 
     if (!vm || !is_perm(scope) || n == 0 || n >= VM_NAME || idx < 0) return 0;
     for (size_t k = 0; k < n; k++)
         if (name[k] <= ' ' || name[k] > '~') return 0;
-    if ((name[n - 1] == '$') != (str != NULL) || (str && strlen(str) >= RO_VM_STR)) return 0;
+    if ((name[n - 1] == '$') != (str != NULL) || (str && strlen(str) >= 256)) return 0;
     Val v;
     if (str) set_str(&v, str); else set_int(&v, ival);
     int saved_fp = vm->fp, saved_talker = vm->talker;   /* permanent scopes have owner 0 whatever the run state */

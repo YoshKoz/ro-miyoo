@@ -678,13 +678,20 @@ static void draw_talk(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     if (st == RO_VM_NEXT) ro_draw_text(r, "A next", x + PW - 70, y + h - 20, 40, 52, 80);
     else if (st == RO_VM_CLOSE) ro_draw_text(r, "A close", x + PW - 76, y + h - 20, 40, 52, 80);
     if (st == RO_VM_MENU && n > 0) {
-        int mh = 34 + n * ROW_H, my = y - mh - 6;
+        int max_rows = (y - 44) / ROW_H;
+        if (max_rows < 3) max_rows = 3;
+        int vis_n = n < max_rows ? n : max_rows;
+        int top = 0;
+        if (ui->sel >= vis_n) top = ui->sel - vis_n + 1;
+        if (top + vis_n > n) top = n - vis_n;
+        int mh = 34 + vis_n * ROW_H, my = y - mh - 6;
         if (my < 4) my = 4;
         ro_draw_panel(r, x + 60, my, PW - 120, mh, "Choose");
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < vis_n; i++) {
+            int ci = top + i;
             int ry = my + 26 + i * ROW_H;
-            if (i == ui->sel) ro_draw_rect(r, x + 68, ry, PW - 136, ROW_H - 2, 160, 190, 230, 24);
-            draw_talk_line(r, ro_vm_choice(vm, i), x + 76, ry + 6);
+            if (ci == ui->sel) ro_draw_rect(r, x + 68, ry, PW - 136, ROW_H - 2, 160, 190, 230, 24);
+            draw_talk_line(r, ro_vm_choice(vm, ci), x + 76, ry + 6);
         }
     }
 }

@@ -31,9 +31,9 @@ enum { RO_VM_IDLE = 0, RO_VM_NEXT, RO_VM_CLOSE, RO_VM_MENU };
 /* Which entry point to start. */
 enum { RO_EV_CLICK = 0, RO_EV_INIT, RO_EV_TOUCH };
 
-#define RO_VM_STR 128          /* longest string value, including the terminator */
+#define RO_VM_STR 384          /* longest string value, including the terminator (rAthena select() menus exceed 128 B) */
 #define RO_VM_LINES 12         /* dialog lines kept; older ones scroll out */
-#define RO_VM_CHOICES 16
+#define RO_VM_CHOICES 24
 #define RO_VM_STEPS 200000     /* instructions one run may take before it is stopped as a runaway loop */
 
 typedef struct {

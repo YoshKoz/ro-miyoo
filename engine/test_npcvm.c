@@ -189,6 +189,43 @@ int main(int argc, char **argv) {
     CHECK(ro_vm_load_mem(vm, bad, sizeof bad) == 0 && ro_vm_npc_count(vm) == 0, "a truncated program is rejected");
     ro_vm_free(vm);
 
+    /* N01 regression: menu loops whose branch wait count equals choice count (like Bartender#pront)
+     * must terminate when choices cycle per menu prompt, while a real infinite loop still triggers stuck. */
+    {
+        CHECK(ro_world_goto(&w, "loopmap", 5, 5) == 1 && ro_vm_npc_count(w.vm) == 3,
+              "loopmap loads with BartenderLoop, InfiniteLoop and LongGuideMenu");
+        /* BartenderLoop: cycling by menu prompt hits Opt1 -> Opt2 -> Cancel and terminates cleanly */
+        ro_vm_start(&w, 0, RO_EV_CLICK);
+        int waits = 0, menus = 0;
+        while (ro_vm_state(w.vm) != RO_VM_IDLE && waits < 60) {
+            int c = ro_vm_choices(w.vm);
+            ro_vm_resume(&w, c > 0 ? 1 + (menus++) % c : 0);
+            waits++;
+        }
+        CHECK(ro_vm_state(w.vm) == RO_VM_IDLE && menus == 3,
+              "BartenderLoop terminates cleanly after cycling 3 menu choices (no modulo resonance)");
+        /* InfiniteLoop: genuine no-exit menu loop is still caught as stuck */
+        ro_vm_start(&w, 1, RO_EV_CLICK);
+        waits = 0; menus = 0;
+        while (ro_vm_state(w.vm) != RO_VM_IDLE && waits < 60) {
+            int c = ro_vm_choices(w.vm);
+            ro_vm_resume(&w, c > 0 ? 1 + (menus++) % c : 0);
+            waits++;
+        }
+        CHECK(ro_vm_state(w.vm) != RO_VM_IDLE, "genuine infinite menu loop is still detected as stuck");
+        ro_vm_abort(w.vm);
+        /* LongGuideMenu: >128-byte select() string keeps choice 13 ("Cancel") intact without soft-lock */
+        ro_vm_start(&w, 2, RO_EV_CLICK);
+        CHECK(ro_vm_state(w.vm) == RO_VM_MENU && ro_vm_choices(w.vm) == 13 &&
+              strcmp(ro_vm_choice(w.vm, 12), "Cancel") == 0,
+              "LongGuideMenu preserves all 13 choices in >128-byte select() string");
+        ro_vm_resume(&w, 13);
+        CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && line_is(&w, 0, "Bye."),
+              "LongGuideMenu choice 13 exits the loop cleanly");
+        ro_vm_resume(&w, 0);
+        CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "LongGuideMenu returns to idle after close");
+    }
+
     ro_world_free(&w);
     printf("%d/%d npcvm checks passed\n", checks - fails, checks);
     return fails ? 1 : 0;
