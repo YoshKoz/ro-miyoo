@@ -34,7 +34,7 @@ COMMANDS = [
     "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
     "setarray", "getarraysize", "callfunc", "getarg", "return", "end", "goto",
     "input", "deletearray", "getequiprefinecost", "getequiparmorlv", "downrefitem",
-    "ismounting", "soundeffectall",
+    "ismounting", "soundeffectall", "basicskillcheck", "getbattleflag", "implode",
 ]
 
 SCRIPT_CPP = "".join(f'\tBUILDIN_DEF({c},"*"),\n' for c in COMMANDS) + '\tBUILDIN_DEF2(__setr,"set","rv?"),\n'

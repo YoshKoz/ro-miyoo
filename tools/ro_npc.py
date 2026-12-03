@@ -70,7 +70,7 @@ VM_COMMANDS = {
     "sc_start", "sc_end", "getitem2", "delitem2", "countitem2", "itemskill",
     "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
     "deletearray", "input", "getequiprefinecost", "getequiparmorlv", "downrefitem",
-    "ismounting", "soundeffectall",
+    "ismounting", "soundeffectall", "basicskillcheck", "getbattleflag", "implode",
 }
 # Handled here, they never reach the VM as a command.
 COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",
@@ -859,6 +859,19 @@ class Compiler:
                 self.c.op("PUSH_INT", ("i", 0))
                 self.c.op("PUSH_INT", ("i", 0))
             self.c.op("CMD", ("H", self.c.s("input")), ("B", 8))
+        elif w == "implode":
+            lv = self.lvalue()
+            if lv[0] != "var":
+                raise CompileError(f"line {line}: implode needs an array variable")
+            _, scope, name, _ = lv
+            self.c.op("PUSH_INT", ("i", scope))
+            self.c.op("PUSH_STR", ("H", self.c.s(name)))
+            if self.at(","):
+                self.take()
+                self.expr()
+            else:
+                self.c.op("PUSH_STR", ("H", self.c.s("")))
+            self.c.op("CMD", ("H", self.c.s("implode")), ("B", 3))
         elif w in ("set", "setarray", "cleararray", "goto", "end", "return", "jump_zero",
                    "input", "deletearray"):
             raise CompileError(f"line {line}: {w} used as a value")

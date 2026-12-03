@@ -40,7 +40,7 @@ enum {
     C_SC_START, C_SC_END, C_GETITEM2, C_DELITEM2, C_COUNTITEM2, C_ITEMSKILL,
     C_MONSTER, C_KILLMONSTER, C_MOBCOUNT, C_GETLOOK, C_SETLOOK, C_NPCTALK, C_SLEEP2,
     C_DELETEARRAY, C_INPUT, C_GETEQUIPREFINECOST, C_GETEQUIPARMORLV, C_DOWNREFITEM,
-    C_ISMOUNTING, C_SOUNDEFFECTALL, C_COUNT
+    C_ISMOUNTING, C_SOUNDEFFECTALL, C_BASICSKILLCHECK, C_GETBATTLEFLAG, C_IMPLODE, C_COUNT
 };
 static const char *const CMD_NAMES[C_COUNT] = {
     "mes", "next", "close", "close2", "select", "prompt", "menu", "warp", "strcharinfo", "countitem", "delitem",
@@ -55,7 +55,7 @@ static const char *const CMD_NAMES[C_COUNT] = {
     "sc_start", "sc_end", "getitem2", "delitem2", "countitem2", "itemskill",
     "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
     "deletearray", "input", "getequiprefinecost", "getequiparmorlv", "downrefitem",
-    "ismounting", "soundeffectall",
+    "ismounting", "soundeffectall", "basicskillcheck", "getbattleflag", "implode",
 };
 
 struct RoNpcVm {
@@ -533,6 +533,38 @@ static void delete_array_elems(RoNpcVm *vm, int scope, const char *name, int sta
         vm->vars[k++] = v;
     }
     vm->n_vars = k;
+}
+
+static void implode_array(RoNpcVm *vm, int scope, const char *name, const char *sep, Val *res) {
+    int owner = owner_of(vm, scope);
+    int max_idx = -1;
+    for (int i = 0; i < vm->n_vars; i++) {
+        const Var *v = &vm->vars[i];
+        if (v->scope == scope && v->owner == owner && strcmp(v->name, name) == 0 && v->idx > max_idx)
+            max_idx = v->idx;
+    }
+    char out[RO_VM_STR];
+    size_t pos = 0;
+    size_t slen = strlen(sep);
+    out[0] = 0;
+    for (int ix = 0; ix <= max_idx; ix++) {
+        if (ix > 0 && slen > 0 && pos + slen < sizeof out) {
+            memcpy(out + pos, sep, slen);
+            pos += slen;
+        }
+        Val elem;
+        var_read(vm, scope, name, ix, &elem);
+        char tmp[16];
+        const char *es = as_str(&elem, tmp, sizeof tmp);
+        size_t el = strlen(es);
+        if (pos + el >= sizeof out) el = sizeof out - 1 - pos;
+        if (el > 0) {
+            memcpy(out + pos, es, el);
+            pos += el;
+        }
+    }
+    out[pos] = 0;
+    set_str(res, out);
 }
 
 /* input() as a controller-friendly pick list: common values plus Cancel, no keyboard required. */
@@ -1101,6 +1133,46 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         return 1;
     case C_SLEEP2:
         return 1;
+    case C_BASICSKILLCHECK:
+        set_int(res, 1); /* pre-renewal basic_skill_check enabled (NV_BASIC reports Lv 9) */
+        return 1;
+    case C_GETBATTLEFLAG: {
+        const char *f = ARGS(0);
+        if (strcmp(f, "feature.refineui") == 0) set_int(res, 0);
+        else if (strcmp(f, "basic_skill_check") == 0) set_int(res, 1);
+        else if (strcmp(f, "max_lv") == 0) set_int(res, RO_MAX_LEVEL);
+        else if (strcmp(f, "base_exp_rate") == 0 || strcmp(f, "job_exp_rate") == 0 ||
+                 strcmp(f, "item_rate_common") == 0 || strcmp(f, "item_rate_heal") == 0 ||
+                 strcmp(f, "item_rate_use") == 0 || strcmp(f, "item_rate_equip") == 0 ||
+                 strcmp(f, "item_rate_card") == 0) set_int(res, 100);
+        else set_int(res, 0);
+        return 1;
+    }
+    case C_IMPLODE: {
+        if (argc == 3 && !args[0].s && args[1].s) {
+            int sc = ARGI(0);
+            const char *sep = ARGS(2);
+            if (sc >= 0 && sc < RO_VS_COUNT)
+                implode_array(vm, sc, ARGS(1), sep, res);
+            else
+                set_str(res, "");
+            return 1;
+        }
+        /* Legacy pre-compiled .rnpc fallback: args[0] is arr[0] value and args[1] is sep$. */
+        const char *first = ARGS(0);
+        const char *sep = argc >= 2 ? ARGS(1) : "";
+        if (first[0]) {
+            for (int i = 0; i < vm->n_vars; i++) {
+                const Var *v = &vm->vars[i];
+                if (v->idx == 0 && v->v.s && strcmp(v->v.str, first) == 0 && v->owner == owner_of(vm, v->scope)) {
+                    implode_array(vm, v->scope, v->name, sep, res);
+                    return 1;
+                }
+            }
+        }
+        set_str(res, first);
+        return 1;
+    }
     case C_DELETEARRAY:
         if (argc == 4 && args[1].s) {
             int sc = ARGI(0);
