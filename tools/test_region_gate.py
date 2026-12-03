@@ -20,8 +20,9 @@ def rmap(path, rows):
 def rinfo(path, warps=(), spawns=0, npcs=()):
     b = b"RINF" + b"12.mp3".ljust(16, b"\0") + struct.pack("<H", spawns) + b"\0" * 20 * spawns
     b += struct.pack("<H", len(warps))
-    for x, y, dest, dx, dy in warps:
-        b += region_gate.WARP.pack(x, y, 0, 0, dest.encode().ljust(16, b"\0"), dx, dy)
+    for x, y, dest, dx, dy, *extent in warps:
+        xs, ys = extent or (0, 0)
+        b += region_gate.WARP.pack(x, y, xs, ys, dest.encode().ljust(16, b"\0"), dx, dy)
     b += struct.pack("<H", len(npcs))
     for shop_items in npcs:
         b += struct.pack("<HHB", 1, 1, 0) + b"npc".ljust(24, b"\0") + b"4_m_01".ljust(24, b"\0")
@@ -128,6 +129,41 @@ class RegionGate(unittest.TestCase):
         rmap(self.dir / "town.rmap", ["#...", "....", "...."])
         r = self.run_gate("town:0,0", ["town", "field"])
         self.assertEqual(r["checks"]["reach"]["failures"], ["start cell town 0,0 is blocked or off the map"])
+
+    def test_warp_area_clips_past_edge_and_accepts_walkable_perimeter(self):
+        rmap(self.dir / "town.rmap", [".#", "##"])
+        rmap(self.dir / "field.rmap", OPEN)
+        rinfo(self.dir / "town.rinfo", [(1, 0, "field", 0, 0, 1, 1)])
+        rinfo(self.dir / "field.rinfo", [(0, 0, "town", 0, 0)])
+        r = self.run_gate("town:0,0", ["town", "field"])
+        for check in ("files", "warps", "reach", "return"):
+            self.assertEqual(r["checks"][check], {"verdict": "PASS", "failures": []})
+
+    def test_implicit_start_uses_largest_area_instead_of_first(self):
+        rmap(self.dir / "town.rmap", [".#..", "##.."])
+        rmap(self.dir / "field.rmap", OPEN)
+        rinfo(self.dir / "town.rinfo", [(3, 0, "field", 0, 0)])
+        rinfo(self.dir / "field.rinfo", [(0, 0, "town", 3, 0)])
+        self.assertEqual(self.run_gate("town", ["town", "field"])["checks"]["reach"]["verdict"], "PASS")
+        self.assertEqual(self.run_gate("town:0,0", ["town", "field"])["checks"]["reach"]["failures"],
+                         ["field: not reachable from town:0,0"])
+
+    def test_declared_rmap_dimensions_must_match_cell_bytes(self):
+        self.town_and_field()
+        path = self.dir / "field.rmap"
+        path.write_bytes(path.read_bytes()[:-1])
+        r = self.run_gate("town", ["town", "field"])
+        self.assertEqual(r["checks"]["files"]["failures"], ["field.rmap: 11 cells for 4x3"])
+        self.assertEqual(r["verdict"], "FAIL")
+
+    def test_truncated_shop_item_list_is_a_file_failure(self):
+        rmap(self.dir / "town.rmap", OPEN)
+        path = self.dir / "town.rinfo"
+        rinfo(path, npcs=[(501, 502)])
+        path.write_bytes(path.read_bytes()[:-1])
+        r = self.run_gate("town", ["town"])
+        self.assertEqual(r["checks"]["files"]["failures"], ["town.rinfo: truncated NPC record"])
+        self.assertEqual(r["verdict"], "FAIL")
 
     def test_exit_codes(self):
         self.town_and_field()
