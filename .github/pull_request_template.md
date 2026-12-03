@@ -7,10 +7,14 @@
 - [ ] Device run, if any: binary sha256, save used, log path
 
 ## Rules
-- [ ] `data.grf` remains local, unchanged and outside Git
-- [ ] Asset changes use an approved storage location and pass size/hash/version checks
-- [ ] No personal saves, credentials or secrets included
-- [ ] No unintended public distribution; repository visibility checked if assets are included
-- [ ] Asset set ID before / after: `...` / `...` (or `NOT RUN` / `BLOCKED`)
-- [ ] Changed map/asset files preserve existing unique corrections; conflicts listed
+- [ ] User-provided `data.grf` and all extracted, converted or corrected game
+      data remain local and outside Git
+- [ ] No copyrighted game data, asset patches, personal saves, credentials or
+      secrets included
+- [ ] `tools/check_asset_storage.py` and `tools/check_doc_policy.py` pass
+- [ ] Any changed release package passes `tools/release_guard.py`; public release
+      still needs separate owner approval
+- [ ] Local asset-set ID before / after: `...` / `...` (or `NOT RUN` / `BLOCKED`)
+- [ ] Conflicts involving local map corrections are listed; do not attach or
+      commit their payloads
 - [ ] Evidence provided or explicitly marked NOT RUN / BLOCKED with reason

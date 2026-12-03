@@ -16,7 +16,7 @@ CLEAN = {
     'App/ROMiyoo/assets/maps/playtest.txt': b'synthetic map',
     'App/ROMiyoo/assets/fonts/ro_font.ttf': b'\x00\x01\x00\x00' + 'Liberation Sans'.encode('utf-16-be'),
     'tools/ro_assets.sh': b'#!/bin/bash\n',
-    'PLAYTEST.md': b'bring your own data.grf\n',
+    'PLAYTEST.md': b'provide your own legally obtained data.grf\n',
 }
 
 

@@ -509,7 +509,7 @@ static void draw_look(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     int x = PX + 260, y = PY + 60;
     ro_draw_text(r, "Staged with", x, y, 60, 64, 90); y += 24;
     ro_draw_text(r, "tools/ro_assets.sh --palette", x, y, 60, 64, 90); y += 34;
-    ro_draw_text(r, "from your own data.grf.", x, y, 60, 64, 90);
+    ro_draw_text(r, "from your own legally obtained data.grf.", x, y, 60, 64, 90);
     snprintf(line, sizeof line, "%d variants on the card", RO_MAX_PAL);
     ro_draw_text(r, line, x, y + 26, 60, 64, 90);
 }
