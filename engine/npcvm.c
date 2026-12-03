@@ -40,6 +40,10 @@ enum {
     C_DISPBOTTOM, C_VIEWPOINT, C_GETITEMNAME, C_COMPARE,
     C_SC_START, C_SC_END, C_GETITEM2, C_DELITEM2, C_COUNTITEM2, C_ITEMSKILL,
     C_MONSTER, C_KILLMONSTER, C_MOBCOUNT, C_GETLOOK, C_SETLOOK, C_NPCTALK, C_SLEEP2,
+    C_DELETEARRAY, C_INPUT, C_GETEQUIPREFINECOST, C_GETEQUIPARMORLV, C_DOWNREFITEM,
+    C_ISMOUNTING, C_SOUNDEFFECTALL, C_BASICSKILLCHECK, C_GETBATTLEFLAG, C_IMPLODE,
+    C_CLOSE3, C_DISABLE_ITEMS, C_ENABLE_ITEMS,
+    C_GETEQUIPCARDID, C_GETEQUIPCARDCNT, C_GETITEMSLOTS,
     C_COPYARRAY, C_COUNT
 };
 static const char *const CMD_NAMES[C_COUNT] = {
@@ -54,6 +58,10 @@ static const char *const CMD_NAMES[C_COUNT] = {
     "dispbottom", "viewpoint", "getitemname", "compare",
     "sc_start", "sc_end", "getitem2", "delitem2", "countitem2", "itemskill",
     "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
+    "deletearray", "input", "getequiprefinecost", "getequiparmorlv", "downrefitem",
+    "ismounting", "soundeffectall", "basicskillcheck", "getbattleflag", "implode",
+    "close3", "disable_items", "enable_items",
+    "getequipcardid", "getequipcardcnt", "getitemslots",
     "copyarray",
 };
 
@@ -87,6 +95,10 @@ struct RoNpcVm {
     char warp_map[RO_NAME_LEN];
     int warp_x, warp_y, warp_pending;
     int storage_pending;           /* openstorage requested; UI opens RO_UI_STORAGE once dialog closes */
+    /* pending input() target while waiting on RO_VM_MENU */
+    int input_scope, input_idx, input_has_min, input_min;
+    char input_name[VM_NAME];
+    int input_vals[RO_VM_CHOICES];
     /* variables */
     Var vars[VM_VARS];
     int n_vars;
@@ -310,6 +322,7 @@ static void var_read(RoNpcVm *vm, int scope, const char *name, int idx, Val *out
     size_t n = strlen(name);
     if (v) *out = v->v;
     else if (n && name[n - 1] == '$') set_str(out, "");
+    else if (scope == RO_VS_CHAR && idx == 0 && strcmp(name, "true") == 0) set_int(out, 1);
     else set_int(out, 0);
 }
 
@@ -538,13 +551,13 @@ static int write_param(RoWorld *w, int id, int v) {
 /* Map rAthena EQI_* script equipment indices (src/map/script_constants.hpp) to RO_EQUIP_* slots. */
 static int ra_eqi_to_slot(int eqi) {
     switch (eqi) {
-    case 1: return RO_EQUIP_HEAD;     /* EQI_HEAD_TOP */
-    case 2: return RO_EQUIP_ARMOR;    /* EQI_ARMOR */
-    case 3: return RO_EQUIP_SHIELD;   /* EQI_HAND_L */
-    case 4: return RO_EQUIP_WEAPON;   /* EQI_HAND_R */
-    case 5: return RO_EQUIP_GARMENT;  /* EQI_GARMENT */
-    case 6: return RO_EQUIP_FOOT;     /* EQI_SHOES */
-    case 7: case 8: return RO_EQUIP_ACC; /* EQI_ACC_L / EQI_ACC_R */
+    case 0: case 1: return RO_EQUIP_ACC;  /* EQI_ACC_L / EQI_ACC_R */
+    case 2: return RO_EQUIP_FOOT;         /* EQI_SHOES */
+    case 3: return RO_EQUIP_GARMENT;      /* EQI_GARMENT */
+    case 6: return RO_EQUIP_HEAD;         /* EQI_HEAD_TOP (4/5 = MID/LOW) */
+    case 7: return RO_EQUIP_ARMOR;        /* EQI_ARMOR */
+    case 8: return RO_EQUIP_SHIELD;       /* EQI_HAND_L */
+    case 9: return RO_EQUIP_WEAPON;       /* EQI_HAND_R */
     default: return -1;
     }
 }
@@ -561,6 +574,106 @@ static void show_npc(RoWorld *w, const char *name, int hidden) {
 /* quest log: a permanent character variable per quest id. 0 none, 1 active, 2 complete (checkquest returns -1, 1, 2) */
 static int quest_get(RoNpcVm *vm, int id) { return ro_vm_get_int(vm, RO_VS_CHAR, "__quest", id); }
 static void quest_set(RoNpcVm *vm, int id, int st) { ro_vm_set_int(vm, RO_VS_CHAR, "__quest", id, st); }
+
+/* remove count entries at start, or every entry from start when count is negative */
+static void delete_array_elems(RoNpcVm *vm, int scope, const char *name, int start, int count) {
+    if (start < 0 || count == 0) return;
+    int owner = owner_of(vm, scope);
+    int k = 0;
+    for (int i = 0; i < vm->n_vars; i++) {
+        Var v = vm->vars[i];
+        if (v.scope == scope && v.owner == owner && strcmp(v.name, name) == 0 && v.idx >= start) {
+            if (count < 0 || v.idx < start + count) continue;
+            v.idx -= count;
+        }
+        vm->vars[k++] = v;
+    }
+    vm->n_vars = k;
+}
+
+static void implode_array(RoNpcVm *vm, int scope, const char *name, const char *sep, Val *res) {
+    int owner = owner_of(vm, scope);
+    int max_idx = -1;
+    for (int i = 0; i < vm->n_vars; i++) {
+        const Var *v = &vm->vars[i];
+        if (v->scope == scope && v->owner == owner && strcmp(v->name, name) == 0 && v->idx > max_idx)
+            max_idx = v->idx;
+    }
+    char out[RO_VM_STR];
+    size_t pos = 0;
+    size_t slen = strlen(sep);
+    out[0] = 0;
+    for (int ix = 0; ix <= max_idx; ix++) {
+        if (ix > 0 && slen > 0 && pos + slen < sizeof out) {
+            memcpy(out + pos, sep, slen);
+            pos += slen;
+        }
+        Val elem;
+        var_read(vm, scope, name, ix, &elem);
+        char tmp[16];
+        const char *es = as_str(&elem, tmp, sizeof tmp);
+        size_t el = strlen(es);
+        if (pos + el >= sizeof out) el = sizeof out - 1 - pos;
+        if (el > 0) {
+            memcpy(out + pos, es, el);
+            pos += el;
+        }
+    }
+    out[pos] = 0;
+    set_str(res, out);
+}
+
+/* input() as a controller-friendly pick list: common values plus Cancel, no keyboard required. */
+static void open_input_menu(RoNpcVm *vm, int scope, const char *name, int idx, int has_min, int minv, int has_max, int maxv) {
+    int cand[6], nc = 0;
+    if (has_min && has_max && maxv >= minv) {
+        if (minv <= 1 && maxv >= 10) {
+            cand[nc++] = 1; cand[nc++] = 5; cand[nc++] = 10; cand[nc++] = maxv;
+        } else {
+            cand[nc++] = minv;
+            if (maxv - minv >= 2) cand[nc++] = minv + (maxv - minv) / 2;
+            cand[nc++] = maxv;
+        }
+    } else if (has_min) {
+        cand[nc++] = minv;
+        cand[nc++] = minv + 1;
+        cand[nc++] = minv + 5;
+    } else if (has_max && maxv >= 1) {
+        cand[nc++] = 1;
+        if (maxv >= 5) cand[nc++] = 5;
+        if (maxv >= 10) cand[nc++] = 10;
+        cand[nc++] = maxv;
+    } else {
+        cand[nc++] = 1; cand[nc++] = 5; cand[nc++] = 10;
+    }
+    vm->n_choices = 0;
+    for (int i = 0; i < nc && vm->n_choices < RO_VM_CHOICES - 1; i++) {
+        int dup = 0;
+        for (int j = 0; j < vm->n_choices; j++) if (vm->input_vals[j] == cand[i]) dup = 1;
+        if (dup) continue;
+        snprintf(vm->choices[vm->n_choices], RO_VM_STR, "%d", cand[i]);
+        vm->input_vals[vm->n_choices] = cand[i];
+        vm->choice_num[vm->n_choices] = vm->n_choices + 1;
+        vm->choice_arg[vm->n_choices] = vm->n_choices + 1;
+        vm->n_choices++;
+    }
+    int has_zero = 0;
+    for (int j = 0; j < vm->n_choices; j++) if (vm->input_vals[j] == 0) has_zero = 1;
+    if (!has_zero && vm->n_choices < RO_VM_CHOICES) {
+        snprintf(vm->choices[vm->n_choices], RO_VM_STR, "0 (Cancel)");
+        vm->input_vals[vm->n_choices] = 0;
+        vm->choice_num[vm->n_choices] = vm->n_choices + 1;
+        vm->choice_arg[vm->n_choices] = vm->n_choices + 1;
+        vm->n_choices++;
+    }
+    vm->input_scope = scope;
+    vm->input_idx = idx;
+    vm->input_has_min = has_min;
+    vm->input_min = minv;
+    snprintf(vm->input_name, sizeof vm->input_name, "%.*s", (int)(sizeof vm->input_name - 1), name);
+    vm->state = RO_VM_MENU;
+    vm->wait_kind = C_INPUT;
+}
 
 static void open_menu(RoNpcVm *vm, Val *args, int argc, int kind) {
     vm->n_choices = 0;
@@ -604,7 +717,7 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         vm->state = RO_VM_NEXT;
         vm->wait_kind = c;
         return 0;
-    case C_CLOSE: case C_CLOSE2:
+    case C_CLOSE: case C_CLOSE2: case C_CLOSE3:
         vm->state = RO_VM_CLOSE;
         vm->wait_kind = c;
         return 0;
@@ -852,6 +965,45 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         return 1;
     }
     case C_GETBROKENID: set_int(res, 0); return 1;
+    case C_GETEQUIPARMORLV: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        set_int(res, (slot >= RO_EQUIP_ARMOR && slot <= RO_EQUIP_ACC && ro_equip_id(p, slot) > 0) ? 1 : 0);
+        return 1;
+    }
+    case C_GETEQUIPREFINECOST: {
+        /* getequiprefinecost(part, cost_type, info_type): pre-renewal db/pre-re/refine.yml */
+        int slot = ra_eqi_to_slot(ARGI(0));
+        int cost_type = argc >= 2 ? ARGI(1) : 0; /* 0 = REFINE_COST_NORMAL, 1 = ENRICHED */
+        int info = argc >= 3 ? ARGI(2) : 0;      /* 0 = REFINE_MATERIAL_ID, 1 = REFINE_ZENY_COST */
+        int mat = 0, zeny = 0;
+        if (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) {
+            int wlv = ro_item_weapon_lv(p->equip_weapon);
+            if (wlv <= 1)      { mat = cost_type == 1 ? 7620 : 1010; zeny = cost_type == 1 ? 2000 : 50; }
+            else if (wlv == 2) { mat = cost_type == 1 ? 7620 : 1011; zeny = cost_type == 1 ? 2000 : 200; }
+            else if (wlv == 3) { mat = cost_type == 1 ? 7620 : 984;  zeny = 5000; }
+            else               { mat = cost_type == 1 ? 7620 : 984;  zeny = 20000; }
+        } else if (slot >= RO_EQUIP_ARMOR && slot <= RO_EQUIP_ACC && ro_equip_id(p, slot) > 0) {
+            mat = cost_type == 1 ? 7619 : 985;
+            zeny = 2000;
+        }
+        set_int(res, info == 1 ? zeny : mat);
+        return 1;
+    }
+    case C_DOWNREFITEM: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        int down = argc >= 2 ? ARGI(1) : 1;
+        if (down < 1) down = 1;
+        if (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) {
+            p->refine_weapon -= down;
+            if (p->refine_weapon < 0) p->refine_weapon = 0;
+            ro_recalc_stats(p);
+        } else if (slot == RO_EQUIP_ARMOR && p->equip_armor > 0) {
+            p->refine_armor -= down;
+            if (p->refine_armor < 0) p->refine_armor = 0;
+            ro_recalc_stats(p);
+        }
+        return 1;
+    }
     case C_GETITEMINFO: {
         int id = ARGI(0), info = ARGI(1);
         if (!ro_item_known(id)) { set_int(res, -1); return 1; }
@@ -859,13 +1011,25 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         switch (info) {
         case 0: set_int(res, d->price); break;            /* ITEMINFO_BUY */
         case 1: set_int(res, ro_sell_price(id)); break;   /* ITEMINFO_SELL */
-        case 2: set_int(res, d->type); break;             /* ITEMINFO_TYPE */
+        case 2: {                                         /* ITEMINFO_TYPE -> rAthena IT_* constant */
+            int it = 3;                                   /* IT_ETC */
+            if (d->type == RO_ITEM_HEALING)     it = 0;   /* IT_HEALING */
+            else if (d->type == RO_ITEM_USABLE) it = 2;   /* IT_USABLE */
+            else if (d->type == RO_ITEM_ARMOR)  it = 4;   /* IT_ARMOR */
+            else if (d->type == RO_ITEM_WEAPON) it = 5;   /* IT_WEAPON */
+            else if (d->type == RO_ITEM_CARD)   it = 6;   /* IT_CARD */
+            set_int(res, it);
+            break;
+        }
         case 6: set_int(res, d->weight); break;           /* ITEMINFO_WEIGHT */
         default: set_int(res, 0); break;
         }
         return 1;
     }
-    case C_CHECKRIDING: case C_CHECKFALCON: case C_CHECKCART: set_int(res, 0); return 1;
+    case C_ISMOUNTING:  set_int(res, 0); return 1;
+    case C_CHECKRIDING: set_int(res, ro_vm_get_int(vm, RO_VS_CHAR, "__has_riding", 0)); return 1;
+    case C_CHECKFALCON: set_int(res, ro_vm_get_int(vm, RO_VS_CHAR, "__has_falcon", 0)); return 1;
+    case C_CHECKCART:   set_int(res, ro_vm_get_int(vm, RO_VS_CHAR, "__has_cart", 0)); return 1;
     case C_GETTIMETICK:
         set_int(res, ARGI(0) == 0 ? (int)(w->tick * RO_TICK_MS) : (int)(w->tick / RO_TICKS_PER_SEC));
         return 1;
@@ -889,7 +1053,7 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         return 1;
     }
     case C_CHECKRE: set_int(res, 0); return 1;     /* pre-renewal everywhere */
-    case C_EMOTION: case C_SPECIALEFFECT: case C_SPECIALEFFECT2: case C_CUTIN: case C_SOUNDEFFECT: case C_MISCEFFECT:
+    case C_EMOTION: case C_SPECIALEFFECT: case C_SPECIALEFFECT2: case C_CUTIN: case C_SOUNDEFFECT: case C_SOUNDEFFECTALL: case C_MISCEFFECT:
         return 1;                                   /* effects the engine does not draw yet; no game state */
     case C_MAPANNOUNCE: ro_msg(w, "%s", ARGS(1)); return 1;
     case C_ANNOUNCE: case C_DISPBOTTOM: ro_msg(w, "%s", ARGS(0)); return 1;
@@ -1024,6 +1188,106 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         ro_msg(w, "%s", ARGS(0));
         return 1;
     case C_SLEEP2:
+        return 1;
+    case C_DISABLE_ITEMS: case C_ENABLE_ITEMS:
+        return 1;
+    case C_GETEQUIPCARDID: {
+        int slot = ra_eqi_to_slot(ARGI(0)), cslot = ARGI(1);
+        if (cslot == 0 && slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) set_int(res, p->card_weapon);
+        else if (cslot == 0 && slot == RO_EQUIP_ARMOR && p->equip_armor > 0) set_int(res, p->card_armor);
+        else set_int(res, 0);
+        return 1;
+    }
+    case C_GETEQUIPCARDCNT: {
+        int slot = ra_eqi_to_slot(ARGI(0));
+        if (slot == RO_EQUIP_WEAPON && p->equip_weapon > 0) set_int(res, p->card_weapon > 0 ? 1 : 0);
+        else if (slot == RO_EQUIP_ARMOR && p->equip_armor > 0) set_int(res, p->card_armor > 0 ? 1 : 0);
+        else set_int(res, 0);
+        return 1;
+    }
+    case C_GETITEMSLOTS: {
+        int id = ARGI(0);
+        if (!ro_item_known(id)) { set_int(res, 0); return 1; }
+        int tp = ro_item_def(id)->type;
+        set_int(res, (tp == RO_ITEM_WEAPON || tp == RO_ITEM_ARMOR) ? 1 : 0);
+        return 1;
+    }
+    case C_BASICSKILLCHECK:
+        set_int(res, 1); /* pre-renewal basic_skill_check enabled (NV_BASIC reports Lv 9) */
+        return 1;
+    case C_GETBATTLEFLAG: {
+        const char *f = ARGS(0);
+        if (strcmp(f, "feature.refineui") == 0) set_int(res, 0);
+        else if (strcmp(f, "basic_skill_check") == 0) set_int(res, 1);
+        else if (strcmp(f, "max_lv") == 0) set_int(res, RO_MAX_LEVEL);
+        else if (strcmp(f, "base_exp_rate") == 0 || strcmp(f, "job_exp_rate") == 0 ||
+                 strcmp(f, "item_rate_common") == 0 || strcmp(f, "item_rate_heal") == 0 ||
+                 strcmp(f, "item_rate_use") == 0 || strcmp(f, "item_rate_equip") == 0 ||
+                 strcmp(f, "item_rate_card") == 0) set_int(res, 100);
+        else set_int(res, 0);
+        return 1;
+    }
+    case C_IMPLODE: {
+        if (argc == 3 && !args[0].s && args[1].s) {
+            int sc = ARGI(0);
+            const char *sep = ARGS(2);
+            if (sc >= 0 && sc < RO_VS_COUNT)
+                implode_array(vm, sc, ARGS(1), sep, res);
+            else
+                set_str(res, "");
+            return 1;
+        }
+        /* Legacy pre-compiled .rnpc fallback: args[0] is arr[0] value and args[1] is sep$. */
+        const char *first = ARGS(0);
+        const char *sep = argc >= 2 ? ARGS(1) : "";
+        if (first[0]) {
+            for (int i = 0; i < vm->n_vars; i++) {
+                const Var *v = &vm->vars[i];
+                if (v->idx == 0 && v->v.s && strcmp(v->v.str, first) == 0 && v->owner == owner_of(vm, v->scope)) {
+                    implode_array(vm, v->scope, v->name, sep, res);
+                    return 1;
+                }
+            }
+        }
+        set_str(res, first);
+        return 1;
+    }
+    case C_DELETEARRAY:
+        if (argc == 4 && args[1].s) {
+            int sc = ARGI(0);
+            if (sc >= 0 && sc < RO_VS_COUNT)
+                delete_array_elems(vm, sc, ARGS(1), ARGI(2), ARGI(3));
+        }
+        return 1;
+    case C_INPUT:
+        if (argc == 8 && args[1].s) {
+            int sc = ARGI(0), ix = ARGI(2), is_str = ARGI(3);
+            if (is_str) {
+                Val empty;
+                set_str(&empty, "");
+                if (sc >= 0 && sc < RO_VS_COUNT) var_write(vm, sc, ARGS(1), ix, &empty);
+                set_int(res, 0);
+                return 1;
+            }
+            open_input_menu(vm, sc, ARGS(1), ix, ARGI(4), ARGI(5), ARGI(6), ARGI(7));
+            return 0;
+        }
+        /* pre-compiled .rnpc recovery: `input var;` compiled as LOAD then UNSUP */
+        if (argc >= 1 && vm->pc >= 8 && vm->code[vm->pc - 8] == RO_OP_LOAD) {
+            int vsi = (int)rd16(vm->code + vm->pc - 7);
+            int vsc = vm->code[vm->pc - 5];
+            if (vsi >= 0 && vsi < vm->n_str && (vsc & 0x80) == 0) {
+                const char *vn = vm->str[vsi];
+                size_t vl = strlen(vn);
+                if (vl > 0 && vn[vl - 1] != '$') {
+                    int has_min = argc >= 2 ? 1 : 0, minv = argc >= 2 ? ARGI(1) : 0;
+                    int has_max = argc >= 3 ? 1 : 0, maxv = argc >= 3 ? ARGI(2) : 0;
+                    open_input_menu(vm, vsc & 0x7F, vn, 0, has_min, minv, has_max, maxv);
+                    return 0;
+                }
+            }
+        }
+        set_int(res, 0);
         return 1;
     case C_COPYARRAY: {
         /* Older RNPC files passed three argument values, losing both references. */
@@ -1180,7 +1444,8 @@ static int run(RoWorld *w) {
             NEED(argc);
             vm->sp -= argc;
             Val *args = &vm->stack[vm->sp];
-            if (op == RO_OP_UNSUP || vm->cmd[si] < 0) {
+            /* Allow commands newly added to CMD_NAMES to execute on pre-compiled .rnpc files too. */
+            if (vm->cmd[si] < 0) {
                 if (!stop_unsupported(w, "%s", vm->str[si])) goto done;
                 goto stopped;
             }
@@ -1297,6 +1562,13 @@ int ro_vm_resume(RoWorld *w, int choice) {
         if (choice < 1 || choice > vm->n_choices) {
             if (kind == C_PROMPT) set_int(&res, 255);
             else { finish(w); return RO_VM_IDLE; }   /* cancelling a menu ends the script, as in the client */
+        } else if (kind == C_INPUT) {
+            int v = vm->input_vals[choice - 1];
+            Val dv;
+            set_int(&dv, v);
+            if (vm->input_scope >= 0 && vm->input_scope < RO_VS_COUNT)
+                var_write(vm, vm->input_scope, vm->input_name, vm->input_idx, &dv);
+            set_int(&res, (vm->input_has_min && v < vm->input_min) ? -1 : 0);
         } else {
             int num = vm->choice_num[choice - 1];
             set_int(&res, kind == C_MENU ? vm->choice_arg[choice - 1] : num);
@@ -1307,7 +1579,7 @@ int ro_vm_resume(RoWorld *w, int choice) {
         vm->n_choices = 0;
     } else {
         vm->n_lines = 0;   /* next / close clear the window */
-        if (st == RO_VM_CLOSE && (vm->end_after_close || kind == C_CLOSE)) { finish(w); return RO_VM_IDLE; }
+        if (st == RO_VM_CLOSE && (vm->end_after_close || kind == C_CLOSE || kind == C_CLOSE3)) { finish(w); return RO_VM_IDLE; }
     }
     if (vm->sp >= VM_STACK) { finish(w); return RO_VM_IDLE; }
     vm->stack[vm->sp++] = res;
