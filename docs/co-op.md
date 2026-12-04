@@ -1,8 +1,8 @@
 # Two-player co-op: the transport
 
 Status: the UDP transport, the lockstep input exchange and the desync check are built and tested on
-one machine over a loopback socket (`build.sh test`). They are **not** wired to a menu or command
-line yet, and a session between two Miyoo units over WiFi is **NOT RUN**.
+one machine over a loopback socket (`build.sh test`). The in-game menu, the command-line flags and
+the partner renderer are built. A session between two Miyoo units over WiFi is **NOT RUN**.
 
 ## What exists
 
@@ -10,7 +10,7 @@ line yet, and a session between two Miyoo units over WiFi is **NOT RUN**.
 |---|---|---|
 | Pair state, input bits, checksums (phases 1-2) | `engine/core.h`, `engine/core.c` | built, 10,000-tick determinism test |
 | UDP session, handshake, input packets, desync detection | `engine/net.h`, `engine/net.c` | built, 31 checks in `engine/test_net.c` |
-| Host/join UI, renderer for the partner | — | not built (next change) |
+| Host/join UI, renderer for the partner | `engine/ui.c`, `engine/main.c`, `engine/render.c` | built (#250) |
 | Two devices over WiFi | — | NOT RUN (needs hardware) |
 
 ## How a session runs
@@ -72,7 +72,22 @@ is the way back.
   in.
 - The world is rebuilt at join, so a session cannot resume an in-progress map.
 
-## Trying it before the UI exists
+## Starting a session
+
+In the game, press START, tab to **Co-op**, and choose **Host game** or **Join game**. The host listens
+on UDP 7777. On the joining device, select the **Address** row: left and right pick an octet, up and down
+change it, then choose **Join game**. **Leave session** returns to solo play. The solo save is not
+written while a session is active.
+
+The same path is available from the command line: `--host [port]` waits for a partner, and
+`--join ip[:port]` joins one. Both flags use the character in the starting save slot. The session
+world starts at the map spawn; the character's stats and inventory carry over. The partner is drawn
+next to the local player with a `P2` label above it, and is animated from the input received each tick.
+
+A desync or a silent partner still ends the session with the reason shown in the message line. There
+is no resync in this version; start a new session instead.
+
+## Transport tests
 
 The transport is exercised by `engine/test_net.c`, which starts two peers in one process on
 `127.0.0.1` and runs:
