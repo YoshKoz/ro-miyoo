@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-04 — Progress card carries the full status
+
+- `docs/media/progress.svg` now also renders the delivery gates with their reason and evidence, the asset-migration stages, the
+  W ladder with done-when conditions, the G14 integration lanes, the 2026-12-02 tracker close-out, per-map counts for the 25
+  playable maps, and the pull-request ledger.
+- `catalog/pr-ledger.json` adds a committed snapshot of the 213 closed pull requests (183 merged, 30 closed without merge;
+  +182,434/-125,303 lines in merged PRs) with the regeneration command recorded in the file. The card reads it offline.
+- `tools/progress_card.py` gains the matching sections; the measured rows and totals are unchanged at overall 38.56%
+  (content 8.0%, engine 69.2%).
+- Re-measured with rAthena `db/pre-re/skill_tree.yml` + `skill_db.yml` at `1ca3e77`; the card is rendered at `9c7e644`
+  (2026-12-04). Device, physical-playtest and two-device checks remain **NOT RUN**.
+
 ## 2026-12-04
 
 - `catalog/schema.json` defines one row per content item: stable id, type, source, work package, offline policy, dependencies, acceptance test and required files. Progress is derived from the catalogue plus the converted assets; no hand-maintained status file.

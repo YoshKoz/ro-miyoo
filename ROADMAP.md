@@ -209,7 +209,20 @@ python tools/progress_card.py . assets/ro-miyoo-assets/rathena/db/pre-re/skill_t
 - **Overall**: `(content + engine) / 2`. Each area is the average of its rows. Milestone and delivery-gate tiles show status
   and are not counted.
 - **Delivery gates**: accepted asset set, real-asset service suite, save v11 migration, device world budget, two-device co-op
-  and release. They are binary and shown separately.
+  and release. They are binary and shown separately, with the reason each is open or blocked.
+- **Detail sections**: the card repeats the ROADMAP-backed status in full: asset-migration stages, the W ladder with its
+  done-when condition, G14 integration lanes, the 2026-12-02 tracker close-out (former issue to tracked step), and per-map
+  counts for the playable slice.
+- **Pull request ledger**: `catalog/pr-ledger.json` is a committed snapshot of every closed pull request (number, state,
+  dates, diffstat, labels and a 220-character body summary). Regenerate it with the command recorded inside the file:
+
+  ```sh
+  gh pr list --repo YoshKoz/ro-miyoo --state closed --limit 400 \
+      --json number,state,title,createdAt,closedAt,mergedAt,additions,deletions,labels,url,body
+  ```
+
+  The card renders the ledger, a phase rollup and the closed-without-merge list from that snapshot, so the history is
+  reproducible offline and no network call is needed to draw the card.
 
 `RO_JOB_COUNT == 39` and the 64 skills are asserted by `engine/test_jobs.c` and `engine/test_skills.c`, so the two job rows are
 backed by tests as well as by counts. Device figures are a past measurement (2026-11-13) and are labelled as such; nothing on the

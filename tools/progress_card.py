@@ -3,7 +3,9 @@
 usage: progress_card.py <repo> <skill_tree.yml> <out.svg> <sha> <date>
 skill_tree.yml is rAthena db/pre-re/skill_tree.yml at the commit in catalog/world.json;
 skill_db.yml is read next to it. The staged map list is read from tools/ro_assets.sh, so the
-card cannot drift from the asset pipeline. No client data is needed or embedded.
+card cannot drift from the asset pipeline. catalog/pr-ledger.json is a committed snapshot of the
+closed pull requests (regenerate with the command recorded in the file). No client data is
+needed or embedded.
 """
 import json
 import re
@@ -93,6 +95,9 @@ system_done = [r for r in system_rows if has_marker(r["file"], r["marker"])]
 real_suite = has_marker("engine/test_quests.c", "run_real_quests")
 save_v11 = int(re.search(r"^#define RO_SAVE_VERSION (\d+)", (repo / "engine/core.h").read_text(encoding="utf-8"), re.M).group(1)) >= 11
 asset_state = json.loads((repo / "config/assets.lock.json").read_text(encoding="utf-8")).get("status", "BLOCKED")
+asset_lock = json.loads((repo / "config/assets.lock.json").read_text(encoding="utf-8"))
+ledger_path = repo / "catalog/pr-ledger.json"
+ledger = json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.exists() else None
 
 def row(label, num, den):
     return dict(label=label, num=num, den=den, pct=100 * num / den)
@@ -175,6 +180,57 @@ def tiles(y, items, cols=9):
         t(x + tw - 10, y + 10, st, 14, ink, 600, "end")
     return y + 84
 
+def para(y, s, size=16.0, fill=DIM, x=PAD, lh=21.0):
+    """Wrap one paragraph inside the card width and return the next baseline."""
+    maxc = max(20, int((W - PAD - x) / (size * 0.53)))
+    line = ""
+    for w in str(s).split():
+        cand = (line + " " + w).strip()
+        if len(cand) > maxc and line:
+            t(x, y, escape(line), size, fill)
+            y += lh
+            line = w
+        else:
+            line = cand
+    if line:
+        t(x, y, escape(line), size, fill)
+        y += lh
+    return y
+
+def cut(s, n):
+    s = str(s)
+    return s if len(s) <= n else s[:n - 3] + "..."
+
+def detail(y, code, status, text, size=16.0):
+    """Status dot + code + status word + wrapped explanation."""
+    fill = {"met": GREEN, "partly": YELLOW, "blocked": RED}.get(status, EMPTY)
+    r(PAD, y - 11, 10, 10, fill)
+    t(PAD + 18, y, escape(code), size, FG, 600, font=MONO)
+    t(PAD + 86, y, status, size, fill if fill != EMPTY else DIM, 600)
+    return para(y, text, size, DIM, PAD + 196)
+
+def keyed(y, xs, vals, size=15.0, fill=FG, anchors=None, lh=19):
+    anchors = anchors or ["start"] * len(vals)
+    for x, v, a in zip(xs, vals, anchors):
+        t(x, y, escape(str(v)), size, fill, 400, a)
+    return y + lh
+
+def pr_table(y, prs, cols=3, size=13.0, lh=17.5):
+    cw = (W - 2 * PAD) / cols
+    per = (len(prs) + cols - 1) // cols
+    top = y
+    for i, p in enumerate(prs):
+        c, rw = divmod(i, per)
+        x = PAD + c * cw
+        yy = top + rw * lh
+        r(x, yy - 8, 6, 6, GREEN if p["state"] == "MERGED" else RED)
+        t(x + 10, yy, f'#{p["number"]}', size, FG, 600, font=MONO)
+        t(x + 52, yy, p["closed"][5:], size - 1.5, DIM, font=MONO)
+        t(x + 92, yy, escape(cut(p["title"], 30)), size, FG)
+        t(x + cw - 8, yy, f'+{p["additions"]}/-{p["deletions"]}', size - 1.5, DIM, 400, "end", MONO)
+    return top + per * lh
+
+
 y = 55
 t(PAD, y, "RO Miyoo progress", 31, FG, 600)
 t(W - PAD, y, f"Overall {overall:.2f}%", 31, FG, 700, "end", MONO)
@@ -244,6 +300,213 @@ for line in ("Hardware: Cortex-A7 2 x 1.2 GHz, 128 MB DDR3, 640x480, microSD; so
              "Open: map-load time and RAM with many maps on the device are not measured yet (#132)."):
     t(PAD, y, escape(line), 17.5)
     y += 28
+
+y += 34
+
+# --- Delivery gates, in full -------------------------------------------------
+gate_rows = [
+    ("A1", "accepted asset set", "blocked" if asset_state == "BLOCKED" else "met",
+     f"config/assets.lock.json status {asset_state}. " + " ".join(asset_lock.get("blockingReasons", []))),
+    ("A2", "real-asset service suite", "met" if real_suite else "open",
+     "Real converted .rnpc service suite: 56/56 checks (Kafra, Smile Girl, Vurewell, Hollgrehenn, "
+     "Swordman guild, Culvert) on corrected-25; PR #240, merged in #242."),
+    ("S1", "save v11 migration", "met" if save_v11 else "open",
+     f"Save version on main is {'11' if save_v11 else '10'}; the v11 TLV trailer reader, its fixture set and "
+     "the SKILLS-chunk producer do not exist yet. Contract recorded in PR #244."),
+    ("D1", "device world budget", "open",
+     "Last device measurement is 2026-11-13 and predates the 25-map slice; RAM and map-load time for the "
+     "slice on the device are NOT RUN (#132)."),
+    ("C3", "two-device co-op", "open",
+     "Two Miyoo units over WiFi are NOT RUN. C1 lockstep is built and host-tested; C2 host/join is not built."),
+    ("R1", "release", "open",
+     "Private development: a public release is not planned. The release guard still refuses client data and "
+     "compiled NPC scripts."),
+]
+y = section(y, "Delivery gates — what each gate proves", "not counted")
+for g, name, st, why in gate_rows:
+    y = detail(y, g, st, f"{name}. {why}")
+y = para(y + 4, "Gates are binary and are never averaged into the score: a blocked asset set cannot hide engine "
+                "work, and engine work cannot pretend the catalogue is complete.", 16.0, DIM)
+
+# --- Asset migration stages --------------------------------------------------
+stages = [
+    ("Inventory and preserve", "partial",
+     "G14 handoff received; 254,622 transport files verified; corrected-25 has 27,711 runtime files; content "
+     "comparison still open."),
+    ("Select shared baseline", "open",
+     "No single asset-set ID is accepted. corrected-25 is the leading candidate after 56/56 real service checks; "
+     "development proceeds against any candidate, which is why per-map checks have no baseline."),
+    ("Enforce safe conversion", "blocked",
+     "NOT COMPLETE. Preflight must prove source identity, extractor output, formats, map completeness and no "
+     "overlap, with positive and negative tests. Coordinate the overlapping P0 work in #216."),
+    ("Expand playable coverage", "open",
+     "Each candidate map still needs rendering, monster, reachability, memory and device evidence. Validation "
+     "runs per candidate set."),
+]
+y = section(y + 22, "Asset migration and map coverage (ROADMAP.md)")
+for name, st, txt in stages:
+    y = detail(y, "", st, f"{name}. {txt}")
+y = para(y + 4, "Map count, reachability or catalogue connectivity is not proof that a map is installed or playable. "
+                "The local workspace holds 3-, 14- and 25-map candidates; ownership hashes still disagree.", 16.0, DIM)
+
+# --- W ladder ----------------------------------------------------------------
+WL = [
+    ("W1", "data pipeline", "met",
+     "Convert a user's legally obtained data.grf locally, world catalogue, asset gate, release guard.",
+     "P1, P2 and P5 pass."),
+    ("W2", "world budget", "open",
+     "Load one map at a time and measure RAM, load time and storage.",
+     "Every map loads on the Miyoo inside under 48 MB resident. Decor cache pressure and a real "
+     "48 MB measurement are open; decor PNGs are already 32.3% smaller in RGB565-exact storage."),
+    ("W3", "all maps", "blocked",
+     "All 526 maps convert, load and link by warp.",
+     "mapcheck and region_gate pass for the whole catalogue against one candidate asset set."),
+    ("W4", "monsters", "partly",
+     "All 516 species, their spawns and boss/MVP behaviour.",
+     "every catalogue spawn line runs. Now: 57 of 516 species, 175 of 3,837 spawn lines."),
+    ("W5", "NPC scripts", "partly",
+     "NPC scripts run from the catalogue (tools/ro_npc.py, engine/npcvm.c).",
+     "every script NPC on a playable map talks and acts. Now: 367 of 8,615 NPCs, 72 of 112 commands "
+     "used by the slice."),
+    ("W6", "quests", "partly",
+     "Quests can be finished, including job-change and access quests.",
+     "every quest NPC chain completes in a host test. Now: 174 of 2,777 quests on playable maps; the "
+     "Culvert Guard and synthetic hunting/job-change chains complete."),
+    ("W7", "jobs + skills", "partly",
+     "All 39 classes and their skills: first, second and transcendent jobs, Super Novice, Gunslinger, Ninja, "
+     "Taekwon, Star Gladiator, Soul Linker.",
+     "job change and every skill are tested. Now: 39 of 39 classes, 64 of 369 active skills."),
+    ("W8", "items + systems", "partly",
+     "Equipment, cards, refining, status effects, crafting and pets.",
+     "the item database loads in full. Now: 8 of 8 system groups have host coverage; a full item_db "
+     "load is a conversion run and remains a delivery gate."),
+    ("W9", "full release", "open",
+     "Full-world release ZIP without client data.",
+     "one verified candidate on the device. Not planned; retained as historical backlog."),
+]
+y = section(y + 22, "W ladder — the whole game (ROADMAP.md)")
+for code, name, st, what, when in WL:
+    y = detail(y, code, st, f"{name}. {what} Done when: {when}")
+
+# --- Integration lanes -------------------------------------------------------
+LANES = [
+    ("B01-B07", "Inventory bound, map identifiers, 16-yaw checkpoint, job curves, region fixtures, save inspection, "
+                "long NPC menus", "merged (#226-#232)"),
+    ("B08", "Overlap-safe copyarray in the NPC compiler and VM", "merged (#238, #242)"),
+    ("B09", "Pre-renewal service builtins and a real .rnpc service/quest suite", "merged (#240, #242); 56/56 on corrected-25"),
+    ("B12", "Route refine and quest state across a cold reload", "merged (#239, #242)"),
+    ("B13-B14", "Host yaw matrix and monster/asset audit", "merged (#235-#236)"),
+    ("B15-B18, B21", "Monsters/AI, extra skills, passives/modifiers, cards/equipment, quest/buff UI", "not ported"),
+    ("B19", "Save v11 migration from upstream v10 and local TLV v10", "delivery gate S1, open"),
+    ("B22", "BGM coverage, regional conversion and SFX", "not ported; needs legal audio inputs and a split"),
+]
+y = section(y + 22, "G14 integration lanes (ROADMAP.md)")
+for code, what, st in LANES:
+    t(PAD, y, escape(code), 15.5, FG, 600, font=MONO)
+    t(PAD + 118, y, escape(what), 15.5, FG)
+    t(W - PAD, y, escape(st), 15.0, DIM, 400, "end")
+    y += 22
+
+# --- Tracker close-out -------------------------------------------------------
+TRACKER = [
+    ("#137", "N2", "blocked", "Job bodies, ground drops, headgear. Novice/Swordman/Knight bodies drawn; per-item ground "
+                              "art and headgear layering blocked on permitted .spr/.act pairs with provenance."),
+    ("#138", "N3", "met", "One complete early-game route: Prontera -> prt_fild08 (fight, loot) -> prt_in (sell, buy, "
+                          "equip) -> back -> save/reload, driven by engine/test_route.c."),
+    ("#139", "N4", "open", "First GitHub release: not planned, private development."),
+    ("#153", "C1-C3", "partly", "Two-player co-op: C1 built and tested; C2 not built; C3 NOT RUN."),
+    ("#160", "W2", "open", "Full-world device budget: one-map streaming exists; a real 48 MB measurement is open."),
+    ("#161", "W3", "blocked", "All 526 maps: candidate sets differ; catalogue connectivity is not conversion."),
+    ("#162", "W4", "partly", "All monsters: 57 of 516 species, 175 of 3,837 spawn lines."),
+    ("#163", "W5", "partly", "NPC scripts: 367 of 8,615 NPCs, 72 of 112 commands used by the slice."),
+    ("#164", "W6", "partly", "Quests: 174 of 2,777 on playable maps; first chains and Culvert Guard complete."),
+    ("#165", "W7", "partly", "Jobs and skills: 39 of 39 classes, 64 of 369 active skills."),
+    ("#166", "W8", "partly", "Items and systems: capacity and systems done; a full item_db load is a conversion run."),
+    ("#167", "W9", "open", "Full-world release: not planned; historical backlog."),
+    ("#215", "map QA", "open", "G14 map QA marathon: static checks in tools/asset_gate.py; visual review and every device "
+                                "row are NOT RUN."),
+    ("#216", "P0 gate", "partly", "Asset drift, conversion gate and misleading QA PASS: done except the local asset "
+                                   "action; regenerating three RDE2 files is a private asset step."),
+]
+y = section(y + 22, "Tracker close-out (2026-12-02): every former issue and where it is tracked")
+y = keyed(y, [PAD, PAD + 70, PAD + 150], ["issue", "tracked as", "status"], 14.0, DIM)
+for iss, as_, st, txt in TRACKER:
+    y = detail(y, iss, st, f"{as_}. {txt}", 15.5)
+y = para(y + 4, "The GitHub issue tracker was cleared on 2026-12-02 by owner instruction; closing an issue meant "
+                "'tracked in ROADMAP.md', never 'done'. Reopen an issue only when a step becomes the next thing to build.",
+         16.0, DIM)
+
+# --- Per-map detail ----------------------------------------------------------
+y = section(y + 22, f"Per-map detail: the {len(SLICE)} playable maps (catalog/world.json)", f"{len(SLICE)}/{len(maps)}")
+mxs = [PAD, PAD + 150, PAD + 300, PAD + 390, PAD + 480, PAD + 570, PAD + 655, PAD + 750]
+y = keyed(y, mxs, ["map", "region", "warps out", "spawns", "species", "shops", "NPCs", "quests"], 14.0, DIM)
+for name in SLICE:
+    m = maps[name]
+    y = keyed(y, mxs, [name, m["region"] or "-", len(m["warps_out"]), len(m["spawns"]),
+                       len({s[0] for s in m["spawns"]}), len(m["shops"]), sum(m["npcs"].values()), m["quests"]],
+              14.5, FG, lh=17.5)
+y = para(y + 6, "One warp away: " + ", ".join(next_ring) + ".", 15.5, DIM)
+y = para(y + 2, "Playable slice: Prontera, Izlude, prt_fild00-09 and their interiors, plus the first Geffen, Mjolnir and "
+                "Morroc fields. Quests are rAthena quest-database entries on a playable map.", 15.5, DIM)
+
+# --- Pull request ledger -----------------------------------------------------
+if ledger:
+    y = section(y, "Pull request ledger: every closed PR", f"{ledger['count']} closed")
+    summary = (f"{ledger['merged']} merged, {ledger['closed_unmerged']} closed without merge, "
+               f"+{fmtn(ledger['additions'])}/-{fmtn(ledger['deletions'])} lines in merged PRs, "
+               f"{ledger['first_created']} to {ledger['last_closed']}.")
+    y = para(y, summary, 17.0, "#d8dbe0")
+    PHASES = [
+        (14, 61, "Foundation and playtest loop", "Prontera slice, decor, audio, shops, camera, playtest dossier"),
+        (62, 80, "Packaging, QA gates, Track A", "Miyoo SDK, startup gates, jobs, equipment, save v8"),
+        (86, 123, "14-map slice and device evidence", "screenshot showcase, scanner guards, region gate, local SDK"),
+        (124, 157, "Content pipeline, NPC VM, co-op", "world catalogue, NPC scripts, save v9, release guard, co-op"),
+        (158, 214, "Roadmap re-scope to the whole game", "25 maps, LAB-001..005, G14 audit, 39 classes"),
+        (217, 246, "Policy, catalogue, save v11", "software-only boundary, acceptance gates, G14 merge"),
+    ]
+    y = keyed(y, [PAD, PAD + 70, PAD + 444, PAD + 640], ["PRs", "phase", "result", "scope"], 14.0, DIM)
+    for lo, hi, name, txt in PHASES:
+        grp = [p for p in ledger["prs"] if lo <= p["number"] <= hi]
+        m = sum(1 for p in grp if p["state"] == "MERGED")
+        y = keyed(y, [PAD, PAD + 70, PAD + 444, PAD + 640],
+                  [f"#{lo}-#{hi}", name, f"{m} merged / {len(grp) - m} closed", txt],
+                  14.5, FG, lh=19)
+    y += 12
+    y = keyed(y, [PAD, PAD + 700], ["green = merged, red = closed without merge; date = close date", "diff lines"], 13.5, DIM)
+    y = pr_table(y + 4, ledger["prs"])
+
+    closed = [p for p in ledger["prs"] if p["state"] == "CLOSED"]
+    norm = lambda s: re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+    merged_by_title = {}
+    for p in ledger["prs"]:
+        if p["state"] == "MERGED":
+            merged_by_title.setdefault(norm(p["title"]), p["number"])
+    y = section(y + 18, f"Closed without merge: {len(closed)}", "replaced or regrouped")
+    y = para(y, "Most closed PRs were superseded, rebased or folded into a later lane. A blank arrow means no merged PR "
+                "carries the same title; check the branch before assuming the work was dropped.", 15.5, DIM)
+    for p in closed:
+        repl = merged_by_title.get(norm(p["title"]))
+        note = f" -> merged as #{repl}" if repl else " -> no merged PR with the same title"
+        t(PAD, y, f"#{p['number']}", 15.0, FG, 600, font=MONO)
+        t(PAD + 62, y, p["closed"], 14.0, DIM, font=MONO)
+        y = para(y, cut(p["title"], 96) + note, 15.0, FG, PAD + 150, 19)
+    y = para(y + 2, "Known replacements: #147 -> #148; #73 -> #77; #81/#82 -> #86; #154/#155 -> #225; LAB #178-#185 -> "
+                    "#186/#187.", 15.5, DIM)
+
+    G14 = [
+        ("archive", "167,979 lines of handoff record; deliberately not blindly merged."),
+        ("review", "Individual lanes #226-#233; the ported set was integrated in #242."),
+        ("host rerun", "Route 35/35, real NPC quests 56/56, shops and all 400 yaw captures passed on the 25-map candidate."),
+        ("failure", "The same candidate failed the broad content test: 591/602."),
+        ("still open", "Physical Miyoo acceptance, one accepted asset set, and the v10-to-v11 save migration."),
+    ]
+    y = section(y + 22, "G14 handoff (#234): what it contains and what it does not prove")
+    for k, txt in G14:
+        t(PAD, y, k, 15.5, FG, 600, font=MONO)
+        y = para(y, txt, 15.5, FG, PAD + 120, 21)
+else:
+    y = section(y, "Pull request ledger")
+    y = para(y, "catalog/pr-ledger.json is missing; run the command recorded in that file to regenerate it.", 16.0, RED)
 
 y += 34
 t(PAD, y, f"World map: {len(SLICE)} of {len(maps)} single-player maps playable ({100 * len(SLICE) / len(maps):.1f}%)",
