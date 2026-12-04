@@ -138,9 +138,9 @@ struct RoRenderer {
     char debug[96];                /* optional perf line, top right */
     RoRenderProf prof;
     int yaw;                       /* camera turning step, 0..RO_VIEW_STEPS-1 x 22.5 degrees */
-    RVec2 last_pos[RO_MAX_MONSTERS + 1];      /* monsters, then the player */
+    RVec2 last_pos[RO_MAX_MONSTERS + RO_MAX_PLAYERS];   /* monsters, then each player */
     int last_pos_ok;                          /* 0 until last_pos holds this map's positions (first frame, map change) */
-    int moving[RO_MAX_MONSTERS + 1];
+    int moving[RO_MAX_MONSTERS + RO_MAX_PLAYERS];
 };
 
 /* RGBA8 -> RGB565 surface. Alpha < 128 becomes KEY; a real pixel that happens to
@@ -1213,8 +1213,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     prof_mark(r, RP_GROUND, &prof_t);
 
     /* animation state from movement since last frame */
-    for (int i = 0; i <= w->n_mons; i++) {
-        RVec2 cur = i < w->n_mons ? w->mons[i].pos : p->pos;
+    for (int i = 0; i < w->n_mons + w->n_players; i++) {
+        RVec2 cur = i < w->n_mons ? w->mons[i].pos : w->players[i - w->n_mons].pos;
         int jumped = r->last_pos_ok && (cur.x != r->last_pos[i].x || cur.y != r->last_pos[i].y);
         r->moving[i] = jumped ? 6 : (r->moving[i] > 0 ? r->moving[i] - 1 : 0);
         r->last_pos[i] = cur;
@@ -1222,9 +1222,9 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     r->last_pos_ok = 1;
     int t_ms = w->tick * RO_TICK_MS;
 
-    /* kind 0 monster, 1 item, 2 player, 3 decor, 4 NPC, 5 warp portal */
+    /* kind 0 monster, 1 item, 2 player (idx = player slot), 3 decor, 4 NPC, 5 warp portal */
     typedef struct { float y; int kind; int idx; } Ent;
-    Ent ents[RO_MAX_MONSTERS + RO_MAX_GROUND_ITEMS + 1 + MAX_VIS_DECOR + RO_MAX_NPCS + MAX_VIS_WARPS];
+    Ent ents[RO_MAX_MONSTERS + RO_MAX_GROUND_ITEMS + RO_MAX_PLAYERS + MAX_VIS_DECOR + RO_MAX_NPCS + MAX_VIS_WARPS];
     int n = 0;
     for (int k = 0; k < warp_n; k++) {
         const RoWarp *wp = &w->map.warps[warp_i[k]];
@@ -1256,7 +1256,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             ents[n++] = (Ent){ cam_depth(&cam, w->mons[i].pos.x + 24, w->mons[i].pos.y + 40), 0, i };
     for (int i = 0; i < w->n_items; i++)
         ents[n++] = (Ent){ cam_depth(&cam, w->items[i].pos.x + 24, w->items[i].pos.y + 40), 1, i };
-    ents[n++] = (Ent){ cam_depth(&cam, p->pos.x + 24, p->pos.y + 40), 2, 0 };
+    for (int i = 0; i < w->n_players; i++)
+        ents[n++] = (Ent){ cam_depth(&cam, w->players[i].pos.x + 24, w->players[i].pos.y + 40), 2, i };
     for (int i = 1; i < n; i++) {
         Ent k = ents[i];
         int j = i - 1;
@@ -1271,7 +1272,8 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
     /* shadows first so no sprite is covered by another's shadow */
     for (int i = 0; i < n; i++) {
         if (ents[i].kind == 1 || ents[i].kind == 3 || ents[i].kind == 5) continue;
-        RVec2 pos = ents[i].kind == 0 ? w->mons[ents[i].idx].pos : p->pos;
+        RVec2 pos = ents[i].kind == 0 ? w->mons[ents[i].idx].pos
+                  : ents[i].kind == 2 ? w->players[ents[i].idx].pos : p->pos;
         sg_ellipse_blend(scr, (int)floorf(cam_x(&cam, pos.x + 24, pos.y + 40)),
                          (int)floorf(cam_y(&cam, pos.x + 24, pos.y + 40)), 9, 3, sg_rgb(0, 0, 0), 8);
     }
@@ -1389,17 +1391,20 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             sg_blit_add_key(scr, &r->warpfx, 0, fr * WARPFX_H, WARPFX_W, WARPFX_H,
                             fx - WARPFX_W / 2, fy - WARPFX_CY, (uint16_t)KEY, 32);
         } else {
-            int attacking = p->attack_cd > 28;
-            int group = attacking ? 10 : r->moving[w->n_mons] ? 1 : 0;
+            /* Both players are drawn from their own state: the partner is animated by the input
+             * received over the network, because ro_tick_players() ticks every player in a session. */
+            const RoPlayer *pl = &w->players[ents[i].idx];
+            int attacking = pl->attack_cd > 28;
+            int group = attacking ? 10 : r->moving[w->n_mons + ents[i].idx] ? 1 : 0;
             /* walk frames advance with the distance covered: the act's 75 ms frames were timed for 6 px a tick */
-            int pt = attacking ? (40 - p->attack_cd) * RO_TICK_MS
-                               : (int)((float)t_ms * (p->running ? RO_RUN_PX : RO_WALK_PX) / 6.0f);
-            float fx = cam_x(&cam, p->pos.x + 24, p->pos.y + 40);
-            float fy = cam_y(&cam, p->pos.x + 24, p->pos.y + 40);
-            int vface = ro_view_facing(cam.yaw, p->facing);
+            int pt = attacking ? (40 - pl->attack_cd) * RO_TICK_MS
+                               : (int)((float)t_ms * (pl->running ? RO_RUN_PX : RO_WALK_PX) / 6.0f);
+            float fx = cam_x(&cam, pl->pos.x + 24, pl->pos.y + 40);
+            float fy = cam_y(&cam, pl->pos.x + 24, pl->pos.y + 40);
+            int vface = ro_view_facing(cam.yaw, pl->facing);
             if (r->have_spr) {
-                const Spr *bspr = part_spr(r, SPR_BODY, p->job_id, p->body_pal);
-                const Spr *hspr = part_spr(r, SPR_HEAD, 0, p->head_pal);
+                const Spr *bspr = part_spr(r, SPR_BODY, pl->job_id, pl->body_pal);
+                const Spr *hspr = part_spr(r, SPR_HEAD, 0, pl->head_pal);
                 /* idle frames are head turns, not an animation: the body faces straight ahead like the head */
                 const SprFrame *bf = spr_frame(bspr, group, vface, group == 0 ? 0 : pt);
                 const SprFrame *hf = head_frame(hspr, bspr, bf, group, vface);
@@ -1408,12 +1413,13 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
                     draw_frame(r, hspr, hf, fx + bf->ax - hf->ax, fy + bf->ay - hf->ay);
             } else {
                 float u0, v0, u1, v1;
-                ro_atlas_player_uv(vface, p->anim_frame, &u0, &v0, &u1, &v1);
+                ro_atlas_player_uv(vface, pl->anim_frame, &u0, &v0, &u1, &v1);
                 float hs = 24.0f * ZOOM * 1.6f;
                 float lunge = attacking ? 2.0f : 0.0f;
                 atlas_quad(r, (int)floorf(fx - hs), (int)floorf(fy - 2 * hs + 4 - lunge),
                            (int)floorf(fx + hs), (int)floorf(fy + 4 - lunge), u0, v0, u1, v1);
             }
+            if (ents[i].idx != w->pl) text_line(r, "P2", fx - 6, fy - 44, 0.4f, 0.9f, 1.0f);
         }
     }
 
