@@ -68,6 +68,7 @@ REGIONS: dict[str, tuple[str, ...]] = {
     "geffen": _dedup(PRONTERA, GEFFEN_ADD),
     "glastheim": _dedup(PRONTERA, GEFFEN_ADD, GLASTHEIM_ADD),
     "payon": _dedup(PRONTERA, PAYON_ADD),
+    "alberta": _dedup(PRONTERA, PAYON_ADD, ALBERTA_ADD),
     "aldebaran": _dedup(PRONTERA, ALDEBARAN_ADD),
     "juno": _dedup(PRONTERA, ALDEBARAN_ADD, JUNO_ADD),
     "midgard": _dedup(PRONTERA, GEFFEN_ADD, PAYON_ADD, ALDEBARAN_ADD, ALBERTA_ADD),
@@ -104,11 +105,20 @@ def prontera_world_scc(cat: dict, start: str = "prontera") -> tuple[str, ...]:
     return tuple([start] + sorted(scc - {start}))
 
 
+def all_sp_maps(cat: dict, start: str = "prontera") -> tuple[str, ...]:
+    """Return all single-player content maps in catalog/world.json (526 maps, start first)."""
+    sp = sorted(k for k, v in cat["maps"].items()
+                if v.get("status") == "content" and not MULTI_MAP_RE.search(k))
+    if start in sp:
+        return tuple([start] + [m for m in sp if m != start])
+    return tuple(sp)
+
+
 def resolve_region(name: str, cat: dict | None = None) -> tuple[str, ...]:
-    if name == "world":
+    if name in ("world", "all_sp"):
         if cat is None:
-            raise ValueError("region 'world' requires catalog/world.json")
-        return prontera_world_scc(cat)
+            raise ValueError(f"region '{name}' requires catalog/world.json")
+        return prontera_world_scc(cat) if name == "world" else all_sp_maps(cat)
     return REGIONS[name]
 
 
@@ -173,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--catalog", type=Path, default=Path("catalog/world.json"))
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--list", action="store_true", help="list named region profiles")
-    g.add_argument("--region", choices=sorted(list(REGIONS.keys()) + ["world"]),
+    g.add_argument("--region", choices=sorted(list(REGIONS.keys()) + ["world", "all_sp"]),
                    help="print maps in the given region profile")
     g.add_argument("--verify", action="store_true", help="verify all profiles against catalog/world.json")
     args = ap.parse_args(argv)
@@ -184,9 +194,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.catalog.is_file():
             cat = json.loads(args.catalog.read_text(encoding="utf-8"))
             print(f"{'world':<12} {len(prontera_world_scc(cat)):>3} maps")
+            print(f"{'all_sp':<12} {len(all_sp_maps(cat)):>3} maps")
         return 0
     if args.region:
-        cat = json.loads(args.catalog.read_text(encoding="utf-8")) if args.region == "world" else None
+        cat = json.loads(args.catalog.read_text(encoding="utf-8")) if args.region in ("world", "all_sp") else None
         for m in resolve_region(args.region, cat):
             print(m)
         return 0

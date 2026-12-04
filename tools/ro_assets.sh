@@ -20,12 +20,12 @@ default_maps=(prontera prt_fild00 prt_fild01 prt_fild02 prt_fild03 prt_fild04 pr
 region=""
 if [[ $# -ge 1 && $1 = --list-maps ]]; then
     if [[ $# -eq 3 && $2 = --region ]]; then
-        exec python3 "$script_dir/ro_regions.py" --region "$3"
+        exec python3 "$script_dir/ro_regions.py" --region "$3" --catalog "$script_dir/../catalog/world.json"
     elif [[ $# -eq 1 ]]; then
         printf '%s\n' "${default_maps[@]}"
         exit 0
     else
-        echo "usage: $0 --list-maps [--region prontera|geffen|payon|aldebaran|midgard]" >&2
+        echo "usage: $0 --list-maps [--region prontera|geffen|glastheim|payon|alberta|aldebaran|juno|midgard|world|all_sp]" >&2
         exit 2
     fi
 fi
@@ -38,7 +38,12 @@ shift 3
 maps=("$@")
 if [ ${#maps[@]} -eq 0 ]; then
     if [ -n "$region" ]; then
-        mapfile -t maps < <(python3 "$script_dir/ro_regions.py" --region "$region")
+        region_maps=$(python3 "$script_dir/ro_regions.py" --region "$region" --catalog "$script_dir/../catalog/world.json")
+        if [ -z "$region_maps" ]; then
+            echo "region $region resolved to no maps" >&2
+            exit 2
+        fi
+        mapfile -t maps <<< "$region_maps"
     else
         maps=("${default_maps[@]}")
     fi
@@ -140,9 +145,27 @@ mkdir -p data/conv/effects
 uv run --quiet --with pillow python -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGBA").save(sys.argv[2])' \
     data/raw/data/texture/effect/ring_blue.tga data/conv/effects/ring_blue.png
 if [ -n "${BGM_DIR:-}" ]; then
-    while read -r t; do
-        if [ -f "$BGM_DIR/$t" ]; then cp "$BGM_DIR/$t" data/conv/bgm/; else echo "bgm: $t not in $BGM_DIR"; fi
-    done < data/conv/db/bgm.txt
+    sort -u data/conv/db/bgm.txt | while IFS= read -r t; do
+        [ -n "$t" ] || continue
+        if [ -f "$BGM_DIR/$t" ]; then
+            cp "$BGM_DIR/$t" "data/conv/bgm/$t"
+        else
+            matches=()
+            if [ -d "$BGM_DIR" ]; then
+                # Literal case-insensitive basename match (no glob pattern from the table).
+                for candidate in "$BGM_DIR"/*; do
+                    [ -f "$candidate" ] || continue
+                    basename=${candidate##*/}
+                    [ "${basename,,}" = "${t,,}" ] && matches+=("$candidate")
+                done
+            fi
+            if [ "${#matches[@]}" -eq 1 ]; then
+                cp "${matches[0]}" "data/conv/bgm/$t"
+            else
+                echo "bgm: $t missing or ambiguous in $BGM_DIR"
+            fi
+        fi
+    done
 fi
 echo "bgm: $(find data/conv/bgm -name '*.mp3' | wc -l) tracks"
 
