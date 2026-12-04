@@ -30,7 +30,8 @@ typedef struct {
 #define RO_SELECT_PREVIEW_MS 1500
 
 enum { RO_UI_NONE = 0, RO_UI_MENU, RO_UI_SHOP, RO_UI_SELECT, RO_UI_CREATE, RO_UI_CONFIRM, RO_UI_STORAGE, RO_UI_TALK };
-enum { RO_TAB_ITEMS = 0, RO_TAB_STATUS, RO_TAB_LOOK, RO_TAB_PET, RO_TAB_QUESTS, RO_TAB_SKILLS, RO_TAB_COUNT };
+enum { RO_TAB_ITEMS = 0, RO_TAB_STATUS, RO_TAB_LOOK, RO_TAB_PET, RO_TAB_SKILLS, RO_TAB_QUESTS, RO_TAB_COOP, RO_TAB_COUNT };
+enum { RO_COOP_HOST = 0, RO_COOP_JOIN, RO_COOP_ADDRESS, RO_COOP_LEAVE, RO_COOP_ROWS };
 enum {
     RO_PET_ACT_SIT = 0,
     RO_PET_ACT_FEED,
@@ -63,11 +64,18 @@ typedef struct {
     int n_slots;
     int slot;        /* the slot the player picked, -1 until then */
     int done;        /* SELECT: a slot was picked; CREATE: the character was confirmed */
+    /* Co-op tab: the four rows in RO_COOP_ROWS. main.c consumes coop_action (1 host, 2 join, 3 leave)
+     * and starts or stops the session; the address is edited here so the UI layer stays SDL-free. */
+    char coop_addr[16];
+    int coop_octet;       /* 0 to 3: which octet of coop_addr the address row edits */
+    int coop_action;
 } RoUi;
 
 #define RO_UI_ROWS 9                     /* list rows visible at once */
 
 void ro_ui_init(RoUi *ui);
+/* Sets the join address shown on the Co-op tab (main.c can pass --join on the command line). */
+void ro_ui_set_coop_addr(RoUi *ui, const char *addr);
 /* Open the character-select screen over `slots` (copied), highlighting `sel`. A picks one: ui->slot is set and
  * ui->done becomes 1. The mode stays RO_UI_SELECT; the caller reads the pick and moves on. */
 void ro_ui_open_select(RoUi *ui, const RoSlot *slots, int n_slots, int sel);
