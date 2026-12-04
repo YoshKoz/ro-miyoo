@@ -1,0 +1,4007 @@
+{
+  "entries": [
+    {
+      "accept_test": "accept:drop:1002:1202",
+      "artifacts": [],
+      "attrs": {
+        "item": 1202,
+        "mob": 1002,
+        "rate": 100
+      },
+      "depends_on": [
+        "mob:1002",
+        "item:1202"
+      ],
+      "id": "drop:1002:1202",
+      "name": "Poring -> item 1202",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1002:4001",
+      "artifacts": [],
+      "attrs": {
+        "item": 4001,
+        "mob": 1002,
+        "rate": 1
+      },
+      "depends_on": [
+        "mob:1002",
+        "item:4001"
+      ],
+      "id": "drop:1002:4001",
+      "name": "Poring -> item 4001",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1002:512",
+      "artifacts": [],
+      "attrs": {
+        "item": 512,
+        "mob": 1002,
+        "rate": 1000
+      },
+      "depends_on": [
+        "mob:1002",
+        "item:512"
+      ],
+      "id": "drop:1002:512",
+      "name": "Poring -> item 512",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1002:512:2",
+      "artifacts": [],
+      "attrs": {
+        "item": 512,
+        "mob": 1002,
+        "rate": 150
+      },
+      "depends_on": [
+        "mob:1002",
+        "item:512"
+      ],
+      "id": "drop:1002:512:2",
+      "name": "Poring -> item 512",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1002:619",
+      "artifacts": [],
+      "attrs": {
+        "item": 619,
+        "mob": 1002,
+        "rate": 20
+      },
+      "depends_on": [
+        "mob:1002",
+        "item:619"
+      ],
+      "id": "drop:1002:619",
+      "name": "Poring -> item 619",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1002:713",
+      "artifacts": [],
+      "attrs": {
+        "item": 713,
+        "mob": 1002,
+        "rate": 1500
+      },
+      "depends_on": [
+        "mob:1002",
+        "item:713"
+      ],
+      "id": "drop:1002:713",
+      "name": "Poring -> item 713",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1002:909",
+      "artifacts": [],
+      "attrs": {
+        "item": 909,
+        "mob": 1002,
+        "rate": 7000
+      },
+      "depends_on": [
+        "mob:1002",
+        "item:909"
+      ],
+      "id": "drop:1002:909",
+      "name": "Poring -> item 909",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1002:938",
+      "artifacts": [],
+      "attrs": {
+        "item": 938,
+        "mob": 1002,
+        "rate": 400
+      },
+      "depends_on": [
+        "mob:1002",
+        "item:938"
+      ],
+      "id": "drop:1002:938",
+      "name": "Poring -> item 938",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1008:1002",
+      "artifacts": [],
+      "attrs": {
+        "item": 1002,
+        "mob": 1008,
+        "rate": 200
+      },
+      "depends_on": [
+        "mob:1008",
+        "item:1002"
+      ],
+      "id": "drop:1008:1002",
+      "name": "Pupa -> item 1002",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1008:1010",
+      "artifacts": [],
+      "attrs": {
+        "item": 1010,
+        "mob": 1008,
+        "rate": 80
+      },
+      "depends_on": [
+        "mob:1008",
+        "item:1010"
+      ],
+      "id": "drop:1008:1010",
+      "name": "Pupa -> item 1010",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1008:2102",
+      "artifacts": [],
+      "attrs": {
+        "item": 2102,
+        "mob": 1008,
+        "rate": 2
+      },
+      "depends_on": [
+        "mob:1008",
+        "item:2102"
+      ],
+      "id": "drop:1008:2102",
+      "name": "Pupa -> item 2102",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1008:4003",
+      "artifacts": [],
+      "attrs": {
+        "item": 4003,
+        "mob": 1008,
+        "rate": 1
+      },
+      "depends_on": [
+        "mob:1008",
+        "item:4003"
+      ],
+      "id": "drop:1008:4003",
+      "name": "Pupa -> item 4003",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1008:915",
+      "artifacts": [],
+      "attrs": {
+        "item": 915,
+        "mob": 1008,
+        "rate": 5500
+      },
+      "depends_on": [
+        "mob:1008",
+        "item:915"
+      ],
+      "id": "drop:1008:915",
+      "name": "Pupa -> item 915",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1008:935",
+      "artifacts": [],
+      "attrs": {
+        "item": 935,
+        "mob": 1008,
+        "rate": 1000
+      },
+      "depends_on": [
+        "mob:1008",
+        "item:935"
+      ],
+      "id": "drop:1008:935",
+      "name": "Pupa -> item 935",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1008:938",
+      "artifacts": [],
+      "attrs": {
+        "item": 938,
+        "mob": 1008,
+        "rate": 600
+      },
+      "depends_on": [
+        "mob:1008",
+        "item:938"
+      ],
+      "id": "drop:1008:938",
+      "name": "Pupa -> item 938",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1008:938:2",
+      "artifacts": [],
+      "attrs": {
+        "item": 938,
+        "mob": 1008,
+        "rate": 600
+      },
+      "depends_on": [
+        "mob:1008",
+        "item:938"
+      ],
+      "id": "drop:1008:938:2",
+      "name": "Pupa -> item 938",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1063:2262",
+      "artifacts": [],
+      "attrs": {
+        "item": 2262,
+        "mob": 1063,
+        "rate": 4
+      },
+      "depends_on": [
+        "mob:1063",
+        "item:2262"
+      ],
+      "id": "drop:1063:2262",
+      "name": "Lunatic -> item 2262",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1063:4006",
+      "artifacts": [],
+      "attrs": {
+        "item": 4006,
+        "mob": 1063,
+        "rate": 1
+      },
+      "depends_on": [
+        "mob:1063",
+        "item:4006"
+      ],
+      "id": "drop:1063:4006",
+      "name": "Lunatic -> item 4006",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1063:507",
+      "artifacts": [],
+      "attrs": {
+        "item": 507,
+        "mob": 1063,
+        "rate": 600
+      },
+      "depends_on": [
+        "mob:1063",
+        "item:507"
+      ],
+      "id": "drop:1063:507",
+      "name": "Lunatic -> item 507",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1063:512",
+      "artifacts": [],
+      "attrs": {
+        "item": 512,
+        "mob": 1063,
+        "rate": 2000
+      },
+      "depends_on": [
+        "mob:1063",
+        "item:512"
+      ],
+      "id": "drop:1063:512",
+      "name": "Lunatic -> item 512",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1063:515",
+      "artifacts": [],
+      "attrs": {
+        "item": 515,
+        "mob": 1063,
+        "rate": 1100
+      },
+      "depends_on": [
+        "mob:1063",
+        "item:515"
+      ],
+      "id": "drop:1063:515",
+      "name": "Lunatic -> item 515",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1063:622",
+      "artifacts": [],
+      "attrs": {
+        "item": 622,
+        "mob": 1063,
+        "rate": 20
+      },
+      "depends_on": [
+        "mob:1063",
+        "item:622"
+      ],
+      "id": "drop:1063:622",
+      "name": "Lunatic -> item 622",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1063:705",
+      "artifacts": [],
+      "attrs": {
+        "item": 705,
+        "mob": 1063,
+        "rate": 6500
+      },
+      "depends_on": [
+        "mob:1063",
+        "item:705"
+      ],
+      "id": "drop:1063:705",
+      "name": "Lunatic -> item 705",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1063:949",
+      "artifacts": [],
+      "attrs": {
+        "item": 949,
+        "mob": 1063,
+        "rate": 1000
+      },
+      "depends_on": [
+        "mob:1063",
+        "item:949"
+      ],
+      "id": "drop:1063:949",
+      "name": "Lunatic -> item 949",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1113:1602",
+      "artifacts": [],
+      "attrs": {
+        "item": 1602,
+        "mob": 1113,
+        "rate": 80
+      },
+      "depends_on": [
+        "mob:1113",
+        "item:1602"
+      ],
+      "id": "drop:1113:1602",
+      "name": "Drops -> item 1602",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1113:4004",
+      "artifacts": [],
+      "attrs": {
+        "item": 4004,
+        "mob": 1113,
+        "rate": 1
+      },
+      "depends_on": [
+        "mob:1113",
+        "item:4004"
+      ],
+      "id": "drop:1113:4004",
+      "name": "Drops -> item 4004",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1113:512",
+      "artifacts": [],
+      "attrs": {
+        "item": 512,
+        "mob": 1113,
+        "rate": 1100
+      },
+      "depends_on": [
+        "mob:1113",
+        "item:512"
+      ],
+      "id": "drop:1113:512",
+      "name": "Drops -> item 512",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1113:512:2",
+      "artifacts": [],
+      "attrs": {
+        "item": 512,
+        "mob": 1113,
+        "rate": 800
+      },
+      "depends_on": [
+        "mob:1113",
+        "item:512"
+      ],
+      "id": "drop:1113:512:2",
+      "name": "Drops -> item 512",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1113:620",
+      "artifacts": [],
+      "attrs": {
+        "item": 620,
+        "mob": 1113,
+        "rate": 20
+      },
+      "depends_on": [
+        "mob:1113",
+        "item:620"
+      ],
+      "id": "drop:1113:620",
+      "name": "Drops -> item 620",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1113:713",
+      "artifacts": [],
+      "attrs": {
+        "item": 713,
+        "mob": 1113,
+        "rate": 1700
+      },
+      "depends_on": [
+        "mob:1113",
+        "item:713"
+      ],
+      "id": "drop:1113:713",
+      "name": "Drops -> item 713",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1113:909",
+      "artifacts": [],
+      "attrs": {
+        "item": 909,
+        "mob": 1113,
+        "rate": 7500
+      },
+      "depends_on": [
+        "mob:1113",
+        "item:909"
+      ],
+      "id": "drop:1113:909",
+      "name": "Drops -> item 909",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:drop:1113:938",
+      "artifacts": [],
+      "attrs": {
+        "item": 938,
+        "mob": 1113,
+        "rate": 500
+      },
+      "depends_on": [
+        "mob:1113",
+        "item:938"
+      ],
+      "id": "drop:1113:938",
+      "name": "Drops -> item 938",
+      "offline_policy": "required-offline",
+      "type": "drop",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1002",
+      "artifacts": [
+        "data/conv/icons/1002.png"
+      ],
+      "attrs": {
+        "buy": 50,
+        "kind": 0,
+        "weight": 150
+      },
+      "depends_on": [],
+      "id": "item:1002",
+      "name": "Iron Ore",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1010",
+      "artifacts": [
+        "data/conv/icons/1010.png"
+      ],
+      "attrs": {
+        "buy": 200,
+        "kind": 0,
+        "weight": 200
+      },
+      "depends_on": [],
+      "id": "item:1010",
+      "name": "Phracon",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1065",
+      "artifacts": [
+        "data/conv/icons/1065.png"
+      ],
+      "attrs": {
+        "buy": 100,
+        "kind": 0,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:1065",
+      "name": "Trap",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1101",
+      "artifacts": [
+        "data/conv/icons/1101.png"
+      ],
+      "attrs": {
+        "buy": 100,
+        "kind": 3,
+        "weight": 500
+      },
+      "depends_on": [],
+      "id": "item:1101",
+      "name": "Sword",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1104",
+      "artifacts": [
+        "data/conv/icons/1104.png"
+      ],
+      "attrs": {
+        "buy": 1500,
+        "kind": 3,
+        "weight": 600
+      },
+      "depends_on": [],
+      "id": "item:1104",
+      "name": "Falchion",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1107",
+      "artifacts": [
+        "data/conv/icons/1107.png"
+      ],
+      "attrs": {
+        "buy": 2900,
+        "kind": 3,
+        "weight": 700
+      },
+      "depends_on": [],
+      "id": "item:1107",
+      "name": "Blade",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1110",
+      "artifacts": [
+        "data/conv/icons/1110.png"
+      ],
+      "attrs": {
+        "buy": 10000,
+        "kind": 3,
+        "weight": 500
+      },
+      "depends_on": [],
+      "id": "item:1110",
+      "name": "Rapier",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1113",
+      "artifacts": [
+        "data/conv/icons/1113.png"
+      ],
+      "attrs": {
+        "buy": 17000,
+        "kind": 3,
+        "weight": 700
+      },
+      "depends_on": [],
+      "id": "item:1113",
+      "name": "Scimitar",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1116",
+      "artifacts": [
+        "data/conv/icons/1116.png"
+      ],
+      "attrs": {
+        "buy": 2000,
+        "kind": 3,
+        "weight": 1000
+      },
+      "depends_on": [],
+      "id": "item:1116",
+      "name": "Katana",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1119",
+      "artifacts": [
+        "data/conv/icons/1119.png"
+      ],
+      "attrs": {
+        "buy": 51000,
+        "kind": 3,
+        "weight": 1200
+      },
+      "depends_on": [],
+      "id": "item:1119",
+      "name": "Tsurugi",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1122",
+      "artifacts": [
+        "data/conv/icons/1122.png"
+      ],
+      "attrs": {
+        "buy": 24000,
+        "kind": 3,
+        "weight": 900
+      },
+      "depends_on": [],
+      "id": "item:1122",
+      "name": "Ring Pommel Saber",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1123",
+      "artifacts": [
+        "data/conv/icons/1123.png"
+      ],
+      "attrs": {
+        "buy": 50000,
+        "kind": 3,
+        "weight": 900
+      },
+      "depends_on": [],
+      "id": "item:1123",
+      "name": "Haedonggum",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1126",
+      "artifacts": [
+        "data/conv/icons/1126.png"
+      ],
+      "attrs": {
+        "buy": 49000,
+        "kind": 3,
+        "weight": 1000
+      },
+      "depends_on": [],
+      "id": "item:1126",
+      "name": "Saber",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1129",
+      "artifacts": [
+        "data/conv/icons/1129.png"
+      ],
+      "attrs": {
+        "buy": 60000,
+        "kind": 3,
+        "weight": 1500
+      },
+      "depends_on": [],
+      "id": "item:1129",
+      "name": "Flamberge",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1146",
+      "artifacts": [
+        "data/conv/icons/1146.png"
+      ],
+      "attrs": {
+        "buy": 42000,
+        "kind": 3,
+        "weight": 800
+      },
+      "depends_on": [],
+      "id": "item:1146",
+      "name": "Town Sword",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1201",
+      "artifacts": [
+        "data/conv/icons/1201.png"
+      ],
+      "attrs": {
+        "buy": 50,
+        "kind": 3,
+        "weight": 400
+      },
+      "depends_on": [],
+      "id": "item:1201",
+      "name": "Knife",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1202",
+      "artifacts": [
+        "data/conv/icons/1202.png"
+      ],
+      "attrs": {
+        "buy": 50,
+        "kind": 3,
+        "weight": 400
+      },
+      "depends_on": [],
+      "id": "item:1202",
+      "name": "Knife",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1204",
+      "artifacts": [
+        "data/conv/icons/1204.png"
+      ],
+      "attrs": {
+        "buy": 1250,
+        "kind": 3,
+        "weight": 500
+      },
+      "depends_on": [],
+      "id": "item:1204",
+      "name": "Cutter",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1207",
+      "artifacts": [
+        "data/conv/icons/1207.png"
+      ],
+      "attrs": {
+        "buy": 2400,
+        "kind": 3,
+        "weight": 600
+      },
+      "depends_on": [],
+      "id": "item:1207",
+      "name": "Main Gauche",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1245",
+      "artifacts": [
+        "data/conv/icons/1245.png"
+      ],
+      "attrs": {
+        "buy": 40000,
+        "kind": 3,
+        "weight": 700
+      },
+      "depends_on": [],
+      "id": "item:1245",
+      "name": "Cinquedea",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1301",
+      "artifacts": [
+        "data/conv/icons/1301.png"
+      ],
+      "attrs": {
+        "buy": 500,
+        "kind": 3,
+        "weight": 800
+      },
+      "depends_on": [],
+      "id": "item:1301",
+      "name": "Axe",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1401",
+      "artifacts": [
+        "data/conv/icons/1401.png"
+      ],
+      "attrs": {
+        "buy": 150,
+        "kind": 3,
+        "weight": 700
+      },
+      "depends_on": [],
+      "id": "item:1401",
+      "name": "Javelin",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1404",
+      "artifacts": [
+        "data/conv/icons/1404.png"
+      ],
+      "attrs": {
+        "buy": 1700,
+        "kind": 3,
+        "weight": 850
+      },
+      "depends_on": [],
+      "id": "item:1404",
+      "name": "Spear",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1407",
+      "artifacts": [
+        "data/conv/icons/1407.png"
+      ],
+      "attrs": {
+        "buy": 3450,
+        "kind": 3,
+        "weight": 1000
+      },
+      "depends_on": [],
+      "id": "item:1407",
+      "name": "Pike",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1410",
+      "artifacts": [
+        "data/conv/icons/1410.png"
+      ],
+      "attrs": {
+        "buy": 60000,
+        "kind": 3,
+        "weight": 2500
+      },
+      "depends_on": [],
+      "id": "item:1410",
+      "name": "Lance",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1451",
+      "artifacts": [
+        "data/conv/icons/1451.png"
+      ],
+      "attrs": {
+        "buy": 13000,
+        "kind": 3,
+        "weight": 1000
+      },
+      "depends_on": [],
+      "id": "item:1451",
+      "name": "Guisarme",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1454",
+      "artifacts": [
+        "data/conv/icons/1454.png"
+      ],
+      "attrs": {
+        "buy": 20000,
+        "kind": 3,
+        "weight": 1200
+      },
+      "depends_on": [],
+      "id": "item:1454",
+      "name": "Glaive",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1457",
+      "artifacts": [
+        "data/conv/icons/1457.png"
+      ],
+      "attrs": {
+        "buy": 27000,
+        "kind": 3,
+        "weight": 2000
+      },
+      "depends_on": [],
+      "id": "item:1457",
+      "name": "Partizan",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1460",
+      "artifacts": [
+        "data/conv/icons/1460.png"
+      ],
+      "attrs": {
+        "buy": 51000,
+        "kind": 3,
+        "weight": 1200
+      },
+      "depends_on": [],
+      "id": "item:1460",
+      "name": "Trident",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1463",
+      "artifacts": [
+        "data/conv/icons/1463.png"
+      ],
+      "attrs": {
+        "buy": 54000,
+        "kind": 3,
+        "weight": 2500
+      },
+      "depends_on": [],
+      "id": "item:1463",
+      "name": "Halberd",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1601",
+      "artifacts": [
+        "data/conv/icons/1601.png"
+      ],
+      "attrs": {
+        "buy": 50,
+        "kind": 3,
+        "weight": 400
+      },
+      "depends_on": [],
+      "id": "item:1601",
+      "name": "Rod",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1602",
+      "artifacts": [
+        "data/conv/icons/1602.png"
+      ],
+      "attrs": {
+        "buy": 50,
+        "kind": 3,
+        "weight": 400
+      },
+      "depends_on": [],
+      "id": "item:1602",
+      "name": "Rod",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1701",
+      "artifacts": [
+        "data/conv/icons/1701.png"
+      ],
+      "attrs": {
+        "buy": 1000,
+        "kind": 3,
+        "weight": 500
+      },
+      "depends_on": [],
+      "id": "item:1701",
+      "name": "Bow",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1750",
+      "artifacts": [
+        "data/conv/icons/1750.png"
+      ],
+      "attrs": {
+        "buy": 1,
+        "kind": 6,
+        "weight": 1
+      },
+      "depends_on": [],
+      "id": "item:1750",
+      "name": "Arrow",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:1751",
+      "artifacts": [
+        "data/conv/icons/1751.png"
+      ],
+      "attrs": {
+        "buy": 3,
+        "kind": 6,
+        "weight": 2
+      },
+      "depends_on": [],
+      "id": "item:1751",
+      "name": "Silver Arrow",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2101",
+      "artifacts": [
+        "data/conv/icons/2101.png"
+      ],
+      "attrs": {
+        "buy": 500,
+        "kind": 4,
+        "weight": 300
+      },
+      "depends_on": [],
+      "id": "item:2101",
+      "name": "Guard",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2102",
+      "artifacts": [
+        "data/conv/icons/2102.png"
+      ],
+      "attrs": {
+        "buy": 500,
+        "kind": 4,
+        "weight": 300
+      },
+      "depends_on": [],
+      "id": "item:2102",
+      "name": "Guard",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2103",
+      "artifacts": [
+        "data/conv/icons/2103.png"
+      ],
+      "attrs": {
+        "buy": 14000,
+        "kind": 4,
+        "weight": 600
+      },
+      "depends_on": [],
+      "id": "item:2103",
+      "name": "Buckler",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2206",
+      "artifacts": [
+        "data/conv/icons/2206.png"
+      ],
+      "attrs": {
+        "buy": 23000,
+        "kind": 4,
+        "weight": 100
+      },
+      "depends_on": [],
+      "id": "item:2206",
+      "name": "Wedding Veil",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2220",
+      "artifacts": [
+        "data/conv/icons/2220.png"
+      ],
+      "attrs": {
+        "buy": 1000,
+        "kind": 4,
+        "weight": 200
+      },
+      "depends_on": [],
+      "id": "item:2220",
+      "name": "Hat",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2226",
+      "artifacts": [
+        "data/conv/icons/2226.png"
+      ],
+      "attrs": {
+        "buy": 12000,
+        "kind": 4,
+        "weight": 400
+      },
+      "depends_on": [],
+      "id": "item:2226",
+      "name": "Cap",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2239",
+      "artifacts": [
+        "data/conv/icons/2239.png"
+      ],
+      "attrs": {
+        "buy": 10000,
+        "kind": 4,
+        "weight": 100
+      },
+      "depends_on": [],
+      "id": "item:2239",
+      "name": "Monocle",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2262",
+      "artifacts": [
+        "data/conv/icons/2262.png"
+      ],
+      "attrs": {
+        "buy": 20,
+        "kind": 4,
+        "weight": 100
+      },
+      "depends_on": [],
+      "id": "item:2262",
+      "name": "Clown Nose",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2301",
+      "artifacts": [
+        "data/conv/icons/2301.png"
+      ],
+      "attrs": {
+        "buy": 10,
+        "kind": 4,
+        "weight": 100
+      },
+      "depends_on": [],
+      "id": "item:2301",
+      "name": "Cotton Shirt",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2303",
+      "artifacts": [
+        "data/conv/icons/2303.png"
+      ],
+      "attrs": {
+        "buy": 200,
+        "kind": 4,
+        "weight": 200
+      },
+      "depends_on": [],
+      "id": "item:2303",
+      "name": "Jacket",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2305",
+      "artifacts": [
+        "data/conv/icons/2305.png"
+      ],
+      "attrs": {
+        "buy": 1000,
+        "kind": 4,
+        "weight": 300
+      },
+      "depends_on": [],
+      "id": "item:2305",
+      "name": "Adventurer's Suit",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2307",
+      "artifacts": [
+        "data/conv/icons/2307.png"
+      ],
+      "attrs": {
+        "buy": 10000,
+        "kind": 4,
+        "weight": 600
+      },
+      "depends_on": [],
+      "id": "item:2307",
+      "name": "Mantle",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2309",
+      "artifacts": [
+        "data/conv/icons/2309.png"
+      ],
+      "attrs": {
+        "buy": 22000,
+        "kind": 4,
+        "weight": 1200
+      },
+      "depends_on": [],
+      "id": "item:2309",
+      "name": "Coat",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2312",
+      "artifacts": [
+        "data/conv/icons/2312.png"
+      ],
+      "attrs": {
+        "buy": 48000,
+        "kind": 4,
+        "weight": 2800
+      },
+      "depends_on": [],
+      "id": "item:2312",
+      "name": "Padded Armor",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2314",
+      "artifacts": [
+        "data/conv/icons/2314.png"
+      ],
+      "attrs": {
+        "buy": 65000,
+        "kind": 4,
+        "weight": 3300
+      },
+      "depends_on": [],
+      "id": "item:2314",
+      "name": "Chain Mail",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2328",
+      "artifacts": [
+        "data/conv/icons/2328.png"
+      ],
+      "attrs": {
+        "buy": 5500,
+        "kind": 4,
+        "weight": 1000
+      },
+      "depends_on": [],
+      "id": "item:2328",
+      "name": "Wooden Mail",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2338",
+      "artifacts": [
+        "data/conv/icons/2338.png"
+      ],
+      "attrs": {
+        "buy": 43000,
+        "kind": 4,
+        "weight": 500
+      },
+      "depends_on": [],
+      "id": "item:2338",
+      "name": "Wedding Dress",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2401",
+      "artifacts": [
+        "data/conv/icons/2401.png"
+      ],
+      "attrs": {
+        "buy": 400,
+        "kind": 4,
+        "weight": 200
+      },
+      "depends_on": [],
+      "id": "item:2401",
+      "name": "Sandals",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2403",
+      "artifacts": [
+        "data/conv/icons/2403.png"
+      ],
+      "attrs": {
+        "buy": 3500,
+        "kind": 4,
+        "weight": 400
+      },
+      "depends_on": [],
+      "id": "item:2403",
+      "name": "Shoes",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2501",
+      "artifacts": [
+        "data/conv/icons/2501.png"
+      ],
+      "attrs": {
+        "buy": 1000,
+        "kind": 4,
+        "weight": 200
+      },
+      "depends_on": [],
+      "id": "item:2501",
+      "name": "Hood",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2503",
+      "artifacts": [
+        "data/conv/icons/2503.png"
+      ],
+      "attrs": {
+        "buy": 5000,
+        "kind": 4,
+        "weight": 400
+      },
+      "depends_on": [],
+      "id": "item:2503",
+      "name": "Muffler",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2627",
+      "artifacts": [
+        "data/conv/icons/2627.png"
+      ],
+      "attrs": {
+        "buy": 20000,
+        "kind": 4,
+        "weight": 1200
+      },
+      "depends_on": [],
+      "id": "item:2627",
+      "name": "Belt",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:2628",
+      "artifacts": [
+        "data/conv/icons/2628.png"
+      ],
+      "attrs": {
+        "buy": 400,
+        "kind": 4,
+        "weight": 200
+      },
+      "depends_on": [],
+      "id": "item:2628",
+      "name": "Novice Armlet",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:4001",
+      "artifacts": [
+        "data/conv/icons/4001.png"
+      ],
+      "attrs": {
+        "buy": 20,
+        "kind": 5,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:4001",
+      "name": "Poring Card",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:4003",
+      "artifacts": [
+        "data/conv/icons/4003.png"
+      ],
+      "attrs": {
+        "buy": 20,
+        "kind": 5,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:4003",
+      "name": "Pupa Card",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:4004",
+      "artifacts": [
+        "data/conv/icons/4004.png"
+      ],
+      "attrs": {
+        "buy": 20,
+        "kind": 5,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:4004",
+      "name": "Drops Card",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:4006",
+      "artifacts": [
+        "data/conv/icons/4006.png"
+      ],
+      "attrs": {
+        "buy": 20,
+        "kind": 5,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:4006",
+      "name": "Lunatic Card",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:501",
+      "artifacts": [
+        "data/conv/icons/501.png"
+      ],
+      "attrs": {
+        "buy": 50,
+        "kind": 1,
+        "weight": 70
+      },
+      "depends_on": [],
+      "id": "item:501",
+      "name": "Red Potion",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:502",
+      "artifacts": [
+        "data/conv/icons/502.png"
+      ],
+      "attrs": {
+        "buy": 200,
+        "kind": 1,
+        "weight": 100
+      },
+      "depends_on": [],
+      "id": "item:502",
+      "name": "Orange Potion",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:503",
+      "artifacts": [
+        "data/conv/icons/503.png"
+      ],
+      "attrs": {
+        "buy": 550,
+        "kind": 1,
+        "weight": 130
+      },
+      "depends_on": [],
+      "id": "item:503",
+      "name": "Yellow Potion",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:504",
+      "artifacts": [
+        "data/conv/icons/504.png"
+      ],
+      "attrs": {
+        "buy": 1200,
+        "kind": 1,
+        "weight": 150
+      },
+      "depends_on": [],
+      "id": "item:504",
+      "name": "White Potion",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:505",
+      "artifacts": [
+        "data/conv/icons/505.png"
+      ],
+      "attrs": {
+        "buy": 5000,
+        "kind": 1,
+        "weight": 150
+      },
+      "depends_on": [],
+      "id": "item:505",
+      "name": "Blue Potion",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:506",
+      "artifacts": [
+        "data/conv/icons/506.png"
+      ],
+      "attrs": {
+        "buy": 40,
+        "kind": 1,
+        "weight": 70
+      },
+      "depends_on": [],
+      "id": "item:506",
+      "name": "Green Potion",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:507",
+      "artifacts": [
+        "data/conv/icons/507.png"
+      ],
+      "attrs": {
+        "buy": 18,
+        "kind": 1,
+        "weight": 30
+      },
+      "depends_on": [],
+      "id": "item:507",
+      "name": "Red Herb",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:512",
+      "artifacts": [
+        "data/conv/icons/512.png"
+      ],
+      "attrs": {
+        "buy": 15,
+        "kind": 1,
+        "weight": 20
+      },
+      "depends_on": [],
+      "id": "item:512",
+      "name": "Apple",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:513",
+      "artifacts": [
+        "data/conv/icons/513.png"
+      ],
+      "attrs": {
+        "buy": 15,
+        "kind": 1,
+        "weight": 20
+      },
+      "depends_on": [],
+      "id": "item:513",
+      "name": "Banana",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:515",
+      "artifacts": [
+        "data/conv/icons/515.png"
+      ],
+      "attrs": {
+        "buy": 15,
+        "kind": 1,
+        "weight": 20
+      },
+      "depends_on": [],
+      "id": "item:515",
+      "name": "Carrot",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:516",
+      "artifacts": [
+        "data/conv/icons/516.png"
+      ],
+      "attrs": {
+        "buy": 15,
+        "kind": 1,
+        "weight": 20
+      },
+      "depends_on": [],
+      "id": "item:516",
+      "name": "Potato",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:517",
+      "artifacts": [
+        "data/conv/icons/517.png"
+      ],
+      "attrs": {
+        "buy": 50,
+        "kind": 1,
+        "weight": 150
+      },
+      "depends_on": [],
+      "id": "item:517",
+      "name": "Meat",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:519",
+      "artifacts": [
+        "data/conv/icons/519.png"
+      ],
+      "attrs": {
+        "buy": 25,
+        "kind": 1,
+        "weight": 30
+      },
+      "depends_on": [],
+      "id": "item:519",
+      "name": "Milk",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:528",
+      "artifacts": [
+        "data/conv/icons/528.png"
+      ],
+      "attrs": {
+        "buy": 60,
+        "kind": 1,
+        "weight": 150
+      },
+      "depends_on": [],
+      "id": "item:528",
+      "name": "Monster's Feed",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:535",
+      "artifacts": [
+        "data/conv/icons/535.png"
+      ],
+      "attrs": {
+        "buy": 15,
+        "kind": 1,
+        "weight": 20
+      },
+      "depends_on": [],
+      "id": "item:535",
+      "name": "Pumpkin",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:601",
+      "artifacts": [
+        "data/conv/icons/601.png"
+      ],
+      "attrs": {
+        "buy": 60,
+        "kind": 6,
+        "weight": 50
+      },
+      "depends_on": [],
+      "id": "item:601",
+      "name": "Fly Wing",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:602",
+      "artifacts": [
+        "data/conv/icons/602.png"
+      ],
+      "attrs": {
+        "buy": 300,
+        "kind": 6,
+        "weight": 50
+      },
+      "depends_on": [],
+      "id": "item:602",
+      "name": "Butterfly Wing",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:611",
+      "artifacts": [
+        "data/conv/icons/611.png"
+      ],
+      "attrs": {
+        "buy": 40,
+        "kind": 6,
+        "weight": 50
+      },
+      "depends_on": [],
+      "id": "item:611",
+      "name": "Magnifier",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:619",
+      "artifacts": [
+        "data/conv/icons/619.png"
+      ],
+      "attrs": {
+        "buy": 1000,
+        "kind": 2,
+        "weight": 50
+      },
+      "depends_on": [],
+      "id": "item:619",
+      "name": "Unripe Apple",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:620",
+      "artifacts": [
+        "data/conv/icons/620.png"
+      ],
+      "attrs": {
+        "buy": 1500,
+        "kind": 2,
+        "weight": 50
+      },
+      "depends_on": [],
+      "id": "item:620",
+      "name": "Orange Juice",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:622",
+      "artifacts": [
+        "data/conv/icons/622.png"
+      ],
+      "attrs": {
+        "buy": 2500,
+        "kind": 2,
+        "weight": 50
+      },
+      "depends_on": [],
+      "id": "item:622",
+      "name": "Rainbow Carrot",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:645",
+      "artifacts": [
+        "data/conv/icons/645.png"
+      ],
+      "attrs": {
+        "buy": 800,
+        "kind": 2,
+        "weight": 100
+      },
+      "depends_on": [],
+      "id": "item:645",
+      "name": "Concentration Potion",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:656",
+      "artifacts": [
+        "data/conv/icons/656.png"
+      ],
+      "attrs": {
+        "buy": 1500,
+        "kind": 2,
+        "weight": 150
+      },
+      "depends_on": [],
+      "id": "item:656",
+      "name": "Awakening Potion",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:705",
+      "artifacts": [
+        "data/conv/icons/705.png"
+      ],
+      "attrs": {
+        "buy": 10,
+        "kind": 0,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:705",
+      "name": "Clover",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:712",
+      "artifacts": [
+        "data/conv/icons/712.png"
+      ],
+      "attrs": {
+        "buy": 2,
+        "kind": 0,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:712",
+      "name": "Flower",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:713",
+      "artifacts": [
+        "data/conv/icons/713.png"
+      ],
+      "attrs": {
+        "buy": 6,
+        "kind": 0,
+        "weight": 20
+      },
+      "depends_on": [],
+      "id": "item:713",
+      "name": "Empty Bottle",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:7170",
+      "artifacts": [
+        "data/conv/icons/7170.png"
+      ],
+      "attrs": {
+        "buy": 43000,
+        "kind": 0,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:7170",
+      "name": "Tuxedo",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:734",
+      "artifacts": [
+        "data/conv/icons/734.png"
+      ],
+      "attrs": {
+        "buy": 3000,
+        "kind": 0,
+        "weight": 200
+      },
+      "depends_on": [],
+      "id": "item:734",
+      "name": "Red Frame",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:735",
+      "artifacts": [
+        "data/conv/icons/735.png"
+      ],
+      "attrs": {
+        "buy": 5000,
+        "kind": 0,
+        "weight": 500
+      },
+      "depends_on": [],
+      "id": "item:735",
+      "name": "Chung Jah",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:736",
+      "artifacts": [
+        "data/conv/icons/736.png"
+      ],
+      "attrs": {
+        "buy": 1000,
+        "kind": 0,
+        "weight": 300
+      },
+      "depends_on": [],
+      "id": "item:736",
+      "name": "China",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:737",
+      "artifacts": [
+        "data/conv/icons/737.png"
+      ],
+      "attrs": {
+        "buy": 400,
+        "kind": 0,
+        "weight": 50
+      },
+      "depends_on": [],
+      "id": "item:737",
+      "name": "Black Ladle",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:740",
+      "artifacts": [
+        "data/conv/icons/740.png"
+      ],
+      "attrs": {
+        "buy": 1000,
+        "kind": 0,
+        "weight": 100
+      },
+      "depends_on": [],
+      "id": "item:740",
+      "name": "Puppet",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:741",
+      "artifacts": [
+        "data/conv/icons/741.png"
+      ],
+      "attrs": {
+        "buy": 1800,
+        "kind": 0,
+        "weight": 100
+      },
+      "depends_on": [],
+      "id": "item:741",
+      "name": "Poring Doll",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:742",
+      "artifacts": [
+        "data/conv/icons/742.png"
+      ],
+      "attrs": {
+        "buy": 3000,
+        "kind": 0,
+        "weight": 100
+      },
+      "depends_on": [],
+      "id": "item:742",
+      "name": "Chonchon Doll",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:744",
+      "artifacts": [
+        "data/conv/icons/744.png"
+      ],
+      "attrs": {
+        "buy": 2000,
+        "kind": 0,
+        "weight": 50
+      },
+      "depends_on": [],
+      "id": "item:744",
+      "name": "Bouquet",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:745",
+      "artifacts": [
+        "data/conv/icons/745.png"
+      ],
+      "attrs": {
+        "buy": 12000,
+        "kind": 0,
+        "weight": 50
+      },
+      "depends_on": [],
+      "id": "item:745",
+      "name": "Wedding Bouquet",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:746",
+      "artifacts": [
+        "data/conv/icons/746.png"
+      ],
+      "attrs": {
+        "buy": 1400,
+        "kind": 0,
+        "weight": 50
+      },
+      "depends_on": [],
+      "id": "item:746",
+      "name": "Glass Bead",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:909",
+      "artifacts": [
+        "data/conv/icons/909.png"
+      ],
+      "attrs": {
+        "buy": 6,
+        "kind": 0,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:909",
+      "name": "Jellopy",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:915",
+      "artifacts": [
+        "data/conv/icons/915.png"
+      ],
+      "attrs": {
+        "buy": 8,
+        "kind": 0,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:915",
+      "name": "Chrysalis",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:935",
+      "artifacts": [
+        "data/conv/icons/935.png"
+      ],
+      "attrs": {
+        "buy": 14,
+        "kind": 0,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:935",
+      "name": "Shell",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:938",
+      "artifacts": [
+        "data/conv/icons/938.png"
+      ],
+      "attrs": {
+        "buy": 70,
+        "kind": 0,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:938",
+      "name": "Sticky Mucus",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:item:949",
+      "artifacts": [
+        "data/conv/icons/949.png"
+      ],
+      "attrs": {
+        "buy": 20,
+        "kind": 0,
+        "weight": 10
+      },
+      "depends_on": [],
+      "id": "item:949",
+      "name": "Feather",
+      "offline_policy": "required-offline",
+      "type": "item",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:map:prontera",
+      "artifacts": [
+        "data/conv/maps/prontera.rmap",
+        "data/conv/maps/prontera.rinfo",
+        "data/conv/maps/prontera.rgnd",
+        "data/conv/maps/prontera_ground.png"
+      ],
+      "attrs": {
+        "decor_instances": 1302,
+        "decor_types": 161,
+        "h": 392,
+        "npcs": 8,
+        "spawns": 0,
+        "w": 312,
+        "warps": 16
+      },
+      "depends_on": [],
+      "id": "map:prontera",
+      "name": "prontera",
+      "offline_policy": "required-offline",
+      "type": "map",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:map:prt_fild08",
+      "artifacts": [
+        "data/conv/maps/prt_fild08.rmap",
+        "data/conv/maps/prt_fild08.rinfo",
+        "data/conv/maps/prt_fild08.rgnd",
+        "data/conv/maps/prt_fild08_ground.png"
+      ],
+      "attrs": {
+        "decor_instances": 565,
+        "decor_types": 23,
+        "h": 400,
+        "npcs": 0,
+        "spawns": 4,
+        "w": 400,
+        "warps": 1
+      },
+      "depends_on": [],
+      "id": "map:prt_fild08",
+      "name": "prt_fild08",
+      "offline_policy": "required-offline",
+      "type": "map",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:map:prt_in",
+      "artifacts": [
+        "data/conv/maps/prt_in.rmap",
+        "data/conv/maps/prt_in.rinfo",
+        "data/conv/maps/prt_in.rgnd",
+        "data/conv/maps/prt_in_ground.png"
+      ],
+      "attrs": {
+        "decor_instances": 507,
+        "decor_types": 140,
+        "h": 200,
+        "npcs": 6,
+        "spawns": 0,
+        "w": 300,
+        "warps": 27
+      },
+      "depends_on": [],
+      "id": "map:prt_in",
+      "name": "prt_in",
+      "offline_policy": "required-offline",
+      "type": "map",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:mob:1002",
+      "artifacts": [
+        "data/conv/sprites/poring.png",
+        "data/conv/sprites/poring.rspr"
+      ],
+      "attrs": {
+        "level": 1,
+        "sprite": "poring"
+      },
+      "depends_on": [],
+      "id": "mob:1002",
+      "name": "Poring",
+      "offline_policy": "required-offline",
+      "type": "mob",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:mob:1008",
+      "artifacts": [
+        "data/conv/sprites/pupa.png",
+        "data/conv/sprites/pupa.rspr"
+      ],
+      "attrs": {
+        "level": 2,
+        "sprite": "pupa"
+      },
+      "depends_on": [],
+      "id": "mob:1008",
+      "name": "Pupa",
+      "offline_policy": "required-offline",
+      "type": "mob",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:mob:1063",
+      "artifacts": [
+        "data/conv/sprites/lunatic.png",
+        "data/conv/sprites/lunatic.rspr"
+      ],
+      "attrs": {
+        "level": 3,
+        "sprite": "lunatic"
+      },
+      "depends_on": [],
+      "id": "mob:1063",
+      "name": "Lunatic",
+      "offline_policy": "required-offline",
+      "type": "mob",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:mob:1113",
+      "artifacts": [
+        "data/conv/sprites/drops.png",
+        "data/conv/sprites/drops.rspr"
+      ],
+      "attrs": {
+        "level": 3,
+        "sprite": "drops"
+      },
+      "depends_on": [],
+      "id": "mob:1113",
+      "name": "Drops",
+      "offline_policy": "required-offline",
+      "type": "mob",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prontera:butcher",
+      "artifacts": [
+        "data/conv/sprites/npc_4_m_barber.png",
+        "data/conv/sprites/npc_4_m_barber.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          517,
+          528
+        ],
+        "sprite": "4_m_barber",
+        "x": 64,
+        "y": 266
+      },
+      "depends_on": [
+        "map:prontera",
+        "item:517",
+        "item:528"
+      ],
+      "id": "npc:prontera:butcher",
+      "name": "Butcher",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prontera:doll-supplier",
+      "artifacts": [
+        "data/conv/sprites/npc_4_m_03.png",
+        "data/conv/sprites/npc_4_m_03.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          740,
+          741,
+          742
+        ],
+        "sprite": "4_m_03",
+        "x": 248,
+        "y": 238
+      },
+      "depends_on": [
+        "map:prontera",
+        "item:740",
+        "item:741",
+        "item:742"
+      ],
+      "id": "npc:prontera:doll-supplier",
+      "name": "Doll Supplier",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prontera:flower-girl",
+      "artifacts": [
+        "data/conv/sprites/npc_4w_kid.png",
+        "data/conv/sprites/npc_4w_kid.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          712,
+          744
+        ],
+        "sprite": "4w_kid",
+        "x": 58,
+        "y": 209
+      },
+      "depends_on": [
+        "map:prontera",
+        "item:712",
+        "item:744"
+      ],
+      "id": "npc:prontera:flower-girl",
+      "name": "Flower Girl",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prontera:flower-lady",
+      "artifacts": [
+        "data/conv/sprites/npc_4_f_01.png",
+        "data/conv/sprites/npc_4_f_01.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          712,
+          744
+        ],
+        "sprite": "4_f_01",
+        "x": 113,
+        "y": 349
+      },
+      "depends_on": [
+        "map:prontera",
+        "item:712",
+        "item:744"
+      ],
+      "id": "npc:prontera:flower-lady",
+      "name": "Flower Lady",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prontera:fruit-gardener",
+      "artifacts": [
+        "data/conv/sprites/npc_8_f.png",
+        "data/conv/sprites/npc_8_f.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          512,
+          513
+        ],
+        "sprite": "8_f",
+        "x": 104,
+        "y": 342
+      },
+      "depends_on": [
+        "map:prontera",
+        "item:512",
+        "item:513"
+      ],
+      "id": "npc:prontera:fruit-gardener",
+      "name": "Fruit Gardener",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prontera:gift-merchant",
+      "artifacts": [
+        "data/conv/sprites/npc_4_f_02.png",
+        "data/conv/sprites/npc_4_f_02.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          734,
+          735,
+          736,
+          737,
+          746
+        ],
+        "sprite": "4_f_02",
+        "x": 105,
+        "y": 304
+      },
+      "depends_on": [
+        "map:prontera",
+        "item:734",
+        "item:735",
+        "item:736",
+        "item:737",
+        "item:746"
+      ],
+      "id": "npc:prontera:gift-merchant",
+      "name": "Gift Merchant",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prontera:vegetable-gardener",
+      "artifacts": [
+        "data/conv/sprites/npc_4_f_02.png",
+        "data/conv/sprites/npc_4_f_02.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          515,
+          516,
+          535
+        ],
+        "sprite": "4_f_02",
+        "x": 48,
+        "y": 333
+      },
+      "depends_on": [
+        "map:prontera",
+        "item:515",
+        "item:516",
+        "item:535"
+      ],
+      "id": "npc:prontera:vegetable-gardener",
+      "name": "Vegetable Gardener",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prontera:vendor-from-milk-ranch",
+      "artifacts": [
+        "data/conv/sprites/npc_4_f_01.png",
+        "data/conv/sprites/npc_4_f_01.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          519
+        ],
+        "sprite": "4_f_01",
+        "x": 73,
+        "y": 257
+      },
+      "depends_on": [
+        "map:prontera",
+        "item:519"
+      ],
+      "id": "npc:prontera:vendor-from-milk-ranch",
+      "name": "Vendor from Milk Ranch",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prt_in:armor-dealer",
+      "artifacts": [
+        "data/conv/sprites/npc_1_m_02.png",
+        "data/conv/sprites/npc_1_m_02.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          2101,
+          2103,
+          2401,
+          2403,
+          2501,
+          2503,
+          2220,
+          2226,
+          2301,
+          2303,
+          2305,
+          2328,
+          2307,
+          2309,
+          2312,
+          2314,
+          2628,
+          2627
+        ],
+        "sprite": "1_m_02",
+        "x": 172,
+        "y": 67
+      },
+      "depends_on": [
+        "map:prt_in",
+        "item:2101",
+        "item:2103",
+        "item:2401",
+        "item:2403",
+        "item:2501",
+        "item:2503",
+        "item:2220",
+        "item:2226",
+        "item:2301",
+        "item:2303",
+        "item:2305",
+        "item:2328",
+        "item:2307",
+        "item:2309",
+        "item:2312",
+        "item:2314",
+        "item:2628",
+        "item:2627"
+      ],
+      "id": "npc:prt_in:armor-dealer",
+      "name": "Armor Dealer",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prt_in:tool-dealer",
+      "artifacts": [
+        "data/conv/sprites/npc_1_m_innkeeper.png",
+        "data/conv/sprites/npc_1_m_innkeeper.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          611,
+          1750,
+          501,
+          502,
+          503,
+          504,
+          506,
+          645,
+          656,
+          601,
+          602,
+          1065,
+          2239
+        ],
+        "sprite": "1_m_innkeeper",
+        "x": 126,
+        "y": 123
+      },
+      "depends_on": [
+        "map:prt_in",
+        "item:611",
+        "item:1750",
+        "item:501",
+        "item:502",
+        "item:503",
+        "item:504",
+        "item:506",
+        "item:645",
+        "item:656",
+        "item:601",
+        "item:602",
+        "item:1065",
+        "item:2239"
+      ],
+      "id": "npc:prt_in:tool-dealer",
+      "name": "Tool Dealer",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prt_in:weapon-dealer",
+      "artifacts": [
+        "data/conv/sprites/npc_1_m_jobguider.png",
+        "data/conv/sprites/npc_1_m_jobguider.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          1750,
+          1751,
+          1701,
+          1201,
+          1204,
+          1207,
+          1601,
+          1101,
+          1104,
+          1107,
+          1110,
+          1113,
+          1122,
+          1119,
+          1123,
+          1126,
+          1129,
+          1116,
+          1301
+        ],
+        "sprite": "1_m_jobguider",
+        "x": 172,
+        "y": 69
+      },
+      "depends_on": [
+        "map:prt_in",
+        "item:1750",
+        "item:1751",
+        "item:1701",
+        "item:1201",
+        "item:1204",
+        "item:1207",
+        "item:1601",
+        "item:1101",
+        "item:1104",
+        "item:1107",
+        "item:1110",
+        "item:1113",
+        "item:1122",
+        "item:1119",
+        "item:1123",
+        "item:1126",
+        "item:1129",
+        "item:1116",
+        "item:1301"
+      ],
+      "id": "npc:prt_in:weapon-dealer",
+      "name": "Weapon Dealer",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prt_in:weapon-dealer:2",
+      "artifacts": [
+        "data/conv/sprites/npc_1_m_01.png",
+        "data/conv/sprites/npc_1_m_01.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          1401,
+          1404,
+          1407,
+          1451,
+          1454,
+          1457,
+          1460,
+          1463,
+          1410
+        ],
+        "sprite": "1_m_01",
+        "x": 171,
+        "y": 59
+      },
+      "depends_on": [
+        "map:prt_in",
+        "item:1401",
+        "item:1404",
+        "item:1407",
+        "item:1451",
+        "item:1454",
+        "item:1457",
+        "item:1460",
+        "item:1463",
+        "item:1410"
+      ],
+      "id": "npc:prt_in:weapon-dealer:2",
+      "name": "Weapon Dealer",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prt_in:weapon-dealer:3",
+      "artifacts": [
+        "data/conv/sprites/npc_1_f_01.png",
+        "data/conv/sprites/npc_1_f_01.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          1146,
+          1245
+        ],
+        "sprite": "1_f_01",
+        "x": 165,
+        "y": 59
+      },
+      "depends_on": [
+        "map:prt_in",
+        "item:1146",
+        "item:1245"
+      ],
+      "id": "npc:prt_in:weapon-dealer:3",
+      "name": "Weapon Dealer",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:npc:prt_in:wedding-shop-dealer",
+      "artifacts": [
+        "data/conv/sprites/npc_1_f_librarygirl.png",
+        "data/conv/sprites/npc_1_f_librarygirl.rspr"
+      ],
+      "attrs": {
+        "shop": [
+          744,
+          745,
+          2338,
+          2206,
+          7170
+        ],
+        "sprite": "1_f_librarygirl",
+        "x": 211,
+        "y": 30
+      },
+      "depends_on": [
+        "map:prt_in",
+        "item:744",
+        "item:745",
+        "item:2338",
+        "item:2206",
+        "item:7170"
+      ],
+      "id": "npc:prt_in:wedding-shop-dealer",
+      "name": "Wedding Shop Dealer",
+      "offline_policy": "required-offline",
+      "type": "npc",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:spawn:prt_fild08:0",
+      "artifacts": [],
+      "attrs": {
+        "area": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 40,
+        "delay": [
+          0,
+          0
+        ],
+        "mob": 1063
+      },
+      "depends_on": [
+        "map:prt_fild08",
+        "mob:1063"
+      ],
+      "id": "spawn:prt_fild08:0",
+      "name": "prt_fild08 Lunatic x40",
+      "offline_policy": "required-offline",
+      "type": "spawn",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:spawn:prt_fild08:1",
+      "artifacts": [],
+      "attrs": {
+        "area": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 20,
+        "delay": [
+          0,
+          0
+        ],
+        "mob": 1008
+      },
+      "depends_on": [
+        "map:prt_fild08",
+        "mob:1008"
+      ],
+      "id": "spawn:prt_fild08:1",
+      "name": "prt_fild08 Pupa x20",
+      "offline_policy": "required-offline",
+      "type": "spawn",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:spawn:prt_fild08:2",
+      "artifacts": [],
+      "attrs": {
+        "area": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 70,
+        "delay": [
+          0,
+          0
+        ],
+        "mob": 1002
+      },
+      "depends_on": [
+        "map:prt_fild08",
+        "mob:1002"
+      ],
+      "id": "spawn:prt_fild08:2",
+      "name": "prt_fild08 Poring x70",
+      "offline_policy": "required-offline",
+      "type": "spawn",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:spawn:prt_fild08:3",
+      "artifacts": [],
+      "attrs": {
+        "area": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 10,
+        "delay": [
+          0,
+          0
+        ],
+        "mob": 1113
+      },
+      "depends_on": [
+        "map:prt_fild08",
+        "mob:1113"
+      ],
+      "id": "spawn:prt_fild08:3",
+      "name": "prt_fild08 Drops x10",
+      "offline_policy": "required-offline",
+      "type": "spawn",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:107x176",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 240,
+        "dest_y": 60,
+        "x": 107,
+        "xs": 2,
+        "y": 176,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:107x176",
+      "name": "prontera 107,176 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:120x124",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 180,
+        "dest_y": 102,
+        "x": 120,
+        "xs": 2,
+        "y": 124,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:120x124",
+      "name": "prontera 120,124 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:133x208",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 50,
+        "dest_y": 94,
+        "x": 133,
+        "xs": 2,
+        "y": 208,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:133x208",
+      "name": "prontera 133,208 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:134x170",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 131,
+        "dest_y": 128,
+        "x": 134,
+        "xs": 1,
+        "y": 170,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:134x170",
+      "name": "prontera 134,170 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:156x369",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_fild08",
+        "dest_x": 170,
+        "dest_y": 24,
+        "x": 156,
+        "xs": 3,
+        "y": 369,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_fild08"
+      ],
+      "id": "warp:prontera:156x369",
+      "name": "prontera 156,369 -> prt_fild08",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:177x170",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 168,
+        "dest_y": 71,
+        "x": 177,
+        "xs": 2,
+        "y": 170,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:177x170",
+      "name": "prontera 177,170 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:179x207",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 60,
+        "dest_y": 126,
+        "x": 179,
+        "xs": 2,
+        "y": 207,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:179x207",
+      "name": "prontera 179,207 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:192x124",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 178,
+        "dest_y": 144,
+        "x": 192,
+        "xs": 2,
+        "y": 124,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:192x124",
+      "name": "prontera 192,124 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:204x199",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 68,
+        "dest_y": 65,
+        "x": 204,
+        "xs": 2,
+        "y": 199,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:204x199",
+      "name": "prontera 204,199 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:208x237",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 172,
+        "dest_y": 170,
+        "x": 208,
+        "xs": 2,
+        "y": 237,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:208x237",
+      "name": "prontera 208,237 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:263x112",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 227,
+        "dest_y": 181,
+        "x": 263,
+        "xs": 2,
+        "y": 112,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:263x112",
+      "name": "prontera 263,112 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:42x324",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 44,
+        "dest_y": 170,
+        "x": 42,
+        "xs": 2,
+        "y": 324,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:42x324",
+      "name": "prontera 42,324 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:45x45",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 80,
+        "dest_y": 89,
+        "x": 45,
+        "xs": 2,
+        "y": 45,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:45x45",
+      "name": "prontera 45,45 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:73x291",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 208,
+        "dest_y": 23,
+        "x": 73,
+        "xs": 1,
+        "y": 291,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:73x291",
+      "name": "prontera 73,291 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:74x301",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 248,
+        "dest_y": 29,
+        "x": 74,
+        "xs": 2,
+        "y": 301,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:74x301",
+      "name": "prontera 74,301 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prontera:84x302",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 282,
+        "dest_y": 23,
+        "x": 84,
+        "xs": 1,
+        "y": 302,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prontera:84x302",
+      "name": "prontera 84,302 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_fild08:170x21",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 156,
+        "dest_y": 365,
+        "x": 170,
+        "xs": 3,
+        "y": 21,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_fild08:170x21",
+      "name": "prt_fild08 170,21 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:135x128",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 136,
+        "dest_y": 172,
+        "x": 135,
+        "xs": 1,
+        "y": 128,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:135x128",
+      "name": "prt_in 135,128 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:168x75",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 174,
+        "dest_y": 173,
+        "x": 168,
+        "xs": 2,
+        "y": 75,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:168x75",
+      "name": "prt_in 168,75 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:172x166",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 205,
+        "dest_y": 234,
+        "x": 172,
+        "xs": 2,
+        "y": 166,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:172x166",
+      "name": "prt_in 172,166 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:181x144",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 192,
+        "dest_y": 127,
+        "x": 181,
+        "xs": 1,
+        "y": 144,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:181x144",
+      "name": "prt_in 181,144 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:183x102",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 120,
+        "dest_y": 127,
+        "x": 183,
+        "xs": 1,
+        "y": 102,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:183x102",
+      "name": "prt_in 183,102 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:208x20",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 76,
+        "dest_y": 289,
+        "x": 208,
+        "xs": 3,
+        "y": 20,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:208x20",
+      "name": "prt_in 208,20 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:217x36",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 236,
+        "dest_y": 36,
+        "x": 217,
+        "xs": 1,
+        "y": 36,
+        "ys": 3
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prt_in:217x36",
+      "name": "prt_in 217,36 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:227x184",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 263,
+        "dest_y": 116,
+        "x": 227,
+        "xs": 2,
+        "y": 184,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:227x184",
+      "name": "prt_in 227,184 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:234x36",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 215,
+        "dest_y": 36,
+        "x": 234,
+        "xs": 1,
+        "y": 36,
+        "ys": 3
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prt_in:234x36",
+      "name": "prt_in 234,36 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:240x58",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 107,
+        "dest_y": 173,
+        "x": 240,
+        "xs": 3,
+        "y": 58,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:240x58",
+      "name": "prt_in 240,58 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:248x26",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 77,
+        "dest_y": 298,
+        "x": 248,
+        "xs": 3,
+        "y": 26,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:248x26",
+      "name": "prt_in 248,26 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:254x86",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 256,
+        "dest_y": 65,
+        "x": 254,
+        "xs": 3,
+        "y": 86,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prt_in:254x86",
+      "name": "prt_in 254,86 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:256x68",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 254,
+        "dest_y": 89,
+        "x": 256,
+        "xs": 2,
+        "y": 68,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prt_in:256x68",
+      "name": "prt_in 256,68 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:263x36",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 276,
+        "dest_y": 36,
+        "x": 263,
+        "xs": 1,
+        "y": 36,
+        "ys": 3
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prt_in:263x36",
+      "name": "prt_in 263,36 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:274x36",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 261,
+        "dest_y": 36,
+        "x": 274,
+        "xs": 1,
+        "y": 36,
+        "ys": 3
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prt_in:274x36",
+      "name": "prt_in 274,36 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:282x20",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 87,
+        "dest_y": 300,
+        "x": 282,
+        "xs": 3,
+        "y": 20,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:282x20",
+      "name": "prt_in 282,20 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:37x134",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 51,
+        "dest_y": 134,
+        "x": 37,
+        "xs": 1,
+        "y": 134,
+        "ys": 3
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prt_in:37x134",
+      "name": "prt_in 37,134 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:47x170",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 46,
+        "dest_y": 324,
+        "x": 47,
+        "xs": 2,
+        "y": 170,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:47x170",
+      "name": "prt_in 47,170 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:48x134",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 34,
+        "dest_y": 134,
+        "x": 48,
+        "xs": 1,
+        "y": 134,
+        "ys": 3
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prt_in:48x134",
+      "name": "prt_in 48,134 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:53x94",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 136,
+        "dest_y": 205,
+        "x": 53,
+        "xs": 1,
+        "y": 94,
+        "ys": 2
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:53x94",
+      "name": "prt_in 53,94 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:60x122",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 175,
+        "dest_y": 203,
+        "x": 60,
+        "xs": 2,
+        "y": 122,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:60x122",
+      "name": "prt_in 60,122 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:68x69",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 204,
+        "dest_y": 203,
+        "x": 68,
+        "xs": 2,
+        "y": 69,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:68x69",
+      "name": "prt_in 68,69 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:69x134",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 84,
+        "dest_y": 134,
+        "x": 69,
+        "xs": 1,
+        "y": 134,
+        "ys": 3
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prt_in:69x134",
+      "name": "prt_in 69,134 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:70x37",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 70,
+        "dest_y": 59,
+        "x": 70,
+        "xs": 2,
+        "y": 37,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prt_in:70x37",
+      "name": "prt_in 70,37 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:70x56",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 70,
+        "dest_y": 34,
+        "x": 70,
+        "xs": 2,
+        "y": 56,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prt_in:70x56",
+      "name": "prt_in 70,56 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:80x86",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prontera",
+        "dest_x": 48,
+        "dest_y": 48,
+        "x": 80,
+        "xs": 2,
+        "y": 86,
+        "ys": 1
+      },
+      "depends_on": [
+        "map:prontera"
+      ],
+      "id": "warp:prt_in:80x86",
+      "name": "prt_in 80,86 -> prontera",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    },
+    {
+      "accept_test": "accept:warp:prt_in:82x134",
+      "artifacts": [],
+      "attrs": {
+        "dest": "prt_in",
+        "dest_x": 66,
+        "dest_y": 134,
+        "x": 82,
+        "xs": 1,
+        "y": 134,
+        "ys": 3
+      },
+      "depends_on": [
+        "map:prt_in"
+      ],
+      "id": "warp:prt_in:82x134",
+      "name": "prt_in 82,134 -> prt_in",
+      "offline_policy": "required-offline",
+      "type": "warp",
+      "work_package": "WP-1-prontera-ring"
+    }
+  ],
+  "schema": "ro-catalog/1",
+  "source": {
+    "bundle_sha256": "01a2f572a0aed93a33b631db184fbe01c1db98ce1d3190df5a7f3dd22087f635",
+    "kind": "provisional",
+    "label": "rAthena 1ca3e77009 + data.grf (converted slice)"
+  },
+  "start_map": "prontera"
+}

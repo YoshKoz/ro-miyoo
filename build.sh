@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build ro-miyoo. Usage: ./build.sh [assets|test|content|route|shops|host|ui|yaw|monsters|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
+# Build ro-miyoo. Usage: ./build.sh [assets|catalog|test|content|route|shops|host|ui|yaw|monsters|decor-check|playtest-fixtures|arm|armtest|soak|bench|package|package-release|all]
 #
 # Paths are configurable through the environment (defaults in brackets):
 #   MIYOO_CROSS    cross prefix        [/opt/miyoomini-toolchain/usr/bin/arm-linux-gnueabihf-]
@@ -152,9 +152,21 @@ sanitizers() {
     rm -f build/.santest
 }
 
+# Catalogue gate: a missing or stale row means content is untracked. Needs the
+# local converted assets; without them the gate is NOT RUN, never a pass.
+catalog() {
+    if [ ! -d data/conv ]; then
+        echo "catalog: NOT RUN (no data/conv)"
+        return 0
+    fi
+    python3 tools/ro_catalog.py check --drift
+}
+
 # Unit + regression tests, with ASan/UBSan when the host compiler supports it.
 test_() {
     mkdir -p build
+    catalog
+    python3 tools/test_ro_catalog.py
     local san; sanitizers
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_test engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_headless.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_regress engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/test_regress.c -lm
@@ -516,6 +528,7 @@ ui() {
 
 case "${1:-all}" in
     assets) assets ;;
+    catalog) catalog ;;
     test) test_ ;;
     content) content ;;
     route) shift; route "$@" ;;
