@@ -40,17 +40,15 @@ changed by this workflow, and public distribution is not currently planned.
    per file and 50 MiB total under `asset-patches/`; larger generated assets
    stay out of Git. The storage checker enforces the limit.
 10. **Recover.** On missing input, mismatch, partial sync or competing map
-    change, stop with **BLOCKED**. Preserve both copies and use
-    [asset recovery](asset-recovery.md); never overwrite to make a check green.
+    change, record the mismatch and preserve both copies; use
+    [asset recovery](asset-recovery.md). Never overwrite to make a check green.
 
 ## Current state
 
-The current lock is **BLOCKED**. Three local candidates have 14, 14 and 25
-maps; overlapping output checksums differ, and their decor formats are not
-identical. No candidate is accepted, and no content-level decision has been
-made about which differences are improvements. Preserve all three.
+Three local candidates have 14, 14 and 25 maps; overlapping output checksums
+differ, and their decor formats are not identical. The owner accepts that these
+differences are expected and authorizes development against any candidate.
+Record which candidate a build used; preserve all three.
 
-The workflow is ready for use only after the owner accepts one complete,
-versioned manifest and both development machines verify its files. The
-separate G14 inventory, content comparison, device validation and safe
-conversion gate remain outstanding.
+No single accepted manifest is required to proceed. The separate G14
+inventory, content comparison and device validation remain outstanding.

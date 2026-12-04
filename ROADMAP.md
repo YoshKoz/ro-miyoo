@@ -16,17 +16,18 @@ current delivery targets. See [AGENTS.md](AGENTS.md) for policy and
 The local workspace contains three converted-map candidates (14 maps, 14 maps,
 and 25 maps). Their overlapping output hashes differ, so none is currently an
 accepted asset set. Map count, reachability or catalogue connectivity is not
-proof that a map is installed or playable. W3 coverage is **BLOCKED** until an
-asset-set ID is accepted, its manifest is complete, and per-map checks run.
+proof that a map is installed or playable. W3 coverage is unverified: no
+single asset-set ID is accepted yet, so per-map checks have not run against
+one baseline.
 
 ### Asset migration and map coverage
 
 | Stage | Required result | Current status |
 |---|---|---|
-| Inventory and preserve | Record source/output identities and compare map corrections without overwriting | Local metadata captured; content comparison and G14 inventory **BLOCKED** |
-| Select shared baseline | Owner approves one complete asset-set ID; both machines verify the lock and hashes | **BLOCKED** — no candidate accepted |
+| Inventory and preserve | Record source/output identities and compare map corrections without overwriting | Local metadata captured; content comparison and G14 inventory outstanding |
+| Select shared baseline | Owner approves one complete asset-set ID; both machines verify the lock and hashes | **open** — no candidate selected; development proceeds against any candidate |
 | Enforce safe conversion | Preflight proves source identity, extractor output, formats, map completeness and no overlap; positive/negative tests pass | **NOT COMPLETE**; coordinate the overlapping P0 work in #216 |
-| Expand playable coverage | Validate each accepted map's rendering, monsters, reachability, memory and device evidence | **BLOCKED** until the shared baseline is accepted |
+| Expand playable coverage | Validate each candidate map's rendering, monsters, reachability, memory and device evidence | **open** — validation runs per candidate set |
 
 ## Whole game (pre-renewal, single player)
 
@@ -57,7 +58,7 @@ cannot drift from the build. Catalogue counts exclude guild, PvP and arena maps,
 |---|---|---|---|
 | W1 | Data pipeline: convert your own `data.grf`, world catalogue, asset gate, release guard | P1, P2 and P5 below | done |
 | W2 ([#160](https://github.com/YoshKoz/ro-miyoo/issues/160)) | Full-world device budget: load one map at a time, measure RAM, load time and storage | every map loads on the Miyoo inside the budget below | open |
-| W3 ([#161](https://github.com/YoshKoz/ro-miyoo/issues/161)) | All 526 maps convert, load and link by warp | `mapcheck` and `region_gate` pass for the whole catalogue against one accepted asset set | **BLOCKED** — candidate sets differ; verified coverage not established |
+| W3 ([#161](https://github.com/YoshKoz/ro-miyoo/issues/161)) | All 526 maps convert, load and link by warp | `mapcheck` and `region_gate` pass for the whole catalogue against one candidate asset set | **open** — candidate sets differ; verified coverage not established |
 | W4 ([#162](https://github.com/YoshKoz/ro-miyoo/issues/162)) | All monsters: 516 species, spawns, boss and MVP behaviour | every catalogue spawn line runs | 57 of 516 species, 175 of 3,837 spawn lines |
 | W5 ([#163](https://github.com/YoshKoz/ro-miyoo/issues/163)) | NPC scripts run from the catalogue (`tools/ro_npc.py`, `engine/npcvm.c`) | every script NPC on a playable map talks and acts | 367 of 8,615 NPCs on the playable maps; VM and converter in place |
 | W6 ([#164](https://github.com/YoshKoz/ro-miyoo/issues/164)) | Quests can be finished, including job-change and access quests | every quest NPC chain completes in a host test | 174 of 2,777 quests on the playable maps; one chain (Culvert Guard) complete |
@@ -153,7 +154,7 @@ becomes the next thing to build.
 | #139 first GitHub release | N4 | **not planned**: private development, no public distribution |
 | #153 two-player co-op over WiFi | C1–C3 | C1 built and tested (`engine/test_net.c`); C2 not built; C3 **NOT RUN** |
 | #160 W2 full-world device budget | W2 | open: one-map streaming exists and decor PNGs are already 32.3% smaller in RGB565-exact storage; decor cache pressure and a real 48 MB measurement on the device are open |
-| #161 W3 all 526 maps convert, load, link | W3 | **BLOCKED** on an accepted asset set; catalogue connectivity is not conversion |
+| #161 W3 all 526 maps convert, load, link | W3 | **open** — candidate sets differ; catalogue connectivity is not conversion |
 | #162 W4 all monsters, spawns, bosses | W4 | 57 of 516 species, 175 of 3,837 spawn lines |
 | #163 W5 NPC scripts from the catalogue | W5 | 367 of 8,615 NPCs on the playable maps; the VM and the converter are in place |
 | #164 W6 quests can be finished | W6 | 174 of 2,777 quests on the playable maps; `test_quests` and `test_job_quests` cover the first chains and the Culvert Guard chain completes |

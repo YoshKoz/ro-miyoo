@@ -93,10 +93,10 @@ Music is stored separately from the GRF. Omit `BGM_DIR` to build without music. 
 - `npc/warps/cities/prontera.txt`, `npc/pre-re/warps/cities/prontera.txt` (castle, church and city gates) and `npc/pre-re/warps/fields/prontera_fild.txt`.
 - `npc/re/warps/cities/izlude.txt`: a current client ships the rebuilt Izlude, so its warps come from the renewal file (`RENEWAL_LAYOUT` in `tools/ro_db.py`). Keep the rest of `npc/re/` out of the directory: `ro_db.py` reads every `.txt` it finds.
 
-Keep all source inputs outside Git. Until the conversion gate is corrected,
-`RO_DATA` automation is **BLOCKED** for real assets; the existing
-presence-of-any-map check is not proof of a complete set. Never place
-`data.grf` inside the repository.
+Keep all source inputs outside Git. `RO_DATA` automation may run against real
+assets; the presence-of-any-map check is still not proof of a complete set, so
+record which candidate set a build used. Never place `data.grf` inside the
+repository.
 
 ```sh
 # ~/ro-data/data.grf, ~/ro-data/extract-grf.mjs, ~/ro-data/rathena/, optional ~/ro-data/BGM/

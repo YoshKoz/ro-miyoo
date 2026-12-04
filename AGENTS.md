@@ -13,19 +13,6 @@ read the relevant documents in the hierarchy below. The repository is a
 - Assume internal asset permissions have been arranged for this workflow; that
   assumption does not change third-party rights or authorize public distribution.
 
-## Asset safety
-
-- Never modify, replace, rename or add `data.grf` to Git. Keep it local and
-  outside the repository. A read-only checksum is allowed for provenance.
-- Asset editing and private versioning are allowed under
-  [the asset workflow](docs/asset-workflow.md). Small, approved files may be
-  tracked only in `asset-patches/` and must pass the storage policy and lock
-  checks. Large accepted sets sync directly between authorized machines; do
-  not use paid Git LFS or another paid cloud service.
-- Never regenerate into or overwrite an existing converted asset set. Use a
-  new, empty versioned destination. If a source, hash, format, manifest or
-  output differs from the accepted version, stop and report **BLOCKED** without
-  changing assets.
 - Protect personal saves, credentials, private logs and device access. Do not
   put secrets or personal data in Git, issues, prompts or synchronized assets.
 - Public packaging or distribution requires a separate explicit owner decision.
@@ -39,9 +26,7 @@ Before each task:
 2. Read this file and the relevant policy/technical documents.
 3. Check the GitHub issue, current owner, active branches, worktrees and open
    PRs for overlapping files or maps. Claim the agreed scope before editing.
-4. For asset-dependent work, verify `config/assets.lock.json` and the required
-   local source identities. A missing or mismatched version is **BLOCKED**.
-5. Work only on your own branch or isolated worktree. Preserve unrelated work.
+4. Work only on your own branch or isolated worktree. Preserve unrelated work.
 
 During work, modify only the agreed scope, keep unique map corrections
 reproducible, run relevant regression checks and label every unavailable check
@@ -58,11 +43,9 @@ rewrite history.
 1. `AGENTS.md` — mandatory rules and task protocol
 2. `docs/ai-collaboration.md` — roles, claims, conflicts and integration
 3. `docs/AUTONOMOUS_TEAM_CONTRACT.md` — autonomous execution and recovery
-4. `docs/asset-workflow.md` — asset lifecycle and synchronization
-5. `docs/development-environment.md` — pinned environment and verification
-6. `docs/asset-recovery.md` — backups and non-destructive recovery
-7. `BUILD.md`, `ARCHITECTURE.md` — technical execution
-8. `ROADMAP.md` and GitHub Issues — goals and task ownership
+4. `docs/development-environment.md` — pinned environment and verification
+5. `BUILD.md`, `ARCHITECTURE.md` — technical execution
+6. `ROADMAP.md` and GitHub Issues — goals and task ownership
 
 Lower-level documents link to this policy instead of restating it. Technical
 safety limits and explicit project-owner decisions remain in force.
