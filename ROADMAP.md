@@ -5,7 +5,8 @@ Goal: the whole single-player, pre-renewal Ragnarok Online on the Miyoo Mini Plu
 This page answers three questions: what is done, what still has to be built, and who built what.
 Status on 2026-12-04: **25 of 526 maps playable · 39 of 39 job classes · 64 of 369 active skills.**
 
-Nobody is assigned to a step under "Still to build". The repository has no open issue and no open pull request.
+Every step under "Still to build" has a GitHub issue. The last column of each table links to it, and the
+column before it names who is assigned.
 The numbers come from the [progress card](docs/progress-card.md). The card with every detail is
 [docs/media/progress-detail.svg](docs/media/progress-detail.svg).
 
@@ -45,37 +46,37 @@ change with its tests.
 The lanes and their commits are listed in the [archived roadmap](docs/archive/roadmap-2026-12-04.md) and in Jaap's handoff
 (#234, closed). Lanes B01 to B09, B12, B13 and B14 are already ported.
 
-| Lane | What it adds | State |
-|---|---|---|
-| B10, B11 | NPC positions on matching map layouts; talking distance from 2 to 3 tiles | Not ported |
-| B22 | Music coverage per map, conversion per region, sound effects | Not ported |
-| B15 | More monster modes and AI; monster database for all maps | Not ported |
-| B16 | 20 extra active skills (64 to 84), skill points and skill tree | Not ported |
-| B17 | Passive skills, masteries, racial modifiers, shop prices | Not ported |
-| B18 | Cards from 20 to 80, full equipment and card database, several cards on one item | Not ported |
-| B21 | Quest tab, timers for active effects, warp compass | Not ported |
-| B20 | Job bodies, headgear and weapon overlays, loot icons | Not ported |
-| B23 | Packed decor (25 maps: 707 to 126 MiB) and measurement of memory on the device | Not ported |
-| B19 | Save extension for skills, cards and pets | Blocked until save version 11 exists |
+| Lane | What it adds | State | Assigned to | Issue |
+|---|---|---|---|---|
+| B10, B11 | NPC positions on matching map layouts; talking distance from 2 to 3 tiles | Not ported | Jaap | [#254](https://github.com/YoshKoz/ro-miyoo/issues/254) |
+| B22 | Music coverage per map, conversion per region, sound effects | Not ported | Jaap | [#255](https://github.com/YoshKoz/ro-miyoo/issues/255) |
+| B15 | More monster modes and AI; monster database for all maps | Not ported | Jaap | [#256](https://github.com/YoshKoz/ro-miyoo/issues/256) |
+| B16 | 20 extra active skills (64 to 84), skill points and skill tree | Not ported | Jaap | [#257](https://github.com/YoshKoz/ro-miyoo/issues/257) |
+| B17 | Passive skills, masteries, racial modifiers, shop prices | Not ported | Jaap | [#258](https://github.com/YoshKoz/ro-miyoo/issues/258) |
+| B18 | Cards from 20 to 80, full equipment and card database, several cards on one item | Not ported | Jaap | [#259](https://github.com/YoshKoz/ro-miyoo/issues/259) |
+| B21 | Quest tab, timers for active effects, warp compass | Not ported | Jaap | [#260](https://github.com/YoshKoz/ro-miyoo/issues/260) |
+| B20 | Job bodies, headgear and weapon overlays, loot icons | Not ported | Jaap | [#261](https://github.com/YoshKoz/ro-miyoo/issues/261) |
+| B23 | Packed decor (25 maps: 707 to 126 MiB) and measurement of memory on the device | Not ported | Jaap | [#262](https://github.com/YoshKoz/ro-miyoo/issues/262) |
+| B19 | Save extension for skills, cards and pets | Blocked until save version 11 exists | Jaap | [#263](https://github.com/YoshKoz/ro-miyoo/issues/263) |
 
 ### Work that nobody has started
 
 The rows are in build order. "Code to build on" names who wrote the code that this step changes, by `git blame`.
 
-| Step | What still has to be built | Today | Done when | Code to build on |
-|---|---|---|---|---|
-| A1 | One accepted asset set | Three local candidates disagree. None is accepted. | One set is approved and its checksums match on both machines | Yoshi (`tools/asset_gate.py`) |
-| S1 | Save version 11 | The contract is written (#244). Saves are still written as version 10. | Old saves load without loss | Yoshi (saves), Jaap (extension, lane B19) |
-| W2 | Device budget for the current maps | The full game was last measured on 2026-11-13. The 25-map set never ran on the Miyoo. | Every map loads on the device under 48 MB, with the load time measured | Yoshi (`engine/render.c`), Jaap (lane B23) |
-| W3 | More maps | 25 of 526 playable | Every map converts, loads and connects by warp | Yoshi (conversion tools), Jaap (`tools/ro_regions.py`) |
-| W4 | More monsters | 57 of 516 species. 15 Green Plants in `prt_fild06` have no walkable tile inside their spawn area. | Every spawn line runs on a walkable tile | Yoshi and Jaap (monsters) |
-| W5 | More NPC scripts | 72 of 112 commands that the current maps use, 367 of 8,615 NPCs | Every script NPC on a playable map talks and acts | Yoshi (`engine/npcvm.c`) |
-| W6 | More quests | 174 of 2,777 quests | Every quest chain completes in a host test | Jaap (quest and route fixtures) |
-| W7 | More skills | 64 of 369 active skills | Every skill is built and tested | Jaap (`ro_cast_*`) |
-| W8 | Full item database | The system groups have host tests. A full item database load has not run. | The full item database loads and is tested | Jaap (items) |
-| C2, C3 | Co-op in game: host and join, and a test on two devices | The network core is built. There is no in-game menu. The two-device test has not run. | Two Miyoo units play one session over WiFi | Yoshi (`engine/net.c`) |
-| N2 | Character and loot art: job bodies, ground drops and headgear | Blocked on art source files that may be used. Three job bodies are drawn. | The art is built from source files that may be used | Jaap (lane B20) |
-| None | Playtest of the current build on the Miyoo | Not run | One full route is played and recorded on the device | Yoshi (`tools/playtest_kit.py`), Jaap (`tools/devtest.py`) |
+| Step | What still has to be built | Today | Done when | Code to build on | Assigned to | Issue |
+|---|---|---|---|---|---|---|
+| A1 | One accepted asset set | Three local candidates disagree. None is accepted. | One set is approved and its checksums match on both machines | Yoshi (`tools/asset_gate.py`) | Yoshi | [#247](https://github.com/YoshKoz/ro-miyoo/issues/247) |
+| S1 | Save version 11 | The contract is written (#244). Saves are still written as version 10. | Old saves load without loss | Yoshi (saves), Jaap (extension, lane B19) | Yoshi | [#248](https://github.com/YoshKoz/ro-miyoo/issues/248) |
+| W2 | Device budget for the current maps | The full game was last measured on 2026-11-13. The 25-map set never ran on the Miyoo. | Every map loads on the device under 48 MB, with the load time measured | Yoshi (`engine/render.c`), Jaap (lane B23) | Yoshi | [#249](https://github.com/YoshKoz/ro-miyoo/issues/249) |
+| W3 | More maps | 25 of 526 playable | Every map converts, loads and connects by warp | Yoshi (conversion tools), Jaap (`tools/ro_regions.py`) | Not assigned | [#268](https://github.com/YoshKoz/ro-miyoo/issues/268) |
+| W4 | More monsters | 57 of 516 species. 15 Green Plants in `prt_fild06` have no walkable tile inside their spawn area. | Every spawn line runs on a walkable tile | Yoshi and Jaap (monsters) | Jaap | [#264](https://github.com/YoshKoz/ro-miyoo/issues/264) |
+| W5 | More NPC scripts | 72 of 112 commands that the current maps use, 367 of 8,615 NPCs | Every script NPC on a playable map talks and acts | Yoshi (`engine/npcvm.c`) | Yoshi | [#252](https://github.com/YoshKoz/ro-miyoo/issues/252) |
+| W6 | More quests | 174 of 2,777 quests | Every quest chain completes in a host test | Jaap (quest and route fixtures) | Jaap | [#265](https://github.com/YoshKoz/ro-miyoo/issues/265) |
+| W7 | More skills | 64 of 369 active skills | Every skill is built and tested | Jaap (`ro_cast_*`) | Jaap | [#266](https://github.com/YoshKoz/ro-miyoo/issues/266) |
+| W8 | Full item database | The system groups have host tests. A full item database load has not run. | The full item database loads and is tested | Jaap (items) | Jaap | [#267](https://github.com/YoshKoz/ro-miyoo/issues/267) |
+| C2, C3 | Co-op in game: host and join, and a test on two devices | The network core is built. There is no in-game menu. The two-device test has not run. | Two Miyoo units play one session over WiFi | Yoshi (`engine/net.c`) | Yoshi | [#250](https://github.com/YoshKoz/ro-miyoo/issues/250) |
+| N2 | Character and loot art: job bodies, ground drops and headgear | Blocked on art source files that may be used. Three job bodies are drawn. | The art is built from source files that may be used | Jaap (lane B20) | Not assigned | [#269](https://github.com/YoshKoz/ro-miyoo/issues/269) |
+| None | Playtest of the current build on the Miyoo | Not run | One full route is played and recorded on the device | Yoshi (`tools/playtest_kit.py`), Jaap (`tools/devtest.py`) | Yoshi | [#253](https://github.com/YoshKoz/ro-miyoo/issues/253) |
 
 One asset step is still open from the asset gate (#216): three old decor files (`RDE2`) in Jaap's G14 folder must be converted
 again. This is a local step, not a code change.

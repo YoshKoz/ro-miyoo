@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 — One GitHub issue per open step
+
+- Every step under "Still to build" now has a GitHub issue (#247 to #269) with the state today, the condition for done,
+  where to start and who is assigned. `ROADMAP.md` links each row to its issue. Two steps are not assigned yet: more maps
+  (W3, #268) and the character and loot art (N2, #269).
+
 ## 2026-12-04 — Roadmap owners checked against the code
 
 - `ROADMAP.md` now names the author of each done row from `git blame` on `main` instead of from the pull request that
