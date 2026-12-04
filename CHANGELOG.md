@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04 — Optional equipment and card database (#259)
+
+- Read RIT2 equipment and card extensions while retaining the RITM default. `tools/ro_db.py --full-items` writes RIT2 locally. The runtime keeps one card per weapon and body armor.
+
 ## 2026-12-04 — Save version 11 reader (#248)
 
 - `ro_load()` accepts version 11: the version 10 layout followed by a trailer of tagged chunks (`u16 chunk_count`, then per chunk `u16 tag`, `u32 payload_length`, payload), as agreed in `docs/save-migration.md`. Every length and count is checked before use. An unknown tag is skipped. Of two chunks with one tag, the first wins. A malformed chunk rejects the whole file and nothing is applied.
