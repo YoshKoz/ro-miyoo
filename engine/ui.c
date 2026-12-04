@@ -7,7 +7,7 @@
 #include <string.h>
 
 static const char *STAT_NAMES[6] = { "STR", "AGI", "VIT", "INT", "DEX", "LUK" };
-static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look", "Pet", "Skills" };
+static const char *TAB_NAMES[RO_TAB_COUNT] = { "Items", "Status", "Look", "Pet", "Skills", "Co-op" };
 static const char *ELE_NAMES[RO_ELE_COUNT] = { "Neutral", "Water", "Earth", "Fire", "Wind", "Poison", "Holy",
                                                "Shadow", "Ghost", "Undead" };
 
@@ -22,6 +22,12 @@ void ro_ui_init(RoUi *ui) {
     memset(ui, 0, sizeof *ui);
     ui->npc = -1;
     ui->slot = -1;
+    ro_ui_set_coop_addr(ui, "192.168.1.10");
+}
+
+void ro_ui_set_coop_addr(RoUi *ui, const char *addr) {
+    snprintf(ui->coop_addr, sizeof ui->coop_addr, "%s", addr ? addr : "192.168.1.10");
+    ui->coop_octet = 0;
 }
 
 int ro_ui_open(const RoUi *ui) { return ui->mode != RO_UI_NONE; }
@@ -72,6 +78,8 @@ int ro_ui_rows(const RoUi *ui, const RoWorld *w, int *ids, int max) {
         }
     } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_SKILLS) {
         n = ro_player_skills(p, ids, max);
+    } else if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_COOP) {
+        for (int i = 0; i < RO_COOP_ROWS && n < max; i++) ids[n++] = i;
     } else if (ui->mode == RO_UI_SHOP && ui->tab == RO_SHOP_BUY) {
         if (ui->npc >= 0 && ui->npc < w->map.n_npcs)
             for (int i = 0; i < w->map.npcs[ui->npc].n_shop && n < max; i++) ids[n++] = w->map.npcs[ui->npc].shop[i];
@@ -221,6 +229,29 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
     }
     if (k->start || k->b) { close_ui(ui, w); return 0; }
 
+    /* On the Co-op tab left/right edit the address octet. B or START closes the menu; reopening it
+     * starts on Items, so every tab stays reachable without a second navigation key. */
+    if (ui->mode == RO_UI_MENU && ui->tab == RO_TAB_COOP) {
+        int ids[RO_COOP_ROWS];
+        ro_ui_rows(ui, w, ids, RO_COOP_ROWS);
+        if (ui->sel < 0 || ui->sel >= RO_COOP_ROWS) ui->sel = 0;
+        int id = ids[ui->sel];
+        if (id == RO_COOP_ADDRESS) {
+            int octet[4] = { 0, 0, 0, 0 };
+            sscanf(ui->coop_addr, "%d.%d.%d.%d", &octet[0], &octet[1], &octet[2], &octet[3]);
+            for (int i = 0; i < 4; i++) { if (octet[i] < 0) octet[i] = 0; if (octet[i] > 255) octet[i] = 255; }
+            if (k->left) ui->coop_octet = (ui->coop_octet + 3) % 4;
+            if (k->right) ui->coop_octet = (ui->coop_octet + 1) % 4;
+            if (k->up || k->a) octet[ui->coop_octet] = (octet[ui->coop_octet] + 1) % 256;
+            if (k->down) octet[ui->coop_octet] = (octet[ui->coop_octet] + 255) % 256;
+            snprintf(ui->coop_addr, sizeof ui->coop_addr, "%d.%d.%d.%d", octet[0], octet[1], octet[2], octet[3]);
+        } else if (k->a) {
+            ui->coop_action = id == RO_COOP_HOST ? 1 : id == RO_COOP_JOIN ? 2 : 3;
+            if (id != RO_COOP_LEAVE) close_ui(ui, w);   /* the caller now owns the session */
+        }
+        return ro_ui_open(ui);
+    }
+
     if (ui->mode == RO_UI_STORAGE) {
         if (k->left || k->right) {
             ui->pane = ui->pane == RO_STORE_PANE_INV ? RO_STORE_PANE_STORE : RO_STORE_PANE_INV;
@@ -326,7 +357,7 @@ int ro_ui_update(RoUi *ui, RoWorld *w, const RoUiKeys *k) {
 /* The client's own chrome (data/texture/유저인터페이스/basic_interface): menu_icon\bt_* for the tabs and the
  * tab/button slices for their frames. Everything falls back to the plain rectangles when the bitmaps are not
  * installed, so the menu still works without converted assets. */
-static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status", NULL, NULL, "menu_icon/bt_skill" };
+static const char *MENU_TAB_ICONS[RO_TAB_COUNT] = { "menu_icon/bt_item", "menu_icon/bt_status", NULL, NULL, "menu_icon/bt_skill", NULL };
 static const char *SHOP_TAB_ICONS[2] = { "menu_icon/bt_shop", "menu_icon/bt_item" };
 
 /* The client's list area: a white inset under a 1 px rule, so rows and 24 px icons sit on light ground the way they
@@ -582,6 +613,24 @@ static void draw_skills(const RoUi *ui, const RoWorld *w, RoRenderer *r, const i
 }
 
 /* "Become a Knight? This resets Job Level to 1." — A advances, B cancels. */
+/* The Co-op tab: two actions, the editable host address and Leave. The editor uses the same
+ * up/down and left/right edges as character creation; no extra input path is needed on the Miyoo. */
+static void draw_coop(const RoUi *ui, RoRenderer *r) {
+    char line[96];
+    for (int i = 0; i < RO_COOP_ROWS; i++) {
+        int on = i == ui->sel;
+        if (i == RO_COOP_ADDRESS)
+            snprintf(line, sizeof line, "Address [%d]: %s", ui->coop_octet + 1, ui->coop_addr);
+        else {
+            static const char *const names[RO_COOP_ROWS] = { "Host game", "Join game", "", "Leave session" };
+            snprintf(line, sizeof line, "%s", names[i]);
+        }
+        ro_draw_text(r, line, PX + 20, LIST_Y + 10 + i * ROW_H, on ? 255 : 40, on ? 230 : 52, on ? 80 : 80);
+    }
+    ro_draw_text(r, "Join a host with the same build and map set.", PX + 20, LIST_Y + 10 + RO_COOP_ROWS * ROW_H,
+                 40, 52, 80);
+}
+
 static void draw_confirm(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
     char line[128];
     int job = ui->slot;
@@ -928,6 +977,7 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
         else if (ui->tab == RO_TAB_LOOK) draw_look(ui, w, r);
         else if (ui->tab == RO_TAB_PET) draw_pet_craft(ui, w, r, ids, n);
         else if (ui->tab == RO_TAB_SKILLS) draw_skills(ui, w, r, ids, n);
+        else if (ui->tab == RO_TAB_COOP) draw_coop(ui, r);
         else {
             n = ro_ui_item_rows(ui, w, ids, rows, 64);
             draw_item_rows(ui, w, r, ids, rows, n, 4);
@@ -936,6 +986,7 @@ void ro_ui_draw(const RoUi *ui, const RoWorld *w, RoRenderer *r) {
                          : ui->tab == RO_TAB_LOOK   ? "A change colour   </> tab   B close   SELECT save + quit"
                          : ui->tab == RO_TAB_PET    ? "A act / craft   </> tab   B close   SELECT save + quit"
                          : ui->tab == RO_TAB_SKILLS ? "A bind to X   </> tab   B close   SELECT save + quit"
+                         : ui->tab == RO_TAB_COOP   ? "A host / join / edit address   </> octet   B close"
                                                     : "A use / take off   </> tab   B close   SELECT save + quit";
         ro_draw_text(r, hint, PX + 12, PY + PH - 24, 40, 52, 80);
         draw_close_button(r, PX + PW - 56, PY + PH - 30);
