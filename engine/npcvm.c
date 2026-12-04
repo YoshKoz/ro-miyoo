@@ -434,6 +434,18 @@ int ro_vm_perm_get(const RoNpcVm *vm, int i, int *scope, const char **name, int 
     return 0;
 }
 
+/* Count active or completed script quests, optionally copying a window of IDs. */
+int ro_vm_quests(const RoNpcVm *vm, int first, int *ids, int max) {
+    int count = 0;
+    for (int i = 0; vm && i < vm->n_vars; i++) {
+        const Var *v = &vm->vars[i];
+        if (v->scope != RO_VS_CHAR || v->v.s || v->v.i <= 0 || strcmp(v->name, "__quest") != 0) continue;
+        if (ids && count >= first && count - first < max) ids[count - first] = v->idx;
+        count++;
+    }
+    return count;
+}
+
 int ro_vm_perm_set(RoNpcVm *vm, int scope, const char *name, int idx, int ival, const char *str) {
     size_t n = name ? strlen(name) : 0;
     if (!vm || !is_perm(scope) || n == 0 || n >= VM_NAME || idx < 0) return 0;

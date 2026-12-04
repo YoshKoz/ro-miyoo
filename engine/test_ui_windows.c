@@ -10,6 +10,7 @@
 
 #include "core.h"
 #include "ui.h"
+#include "npcvm.h"
 
 /* ---- captured drawing calls, without SDL ---- */
 static char drawn[128][128];
@@ -255,6 +256,63 @@ int main(void) {
     }
     CHECK(ro_inv_count(p, ITEM_KATANA) > kat0 && p->weapon_ele == RO_ELE_FIRE,
           "A on Forge Fire Katana forges Fire Katana via UI");
+
+    /* AG-NM-04: Quest-log tab (__quest), HUD buff timers, and HUD warp compass */
+    ro_vm_perm_set(w.vm, RO_VS_CHAR, "__quest", 1001, 1, NULL);
+    ro_vm_perm_set(w.vm, RO_VS_CHAR, "__quest", 1002, 2, NULL);
+    ro_ui_init(&ui);
+    ui.mode = RO_UI_MENU;
+    ui.tab = RO_TAB_QUESTS;
+    drawn_count = 0;
+    ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
+    CHECK(text_count("Quest #1001") == 1 && text_count("[Active]") == 1 &&
+          text_count("Quest #1002") == 1 && text_count("[Complete]") == 1,
+          "AG-NM-04: Quests tab renders active and completed __quest entries");
+
+    p->quest_state = 1;
+    p->quest_kills = 4;
+    ro_inv_add(p, ITEM_POTION, 1);
+    int quest_potions = ro_inv_count(p, ITEM_POTION);
+    keys(&k, 0, 0, 0, 0, 1, 0, 0);
+    ro_ui_update(&ui, &w, &k);
+    drawn_count = 0;
+    ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
+    CHECK(text_count("Culvert Guard: 4/10 Porings") == 1 && text_count("Quest #1001") == 1 &&
+          ro_inv_count(p, ITEM_POTION) == quest_potions, "quest tab presents both sources and A leaves inventory alone");
+    p->quest_state = 2;
+    drawn_count = 0;
+    ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
+    CHECK(text_count("Culvert Guard") == 1 && text_count("[Complete]") == 2,
+          "completed Culvert and script quests appear together");
+
+    for (int i = 1003; i <= 1080; i++) ro_vm_perm_set(w.vm, RO_VS_CHAR, "__quest", i, 1, NULL);
+    keys(&k, 0, 1, 0, 0, 0, 0, 0);
+    for (int i = 0; i < 80; i++) ro_ui_update(&ui, &w, &k);
+    drawn_count = 0;
+    ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
+    CHECK(text_count("Quest #1080") == 1, "quest log scrolls past 64 rows");
+
+    ro_ui_init(&ui);
+    keys(&k, 0, 0, 0, 0, 0, 0, 1);
+    ro_ui_update(&ui, &w, &k);
+    keys(&k, 0, 0, 1, 0, 0, 0, 0);
+    ro_ui_update(&ui, &w, &k);
+    CHECK(ui.tab == RO_TAB_SKILLS, "START then left still opens Skills");
+
+    /* HUD buff timers + warp compass when no menu is open */
+    ro_ui_init(&ui);
+    p->blessing_t = 120 * RO_TICKS_PER_SEC;
+    p->inc_agi_t = 45 * RO_TICKS_PER_SEC;
+    w.map.n_warps = 1;
+    w.map.warps[0].x = (int)(p->pos.x / RO_TILE) + 6;
+    w.map.warps[0].y = (int)(p->pos.y / RO_TILE);
+    snprintf(w.map.warps[0].dest, sizeof w.map.warps[0].dest, "prt_fild08");
+    drawn_count = 0;
+    ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
+    CHECK(text_count("Bles 120s  AGI 45s") == 1,
+          "AG-NM-04: HUD displays remaining active buff timers");
+    CHECK(text_count("Warp E 6t -> prt_fild08") == 1,
+          "AG-NM-04: HUD displays nearest warp compass direction, distance & destination");
 
     ro_world_free(&w);
     remove(MAP);

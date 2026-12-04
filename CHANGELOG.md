@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04 — Quest log and gameplay HUD (#260)
+
+- The Quests tab displays script quests and Culvert Guard progress. The gameplay HUD displays active buff timers and points toward the nearest warp.
+
 ## 2026-12-04 — Save version 11 reader (#248)
 
 - `ro_load()` accepts version 11: the version 10 layout followed by a trailer of tagged chunks (`u16 chunk_count`, then per chunk `u16 tag`, `u32 payload_length`, payload), as agreed in `docs/save-migration.md`. Every length and count is checked before use. An unknown tag is skipped. Of two chunks with one tag, the first wins. A malformed chunk rejects the whole file and nothing is applied.
