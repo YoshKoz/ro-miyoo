@@ -171,12 +171,19 @@ int main(void) {
         snprintf(nm, sizeof nm, "npc_n%02d", i);
         make_sprite(root, nm, 8, 8, (uint8_t)(i * 9));
     }
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < 24; i++) {
         char nm[32];
         snprintf(nm, sizeof nm, "m%02d", i);
-        make_sprite(root, nm, 64, 16, (uint8_t)(i * 20));   /* 64 * 16 * 2 = 2048 B -> max 2 inside 4096 B budget */
+        make_sprite(root, nm, 64, 16, (uint8_t)(i * 9));    /* 64 * 16 * 2 = 2048 B -> max 2 inside 4096 B budget */
     }
-    load_test_mobs(10);
+    make_sprite(root, "m24", 64, 16, 220);
+    {
+        char png_path[512];
+        snprintf(png_path, sizeof png_path, "%s/sprites/m24.png", root);
+        remove(png_path); /* m24 has .rspr only, missing .png -> 0 false evictions */
+    }
+    make_sprite(root, "m25", 64, 64, 240); /* 8192 B > MOB_SPR_BUDGET=4096 B -> reject with 0 evictions */
+    load_test_mobs(26);
 
     RoRenderer *r = ro_render_alloc();
     CHECK(r != NULL && ro_render_init(r, "no_font.ttf", root, "no_map.rmap") == 1,
@@ -227,8 +234,31 @@ int main(void) {
     long mloads = r->mspr_loads;
     CHECK(mob_sprite(r, 8) != NULL && mob_sprite(r, 9) != NULL && r->mspr_loads == mloads,
           "recent monster sprites (8, 9) stay resident in LRU cache");
-    load_map_assets(r, "third_map.rmap");
-    CHECK(r->mspr_bytes == 0, "load_map_assets frees all resident monster sprites");
+    /* AG-OM-02 heavy-dungeon LRU stress: missing PNG & oversized sheet cause 0 false evictions. */
+    long ev_before = r->mspr_evictions;
+    CHECK(mob_sprite(r, 24) == NULL && r->mspr_bad[24] == 1 && r->mspr_evictions == ev_before,
+          "AG-OM-02: missing monster PNG negative-cached with 0 false evictions");
+    CHECK(mob_sprite(r, 25) == NULL && r->mspr_bad[25] == 1 && r->mspr_evictions == ev_before &&
+          r->mspr_peak <= MOB_SPR_BUDGET,
+          "AG-OM-02: oversized monster sheet (> MOB_SPR_BUDGET) rejected with 0 evictions");
+    /* 200-frame dungeon steady working set (m08, m09 fit in 4096 B) -> 0 reloads, 0 thrashing. */
+    long loads_steady = r->mspr_loads;
+    long ev_steady = r->mspr_evictions;
+    for (int f = 0; f < 200; f++) {
+        (void)mob_sprite(r, (f & 1) ? 8 : 9);
+    }
+    CHECK(r->mspr_loads == loads_steady && r->mspr_evictions == ev_steady && r->mspr_bytes == MOB_SPR_BUDGET,
+          "AG-OM-02: 200-frame dungeon working set stays resident with 0 thrashing");
+    /* Stream all 24 dungeon species across 3 map transitions: strictly bounded, 0 growth. */
+    for (int cycle = 0; cycle < 3; cycle++) {
+        for (int i = 0; i < 24; i++) {
+            const Spr *ms = mob_sprite(r, i);
+            if (!ms || r->mspr_bytes > MOB_SPR_BUDGET) break;
+        }
+        load_map_assets(r, "third_map.rmap");
+    }
+    CHECK(r->mspr_bytes == 0 && r->mspr_peak <= MOB_SPR_BUDGET,
+          "AG-OM-02: 24-species x 3-map dungeon stream stays within MOB_SPR_BUDGET (peak=%ld B)", r->mspr_peak);
 
     ro_render_free(r);
     ro_db_reset();
