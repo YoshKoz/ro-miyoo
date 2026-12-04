@@ -320,8 +320,9 @@ int main(void) {
         ro_ui_set_coop_addr(&coop, "192.168.1.10");
         keys(&k, 0, 0, 0, 0, 0, 0, 1);
         ro_ui_update(&coop, &w, &k);
-        for (int i = 0; i < 5; i++) { keys(&k, 0, 0, 0, 1, 0, 0, 0); ro_ui_update(&coop, &w, &k); }
-        CHECK(coop.mode == RO_UI_MENU && coop.tab == RO_TAB_COOP, "START + 5x RIGHT opens the Co-op tab");
+        keys(&k, 0, 0, 1, 0, 0, 0, 0);
+        ro_ui_update(&coop, &w, &k);
+        CHECK(coop.mode == RO_UI_MENU && coop.tab == RO_TAB_COOP, "START + LEFT still opens the Co-op tab");
         int cids[8];
         int cn = ro_ui_rows(&coop, &w, cids, 8);
         CHECK(cn == RO_COOP_ROWS && cids[0] == RO_COOP_HOST && cids[3] == RO_COOP_LEAVE,
@@ -339,7 +340,8 @@ int main(void) {
 
         coop.coop_action = 0;
         keys(&k, 0, 0, 0, 0, 0, 0, 1); ro_ui_update(&coop, &w, &k);
-        for (int i = 0; i < 5; i++) { keys(&k, 0, 0, 0, 1, 0, 0, 0); ro_ui_update(&coop, &w, &k); }
+        keys(&k, 0, 0, 1, 0, 0, 0, 0);
+        ro_ui_update(&coop, &w, &k);
         coop.sel = RO_COOP_JOIN;
         keys(&k, 0, 0, 0, 0, 1, 0, 0); ro_ui_update(&coop, &w, &k);
         CHECK(coop.coop_action == 2 && strcmp(coop.coop_addr, "192.169.1.10") == 0,
@@ -347,7 +349,8 @@ int main(void) {
 
         coop.coop_action = 0;
         keys(&k, 0, 0, 0, 0, 0, 0, 1); ro_ui_update(&coop, &w, &k);
-        for (int i = 0; i < 5; i++) { keys(&k, 0, 0, 0, 1, 0, 0, 0); ro_ui_update(&coop, &w, &k); }
+        keys(&k, 0, 0, 1, 0, 0, 0, 0);
+        ro_ui_update(&coop, &w, &k);
         coop.sel = RO_COOP_LEAVE;
         keys(&k, 0, 0, 0, 0, 1, 0, 0); ro_ui_update(&coop, &w, &k);
         CHECK(coop.coop_action == 3 && ro_ui_open(&coop), "A on Leave asks main.c to leave the session");
