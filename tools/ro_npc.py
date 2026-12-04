@@ -69,6 +69,11 @@ VM_COMMANDS = {
     "mapannounce", "announce", "message", "dispbottom", "viewpoint", "getitemname", "compare",
     "sc_start", "sc_end", "getitem2", "delitem2", "countitem2", "itemskill",
     "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
+    "deletearray", "input", "getequiprefinecost", "getequiparmorlv", "downrefitem",
+    "ismounting", "soundeffectall", "basicskillcheck", "getbattleflag", "implode",
+    "close3", "disable_items", "enable_items",
+    "getequipcardid", "getequipcardcnt", "getitemslots",
+    "copyarray",
 }
 # Handled here, they never reach the VM as a command.
 COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",
@@ -745,6 +750,8 @@ class Compiler:
             return
         if w not in self.local_funcs:
             w = w.lower()
+        if w == "copyarray" and not statement:
+            raise CompileError(f"line {line}: copyarray used as a value")
         paren = self.at("(")
         if statement and paren:
             # "cmd (a), b;" vs "cmd(a, b);": a parenthesised list only if the ')' ends the statement
@@ -813,7 +820,85 @@ class Compiler:
             if lv[0] != "var":
                 raise CompileError(f"line {line}: getarraysize needs a variable")
             self.c.op("ARRSIZE", ("H", self.c.s(lv[2])), ("B", lv[1]))
-        elif w in ("set", "setarray", "cleararray", "goto", "end", "return", "jump_zero"):
+        elif w == "deletearray":
+            lv = self.lvalue()
+            if lv[0] != "var":
+                raise CompileError(f"line {line}: deletearray needs a variable")
+            _, scope, name, idx = lv
+            self.c.op("PUSH_INT", ("i", scope))
+            self.c.op("PUSH_STR", ("H", self.c.s(name)))
+            if idx:
+                self.emit_index(idx)
+            else:
+                self.c.op("PUSH_INT", ("i", 0))
+            if self.at(","):
+                self.take()
+                self.expr()
+            else:
+                self.c.op("PUSH_INT", ("i", -1))
+            self.c.op("CMD", ("H", self.c.s("deletearray")), ("B", 4))
+        elif w == "input":
+            lv = self.lvalue()
+            if lv[0] != "var":
+                raise CompileError(f"line {line}: input needs a variable")
+            _, scope, name, idx = lv
+            self.c.op("PUSH_INT", ("i", scope))
+            self.c.op("PUSH_STR", ("H", self.c.s(name)))
+            if idx:
+                self.emit_index(idx)
+            else:
+                self.c.op("PUSH_INT", ("i", 0))
+            self.c.op("PUSH_INT", ("i", 1 if name.endswith("$") else 0))
+            if self.at(","):
+                self.take()
+                self.c.op("PUSH_INT", ("i", 1))
+                self.expr()
+            else:
+                self.c.op("PUSH_INT", ("i", 0))
+                self.c.op("PUSH_INT", ("i", 0))
+            if self.at(","):
+                self.take()
+                self.c.op("PUSH_INT", ("i", 1))
+                self.expr()
+            else:
+                self.c.op("PUSH_INT", ("i", 0))
+                self.c.op("PUSH_INT", ("i", 0))
+            self.c.op("CMD", ("H", self.c.s("input")), ("B", 8))
+        elif w == "implode":
+            lv = self.lvalue()
+            if lv[0] != "var":
+                raise CompileError(f"line {line}: implode needs an array variable")
+            _, scope, name, _ = lv
+            self.c.op("PUSH_INT", ("i", scope))
+            self.c.op("PUSH_STR", ("H", self.c.s(name)))
+            if self.at(","):
+                self.take()
+                self.expr()
+            else:
+                self.c.op("PUSH_STR", ("H", self.c.s("")))
+            self.c.op("CMD", ("H", self.c.s("implode")), ("B", 3))
+        elif w == "copyarray":
+            dst = self.lvalue()
+            self.expect(",")
+            src = self.lvalue()
+            self.expect(",")
+            if dst[0] != "var" or src[0] != "var":
+                raise CompileError(f"line {line}: copyarray needs two variables")
+            if dst[2].endswith("$") != src[2].endswith("$"):
+                raise CompileError(f"line {line}: copyarray variable types must match")
+            for _, scope, name, idx in (dst, src):
+                if scope == VS_CHAR and self.env.constant(name) is not None:
+                    raise CompileError(f"line {line}: copyarray needs variables, got constant {name}")
+                self.c.op("PUSH_INT", ("i", scope))
+                self.c.op("PUSH_STR", ("H", self.c.s(name)))
+                if idx:
+                    self.emit_index(idx)
+                else:
+                    self.c.op("PUSH_INT", ("i", 0))
+            self.expr()
+            self.c.op("CMD", ("H", self.c.s(w)), ("B", 7))
+        elif w in ("set", "setarray", "cleararray", "goto", "end", "return", "jump_zero",
+                   "input", "deletearray"):
             raise CompileError(f"line {line}: {w} used as a value")
         else:
             n = self.args_until(end)
@@ -1001,6 +1086,8 @@ class Env:
             v = _cint(val, enums)
             if v is not None:
                 res[name] = v
+        res.setdefault("true", 1)
+        res.setdefault("false", 0)
         return res
 
     def _items(self):

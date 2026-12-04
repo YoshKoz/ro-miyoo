@@ -33,19 +33,25 @@ COMMANDS = [
     "sc_start", "sc_end", "getitem2", "delitem2", "countitem2", "itemskill",
     "monster", "killmonster", "mobcount", "getlook", "setlook", "npctalk", "sleep2",
     "setarray", "getarraysize", "callfunc", "getarg", "return", "end", "goto",
+    "input", "deletearray", "getequiprefinecost", "getequiparmorlv", "downrefitem",
+    "ismounting", "soundeffectall", "basicskillcheck", "getbattleflag", "implode",
+    "close3", "disable_items", "enable_items",
+    "getequipcardid", "getequipcardcnt", "getitemslots",
 ]
 
 SCRIPT_CPP = "".join(f'\tBUILDIN_DEF({c},"*"),\n' for c in COMMANDS) + '\tBUILDIN_DEF2(__setr,"set","rv?"),\n'
 
 CONSTANTS = """\
-\texport_constant2("EQI_HEAD_TOP", 1);
-\texport_constant2("EQI_ARMOR", 2);
-\texport_constant2("EQI_HAND_L", 3);
-\texport_constant2("EQI_HAND_R", 4);
-\texport_constant2("EQI_GARMENT", 5);
-\texport_constant2("EQI_SHOES", 6);
-\texport_constant2("EQI_ACC_L", 7);
-\texport_constant2("EQI_ACC_R", 8);
+\texport_constant2("EQI_ACC_L", 0);
+\texport_constant2("EQI_ACC_R", 1);
+\texport_constant2("EQI_SHOES", 2);
+\texport_constant2("EQI_GARMENT", 3);
+\texport_constant2("EQI_HEAD_LOW", 4);
+\texport_constant2("EQI_HEAD_MID", 5);
+\texport_constant2("EQI_HEAD_TOP", 6);
+\texport_constant2("EQI_ARMOR", 7);
+\texport_constant2("EQI_HAND_L", 8);
+\texport_constant2("EQI_HAND_R", 9);
 \texport_constant2("PLAYTIME", 1);
 \texport_constant2("HUNTING", 2);
 \texport_constant2("Job_Novice", 0);

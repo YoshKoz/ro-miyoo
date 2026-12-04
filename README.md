@@ -16,7 +16,7 @@ job classes; 25 of its 526 maps are playable today. This is an alpha.
 
 ## Progress
 
-<p align="center"><img src="docs/media/progress.svg" width="800" alt="Progress card: roadmap steps, world maps versus the catalogue, jobs and skills"></p>
+<p align="center"><img src="docs/media/progress.svg" width="800" alt="Progress card: content coverage, engine mechanics, roadmap steps and delivery gates"></p>
 
 ## What it looks like
 
