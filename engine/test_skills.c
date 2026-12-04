@@ -846,13 +846,13 @@ static void test_skill_level_ui_jobchange_and_save(void) {
     RoUi ui;
     ro_ui_init(&ui);
     const RoUiKeys k_start = { 0, 0, 0, 0, 0, 0, 1 };
-    const RoUiKeys k_left  = { 0, 0, 1, 0, 0, 0, 0 };
+    const RoUiKeys k_right = { 0, 0, 0, 1, 0, 0, 0 };
     const RoUiKeys k_down  = { 0, 1, 0, 0, 0, 0, 0 };
     const RoUiKeys k_a     = { 0, 0, 0, 0, 1, 0, 0 };
     const RoUiKeys k_b     = { 0, 0, 0, 0, 0, 1, 0 };
     ro_ui_update(&ui, &w, &k_start);
-    ro_ui_update(&ui, &w, &k_left);
-    CHECK(ui.mode == RO_UI_MENU && ui.tab == RO_TAB_SKILLS, "START + LEFT opens Skills tab");
+    for (int i = 0; i < 4; i++) ro_ui_update(&ui, &w, &k_right);  /* Items -> Status -> Look -> Pet -> Skills */
+    CHECK(ui.mode == RO_UI_MENU && ui.tab == RO_TAB_SKILLS, "START + 4x RIGHT opens Skills tab");
     ro_ui_update(&ui, &w, &k_down);   /* row 1: Cold Bolt */
     ro_ui_update(&ui, &w, &k_a);      /* bind Cold Bolt to X */
     CHECK(ro_player_active_skill(p) == RO_SKILL_COLD_BOLT, "A in Skills tab binds Cold Bolt to X");

@@ -240,8 +240,14 @@ test_() {
             engine/test_render_mem.c engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c \
             $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
         (cd build && ./ro_render_mem)
+        # shellcheck disable=SC2046  # pkg-config emits separate compiler/linker arguments
+        "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_coop_render \
+            engine/test_coop_render.c engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c \
+            engine/soft_gfx.c $(pkg-config --cflags --libs sdl2 SDL2_ttf) -lm
+        (cd build && ./ro_coop_render)
     else
         echo "render mem: NOT RUN (needs host SDL2/TTF)"
+        echo "co-op render: NOT RUN (needs host SDL2/TTF)"
     fi
     if pkg-config --exists sdl2 SDL2_ttf && python3 -c 'import PIL' 2>/dev/null; then
         decor_check
