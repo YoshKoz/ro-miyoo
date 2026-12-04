@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-04 — Co-op host and join in the game (#250)
+
+- The START menu has a Co-op tab with **Host game**, **Join game**, an editable four-octet address and **Leave session**. Left/right choose an octet; up/down change it. `--host [port]` and `--join ip[:port]` start the same session from the command line; `--help` lists them.
+- `main.c` drives the session: it pumps the handshake, rebuilds the world with both characters when both sides are READY, feeds both players' inputs to `ro_tick_players()` on each lockstep tick, and ends the session with the reason when the transport reports a desync, silence or a closed partner. A session does not write the solo save.
+- `render.c` draws every player from its own state, animates the partner from its own movement, gives it a `P2` label and keeps the depth order. `engine/test_coop_render.c` checks that a second player changes the frame and that moving it changes the frame again.
+- `engine/test_ui_windows.c` covers the new tab: row list, address editing, host/join/leave requests and drawing. No resync protocol was added: the transport still ends a desynced session with a clear message, as `docs/co-op.md` specifies.
+
+Checks: `bash build.sh test` PASS, including `UI window tests: 41/41` and `COOP RENDER: 4/4`. `engine/test_net.c` still covers the handshake, lockstep, loss, desync and reload. A session between two Miyoo units over WiFi is **NOT RUN**.
+
 ## 2026-12-04 — Save version 11 reader (#248)
 
 - `ro_load()` accepts version 11: the version 10 layout followed by a trailer of tagged chunks (`u16 chunk_count`, then per chunk `u16 tag`, `u32 payload_length`, payload), as agreed in `docs/save-migration.md`. Every length and count is checked before use. An unknown tag is skipped. Of two chunks with one tag, the first wins. A malformed chunk rejects the whole file and nothing is applied.
