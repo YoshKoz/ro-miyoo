@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04
+
+- `catalog/schema.json` defines one row per content item: stable id, type, source, work package, offline policy, dependencies, acceptance test and required files. Progress is derived from the catalogue plus the converted assets; no hand-maintained status file.
+- `tools/ro_catalog.py` bootstraps `catalog/catalog.json` from `data/conv`, marks the source provisional and checks for dangling dependencies, duplicate ids, missing files and unresolved warp targets. `--drift` fails when the catalogue is stale after an asset change; `bash build.sh catalog` runs the gate.
+- `tools/ro_accept.py` adds the route-in/route-back check per map and reports `NOT RUN` (exit 77) when the real content harness is unavailable.
+- Eight unit tests with synthetic fixtures in `tools/test_ro_catalog.py`. `bash build.sh test`, `shellcheck build.sh` pass. The catalogue gate is `NOT RUN` on a checkout without `data/conv`; device and visual checks remain **NOT RUN**.
+
 ## 2026-12-03
 
 - NPC scripts accept `copyarray` for numeric and string arrays, including overlapping ranges, missing source entries and sparse ranges, without changing existing opcode IDs.

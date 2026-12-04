@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/ro-miyoo/catalog/schema.json",
+  "title": "RO Miyoo content catalogue",
+  "description": "One row per piece of content. Progress is derived from these rows plus the converted data; it is never hand-maintained. Until a reference bundle arrives, source.kind is 'provisional' and the rows are generated from data/conv by tools/ro_catalog.py bootstrap.",
+  "type": "object",
+  "required": ["schema", "source", "start_map", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "ro-catalog/1" },
+    "source": {
+      "type": "object",
+      "required": ["kind", "label", "bundle_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": ["provisional", "reference"],
+          "description": "reference = supplied by the authorized rights holder, with an exact release date, region and edition in label."
+        },
+        "label": { "type": "string", "minLength": 1 },
+        "bundle_sha256": { "type": ["string", "null"] }
+      }
+    },
+    "start_map": {
+      "type": "string",
+      "description": "Map id without the 'map:' prefix. The acceptance graph starts here."
+    },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["id", "type", "name", "work_package", "offline_policy", "depends_on", "accept_test", "artifacts", "attrs"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(map|warp|spawn|npc|mob|item|drop|quest|gear|job):",
+          "description": "Stable identifier. Type prefix must equal the type field."
+        },
+        "type": {
+          "enum": ["map", "warp", "spawn", "npc", "mob", "item", "drop", "quest", "gear", "job"]
+        },
+        "name": { "type": "string" },
+        "work_package": {
+          "type": "string",
+          "description": "Playable increment this entry belongs to, e.g. WP-1-prontera-ring."
+        },
+        "offline_policy": {
+          "enum": ["required-offline", "offline-variant", "out-of-scope"],
+          "description": "How a multiplayer or timed system behaves in the offline delivery."
+        },
+        "depends_on": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Entry ids. A referenced id must exist; a missing one is a build error."
+        },
+        "accept_test": {
+          "type": "string",
+          "description": "Always 'accept:' followed by this entry's id. The test itself lives in tools/ro_accept.py."
+        },
+        "artifacts": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Repo-relative paths the engine or converter needs for this entry."
+        },
+        "attrs": {
+          "type": "object",
+          "description": "Type-specific data: map size, warp target, spawn area, npc shop, drop rate, and so on."
+        }
+      }
+    }
+  }
+}
