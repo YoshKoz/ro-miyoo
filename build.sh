@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SRC=(engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/main.c)
+SRC=(engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/net.c engine/main.c)
 # CC picks the host compiler (gcc or clang); the ARM build always uses the cross prefix below.
 CC="${CC:-gcc}"
 # EXTRA_CFLAGS appends flags for a stricter local or CI run, e.g. EXTRA_CFLAGS=-Werror.
@@ -515,7 +515,7 @@ ui() {
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -Dmain=ro_game_main -c engine/main.c -o build/ui/main.o $(pkg-config --cflags sdl2)
     # shellcheck disable=SC2046
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_ui build/ui/main.o engine/core.c engine/npcvm.c engine/ro_jobs.c engine/assets.c engine/atlas.c \
-        engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/test_ui.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
+        engine/soft_gfx.c engine/render.c engine/ui.c engine/audio.c engine/net.c engine/test_ui.c $(pkg-config --cflags --libs sdl2 SDL2_ttf SDL2_mixer) -lm \
         -Wl,--wrap=SDL_PollEvent,--wrap=SDL_GetKeyboardState,--wrap=SDL_GetTicks64,--wrap=SDL_UpdateTexture,--wrap=ro_tick
     rm -f build/ui/save.dat build/ui/save.dat.bad-* build/ui/*.ppm
     # Two checks draw real converted content (a shop NPC on prontera, travel across the real maps).
