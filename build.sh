@@ -224,6 +224,7 @@ test_() {
     python3 tools/test_release_guard.py
     playtest_fixtures
     python3 tools/test_physical_evidence.py
+    python3 tools/test_hw_telemetry.py
     python3 tools/test_playtest_kit.py
     # the decor tests need numpy/pillow, which the CI's system python lacks
     if python3 -c 'import numpy, PIL' 2>/dev/null; then python3 tools/test_decor.py

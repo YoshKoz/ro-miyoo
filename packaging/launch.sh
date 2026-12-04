@@ -15,7 +15,7 @@ while [ -f "log.$n.txt" ]; do n=$((n + 1)); done
     echo "=== $(date) ==="
     echo "cpu governor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)"
     echo "cpu freq kHz: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq 2>/dev/null)"
-    grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo
+    grep -E '^(MemTotal|MemFree|MemAvailable|Buffers|Cached|SwapTotal|SwapFree):' /proc/meminfo
 } > log.txt 2>&1
 MAINUI=$(pidof MainUI)
 [ -n "$MAINUI" ] && kill -STOP "$MAINUI"
@@ -25,7 +25,12 @@ if [ -n "$AUDIOSERVER" ]; then
     sleep 0.3
 fi
 ./ro_miyoo --trace trace.jsonl >> log.txt 2>&1
-echo "exit code: $?" >> log.txt
+rc=$?
+{
+    echo "=== post-exit meminfo ==="
+    grep -E '^(MemTotal|MemFree|MemAvailable|Buffers|Cached|SwapTotal|SwapFree):' /proc/meminfo
+} >> log.txt 2>&1
+echo "exit code: $rc" >> log.txt
 if [ -n "$AUDIOSERVER" ] && [ -z "$(pidof audioserver)" ]; then
     # same volume formula as start_audioserver in runtime.sh
     defvol=$(/customer/app/jsonval vol | awk '{ printf "%.0f\n", 48 * (log(1 + $1) / log(10)) - 60 }')
