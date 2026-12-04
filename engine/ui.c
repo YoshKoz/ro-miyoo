@@ -389,8 +389,8 @@ static void draw_item_rows(const RoUi *ui, const RoWorld *w, RoRenderer *r, cons
         int equipped = rows && rows[i] != RO_ROW_INV;
         if (equipped) ro_draw_text(r, "[E]", PX + 42, y + 4, 40, 120, 40);
         ro_draw_text(r, d->name, equipped ? PX + 72 : PX + 46, y + 4, 30, 34, 50);
-        if (kind == 1) snprintf(line, sizeof line, "%d z", d->price);
-        else if (kind == 2) snprintf(line, sizeof line, "%d z  x%d", ro_sell_price(id), ro_inv_count(RO_PL(w), id));
+        if (kind == 1) snprintf(line, sizeof line, "%d z", ro_buy_price(RO_PL(w), id));
+        else if (kind == 2) snprintf(line, sizeof line, "%d z  x%d", ro_sell_price_for(RO_PL(w), id), ro_inv_count(RO_PL(w), id));
         else if (kind == 3) snprintf(line, sizeof line, "x %d", ro_storage_count(RO_PL(w), id));
         else if (kind == 4) {
             int ref = -1;
