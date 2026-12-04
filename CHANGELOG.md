@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04 — Map load and memory telemetry (#262)
+
+- Record first-frame timing on map loads and warps, plus process memory, system page cache and swap. Summarize the logs with `python3 tools/ro_hw_telemetry.py log.txt`.
 ## 2026-12-04 — Co-op host and join in the game (#250)
 
 - The START menu has a Co-op tab with **Host game**, **Join game**, an editable four-octet address and **Leave session**. Left/right choose an octet; up/down change it. `--host [port]` and `--join ip[:port]` start the same session from the command line; `--help` lists them.

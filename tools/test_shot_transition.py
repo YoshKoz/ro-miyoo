@@ -41,7 +41,7 @@ class ShotTransition(unittest.TestCase):
             clock = cls.work / (label + ".c")
             clock.write_text("#include <SDL.h>\nUint64 __wrap_SDL_GetTicks64(void) { " + code + " }\n")
             binary = cls.work / label
-            cls.compile(binary, [ROOT / "engine/main.c", clock])
+            cls.compile(binary, [ROOT / "engine/main.c", ROOT / "engine/net.c", clock])
             cls.binaries[label] = binary
 
     @classmethod

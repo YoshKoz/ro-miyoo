@@ -58,6 +58,11 @@ static long meminfo_kb(const char *key) {
     return v;
 }
 
+static long swap_used_kb(void) {
+    long st = meminfo_kb("SwapTotal:"), sf = meminfo_kb("SwapFree:");
+    return (st >= 0 && sf >= 0 && st >= sf) ? (st - sf) : -1;
+}
+
 static int write_shot(const char *path, const uint16_t *fb) {
     FILE *f = fopen(path, "wb");
     if (!f) return 0;
@@ -301,6 +306,8 @@ int main(int argc, char **argv) {
     char slot_save[300];
     slot_save_path(slot_save, sizeof slot_save, save_path, chosen_slot);
     RoWorld world;
+    const double freq_ms = (double)SDL_GetPerformanceFrequency() / 1000.0;
+    Uint64 boot_c0 = SDL_GetPerformanceCounter();
     if (!want_select && !fresh && ro_load(&world, slot_save, map_path)) {
         printf("loaded save %s\n", slot_save);
     } else {
@@ -322,6 +329,8 @@ int main(int argc, char **argv) {
             return 1;
         }
     }
+    double pending_core_load_ms = freq_ms > 0.0
+        ? (double)(SDL_GetPerformanceCounter() - boot_c0) / freq_ms : 0.0;
     printf("map %s %dx%d, %d monsters, %d warps, bgm %s\n", world.map.name, world.map.w, world.map.h, world.n_mons,
            world.map.n_warps, world.map.bgm[0] ? world.map.bgm : "-");
     if (trace_path) {
@@ -432,7 +441,8 @@ int main(int argc, char **argv) {
      * busy time exceeds one refresh (16.7 ms) waits for the next one. */
     double tick_ms = 0, draw_ms = 0, copy_ms = 0, present_ms = 0, busy_max = 0;
     long busy_over = 0, ticks_run = 0;
-    const double freq_ms = (double)SDL_GetPerformanceFrequency() / 1000.0;
+    int logged_map_gen = -1;
+    char logged_map_name[RO_NAME_LEN] = "";
     while (running) {
         SDL_Event e;
         RoUiKeys uk;
@@ -518,16 +528,22 @@ int main(int argc, char **argv) {
             const char *path = ui.slots[s].path;
             RoWorld loaded;
             ui.done = 0;
+            Uint64 sc0 = SDL_GetPerformanceCounter();
             if (ro_load(&loaded, path, map_path)) {
+                pending_core_load_ms = (double)(SDL_GetPerformanceCounter() - sc0) / freq_ms;
                 ro_world_free(&world);
                 world = loaded;
+                logged_map_gen = -1;
                 snprintf(slot_save, sizeof slot_save, "%s", path);
                 ui.mode = RO_UI_NONE;
                 playing = 1;
                 printf("slot %d: loaded %s\n", s + 1, slot_save);
             } else {
                 ro_world_free(&world);
+                sc0 = SDL_GetPerformanceCounter();
                 if (!new_game_world(&world, map_path)) { running = 0; break; }
+                pending_core_load_ms = (double)(SDL_GetPerformanceCounter() - sc0) / freq_ms;
+                logged_map_gen = -1;
                 snprintf(slot_save, sizeof slot_save, "%s", path);
                 ro_ui_open_create(&ui, s);
                 printf("slot %d: new character (%s)\n", s + 1, slot_save);
@@ -626,6 +642,27 @@ int main(int argc, char **argv) {
             fflush(stdout);
         }
         Uint64 c4 = SDL_GetPerformanceCounter();
+        if (playing && world.map_gen != logged_map_gen) {
+            double c_ms = (logged_map_gen < 0 ? pending_core_load_ms : 0.0) + (double)(c1 - c0) / freq_ms;
+            double r_ms = (double)(c2 - c1) / freq_ms;
+            if (logged_map_gen < 0) {
+                printf("mapload kind=initial map=%s total_ms=%.1f core_ms=%.1f render_ms=%.1f "
+                       "VmRSS=%ld kB VmHWM=%ld kB VmSwap=%ld kB MemAvailable=%ld kB Cached=%ld kB SwapUsed=%ld kB\n",
+                       world.map.name, c_ms + r_ms, c_ms, r_ms,
+                       proc_kb("VmRSS:"), proc_kb("VmHWM:"), proc_kb("VmSwap:"),
+                       meminfo_kb("MemAvailable:"), meminfo_kb("Cached:"), swap_used_kb());
+            } else {
+                printf("mapload kind=warp from=%s map=%s total_ms=%.1f core_ms=%.1f render_ms=%.1f "
+                       "VmRSS=%ld kB VmHWM=%ld kB VmSwap=%ld kB MemAvailable=%ld kB Cached=%ld kB SwapUsed=%ld kB\n",
+                       logged_map_name[0] ? logged_map_name : "-", world.map.name, c_ms + r_ms, c_ms, r_ms,
+                       proc_kb("VmRSS:"), proc_kb("VmHWM:"), proc_kb("VmSwap:"),
+                       meminfo_kb("MemAvailable:"), meminfo_kb("Cached:"), swap_used_kb());
+            }
+            fflush(stdout);
+            pending_core_load_ms = 0.0;
+            logged_map_gen = world.map_gen;
+            snprintf(logged_map_name, sizeof logged_map_name, "%s", world.map.name);
+        }
         if (!first_frame) {
             /* One line, once: the startup gate (docs/toolchain-startup-recovery.md) may not infer a
              * working video path from a driver list, so name the opened driver at the first present. */
@@ -669,6 +706,13 @@ int main(int argc, char **argv) {
                    rp.ms[RP_HUD] / rf, rp.ms[RP_TEXT] / rf, copy_ms / nf, present_ms / nf, busy_max, busy_over, frames,
                    (double)ticks_run / nf, rp.text_renders, (double)rp.cells / rf, (double)rp.sprites / rf,
                    (double)rp.ground_submits / rf);
+            printf("sysmem t=%lus VmRSS=%ld kB VmHWM=%ld kB VmSwap=%ld kB MemFree=%ld kB MemAvailable=%ld kB "
+                   "Buffers=%ld kB Cached=%ld kB SwapTotal=%ld kB SwapFree=%ld kB SwapUsed=%ld kB\n",
+                   (unsigned long)((t_end - t_start) / 1000),
+                   proc_kb("VmRSS:"), proc_kb("VmHWM:"), proc_kb("VmSwap:"),
+                   meminfo_kb("MemFree:"), meminfo_kb("MemAvailable:"),
+                   meminfo_kb("Buffers:"), meminfo_kb("Cached:"),
+                   meminfo_kb("SwapTotal:"), meminfo_kb("SwapFree:"), swap_used_kb());
             fflush(stdout);
             tick_ms = draw_ms = copy_ms = present_ms = busy_max = 0;
             busy_over = ticks_run = 0;
@@ -692,6 +736,9 @@ int main(int argc, char **argv) {
         double secs = (double)(t_end - t_start) / 1000.0;
         printf("exit: %.0f s, avg fps=%.1f, peak VmHWM=%ld kB\n", secs, secs > 0 ? frames_total / secs : 0.0,
                proc_kb("VmHWM:"));
+        printf("sysmem_exit VmRSS=%ld kB VmHWM=%ld kB VmSwap=%ld kB MemAvailable=%ld kB Buffers=%ld kB Cached=%ld kB SwapUsed=%ld kB\n",
+               proc_kb("VmRSS:"), proc_kb("VmHWM:"), proc_kb("VmSwap:"),
+               meminfo_kb("MemAvailable:"), meminfo_kb("Buffers:"), meminfo_kb("Cached:"), swap_used_kb());
     }
 
     int coop_at_exit = net != NULL || coop_joined;
