@@ -5,49 +5,83 @@ Goal: the whole single-player, pre-renewal Ragnarok Online on the Miyoo Mini Plu
 This page answers three questions: what is done, what still has to be built, and who built what.
 Status on 2026-12-04: **25 of 526 maps playable · 39 of 39 job classes · 64 of 369 active skills.**
 
+Nobody is assigned to a step under "Still to build". The repository has no open issue and no open pull request.
 The numbers come from the [progress card](docs/progress-card.md). The card with every detail is
 [docs/media/progress-detail.svg](docs/media/progress-detail.svg).
 
 ## Done
 
-Built and merged to `main`. A host test covers each row where one exists. The last run on the Miyoo is from
-2026-11-13 and is older than the 25-map set. "Owner" is the GitHub account that opened the pull requests.
+Built and merged to `main`. A host test covers each row where one exists. The last run of the full game on the Miyoo is from
+2026-11-13 and is older than the 25-map set.
 
-| What is done | Owner | Pull requests |
+"Who wrote the code" comes from `git blame` on `main`: every line counts for the account that authored it. A commit by the
+Codex agent counts for the account whose pull request delivered it.
+
+| What is done | Who wrote the code | Where to look |
 |---|---|---|
-| Engine core: movement, combat, stats, experience, regeneration and monster chase | Yoshi | #6, #7 |
-| Software renderer: 45-degree camera, ground and building decor, warp effect | Yoshi and Jaap | #3, #8, #15, #26, #107 |
-| Start region: Prontera, Izlude, the Prontera fields and their interiors (25 maps) | Yoshi | #19, #157, #169 |
-| Interface: character creation, START menu, HUD, shop window and dialogue window | Yoshi | #17, #50, #66, #106, #148 |
-| Sound: map music and sound effects | Yoshi | #18 |
-| All 39 job classes, including job change | Yoshi and Jaap | #70, #71, #72, #77, #80, #207 |
-| Items and systems: equipment, cards, refining, crafting, storage and shops | Yoshi and Jaap | #72, #77, #205, #209 |
-| NPC script interpreter and service NPCs: Kafra, Inn and Refiner | Yoshi and Jaap | #148, #205, #240 |
-| Quests: the first quest chains, the Culvert Guard quest and one complete early-game route | Yoshi and Jaap | #200, #205, #222, #240 |
-| Saves up to version 10, including quest state | Yoshi | #75, #149 |
-| Content pipeline: local conversion of a user's own `data.grf`, world catalogue, asset gate and release guard | Yoshi | #120, #121, #123, #124, #221, #223, #246 |
-| Miyoo build: toolchain package, ARM package and startup checks | Yoshi and Jaap | #48, #53, #57, #102 |
-| Tests and CI: host tests on every pull request, ARM tests under qemu and a device test script | Yoshi and Jaap | #36, #37, #78, #88, #90, #98, #125 |
-| Two-player co-op, part 1: the lockstep core and the network transport | Yoshi | #157, #225 |
+| World loading, warps, movement, input, pathfinding, shops and saves | Yoshi | `engine/core.c` (`ro_world_*`, `ro_path_*`, `ro_save*`), `engine/main.c` |
+| Game rules: job classes, character stats, 64 active skills | Jaap | `engine/ro_jobs.c` (100% Jaap), `engine/core.c` (`ro_job_*`, `ro_cast_*`, `ro_skill_*`) |
+| Items: equipment, cards, refining, crafting, pets, Kafra storage, inventory | Jaap | `engine/core.c` (`ro_item_*`, `ro_refine_*`, `ro_craft_*`, `ro_pet_*`, `ro_kafra*`, `ro_storage*`) |
+| Monsters: base behaviour | Yoshi | `engine/core.c` (`ro_monster_*`) |
+| Monsters: modes, boss and MVP behaviour | Jaap | `engine/core.c` (`ro_mon_*`, `ro_boss_*`) |
+| NPC service commands: Kafra, Inn, Refiner, job change, hunting quests | Jaap | `engine/core.c` (`ro_npc_*`) |
+| NPC script interpreter and dialogue window | Yoshi | `engine/npcvm.c` (79% Yoshi), `tools/ro_npc.py` (99% Yoshi) |
+| Software renderer, camera, warp effect | Yoshi | `engine/render.c` (84% Yoshi), `engine/soft_gfx.c` |
+| Building and ground decor tool | Jaap | `tools/ro_decor.py` (61% Jaap) |
+| Interface: character creation, START menu, HUD, shop window | Yoshi | `engine/ui.c` (84% Yoshi) |
+| Sound | Yoshi | `engine/audio.c` |
+| Two-player co-op, part 1: lockstep core and network transport | Yoshi | `engine/net.c`, `engine/test_net.c` |
+| Content pipeline: local `data.grf` conversion, world catalogue, asset gate, release guard | Yoshi | `tools/ro_convert.py`, `tools/ro_world.py`, `tools/asset_gate.py`, `tools/region_gate.py` |
+| Monster scanner, map regions, route and quest fixtures | Jaap | `tools/ro_mob_scan.py`, `tools/ro_regions.py`, `tools/gen_route_fixture.py` |
+| Engine tests | Yoshi and Jaap | `engine/test_*.c`: Jaap 54%, Yoshi 46% |
+| Continuous integration on GitHub | Yoshi | `.github/workflows/` (`standalone-host.yml` mostly Jaap) |
 
 ## Still to build
 
-The rows are in build order. The first two come first: more maps need one accepted asset set and a device budget.
+### Work that exists and is not on `main`
 
-| Step | What still has to be built | Today | Done when |
-|---|---|---|---|
-| A1 | One accepted asset set | Three local candidates disagree. None is accepted. | One set is approved and its checksums match on both machines |
-| W2 | Device budget for the current maps | Not measured on the Miyoo since the 25-map set exists | Every map loads on the device under 48 MB, with the load time measured |
-| W3 | More maps | 25 of 526 playable | Every map converts, loads and connects by warp |
-| W4 | More monsters | 57 of 516 species, 175 of 3,837 spawn lines | Every spawn line runs |
-| W5 | More NPC scripts | 72 of 112 commands that the current maps use, 367 of 8,615 NPCs | Every script NPC on a playable map talks and acts |
-| W6 | More quests | 174 of 2,777 quests | Every quest chain completes in a host test |
-| W7 | More skills | 64 of 369 active skills | Every skill is built and tested |
-| W8 | Full item database | The system groups have host tests. A full item database load has not run. | The full item database loads and is tested |
-| S1 | Save version 11 migration | The contract is written (#244). Saves are still written as version 10. | Old saves load without loss |
-| C2, C3 | Co-op in game: host and join, and a test on two devices | The network core is built. There is no in-game menu. The two-device test has not run. | Two Miyoo units play one session over WiFi |
-| N2 | Character and loot art: job bodies, ground drops and headgear | Blocked on permitted art source files. Three job bodies are drawn. | The art is built from source files that may be used |
-| None | Playtest of the current build on the Miyoo | Not run | One full route is played and recorded on the device |
+Jaap built these parts on his own machine, in the G14 branches. Each part still has to be ported to `main` as a small
+change with its tests.
+The lanes and their commits are listed in the [archived roadmap](docs/archive/roadmap-2026-12-04.md) and in Jaap's handoff
+(#234, closed). Lanes B01 to B09, B12, B13 and B14 are already ported.
+
+| Lane | What it adds | State |
+|---|---|---|
+| B10, B11 | NPC positions on matching map layouts; talking distance from 2 to 3 tiles | Not ported |
+| B22 | Music coverage per map, conversion per region, sound effects | Not ported |
+| B15 | More monster modes and AI; monster database for all maps | Not ported |
+| B16 | 20 extra active skills (64 to 84), skill points and skill tree | Not ported |
+| B17 | Passive skills, masteries, racial modifiers, shop prices | Not ported |
+| B18 | Cards from 20 to 80, full equipment and card database, several cards on one item | Not ported |
+| B21 | Quest tab, timers for active effects, warp compass | Not ported |
+| B20 | Job bodies, headgear and weapon overlays, loot icons | Not ported |
+| B23 | Packed decor (25 maps: 707 to 126 MiB) and measurement of memory on the device | Not ported |
+| B19 | Save extension for skills, cards and pets | Blocked until save version 11 exists |
+
+### Work that nobody has started
+
+The rows are in build order. "Code to build on" names who wrote the code that this step changes, by `git blame`.
+
+| Step | What still has to be built | Today | Done when | Code to build on |
+|---|---|---|---|---|
+| A1 | One accepted asset set | Three local candidates disagree. None is accepted. | One set is approved and its checksums match on both machines | Yoshi (`tools/asset_gate.py`) |
+| S1 | Save version 11 | The contract is written (#244). Saves are still written as version 10. | Old saves load without loss | Yoshi (saves), Jaap (extension, lane B19) |
+| W2 | Device budget for the current maps | The full game was last measured on 2026-11-13. The 25-map set never ran on the Miyoo. | Every map loads on the device under 48 MB, with the load time measured | Yoshi (`engine/render.c`), Jaap (lane B23) |
+| W3 | More maps | 25 of 526 playable | Every map converts, loads and connects by warp | Yoshi (conversion tools), Jaap (`tools/ro_regions.py`) |
+| W4 | More monsters | 57 of 516 species. 15 Green Plants in `prt_fild06` have no walkable tile inside their spawn area. | Every spawn line runs on a walkable tile | Yoshi and Jaap (monsters) |
+| W5 | More NPC scripts | 72 of 112 commands that the current maps use, 367 of 8,615 NPCs | Every script NPC on a playable map talks and acts | Yoshi (`engine/npcvm.c`) |
+| W6 | More quests | 174 of 2,777 quests | Every quest chain completes in a host test | Jaap (quest and route fixtures) |
+| W7 | More skills | 64 of 369 active skills | Every skill is built and tested | Jaap (`ro_cast_*`) |
+| W8 | Full item database | The system groups have host tests. A full item database load has not run. | The full item database loads and is tested | Jaap (items) |
+| C2, C3 | Co-op in game: host and join, and a test on two devices | The network core is built. There is no in-game menu. The two-device test has not run. | Two Miyoo units play one session over WiFi | Yoshi (`engine/net.c`) |
+| N2 | Character and loot art: job bodies, ground drops and headgear | Blocked on art source files that may be used. Three job bodies are drawn. | The art is built from source files that may be used | Jaap (lane B20) |
+| None | Playtest of the current build on the Miyoo | Not run | One full route is played and recorded on the device | Yoshi (`tools/playtest_kit.py`), Jaap (`tools/devtest.py`) |
+
+One asset step is still open from the asset gate (#216): three old decor files (`RDE2`) in Jaap's G14 folder must be converted
+again. This is a local step, not a code change.
+
+Jaap's first check of all 526 maps found 20 warp errors, 311 reachability errors and 9 errors where there is no way back.
+It also found 297 NPCs that stand on a blocked tile and 61 NPCs that are cut off.
 
 Decor takes about 55 MB per map. It must become smaller before more maps are added.
 
@@ -58,14 +92,17 @@ players or a server.
 
 | | Yoshi (`YoshKoz`) | Jaap (`jaaperror`) |
 |---|---|---|
-| Merged pull requests | 119 | 60 |
+| Pull requests merged | 119 | 60 |
 | Lines added in merged pull requests | 63,125 | 119,301 |
-| Lines removed in merged pull requests | 122,709 | 2,586 |
-| Built most of | engine, renderer, interface, content pipeline, saves, co-op, tests and CI, roadmap and progress card | jobs and skills, items and systems, NPC services and quests, Miyoo SDK, camera-facing buildings, scanner checks |
+| Code on `main` today | 26,132 lines (52%) | 23,697 lines (48%) |
+| Wrote most of | renderer, interface, input, world loading, saves, NPC script interpreter, co-op network, content pipeline | game rules (jobs, skills, stats, items, storage), NPC service commands, monster and region tools, engine tests |
 
-Four automated dependency updates are left out of these counts. Line counts are the size of the changes, not hours of work.
-Both worked with AI agents, and a pull request counts for the account that opened it. The list of every closed pull request
-is in `catalog/pr-ledger.json`.
+"Code on `main`" counts the 49,829 lines of C, Python and shell source on `main`, by `git blame`.
+A pull request counts for the account that opened it. Code is counted for the account that wrote it. The two rows therefore
+differ: a part of the code that one of you delivered was written by the other.
+
+Four automated dependency updates are left out. Line counts are the size of the changes, not hours of work. Both worked with
+AI agents. The list of every closed pull request is in `catalog/pr-ledger.json`.
 
 ## More detail
 

@@ -398,12 +398,19 @@ LANES = [
     ("B01-B07", "Inventory bound, map identifiers, 16-yaw checkpoint, job curves, region fixtures, save inspection, "
                 "long NPC menus", "merged (#226-#232)"),
     ("B08", "Overlap-safe copyarray in the NPC compiler and VM", "merged (#238, #242)"),
-    ("B09", "Pre-renewal service builtins and a real .rnpc service/quest suite", "merged (#240, #242); 56/56 on corrected-25"),
+    ("B09", "Pre-renewal service builtins and a real .rnpc service/quest suite", "merged (#240, #242)"),
+    ("B10-B11", "NPC positions on matching map layouts; talking distance from 2 to 3 tiles", "not ported"),
     ("B12", "Route refine and quest state across a cold reload", "merged (#239, #242)"),
     ("B13-B14", "Host yaw matrix and monster/asset audit", "merged (#235-#236)"),
-    ("B15-B18, B21", "Monsters/AI, extra skills, passives/modifiers, cards/equipment, quest/buff UI", "not ported"),
-    ("B19", "Save v11 migration from upstream v10 and local TLV v10", "delivery gate S1, open"),
-    ("B22", "BGM coverage, regional conversion and SFX", "not ported; needs legal audio inputs and a split"),
+    ("B15", "Monster modes and AI; monster database for all maps", "not ported"),
+    ("B16", "20 extra active skills (64 to 84), skill points and skill tree", "not ported"),
+    ("B17", "Passive skills, masteries, racial modifiers, shop prices", "not ported"),
+    ("B18", "Cards from 20 to 80, full equipment and card database, several cards on one item", "not ported"),
+    ("B19", "Save extension for skills, cards and pets", "blocked until save version 11 exists"),
+    ("B20", "Job bodies, headgear and weapon overlays, loot icons", "not ported"),
+    ("B21", "Quest tab, timers for active effects, warp compass", "not ported"),
+    ("B22", "Music coverage per map, conversion per region, sound effects", "not ported"),
+    ("B23", "Packed decor (25 maps: 707 to 126 MiB) and measurement of memory on the device", "not ported"),
 ]
 y = section(y + 22, "G14 integration lanes")
 for code, what, st in LANES:

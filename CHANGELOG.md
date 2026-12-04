@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-04 — Roadmap owners checked against the code
+
+- `ROADMAP.md` now names the author of each done row from `git blame` on `main` instead of from the pull request that
+  delivered it. Game rules in `engine/core.c` and `engine/ro_jobs.c` (jobs, skills, stats, items, storage, NPC service
+  commands) are Jaap's code; the renderer, interface, input, world loading, saves, NPC interpreter, network and content
+  pipeline tools are Yoshi's code.
+- "Still to build" now separates work that exists on Jaap's machine and is not on `main` (lanes B10-B11 and B15-B23) from
+  work that nobody has started, and names whose code each open step changes. The page states that no step is assigned.
+- The detail card lists all G14 lanes with their port state.
+
+Checks: `tools/check_doc_policy.py` PASS, both cards parse as XML.
+
 ## 2026-12-04 — Short roadmap, short card, detail kept apart
 
 - `ROADMAP.md` is now one page with three parts: what is done, what still has to be built, and who built what. Each done row
