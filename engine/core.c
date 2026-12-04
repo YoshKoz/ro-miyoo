@@ -1919,6 +1919,7 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, e
         int omax = ro_refine_overupgrade_max(wlv, p->refine_weapon);
         if (omax > 0) weapon += ro_rand_range(w, 1, omax);
     }
+    if (p->impositio_t > 0) weapon += p->impositio_atk;
     weapon = (weapon * ro_weapon_size_mod(p->equip_weapon, ro_mon_size(m->type))) / 100;
     if (p->magnum_t > 0) weapon = (weapon * 120) / 100;
     /* SM_SWORD / Knight mastery is weapon ATK: it rides in before DEF mitigates, like rAthena's status calc. */
@@ -2876,6 +2877,24 @@ int ro_cast_magnificat(RoWorld *w, int lv) {
     ro_msg(w, "Magnificat active (2x SP recovery)!");
     return 1;
 }
+
+static int cast_impositio_manus(RoWorld *w, int lv) {
+    RoPlayer *p = RO_PL(w);
+    /* The pre-renewal table has SP costs 13, 16, 19, 22 and 25. */
+    int cost = 10 + 3 * lv;
+    if (p->sp < cost) {
+        ro_msg(w, "Not enough SP for Impositio Manus (%d/%d).", p->sp, cost);
+        return 0;
+    }
+    p->sp -= cost;
+    p->skill_cd = 3 * RO_TICKS_PER_SEC;
+    p->impositio_t = 60 * RO_TICKS_PER_SEC;
+    p->impositio_atk = 5 * lv;
+    sfx(w, RO_SFX_HEAL, 0);
+    ro_msg(w, "Impositio Manus (+%d weapon ATK)!", p->impositio_atk);
+    return 1;
+}
+
 
 int ro_cast_asura_strike(RoWorld *w, int target, int lv) {
     if (!w) return 0;
@@ -3920,6 +3939,7 @@ const char *ro_skill_name(RoSkillId id) {
     case RO_SKILL_STEAL:              return "Steal";
     case RO_SKILL_HAMMER_FALL:        return "Hammer Fall";
     case RO_SKILL_MAXIMIZE_POWER:     return "Maximize Power";
+    case RO_SKILL_IMPOSITIO_MANUS:    return "Impositio Manus";
     default:                          return "Skill";
     }
 }
@@ -3931,6 +3951,7 @@ int ro_skill_max_level(RoSkillId id) {
     case RO_SKILL_SOLAR_HEAT:
         return 3;
     case RO_SKILL_BLITZ_BEAT:
+    case RO_SKILL_IMPOSITIO_MANUS:
     case RO_SKILL_MAGNIFICAT:
     case RO_SKILL_ASURA_STRIKE:
     case RO_SKILL_ADRENALINE_RUSH:
@@ -3997,6 +4018,7 @@ int ro_job_can_use_skill(int job_id, RoSkillId id) {
         return ej == RO_JOB_ACOLYTE || ej == RO_JOB_PRIEST ||
                ej == RO_JOB_MONK || ej == RO_JOB_SUPERNOVICE;
     case RO_SKILL_KYRIE:
+    case RO_SKILL_IMPOSITIO_MANUS:
     case RO_SKILL_MAGNIFICAT:
         return ej == RO_JOB_PRIEST;
     case RO_SKILL_ASURA_STRIKE:
@@ -4218,6 +4240,7 @@ int ro_skill_sp_cost(const RoPlayer *p, RoSkillId id) {
     case RO_SKILL_STEAL:              return 10;
     case RO_SKILL_HAMMER_FALL:        return 10;
     case RO_SKILL_MAXIMIZE_POWER:     return 10;
+    case RO_SKILL_IMPOSITIO_MANUS:    return 10 + 3 * lv;
     default:                          return 0;
     }
 }
@@ -4342,6 +4365,7 @@ int ro_cast_active_skill(RoWorld *w) {
     case RO_SKILL_STEAL:              ok = ro_cast_steal(w, -1, lv); break;
     case RO_SKILL_HAMMER_FALL:        ok = ro_cast_hammer_fall(w, lv); break;
     case RO_SKILL_MAXIMIZE_POWER:     ok = ro_cast_maximize_power(w, lv); break;
+    case RO_SKILL_IMPOSITIO_MANUS:    ok = cast_impositio_manus(w, lv); break;
     default:                          return 0;
     }
     if (ok && p->skill_cd < 15) p->skill_cd = 15;
@@ -5468,6 +5492,7 @@ static void tick_player(RoWorld *w, const RoInput *in) {
     if (p->gloria_t > 0 && --p->gloria_t == 0) need_recalc = 1;
     if (p->maximize_t > 0) p->maximize_t--;
     if (p->magnificat_t > 0) p->magnificat_t--;
+    if (p->impositio_t > 0 && --p->impositio_t == 0) p->impositio_atk = 0;
     if (p->aspd_buff_t > 0 && --p->aspd_buff_t == 0) p->aspd_buff_pct = 0;
     if (p->status_poison_t > 0) {
         p->status_poison_t--;

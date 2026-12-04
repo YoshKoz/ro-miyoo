@@ -22,7 +22,7 @@
 
 #include "core.h"
 
-#define RO_NET_VERSION 1
+#define RO_NET_VERSION 2   /* RoPlayer includes the Impositio Manus buff. */
 #define RO_NET_PORT 7777
 /* Input ticks per packet: 16 ticks is 400 ms of tolerance at one 25 ms tick per packet. */
 #define RO_NET_WINDOW 16

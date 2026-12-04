@@ -309,6 +309,21 @@ static void test_every_active_skill_via_x(void) {
     press_x(&w);
     CHECK(p->sp == sp0 - 40 && p->magnificat_t > 0, "Priest X=Magnificat: active (%d ticks)", p->magnificat_t);
     tested[RO_SKILL_MAGNIFICAT] = 1;
+    idle_ticks(&w, p->skill_cd + 1);
+    CHECK(ro_player_set_skill(&w, RO_SKILL_IMPOSITIO_MANUS), "Priest binds Impositio Manus");
+    int impositio_lv = ro_skill_level(p, RO_SKILL_IMPOSITIO_MANUS);
+    sp0 = p->sp;
+    press_x(&w);
+    CHECK(p->sp == sp0 - (10 + 3 * impositio_lv) && p->impositio_atk == 5 * impositio_lv &&
+          p->impositio_t == 60 * RO_TICKS_PER_SEC && p->skill_cd == 3 * RO_TICKS_PER_SEC,
+          "Priest X=Impositio Manus uses the pre-renewal costs, attack bonus and timing");
+    uint32_t buff_checksum = ro_world_checksum(&w);
+    p->impositio_t = 1;
+    CHECK(ro_world_checksum(&w) != buff_checksum, "Impositio timer is included in the co-op checksum");
+    idle_ticks(&w, 1);
+    CHECK(p->impositio_t == 0 && p->impositio_atk == 0, "Impositio Manus expires");
+    tested[RO_SKILL_IMPOSITIO_MANUS] = 1;
+
     ro_world_free(&w);
 
     /* 5. Monk: Asura Strike */
