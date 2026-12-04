@@ -99,7 +99,8 @@ each player's input plus a checksum every 25 ms tick, so a lost datagram costs a
 world ends the session instead of drifting silently. The transport is built and tested on one machine
 (`engine/net.c`, `engine/test_net.c`, [docs/co-op.md](docs/co-op.md)).
 
-It is not playable yet: there is no host/join entry in the game and the partner is not drawn. A session between two
+Open START, tab to **Co-op**, and host on UDP 7777 or join a host address; `--host [port]` and
+`--join ip[:port]` do the same from the command line. The partner is drawn with a `P2` label. A session between two
 Miyoo units over WiFi is **NOT RUN**. Only two devices running the same build and the same converted map set are
 supported, and a join starts a fresh world at the host's map spawn (characters carry over, world state does not).
 
