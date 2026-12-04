@@ -92,6 +92,27 @@ static unsigned rs = 12345u;
 static unsigned rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 
 int main(void) {
+    /* MO_DODGE uses the job-level convention until allocatable passives exist. */
+    {
+        RoPlayer monk = {0};
+        monk.job_id = RO_JOB_MONK;
+        monk.level = 50;
+        monk.job_level = 1;
+        monk.agi = 10;
+        ro_recalc_stats(&monk);
+        CHECK(monk.flee == monk.level + monk.agi + ro_job_bonus_stats(RO_JOB_MONK, 1).agi + 1,
+              "Monk Dodge adds one FLEE at level one");
+        monk.job_level = 26;
+        ro_recalc_stats(&monk);
+        CHECK(monk.flee == monk.level + monk.agi + ro_job_bonus_stats(RO_JOB_MONK, 26).agi + 9,
+              "Monk Dodge scales at the pre-renewal rate");
+        monk.job_id = RO_JOB_CHAMPION;
+        monk.job_level = 1;
+        ro_recalc_stats(&monk);
+        CHECK(monk.flee == monk.level + monk.agi + ro_job_bonus_stats(RO_JOB_CHAMPION, 1).agi + 15,
+              "Champion retains the maximum Monk Dodge bonus");
+    }
+
     setvbuf(stdout, NULL, _IONBF, 0);
     write_map();
     RoWorld w, w2;
