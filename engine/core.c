@@ -1738,9 +1738,10 @@ static int respawn_ticks(RoWorld *w, int i) {
     return (int)(ms / RO_TICK_MS);
 }
 
-/* Pre-renewal status application on monsters: Boss/MVP monsters are immune to Poison and Stun. */
+/* Boss/MVP and explicit status immunity both prevent Poison and Stun. */
 int ro_mon_apply_status(RoMonster *m, int poison_t, int stun_t) {
-    if (!m || m->state == RO_MON_DEAD || ro_mon_is_boss(m->type)) return 0;
+    if (!m || m->state == RO_MON_DEAD || ro_mon_is_boss(m->type) ||
+        (ro_mon_def(m->type)->mode & RO_MD_STATUSIMMUNE)) return 0;
     int applied = 0;
     if (poison_t > 0 && poison_t > m->status_poison_t) { m->status_poison_t = poison_t; applied = 1; }
     if (stun_t > 0 && stun_t > m->status_stun_t) { m->status_stun_t = stun_t; applied = 1; }
@@ -5106,7 +5107,7 @@ static int ro_boss_try_skill(RoWorld *w, int idx, float dist) {
     const RoMonDef *d = ro_mon_def(m->type);
     if (!ro_mon_is_boss(m->type) || m->skill_cd > 0) return 0;
     if (m->state != RO_MON_CHASE && m->state != RO_MON_ATTACK) return 0;
-    if (!(d->mode & RO_MD_CANATTACK)) return 0;
+    if (!(d->mode & RO_MD_CANATTACK) || (d->mode & RO_MD_NOCAST)) return 0;
 
     /* 1. Summon Slaves once per life below 65% HP (NPC_SUMMONSLAVE). */
     if (!m->slave_summoned && m->max_hp > 0 && m->hp * 100 <= m->max_hp * 65) {

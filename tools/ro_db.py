@@ -66,7 +66,8 @@ ITYPE = {"Etc": 0, "Healing": 1, "Usable": 2, "DelayConsume": 2, "Weapon": 3, "A
 MODE_BITS = {"CanMove": 0x1, "Looter": 0x2, "Aggressive": 0x4, "Assist": 0x8, "CastSensorIdle": 0x10,
              "NoRandomWalk": 0x20, "NoCast": 0x40, "CanAttack": 0x80, "CastSensorChase": 0x200, "ChangeChase": 0x400,
              "Angry": 0x800, "ChangeTargetMelee": 0x1000, "ChangeTargetChase": 0x2000, "TargetWeak": 0x4000,
-             "RandomTarget": 0x8000, "Mvp": 0x80000, "KnockBackImmune": 0x200000}
+             "RandomTarget": 0x8000, "Mvp": 0x80000, "KnockBackImmune": 0x200000,
+             "Detector": 0x2000000, "StatusImmune": 0x4000000}
 MAX_WARPS = 128      # engine/core.h RO_MAX_WARPS; a map with more is rejected by the engine
 RA_ROW = 0x8000      # dest_y flag: rAthena row, destination height unknown here
 STARTER_ITEMS = ["Red_Potion", "Orange_Potion", "Yellow_Potion", "White_Potion", "Blue_Potion", "Wing_Of_Fly", "Wing_Of_Butterfly"]
@@ -254,6 +255,8 @@ def main():
     blob = bytearray(b"RMOB" + struct.pack("<H", len(mobs)))
     for e in mobs:
         mode = AI_MODE.get(str(e.get("Ai", "06")).zfill(2), 0)
+        if e.get("Class") == "Boss":
+            mode |= MODE_BITS["Detector"] | MODE_BITS["StatusImmune"] | MODE_BITS["KnockBackImmune"]
         for k, on in (e.get("Modes") or {}).items():
             if k in MODE_BITS:
                 mode = (mode | MODE_BITS[k]) if on else (mode & ~MODE_BITS[k])
