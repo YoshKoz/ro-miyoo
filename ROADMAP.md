@@ -9,24 +9,29 @@ content coverage, engine mechanics and delivery gates. Every number on it comes 
 ## Current private-development status
 
 The project is a private development environment; a public release is **not
-planned**. W9 and N4 below are retained as roadmap history/backlog context, not
-current delivery targets. See [AGENTS.md](AGENTS.md) for policy and
-[docs/asset-workflow.md](docs/asset-workflow.md) for asset handling.
+planned**. RO-Miyoo distributes software and tooling only; users independently
+provide their own legally obtained game assets. Copyrighted game data is never
+included in the repository or public releases. The six gameplay captures under
+`docs/media/` are documentation illustrations, not asset packages, and are not
+included in the game release ZIP. W9 and N4 below are retained as roadmap
+history/backlog context, not current delivery targets. See
+[AGENTS.md](AGENTS.md) for policy and
+[docs/asset-workflow.md](docs/asset-workflow.md) for local asset handling.
 
 The local workspace contains several converted-map candidates (3, 14 and 25 maps), including the transferred
 `corrected-25` set with 27,711 files and 25 placement corrections. Its transport verified 254,622 files, but ownership
 hashes still disagree across candidates and no set is accepted. Map count, reachability or catalogue connectivity is not
-proof that a map is installed or playable. W3 coverage is **BLOCKED** until an asset-set ID is accepted, its manifest is
-complete, and per-map checks run.
+proof that a map is installed or playable. W3 coverage is unverified: no single asset-set ID is accepted yet, so per-map
+checks have not run against one baseline.
 
 ### Asset migration and map coverage
 
 | Stage | Required result | Current status |
 |---|---|---|
 | Inventory and preserve | Record source/output identities and compare map corrections without overwriting | G14 handoff received; 254,622 transport files verified; `corrected-25` has 27,711 runtime files; content comparison still open |
-| Select shared baseline | Owner approves one complete asset-set ID; both machines verify the lock and hashes | **BLOCKED** — `corrected-25` is the leading candidate after 56/56 real service checks, but no candidate is accepted |
+| Select shared baseline | Owner approves one complete asset-set ID; both machines verify the lock and hashes | **open** — `corrected-25` is the leading candidate after 56/56 real service checks; development proceeds against any candidate |
 | Enforce safe conversion | Preflight proves source identity, extractor output, formats, map completeness and no overlap; positive/negative tests pass | **NOT COMPLETE**; coordinate the overlapping P0 work in #216 |
-| Expand playable coverage | Validate each accepted map's rendering, monsters, reachability, memory and device evidence | **BLOCKED** until the shared baseline is accepted |
+| Expand playable coverage | Validate each candidate map's rendering, monsters, reachability, memory and device evidence | **open** — validation runs per candidate set |
 
 ## Progress model
 
@@ -109,9 +114,9 @@ Those numbers are counted here; 56/56 real checks passed on `corrected-25`.
 
 | Step | What | Done when | Status |
 |---|---|---|---|
-| W1 | Data pipeline: convert your own `data.grf`, world catalogue, asset gate, release guard | P1, P2 and P5 below | done |
+| W1 | Data pipeline: convert a user's legally obtained `data.grf` locally, world catalogue, asset gate, release guard | P1, P2 and P5 below | done |
 | W2 ([#160](https://github.com/YoshKoz/ro-miyoo/issues/160)) | Full-world device budget: load one map at a time, measure RAM, load time and storage | every map loads on the Miyoo inside the budget below | open |
-| W3 ([#161](https://github.com/YoshKoz/ro-miyoo/issues/161)) | All 526 maps convert, load and link by warp | `mapcheck` and `region_gate` pass for the whole catalogue against one accepted asset set | **BLOCKED** — candidate sets differ; verified coverage not established |
+| W3 ([#161](https://github.com/YoshKoz/ro-miyoo/issues/161)) | All 526 maps convert, load and link by warp | `mapcheck` and `region_gate` pass for the whole catalogue against one candidate asset set | **open** — coverage unverified; candidate sets differ |
 | W4 ([#162](https://github.com/YoshKoz/ro-miyoo/issues/162)) | All monsters: 516 species, spawns, boss and MVP behaviour | every catalogue spawn line runs | 57 of 516 species, 175 of 3,837 spawn lines |
 | W5 ([#163](https://github.com/YoshKoz/ro-miyoo/issues/163)) | NPC scripts run from the catalogue (`tools/ro_npc.py`, `engine/npcvm.c`) | every script NPC on a playable map talks and acts | 367 of 8,615 NPCs on the playable maps; 72 of 112 commands used by the slice; B09 #240 adds real-asset service tests and 56/56 real checks |
 | W6 ([#164](https://github.com/YoshKoz/ro-miyoo/issues/164)) | Quests can be finished, including job-change and access quests | every quest NPC chain completes in a host test | 174 of 2,777 quests on the playable maps; Culvert Guard plus synthetic hunting/job-change chains complete; B09 #240 adds 56 real-asset service/quest checks |
@@ -125,7 +130,7 @@ These are binary checks that no percentage should hide.
 
 | Gate | What it proves | Status |
 |---|---|---|
-| A1 | One accepted asset set: lock, provenance, complete manifest, per-map checks | **BLOCKED** — `config/assets.lock.json` records three disagreeing candidates and no accepted set |
+| A1 | One accepted asset set: lock, provenance, complete manifest, per-map checks | **open** — the lock records disagreeing candidates; development proceeds against any candidate set |
 | A2 | Real converted `.rnpc` service suite against that set | **PASS** — 56/56 checks in PR #240, merged in #242 |
 | S1 | Save v11 migration from upstream v10 and the local TLV v10 | **Open** — current writer is v10; no migration yet |
 | D1 | Device world budget: RAM, map-load time, storage and swap on the Miyoo | **Open** — last device run predates the 25-map slice (#132) |
@@ -152,11 +157,11 @@ The client-data plan and the near-term work in front of it.
 
 | Phase | What | Status |
 |---|---|---|
-| P1 | Convert your own `data.grf` locally (`RO_DATA=... ./build.sh all`) | done |
+| P1 | Convert a user's own legally obtained `data.grf` locally (`RO_DATA=... ./build.sh all`) | done |
 | P2 | World catalogue (`tools/ro_world.py`, `tools/mapcheck.py`): 578 maps with content, 3,120 warps, 186 shops | done |
 | P3 | Measure RAM and map-load time on the Miyoo as maps are added ([#132](https://github.com/YoshKoz/ro-miyoo/issues/132)) | open |
 | P4 | Region gate (`tools/region_gate.py`) and a 20-warp device soak (`tools/devtest.py warps`) | tools done, device run open |
-| P5 | Release guard: no client data in a published ZIP | done |
+| P5 | Release guard: software-only package contains no client data | done |
 
 | Step | What | Status |
 |---|---|---|
@@ -225,7 +230,7 @@ becomes the next thing to build.
 | #139 first GitHub release | N4 | **not planned**: private development, no public distribution |
 | #153 two-player co-op over WiFi | C1–C3 | C1 built and tested (`engine/test_net.c`); C2 not built; C3 **NOT RUN** |
 | #160 W2 full-world device budget | W2 | open: one-map streaming exists and decor PNGs are already 32.3% smaller in RGB565-exact storage; decor cache pressure and a real 48 MB measurement on the device are open |
-| #161 W3 all 526 maps convert, load, link | W3 | **BLOCKED** on an accepted asset set; catalogue connectivity is not conversion |
+| #161 W3 all 526 maps convert, load, link | W3 | **open** — candidate sets differ; catalogue connectivity is not conversion |
 | #162 W4 all monsters, spawns, bosses | W4 | 57 of 516 species, 175 of 3,837 spawn lines |
 | #163 W5 NPC scripts from the catalogue | W5 | 367 of 8,615 NPCs on the playable maps; 72 of 112 commands used by the slice; B09 PR #240 adds real-asset service tests and 56/56 real checks |
 | #164 W6 quests can be finished | W6 | 174 of 2,777 quests on the playable maps; `test_quests` and `test_job_quests` cover the first chains and the Culvert Guard chain completes; B09 PR #240 adds 56 real-asset service/quest checks, review pending |

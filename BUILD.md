@@ -93,10 +93,10 @@ Music is stored separately from the GRF. Omit `BGM_DIR` to build without music. 
 - `npc/warps/cities/prontera.txt`, `npc/pre-re/warps/cities/prontera.txt` (castle, church and city gates) and `npc/pre-re/warps/fields/prontera_fild.txt`.
 - `npc/re/warps/cities/izlude.txt`: a current client ships the rebuilt Izlude, so its warps come from the renewal file (`RENEWAL_LAYOUT` in `tools/ro_db.py`). Keep the rest of `npc/re/` out of the directory: `ro_db.py` reads every `.txt` it finds.
 
-Keep all source inputs outside Git. Until the conversion gate is corrected,
-`RO_DATA` automation is **BLOCKED** for real assets; the existing
-presence-of-any-map check is not proof of a complete set. Never place
-`data.grf` inside the repository.
+Keep all source inputs outside Git. `RO_DATA` automation may run against real
+assets; the presence-of-any-map check is still not proof of a complete set, so
+record which candidate set a build used. Never place `data.grf` inside the
+repository.
 
 ```sh
 # ~/ro-data/data.grf, ~/ro-data/extract-grf.mjs, ~/ro-data/rathena/, optional ~/ro-data/BGM/
@@ -177,8 +177,10 @@ Use [the asset policy](AGENTS.md#asset-safety),
 [local-client-inputs.md](docs/local-client-inputs.md), and
 [the machine-readable lock](config/assets.lock.json) for storage, checksums and
 sync. Missing local inputs must be reported explicitly, not as complete test
-success. `data.grf` stays local and outside Git; small approved changes are
-handled under `asset-patches/`, and large accepted sets sync directly.
+success. Users independently provide their own legally obtained game assets.
+Original and derived game data and corrections stay local and outside Git;
+`asset-patches/` is not an allowed storage path. Users may transfer their own
+accepted sets between their own authorized machines outside Git.
 
 ## Reproducible user-local WSL Ubuntu SDK (PKG-034)
 

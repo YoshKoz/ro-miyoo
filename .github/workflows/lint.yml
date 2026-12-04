@@ -1,6 +1,7 @@
 name: lint
 
-# Cheap static checks on every pull request: shell scripts and the Python evidence tooling.
+# Cheap static checks on every pull request: shell scripts and Python.
+# Evidence tooling stays offline and uses only checked-in fixtures.
 on:
   pull_request:
   push:
@@ -16,13 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: asset storage policy
-        env:
-          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
-        run: python3 tools/check_asset_storage.py --repository-visibility "$REPOSITORY_PRIVATE"
+        run: python3 tools/check_asset_storage.py
       - name: active documentation policy
         run: python3 tools/check_doc_policy.py
       - name: shellcheck
-        run: git ls-files "*.sh" ":!playtest-results/" | xargs shellcheck   # playtest-results holds archived evidence copies
+        run: |
+          git ls-files "*.sh" ":!playtest-results/" | xargs shellcheck
+
       - name: toolchain input pins
         run: bash toolchain/test-pins.sh
       - name: python tests
@@ -44,7 +45,10 @@ jobs:
           python3 tools/test_region_gate.py
           python3 tools/test_ro_npc.py
           python3 tools/test_script_census.py
-          # The monster audit needs pyyaml and Pillow, which the runner image does not ship;
-          # run it where they exist instead of adding a network install to the lint job.
-          if python3 -c 'import yaml, PIL' 2>/dev/null; then python3 tools/test_ro_monster_audit.py
-          else echo "test_ro_monster_audit: NOT RUN (needs pyyaml + pillow)"; fi
+          # Monster audit needs pyyaml and Pillow, absent from the runner image.
+          # Avoid adding a network install to the lint job.
+          if python3 -c 'import yaml, PIL' 2>/dev/null; then
+            python3 tools/test_ro_monster_audit.py
+          else
+            echo "test_ro_monster_audit: NOT RUN (needs pyyaml + Pillow)"
+          fi

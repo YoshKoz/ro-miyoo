@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Find current documentation that contradicts the shared asset policy."""
+"""Find current documentation that contradicts the shared project policy."""
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
-import re
 
 HISTORICAL_PATHS = {
     "CHANGELOG.md",
@@ -15,11 +15,14 @@ HISTORICAL_PATHS = {
 
 RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
-        "categorical asset ban",
+        "private asset storage exception",
         re.compile(
-            r"\b(?:client\s+(?:data|assets?)\s+(?:are|is)\s+never\s+(?:committed|shared|tracked)"
-            r"|never\s+(?:commit|share|track|edit|manage|version)\s+"
-            r"(?:all|any|proprietary|client(?:-derived)?)\s+(?:game\s+)?assets?)\b",
+            r"\b(?:assets?|asset\s+patches?|patches?)\s+(?:may|can|are allowed to)\s+"
+            r"(?:be\s+)?(?:tracked|stored|committed)\b"
+            r"|\b(?:small|approved|authorized)\s+files\s+(?:may|can)\s+be\s+"
+            r"(?:tracked|stored|committed)\b"
+            r"|\bsmall,?\s+approved\s+files\s+(?:may|can)\s+be\s+"
+            r"(?:tracked|stored|committed)\b",
             re.IGNORECASE,
         ),
     ),
