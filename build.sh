@@ -528,6 +528,7 @@ ui() {
 
 case "${1:-all}" in
     assets) assets ;;
+    catalog) catalog ;;
     test) test_ ;;
     content) content ;;
     route) shift; route "$@" ;;
