@@ -1,6 +1,8 @@
 """Render docs/media/progress.svg: whole-game progress of the single-player pre-renewal port.
 
-usage: progress_card.py <repo> <skill_tree.yml> <out.svg> <sha> <date>
+usage: progress_card.py <repo> <skill_tree.yml> <out.svg> <sha> <date> [out-detail.svg]
+The first output is the short card on the README. When a sixth path is given, the same numbers are
+drawn a second time with every detail section (gates, ladders, lanes, per-map counts, PR ledger).
 skill_tree.yml is rAthena db/pre-re/skill_tree.yml at the commit in catalog/world.json;
 skill_db.yml is read next to it. The staged map list is read from tools/ro_assets.sh, so the
 card cannot drift from the asset pipeline. catalog/pr-ledger.json is a committed snapshot of the
@@ -14,6 +16,7 @@ from html import escape
 from pathlib import Path
 
 repo, tree_path, out, sha, date = sys.argv[1:6]
+out_detail = sys.argv[6] if len(sys.argv) > 6 else None
 repo = Path(repo)
 
 GREEN, YELLOW, RED, EMPTY = "#5aa845", "#d8a72c", "#d9534f", "#2a2d35"
@@ -302,6 +305,8 @@ for line in ("Hardware: Cortex-A7 2 x 1.2 GHz, 128 MB DDR3, 640x480, microSD; so
     y += 28
 
 y += 34
+# The short card ends here: remember its elements and the baseline of the closing map grid.
+summary_el, summary_y = list(el), y
 
 # --- Delivery gates, in full -------------------------------------------------
 gate_rows = [
@@ -384,7 +389,7 @@ WL = [
      "Full-world release ZIP without client data.",
      "one verified candidate on the device. Not planned; retained as historical backlog."),
 ]
-y = section(y + 22, "W ladder — the whole game (ROADMAP.md)")
+y = section(y + 22, "W ladder — the whole game")
 for code, name, st, what, when in WL:
     y = detail(y, code, st, f"{name}. {what} Done when: {when}")
 
@@ -400,7 +405,7 @@ LANES = [
     ("B19", "Save v11 migration from upstream v10 and local TLV v10", "delivery gate S1, open"),
     ("B22", "BGM coverage, regional conversion and SFX", "not ported; needs legal audio inputs and a split"),
 ]
-y = section(y + 22, "G14 integration lanes (ROADMAP.md)")
+y = section(y + 22, "G14 integration lanes")
 for code, what, st in LANES:
     t(PAD, y, escape(code), 15.5, FG, 600, font=MONO)
     t(PAD + 118, y, escape(what), 15.5, FG)
@@ -433,7 +438,7 @@ y = keyed(y, [PAD, PAD + 70, PAD + 150], ["issue", "tracked as", "status"], 14.0
 for iss, as_, st, txt in TRACKER:
     y = detail(y, iss, st, f"{as_}. {txt}", 15.5)
 y = para(y + 4, "The GitHub issue tracker was cleared on 2026-12-02 by owner instruction; closing an issue meant "
-                "'tracked in ROADMAP.md', never 'done'. Reopen an issue only when a step becomes the next thing to build.",
+                "'tracked as a roadmap step', never 'done'. Reopen an issue only when a step becomes the next thing to build.",
          16.0, DIM)
 
 # --- Per-map detail ----------------------------------------------------------
@@ -508,27 +513,38 @@ else:
     y = section(y, "Pull request ledger")
     y = para(y, "catalog/pr-ledger.json is missing; run the command recorded in that file to regenerate it.", 16.0, RED)
 
-y += 34
-t(PAD, y, f"World map: {len(SLICE)} of {len(maps)} single-player maps playable ({100 * len(SLICE) / len(maps):.1f}%)",
-  22, FG, 600)
-r(PAD, y + 14, W - 2 * PAD, 1, LINE)
-t(PAD, y + 52, f"One cell per map with content in catalog/world.json at rAthena {rathena}. One warp away = linked "
-               "from a playable map.", 17, DIM)
-cells = [GREEN] * len(SLICE) + [YELLOW] * len(next_ring) + [EMPTY] * (len(maps) - len(SLICE) - len(next_ring))
-cols, cs, cg = 48, 20, 3
-gy = y + 72
-for i, c in enumerate(cells):
-    r(PAD + (i % cols) * (cs + cg), gy + (i // cols) * (cs + cg), cs, cs, c)
-lgx = PAD + cols * (cs + cg) + 20
-for j, (c, lab) in enumerate(((GREEN, f"{len(SLICE)} playable"), (YELLOW, f"{len(next_ring)} one warp away"),
-                              (EMPTY, f"{len(cells) - len(SLICE) - len(next_ring)} not yet"))):
-    r(lgx, gy + 4 + j * 32, 14, 14, c)
-    t(lgx + 24, gy + 17 + j * 32, lab, 17.5)
-H = int(gy + ((len(cells) + cols - 1) // cols) * (cs + cg) + 24)
+def world_map(y):
+    """Closing map grid, drawn on the element list that is active when it is called."""
+    t(PAD, y, f"World map: {len(SLICE)} of {len(maps)} single-player maps playable ({100 * len(SLICE) / len(maps):.1f}%)",
+      22, FG, 600)
+    r(PAD, y + 14, W - 2 * PAD, 1, LINE)
+    t(PAD, y + 52, f"One cell per map with content in catalog/world.json at rAthena {rathena}. One warp away = linked "
+                   "from a playable map.", 17, DIM)
+    cells = [GREEN] * len(SLICE) + [YELLOW] * len(next_ring) + [EMPTY] * (len(maps) - len(SLICE) - len(next_ring))
+    cols, cs, cg = 48, 20, 3
+    gy = y + 72
+    for i, c in enumerate(cells):
+        r(PAD + (i % cols) * (cs + cg), gy + (i // cols) * (cs + cg), cs, cs, c)
+    lgx = PAD + cols * (cs + cg) + 20
+    for j, (c, lab) in enumerate(((GREEN, f"{len(SLICE)} playable"), (YELLOW, f"{len(next_ring)} one warp away"),
+                                  (EMPTY, f"{len(cells) - len(SLICE) - len(next_ring)} not yet"))):
+        r(lgx, gy + 4 + j * 32, 14, 14, c)
+        t(lgx + 24, gy + 17 + j * 32, lab, 17.5)
+    return int(gy + ((len(cells) + cols - 1) // cols) * (cs + cg) + 24)
 
-svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-       f'<rect width="{W}" height="{H}" fill="{BG}"/>' + "".join(el) + "</svg>\n")
-Path(out).write_text(svg, encoding="utf-8")
+def write_svg(path, els, height):
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" viewBox="0 0 {W} {height}">'
+           f'<rect width="{W}" height="{height}" fill="{BG}"/>' + "".join(els) + "</svg>\n")
+    Path(path).write_text(svg, encoding="utf-8")
+
+detail_el = el
+H = world_map(y + 34)
+if out_detail:
+    write_svg(out_detail, detail_el, H)
+    print(f"detail card H {H}")
+el = summary_el
+H = world_map(summary_y)
+write_svg(out, el, H)
 print(f"overall {overall:.2f} content {world_pct:.1f} engine {engine_pct:.1f} H {H}")
 print([(x["label"], x["num"], x["den"]) for x in world_rows + engine_rows])
 print("next ring", next_ring)

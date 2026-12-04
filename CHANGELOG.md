@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-04 — Short roadmap, short card, detail kept apart
+
+- `ROADMAP.md` is now one page with three parts: what is done, what still has to be built, and who built what. Each done row
+  names its owner (Yoshi, Jaap, or both) and the pull requests that built it. The former detailed roadmap is kept as
+  `docs/archive/roadmap-2026-12-04.md`.
+- The progress card is split. `docs/media/progress.svg` is the short card on the README again and is byte-identical to the
+  card before the detail sections were added. `docs/media/progress-detail.svg` holds every detail section and the pull-request
+  ledger. `tools/progress_card.py` takes the second output path as an optional sixth argument.
+- `docs/progress-card.md` describes how the numbers are measured and how to regenerate both cards and the ledger.
+
+Checks: `python -m py_compile tools/progress_card.py` PASS, `tools/check_doc_policy.py` PASS, both cards parse as XML.
+
 ## 2026-12-04 — Progress card carries the full status
 
 - `docs/media/progress.svg` now also renders the delivery gates with their reason and evidence, the asset-migration stages, the

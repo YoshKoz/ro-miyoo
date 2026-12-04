@@ -18,6 +18,8 @@ job classes; 25 of its 526 maps are playable today. This is an alpha.
 
 <p align="center"><img src="docs/media/progress.svg" width="800" alt="Progress card: content coverage, engine mechanics, roadmap steps and delivery gates"></p>
 
+<p align="center"><sub>Every gate, map and pull request: <a href="docs/media/progress-detail.svg">detailed progress card</a>. Who built what: <a href="ROADMAP.md#who-did-what">roadmap</a>.</sub></p>
+
 ## What it looks like
 
 Captured in the PC build with the client-style HUD. Click a thumbnail to open the original 640×480 frame.
