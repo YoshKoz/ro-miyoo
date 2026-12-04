@@ -2183,7 +2183,7 @@ int ro_refine_equip(RoWorld *w, int slot) {
         int rate = ro_refine_success_rate(wlv, target);
         if (ro_rand_range(w, 0, 99) < rate) {
             p->refine_weapon = target;
-            sfx(w, RO_SFX_LEVELUP, 0);
+            sfx(w, RO_SFX_REFINE_OK, 0);
             ro_msg(w, "Refined %s to +%d!", ro_item_def(p->equip_weapon)->name, p->refine_weapon);
             return 1;
         } else {
@@ -2193,6 +2193,7 @@ int ro_refine_equip(RoWorld *w, int slot) {
             p->card_weapon = 0;
             p->quicken_t = 0;
             ro_recalc_stats(p);
+            sfx(w, RO_SFX_REFINE_FAIL, 0);
             ro_msg(w, "Refinement failed! Weapon broke.");
             return -1;
         }
@@ -2205,7 +2206,7 @@ int ro_refine_equip(RoWorld *w, int slot) {
         int rate = ro_refine_success_rate(0, target);
         if (ro_rand_range(w, 0, 99) < rate) {
             p->refine_armor = target;
-            sfx(w, RO_SFX_LEVELUP, 0);
+            sfx(w, RO_SFX_REFINE_OK, 0);
             ro_msg(w, "Refined %s to +%d!", ro_item_def(p->equip_armor)->name, p->refine_armor);
             return 1;
         } else {
@@ -2216,6 +2217,7 @@ int ro_refine_equip(RoWorld *w, int slot) {
                            ro_item_armor_def(p->equip_garment) + ro_item_armor_def(p->equip_foot) +
                            ro_item_armor_def(p->equip_acc);
             ro_recalc_stats(p);
+            sfx(w, RO_SFX_REFINE_FAIL, 0);
             ro_msg(w, "Refinement failed! Armor broke.");
             return -1;
         }
@@ -2247,6 +2249,7 @@ int ro_compound_card(RoWorld *w, int card_id) {
         ro_inv_take(p, card_id);
         p->card_weapon = card_id;
         ro_recalc_stats(p);
+        sfx(w, RO_SFX_CARD, 0);
         ro_msg(w, "Compounded %s into %s!", ro_item_def(card_id)->name, ro_item_def(p->equip_weapon)->name);
         return 1;
     }
@@ -2256,6 +2259,7 @@ int ro_compound_card(RoWorld *w, int card_id) {
         ro_inv_take(p, card_id);
         p->card_armor = card_id;
         ro_recalc_stats(p);
+        sfx(w, RO_SFX_CARD, 0);
         ro_msg(w, "Compounded %s into %s!", ro_item_def(card_id)->name, ro_item_def(p->equip_armor)->name);
         return 1;
     }
@@ -2524,7 +2528,7 @@ static void apply_magic_hit(RoWorld *w, int target, int hits, int matk_pct, int 
     if (m->lex_aeterna) { total *= 2; m->lex_aeterna = 0; }
     m->hp -= total;
     ro_dmg_pop(w, m->pos, total, 0);
-    sfx(w, RO_SFX_BASH, m->type);
+    sfx(w, RO_SFX_SKILL_CAST, m->type);
     if (m->hp > 0) sfx(w, RO_SFX_MON_DAMAGE, m->type);
     ro_msg(w, "%s hit %s for %d (%d hits)!", name, ro_mon_def(m->type)->name, total, hits);
     if (m->hp <= 0) ro_kill_monster(w, m);
@@ -2600,7 +2604,7 @@ int ro_cast_blessing(RoWorld *w, int lv) {
     p->blessing_t = (40 + 20 * lv) * RO_TICKS_PER_SEC;
     p->status_curse_t = 0;
     ro_recalc_stats(p);
-    sfx(w, RO_SFX_HEAL, 0);
+    sfx(w, RO_SFX_SKILL_BUFF, 0);
     ro_msg(w, "Blessing Lv %d active (+%d STR/INT/DEX)!", lv, lv);
     return 1;
 }
@@ -2622,7 +2626,7 @@ int ro_cast_inc_agi(RoWorld *w, int lv) {
     p->inc_agi_lv = lv;
     p->inc_agi_t = (40 + 20 * lv) * RO_TICKS_PER_SEC;
     ro_recalc_stats(p);
-    sfx(w, RO_SFX_HEAL, 0);
+    sfx(w, RO_SFX_SKILL_BUFF, 0);
     ro_msg(w, "Increase AGI Lv %d active (+%d AGI)!", lv, 2 + lv);
     return 1;
 }
@@ -4963,7 +4967,7 @@ int ro_job_change(RoWorld *w, int target_job) {
     ro_recalc_stats(p);
     p->hp = p->max_hp;
     p->sp = p->max_sp;
-    sfx(w, RO_SFX_LEVELUP, 0);
+    sfx(w, RO_SFX_JOBCHANGE, 0);
     ro_msg(w, "Job changed to %s!", ro_job_name((RoJobId)target_job));
     return 1;
 }
@@ -5588,6 +5592,7 @@ static void tick_player_after(RoWorld *w, const RoInput *in) {
     for (int i = 0; i < w->n_items; i++) {
         if (!over90 && ro_box_overlap(p->pos, w->items[i].pos)) {
             if (ro_inv_add(p, w->items[i].type, 1)) {
+                sfx(w, RO_SFX_PICKUP, 0);
                 ro_msg(w, "Picked up %s.", ro_item_def(w->items[i].type)->name);
             } else {
                 continue; /* inventory full, leave on ground */
