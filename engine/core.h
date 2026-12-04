@@ -308,6 +308,7 @@ typedef struct { int kind; int mon_type; } RoSfx;     /* mon_type: monster defin
 typedef struct { int x, y, xs, ys; char dest[RO_NAME_LEN]; int dx, dy, dy_ra; } RoWarp;
 
 /* Shop NPC (rAthena npc/merchants/shops.txt). dir is rAthena's 0 N, 1 NW .. 7 NE. */
+#define RO_NPC_TALK_RANGE 3   /* Chebyshev cell radius for ro_npc_near(): covers counters and jail bars (e.g. prt_castle) */
 typedef struct {
     int x, y, dir;
     char name[RO_NAME_LEN];

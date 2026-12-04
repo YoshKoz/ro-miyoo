@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "assets.h"
+#include "test_npc_anchors.h"
 #include "core.h"
 
 static int fails = 0;
@@ -247,6 +248,25 @@ int main(void) {
         RoSprMeta m;
         CHECK(ro_rspr_parse(sp, p, &m) && m.n_actions == 2 && m.a[0].n == 2 && m.a[0].f[1].h == 32, "valid .rspr parses");
         ro_rspr_free(&m);
+        /* Airborne jumping frame (e.g. npc_4_poring bounce): ground origin oy > h stays preserved cleanly */
+        {
+            unsigned char air[sizeof sp];
+            memcpy(air, sp, sizeof sp);
+            air[14 + 16 + 10] = 40; air[14 + 16 + 11] = 0;   /* fr1: h=32, oy=40 (+8 px jump lift above ground) */
+            CHECK(ro_rspr_parse(air, p, &m) && m.a[0].f[1].h == 32 && m.a[0].f[1].oy == 40,
+                  ".rspr preserves airborne jump frame origin (oy > h)");
+            if (m.n_actions && m.a[0].n == 2) {
+                RoSprFrame *frame = &m.a[0].f[1];
+                frame->oy = frame->h + 64;
+                CHECK(npc_idle_anchor_errors(&m) == 0, "NPC accepts a grounded frame and 64 px jump lift");
+                frame->oy++;
+                CHECK(npc_idle_anchor_errors(&m) == 1, "NPC rejects 65 px jump lift");
+                frame->oy--;
+                m.a[0].f[0].oy = m.a[0].f[0].h + 1;
+                CHECK(npc_idle_anchor_errors(&m) == 1, "NPC idle animation needs a grounded pose");
+            }
+            ro_rspr_free(&m);
+        }
         int t_ok = 1;
         for (long cut = 0; cut < p; cut++) { if (ro_rspr_parse(sp, cut, &m)) t_ok = 0; ro_rspr_free(&m); }
         CHECK(t_ok, "all truncated .rspr rejected");
@@ -527,6 +547,17 @@ int main(void) {
             CHECK(ro_shop_sell(&w, ITEM_POTION, 3) && w.players[0].gold == 95 && ro_inv_count(&w.players[0], ITEM_POTION) == 0,
                   "shop: sell 3 for half the Buy price (3 x 25)");
             CHECK(!ro_shop_sell(&w, ITEM_POTION, 1), "shop: cannot sell what you do not have");
+            /* RO_NPC_TALK_RANGE (3 cells) reaches NPCs behind counters/bars while rejecting 4 cells away */
+            w.players[0].pos.x = 5 * RO_TILE; w.players[0].pos.y = (5 + RO_NPC_TALK_RANGE) * RO_TILE - 40;
+            CHECK(ro_npc_near(&w) == 0, "ro_npc_near reaches NPC at RO_NPC_TALK_RANGE (3 cells, e.g. jail bars)");
+            int barrier = 7 * w.map.w + 5;
+            uint8_t previous_tile = w.map.tiles[barrier];
+            w.map.tiles[barrier] = TILE_WALL;
+            CHECK(!ro_map_walkable(&w, 5, 7) && ro_npc_near(&w) == 0,
+                  "talk radius crosses a blocked cell so counters and bars do not obstruct dialogue");
+            w.map.tiles[barrier] = previous_tile;
+            w.players[0].pos.x = 5 * RO_TILE; w.players[0].pos.y = (5 + RO_NPC_TALK_RANGE + 1) * RO_TILE - 40;
+            CHECK(ro_npc_near(&w) == -1, "ro_npc_near rejects NPC beyond RO_NPC_TALK_RANGE (4 cells)");
             w.players[0].pos = keep;
             w.talk_npc = -1;
         }
