@@ -205,9 +205,10 @@ def catalog_counts(region, catalog):
                 "spawns": info["spawns"], "shops": info["shops"]}
         count = {"warps": len(inside), "spawns": len(want["spawns"]), "shops": len(want["shops"])}
         if m in RENEWAL_LAYOUT:
-            gaps.append(f"{m}: renewal layout, {have['warps']} warps in the region converted, "
-                        f"{count['warps']} in the pre-re catalog")
+            gaps.append(f"{m}: renewal layout, {have['warps']} warps and {have['shops']} shops in the region converted, "
+                        f"{count['warps']} warps and {count['shops']} shops in the pre-re catalog")
             del have["warps"]
+            del have["shops"]
         for k in have:
             if count[k] != have[k]:
                 failures.append(f"{m}: {k} {have[k]} converted, {count[k]} in catalog")

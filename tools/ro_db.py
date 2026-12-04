@@ -112,6 +112,9 @@ def npc_sources(root: Path) -> list[Path]:
     for rel in renewal:
         if not (root / rel).is_file():
             raise SystemExit(f"renewal layout warps missing: {rel}")
+    re_shops = "npc/re/merchants/shops.txt"
+    if RENEWAL_LAYOUT and (root / re_shops).is_file():
+        renewal.append(re_shops)
     return [root / rel for rel in files + renewal]
 
 
@@ -177,6 +180,7 @@ def main():
     npcs = {m: [] for m in maps}
     open_warps = 0
     npc_files = npc_sources(a.rathena)
+    has_re_shops = any(f.relative_to(a.rathena).as_posix() == "npc/re/merchants/shops.txt" for f in npc_files)
     for f in npc_files:
         for parts in definitions(f.read_text(encoding="utf-8", errors="replace")):
             if len(parts) < 4:
@@ -198,6 +202,9 @@ def main():
                 row = 0 if (x == 0 and y == 0) else h - 1 - y
                 spawns[m].append((mob_id, count, x, row, xs, ys, d1, d2))
             elif kind == "shop":
+                renewal_file = "re" in f.relative_to(a.rathena).parts
+                if has_re_shops and renewal_file != (m in RENEWAL_LAYOUT):
+                    continue
                 name = parts[2].split("#")[0].strip()
                 v = [t.strip() for t in parts[3].split(",")]
                 # a job id (4_F_02 = 117), or since the newer scripts its constant name without JT_ (4_F_ALCHE_A)

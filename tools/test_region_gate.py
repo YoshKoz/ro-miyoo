@@ -84,6 +84,16 @@ class RegionGate(unittest.TestCase):
         r = self.run_gate("town", ["town", "field"], cat)
         self.assertEqual(r["checks"]["catalog"]["failures"], ["field: spawns 2 converted, 3 in catalog"])
 
+    def test_renewal_layout_records_warp_and_shop_count_diffs_as_gap(self):
+        rmap(self.dir / "izlude.rmap", OPEN)
+        rinfo(self.dir / "izlude.rinfo", [], npcs=[(501,)])
+        cat = self.dir / "world.json"
+        cat.write_text(json.dumps({"maps": {"izlude": {"warps_out": [[0, 0, "izlude", 1, 1]], "spawns": [],
+                                                       "npcs": {"shop": 2}, "shops": [{}, {}]}}}))
+        r = self.run_gate("izlude", ["izlude"], cat)
+        self.assertEqual(r["verdict"], "PASS")
+        self.assertTrue(any("izlude: renewal layout" in g and "1 shops" in g for g in r["gaps"]))
+
     def test_one_way_warp_fails_return(self):
         self.town_and_field()
         rinfo(self.dir / "field.rinfo", [])

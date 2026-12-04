@@ -35,6 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ro_script_census import script_files  # noqa: E402
+from ro_world import RENEWAL_LAYOUT, load_chain  # noqa: E402
 
 VERSION = 1
 NONE32 = 0xFFFFFFFF
@@ -1250,10 +1251,43 @@ class _AllMaps:
         return m not in ("-", "function")
 
 
+def renewal_layout_coords(rathena: Path):
+    """Map lowercase unique NPC names to their rebuilt-map (map, x, y, dir) in npc/re/ for RENEWAL_LAYOUT maps.
+
+    A current client data.grf ships the rebuilt Izlude map (RENEWAL_LAYOUT), so pre-renewal coordinates strand
+    town NPCs inside walls and water. Keeping the pre-renewal script body while relocating matching NPCs to
+    their rebuilt-map coordinates preserves pre-re gameplay on the actual client map."""
+    conf = "npc/re/scripts_main.conf"
+    if not RENEWAL_LAYOUT or not (rathena / conf).is_file():
+        return {}
+    target_maps = set(RENEWAL_LAYOUT) | {f"{m}_in" for m in RENEWAL_LAYOUT}
+    re_files, _ = load_chain(rathena, conf)
+    coords = {}
+    for rel in re_files:
+        if not rel.startswith("npc/re/"):
+            continue
+        text = (rathena / rel).read_text(encoding="utf-8", errors="replace")
+        for where, kind, src, name, rest, body, line in scripts_of(text):
+            loc = where.split(",")
+            if len(loc) < 3:
+                continue
+            m = loc[0].strip().lower()
+            if m not in target_maps:
+                continue
+            try:
+                rx, ry = int(loc[1]), int(loc[2])
+            except ValueError:
+                continue
+            d = int(loc[3]) if len(loc) > 3 and loc[3].strip().lstrip("-").isdigit() else 0
+            coords.setdefault(unique_name(name).lower(), (m, rx, ry, d))
+    return coords
+
+
 def collect(env, maps):
     """Global functions into env.functions, and the placed script NPCs of the given maps."""
     sources = {}                        # unique name -> (body, line, file, rest)
     placed = []                         # (map, x, y, dir, name, rest, body or None, dup src, file, line)
+    re_coords = renewal_layout_coords(env.rathena)
     for rel in script_files(env.rathena):
         text = (env.rathena / rel).read_text(encoding="utf-8", errors="replace")
         for where, kind, src, name, rest, body, line in scripts_of(text):
@@ -1264,9 +1298,16 @@ def collect(env, maps):
                 sources[unique_name(name)] = (body, line, rel, rest)
             loc = where.split(",")
             m = loc[0].strip().lower()
-            if m in maps and len(loc) >= 3:
-                d = int(loc[3]) if len(loc) > 3 and loc[3].strip().lstrip("-").isdigit() else 0
-                placed.append((m, int(loc[1]), int(loc[2]), d, name, rest, body, src, rel, line))
+            if len(loc) < 3:
+                continue
+            x, y = int(loc[1]), int(loc[2])
+            d = int(loc[3]) if len(loc) > 3 and loc[3].strip().lstrip("-").isdigit() else 0
+            if m in RENEWAL_LAYOUT:
+                reloc = re_coords.get(unique_name(name).lower())
+                if reloc is not None:
+                    m, x, y, d = reloc
+            if m in maps:
+                placed.append((m, x, y, d, name, rest, body, src, rel, line))
     return sources, placed
 
 
@@ -1295,6 +1336,10 @@ def compile_map(env, m, height, placed, sources):
         if spr == "guild_flag":
             # War of Emperium castle flags: they show a guild's emblem and owner, and there are no guilds offline
             skipped.append((where, "guild flag: no guilds in the offline game"))
+            continue
+        if src == "Mercenary_Switch":
+            # GM-only server toggle placed in unreachable map voids (prontera,299,379 / izlude,245,250)
+            skipped.append((where, "GM-only mercenary switch: no GM commands in the offline game"))
             continue
         xs = int(fields[1]) if len(fields) > 1 and fields[1].isdigit() else 0
         ys = int(fields[2]) if len(fields) > 2 and fields[2].isdigit() else 0

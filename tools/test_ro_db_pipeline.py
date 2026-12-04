@@ -162,7 +162,7 @@ class Pipeline(unittest.TestCase):
         self.assertNotIn("fallback", result.stderr.lower())
 
     def test_fourteen_maps_have_deterministic_catalogue_and_amounts(self):
-        self.maps = list(DEFAULT_MAPS)
+        self.maps = list(DEFAULT_MAPS[:14])
         self.catalog(range(2000, 2014))
         self.scripts("".join(f"{name},1,1\tmonster\tFixture\t{2000+i},{i+1}\n" for i, name in enumerate(self.maps)))
         result = self.cli()
@@ -173,6 +173,48 @@ class Pipeline(unittest.TestCase):
             data = (self.conv / "maps" / (name + ".rinfo")).read_bytes()
             self.assertEqual(struct.unpack_from("<H", data, 20)[0], 1)
             self.assertEqual(struct.unpack_from("<HH", data, 22), (2000+i, i+1))
+
+    def test_renewal_layout_uses_re_shops_for_izlude(self):
+        (self.ra / "src/map").mkdir(parents=True, exist_ok=True)
+        (self.ra / "src/map/npc.hpp").write_text("enum e_job_types {\n\tJT_4_M_01 = 53,\n};\n")
+        (self.ra / "db/pre-re/item_db_usable.yml").write_text(
+            json.dumps({"Body": [{"Id": 512, "Name": "Apple", "AegisName": "Apple", "Type": "Healing", "Buy": 15}]})
+        )
+        (self.ra / "npc/pre-re").mkdir(parents=True, exist_ok=True)
+        (self.ra / "npc/pre-re/scripts_main.conf").write_text("npc: npc/pre-re/merchants/shops.txt\n")
+        (self.ra / "npc/pre-re/merchants").mkdir(parents=True, exist_ok=True)
+        (self.ra / "npc/pre-re/merchants/shops.txt").write_text(
+            "izlude,1,1,4\tshop\tOldFruit#iz\t53,512:-1\n"
+            "prontera,2,2,4\tshop\tPrtShop\t53,512:-1\n"
+        )
+        (self.ra / "npc/re/warps/cities").mkdir(parents=True, exist_ok=True)
+        (self.ra / "npc/re/warps/cities/izlude.txt").write_text("")
+        (self.ra / "npc/re/merchants").mkdir(parents=True, exist_ok=True)
+        (self.ra / "npc/re/merchants/shops.txt").write_text(
+            "izlude,3,2,4\tshop\tNewFruit#iz\t53,512:-1\n"
+            "prontera,0,0,4\tshop\tRePrtShop\t53,512:-1\n"
+        )
+        self.maps = ["prontera", "izlude"]
+        result = self.cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # Parse shops from izlude.rinfo and prontera.rinfo
+        def read_shops(m):
+            data = (self.conv / "maps" / (m + ".rinfo")).read_bytes()
+            p = 20
+            p += 2 + 20 * struct.unpack_from("<H", data, p)[0]
+            p += 2 + 28 * struct.unpack_from("<H", data, p)[0]
+            n = struct.unpack_from("<H", data, p)[0]
+            p += 2
+            out = []
+            for _ in range(n):
+                x, y = struct.unpack_from("<HH", data, p)
+                name = data[p + 5:p + 29].split(b"\0")[0].decode()
+                n_items = data[p + 53]
+                out.append((x, y, name))
+                p += 54 + 2 * n_items
+            return out
+        self.assertEqual(read_shops("izlude"), [(3, 1, "NewFruit")])
+        self.assertEqual(read_shops("prontera"), [(2, 1, "PrtShop")])
 
 
 if __name__ == "__main__":
