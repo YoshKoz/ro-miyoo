@@ -5726,6 +5726,10 @@ int ro_player_join(RoWorld *w, const RoPlayer *p) {
  * v8 adds refinement, compounded cards, the weapon endow, status ailment timers, sitting and Kafra storage;
  * v7 and older saves load unrefined and uncarded, standing, with empty storage.
  * v9 adds the NPC scripts' permanent variables; v8 and older saves start with none (no quest progress).
+ * v10 adds the Culvert quest pair (u8 quest_state, u16 quest_kills) between the Kafra storage and the inventory;
+ * v9 and older saves load with the quest not started.
+ * v11 adds a trailer of tagged chunks after the variables: u16 chunk_count, then chunk_count x
+ *   (u16 tag, u32 payload_length, payload), tags RO_SAVE_TAG_* in core.h. ro_save() still writes v10.
  * Supported older versions still load: missing fields keep their defaults; the player and inventory carry over.
  * Monsters that no longer match the map's spawn table respawn fresh. The monster and ground-item blocks of any
  * version must be well-formed, but are applied only if they match the loaded map (a re-converted map changes its
@@ -5890,6 +5894,117 @@ static int in_range(uint32_t v, uint32_t lo, uint32_t hi) { return v >= lo && v 
 /* v2 item types 1/2 -> rAthena ids */
 static int v2_item(uint32_t t) { return t == 1 ? ITEM_POTION : t == 2 ? ITEM_POTION_HIGH : -1; }
 
+/* ---- version 11 trailer (docs/save-migration.md) ----
+ * The trailer is read into this record first and applied to the player only after the whole file
+ * proved well-formed, so a rejected save changes nothing. */
+typedef struct {
+    int has_skills, has_cards, has_pet;
+    int skill_points, active_skill;
+    uint8_t skill_level[RO_SKILL_COUNT];      /* indexed by RoSkillId; 0 = not allocated */
+    int card_weapon[RO_SAVE_EQUIP_CARDS], card_armor[RO_SAVE_EQUIP_CARDS];
+    int pet_egg, pet_intimacy, pet_hunger;
+} RoSaveChunks;
+
+static int skip_save_bytes(Io *io, uint32_t n) {
+    uint8_t skip[256];
+    while (n > 0 && io->ok) {
+        uint32_t step = n > sizeof skip ? (uint32_t)sizeof skip : n;
+        get_bytes(io, skip, step);
+        n -= step;
+    }
+    return io->ok;
+}
+
+static int save_card_valid(uint32_t id) {
+    return id == 0 || (ro_item_known((int)id) && ro_item_def((int)id)->type == RO_ITEM_CARD);
+}
+
+/* Reads the version 11 trailer. Every length and count is checked before it is used. A chunk with a
+ * tag that is already loaded is skipped (the first one wins). An unknown tag is skipped. Returns 0
+ * when any chunk is malformed. */
+static int read_save_chunks(Io *io, RoSaveChunks *ch) {
+    uint32_t n = get_u16(io);
+    if (!io->ok || n > RO_SAVE_MAX_CHUNKS) return 0;
+    for (uint32_t i = 0; i < n; i++) {
+        uint32_t tag = get_u16(io), len = get_u32(io);
+        if (!io->ok || len > RO_SAVE_MAX_CHUNK_LEN) return 0;
+        int seen = (tag == RO_SAVE_TAG_SKILLS && ch->has_skills) ||
+                   (tag == RO_SAVE_TAG_CARDS && ch->has_cards) ||
+                   (tag == RO_SAVE_TAG_PET && ch->has_pet);
+        if (seen || (tag != RO_SAVE_TAG_SKILLS && tag != RO_SAVE_TAG_CARDS && tag != RO_SAVE_TAG_PET)) {
+            if (!skip_save_bytes(io, len)) return 0;
+            continue;
+        }
+        if (tag == RO_SAVE_TAG_SKILLS) {
+            uint32_t points = get_u16(io), active = get_u16(io), count = get_u16(io);
+            if (!io->ok || len != 6u + count * 3u || points > 500u || active >= (uint32_t)RO_SKILL_COUNT) return 0;
+            memset(ch->skill_level, 0, sizeof ch->skill_level);
+            for (uint32_t k = 0; k < count; k++) {
+                uint32_t id = get_u16(io), lv = get_u8(io);
+                if (!io->ok || id == 0 || id >= (uint32_t)RO_SKILL_COUNT || lv == 0 ||
+                    (int)lv > ro_skill_max_level((RoSkillId)id)) return 0;
+                ch->skill_level[id] = (uint8_t)lv;
+            }
+            ch->skill_points = (int)points;
+            ch->active_skill = (int)active;
+            ch->has_skills = 1;
+        } else if (tag == RO_SAVE_TAG_CARDS) {
+            if (len != 4u * RO_SAVE_EQUIP_CARDS) return 0;
+            for (int k = 0; k < RO_SAVE_EQUIP_CARDS; k++) {
+                uint32_t id = get_u16(io);
+                if (!io->ok || !save_card_valid(id)) return 0;
+                ch->card_weapon[k] = (int)id;
+            }
+            for (int k = 0; k < RO_SAVE_EQUIP_CARDS; k++) {
+                uint32_t id = get_u16(io);
+                if (!io->ok || !save_card_valid(id)) return 0;
+                ch->card_armor[k] = (int)id;
+            }
+            ch->has_cards = 1;
+        } else {
+            uint32_t egg = get_u16(io), intimacy = get_u16(io), hunger = get_u16(io);
+            if (!io->ok || len != 6u || (egg != 0 && find_pet_by_egg((int)egg) == NULL) ||
+                intimacy > 1000u || hunger > 100u) return 0;
+            ch->pet_egg = (int)egg;
+            ch->pet_intimacy = (int)intimacy;
+            ch->pet_hunger = (int)hunger;
+            ch->has_pet = 1;
+        }
+    }
+    return io->ok;
+}
+
+/* This build stores one card per item and one selected skill, and no skill allocation yet (lanes
+ * B16 and B18 add that state). So card slot 0, the selected skill and the pet are applied, and the
+ * pet is mirrored into the variables that ro_save() writes. The other values passed the checks in
+ * read_save_chunks() and are not stored. */
+static void apply_save_chunks(RoWorld *w, const RoSaveChunks *ch) {
+    RoPlayer *p = &w->players[0];
+    int recalc = 0;
+    if (ch->has_skills && (ch->active_skill == RO_SKILL_AUTO ||
+                           ro_job_can_use_skill(p->job_id, (RoSkillId)ch->active_skill)))
+        p->active_skill = ch->active_skill;
+    if (ch->has_cards) {
+        p->card_weapon = ch->card_weapon[0];
+        p->card_armor = ch->card_armor[0];
+        recalc = 1;
+    }
+    if (ch->has_pet) {
+        p->pet_egg = ch->pet_egg;
+        p->pet_intimacy = ch->pet_intimacy;
+        p->pet_hunger = ch->pet_hunger;
+        pet_sync_vm(w, p);
+        recalc = 1;
+    }
+    if (recalc) {
+        int hp = p->hp, sp = p->sp;
+        ro_recalc_stats(p);
+        p->hp = hp > p->max_hp ? p->max_hp : hp;
+        p->sp = sp > p->max_sp ? p->max_sp : sp;
+        if (p->hp <= 0) p->hp = 1;
+    }
+}
+
 int ro_load(RoWorld *w, const char *path, const char *map_path) {
     /* Build into a scratch world and only commit on full success, so the
      * caller's world is never half-overwritten and never freed uninitialised. */
@@ -5903,7 +6018,7 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
     uint8_t magic[4];
     get_bytes(&io, magic, 4);
     uint32_t ver = get_u32(&io);
-    int ok = io.ok && memcmp(magic, RO_SAVE_MAGIC, 4) == 0 && ver >= 2 && ver <= RO_SAVE_VERSION;
+    int ok = io.ok && memcmp(magic, RO_SAVE_MAGIC, 4) == 0 && ver >= 2 && ver <= RO_SAVE_READ_VERSION;
     char map_name[RO_NAME_LEN] = { 0 };
     if (ok && ver >= 3) ok = get_map_name(&io, map_name);
     if (ok) {
@@ -6119,6 +6234,10 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
         ok = io.ok && is_str <= 1 && strlen(name) == nl && idx <= 0x7FFFFFFFu &&
              ro_vm_perm_set(t.vm, (int)scope, name, (int)idx, (int)ival, is_str ? str : NULL);
     }
+    /* v11: the trailer of tagged chunks follows the variables */
+    RoSaveChunks chunks;
+    memset(&chunks, 0, sizeof chunks);
+    if (ok && ver >= 11) ok = read_save_chunks(&io, &chunks);
     /* trailing garbage means this is not a file we wrote */
     uint8_t extra;
     if (ok && fread(&extra, 1, 1, f) == 1) ok = 0;
@@ -6147,6 +6266,8 @@ int ro_load(RoWorld *w, const char *path, const char *map_path) {
     }
     t.tick = (int)tick;
     t.kills = (int)kills;
+    /* v11: a PET chunk is the authority on the pet and replaces the v9 variable restore above */
+    if (ver >= 11) apply_save_chunks(&t, &chunks);
     *w = t;
     memset(&t, 0, sizeof t);
     return 1;

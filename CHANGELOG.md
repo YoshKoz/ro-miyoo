@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-04 — Save version 11 reader (#248)
+
+- `ro_load()` accepts version 11: the version 10 layout followed by a trailer of tagged chunks (`u16 chunk_count`, then per chunk `u16 tag`, `u32 payload_length`, payload), as agreed in `docs/save-migration.md`. Every length and count is checked before use. An unknown tag is skipped. Of two chunks with one tag, the first wins. A malformed chunk rejects the whole file and nothing is applied.
+- Applied on this build: card slot 0 (CARDS), the selected skill (SKILLS) and the pet (PET, also mirrored into the `__pet_*` variables). Skill points, allocated skill levels and card slots 1 to 3 are checked and not stored until lanes B16 and B18 add that state.
+- `ro_save()` still writes version 10. The writer switches when skill allocation exists on `main`.
+- `engine/test_save_v11.c` generates every fixture from a file `ro_save()` wrote and checks 44 cases: zero chunks, each chunk, unknown and repeated tags, 18 rejected files and 2000 damaged files. `engine/test_net.c` reloads both devices mid-session from version 11 files and compares the checksums. `engine/test_route.c` reloads the Culvert quest fields and a `__quest` variable together from a version 11 file.
+- `tools/ro_save_dump.py` reads the trailer, prints every chunk and ends each line with `layout=` (`upstream-v10`, `upstream-v11`, `foreign-trailing-bytes` or `newer-than-tool`). `tools/test_save_dump.py` covers it.
+
 ## 2026-12-04 — One GitHub issue per open step
 
 - Every step under "Still to build" now has a GitHub issue (#247 to #269) with the state today, the condition for done,

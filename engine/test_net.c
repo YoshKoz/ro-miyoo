@@ -279,6 +279,77 @@ static void silence_test(void) {
     pair_close(&p);
 }
 
+/* Turns a version 10 save into a version 11 save with an empty trailer, the smallest file a newer
+ * build writes (docs/save-migration.md). */
+static int to_v11(const char *path) {
+    static unsigned char b[262144];
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    size_t n = fread(b, 1, sizeof b - 2, f);
+    fclose(f);
+    if (n < 8 || b[4] != 10 || b[5] || b[6] || b[7]) return 0;
+    b[4] = 11;
+    b[n++] = 0;
+    b[n++] = 0;
+    f = fopen(path, "wb");
+    if (!f) return 0;
+    size_t written = fwrite(b, 1, n, f);
+    fclose(f);
+    return written == n;
+}
+
+/* Issue #248: save and reload is a lockstep boundary. Both devices save their own character in the
+ * middle of a session, load it back from a version 11 file and rebuild the session world. Both must
+ * hold the same world again and continue in lockstep. */
+static void reload_test(void) {
+    const char *host_save = "net_host_v11.dat", *client_save = "net_client_v11.dat";
+    Pair p;
+    if (!pair_open(&p, MAP_A, MAP_A, "net_map_a", 1)) { CHECK(0, "reload: pair opens"); return; }
+    if (!pair_handshake(&p)) { CHECK(0, "reload: handshake"); pair_close(&p); return; }
+    pair_join_worlds(&p);
+    if (run_ticks(&p, 40) != 40) { CHECK(0, "reload: 40 ticks before the save"); pair_close(&p); return; }
+    CHECK(1, "reload: 40 ticks before the save");
+
+    CHECK(ro_save(&p.wh, host_save) == 1 && ro_save(&p.wc, client_save) == 1,
+          "reload: both devices save their own character");
+    CHECK(to_v11(host_save) && to_v11(client_save), "reload: both files are version 11 with an empty trailer");
+
+    static RoWorld h2, c2;
+    if (!ro_load(&h2, host_save, MAP_A) || !ro_load(&c2, client_save, MAP_A)) {
+        CHECK(0, "reload: both devices load their file");
+        ro_world_free(&h2);
+        ro_world_free(&c2);
+        pair_close(&p);
+        return;
+    }
+    CHECK(1, "reload: both devices load their file");
+
+    /* Each device rebuilds the session world: the host's character in slot 0, the partner's in slot 1,
+     * each on its saved position. */
+    RoPlayer host_char = h2.players[0], client_char = c2.players[0];
+    int joined_h = ro_player_join(&h2, &client_char) == 1;
+    c2.players[0] = host_char;
+    int joined_c = ro_player_join(&c2, &client_char) == 1;
+    h2.pl = 0;
+    c2.pl = 1;
+    h2.players[0].pos = host_char.pos;
+    h2.players[1].pos = client_char.pos;
+    c2.players[0].pos = host_char.pos;
+    c2.players[1].pos = client_char.pos;
+    CHECK(joined_h && joined_c && h2.n_players == 2 && c2.n_players == 2, "reload: both devices hold both characters");
+    CHECK(ro_world_checksum(&h2) == ro_world_checksum(&c2), "reload: both devices rebuild the same session world");
+
+    ro_world_free(&p.wh);
+    ro_world_free(&p.wc);
+    p.wh = h2;
+    p.wc = c2;
+    memset(&h2, 0, sizeof h2);
+    memset(&c2, 0, sizeof c2);
+    CHECK(run_ticks(&p, 60) == 60, "reload: the lockstep continues for 60 ticks after the reload");
+    CHECK(ro_world_checksum(&p.wh) == ro_world_checksum(&p.wc), "reload: both worlds are still identical");
+    pair_close(&p);
+}
+
 static void map_mismatch_test(void) {
     Pair p;
     if (!pair_open(&p, MAP_A, MAP_B, "net_map_a", 0)) { CHECK(0, "map: pair opens"); return; }
@@ -331,11 +402,14 @@ int main(void) {
     lossy_link_test();
     desync_test();
     silence_test();
+    reload_test();
     map_mismatch_test();
     garbage_test();
 
     remove(MAP_A);
     remove(MAP_B);
+    remove("net_host_v11.dat");
+    remove("net_client_v11.dat");
     if (fails) {
         printf("NET FAILED: %d\n", fails);
         return 1;

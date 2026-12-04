@@ -15,7 +15,7 @@ TLV trailer**, with the G14 chunk definitions carried over unchanged.
 | --- | --- | --- |
 | 2–9 | historical upstream fixed layouts | read-only, defaults filled per version |
 | 10 | upstream fixed layout + Culvert quest pair | current writer (`RO_SAVE_VERSION`) |
-| 11 | v10 fixed layout + TLV trailer after the NPC variables | reserved for the first extensible writer |
+| 11 | v10 fixed layout + TLV trailer after the NPC variables | read by `ro_load()`; no writer yet |
 
 `RO_SAVE_MAGIC` stays `"ROMS"`. There is no second magic. Version 11 is the
 next free number, so the on-disk version is unambiguous and the two colliding
@@ -64,23 +64,41 @@ before either is presented as the other.
   TLV "v10" variant are foreign layouts. They are rejected, never silently
   reinterpreted. A one-time explicit import tool may be added later; it must
   record provenance and validate full input before committing state.
-- The `tools/ro_save_dump.py` dump gains a discriminator line so an operator
-  can identify upstream v10, v11 and foreign G14 files without guessing.
+- The `tools/ro_save_dump.py` dump ends every line with a `layout=` field, so an
+  operator can identify upstream v10, v11 and foreign G14 files without guessing:
+  `upstream-v10`, `upstream-v11`, `foreign-trailing-bytes` or `newer-than-tool`.
 
 ## Switching writers
 
 `ro_save()` keeps writing v10 until:
 
-1. the v11 reader exists (bounded TLV, unknown-tag skip, duplicate-tag rule),
+1. the v11 reader exists (bounded TLV, unknown-tag skip, duplicate-tag rule) —
+   **done on 2026-12-04 (#248)**: `read_save_chunks()` in `engine/core.c`.
 2. generated fixtures cover upstream v2–v9, upstream v10 with Culvert state,
    and v11 including roundtrip, truncation, unknown tag, duplicate tag and
-   reload-sync cases,
+   reload-sync cases — **done (#248)**: `engine/test_save_v11.c`,
+   `engine/test_headless.c`, `engine/test_regress.c` and `engine/test_route.c`.
 3. the SKILLS chunk has a producer: skill allocation state must exist on
-   upstream `main` first (G14 `1f8b682`/`9212ae4` lane is the historical input).
+   upstream `main` first (G14 `1f8b682`/`9212ae4` lane is the historical input) —
+   **open**; this is lane B16.
 
 Co-op determinism: save/export/reload is a lockstep boundary, so the v11
-reader and writer land together with co-op tests that reload mid-session and
-compare checksums on both clients.
+writer lands together with co-op tests that reload mid-session and compare
+checksums on both clients. The reader and that co-op test are on `main`
+(#248, `reload_test` in `engine/test_net.c`); the writer is still v10.
+
+## What the reader applies on `main` today
+
+`ro_load()` checks every chunk. It applies what this build has state for:
+
+| Chunk | Applied | Not stored until |
+| --- | --- | --- |
+| CARDS | slot 0 becomes `card_weapon` and `card_armor`, then the stats are recalculated | slots 1 to 3: lane B18 |
+| PET | `pet_egg`, `pet_intimacy`, `pet_hunger`, mirrored into the `__pet_*` variables that `ro_save()` writes | nothing left |
+| SKILLS | `active_skill`, when the job can use the skill | skill points and allocated levels: lane B16 |
+
+A value that is checked but not stored only occurs in a file written by a newer
+build. `tools/ro_save_dump.py` shows every chunk.
 
 ## Provenance
 

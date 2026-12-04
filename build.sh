@@ -181,7 +181,9 @@ test_() {
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_db_scale engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_db_scale.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_items_sys engine/core.c engine/npcvm.c engine/ro_jobs.c engine/test_items_systems.c -lm
     "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_net engine/core.c engine/npcvm.c engine/ro_jobs.c engine/net.c engine/test_net.c -lm
-    (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_monsters && ./ro_mvp_combat && ./ro_jobs && ./ro_uiwin && ./ro_skills && ./ro_rule_bounds && ./ro_db_scale && ./ro_items_sys && ./ro_net)
+    "$CC" "${CFLAGS[@]}" -O1 -g "${san[@]}" -o build/ro_save_v11 engine/core.c engine/npcvm.c engine/ro_jobs.c \
+        engine/test_save_v11.c -lm
+    (cd build && ./ro_test && ./ro_regress && ./ro_soft && ./ro_gameplay && ./ro_monsters && ./ro_mvp_combat && ./ro_jobs && ./ro_uiwin && ./ro_skills && ./ro_rule_bounds && ./ro_db_scale && ./ro_items_sys && ./ro_net && ./ro_save_v11)
     # NPC scripts: compiler unit tests, then the engine runs scripts that tools/ro_npc.py compiled from a fixture
     python3 tools/test_ro_npc.py
     python3 tools/test_script_census.py

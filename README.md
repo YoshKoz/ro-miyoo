@@ -53,8 +53,8 @@ handling.
 ## Saves and updates
 
 Slot files are `save.dat`, `save.dat.s1` and `save.dat.s2` in the app folder (`App/ROMiyoo/`). Back up all three before
-updating or removing the app. Saves use format v10 and load v2–v9; earlier game versions cannot read a v10 save. The
-release ZIP contains no saves.
+updating or removing the app. Saves use format v10. The game loads v2 to v11; earlier game versions cannot read a v10 or v11
+save. The release ZIP contains no saves.
 
 ## Physical Miyoo controls
 

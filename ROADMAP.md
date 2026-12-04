@@ -66,7 +66,7 @@ The rows are in build order. "Code to build on" names who wrote the code that th
 | Step | What still has to be built | Today | Done when | Code to build on | Assigned to | Issue |
 |---|---|---|---|---|---|---|
 | A1 | One accepted asset set | Three local candidates disagree. None is accepted. | One set is approved and its checksums match on both machines | Yoshi (`tools/asset_gate.py`) | Yoshi | [#247](https://github.com/YoshKoz/ro-miyoo/issues/247) |
-| S1 | Save version 11 | The contract is written (#244). Saves are still written as version 10. | Old saves load without loss | Yoshi (saves), Jaap (extension, lane B19) | Yoshi | [#248](https://github.com/YoshKoz/ro-miyoo/issues/248) |
+| S1 | Save version 11 | The reader is built and tested (#248). Saves are still written as version 10. | `ro_save()` writes version 11 and old saves load without loss | Yoshi (saves), Jaap (extension, lane B19) | Yoshi | [#248](https://github.com/YoshKoz/ro-miyoo/issues/248) |
 | W2 | Device budget for the current maps | The full game was last measured on 2026-11-13. The 25-map set never ran on the Miyoo. | Every map loads on the device under 48 MB, with the load time measured | Yoshi (`engine/render.c`), Jaap (lane B23) | Yoshi | [#249](https://github.com/YoshKoz/ro-miyoo/issues/249) |
 | W3 | More maps | 25 of 526 playable | Every map converts, loads and connects by warp | Yoshi (conversion tools), Jaap (`tools/ro_regions.py`) | Not assigned | [#268](https://github.com/YoshKoz/ro-miyoo/issues/268) |
 | W4 | More monsters | 57 of 516 species. 15 Green Plants in `prt_fild06` have no walkable tile inside their spawn area. | Every spawn line runs on a walkable tile | Yoshi and Jaap (monsters) | Jaap | [#264](https://github.com/YoshKoz/ro-miyoo/issues/264) |

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Tests for tools/ro_save_dump.py — the reviewer's independent save reader.
 
-The engine writes v2..v10 saves and keeps loading all of them (ro_load in
-engine/core.c), so the dump tool must read every one of those. These tests build
+The engine writes v2..v10 saves and keeps loading all of them plus the version 11
+trailer layout (ro_load in engine/core.c), so the dump tool must read every one of
+those. These tests build
 each layout from the engine's own write order and check the fields the tool
 prints, plus the cases it must refuse or flag.
 
@@ -199,10 +200,69 @@ class SaveDump(unittest.TestCase):
         self.assertNotIn("job=", out)
 
     def test_newer_version_is_flagged_not_refused(self):
-        out = self.dump(save_bytes(SAVE_VERSION + 1))
-        self.assertIn("v%d" % (SAVE_VERSION + 1), out)
+        ver = ro_save_dump.V11 + 1
+        out = self.dump(save_bytes(ver))
+        self.assertIn("v%d" % ver, out)
         self.assertIn("newer than this tool's v%d layout" % ro_save_dump.KNOWN_VERSION, out)
+        self.assertIn("layout=newer-than-tool", out)
         self.assertIn("job=Swordman(1)", out)
+
+    # ---- version 11: the version 10 layout plus a trailer (docs/save-migration.md) ----
+
+    def v11(self, chunks):
+        """A version 11 file: the version 10 bytes with the version set to 11, then the trailer."""
+        b = b"ROMS" + struct.pack("<I", 11) + save_bytes(10)[8:]
+        b += struct.pack("<H", len(chunks))
+        for tag, payload in chunks:
+            b += struct.pack("<HI", tag, len(payload)) + payload
+        return b
+
+    def test_every_line_names_upstream_v10(self):
+        out = self.dump(save_bytes(10))
+        self.assertIn("layout=upstream-v10", out)
+        self.assertNotIn("chunks=", out)
+
+    def test_v11_with_an_empty_trailer(self):
+        out = self.dump(self.v11([]))
+        self.assertIn("layout=upstream-v11", out)
+        self.assertIn("chunks=-", out)
+        self.assertIn("quest=in-progress 4/10", out)
+        self.assertIn("npc_vars=-", out)
+
+    def test_v11_lists_every_chunk(self):
+        out = self.dump(self.v11([
+            (1, struct.pack("<HHHHB", 5, 1, 1, 1, 3)),
+            (2, struct.pack("<8H", 4023, 0, 0, 0, 4003, 0, 0, 0)),
+            (3, struct.pack("<3H", 9001, 950, 60)),
+            (0x00FF, b"\x01\x02\x03\x04\x05"),
+        ]))
+        self.assertIn("layout=upstream-v11", out)
+        self.assertIn("chunks=skills:points=5,active=1,levels=1x3 "
+                      "cards:weapon=4023,0,0,0,armor=4003,0,0,0 "
+                      "pet:egg=9001,intimacy=950,hunger=60 "
+                      "unknown:tag=0x00ff,len=5", out)
+
+    def test_v11_marks_a_repeated_tag(self):
+        cards = struct.pack("<8H", 4023, 0, 0, 0, 4003, 0, 0, 0)
+        out = self.dump(self.v11([(2, cards), (2, cards)]))
+        self.assertIn("cards:weapon=", out)
+        self.assertIn("duplicate-cards:weapon=", out)
+
+    def test_file_with_trailing_bytes_is_foreign(self):
+        self.assertIn("layout=foreign-trailing-bytes", self.dump(save_bytes(10) + b"\0"))
+        self.assertIn("layout=foreign-trailing-bytes", self.dump(save_bytes(9) + b"\0"))
+        out = self.dump(self.v11([(3, struct.pack("<3H", 9001, 950, 60))]) + b"\0")
+        self.assertIn("layout=foreign-trailing-bytes", out)
+
+    def test_v11_trailer_that_ends_early_is_reported(self):
+        cards = struct.pack("<7H", 4023, 0, 0, 0, 4003, 0, 0)       # 15 of the 16 declared bytes
+        out = self.dump(self.v11([(2, cards)]))
+        self.assertIn("truncated save payload", out)
+        self.assertNotIn("layout=upstream-v11", out)
+
+    def test_v11_trailer_with_too_many_chunks_is_reported(self):
+        b = b"ROMS" + struct.pack("<I", 11) + save_bytes(10)[8:] + struct.pack("<H", 33)
+        self.assertIn("invalid save payload", self.dump(b))
 
     def test_refuses_non_saves_and_v1(self):
         self.assertIn("not a ROMS save", self.dump(b"NOPE" + b"\0" * 32))

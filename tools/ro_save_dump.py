@@ -6,9 +6,15 @@ fixture -> result deltas from a dossier on any host. Layout: ro_save()/ro_load()
 in engine/core.c; constants are read from core.h, so RO_NAME_LEN, RO_MAX_INV and
 RO_SAVE_VERSION follow the engine instead of being hardcoded here.
 
-Every version the engine can still load is understood (v2..v10); the tool never
+Every version the engine can still load is understood (v2..v11); the tool never
 refuses a save the game would accept. A save newer than the newest layout this
 tool knows is dumped from its stable prefix and flagged.
+
+Every line ends with a layout= field that tells upstream saves from foreign ones
+without guessing: "upstream-v10" and "upstream-v11" are files this engine writes,
+"foreign-trailing-bytes" is a file with bytes after the last field this version
+defines (for example the G14 layouts that reused the names v9 and v10), and
+"newer-than-tool" is a version this tool does not know.
 
 Usage: tools/ro_save_dump.py save.dat [...]
 """
@@ -37,6 +43,14 @@ V2_ITEMS = {0: 0, 1: 501, 2: 503}
 
 # Permanent RoVarScope values in engine/npcvm.h.
 NPC_SCOPES = {3: "char", 4: "account", 5: "global"}
+
+# Version 11 trailer (docs/save-migration.md): u16 chunk_count, then per chunk
+# u16 tag, u32 payload_length, payload. The limits are RO_SAVE_MAX_CHUNKS and
+# RO_SAVE_MAX_CHUNK_LEN in engine/core.h.
+V11 = 11
+CHUNK_TAGS = {1: "skills", 2: "cards", 3: "pet"}
+MAX_CHUNKS = 32
+MAX_CHUNK_LEN = 65536
 
 
 def const(src, name):
@@ -97,6 +111,36 @@ def read_npc_vars(r, name_len):
             raise ValueError("invalid NPC variable scope %d" % scope)
         variables.append("%s:%s[%d]=%s" % (NPC_SCOPES[scope], name, index, value))
     return variables
+
+
+def read_chunks(r):
+    """The version 11 trailer as one text token per chunk, in file order."""
+    count = r.take("H")
+    if count > MAX_CHUNKS:
+        raise ValueError("the v11 trailer declares %d chunks" % count)
+    chunks, seen = [], set()
+    for _ in range(count):
+        tag, length = r.take("H"), r.take("I")
+        if length > MAX_CHUNK_LEN:
+            raise ValueError("chunk 0x%04x declares %d bytes" % (tag, length))
+        payload = Reader(r.read_bytes(length))
+        name = CHUNK_TAGS.get(tag, "unknown")
+        prefix = "duplicate-" if tag in seen else ""
+        seen.add(tag)
+        if name == "skills":
+            points, active, n = payload.take("H"), payload.take("H"), payload.take("H")
+            levels = ",".join("%dx%d" % (payload.take("H"), payload.take("B")) for _ in range(n)) or "-"
+            text = "points=%d,active=%d,levels=%s" % (points, active, levels)
+        elif name == "cards":
+            ids = [payload.take("H") for _ in range(8)]
+            text = "weapon=%s,armor=%s" % (",".join(map(str, ids[:4])), ",".join(map(str, ids[4:])))
+        elif name == "pet":
+            text = "egg=%d,intimacy=%d,hunger=%d" % (
+                payload.take("H"), payload.take("H"), payload.take("H"))
+        else:
+            text = "tag=0x%04x,len=%d" % (tag, length)
+        chunks.append("%s%s:%s" % (prefix, name, text))
+    return chunks
 
 
 def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT,
@@ -176,7 +220,10 @@ def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT,
             n = r.take("H")
             if item:
                 inv.append("%d:%dx%d" % (i, item, n))
-        npc_vars = read_npc_vars(r, name_len) if 9 <= ver <= KNOWN_VERSION else None
+        npc_vars = read_npc_vars(r, name_len) if 9 <= ver <= V11 else None
+        chunks = None
+        if ver == V11:                      # a newer version may add fields before the trailer
+            chunks = read_chunks(r)
     except TruncatedError as e:
         return "%s: truncated save payload (%s)" % (path, e)
     except struct.error as e:
@@ -227,6 +274,17 @@ def dump(path, name_len, max_inv, max_storage=RO_MAX_STORAGE_DEFAULT,
         out.append("(note: version %d is newer than this tool's v%d layout; "
                    "fields added after v%d are not shown)" % (
                        ver, KNOWN_VERSION, KNOWN_VERSION))
+    if ver > V11:
+        layout = "newer-than-tool"
+    elif ver < 9:
+        layout = "upstream-v%d" % ver          # no variable block: trailing bytes cannot be told apart
+    elif r.o != len(b):
+        layout = "foreign-trailing-bytes"      # bytes after the last field this version defines
+    else:
+        layout = "upstream-v%d" % ver
+    out.append("layout=%s" % layout)
+    if chunks is not None:
+        out.append("chunks=%s" % (" ".join(chunks) if chunks else "-"))
     return " ".join(out)
 
 

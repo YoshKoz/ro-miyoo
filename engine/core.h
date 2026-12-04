@@ -404,7 +404,7 @@ typedef struct {
     int storage_n[RO_MAX_STORAGE]; /* Kafra storage stack count per slot */
     int attack_cd;
     int skill_cd;                  /* ticks until Bash/skill is ready again (not saved) */
-    int active_skill;              /* RoSkillId bound to X (0 = RO_SKILL_AUTO, job's default skill; not saved) */
+    int active_skill;              /* RoSkillId bound to X (0 = RO_SKILL_AUTO, job's default skill; restored from a v11 SKILLS chunk) */
     int endure_t, endure_hits;     /* SM_ENDURE active buff ticks & remaining hit count (not saved) */
     int magnum_t;                  /* SM_MAGNUM active +20% fire bonus ticks (not saved) */
     int quicken_t;                 /* KN_TWOHANDQUICKEN / BS_ADRENALINE active ASPD buff ticks (not saved) */
@@ -854,7 +854,19 @@ int  ro_load(RoWorld *w, const char *path, const char *map_path);
 
 #define RO_SAVE_PATH "save.dat"
 #define RO_SAVE_MAGIC "ROMS"
-#define RO_SAVE_VERSION 10
+#define RO_SAVE_VERSION 10          /* the version ro_save() writes */
+#define RO_SAVE_READ_VERSION 11     /* the newest version ro_load() accepts */
+
+/* Version 11 = the version 10 layout plus a trailer after the NPC variables:
+ *   u16 chunk_count, then chunk_count x (u16 tag, u32 payload_length, payload)
+ * Lengths and counts are checked before use, an unknown tag is skipped and of two
+ * chunks with one tag the first wins. See docs/save-migration.md. */
+#define RO_SAVE_MAX_CHUNKS 32       /* most chunks in one trailer */
+#define RO_SAVE_MAX_CHUNK_LEN 65536u  /* most payload bytes in one chunk */
+#define RO_SAVE_EQUIP_CARDS 4       /* v11 CARDS chunk: card slots per item */
+#define RO_SAVE_TAG_SKILLS 0x0001u  /* u16 skill_points, u16 active_skill, u16 count, count x (u16 id, u8 level) */
+#define RO_SAVE_TAG_CARDS  0x0002u  /* 4 x u16 weapon cards, then 4 x u16 armour cards */
+#define RO_SAVE_TAG_PET    0x0003u  /* u16 pet egg, u16 intimacy, u16 hunger */
 
 /* Early-game quest (v10): kill RO_QUEST_PORING_TARGET Porings for the Culvert Guard in Prontera. */
 #define RO_QUEST_PORING_TARGET 10

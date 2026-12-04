@@ -27,6 +27,8 @@
 #include "npcvm.h"
 #include "ui.h"
 
+static int save_to_v11(const char *path);
+
 /* SDL-free render stubs (same pattern as engine/test_npcvm.c and engine/test_ui_windows.c). */
 void ro_draw_text(RoRenderer *r, const char *s, int x, int y, int cr, int cg, int cb) {
     (void)r; (void)s; (void)x; (void)y; (void)cr; (void)cg; (void)cb;
@@ -598,10 +600,51 @@ static int run_route(const char *root, int is_real) {
         }
         ro_world_free(&w2);
     }
+    /* Step 11 (issue #248): a version 11 file is the version 10 layout with a trailer. The Culvert
+     * quest fields and a __quest NPC variable must survive such a reload together. */
+    {
+        static RoWorld w3, w4;
+        const char *v11_path = "route_v11.dat";
+        int ok3 = ro_load(&w3, save_path, map_path) == 1;
+        if (ok3) {
+            RO_PL(&w3)->quest_state = 1;
+            RO_PL(&w3)->quest_kills = 4;
+            ok3 = ro_vm_perm_set(w3.vm, RO_VS_CHAR, "__quest", 9001, 1, NULL) &&
+                  ro_vm_perm_set(w3.vm, RO_VS_CHAR, "__quest", 9002, 2, NULL) &&
+                  ro_save(&w3, v11_path) == 1;
+        }
+        int ok4 = ok3 && save_to_v11(v11_path) && ro_load(&w4, v11_path, map_path) == 1;
+        CHECK(ok4 && RO_PL(&w4)->quest_state == 1 && RO_PL(&w4)->quest_kills == 4 &&
+              ro_vm_get_int(w4.vm, RO_VS_CHAR, "__quest", 9001) == 1 &&
+              ro_vm_get_int(w4.vm, RO_VS_CHAR, "__quest", 9002) == 2 &&
+              RO_PL(&w4)->refine_armor == 1,
+              "step 11 (S1): a version 11 file keeps the Culvert quest fields and __quest together");
+        if (ok3) ro_world_free(&w3);
+        if (ok4) ro_world_free(&w4);
+        remove(v11_path);
+    }
     remove(save_path);
 
     printf("ROUTE (%s): %d/%d checks passed\n", is_real ? "real-prontera" : "fixture", checks - fails, checks);
     return fails ? 1 : 0;
+}
+
+/* Turns a version 10 save into a version 11 save with an empty trailer (docs/save-migration.md). */
+static int save_to_v11(const char *path) {
+    static unsigned char b[262144];
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    size_t n = fread(b, 1, sizeof b - 2, f);
+    fclose(f);
+    if (n < 8 || b[4] != 10 || b[5] || b[6] || b[7]) return 0;
+    b[4] = 11;
+    b[n++] = 0;
+    b[n++] = 0;
+    f = fopen(path, "wb");
+    if (!f) return 0;
+    size_t written = fwrite(b, 1, n, f);
+    fclose(f);
+    return written == n;
 }
 
 int main(int argc, char **argv) {
