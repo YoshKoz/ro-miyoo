@@ -18,6 +18,21 @@ read the relevant documents in the hierarchy below. The repository is a
 - Public packaging or distribution requires a separate explicit owner decision.
   The existing public-release guard remains in force.
 
+## Distribution guard
+
+- The project distributes software and tooling only. Users provide their own
+  legally obtained game assets. Copyrighted source or derived game data is
+  never tracked in Git or included in a release.
+- Keep `data.grf`, extracted files, converted assets and asset corrections
+  local and outside the repository. A read-only checksum and non-payload
+  provenance metadata are allowed.
+- `asset-patches/` is not an allowed storage location. Corrections stay local
+  with their asset set.
+- Never regenerate into or overwrite an existing converted set; write to a new
+  empty destination outside the repository.
+- The gameplay captures under `docs/media/` are documentation illustrations and
+  are not part of a release ZIP.
+
 ## Task protocol
 
 Before each task:
@@ -43,9 +58,10 @@ rewrite history.
 1. `AGENTS.md` — mandatory rules and task protocol
 2. `docs/ai-collaboration.md` — roles, claims, conflicts and integration
 3. `docs/AUTONOMOUS_TEAM_CONTRACT.md` — autonomous execution and recovery
-4. `docs/development-environment.md` — pinned environment and verification
-5. `BUILD.md`, `ARCHITECTURE.md` — technical execution
-6. `ROADMAP.md` and GitHub Issues — goals and task ownership
+4. `docs/asset-workflow.md` — local asset handling
+5. `docs/development-environment.md` — pinned environment and verification
+6. `BUILD.md`, `ARCHITECTURE.md` — technical execution
+7. `ROADMAP.md` and GitHub Issues — goals and task ownership
 
 Lower-level documents link to this policy instead of restating it. Technical
 safety limits and explicit project-owner decisions remain in force.
