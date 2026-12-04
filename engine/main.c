@@ -17,6 +17,7 @@
 #include "view.h"
 #include "ui.h"
 #include "audio.h"
+#include "net.h"
 
 #define DEFAULT_ASSETS "assets"
 #define DEFAULT_MAP "assets/maps/prontera.rmap"
@@ -141,6 +142,40 @@ static void probe_slot(RoSlot *s, const char *map_path) {
 }
 
 /* A fresh world on map_path, at the client's start cell when it is the start map. */
+static int new_game_world(RoWorld *w, const char *map_path);
+
+/* Starts a co-op session from the character in the current world. The handshake sends the local
+ * player and hashes the map, so a different build or asset set is refused before play starts. */
+static RoNet *coop_start(int host, int port, const char *peer_ip, RoWorld *w, const char *map_path) {
+    RoNet *n = ro_net_new();
+    RoPlayer me = *RO_PL(w);
+    int ok = host ? ro_net_host(n, port, &me, w->map.name, map_path)
+                  : ro_net_join(n, peer_ip, port, &me, map_path);
+    if (!ok) {
+        fprintf(stderr, "co-op: %s\n", ro_net_error(n));
+        ro_net_free(n);
+        return NULL;
+    }
+    printf("co-op: %s waiting on port %d\n", host ? "host" : "join", port);
+    return n;
+}
+
+/* Both devices build the same session world from the host's map: the host's character in slot 0,
+ * the partner's in slot 1. Character state carries over; world state starts fresh. */
+static void coop_join_world(RoWorld *w, RoNet *n, const char *map_path) {
+    RoPlayer me = w->players[0];
+    RoPlayer peer = *ro_net_peer(n);
+    ro_world_free(w);
+    if (new_game_world(w, map_path)) {
+        w->players[0] = me;
+        ro_player_join(w, &peer);
+        w->pl = ro_net_slot(n);
+        printf("co-op: READY, %d players, local slot %d\n", w->n_players, w->pl);
+    } else {
+        printf("co-op: cannot load the session map\n");
+    }
+}
+
 static int new_game_world(RoWorld *w, const char *map_path) {
     if (!ro_world_new(w, map_path)) return 0;
     if (strcmp(w->map.name, START_MAP) == 0) {
@@ -164,6 +199,9 @@ int main(int argc, char **argv) {
     const char *trace_path = NULL;
     int headless = 0, fresh = 0, shot_ticks = 120, demo = 0, show_perf = 1, run_ms = 0, perf_ms = PERF_LOG_MS, yaw = 0;
     int slot_arg = -1;            /* --slot N: go straight to slot N, no character select (tests/automation) */
+    int coop_host = -1;           /* --host [port]: 0 = wait for one partner on RO_NET_PORT */
+    int coop_port = RO_NET_PORT;  /* --join ip[:port]: the host's IPv4 address and port */
+    const char *coop_join_ip = NULL;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--headless") == 0) headless = 1;
@@ -173,6 +211,27 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--save-path") == 0 && i + 1 < argc) save_path = argv[++i];
         else if (strcmp(argv[i], "--new") == 0) fresh = 1;
         else if (strcmp(argv[i], "--demo") == 0) demo = 1;
+        else if (strcmp(argv[i], "--host") == 0) {
+            coop_host = 1;
+            if (i + 1 < argc && argv[i + 1][0] >= '0' && argv[i + 1][0] <= '9') {
+                coop_port = atoi(argv[++i]);
+                if (coop_port < 1 || coop_port > 65535) coop_port = RO_NET_PORT;
+            }
+        }
+        else if (strcmp(argv[i], "--join") == 0 && i + 1 < argc) {
+            coop_join_ip = argv[++i];
+            char *colon = strchr(coop_join_ip, ':');
+            if (colon) {
+                *colon = 0;
+                int cport = atoi(colon + 1);
+                if (cport >= 1 && cport <= 65535) coop_port = cport;
+            }
+            int a, b, c, d;
+            if (sscanf(coop_join_ip, "%d.%d.%d.%d", &a, &b, &c, &d) != 4) {
+                fprintf(stderr, "--join needs an IPv4 address\n");
+                return 2;
+            }
+        }
         else if (strcmp(argv[i], "--shot") == 0 && i + 1 < argc) shot_path = argv[++i];
         else if (strcmp(argv[i], "--trace") == 0 && i + 1 < argc) trace_path = argv[++i];
         else if (strcmp(argv[i], "--shot-ticks") == 0 && i + 1 < argc) shot_ticks = atoi(argv[++i]);
@@ -193,6 +252,8 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--help") == 0) {
             printf("usage: %s [--map f] [--assets dir] [--font f] [--save-path f] [--new] [--headless]\n"
                    "          [--shot out.ppm] [--shot-ticks n] [--demo] [--no-perf] [--run-ms n] [--perf-ms n]\n"
+                   "          [--host [port]]   wait for one co-op partner on UDP port\n"
+                   "          [--join ip[:port]]   join a co-op host (IPv4 literal)\n"
                    "          [--yaw step]   start at a given camera step (0..15)\n"
                    "          [--slot 0..%d]   skip the character-select screen (tests/automation)\n"
                    "          [--trace events.jsonl]   one JSON line per event, for device evidence\n",
@@ -234,6 +295,8 @@ int main(int argc, char **argv) {
      * when the chosen slot already holds a save, so a first-run screenshot shows what a new player sees while every
      * existing scripted shot of a save keeps showing the world. */
     int want_select = slot_arg < 0 && run_ms <= 0 && !headless && (!shot_path || !slots[0].have);
+    /* CLI co-op uses slot 0 and goes straight to the world, so the handshake sends that character. */
+    if (coop_host >= 0 || coop_join_ip) want_select = 0;
     int chosen_slot = slot_arg >= 0 ? slot_arg : 0;
     char slot_save[300];
     slot_save_path(slot_save, sizeof slot_save, save_path, chosen_slot);
@@ -340,6 +403,11 @@ int main(int argc, char **argv) {
     memset(&in, 0, sizeof in);
     RoUi ui;
     ro_ui_init(&ui);
+    ro_ui_set_coop_addr(&ui, coop_join_ip ? coop_join_ip : "192.168.1.10");
+    /* CLI starts the session at once; the in-game Co-op tab does the same without a command line. */
+    RoNet *net = NULL;
+    int coop_joined = 0;
+    if (coop_host >= 0 || coop_join_ip) net = coop_start(coop_host >= 0, coop_port, coop_join_ip, &world, map_path);
     /* The select screen owns the frame until a slot is chosen (interactive runs only). An empty slot goes through
      * character creation, and the world does not tick until the player is done choosing. */
     int playing = !want_select;
@@ -399,6 +467,38 @@ int main(int argc, char **argv) {
             running = 0;
         }
         if (!running) break;
+
+        /* The Co-op tab sets a request; the network object and the session world belong to this layer. */
+        if (ui.coop_action) {
+            int action = ui.coop_action;
+            ui.coop_action = 0;
+            if (action == 3 || net) {
+                if (net) { ro_net_close(net); ro_net_free(net); net = NULL; }
+                coop_joined = 0;
+                if (world.n_players > 1) world.n_players = 1;
+                world.pl = 0;
+                ro_msg(&world, "Co-op session left.");
+                printf("co-op: session left\n");
+            } else {
+                net = coop_start(action == 1, coop_port, ui.coop_addr, &world, map_path);
+                coop_joined = 0;
+            }
+        }
+        if (net) {
+            int st = ro_net_pump(net);
+            if (st == RO_NET_READY && !coop_joined) { coop_join_world(&world, net, map_path); coop_joined = 1; }
+            else if (st < 0) {
+                char msg[140];
+                snprintf(msg, sizeof msg, "Co-op: %s", ro_net_error(net));
+                ro_msg(&world, "%s", msg);
+                printf("%s\n", msg);
+                ro_net_free(net);
+                net = NULL;
+                coop_joined = 0;
+                if (world.n_players > 1) world.n_players = 1;
+                world.pl = 0;
+            }
+        }
         /* A frame in which a window was open (or opened or closed) gives the world no player input, so the B that
          * closes a shop does not also drink a potion. The world is paused while a window is open. */
         int ui_was_open = ro_ui_open(&ui);
@@ -481,7 +581,22 @@ int main(int argc, char **argv) {
         while (acc >= RO_TICK_MS) {
             ticks_run++;
             acc -= RO_TICK_MS;
-            if (playing) ro_tick(&world, &in);
+            if (net && coop_joined) {
+                RoInput coop_in[RO_MAX_PLAYERS];
+                int steps = ro_net_step(net, (uint32_t)world.tick, &in, ro_world_checksum(&world), coop_in);
+                if (steps == 1) ro_tick_players(&world, coop_in, RO_MAX_PLAYERS);
+                else if (steps < 0) {
+                    char msg[140];
+                    snprintf(msg, sizeof msg, "Co-op: %s", ro_net_error(net));
+                    ro_msg(&world, "%s", msg);
+                    printf("%s\n", msg);
+                    ro_net_free(net);
+                    net = NULL;
+                    coop_joined = 0;
+                    if (world.n_players > 1) world.n_players = 1;
+                    world.pl = 0;
+                }
+            } else if (playing) ro_tick(&world, &in);
             in.attack = 0;
             in.interact = 0;
             in.skill = 0;
@@ -579,7 +694,10 @@ int main(int argc, char **argv) {
                proc_kb("VmHWM:"));
     }
 
-    if (playing && (quit_save || !shot_path)) {
+    int coop_at_exit = net != NULL || coop_joined;
+    if (net) { ro_net_close(net); ro_net_free(net); net = NULL; }
+    /* A co-op session rebuilds the world from the host's map and must not overwrite the solo save. */
+    if (!coop_at_exit && playing && (quit_save || !shot_path)) {
         ro_trace_mark(&world, "quit", quit_save ? "save and quit" : "exit");
         if (ro_save(&world, slot_save)) { printf("saved %s\n", slot_save); ro_trace_mark(&world, "save", slot_save); }
         else fprintf(stderr, "save to %s FAILED\n", slot_save);
