@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04 — Single-player monster export (#256)
+
+- `tools/ro_db.py --all-sp-mobs` includes monster definitions from the whole single-player catalogue while writing spawn records only for the maps being converted.
+
 ## 2026-12-04 — Co-op host and join in the game (#250)
 
 - The START menu has a Co-op tab with **Host game**, **Join game**, an editable four-octet address and **Leave session**. Left/right choose an octet; up/down change it. `--host [port]` and `--join ip[:port]` start the same session from the command line; `--help` lists them.

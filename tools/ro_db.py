@@ -40,6 +40,7 @@ Mode bits are rAthena's e_mode (src/common/mmo.hpp); Ai codes map through MONSTE
 Every warp of the given maps is kept, also those leading to maps outside the given list.
 """
 import argparse
+import json
 import re
 import struct
 import sys
@@ -48,6 +49,7 @@ from pathlib import Path
 import yaml
 
 from ro_mob_scan import collect_spawns
+from ro_regions import MULTI_MAP_RE
 from ro_world import RENEWAL_LAYOUT, SCRIPT_ROOT, definitions, load_chain
 
 # src/map/mob.hpp @ 1ca3e77009
@@ -161,11 +163,29 @@ def select_mob_ids(npc_files, maps, spawns, npc_tree_present):
     return [entry["id"] for entry in report["unique_mobs"]]
 
 
+def extend_mob_ids(selected, npc_files, catalogue):
+    """Include pre-renewal spawns in the single-player catalogue without adding map spawns."""
+    if not npc_files or any(not f.is_file() for f in npc_files):
+        raise SystemExit("--all-sp-mobs requires the pre-renewal NPC script sources")
+    allowed = {name for name, row in catalogue["maps"].items()
+               if row.get("status") == "content" and not MULTI_MAP_RE.search(name)}
+    if not allowed:
+        raise SystemExit("--all-sp-mobs: no single-player content maps in the catalogue")
+    report = collect_spawns(npc_files, allowed, {})
+    if not report["unique_mobs"]:
+        raise SystemExit("--all-sp-mobs: no single-player spawns found")
+    return list(dict.fromkeys([*selected, *(row["id"] for row in report["unique_mobs"])]))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rathena", required=True, type=Path)
     ap.add_argument("--mp3table", required=True, type=Path)
     ap.add_argument("--conv", required=True, type=Path)
+    ap.add_argument("--all-sp-mobs", action="store_true",
+                    help="include monster definitions from all single-player content maps")
+    ap.add_argument("--catalog", type=Path, default=Path(__file__).resolve().parents[1] / "catalog/world.json",
+                    help="world catalogue used by --all-sp-mobs")
     ap.add_argument("maps", nargs="+")
     a = ap.parse_args()
     maps = [m.lower() for m in a.maps]
@@ -228,6 +248,11 @@ def main():
     db_dir = a.rathena / "db" / "pre-re" if (a.rathena / "db" / "pre-re").is_dir() else a.rathena
     mob_db = {e["Id"]: e for f in find(db_dir, "mob_db.yml") for e in load_yaml_body(f)}
     used_ids = select_mob_ids(npc_files, maps, spawns, (a.rathena / "npc").exists())
+    if a.all_sp_mobs:
+        if not (a.rathena / SCRIPT_ROOT).is_file():
+            raise SystemExit("--all-sp-mobs requires the pre-renewal script manifest")
+        used_ids = extend_mob_ids(used_ids, npc_files, json.loads(a.catalog.read_text(encoding="utf-8")))
+
     mobs = []
     for i in used_ids:
         e = mob_db.get(i)

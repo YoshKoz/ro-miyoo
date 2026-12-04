@@ -52,7 +52,7 @@ DEFAULT_MAPS = [
 # rAthena writes most spawns as `map,x,y<TAB>monster<TAB>Name<TAB>id,amount` and the
 # area variant as `map,x,y,xs,ys<TAB>monster<...>`. Both must parse.
 SPAWN_LINE_RE = re.compile(
-    r"^\s*([A-Za-z0-9_]+)\s*,\s*(\d+)\s*,\s*(\d+)"
+    r"^\s*([A-Za-z0-9_@-]+)\s*,\s*(\d+)\s*,\s*(\d+)"
     r"(?:\s*,\s*\d+){0,2}"
     r"(?:%TAB%|\t|\s+)"
     r"(boss_monster|monster)"
