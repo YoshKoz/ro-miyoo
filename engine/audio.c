@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define SFX_CACHE 32
+#define SFX_CACHE 48
 #define MUSIC_VOLUME 64              /* of MIX_MAX_VOLUME (128): BGM under the effects, as in the client's default */
 #define SFX_VOLUME 96                /* below full: overlapping hits clipped at 128 (host capture peaked at 32768) */
 
@@ -78,6 +78,13 @@ void ro_audio_sfx_name(const RoSfx *e, char *out, int n) {
     case RO_SFX_HEAL: snprintf(out, (size_t)n, "_heal_effect"); break;
     case RO_SFX_LEVELUP: snprintf(out, (size_t)n, "levelup"); break;
     case RO_SFX_WARP: snprintf(out, (size_t)n, "ef_portal"); break;
+    case RO_SFX_JOBCHANGE: snprintf(out, (size_t)n, "joblevelup"); break;
+    case RO_SFX_REFINE_OK: snprintf(out, (size_t)n, "bs_refine_success"); break;
+    case RO_SFX_REFINE_FAIL: snprintf(out, (size_t)n, "bs_refine_failed"); break;
+    case RO_SFX_CARD: snprintf(out, (size_t)n, "ef_coin1"); break;
+    case RO_SFX_SKILL_CAST: snprintf(out, (size_t)n, "ef_beginspell"); break;
+    case RO_SFX_SKILL_BUFF: snprintf(out, (size_t)n, "_heal_effect"); break;
+    case RO_SFX_PICKUP: snprintf(out, (size_t)n, "ef_coin1"); break;
     default: if (n > 0) out[0] = 0; break;
     }
 }
@@ -98,12 +105,30 @@ static Mix_Chunk *chunk(const char *name) {
     return free_slot->c;
 }
 
+/* Fallback wav already present in base assets/wav/ when a dedicated optional wav is not staged. */
+static const char *sfx_fallback(int kind) {
+    switch (kind) {
+    case RO_SFX_JOBCHANGE:
+    case RO_SFX_REFINE_OK:   return "levelup";
+    case RO_SFX_REFINE_FAIL:
+    case RO_SFX_PICKUP:      return "_hit_dagger";
+    case RO_SFX_CARD:
+    case RO_SFX_SKILL_BUFF:  return "_heal_effect";
+    case RO_SFX_SKILL_CAST:  return "ef_bash";
+    default:                 return NULL;
+    }
+}
+
 void ro_audio_events(RoWorld *w) {
     if (g_on)
         for (int i = 0; i < w->n_sfx; i++) {
             char name[48];
             ro_audio_sfx_name(&w->sfx[i], name, sizeof name);
             Mix_Chunk *c = name[0] ? chunk(name) : NULL;
+            if (!c) {
+                const char *fb = sfx_fallback(w->sfx[i].kind);
+                if (fb) c = chunk(fb);
+            }
             if (c) Mix_PlayChannel(-1, c, 0);
         }
     w->n_sfx = 0;

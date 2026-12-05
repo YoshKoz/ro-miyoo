@@ -158,8 +158,10 @@ int main(void) {
     /* Peco Peco Card: +10% MaxHP */
     p->card_armor = 0;
     ro_inv_add(p, ITEM_PECO_PECO_CARD, 1);
+    w.n_sfx = 0;
     CHECK(ro_compound_card(&w, ITEM_PECO_PECO_CARD) == 1 && p->max_hp == base_hp + base_hp / 10,
           "Peco Peco Card increases MaxHP by +10%");
+    CHECK(w.n_sfx == 1 && w.sfx[0].kind == RO_SFX_CARD, "successful card compound queues its sound");
 
     /* Picky Card: +1 STR, +10 ATK */
     p->card_armor = 0;

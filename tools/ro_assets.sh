@@ -121,7 +121,7 @@ echo "icons: $n_icons of $(wc -l < data/conv/db/item_ids.txt) items"
 
 # sound effects: the knife swing/hit, Bash, healing, level up, portal, and each monster's attack/damage/die/move
 node "$ex" --extract data/raw --grf "$grf" \
-    --match "^data\\\\wav\\\\((effect\\\\)?(_attack_dagger|_hit_dagger|_heal_effect|levelup|ef_bash|ef_portal)|($mobs)_(attack|damage|die|move))\\.wav\$" > /dev/null
+    --match "^data\\\\wav\\\\((effect\\\\)?(_attack_dagger|_hit_dagger|_heal_effect|levelup|ef_bash|ef_portal|joblevelup|bs_refine_success|bs_refine_failed|ef_coin1|ef_beginspell)|($mobs)_(attack|damage|die|move))\\.wav\$" > /dev/null
 find data/raw/data/wav -name '*.wav' -exec cp {} data/conv/wav/ \;
 while read -r s c; do
     [ "$s" = "$c" ] && continue

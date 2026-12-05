@@ -301,7 +301,8 @@ typedef struct { RVec2 pos; int value, kind, t; } RoDmgPop;
 
 /* Sound events the simulation raises; the platform layer (engine/audio.c) maps them to the client's wav files. */
 enum { RO_SFX_SWING = 0, RO_SFX_HIT, RO_SFX_BASH, RO_SFX_MON_ATTACK, RO_SFX_MON_DAMAGE, RO_SFX_MON_DIE, RO_SFX_HEAL,
-       RO_SFX_LEVELUP, RO_SFX_WARP, RO_SFX_COUNT };
+       RO_SFX_LEVELUP, RO_SFX_WARP, RO_SFX_JOBCHANGE, RO_SFX_REFINE_OK, RO_SFX_REFINE_FAIL,
+       RO_SFX_CARD, RO_SFX_SKILL_CAST, RO_SFX_SKILL_BUFF, RO_SFX_PICKUP, RO_SFX_COUNT };
 #define RO_MAX_SFX 16
 typedef struct { int kind; int mon_type; } RoSfx;     /* mon_type: monster definition for the RO_SFX_MON_* kinds */
 
