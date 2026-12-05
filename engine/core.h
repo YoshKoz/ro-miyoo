@@ -84,8 +84,10 @@ enum {
 #define RO_MD_AGGRESSIVE 0x4
 #define RO_MD_ASSIST 0x8
 #define RO_MD_NORANDOMWALK 0x20
+#define RO_MD_NOCAST 0x40
 #define RO_MD_CANATTACK 0x80
 #define RO_MD_MVP 0x80000
+#define RO_MD_STATUSIMMUNE 0x4000000
 
 /* Items are rAthena item ids (0 = empty slot). */
 #define ITEM_NONE 0
@@ -672,7 +674,7 @@ int  ro_mon_size(int mon_type);                           /* RO_SIZE_SMALL, RO_S
 int  ro_mon_element(int mon_type);                        /* RO_ELE_NEUTRAL .. RO_ELE_UNDEAD */
 int  ro_mon_race(int mon_type);                           /* RO_RACE_FORMLESS .. RO_RACE_DRAGON */
 int  ro_mon_is_boss(int mon_type);                        /* 1 if MVP boss (Osiris, Baphomet), 0 otherwise */
-int  ro_mon_apply_status(RoMonster *m, int poison_t, int stun_t); /* apply Poison/Stun (bosses are immune) */
+int  ro_mon_apply_status(RoMonster *m, int poison_t, int stun_t); /* apply Poison/Stun (bosses and status-immune mobs are immune) */
 int  ro_spawn_quest_mob(RoWorld *w, int mob_id, int tx, int ty, int count); /* NPC `monster` command (#163) */
 int  ro_clear_quest_mobs(RoWorld *w);                     /* NPC `killmonster` command (#163) */
 int  ro_count_quest_mobs(const RoWorld *w);               /* NPC `mobcount` command (#163) */

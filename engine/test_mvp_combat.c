@@ -59,6 +59,13 @@ static int load_mvp_db(void) {
         { 1015, "Zombie", 15, 500, 22, 28, 0, 10, 10, 8, 10, 10, 40, 10, 80, 50,
           300, 1200, 1, 10, 12, RO_MD_CANMOVE | RO_MD_AGGRESSIVE | RO_MD_CANATTACK,
           RO_SIZE_MEDIUM, RO_RACE_UNDEAD, RO_ELE_UNDEAD, 1 },
+        /* An ordinary foe with status immunity and a separate MVP with NoCast. */
+        { 1100, "Mode Test", 30, 500, 20, 20, 0, 0, 10, 10, 10, 10, 40, 10, 80, 50,
+          300, 1200, 1, 10, 12, RO_MD_CANMOVE | RO_MD_CANATTACK | RO_MD_STATUSIMMUNE,
+          RO_SIZE_MEDIUM, RO_RACE_FORMLESS, RO_ELE_NEUTRAL, 1 },
+        { 1101, "Silent MVP", 60, 3000, 20, 20, 0, 0, 10, 10, 10, 10, 40, 10, 80, 50,
+          300, 1200, 1, 10, 12, RO_MD_CANMOVE | RO_MD_CANATTACK | RO_MD_MVP | RO_MD_NOCAST,
+          RO_SIZE_MEDIUM, RO_RACE_FORMLESS, RO_ELE_NEUTRAL, 1 },
     };
     typedef struct { uint16_t id; const char *name; uint8_t type; uint16_t hp1, hp2, price, weight; } ItemRow;
     static const ItemRow ITEMS[] = {
@@ -309,6 +316,17 @@ int main(void) {
         ro_tick(&w, &none);
     }
     check(p->status_stun_t > 0, "MVP Baphomet inflicts Stun on hit");
+
+    setup_mob(&w, 0, 4, 8, 6, 500);
+    check(!ro_mon_is_boss(4) && !ro_mon_apply_status(&w.mons[0], 40, 40),
+          "StatusImmune also protects a non-MVP monster");
+    w.n_mons = 1;
+    setup_mob(&w, 0, 5, 8, 6, 300);
+    w.mons[0].state = RO_MON_CHASE;
+    RoInput no_input = {0};
+    ro_tick(&w, &no_input);
+    check(w.n_mons == 1 && w.mons[0].hp == 300 && w.mons[0].skill_cd == 0,
+          "NoCast blocks MVP summoning, heal and AoE skills");
 
     ro_world_free(&w);
     ro_db_reset();
