@@ -361,6 +361,29 @@ int main(void) {
               text_count("Address [2]: 192.169.1.10") == 1,
               "the Co-op tab draws both actions and the selected address octet");
     }
+    /* The window quotes the same merchant prices used by the transaction. */
+    p->job_id = RO_JOB_MERCHANT;
+    p->job_level = 50;
+    int buys_at = ro_buy_price(p, ITEM_POTION);
+    int sells_at = ro_sell_price_for(p, ITEM_POTION);
+    CHECK(buys_at == 38 && sells_at == 31, "Merchant prices use the existing 24 percent modifiers");
+    ro_inv_add(p, ITEM_POTION, 1);
+    w.map.n_npcs = 1;
+    w.map.npcs[0].n_shop = 1;
+    w.map.npcs[0].shop[0] = ITEM_POTION;
+    ro_ui_init(&ui);
+    ui.mode = RO_UI_SHOP;
+    ui.npc = 0;
+    ui.tab = RO_SHOP_BUY;
+    drawn_count = 0;
+    ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
+    CHECK(text_count("38 z") == 1, "shop buy row displays the discounted price");
+    ui.tab = RO_SHOP_SELL;
+    char sale[32];
+    snprintf(sale, sizeof sale, "31 z  x%d", ro_inv_count(p, ITEM_POTION));
+    drawn_count = 0;
+    ro_ui_draw(&ui, &w, (RoRenderer *)&ui);
+    CHECK(text_count(sale) == 1, "shop sell row displays the overcharge price");
 
     ro_world_free(&w);
     remove(MAP);
