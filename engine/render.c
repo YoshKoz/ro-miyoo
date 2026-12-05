@@ -1098,6 +1098,11 @@ static const Spr *mob_sprite(RoRenderer *r, int t) {
         return NULL;
     }
     fclose(probe);
+    if (!load_png(&s.tex, path) || s.tex.w != s.meta.atlas_w || s.tex.h != s.meta.atlas_h) {
+        spr_free(&s);
+        r->mspr_bad[t] = 1;
+        return NULL;
+    }
     int lim = ro_mon_count();
     if (lim > RO_MAX_MOB_DEFS) lim = RO_MAX_MOB_DEFS;
     while (r->mspr_bytes + need > MOB_SPR_BUDGET) {
@@ -1108,11 +1113,6 @@ static const Spr *mob_sprite(RoRenderer *r, int t) {
         r->mspr_bytes -= (long)r->mspr[lru].tex.w * (long)r->mspr[lru].tex.h * 2L;
         spr_free(&r->mspr[lru]);
         r->mspr_evictions++;
-    }
-    if (!load_png(&s.tex, path) || s.tex.w != s.meta.atlas_w || s.tex.h != s.meta.atlas_h) {
-        spr_free(&s);
-        r->mspr_bad[t] = 1;
-        return NULL;
     }
     r->mspr[t] = s;
     r->mspr_used[t] = ++r->mspr_clock;

@@ -16,7 +16,7 @@ import ro_monster_audit as audit
 
 class TestRoMonsterAudit(unittest.TestCase):
     def test_read_items(self):
-        for magic, size in [(b"RITM", 41), (b"RIT2", 80)]:
+        for magic, size in [(b"RITM", 41), (b"RIT2", 84)]:
             with tempfile.TemporaryDirectory() as tmpdir:
                 path = Path(tmpdir) / "items.bin"
                 # magic (4 bytes) + struct.pack("<HH", 1, 909) (4 bytes) + padding

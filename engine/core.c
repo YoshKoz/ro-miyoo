@@ -415,11 +415,68 @@ static const RoEquipSpec *find_equip_spec(int id) {
 static RoMonDef g_mon[RO_MAX_MOB_DEFS];
 static int16_t g_mon_lut[65536];           /* mob_id -> index in g_mon, or -1 */
 static int g_nmon = -1;                    /* -1 = built-in tables */
+/* Parallel compact O(1) RIT2 extension table (AG-OM-01: 8192 x 48 B = 384 KB;
+ * combined with g_item[8192] = 768 KB < 1 MB RAM budget). */
+typedef struct {
+    uint64_t job_mask;             /* allowed RoJobId bitmask (0..38) */
+    uint16_t view_id;              /* rAthena View sprite ID */
+    int16_t atk_def;               /* Weapon Attack, Armor Defense, or Card ATK bonus */
+    int16_t flat_atk, flat_matk;   /* flat ATK / MATK bonus from scripts */
+    int16_t b_hp, b_sp;            /* flat MaxHP / MaxSP bonus */
+    uint8_t flags;                 /* RO_IFLAG_* */
+    uint8_t equip_slot;            /* RO_EQUIP_NONE .. RO_EQUIP_ACC */
+    uint8_t weapon_lv;             /* WeaponLevel 0..4 */
+    uint8_t weapon_class;          /* WC_NONE .. WC_WHIP */
+    uint8_t slots;                 /* card slots 0..4 */
+    uint8_t matk_pct;              /* MATK % bonus */
+    int8_t b_str, b_agi, b_vit, b_int, b_dex, b_luk;
+    int8_t b_hp_pct, b_sp_pct;
+    int8_t b_hit, b_flee, b_cri, b_def, b_mdef;
+    int8_t card_race, card_ele, card_size; /* -1 = none */
+    int8_t card_bonus_pct;
+} RoItemExt;
+
 static RoItemDef g_item[RO_MAX_ITEM_DEFS];
+static RoItemExt *g_item_ext;
 static int16_t g_item_lut[65536];          /* item_id -> index in g_item, or -1 */
 static int g_nitem = -1;
+static int g_item_db_ver = 0;
 
-void ro_db_reset(void) { g_nmon = -1; g_nitem = -1; }
+void ro_db_reset(void) {
+    free(g_item_ext);
+    g_item_ext = NULL;
+    g_nmon = -1;
+    g_nitem = -1;
+    g_item_db_ver = 0;
+}
+int ro_item_db_version(void) { return g_item_db_ver; }
+
+static const RoItemExt *find_item_ext(int id) {
+    if (!g_item_ext || id <= 0 || id > 65535) return NULL;
+    int idx = (int)g_item_lut[id];
+    if (idx < 0 || g_item_ext[idx].flags == 0) return NULL;
+    return &g_item_ext[idx];
+}
+
+/* Prefer the established card rules for the legacy IDs. */
+static int is_legacy_weapon_card(int card_id) {
+    return card_id == ITEM_FABRE_CARD || card_id == ITEM_DROPS_CARD || card_id == ITEM_LUNATIC_CARD ||
+           card_id == ITEM_ANDRE_CARD || card_id == ITEM_HYDRA_CARD || card_id == ITEM_MANDRAGORA_CARD ||
+           card_id == ITEM_VADON_CARD || card_id == ITEM_DRAINLIAR_CARD || card_id == ITEM_KAHO_CARD ||
+           card_id == ITEM_SKEL_WORKER_CARD || card_id == ITEM_DESERT_WOLF_CARD || card_id == ITEM_MINOROUS_CARD;
+}
+
+static int is_legacy_armor_card(int card_id) {
+    return card_id == ITEM_PORING_CARD || card_id == ITEM_PUPA_CARD || card_id == ITEM_WILLOW_CARD ||
+           card_id == ITEM_PICKY_CARD || card_id == ITEM_ROCKER_CARD || card_id == ITEM_SPORE_CARD ||
+           card_id == ITEM_THIEF_BUG_CARD || card_id == ITEM_PECO_PECO_CARD;
+}
+
+static const RoItemExt *find_additional_card(int id) {
+    if (is_legacy_weapon_card(id) || is_legacy_armor_card(id)) return NULL;
+    const RoItemExt *ext = find_item_ext(id);
+    return ext && (ext->flags & RO_IFLAG_CARD) ? ext : NULL;
+}
 
 int ro_mon_count(void) { return g_nmon < 0 ? MON_BUILTIN_COUNT : g_nmon; }
 
@@ -450,35 +507,73 @@ const RoItemDef *ro_item_def(int id) {
 
 int ro_item_known(int id) { return id > 0 && ro_item_def(id) != &ITEM_UNKNOWN; }
 
+int ro_item_weapon_class(int id) {
+    const RoItemExt *ext = find_item_ext(id);
+    if (ext && (ext->flags & RO_IFLAG_EQUIP)) return (int)ext->weapon_class;
+    const RoEquipSpec *es = find_equip_spec(id);
+    return es ? (int)es->wclass : WC_NONE;
+}
+
+int ro_item_view_id(int id) {
+    const RoItemExt *ext = find_item_ext(id);
+    if (ext && (ext->flags & RO_IFLAG_EQUIP)) return (int)ext->view_id;
+    return 0;
+}
+
+int ro_item_slots(int id) {
+    const RoItemExt *ext = find_item_ext(id);
+    if (ext && (ext->flags & RO_IFLAG_EQUIP)) return (int)ext->slots;
+    return 0;
+}
+
 int ro_item_weapon_atk(int id) {
+    const RoItemDef *d = ro_item_def(id);
+    const RoItemExt *ext = find_item_ext(id);
+    if (ext && (ext->flags & RO_IFLAG_EQUIP) && d->type == RO_ITEM_WEAPON)
+        return ext->atk_def > 0 ? (int)ext->atk_def : 0;
     const RoEquipSpec *es = find_equip_spec(id);
     if (es && es->kind == RO_ITEM_WEAPON) return (int)es->val;
-    const RoItemDef *d = ro_item_def(id);
     if (d->type == RO_ITEM_WEAPON) return RO_WEAPON_ATK;   /* un-specced weapon: the pre-v5 constant */
     return 0;
 }
 
 int ro_item_weapon_lv(int id) {
     if (id <= 0) return RO_WEAPON_LEVEL;
+    const RoItemDef *d = ro_item_def(id);
+    const RoItemExt *ext = find_item_ext(id);
+    if (ext && (ext->flags & RO_IFLAG_EQUIP) && d->type == RO_ITEM_WEAPON && ext->weapon_lv >= 1)
+        return (int)ext->weapon_lv;
     const RoEquipSpec *es = find_equip_spec(id);
     if (es && es->kind == RO_ITEM_WEAPON && es->wlv >= 1) return (int)es->wlv;
     return RO_WEAPON_LEVEL;
 }
 
 int ro_item_weapon_matk_pct(int id) {
+    const RoItemDef *d = ro_item_def(id);
+    const RoItemExt *ext = find_item_ext(id);
+    if (ext && (ext->flags & RO_IFLAG_EQUIP) && d->type == RO_ITEM_WEAPON) {
+        if (ext->matk_pct > 0) return (int)ext->matk_pct;
+        return ext->weapon_class == WC_ROD ? 15 : 0;
+    }
     const RoEquipSpec *es = find_equip_spec(id);
     return (es && es->kind == RO_ITEM_WEAPON && es->wclass == WC_ROD) ? 15 : 0;
 }
 
 int ro_item_armor_def(int id) {
+    const RoItemDef *d = ro_item_def(id);
+    const RoItemExt *ext = find_item_ext(id);
+    if (ext && (ext->flags & RO_IFLAG_EQUIP) && d->type == RO_ITEM_ARMOR)
+        return ext->atk_def > 0 ? (int)ext->atk_def : 0;
     const RoEquipSpec *es = find_equip_spec(id);
     if (es && es->kind == RO_ITEM_ARMOR) return (int)es->val;
-    const RoItemDef *d = ro_item_def(id);
     if (d->type == RO_ITEM_ARMOR) return 1;                /* un-specced armour: the minimum DEF */
     return 0;
 }
 
 int ro_item_equip_slot(int id) {
+    const RoItemExt *ext = find_item_ext(id);
+    if (ext && (ext->flags & RO_IFLAG_EQUIP) && ext->equip_slot != RO_EQUIP_NONE)
+        return (int)ext->equip_slot;
     const RoEquipSpec *es = find_equip_spec(id);
     if (es) return (int)es->slot;
     const RoItemDef *d = ro_item_def(id);
@@ -488,12 +583,21 @@ int ro_item_equip_slot(int id) {
 }
 
 int ro_item_is_two_handed(int id) {
+    const RoItemExt *ext = find_item_ext(id);
+    if (ext && (ext->flags & RO_IFLAG_EQUIP))
+        return (ext->flags & RO_IFLAG_TWO_HANDED) ? 1 : 0;
     const RoEquipSpec *es = find_equip_spec(id);
     return (es && es->two_handed) ? 1 : 0;
 }
 
 RoJobStatBonus ro_item_stat_bonus(int id) {
     RoJobStatBonus b = { 0, 0, 0, 0, 0, 0 };
+    const RoItemExt *ext = find_item_ext(id);
+    if (ext && (ext->flags & RO_IFLAG_EQUIP)) {
+        b.str = ext->b_str; b.agi = ext->b_agi; b.vit = ext->b_vit;
+        b.intel = ext->b_int; b.dex = ext->b_dex; b.luk = ext->b_luk;
+        return b;
+    }
     switch (id) {
     case ITEM_RING:     b.str = 2; break;
     case ITEM_GLOVE:    b.dex = 2; break;
@@ -534,6 +638,8 @@ int ro_mon_card_id(int mon_type) {
 
 int ro_job_can_equip(int job_id, int item_id) {
     if (!ro_job_is_valid(job_id) || !ro_item_known(item_id)) return 0;
+    const RoItemExt *ext = find_item_ext(item_id);
+    if (ext && (ext->flags & RO_IFLAG_EQUIP)) return (ext->job_mask & JB(job_id)) != 0;
     const RoEquipSpec *es = find_equip_spec(item_id);
     if (es) return (es->job_mask & JB(job_id)) != 0;
     const RoItemDef *d = ro_item_def(item_id);
@@ -570,29 +676,39 @@ static int get_name(char *dst, const uint8_t *src, int n, int mode) {
     return 1;
 }
 
+static uint64_t rd64(const uint8_t *p) {
+    return (uint64_t)rd32(p) | ((uint64_t)rd32(p + 4) << 32);
+}
+
 #define MOB_REC 130
 #define ITEM_REC 41
+#define ITEM_REC_V2 84
 
 int ro_db_parse(const uint8_t *mb, long ml, const uint8_t *ib, long il) {
-    if (!mb || !ib || ml < 6 || il < 6 || memcmp(mb, "RMOB", 4) != 0 || memcmp(ib, "RITM", 4) != 0) return 0;
+    if (!mb || !ib || ml < 6 || il < 6 || memcmp(mb, "RMOB", 4) != 0) return 0;
+    int item_ver = 0, item_rec = 0;
+    if (memcmp(ib, "RITM", 4) == 0) { item_ver = 1; item_rec = ITEM_REC; }
+    else if (memcmp(ib, "RIT2", 4) == 0) { item_ver = 2; item_rec = ITEM_REC_V2; }
+    else return 0;
     int nm = (int)rd16(mb + 4), ni = (int)rd16(ib + 4);
     if (nm < 1 || nm > RO_MAX_MOB_DEFS || ni < 1 || ni > RO_MAX_ITEM_DEFS) return 0;
-    if (ml != 6 + (long)nm * MOB_REC || il != 6 + (long)ni * ITEM_REC) return 0;
+    if (ml != 6 + (long)nm * MOB_REC || il != 6 + (long)ni * item_rec) return 0;
     /* Staging buffers allocated only at startup/DB load so failed parses keep the active DB intact
      * without doubling permanent static BSS on 128 MB handhelds. */
     RoMonDef *mon = (RoMonDef *)malloc((size_t)nm * sizeof *mon);
     RoItemDef *item = (RoItemDef *)malloc((size_t)ni * sizeof *item);
+    RoItemExt *item_ext = item_ver == 2 ? calloc((size_t)ni, sizeof *item_ext) : NULL;
     int16_t *item_lut = (int16_t *)malloc(65536 * sizeof *item_lut);
     int16_t *mon_lut = (int16_t *)malloc(65536 * sizeof *mon_lut);
-    if (!mon || !item || !item_lut || !mon_lut) {
-        free(mon); free(item); free(item_lut); free(mon_lut);
+    if (!mon || !item || (item_ver == 2 && !item_ext) || !item_lut || !mon_lut) {
+        free(mon); free(item); free(item_ext); free(item_lut); free(mon_lut);
         return 0;
     }
     memset(item_lut, -1, 65536 * sizeof *item_lut);
     memset(mon_lut, -1, 65536 * sizeof *mon_lut);
     int ok = 1;
     for (int i = 0; i < ni && ok; i++) {
-        const uint8_t *q = ib + 6 + (size_t)i * ITEM_REC;
+        const uint8_t *q = ib + 6 + (size_t)i * (size_t)item_rec;
         RoItemDef *d = &item[i];
         d->id = (int)rd16(q);
         if (d->id == 0 || !get_name(d->name, q + 2, RO_NAME_LEN, NAME_DISPLAY)) { ok = 0; break; }
@@ -605,6 +721,41 @@ int ro_db_parse(const uint8_t *mb, long ml, const uint8_t *ib, long il) {
             ok = 0; break;
         }
         d->price = (int)price;
+        if (item_ver == 2) {
+            RoItemExt *e = &item_ext[i];
+            e->flags = q[41];
+            e->equip_slot = q[42];
+            e->weapon_lv = q[43];
+            e->weapon_class = q[44];
+            e->slots = q[45];
+            e->matk_pct = q[46];
+            e->atk_def = (int16_t)rd16(q + 47);
+            e->view_id = (uint16_t)rd16(q + 49);
+            e->b_str = (int8_t)q[51]; e->b_agi = (int8_t)q[52]; e->b_vit = (int8_t)q[53];
+            e->b_int = (int8_t)q[54]; e->b_dex = (int8_t)q[55]; e->b_luk = (int8_t)q[56];
+            e->b_hp = (int16_t)rd16(q + 57);
+            e->b_sp = (int16_t)rd16(q + 59);
+            e->job_mask = rd64(q + 61);
+            e->b_hp_pct = (int8_t)q[69];
+            e->b_sp_pct = (int8_t)q[70];
+            e->b_hit = (int8_t)q[71];
+            e->b_flee = (int8_t)q[72];
+            e->b_cri = (int8_t)q[73];
+            e->b_def = (int8_t)q[74];
+            e->b_mdef = (int8_t)q[75];
+            e->card_race = (int8_t)q[76];
+            e->card_ele = (int8_t)q[77];
+            e->card_size = (int8_t)q[78];
+            e->card_bonus_pct = (int8_t)q[79];
+            e->flat_atk = (int16_t)rd16(q + 80);
+            e->flat_matk = (int16_t)rd16(q + 82);
+            if ((e->equip_slot != RO_EQUIP_NONE && (e->equip_slot < RO_EQUIP_WEAPON || e->equip_slot > RO_EQUIP_ACC)) || e->weapon_lv > 4 || e->weapon_class >= WC_COUNT ||
+                e->slots > 4 || e->card_race < -1 || e->card_race >= RO_RACE_COUNT ||
+                e->card_ele < -1 || e->card_ele >= RO_ELE_COUNT ||
+                e->card_size < -1 || e->card_size > RO_SIZE_LARGE) {
+                ok = 0; break;
+            }
+        }
         if (item_lut[d->id] >= 0) { ok = 0; break; }
         item_lut[d->id] = (int16_t)i;
     }
@@ -649,13 +800,18 @@ int ro_db_parse(const uint8_t *mb, long ml, const uint8_t *ib, long il) {
     if (ok) {
         memcpy(g_mon, mon, (size_t)nm * sizeof *mon);
         memcpy(g_item, item, (size_t)ni * sizeof *item);
+        free(g_item_ext);
+        g_item_ext = item_ext;
+        item_ext = NULL;
         memcpy(g_mon_lut, mon_lut, 65536 * sizeof *mon_lut);
         memcpy(g_item_lut, item_lut, 65536 * sizeof *item_lut);
         g_nmon = nm;
         g_nitem = ni;
+        g_item_db_ver = item_ver;
     }
     free(mon);
     free(item);
+    free(item_ext);
     free(item_lut);
     free(mon_lut);
     return ok;
@@ -1117,14 +1273,28 @@ void ro_recalc_stats(RoPlayer *p) {
     int dex = p->dex + jb.dex;
     int luk = p->luk + jb.luk;
 
-    /* Accessory stat bonuses (WP-A35) */
-    RoJobStatBonus acc_b = ro_item_stat_bonus(p->equip_acc);
-    str   += acc_b.str;
-    agi   += acc_b.agi;
-    vit   += acc_b.vit;
-    intel += acc_b.intel;
-    dex   += acc_b.dex;
-    luk   += acc_b.luk;
+    /* Equipment & accessory stat bonuses (WP-A35 / AG-OM-01 data-driven across all 7 slots) */
+    int eq_ids[7] = { p->equip_weapon, p->equip_armor, p->equip_shield,
+                      p->equip_head, p->equip_garment, p->equip_foot, p->equip_acc };
+    int eq_hp_flat = 0, eq_sp_flat = 0, hp_pct = 0, sp_pct = 0;
+    int atk_bonus = 0, matk_flat = 0, matk_pct_bonus = 0, hit_bonus = 0, flee_bonus = 0;
+    int crit_bonus = 0, def_bonus = 0, mdef_bonus = 0;
+    for (int ei = 0; ei < 7; ei++) {
+        if (eq_ids[ei] <= 0) continue;
+        RoJobStatBonus eb = ro_item_stat_bonus(eq_ids[ei]);
+        str += eb.str; agi += eb.agi; vit += eb.vit;
+        intel += eb.intel; dex += eb.dex; luk += eb.luk;
+        const RoItemExt *eext = find_item_ext(eq_ids[ei]);
+        if (eext && (eext->flags & RO_IFLAG_EQUIP)) {
+            eq_hp_flat += eext->b_hp;
+            eq_sp_flat += eext->b_sp;
+            hp_pct += eext->b_hp_pct; sp_pct += eext->b_sp_pct;
+            atk_bonus += eext->flat_atk; matk_flat += eext->flat_matk;
+            if (eq_ids[ei] != p->equip_weapon) matk_pct_bonus += eext->matk_pct;
+            hit_bonus += eext->b_hit; flee_bonus += eext->b_flee; crit_bonus += eext->b_cri;
+            def_bonus += eext->b_def; mdef_bonus += eext->b_mdef;
+        }
+    }
 
     /* Blessing & Increase AGI buff bonuses (WP-A22) */
     if (p->blessing_t > 0 && p->blessing_lv > 0) {
@@ -1156,6 +1326,19 @@ void ro_recalc_stats(RoPlayer *p) {
     if (p->card_armor == ITEM_SPORE_CARD) vit += 2;
     if (p->card_armor == ITEM_THIEF_BUG_CARD) agi += 1;
     if (p->card_weapon == ITEM_LUNATIC_CARD) luk += 1;
+    const RoItemExt *cards[] = { find_additional_card(p->card_weapon), find_additional_card(p->card_armor) };
+    for (size_t i = 0; i < sizeof cards / sizeof cards[0]; i++) {
+        const RoItemExt *ext = cards[i];
+        if (!ext) continue;
+        str += ext->b_str; agi += ext->b_agi; vit += ext->b_vit;
+        intel += ext->b_int; dex += ext->b_dex; luk += ext->b_luk;
+        eq_hp_flat += ext->b_hp; eq_sp_flat += ext->b_sp;
+        hp_pct += ext->b_hp_pct; sp_pct += ext->b_sp_pct;
+        atk_bonus += ext->atk_def; matk_flat += ext->flat_matk; matk_pct_bonus += ext->matk_pct;
+        hit_bonus += ext->b_hit; flee_bonus += ext->b_flee; crit_bonus += ext->b_cri;
+        def_bonus += ext->b_def; mdef_bonus += ext->b_mdef;
+    }
+
 
     /* Active Cordial/Loyal pet stat bonuses (intimacy >= 750, #166) */
     const RoPetSpec *pet = (p->pet_egg > 0 && p->pet_intimacy >= 750) ? find_pet_by_egg(p->pet_egg) : NULL;
@@ -1169,15 +1352,21 @@ void ro_recalc_stats(RoPlayer *p) {
 
     p->max_hp = ro_job_calc_max_hp((RoJobId)p->job_id, p->level, vit);
     p->max_sp = ro_job_calc_max_sp((RoJobId)p->job_id, p->level, intel);
-    if (p->equip_acc == ITEM_CLIP) p->max_sp += 10;
+    p->max_hp += eq_hp_flat;
+    p->max_sp += eq_sp_flat;
+    if (p->equip_acc == ITEM_CLIP && !find_item_ext(ITEM_CLIP)) p->max_sp += 10;
     if (p->card_armor == ITEM_PUPA_CARD) p->max_hp += 700;
     if (p->card_weapon == ITEM_FABRE_CARD) p->max_hp += 100;
     if (p->card_armor == ITEM_WILLOW_CARD) p->max_sp += 80;
     if (p->card_armor == ITEM_PECO_PECO_CARD) p->max_hp += p->max_hp / 10;
+    p->max_hp += p->max_hp * hp_pct / 100;
+    p->max_sp += p->max_sp * sp_pct / 100;
     if (pet) { p->max_hp += pet->max_hp; p->max_sp += pet->max_sp; }
+    if (p->max_hp < 1) p->max_hp = 1;
+    if (p->max_sp < 0) p->max_sp = 0;
 
     int dstr = str / 10;
-    p->atk = str + dstr * dstr + dex / 5 + luk / 5;
+    p->atk = str + dstr * dstr + dex / 5 + luk / 5 + atk_bonus;
     if (p->card_armor == ITEM_PORING_CARD) p->flee2 = luk + 10 + 10;
     else if (p->card_weapon == ITEM_LUNATIC_CARD) p->flee2 = luk + 10 + 10;
     else p->flee2 = luk + 10;
@@ -1191,30 +1380,29 @@ void ro_recalc_stats(RoPlayer *p) {
 
     /* Pre-renewal MATK & soft MDEF (WP-A16) */
     int i7 = intel / 7, i5 = intel / 5;
-    int mmin = intel + i7 * i7;
-    int mmax = intel + i5 * i5;
-    int matk_pct = ro_item_weapon_matk_pct(p->equip_weapon) + (pet ? pet->matk_pct : 0);
+    int mmin = intel + i7 * i7 + matk_flat;
+    int mmax = intel + i5 * i5 + matk_flat;
+    int matk_pct = ro_item_weapon_matk_pct(p->equip_weapon) + (pet ? pet->matk_pct : 0) + matk_pct_bonus;
     if (matk_pct > 0) {
         mmin = (mmin * (100 + matk_pct)) / 100;
         mmax = (mmax * (100 + matk_pct)) / 100;
     }
     p->matk_min = mmin;
     p->matk_max = mmax;
-    p->mdef = intel + vit / 2;
+    p->mdef = intel + vit / 2 + mdef_bonus;
 
-    p->def = vit;
-    p->hit = p->level + dex + (p->card_weapon == ITEM_DROPS_CARD ? 3 : 0) + (pet ? pet->hit : 0);
-    p->flee = p->level + agi + ro_improve_dodge_bonus(p) + (pet ? pet->flee : 0);
+    p->def = vit + def_bonus;
+    p->hit = p->level + dex + (p->card_weapon == ITEM_DROPS_CARD ? 3 : 0) + (pet ? pet->hit : 0) + hit_bonus;
+    p->flee = p->level + agi + ro_improve_dodge_bonus(p) + (pet ? pet->flee : 0) + flee_bonus;
     if (p->status_blind_t > 0) {
         p->hit = (p->hit * 75) / 100;
         p->flee = (p->flee * 75) / 100;
     }
-    p->cri = 10 + luk * 10 / 3;
+    p->cri = 10 + luk * 10 / 3 + 10 * crit_bonus;
     if (p->card_weapon == ITEM_LUNATIC_CARD) p->cri += 10;
     if (pet) p->cri += pet->cri;
     /* Assassin with Katar doubles critical rate (pre-renewal battle.cpp, WP-A24) */
-    const RoEquipSpec *wes = find_equip_spec(p->equip_weapon);
-    if (wes && wes->wclass == WC_KATAR) p->cri *= 2;
+    if (ro_item_weapon_class(p->equip_weapon) == WC_KATAR) p->cri *= 2;
 
     if (p->hp > p->max_hp) p->hp = p->max_hp;
     if (p->sp > p->max_sp) p->sp = p->max_sp;
@@ -1272,8 +1460,7 @@ int ro_double_attack_chance(const RoPlayer *p) {
     if (!p) return 0;
     int ej = effective_job(p->job_id);
     if (ej != RO_JOB_THIEF && ej != RO_JOB_ASSASSIN && ej != RO_JOB_ROGUE) return 0;
-    const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
-    if (p->equip_weapon > 0 && (!es || es->wclass != WC_DAGGER)) return 0;
+    if (p->equip_weapon > 0 && ro_item_weapon_class(p->equip_weapon) != WC_DAGGER) return 0;
     int lv = ej == RO_JOB_THIEF ? (p->job_level + 4) / 5 : 10;
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
@@ -1353,8 +1540,8 @@ int ro_weapon_size_mod(int weapon_id, int size) {
     if (weapon_id <= 0) return 100;
     if (size < RO_SIZE_SMALL) size = RO_SIZE_SMALL;
     if (size > RO_SIZE_LARGE) size = RO_SIZE_LARGE;
-    const RoEquipSpec *es = find_equip_spec(weapon_id);
-    if (!es || es->kind != RO_ITEM_WEAPON) return 100;
+    int wclass = ro_item_weapon_class(weapon_id);
+    if (wclass == WC_NONE) return 100;
     static const uint8_t SIZE_MOD[15][3] = {
         /* Small, Medium, Large */
         { 100, 100, 100 }, /* WC_NONE */
@@ -1373,7 +1560,7 @@ int ro_weapon_size_mod(int weapon_id, int size) {
         {  75, 100,  75 }, /* WC_INSTRUMENT */
         {  75, 100,  50 }  /* WC_WHIP */
     };
-    uint8_t wc = es->wclass < 15 ? es->wclass : 0;
+    uint8_t wc = (wclass > 0 && wclass < 15) ? (uint8_t)wclass : 0;
     return (int)SIZE_MOD[wc][size];
 }
 
@@ -1943,6 +2130,11 @@ static void ro_player_hit(RoWorld *w, int target, int mult_pct, int hit_bonus, e
         (p->card_weapon == ITEM_DRAINLIAR_CARD  && ro_mon_element(m->type) == RO_ELE_WATER) ||
         (p->card_weapon == ITEM_KAHO_CARD       && ro_mon_element(m->type) == RO_ELE_EARTH))
         d = (d * 120) / 100;
+    const RoItemExt *card = find_additional_card(p->card_weapon);
+    if (card && (card->card_size == ro_mon_size(m->type) ||
+                 card->card_race == ro_mon_race(m->type) ||
+                 card->card_ele == ro_mon_element(m->type)))
+        d = d * (100 + card->card_bonus_pct) / 100;
     /* Thief / Assassin / Rogue Double Attack on normal attack with dagger (WP-A24) */
     int dbl = 0;
     if (mult_pct == 100 && ro_double_attack_chance(p) > 0 && ro_rand_range(w, 0, 99) < ro_double_attack_chance(p)) {
@@ -2224,25 +2416,12 @@ int ro_refine_equip(RoWorld *w, int slot) {
     return 0;
 }
 
-/* Card compounding (WP-A42, #166): weapon cards vs armor cards. */
-static int is_weapon_card(int card_id) {
-    return card_id == ITEM_FABRE_CARD || card_id == ITEM_DROPS_CARD || card_id == ITEM_LUNATIC_CARD ||
-           card_id == ITEM_ANDRE_CARD || card_id == ITEM_HYDRA_CARD || card_id == ITEM_MANDRAGORA_CARD ||
-           card_id == ITEM_VADON_CARD || card_id == ITEM_DRAINLIAR_CARD || card_id == ITEM_KAHO_CARD ||
-           card_id == ITEM_SKEL_WORKER_CARD || card_id == ITEM_DESERT_WOLF_CARD || card_id == ITEM_MINOROUS_CARD;
-}
-
-static int is_armor_card(int card_id) {
-    return card_id == ITEM_PORING_CARD || card_id == ITEM_PUPA_CARD || card_id == ITEM_WILLOW_CARD ||
-           card_id == ITEM_PICKY_CARD || card_id == ITEM_ROCKER_CARD || card_id == ITEM_SPORE_CARD ||
-           card_id == ITEM_THIEF_BUG_CARD || card_id == ITEM_PECO_PECO_CARD;
-}
-
 int ro_compound_card(RoWorld *w, int card_id) {
     if (!w || ro_item_def(card_id)->type != RO_ITEM_CARD) return 0;
     RoPlayer *p = RO_PL(w);
     if (ro_inv_count(p, card_id) <= 0) return 0;
-    if (is_weapon_card(card_id)) {
+    const RoItemExt *ext = find_additional_card(card_id);
+    if (is_legacy_weapon_card(card_id) || (ext && (ext->flags & RO_IFLAG_CARD_WEAPON))) {
         if (p->equip_weapon <= 0) { ro_msg(w, "Equip a weapon first to compound %s.", ro_item_def(card_id)->name); return 0; }
         if (p->card_weapon > 0) { ro_msg(w, "Weapon card slot is already compounded."); return 0; }
         ro_inv_take(p, card_id);
@@ -2251,7 +2430,7 @@ int ro_compound_card(RoWorld *w, int card_id) {
         ro_msg(w, "Compounded %s into %s!", ro_item_def(card_id)->name, ro_item_def(p->equip_weapon)->name);
         return 1;
     }
-    if (is_armor_card(card_id)) {
+    if (is_legacy_armor_card(card_id) || (ext && !(ext->flags & RO_IFLAG_CARD_WEAPON))) {
         if (p->equip_armor <= 0) { ro_msg(w, "Equip armor first to compound %s.", ro_item_def(card_id)->name); return 0; }
         if (p->card_armor > 0) { ro_msg(w, "Armor card slot is already compounded."); return 0; }
         ro_inv_take(p, card_id);
@@ -2908,8 +3087,8 @@ int ro_cast_adrenaline_rush(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
     if (effective_job(p->job_id) != RO_JOB_BLACKSMITH) { ro_msg(w, "Only Blacksmith can use Adrenaline Rush."); return 0; }
-    const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
-    if (!es || (es->wclass != WC_AXE && es->wclass != WC_MACE)) {
+    int weapon_class = ro_item_weapon_class(p->equip_weapon);
+    if (weapon_class != WC_AXE && weapon_class != WC_MACE) {
         ro_msg(w, "Adrenaline Rush requires an Axe or Mace.");
         return 0;
     }
@@ -2928,8 +3107,7 @@ int ro_cast_sonic_blow(RoWorld *w, int target, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
     if (effective_job(p->job_id) != RO_JOB_ASSASSIN) { ro_msg(w, "Only Assassin can use Sonic Blow."); return 0; }
-    const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
-    if (!es || es->wclass != WC_KATAR) { ro_msg(w, "Sonic Blow requires a Katar."); return 0; }
+    if (ro_item_weapon_class(p->equip_weapon) != WC_KATAR) { ro_msg(w, "Sonic Blow requires a Katar."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 10) lv = 10;
     int sp_cost = 14 + 2 * lv;
@@ -3757,8 +3935,7 @@ int ro_cast_grimtooth(RoWorld *w, int lv) {
     if (!w) return 0;
     RoPlayer *p = RO_PL(w);
     if (effective_job(p->job_id) != RO_JOB_ASSASSIN) { ro_msg(w, "Only Assassin can use Grimtooth."); return 0; }
-    const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
-    if (!es || es->wclass != WC_KATAR) { ro_msg(w, "Grimtooth requires a Katar."); return 0; }
+    if (ro_item_weapon_class(p->equip_weapon) != WC_KATAR) { ro_msg(w, "Grimtooth requires a Katar."); return 0; }
     if (lv < 1) lv = 1;
     if (lv > 5) lv = 5;
     if (p->sp < 3) { ro_msg(w, "Not enough SP for Grimtooth (%d/3).", p->sp); return 0; }
@@ -5456,9 +5633,8 @@ static void tick_player(RoWorld *w, const RoInput *in) {
     if (p->endure_t > 0 && --p->endure_t == 0) p->endure_hits = 0;
     if (p->magnum_t > 0) p->magnum_t--;
     if (p->quicken_t > 0) {
-        const RoEquipSpec *es = find_equip_spec(p->equip_weapon);
-        int valid_q = ro_item_is_two_handed(p->equip_weapon) ||
-                      (es && (es->wclass == WC_AXE || es->wclass == WC_MACE));
+        int weapon_class = ro_item_weapon_class(p->equip_weapon);
+        int valid_q = ro_item_is_two_handed(p->equip_weapon) || weapon_class == WC_AXE || weapon_class == WC_MACE;
         if (!valid_q) p->quicken_t = 0;
         else p->quicken_t--;
     }

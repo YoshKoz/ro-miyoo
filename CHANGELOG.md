@@ -15,6 +15,10 @@
 ## 2026-12-04 — Monster mode flags (#256)
 
 - Honor NoCast for MVP abilities and explicit StatusImmune for poison and stun. Export boss-class immunity flags using the pinned pre-renewal mode values.
+
+## 2026-12-04 — Optional equipment and card database (#259)
+
+- Read RIT2 equipment and card extensions while retaining the RITM default. `tools/ro_db.py --full-items` writes RIT2 locally. The runtime keeps one card per weapon and body armor.
 ## 2026-12-04 — Co-op host and join in the game (#250)
 
 - The START menu has a Co-op tab with **Host game**, **Join game**, an editable four-octet address and **Leave session**. Left/right choose an octet; up/down change it. `--host [port]` and `--join ip[:port]` start the same session from the command line; `--help` lists them.

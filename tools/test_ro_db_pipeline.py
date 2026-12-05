@@ -47,9 +47,9 @@ class Pipeline(unittest.TestCase):
         path.write_text(text)
         return path
 
-    def cli(self):
+    def cli(self, *options):
         args = [sys.executable, *(["-O"] if sys.flags.optimize else []), str(ROOT / "tools/ro_db.py"),
-                "--rathena", str(self.ra), "--mp3table", str(self.mp3), "--conv", str(self.conv), *self.maps]
+                "--rathena", str(self.ra), "--mp3table", str(self.mp3), "--conv", str(self.conv), *options, *self.maps]
         result = subprocess.run(args, cwd=self.root, capture_output=True, text=True,
                                 env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
         print("CLI", json.dumps(args), "exit", result.returncode, flush=True)
@@ -215,6 +215,59 @@ class Pipeline(unittest.TestCase):
             return out
         self.assertEqual(read_shops("izlude"), [(3, 1, "NewFruit")])
         self.assertEqual(read_shops("prontera"), [(2, 1, "PrtShop")])
+
+
+    def test_rit2_full_equip_and_card_encoding(self):
+        (self.ra / "db/pre-re/item_db_equip.yml").write_text(json.dumps({"Body": [
+            {
+                "Id": 1163, "AegisName": "Claymore", "Name": "Claymore", "Type": "Weapon",
+                "SubType": "2hSword", "Buy": 74000, "Weight": 2500, "Attack": 180,
+                "WeaponLevel": 3, "Slots": 0, "Refineable": True,
+                "Jobs": {"Knight": True, "Crusader": True}, "Locations": {"Both_Hand": True},
+            },
+            {
+                "Id": 5013, "AegisName": "Lord_Kaho_Horn", "Name": "Lord Kaho's Horn", "Type": "Armor",
+                "Buy": 20, "Weight": 100, "Defense": 5, "View": 99,
+                "Locations": {"Head_Top": True},
+                "Script": "bonus bStr,5;\nbonus bLuk,20;\nbonus bMaxSP,40;\n",
+            },
+        ]}))
+        (self.ra / "db/pre-re/item_db_etc.yml").write_text(json.dumps({"Body": [
+            {
+                "Id": 4005, "AegisName": "Santa_Poring_Card", "Name": "Santa Poring Card",
+                "Type": "Card", "Buy": 20, "Weight": 10, "Locations": {"Right_Hand": True},
+                "Script": "bonus2 bAddEle,Ele_Dark,20;\n",
+            },
+        ]}))
+        result = self.cli("--full-items")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = (self.conv / "db/items.rdb").read_bytes()
+        self.assertEqual(data[:4], b"RIT2")
+        n = struct.unpack_from("<H", data, 4)[0]
+        self.assertEqual(n, 3)
+        self.assertEqual(len(data), 6 + n * 84)
+        recs = {}
+        for i in range(n):
+            rec = data[6 + i * 84 : 6 + (i + 1) * 84]
+            iid = struct.unpack_from("<H", rec, 0)[0]
+            recs[iid] = rec
+        # Claymore: flags(equip|2h|refineable)=7, slot=1, wlv=3, wclass=3, atk=180, job_mask includes Knight(7)/LK(21)/Crus(13)/Pal(27)
+        c = recs[1163]
+        self.assertEqual(c[41], ro_db.IFLAG_EQUIP | ro_db.IFLAG_TWO_HANDED | ro_db.IFLAG_REFINEABLE)
+        self.assertEqual((c[42], c[43], c[44]), (3, 3, 3))
+        self.assertEqual(struct.unpack_from("<h", c, 47)[0], 180)
+        jmask = struct.unpack_from("<Q", c, 61)[0]
+        self.assertTrue((jmask & (1 << 7)) and (jmask & (1 << 21)) and not (jmask & (1 << 2)))
+        # Lord Kaho's Horn: slot=4 (Head), def=5, view=99, +5 STR, +20 LUK, +40 MaxSP
+        h = recs[5013]
+        self.assertEqual(h[42], 6)
+        self.assertEqual(struct.unpack_from("<hH", h, 47), (5, 99))
+        self.assertEqual((struct.unpack_from("<b", h, 51)[0], struct.unpack_from("<b", h, 56)[0]), (5, 20))
+        self.assertEqual(struct.unpack_from("<h", h, 59)[0], 40)
+        # Santa Poring Card: flags(card|card_weapon), ele=7 (Dark), bonus_pct=20
+        sc = recs[4005]
+        self.assertEqual(sc[41], ro_db.IFLAG_CARD | ro_db.IFLAG_CARD_WEAPON)
+        self.assertEqual((struct.unpack_from("<b", sc, 77)[0], struct.unpack_from("<b", sc, 79)[0]), (7, 20))
 
 
 if __name__ == "__main__":

@@ -1279,7 +1279,9 @@ def renewal_layout_coords(rathena: Path):
             except ValueError:
                 continue
             d = int(loc[3]) if len(loc) > 3 and loc[3].strip().lstrip("-").isdigit() else 0
-            coords.setdefault(unique_name(name).lower(), (m, rx, ry, d))
+            key = unique_name(name).lower()
+            coords.setdefault((m, key), (m, rx, ry, d))
+            coords.setdefault(key, (m, rx, ry, d))
     return coords
 
 
@@ -1300,10 +1302,16 @@ def collect(env, maps):
             m = loc[0].strip().lower()
             if len(loc) < 3:
                 continue
-            x, y = int(loc[1]), int(loc[2])
+            try:
+                x, y = int(loc[1]), int(loc[2])
+            except ValueError:
+                continue
             d = int(loc[3]) if len(loc) > 3 and loc[3].strip().lstrip("-").isdigit() else 0
             if m in RENEWAL_LAYOUT:
-                reloc = re_coords.get(unique_name(name).lower())
+                key = unique_name(name).lower()
+                reloc = re_coords.get((m, key))
+                if reloc is None:
+                    reloc = re_coords.get(key)
                 if reloc is not None:
                     m, x, y, d = reloc
             if m in maps:

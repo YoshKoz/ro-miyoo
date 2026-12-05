@@ -530,6 +530,13 @@ typedef struct {
     int price, weight;
 } RoItemDef;
 
+/* RIT2 extended item flags (AG-OM-01: full data-driven equipment & card DB in items.rdb). */
+#define RO_IFLAG_EQUIP       0x01u /* item carries data-driven equipment spec from RIT2 */
+#define RO_IFLAG_TWO_HANDED  0x02u /* 2H weapon (incompatible with shields) */
+#define RO_IFLAG_REFINEABLE  0x04u /* refineable equipment */
+#define RO_IFLAG_CARD        0x08u /* item carries data-driven card spec from RIT2 */
+#define RO_IFLAG_CARD_WEAPON 0x10u /* card compounds into weapon (else armor/other slot) */
+
 /* Load <dir>/mobs.rdb and <dir>/items.rdb. Returns 1 when both parse; on failure the built-in tables stay. */
 int  ro_db_load(const char *dir);
 int  ro_db_parse(const uint8_t *mobs, long mobs_len, const uint8_t *items, long items_len);  /* same, from memory */
@@ -570,6 +577,10 @@ int  ro_item_weapon_matk_pct(int id);                     /* weapon MATK bonus %
 int  ro_item_armor_def(int id);                           /* pre-renewal armour DEF (>0 for armours, 0 otherwise) */
 int  ro_item_equip_slot(int id);                          /* RO_EQUIP_WEAPON..RO_EQUIP_ACC, or RO_EQUIP_NONE */
 int  ro_item_is_two_handed(int id);                       /* 1 if id is a 2H weapon (incompatible with shields) */
+int  ro_item_view_id(int id);                             /* rAthena View sprite ID (0 if none; headgear/weapon overlay) */
+int  ro_item_slots(int id);                               /* card slots (0..4) from RIT2, or 0 */
+int  ro_item_weapon_class(int id);                        /* WC_* weapon class (0..14) */
+int  ro_item_db_version(void);                            /* 0 = built-in, 1 = RITM v1, 2 = RIT2 v2 */
 RoJobStatBonus ro_item_stat_bonus(int id);                /* stat bonuses granted by accessory/equipment item id */
 int  ro_job_can_equip(int job_id, int item_id);           /* 1 if job_id can equip item_id in pre-renewal */
 int  ro_equip_item(RoWorld *w, int id);                   /* equip weapon/armor from inventory (swapping old one) */

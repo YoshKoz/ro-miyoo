@@ -32,7 +32,7 @@ from ro_regions import PRONTERA
 
 MOB_REC = 130
 ITEM_REC_V1 = 41
-ITEM_REC_V2 = 80
+ITEM_REC_V2 = 84
 
 MAGIC_MOB = b"RMOB"
 MAGIC_ITEM_V1 = b"RITM"

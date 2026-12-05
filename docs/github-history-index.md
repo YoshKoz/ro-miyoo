@@ -28,7 +28,7 @@ The **current** roles and safety rules are maintained in [AGENTS.md](../AGENTS.m
 
 [PR #234](https://github.com/YoshKoz/ro-miyoo/pull/234) — complete G14 development handoff: **closed without merge**. Its archived references, audits, source inventories and recovery scripts are historical evidence. Do not equate its 415 commit records or archived patches to code present on `main`.
 
-New, bounded work is tracked in current issues [#254–#263](https://github.com/YoshKoz/ro-miyoo/issues?q=is%3Aissue+is%3Aopen+label%3Alane%2Fcontent) and linked contribution PRs. Do not blindly merge archived snapshots over the current engine; preserve Yoshi's co-op, save and asset contracts.
+New, bounded work is tracked in current issues #254–#263 and linked contribution PRs. Do not blindly merge archived snapshots over the current engine; preserve Yoshi's co-op, save and asset contracts.
 
 ## Historical development experiments
 
