@@ -1263,6 +1263,17 @@ int ro_improve_dodge_bonus(const RoPlayer *p) {
  *   hit/flee/soft DEF/crit/perfect flee: status.cpp status_calc_misc (#else branch, not RENEWAL)
  * Also refreshes the class skill levels (sync_class_skills), so every path that recalculates a player — new
  * game, level-up, job change, save load — ends up with the same SM_BASH level for the same job level. */
+/* MO_DODGE adds floor(1.5 FLEE per level) for the Monk line.
+ * Until allocated skill levels exist, scale it with the current job-level convention. */
+static int monk_dodge_bonus(const RoPlayer *p) {
+    if (p->job_id == RO_JOB_CHAMPION) return 15;
+    if (p->job_id != RO_JOB_MONK) return 0;
+    int level = (p->job_level + 4) / 5;
+    if (level < 1) level = 1;
+    if (level > 10) level = 10;
+    return level * 3 / 2;
+}
+
 void ro_recalc_stats(RoPlayer *p) {
     sync_class_skills(p);
     RoJobStatBonus jb = ro_job_bonus_stats((RoJobId)p->job_id, p->job_level);
@@ -1393,7 +1404,7 @@ void ro_recalc_stats(RoPlayer *p) {
 
     p->def = vit + def_bonus;
     p->hit = p->level + dex + (p->card_weapon == ITEM_DROPS_CARD ? 3 : 0) + (pet ? pet->hit : 0) + hit_bonus;
-    p->flee = p->level + agi + ro_improve_dodge_bonus(p) + (pet ? pet->flee : 0) + flee_bonus;
+    p->flee = p->level + agi + ro_improve_dodge_bonus(p) + monk_dodge_bonus(p) + (pet ? pet->flee : 0) + flee_bonus;
     if (p->status_blind_t > 0) {
         p->hit = (p->hit * 75) / 100;
         p->flee = (p->flee * 75) / 100;

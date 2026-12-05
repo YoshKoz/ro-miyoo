@@ -44,6 +44,10 @@
 ## 2026-12-04 — Shop price display (#258)
 
 - The shop shows the price the character pays or receives, including Discount and Overcharge.
+## 2026-12-04 — Monk Dodge passive (#258)
+
+- Monk Dodge grants FLEE using the pre-renewal formula. Champion retains the maximum bonus.
+
 ## 2026-12-04 — Co-op host and join in the game (#250)
 
 - The START menu has a Co-op tab with **Host game**, **Join game**, an editable four-octet address and **Leave session**. Left/right choose an octet; up/down change it. `--host [port]` and `--join ip[:port]` start the same session from the command line; `--help` lists them.
