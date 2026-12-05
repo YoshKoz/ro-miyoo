@@ -206,7 +206,7 @@ int main(int argc, char **argv) {
     int slot_arg = -1;            /* --slot N: go straight to slot N, no character select (tests/automation) */
     int coop_host = -1;           /* --host [port]: 0 = wait for one partner on RO_NET_PORT */
     int coop_port = RO_NET_PORT;  /* --join ip[:port]: the host's IPv4 address and port */
-    const char *coop_join_ip = NULL;
+    char *coop_join_ip = NULL;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--headless") == 0) headless = 1;
