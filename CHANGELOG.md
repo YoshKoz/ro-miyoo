@@ -47,6 +47,9 @@
 ## 2026-12-04 — Monk Dodge passive (#258)
 
 - Monk Dodge grants FLEE using the pre-renewal formula. Champion retains the maximum bonus.
+## 2026-12-04 — Single-player monster export (#256)
+
+- `tools/ro_db.py --all-sp-mobs` includes monster definitions from the whole single-player catalogue while writing spawn records only for the maps being converted.
 
 ## 2026-12-04 — Co-op host and join in the game (#250)
 

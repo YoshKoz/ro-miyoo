@@ -161,6 +161,13 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(self.mob_count(), 1)
         self.assertNotIn("fallback", result.stderr.lower())
 
+    def test_whole_catalogue_selection_keeps_requested_order_and_excludes_pvp(self):
+        path = self.scripts("prontera,1,1\tmonster\tA\t1002,1\n"
+                            "island-in,1,1\tmonster\tB\t1003,1\n"
+                            "pvp_room,1,1\tmonster\tC\t1004,1\n")
+        catalogue = {"maps": {m: {"status": "content"} for m in ("prontera", "island-in", "pvp_room")}}
+        self.assertEqual(ro_db.extend_mob_ids([1002, 1005], [path], catalogue), [1002, 1005, 1003])
+
     def test_fourteen_maps_have_deterministic_catalogue_and_amounts(self):
         self.maps = list(DEFAULT_MAPS[:14])
         self.catalog(range(2000, 2014))
