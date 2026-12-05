@@ -19,6 +19,10 @@
 ## 2026-12-04 — Optional equipment and card database (#259)
 
 - Read RIT2 equipment and card extensions while retaining the RITM default. `tools/ro_db.py --full-items` writes RIT2 locally. The runtime keeps one card per weapon and body armor.
+
+## 2026-12-04 — Local BGM coverage audit (#255)
+
+- `tools/bgm_coverage.py` reports missing and ambiguous music mappings and shared tracks for single-player content maps using the local client table and BGM directory.
 ## 2026-12-04 — Co-op host and join in the game (#250)
 
 - The START menu has a Co-op tab with **Host game**, **Join game**, an editable four-octet address and **Leave session**. Left/right choose an octet; up/down change it. `--host [port]` and `--join ip[:port]` start the same session from the command line; `--help` lists them.

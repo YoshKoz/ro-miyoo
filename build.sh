@@ -209,6 +209,7 @@ test_() {
     (cd build && ./ro_job_quests job_quests/conv/maps/jobhall.rmap)
     python3 tools/test_mob_scan.py
     python3 tools/test_ro_world.py
+    python3 tools/test_bgm_coverage.py
     python3 tools/test_mapcheck_reachability.py
     python3 tools/test_mapcheck_inventory.py
     python3 tools/test_region_gate_io.py
