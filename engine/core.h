@@ -418,6 +418,7 @@ typedef struct {
     int gloria_t;                  /* PR_GLORIA active +30 LUK buff ticks (not saved) */
     int maximize_t;                /* BS_MAXIMIZE active max-weapon-damage buff ticks (not saved) */
     int magnificat_t;              /* PR_MAGNIFICAT active 2x SP regen buff ticks */
+    int impositio_t, impositio_atk; /* PR_IMPOSITIO temporary weapon ATK */
     int aspd_buff_t, aspd_buff_pct;/* Concentration/Awakening/Berserk potion buff ticks & % cooldown reduction */
     int status_poison_t;           /* Poison ailment ticks remaining */
     int status_stun_t;             /* Stun ailment ticks remaining */
@@ -824,6 +825,7 @@ typedef enum {
     RO_SKILL_STEAL,
     RO_SKILL_HAMMER_FALL,
     RO_SKILL_MAXIMIZE_POWER,
+    RO_SKILL_IMPOSITIO_MANUS,
     RO_SKILL_COUNT
 } RoSkillId;
 
