@@ -7,6 +7,10 @@
 ## 2026-12-04 — NPC placement for rebuilt Izlude (#254)
 
 - Use rebuilt-Izlude positions for matching shop and script NPC names while keeping the pre-renewal script bodies.
+
+## 2026-12-04 — Monster sprite-cache validation (#256)
+
+- Missing PNGs and sprites too large for the cache preserve the resident monster sprites.
 ## 2026-12-04 — Co-op host and join in the game (#250)
 
 - The START menu has a Co-op tab with **Host game**, **Join game**, an editable four-octet address and **Leave session**. Left/right choose an octet; up/down change it. `--host [port]` and `--join ip[:port]` start the same session from the command line; `--help` lists them.

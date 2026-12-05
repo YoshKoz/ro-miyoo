@@ -1083,16 +1083,32 @@ static const Spr *mob_sprite(RoRenderer *r, int t) {
     s.n_actions = s.meta.n_actions;
     s.a = s.meta.a;
     const long need = (long)s.meta.atlas_w * (long)s.meta.atlas_h * 2L;
+    /* Reject sheets that cannot fit within MOB_SPR_BUDGET alone before evicting any resident mob. */
+    if (need <= 0 || need > MOB_SPR_BUDGET) {
+        spr_free(&s);
+        r->mspr_bad[t] = 1;
+        return NULL;
+    }
+    /* Verify the companion PNG exists before evicting valid resident sprites (prevents false evictions). */
+    snprintf(path, sizeof path, "%s/sprites/%s.png", r->asset_dir, name);
+    FILE *probe = fopen(path, "rb");
+    if (!probe) {
+        spr_free(&s);
+        r->mspr_bad[t] = 1;
+        return NULL;
+    }
+    fclose(probe);
+    int lim = ro_mon_count();
+    if (lim > RO_MAX_MOB_DEFS) lim = RO_MAX_MOB_DEFS;
     while (r->mspr_bytes + need > MOB_SPR_BUDGET) {
         int lru = -1;
-        for (int i = 0; i < RO_MAX_MOB_DEFS; i++)
+        for (int i = 0; i < lim; i++)
             if (r->mspr[i].tex.px && (lru < 0 || r->mspr_used[i] < r->mspr_used[lru])) lru = i;
         if (lru < 0) break;
         r->mspr_bytes -= (long)r->mspr[lru].tex.w * (long)r->mspr[lru].tex.h * 2L;
         spr_free(&r->mspr[lru]);
         r->mspr_evictions++;
     }
-    snprintf(path, sizeof path, "%s/sprites/%s.png", r->asset_dir, name);
     if (!load_png(&s.tex, path) || s.tex.w != s.meta.atlas_w || s.tex.h != s.meta.atlas_h) {
         spr_free(&s);
         r->mspr_bad[t] = 1;
