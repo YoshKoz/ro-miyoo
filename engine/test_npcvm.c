@@ -151,10 +151,10 @@ int main(int argc, char **argv) {
         ro_vm_resume(&w, 0);
     }
 
-    /* Gap: a command the VM lacks shows up in the dialog and stops the script there */
+    /* A guild-only command is a documented no-op in the offline game; later dialogue still runs. */
     talk(&w, npc_named(&w, "Gap", 0));
     CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE && ro_vm_lines(w.vm) == 2 && line_is(&w, 0, "before") &&
-          strstr(ro_vm_line(w.vm, 1), "guildopenstorage") != NULL, "an unimplemented command is named, the rest is not run");
+          line_is(&w, 1, "after"), "guild storage no-op preserves following offline dialogue");
     ro_vm_resume(&w, 0);
     CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "closing that dialog ends the script");
 
@@ -231,8 +231,8 @@ int main(int argc, char **argv) {
     /* N01 regression: menu loops whose branch wait count equals choice count (like Bartender#pront)
      * must terminate when choices cycle per menu prompt, while a real infinite loop still triggers stuck. */
     {
-        CHECK(ro_world_goto(&w, "loopmap", 5, 5) == 1 && ro_vm_npc_count(w.vm) == 3,
-              "loopmap loads with BartenderLoop, InfiniteLoop and LongGuideMenu");
+        CHECK(ro_world_goto(&w, "loopmap", 5, 5) == 1 && ro_vm_npc_count(w.vm) == 9,
+              "loopmap loads with its loop, command and offline-limit probes");
         /* BartenderLoop: cycling by menu prompt hits Opt1 -> Opt2 -> Cancel and terminates cleanly */
         ro_vm_start(&w, 0, RO_EV_CLICK);
         int waits = 0, menus = 0;
@@ -263,6 +263,49 @@ int main(int argc, char **argv) {
               "LongGuideMenu choice 13 exits the loop cleanly");
         ro_vm_resume(&w, 0);
         CHECK(ro_vm_state(w.vm) == RO_VM_IDLE, "LongGuideMenu returns to idle after close");
+
+        RO_PL(&w)->job_id = RO_JOB_KNIGHT;
+        ro_vm_start(&w, 3, RO_EV_CLICK);
+        char map_line[128];
+        int px = (int)((RO_PL(&w)->pos.x + 24) / RO_TILE);
+        int py = w.map.h - 1 - (int)((RO_PL(&w)->pos.y + 40) / RO_TILE);
+        snprintf(map_line, sizeof map_line, "map 0 loopmap %d %d 0 14 5 0", px, py);
+        CHECK(ro_vm_state(w.vm) == RO_VM_CLOSE &&
+              line_is(&w, 0, "strings b Die bar MIYOO 3") &&
+              line_is(&w, 1, "counts 2 2") &&
+              line_is(&w, 2, "dynamic 41 / ok:7 / A / 10 3.0 / %+s") &&
+              line_is(&w, 3, "split red|blue") &&
+              line_is(&w, 4, map_line) &&
+              line_is(&w, 5, "quest 1") &&
+              line_is(&w, 6, "party 0") &&
+              line_is(&w, 7, "offline 0 1 0 0 0 0 257 258 10 9 1") &&
+              line_is(&w, 8, "attach 1 1 1 1 0") &&
+              line_is(&w, 9, "bash 7 cart 1 ride 1") &&
+              line_is(&w, 10, "reset 0") &&
+              line_is(&w, 11, "offline actions continue") &&
+              RO_PL(&w)->bash_lv == 0 &&
+              ro_vm_get_int(w.vm, RO_VS_CHAR, "__has_cart", 0) == 1 &&
+              ro_vm_get_int(w.vm, RO_VS_CHAR, "__has_riding", 0) == 1,
+              "strings, dynamic variables, offline character state and non-applicable commands run safely");
+        ro_vm_resume(&w, 0);
+
+        static const struct { int npc; const char *reason; } blocked[] = {
+            { 4, "detachrid unavailable in single-player" },
+            { 5, "donpcevent event dispatch unavailable offline" },
+            { 6, "NPC timer system unavailable offline" },
+            { 7, "NPC timer system unavailable offline" },
+            { 8, "gettime calendar fields require a wall clock" },
+        };
+        for (size_t i = 0; i < sizeof blocked / sizeof blocked[0]; i++) {
+            int state = ro_vm_start(&w, blocked[i].npc, RO_EV_CLICK);
+            int lines_ok = i == 4
+                ? ro_vm_lines(w.vm) == 1 && strstr(ro_vm_line(w.vm, 0), blocked[i].reason) != NULL
+                : ro_vm_lines(w.vm) == 2 && line_is(&w, 0, "before") &&
+                  strstr(ro_vm_line(w.vm, 1), blocked[i].reason) != NULL;
+            CHECK(state == RO_VM_CLOSE && lines_ok,
+                  "offline-only command reports unsupported state instead of silently continuing");
+            ro_vm_resume(&w, 0);
+        }
     }
 
     ro_world_free(&w);

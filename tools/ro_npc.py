@@ -75,6 +75,13 @@ VM_COMMANDS = {
     "close3", "disable_items", "enable_items",
     "getequipcardid", "getequipcardcnt", "getitemslots",
     "copyarray",
+    "attachrid", "charat", "countstr", "delchar", "detachrid", "donpcevent", "eaclass",
+    "explode", "getd", "getgmlevel", "getguildname", "getmapxy", "getnpcid", "getpartnerid",
+    "getpartymember", "getstrlen", "gettime", "guildopenstorage", "initnpctimer",
+    "isbegin_quest", "isloggedin", "logmes", "marriage", "mercenary_get_faith",
+    "mercenary_set_faith", "npcskill", "openmail", "progressbar", "refineui", "repair",
+    "resetskill", "setcart", "setriding", "skill", "sprintf", "stopnpctimer",
+    "strtoupper", "substr", "vip_status", "wedding",
 }
 # Handled here, they never reach the VM as a command.
 COMPILER_COMMANDS = {"set", "setarray", "cleararray", "getarraysize", "callfunc", "callsub", "getarg",
@@ -878,6 +885,45 @@ class Compiler:
             else:
                 self.c.op("PUSH_STR", ("H", self.c.s("")))
             self.c.op("CMD", ("H", self.c.s("implode")), ("B", 3))
+        elif w == "getmapxy":
+            for index in range(3):
+                lv = self.lvalue()
+                if lv[0] != "var":
+                    raise CompileError(f"line {line}: getmapxy needs three output variables")
+                _, scope, name, idx = lv
+                self.c.op("PUSH_INT", ("i", scope))
+                self.c.op("PUSH_STR", ("H", self.c.s(name)))
+                if idx:
+                    self.emit_index(idx)
+                else:
+                    self.c.op("PUSH_INT", ("i", 0))
+                if index < 2:
+                    self.expect(",")
+            argc = 9
+            while self.at(","):
+                self.take()
+                self.expr()
+                argc += 1
+            self.c.op("CMD", ("H", self.c.s("getmapxy")), ("B", argc))
+        elif w == "explode":
+            lv = self.lvalue()
+            if lv[0] != "var":
+                raise CompileError(f"line {line}: explode needs an array variable")
+            _, scope, name, idx = lv
+            self.c.op("PUSH_INT", ("i", scope))
+            self.c.op("PUSH_STR", ("H", self.c.s(name)))
+            if idx:
+                self.emit_index(idx)
+            else:
+                self.c.op("PUSH_INT", ("i", 0))
+            self.expect(",")
+            self.expr()
+            if self.at(","):
+                self.take()
+                self.expr()
+            else:
+                self.c.op("PUSH_STR", ("H", self.c.s(" ")))
+            self.c.op("CMD", ("H", self.c.s("explode")), ("B", 5))
         elif w == "copyarray":
             dst = self.lvalue()
             self.expect(",")

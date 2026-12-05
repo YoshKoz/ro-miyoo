@@ -3,6 +3,7 @@
 #include "core.h"
 #include "ro_jobs.h"
 
+#include <ctype.h>
 #include <limits.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -13,6 +14,8 @@
 #define VM_FRAMES 32
 #define VM_VARS 1024
 #define VM_NAME 40
+#define VM_LOCAL_CHAR_ID 150000
+#define VM_LOCAL_ACCOUNT_ID 2000000
 #define NONE32 0xFFFFFFFFu
 
 typedef struct { int s; int i; char str[RO_VM_STR]; } Val;
@@ -44,7 +47,14 @@ enum {
     C_ISMOUNTING, C_SOUNDEFFECTALL, C_BASICSKILLCHECK, C_GETBATTLEFLAG, C_IMPLODE,
     C_CLOSE3, C_DISABLE_ITEMS, C_ENABLE_ITEMS,
     C_GETEQUIPCARDID, C_GETEQUIPCARDCNT, C_GETITEMSLOTS,
-    C_COPYARRAY, C_COUNT
+    C_COPYARRAY,
+    C_ATTACHRID, C_CHARAT, C_COUNTSTR, C_DELCHAR, C_DETACHRID, C_DONPCEVENT, C_EACLASS,
+    C_EXPLODE, C_GETD, C_GETGMLEVEL, C_GETGUILDNAME, C_GETMAPXY, C_GETNPCID, C_GETPARTNERID,
+    C_GETPARTYMEMBER, C_GETSTRLEN, C_GETTIME, C_GUILDOPENSTORAGE, C_INITNPCTIMER,
+    C_ISBEGIN_QUEST, C_ISLOGGEDIN, C_LOGMES, C_MARRIAGE, C_MERCENARY_GET_FAITH,
+    C_MERCENARY_SET_FAITH, C_NPCSKILL, C_OPENMAIL, C_PROGRESSBAR, C_REFINEUI, C_REPAIR,
+    C_RESETSKILL, C_SETCART, C_SETRIDING, C_SKILL, C_SPRINTF, C_STOPNPCTIMER,
+    C_STRTOUPPER, C_SUBSTR, C_VIP_STATUS, C_WEDDING, C_COUNT
 };
 static const char *const CMD_NAMES[C_COUNT] = {
     "mes", "next", "close", "close2", "select", "prompt", "menu", "warp", "strcharinfo", "countitem", "delitem",
@@ -63,6 +73,13 @@ static const char *const CMD_NAMES[C_COUNT] = {
     "close3", "disable_items", "enable_items",
     "getequipcardid", "getequipcardcnt", "getitemslots",
     "copyarray",
+    "attachrid", "charat", "countstr", "delchar", "detachrid", "donpcevent", "eaclass",
+    "explode", "getd", "getgmlevel", "getguildname", "getmapxy", "getnpcid", "getpartnerid",
+    "getpartymember", "getstrlen", "gettime", "guildopenstorage", "initnpctimer",
+    "isbegin_quest", "isloggedin", "logmes", "marriage", "mercenary_get_faith",
+    "mercenary_set_faith", "npcskill", "openmail", "progressbar", "refineui", "repair",
+    "resetskill", "setcart", "setriding", "skill", "sprintf", "stopnpctimer",
+    "strtoupper", "substr", "vip_status", "wedding",
 };
 
 struct RoNpcVm {
@@ -508,6 +525,20 @@ static int job_from_ra(int ra) {
     return -1;
 }
 
+static int eaclass_from_job(int job) {
+    /* EAJ_* values from the pinned rAthena ea_job_system; non-supported jobs return -1. */
+    static const int EA_JOB[RO_JOB_COUNT] = {
+        0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006,
+        0x0101, 0x0102, 0x0103, 0x0104, 0x0105, 0x0106,
+        0x0201, 0x0204, 0x0202, 0x0206, 0x0205, 0x0203, 0x0203,
+        0x0100,
+        0x1101, 0x1102, 0x1103, 0x1104, 0x1105, 0x1106,
+        0x1201, 0x1204, 0x1202, 0x1206, 0x1205, 0x1203, 0x1203,
+        0x0007, 0x0107, 0x0207, 0x000A, 0x0009
+    };
+    return job >= 0 && job < RO_JOB_COUNT ? EA_JOB[job] : -1;
+}
+
 /* tools/ro_npc.py PARAMS order */
 enum { P_ZENY, P_BASELEVEL, P_JOBLEVEL, P_CLASS, P_BASEJOB, P_SEX, P_HP, P_MAXHP, P_SP, P_MAXSP, P_WEIGHT,
        P_MAXWEIGHT, P_STATUSPOINT, P_SKILLPOINT, P_BASEEXP, P_JOBEXP, P_UPPER, P_BASECLASS, P_COUNT };
@@ -635,6 +666,179 @@ static void implode_array(RoNpcVm *vm, int scope, const char *name, const char *
     set_str(res, out);
 }
 
+static int dynamic_var_ref(const char *text, int *scope, char *name, size_t name_sz, int *idx) {
+    const char *p = text;
+    *idx = 0;
+    if (strncmp(p, "$@", 2) == 0) *scope = RO_VS_GTEMP;
+    else if (strncmp(p, "##", 2) == 0) *scope = RO_VS_ACCOUNT;
+    else if (strncmp(p, ".@", 2) == 0) *scope = RO_VS_LOCAL;
+    else if (*p == '.') *scope = RO_VS_NPC;
+    else if (*p == '@') *scope = RO_VS_TEMP;
+    else if (*p == '$') *scope = RO_VS_GLOBAL;
+    else if (*p == '#') *scope = RO_VS_ACCOUNT;
+    else if (*p == '\'') return 0;
+    else { *scope = RO_VS_CHAR; }
+    const char *bracket = strchr(text, '[');
+    size_t n = bracket ? (size_t)(bracket - text) : strlen(text);
+    if (n == 0 || n >= name_sz) return 0;
+    if (bracket) {
+        char *end = NULL;
+        long value = strtol(bracket + 1, &end, 10);
+        if (!end || *end != ']' || end[1] != 0 || value < 0 || value > INT_MAX) return 0;
+        *idx = (int)value;
+    }
+    for (size_t i = 0; i < n; i++) name[i] = (char)tolower((unsigned char)text[i]);
+    name[n] = 0;
+    return 1;
+}
+
+static int valid_sprintf_spec(const char *fmt, size_t begin, size_t end, char conv) {
+    int left = 0, plus = 0, space = 0, alternate = 0, zero = 0;
+    size_t i = begin + 1;
+    for (; i < end && strchr("-+ #0", fmt[i]); i++) {
+        int *flag = fmt[i] == '-' ? &left : fmt[i] == '+' ? &plus : fmt[i] == ' ' ? &space :
+                    fmt[i] == '#' ? &alternate : &zero;
+        if (*flag) return 0;
+        *flag = 1;
+    }
+    int width = 0;
+    while (i < end && fmt[i] >= '0' && fmt[i] <= '9') {
+        int digit = fmt[i++] - '0';
+        if (width > (RO_VM_STR - digit) / 10) return 0;
+        width = width * 10 + digit;
+    }
+    int precision = 0, precision_value = 0;
+    if (i < end && fmt[i] == '.') {
+        precision = 1;
+        i++;
+        while (i < end && fmt[i] >= '0' && fmt[i] <= '9') {
+            int digit = fmt[i++] - '0';
+            if (precision_value > (RO_VM_STR - digit) / 10) return 0;
+            precision_value = precision_value * 10 + digit;
+        }
+    }
+    if (i != end || fmt[i] != conv) return 0;
+    if (conv == 's') return !plus && !space && !alternate && !zero;
+    if (conv == 'c') return !plus && !space && !alternate && !zero && !precision;
+    if (conv == 'd' || conv == 'i') return !alternate;
+    if (conv == 'u') return !plus && !space && !alternate;
+    if (conv == 'o') return !plus && !space;
+    if (conv == 'x' || conv == 'X') return !plus && !space;
+    if (strchr("fFeEgGaA", conv)) return 1;
+    return 0;
+}
+
+static void string_command(int c, Val *args, int argc, Val *res) {
+    char tmp[16], tmp2[16], out[RO_VM_STR];
+    const char *s = argc > 0 ? as_str(&args[0], tmp, sizeof tmp) : "";
+    int start = argc > 1 ? as_int(&args[1]) : 0;
+    size_t len = strlen(s);
+    switch (c) {
+    case C_CHARAT:
+        if (start >= 0 && (size_t)start < len) {
+            char one[2] = { s[start], 0 };
+            set_str(res, one);
+        } else set_str(res, "");
+        break;
+    case C_DELCHAR:
+        if (start < 0 || (size_t)start >= len) { set_str(res, s); break; }
+        {
+            char out[RO_VM_STR];
+            size_t n = (size_t)start;
+            if (n >= sizeof out) n = sizeof out - 1;
+            memcpy(out, s, n);
+            size_t tail = len - n - 1;
+            if (tail > sizeof out - 1 - n) tail = sizeof out - 1 - n;
+            memcpy(out + n, s + n + 1, tail);
+            out[n + tail] = 0;
+            set_str(res, out);
+        }
+        break;
+    case C_GETSTRLEN:
+        set_int(res, len > INT_MAX ? INT_MAX : (int)len);
+        break;
+    case C_SUBSTR: {
+        int end = argc > 2 ? as_int(&args[2]) : (int)len - 1;
+        if (start < 0 || end < start || (size_t)start >= len) { set_str(res, ""); break; }
+        size_t n = (size_t)(end - start) + 1;
+        if (n >= sizeof out) n = sizeof out - 1;
+        memcpy(out, s + start, n);
+        out[n] = 0;
+        set_str(res, out);
+        break;
+    }
+    case C_STRTOUPPER:
+        snprintf(out, sizeof out, "%s", s);
+        for (char *p = out; *p; p++) *p = (char)toupper((unsigned char)*p);
+        set_str(res, out);
+        break;
+    case C_COUNTSTR: {
+        const char *needle = argc > 1 ? as_str(&args[1], tmp2, sizeof tmp2) : "";
+        int usecase = argc > 2 ? as_int(&args[2]) : 1;
+        if (!*needle) { set_int(res, 0); break; }
+        size_t nlen = strlen(needle);
+        int count = 0;
+        for (const char *p = s; *p;) {
+            int match = 1;
+            for (size_t i = 0; i < nlen; i++) {
+                unsigned char a = (unsigned char)p[i], b = (unsigned char)needle[i];
+                if (!a || (usecase ? a != b : tolower(a) != tolower(b))) { match = 0; break; }
+            }
+            if (match) { count++; p += nlen; }
+            else p++;
+        }
+        set_int(res, count);
+        break;
+    }
+    case C_SPRINTF: {
+        size_t pos = 0;
+        int ai = 1;
+        out[0] = 0;
+        for (size_t i = 0; s[i] && pos + 1 < sizeof out; i++) {
+            if (s[i] != '%' || !s[i + 1]) { out[pos++] = s[i]; continue; }
+            if (s[i + 1] == '%') { out[pos++] = '%'; i++; continue; }
+            size_t j = i + 1;
+            while (s[j] && strchr("-+ #0.123456789", s[j])) j++;
+            char conv = s[j];
+            if (!conv || !strchr("sdiuoxXcfeEgGaA", conv) || ai >= argc || j - i > 12 ||
+                !valid_sprintf_spec(s, i, j, conv)) {
+                out[pos++] = '%';
+                continue;
+            }
+            char format[16], value[RO_VM_STR];
+            size_t spec_len = j - i + 1;
+            memcpy(format, s + i, spec_len);
+            format[spec_len] = 0;
+            int written;
+            if (conv == 's') {
+                const char *v = as_str(&args[ai], tmp2, sizeof tmp2);
+                written = snprintf(value, sizeof value, format, v);
+            } else if (conv == 'u' || conv == 'o' || conv == 'x' || conv == 'X') {
+                written = snprintf(value, sizeof value, format, (unsigned int)as_int(&args[ai]));
+            } else if (strchr("fFeEgGaA", conv)) {
+                written = snprintf(value, sizeof value, format, (double)as_int(&args[ai]));
+            } else {
+                written = snprintf(value, sizeof value, format, as_int(&args[ai]));
+            }
+            ai++;
+            if (written > 0) {
+                size_t n = (size_t)written;
+                if (n >= sizeof value) n = sizeof value - 1;
+                if (n > sizeof out - 1 - pos) n = sizeof out - 1 - pos;
+                memcpy(out + pos, value, n);
+                pos += n;
+            }
+            i = j;
+        }
+        out[pos] = 0;
+        set_str(res, out);
+        break;
+    }
+    default:
+        break;
+    }
+}
+
 /* input() as a controller-friendly pick list: common values plus Cancel, no keyboard required. */
 static void open_input_menu(RoNpcVm *vm, int scope, const char *name, int idx, int has_min, int minv, int has_max, int maxv) {
     int cand[6], nc = 0;
@@ -721,6 +925,11 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
 #define ARGI(k) ((k) < argc ? as_int(&args[k]) : 0)
 #define ARGS(k) ((k) < argc ? as_str(&args[k], tmp, sizeof tmp) : "")
     set_int(res, 0);
+    if (c == C_CHARAT || c == C_COUNTSTR || c == C_DELCHAR || c == C_GETSTRLEN ||
+        c == C_SPRINTF || c == C_STRTOUPPER || c == C_SUBSTR) {
+        string_command(c, args, argc, res);
+        return 1;
+    }
     switch (c) {
     case C_MES:
         for (int k = 0; k < argc; k++) add_line(vm, ARGS(k));
@@ -757,6 +966,194 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
         else if (ARGI(0) == 3) set_str(res, w->map.name); /* current map name */
         else set_str(res, "");                          /* party / guild: none offline */
         return 1;
+    case C_GETD: {
+        int scope, idx;
+        char name[VM_NAME];
+        Val value;
+        if (dynamic_var_ref(ARGS(0), &scope, name, sizeof name, &idx)) {
+            var_read(vm, scope, name, idx, &value);
+            *res = value;
+        }
+        return 1;
+    }
+    case C_EXPLODE: {
+        if (argc < 4 || args[0].s || !args[1].s || args[2].s) return 1;
+        int scope = ARGI(0), first = ARGI(2);
+        char src_tmp[16], delim_tmp[16];
+        const char *name = args[1].str;
+        const char *src = as_str(&args[3], src_tmp, sizeof src_tmp);
+        const char *delimiter = argc > 4 ? as_str(&args[4], delim_tmp, sizeof delim_tmp) : " ";
+        if (scope < 0 || scope >= RO_VS_COUNT || strlen(name) >= VM_NAME || first < 0) return 1;
+        delete_array_elems(vm, scope, name, first, -1);
+        if (!*delimiter) {
+            Val part;
+            set_str(&part, src);
+            return var_write(vm, scope, name, first, &part) ? 1 : stop_unsupported(w, "explode exceeds VM variable storage");
+        }
+        char partbuf[RO_VM_STR];
+        const char *p = src;
+        int index = first;
+        for (;;) {
+            const char *end = strchr(p, delimiter[0]);
+            size_t n = end ? (size_t)(end - p) : strlen(p);
+            if (n >= sizeof partbuf) n = sizeof partbuf - 1;
+            memcpy(partbuf, p, n);
+            partbuf[n] = 0;
+            Val part;
+            set_str(&part, partbuf);
+            if (!var_write(vm, scope, name, index, &part)) {
+                return stop_unsupported(w, "explode exceeds VM variable storage");
+            }
+            if (!end) break;
+            if (index == INT_MAX) return stop_unsupported(w, "explode index exceeds supported range");
+            index++;
+            p = end + 1;
+        }
+        return 1;
+    }
+    case C_ISBEGIN_QUEST: {
+        int state = quest_get(vm, ARGI(0));
+        set_int(res, state > 0 ? state : 0);
+        return 1;
+    }
+    case C_GETMAPXY: {
+        if (argc < 9 || args[0].s || !args[1].s || args[2].s ||
+            args[3].s || !args[4].s || args[5].s ||
+            args[6].s || !args[7].s || args[8].s) {
+            set_int(res, -1);
+            return 1;
+        }
+        int scope[3] = { args[0].i, args[3].i, args[6].i };
+        int index[3] = { args[2].i, args[5].i, args[8].i };
+        const char *names[3] = { args[1].str, args[4].str, args[7].str };
+        for (int i = 0; i < 3; i++)
+            if (scope[i] < 0 || scope[i] >= RO_VS_COUNT || strlen(names[i]) >= VM_NAME || index[i] < 0) {
+                set_int(res, -1);
+                return 1;
+            }
+        int type = argc > 9 ? ARGI(9) : 0; /* BL_PC by default; only the attached player exists offline. */
+        const char *search = argc > 10 ? ARGS(10) : "";
+        char mapname[RO_NAME_LEN];
+        int x = 0, y = 0, found = 0;
+        if (type == 0 && (!*search || strcmp(search, "Adventurer") == 0 || ARGI(10) == VM_LOCAL_CHAR_ID)) {
+            snprintf(mapname, sizeof mapname, "%s", w->map.name);
+            /* Match core.c feet-to-cell coordinates, then flip engine rows to rAthena Y. */
+            x = (int)((p->pos.x + 24) / RO_TILE);
+            y = w->map.h - 1 - (int)((p->pos.y + 40) / RO_TILE);
+            found = 1;
+        } else if (type == 1) {
+            char *end = NULL;
+            long handle = *search ? strtol(search, &end, 10) : 0;
+            int numeric = *search && end && *end == 0;
+            for (int i = 0; i < w->map.n_npcs; i++) {
+                const RoNpc *npc = &w->map.npcs[i];
+                if (!*search && npc->script != vm->talker + 1) continue;
+                if (*search && numeric) {
+                    if (handle <= 0 || handle > INT_MAX || npc->script != (int)handle) continue;
+                } else if (*search && strcmp(search, npc->name) != 0 && !name_matches(npc->name, search)) continue;
+                snprintf(mapname, sizeof mapname, "%s", w->map.name);
+                x = npc->x;
+                y = w->map.h - 1 - npc->y;
+                found = 1;
+                break;
+            }
+        }
+        if (!found) { set_int(res, -1); return 1; }
+        Val value;
+        set_str(&value, mapname);
+        if (!var_write(vm, scope[0], names[0], index[0], &value)) { set_int(res, -1); return 1; }
+        set_int(&value, x);
+        if (!var_write(vm, scope[1], names[1], index[1], &value)) { set_int(res, -1); return 1; }
+        set_int(&value, y);
+        if (!var_write(vm, scope[2], names[2], index[2], &value)) { set_int(res, -1); return 1; }
+        set_int(res, 0);
+        return 1;
+    }
+    case C_GETNPCID:
+        if (ARGI(0) != 0) { set_int(res, 0); return 1; }
+        /* Script index + 1 is the stable local handle; this engine has no server GIDs. */
+        if (argc < 2 || !*ARGS(1)) set_int(res, vm->talker >= 0 ? vm->talker + 1 : 0);
+        else {
+            int npc = ro_vm_npc_find(vm, ARGS(1));
+            set_int(res, npc >= 0 ? npc + 1 : 0);
+        }
+        return 1;
+    case C_EACLASS: {
+        int job = argc > 0 ? job_from_ra(ARGI(0)) : p->job_id;
+        set_int(res, eaclass_from_job(job));
+        return 1;
+    }
+    case C_GETGMLEVEL: case C_GETPARTNERID: case C_MERCENARY_GET_FAITH:
+        set_int(res, 0); /* no GM groups, spouse or mercenary data in the offline character model */
+        return 1;
+    case C_VIP_STATUS:
+        set_int(res, 0); /* VIP is an account-service feature */
+        return 1;
+    case C_GETGUILDNAME:
+        set_str(res, ""); /* no guild system */
+        return 1;
+    case C_MARRIAGE:
+        set_int(res, 0); /* no other characters to marry */
+        return 1;
+    case C_ATTACHRID:
+        set_int(res, ARGI(0) == VM_LOCAL_ACCOUNT_ID);
+        return 1; /* attachrid takes an account ID; the offline account has its own ID */
+    case C_DETACHRID:
+        return stop_unsupported(w, "detachrid unavailable in single-player");
+    case C_ISLOGGEDIN:
+        set_int(res, ARGI(0) == VM_LOCAL_ACCOUNT_ID &&
+                     (argc < 2 || ARGI(1) == VM_LOCAL_CHAR_ID));
+        return 1;
+    case C_GETTIME: {
+        int64_t seconds = w->tick / RO_TICKS_PER_SEC;
+        switch (ARGI(0)) {
+        case 1: set_int(res, (int)(seconds % 60)); break;             /* DT_SECOND */
+        case 2: set_int(res, (int)((seconds / 60) % 60)); break;      /* DT_MINUTE */
+        case 3: set_int(res, (int)((seconds / 3600) % 24)); break;    /* DT_HOUR */
+        case 4: case 5: case 6: case 7:
+            return stop_unsupported(w, "gettime calendar fields require a wall clock");
+        default: set_int(res, 0); break;
+        }
+        return 1; /* simulated clock components remain deterministic across co-op peers */
+    }
+    case C_GETPARTYMEMBER:
+        delete_array_elems(vm, RO_VS_GTEMP, "$@partymembername$", 0, -1);
+        delete_array_elems(vm, RO_VS_GTEMP, "$@partymembercid", 0, -1);
+        delete_array_elems(vm, RO_VS_GTEMP, "$@partymemberaid", 0, -1);
+        ro_vm_set_int(vm, RO_VS_GTEMP, "$@partymembercount", 0, 0);
+        return 1; /* there is no party system */
+    case C_SETCART:
+        ro_vm_set_int(vm, RO_VS_CHAR, "__has_cart", 0, ARGI(0) != 0);
+        return 1;
+    case C_SETRIDING:
+        ro_vm_set_int(vm, RO_VS_CHAR, "__has_riding", 0, ARGI(0) != 0);
+        return 1;
+    case C_SKILL: {
+        const char *skill = ARGS(0);
+        if (ARGI(0) == 5 || strcmp(skill, "SM_BASH") == 0) {
+            int level = ARGI(1);
+            if (level < 0) level = 0;
+            if (level > 10) level = 10;
+            p->bash_lv = level;
+        }
+        return 1; /* only Bash has a learned-level field in the current save model */
+    }
+    case C_RESETSKILL:
+        p->bash_lv = 0;
+        return 1; /* other skill allocation state is not represented yet */
+    case C_MERCENARY_SET_FAITH:
+        return 1; /* no mercenary state */
+    case C_LOGMES:
+        for (int i = 0; i < argc; i++) fprintf(stderr, "%s%s", i ? " " : "", ARGS(i));
+        fputc('\n', stderr);
+        return 1;
+    case C_DONPCEVENT:
+        return stop_unsupported(w, "donpcevent event dispatch unavailable offline");
+    case C_INITNPCTIMER: case C_STOPNPCTIMER:
+        return stop_unsupported(w, "NPC timer system unavailable offline");
+    case C_GUILDOPENSTORAGE: case C_NPCSKILL: case C_OPENMAIL: case C_PROGRESSBAR:
+    case C_REFINEUI: case C_REPAIR: case C_WEDDING:
+        return 1; /* guild/mail/repair/visual systems do not exist in this offline slice */
     case C_COUNTITEM:
         set_int(res, ro_inv_count(p, ARGI(0)));
         return 1;
@@ -1045,7 +1442,11 @@ static int command(RoWorld *w, int c, Val *args, int argc, Val *res) {
     case C_GETTIMETICK:
         set_int(res, ARGI(0) == 0 ? (int)(w->tick * RO_TICK_MS) : (int)(w->tick / RO_TICKS_PER_SEC));
         return 1;
-    case C_GETCHARID: set_int(res, ARGI(0) == 0 ? 150000 : 0); return 1;   /* char id; no party/guild offline */
+    case C_GETCHARID:
+        if (ARGI(0) == 0) set_int(res, VM_LOCAL_CHAR_ID);
+        else if (ARGI(0) == 3) set_int(res, VM_LOCAL_ACCOUNT_ID);
+        else set_int(res, 0); /* no party/guild/battleground/clan identifiers offline */
+        return 1;
     case C_PLAYERATTACHED: set_int(res, 1); return 1;
     case C_STRNPCINFO: {
         const char *full = vm->talker >= 0 ? vm->npc[vm->talker].name : "";

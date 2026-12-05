@@ -16,13 +16,20 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import ro_npc  # noqa: E402
 
-SCRIPT_CPP = "".join(f"\tBUILDIN_DEF({c},\"*\"),\n" for c in [
+SCRIPT_CPP = ("".join(f"\tBUILDIN_DEF({c},\"*\"),\n" for c in [
     "mes", "next", "close", "close2", "select", "menu", "warp", "strcharinfo", "countitem", "getitem", "setarray",
     "getarraysize", "copyarray", "callfunc", "getarg", "return", "end", "goto", "guildopenstorage", "rand", "enablenpc", "disablenpc",
+    "playerattached", "checkcart", "checkriding", "getskilllv", "getcharid",
     "input", "deletearray", "getequiprefinecost", "getequiparmorlv", "downrefitem", "ismounting", "soundeffectall",
     "basicskillcheck", "getbattleflag", "implode", "close3", "disable_items", "enable_items",
     "getequipcardid", "getequipcardcnt", "getitemslots",
-    "checkquest", "setquest", "completequest"]) + "\tBUILDIN_DEF2(__setr,\"set\",\"rv?\"),\n"
+    "checkquest", "setquest", "completequest", "attachrid", "charat", "countstr", "delchar", "detachrid",
+    "donpcevent", "eaclass", "explode", "getd", "getgmlevel", "getguildname", "getmapxy", "getnpcid",
+    "getpartnerid", "getpartymember", "getstrlen", "gettime", "initnpctimer",
+    "isbegin_quest", "isloggedin", "logmes", "marriage", "mercenary_get_faith", "mercenary_set_faith",
+    "npcskill", "openmail", "progressbar", "refineui", "repair", "resetskill", "setcart", "setriding",
+    "skill", "sprintf", "stopnpctimer", "strtoupper", "substr", "vip_status", "wedding", "notarealcommand"])
+    + "\tBUILDIN_DEF2(__setr,\"set\",\"rv?\"),\n")
 
 CONSTANTS = """\
 \texport_constant(SC_BLESSING);
@@ -196,6 +203,65 @@ loopmap,11,5,4\tscript\tLongGuideMenu\t4_M_01,{
 \t}
 \tclose;
 }
+loopmap,14,5,4\tscript\tStringCommands\t4_M_01,{
+\tmes "strings " + charat("abc",1) + " " + delchar("Diet",3) + " " + substr("foobar",3,5) + " " + strtoupper("MiYoo") + " " + getstrlen("abc");
+\tmes "counts " + countstr("test test Test","test") + " " + countstr("cake Cake","Cake",0);
+\tset .@dyn, 41;
+\tmes "dynamic " + getd(".@dyn") + " / " + sprintf("%s:%d","ok",7) + " / " + sprintf("%c",65) + " / " + sprintf("%o %.1f",8,3) + " / " + sprintf("%+s","safe");
+\texplode(.@parts$[0], "red:blue", ":");
+\tmes "split " + implode(.@parts$, "|");
+\tmes "map " + getmapxy(.@map$, .@x, .@y) + " " + .@map$ + " " + .@x + " " + .@y + " " + getmapxy(.@map$, .@x, .@y, 1) + " " + .@x + " " + .@y + " " + getmapxy(.@map$, .@x, .@y, 1, getnpcid(0));
+\tsetquest 900;
+\tmes "quest " + isbegin_quest(900);
+\tgetpartymember 1,0;
+\tmes "party " + $@partymembercount;
+\tmes "offline " + getgmlevel() + " " + (getguildname() == "") + " " + getpartnerid() + " " + marriage("nobody") + " " + mercenary_get_faith() + " " + vip_status() + " " + eaclass() + " " + eaclass(9) + " " + eaclass(25) + " " + eaclass(24) + " " + (gettime(1) < 60);
+\tmes "attach " + attachrid(getcharid(3)) + " " + playerattached() + " " + (getnpcid(0) > 0) + " " + isloggedin(getcharid(3),getcharid(0)) + " " + isloggedin(getcharid(3),getcharid(0)+1);
+\tsetcart 1;
+\tsetriding 1;
+\tskill "SM_BASH",7;
+\tmes "bash " + getskilllv("SM_BASH") + " cart " + checkcart() + " ride " + checkriding();
+\tresetskill;
+\tmes "reset " + getskilllv("SM_BASH");
+\tguildopenstorage;
+\tnpcskill 1,1;
+\tmercenary_set_faith 5;
+\tprogressbar "00FF00",1;
+\trefineui;
+\trepair 0;
+\topenmail;
+\twedding;
+\tmes "offline actions continue";
+\tclose;
+}
+loopmap,16,5,4\tscript\tDetachProbe\t4_M_01,{
+\tmes "before";
+\tdetachrid;
+\tmes "after";
+\tclose;
+}
+loopmap,17,5,4\tscript\tEventProbe\t4_M_01,{
+\tmes "before";
+\tdonpcevent "StringCommands::OnMissing";
+\tmes "after";
+\tclose;
+}
+loopmap,18,5,4\tscript\tTimerStartProbe\t4_M_01,{
+\tmes "before";
+\tinitnpctimer;
+\tmes "after";
+\tclose;
+}
+loopmap,19,5,4\tscript\tTimerStopProbe\t4_M_01,{
+\tmes "before";
+\tstopnpctimer;
+\tmes "after";
+\tclose;
+}
+loopmap,15,5,4\tscript\tCalendarProbe\t4_M_01,{
+\tmes "calendar " + gettime(4);
+\tclose;
+}
 function\tscript\tF_Double\t{
 \treturn getarg(0) * 2;
 }
@@ -288,7 +354,7 @@ class Compile(unittest.TestCase):
         why = {s["script"].split()[-1]: s["why"] for s in self.report["skipped"]}
         self.assertIn("Broken", why)
         self.assertIn("expected ';'", why["Broken"])
-        self.assertEqual(self.report["unsupported_commands"], {"guildopenstorage": 1})
+        self.assertEqual(self.report["unsupported_commands"], {})
         self.assertEqual(self.report["maps"]["testmap"]["npcs"], 7)
 
     def test_sprite_list_merged(self):
@@ -393,8 +459,8 @@ class Language(unittest.TestCase):
         self.assertIn("F_Double", env.fn_addr)
 
     def test_unknown_command_compiles_to_unsup(self):
-        code, env = self.compile("guildopenstorage; end;")
-        self.assertEqual(env.unsup["guildopenstorage"], 1)
+        code, env = self.compile("notarealcommand; end;")
+        self.assertEqual(env.unsup["notarealcommand"], 1)
         self.assertIn(ro_npc.OP["UNSUP"], code.b)
 
     def test_copyarray_compiles_two_references_and_a_count(self):
