@@ -23,30 +23,39 @@
 ## 2026-12-04 — Local BGM coverage audit (#255)
 
 - `tools/bgm_coverage.py` reports missing and ambiguous music mappings and shared tracks for single-player content maps using the local client table and BGM directory.
+
 ## 2026-12-04 — Quest log and gameplay HUD (#260)
 
 - The Quests tab displays script quests and Culvert Guard progress. The gameplay HUD displays active buff timers and points toward the nearest warp.
+
 ## 2026-12-04 — Regional conversion and music lookup (#255)
 
 - Add Alberta and all single-player content map profiles. Regional builds can match uniquely named local tracks when their filename case differs.
+
 ## 2026-12-04 — NPC interaction distance (#254)
 
 - Talk to NPCs up to three cells away, including across counters and bars. The content check accepts airborne idle frames with a grounded pose and up to 64 pixels of lift.
+
 ## 2026-12-04 — Ground-loot icons (#261)
 
 - Ground loot uses the inventory icon cache, falls back to the atlas when an icon is missing and shows the item name nearby.
+
 ## 2026-12-04 — Impositio Manus (#257)
 
 - Priests and High Priests can bind a self-targeted Impositio Manus to X. Co-op peers need the same protocol version for the new transient buff state.
+
 ## 2026-12-04 — Gameplay sound cues (#255)
 
 - Queue cues for job changes, refinement, cards, magic, buffs and loot pickup. Reuse an existing cue when a dedicated local sound is missing.
+
 ## 2026-12-04 — Shop price display (#258)
 
 - The shop shows the price the character pays or receives, including Discount and Overcharge.
+
 ## 2026-12-04 — Monk Dodge passive (#258)
 
 - Monk Dodge grants FLEE using the pre-renewal formula. Champion retains the maximum bonus.
+
 ## 2026-12-04 — Single-player monster export (#256)
 
 - `tools/ro_db.py --all-sp-mobs` includes monster definitions from the whole single-player catalogue while writing spawn records only for the maps being converted.
