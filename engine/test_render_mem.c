@@ -161,6 +161,12 @@ int main(void) {
     snprintf(sdir, sizeof sdir, "%s/sprites", root);
     mkdir(sdir, 0755);
 
+    snprintf(sdir, sizeof sdir, "%s/icons", root);
+    mkdir(sdir, 0755);
+    char icon_path[512];
+    snprintf(icon_path, sizeof icon_path, "%s/501.png", sdir);
+    write_png_rgba(icon_path, 24, 24, 220, 40, 40);
+
     /* Create player base + palette variants, 26 NPC sprites, and 10 monster sprites (64x16 = 2048 B each). */
     make_sprite(root, "novice_m_body", 8, 8, 20);
     make_sprite(root, "novice_m_head", 8, 8, 40);
@@ -259,6 +265,29 @@ int main(void) {
     }
     CHECK(r->mspr_bytes == 0 && r->mspr_peak <= MOB_SPR_BUDGET,
           "AG-OM-02: 24-species x 3-map dungeon stream stays within MOB_SPR_BUDGET (peak=%ld B)", r->mspr_peak);
+
+    char map_path[512];
+    snprintf(map_path, sizeof map_path, "%s/loot.txt", root);
+    FILE *map = fopen(map_path, "w");
+    if (!map) return 1;
+    fputs("5 5\n#####\n#...#\n#.P.#\n#...#\n#####\n", map);
+    fclose(map);
+    RoWorld loot;
+    if (!ro_world_new(&loot, map_path)) return 1;
+    loot.n_items = 2;
+    loot.items[0].pos = loot.players[0].pos;
+    loot.items[0].type = ITEM_POTION;
+    loot.items[1].pos = loot.players[0].pos;
+    loot.items[1].type = 9999;
+    ro_render_frame(r, &loot);
+    int found_icon = 0, found_fallback = 0;
+    for (int i = 0; i < ICON_CACHE; i++) {
+        const IconSlot *icon = &r->icon[i];
+        if (icon->id == ITEM_POTION && icon->s.px && icon->s.w == 24 && icon->s.h == 24) found_icon = 1;
+        if (icon->id == 9999 && !icon->s.px) found_fallback = 1;
+    }
+    CHECK(found_icon && found_fallback, "ground loot uses the fitted item icon and falls back when it is missing");
+    ro_world_free(&loot);
 
     ro_render_free(r);
     ro_db_reset();

@@ -32,6 +32,9 @@
 ## 2026-12-04 — NPC interaction distance (#254)
 
 - Talk to NPCs up to three cells away, including across counters and bars. The content check accepts airborne idle frames with a grounded pose and up to 64 pixels of lift.
+## 2026-12-04 — Ground-loot icons (#261)
+
+- Ground loot uses the inventory icon cache, falls back to the atlas when an icon is missing and shows the item name nearby.
 ## 2026-12-04 — Co-op host and join in the game (#250)
 
 - The START menu has a Co-op tab with **Host game**, **Join game**, an editable four-octet address and **Leave session**. Left/right choose an octet; up/down change it. `--host [port]` and `--join ip[:port]` start the same session from the command line; `--help` lists them.

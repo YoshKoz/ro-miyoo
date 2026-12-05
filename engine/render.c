@@ -1340,13 +1340,27 @@ void ro_render_frame(RoRenderer *r, const RoWorld *w)
             }
         } else if (ents[i].kind == 1) {
             const RoGroundItem *it = &w->items[ents[i].idx];
-            float u0, v0, u1, v1;
-            ro_atlas_item_uv(it->type, &u0, &v0, &u1, &v1);
             float bob = sinf((float)it->bob_t * 0.12f) * 2.0f;
             float fx = cam_x(&cam, it->pos.x + 24, it->pos.y + 40);
             float fy = cam_y(&cam, it->pos.x + 24, it->pos.y + 40) + bob;
-            sg_blit_key(scr, &r->atlas, (int)(u0 * RO_ATLAS_SIZE + 0.5f), (int)(v0 * RO_ATLAS_SIZE + 0.5f), 24, 24,
-                        (int)floorf(fx - 12), (int)floorf(fy - 20), (uint16_t)KEY);
+            /* Ground items share the same icon cache and atlas fallback as the inventory. */
+            ro_draw_icon(r, it->type, (int)floorf(fx - 12), (int)floorf(fy - 20));
+            /* Label items within three tiles. */
+            float dx = it->pos.x - p->pos.x, dy = it->pos.y - p->pos.y;
+            if (dx * dx + dy * dy <= (float)(RO_TILE * 3 * RO_TILE * 3)) {
+                const char *iname = ro_item_def(it->type)->name;
+                if (iname && iname[0]) {
+                    int tw = ro_text_width(r, iname) + 8;
+                    int lx = (int)floorf(fx) - tw / 2;
+                    int ly = (int)floorf(fy) - 36;
+                    if (lx < 2) lx = 2;
+                    if (lx + tw > RO_SCREEN_W - 2) lx = RO_SCREEN_W - tw - 2;
+                    if (ly < 2) ly = 2;
+                    if (ly > RO_SCREEN_H - 18) ly = RO_SCREEN_H - 18;
+                    sg_blend(scr, lx, ly, tw, 15, sg_rgb(12, 16, 28), 22);
+                    ro_draw_text(r, iname, lx + 4, ly + 1, 255, 240, 170);
+                }
+            }
         } else if (ents[i].kind == 4) {
             const RoNpc *np = &w->map.npcs[ents[i].idx];
             float fx = cam_x(&cam, np->x * RO_TILE + 24, np->y * RO_TILE + 40);
