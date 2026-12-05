@@ -10,11 +10,13 @@ currently planned. See [AGENTS.md](AGENTS.md) and the
 
 An offline port of pre-renewal **Ragnarok Online** for the Miyoo Mini Plus running Onion. It is a C99 engine with a
 software renderer (640×480 RGB565, no game server, no OpenGL). The goal is the whole pre-renewal game across all 39
-job classes; 25 of its 526 maps are playable today. This is an alpha.
+job classes; the last measured snapshot (2026-12-04) listed 25 of 526 playable maps. This is an alpha; see the [canonical roadmap](ROADMAP.md) for what has actually been integrated versus what remains to be verified.
 
 [Build and test](#start-a-private-development-build) · [Build from source](BUILD.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 ## Progress
+
+**Single project status entry point:** [ROADMAP.md](ROADMAP.md#one-canonical-status-and-task-registry). Active GitHub issues define remaining acceptance work; closed PRs and archived handoffs are evidence, not independent task queues. Coverage graphics show the dated measurements they were generated from.
 
 <p align="center"><img src="docs/media/progress.svg" width="800" alt="Progress card: content coverage, engine mechanics, roadmap steps and delivery gates"></p>
 

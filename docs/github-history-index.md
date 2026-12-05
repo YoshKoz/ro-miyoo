@@ -28,7 +28,7 @@ The **current** roles and safety rules are maintained in [AGENTS.md](../AGENTS.m
 
 [PR #234](https://github.com/YoshKoz/ro-miyoo/pull/234) — complete G14 development handoff: **closed without merge**. Its archived references, audits, source inventories and recovery scripts are historical evidence. Do not equate its 415 commit records or archived patches to code present on `main`.
 
-New, bounded work is tracked in current issues #254–#263 and linked contribution PRs. Do not blindly merge archived snapshots over the current engine; preserve Yoshi's co-op, save and asset contracts.
+New, bounded work is tracked in current issues [#254–#263](https://github.com/YoshKoz/ro-miyoo/issues?q=is%3Aissue+is%3Aopen) and linked contribution commits. The canonical overview is [ROADMAP.md](../ROADMAP.md#one-canonical-status-and-task-registry). Direct integration by Yoshi of PRs #271–#284 was verified on 2026-12-05, including the former draft #275 and #284. Those PRs are closed without merge because their changes were applied via commits on `main`; the issue acceptance criteria remain separately tracked. Do not blindly merge archived snapshots over the current engine; preserve Yoshi's co-op, save and asset contracts.
 
 ## Historical development experiments
 
@@ -42,4 +42,4 @@ New, bounded work is tracked in current issues #254–#263 and linked contributi
 - **A closed unmerged PR** remains a reference, not implementation on `main`.
 - **A draft PR** is reviewable work-in-progress, not completed acceptance.
 
-For proposed future practice see [github-workflow.md](github-workflow.md), pending issue [#285](https://github.com/YoshKoz/ro-miyoo/issues/285).
+For the workflow, see [github-workflow.md](github-workflow.md) and follow-up issue [#285](https://github.com/YoshKoz/ro-miyoo/issues/285). The current task and implementation overview belongs only in [ROADMAP.md](../ROADMAP.md), not this history index.

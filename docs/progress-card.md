@@ -1,5 +1,7 @@
 # Progress card
 
+**Snapshot caveat (2026-12-05):** The displayed values are generated from the source catalog and their own generation date, not from GitHub PR merge status. They may predate the direct G14 code ports recorded in [the canonical roadmap](../ROADMAP.md#one-canonical-status-and-task-registry). Do not use this illustration as a separate task or delivery ledger. Recompute the card against the current source and permitted local inputs before claiming fresh coverage.
+
 `tools/progress_card.py` draws two cards from the same measured numbers:
 
 - `docs/media/progress.svg` is the short card shown on the README: the score, the roadmap steps as tiles and the measured rows.
