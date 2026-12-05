@@ -4927,7 +4927,7 @@ int ro_npc_near(const RoWorld *w) {
         if (w->map.npcs[i].hidden) continue;
         int dx = w->map.npcs[i].x - fx, dy = w->map.npcs[i].y - fy;
         int d = dx * dx + dy * dy;
-        if (abs(dx) <= 2 && abs(dy) <= 2 && d < bd) { bd = d; best = i; }
+        if (abs(dx) <= RO_NPC_TALK_RANGE && abs(dy) <= RO_NPC_TALK_RANGE && d < bd) { bd = d; best = i; }
     }
     return best;
 }
