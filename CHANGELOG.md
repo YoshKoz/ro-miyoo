@@ -26,6 +26,9 @@
 ## 2026-12-04 — Quest log and gameplay HUD (#260)
 
 - The Quests tab displays script quests and Culvert Guard progress. The gameplay HUD displays active buff timers and points toward the nearest warp.
+## 2026-12-04 — Regional conversion and music lookup (#255)
+
+- Add Alberta and all single-player content map profiles. Regional builds can match uniquely named local tracks when their filename case differs.
 ## 2026-12-04 — Co-op host and join in the game (#250)
 
 - The START menu has a Co-op tab with **Host game**, **Join game**, an editable four-octet address and **Leave session**. Left/right choose an octet; up/down change it. `--host [port]` and `--join ip[:port]` start the same session from the command line; `--help` lists them.

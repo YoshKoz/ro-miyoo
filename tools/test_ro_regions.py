@@ -73,5 +73,19 @@ class RegionProfilesTests(unittest.TestCase):
         self.assertNotIn("moc_fild20", world_set)
 
 
+class AllSinglePlayerMaps(unittest.TestCase):
+    def test_selects_disconnected_content_without_changing_world_scc(self):
+        from ro_regions import all_sp_maps, resolve_region
+
+        catalog = {"maps": {
+            "prontera": {"status": "content", "warps": []},
+            "island": {"status": "content", "warps": []},
+            "pvp_room": {"status": "content", "warps": []},
+            "unlisted": {"status": "listed", "warps": []},
+        }}
+        self.assertEqual(all_sp_maps(catalog), ("prontera", "island"))
+        self.assertEqual(resolve_region("world", catalog), ("prontera",))
+
+
 if __name__ == "__main__":
     unittest.main()
