@@ -80,6 +80,7 @@ void ro_vm_set_int(RoNpcVm *vm, int scope, const char *name, int idx, int v);
  * ro_vm_perm_get returns 0 past the end; ro_vm_perm_set returns 0 for an invalid or unstorable variable. */
 int  ro_vm_perm_count(const RoNpcVm *vm);
 int  ro_vm_perm_get(const RoNpcVm *vm, int i, int *scope, const char **name, int *idx, int *ival, const char **str);
+int  ro_vm_quests(const RoNpcVm *vm, int first, int *ids, int max);
 int  ro_vm_perm_set(RoNpcVm *vm, int scope, const char *name, int idx, int ival, const char *str);
 
 #endif

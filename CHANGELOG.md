@@ -23,6 +23,9 @@
 ## 2026-12-04 — Local BGM coverage audit (#255)
 
 - `tools/bgm_coverage.py` reports missing and ambiguous music mappings and shared tracks for single-player content maps using the local client table and BGM directory.
+## 2026-12-04 — Quest log and gameplay HUD (#260)
+
+- The Quests tab displays script quests and Culvert Guard progress. The gameplay HUD displays active buff timers and points toward the nearest warp.
 ## 2026-12-04 — Co-op host and join in the game (#250)
 
 - The START menu has a Co-op tab with **Host game**, **Join game**, an editable four-octet address and **Leave session**. Left/right choose an octet; up/down change it. `--host [port]` and `--join ip[:port]` start the same session from the command line; `--help` lists them.
