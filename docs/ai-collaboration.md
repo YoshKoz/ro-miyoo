@@ -30,6 +30,8 @@ paid or remote model unless the task owner has authorized it.
 - Keep each task small and testable. Preserve existing map improvements; do not
   treat a new conversion as permission to replace an older output.
 
+The proposed contribution-tracking workflow is described in [github-workflow.md](github-workflow.md) (issue #285, subject to owner approval). Issues are the task ledger; a PR is a reviewable, optionally used contribution to an issue. Authorized direct integration must be linked back to that issue. For cross-task questions, prefer Discussions when available.
+
 ## Handoff and integration
 
 Each delivery records the agent, issue, files changed, start/end commit,
