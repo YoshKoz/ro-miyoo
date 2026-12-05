@@ -24,6 +24,8 @@ bash build.sh shops
 
 Report only what actually ran. A test that did not run is **NOT RUN**, never "passed".
 
+For the proposed work-package and communication taxonomy, see [docs/github-workflow.md](docs/github-workflow.md) (issue #285, pending maintainer review). A PR should identify its primary issue and contributed acceptance criteria, while an owner-approved direct commit records its commit SHA and tests on the issue. General questions belong in Discussions when available, not in stand-alone PRs.
+
 ## Delivery and integration
 
 - Use a focused pull request when the owner requests one. A pull request is not

@@ -35,6 +35,8 @@ read the relevant documents in the hierarchy below. The repository is a
   Any public release remains software/tooling only and the existing release
   guard remains in force.
 
+The proposed issue/PR/discussion taxonomy is documented in [docs/github-workflow.md](docs/github-workflow.md) (issue #285; pending Yoshi's approval). Open issues represent work packages. PRs are optional issue-linked contributions; authorized direct integration remains allowed with the commit and evidence recorded on the issue. General coordination questions should not require a PR.
+
 ## Task protocol
 
 Before each task:
