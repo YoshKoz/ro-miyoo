@@ -3,12 +3,43 @@
 Goal: the whole single-player, pre-renewal Ragnarok Online on the Miyoo Mini Plus.
 
 This page answers three questions: what is done, what still has to be built, and who built what.
-Status on 2026-12-04: **25 of 526 maps playable · 39 of 39 job classes · 64 of 369 active skills.**
+Last generated coverage snapshot (2026-12-04): **25 of 526 maps playable · 39 of 39 job classes · 64 of 369 active skills.** These figures have **not** been recalculated after the 2026-12-05 direct ports; do not treat them as current measured coverage.
 
 Every step under "Still to build" has a GitHub issue. The last column of each table links to it, and the
 column before it names who is assigned.
 The numbers come from the [progress card](docs/progress-card.md). The card with every detail is
 [docs/media/progress-detail.svg](docs/media/progress-detail.svg).
+
+## One canonical status and task registry
+
+**This file (ROADMAP.md) is the human/agent entry point for current project scope.** Do not maintain a second independent progress ledger in PR descriptions, archived roadmaps, AI handoffs or conversation threads.
+
+1. **What code exists:** the files and commit history on `main`, not the PR state. A PR can be **closed without merge** because its reviewed changes were cherry-picked or implemented directly on `main`.
+2. **What remains to do:** the acceptance checkboxes in the **open GitHub issues**, linked below. A ported slice does not automatically close an issue.
+3. **What has been measured:** the generated progress card and `catalog/progress-model.json`, with their source commit/date. Older counts remain historical until regeneration. **NOT RUN** and **BLOCKED** are never PASS.
+4. **How work is contributed:** issue-linked PRs **or** owner-authorized direct commits; both must record actual commit SHA, tests and remaining acceptance criteria on the issue.
+5. **Communication and historical evidence:** [GitHub workflow](docs/github-workflow.md), [history index](docs/github-history-index.md), archived documents and closed PRs are references, **not additional task lists**. Unsupported/orphan historical work does not become an active issue by default.
+
+Safety and integration authority remain governed by [AGENTS.md](AGENTS.md). Gameplay, asset and physical-device acceptance cannot be inferred from documentation alone.
+
+### G14 integration reconciliation — verified 2026-12-05
+
+Yoshi's closure comments on PRs #271–#284 explicitly record direct integration to `main`; the corresponding commits were independently checked as ancestors of current `main`. Their GitHub PR status is **closed, not merged**, but this **does not mean the code is missing**. PR #270 was normally merged.
+
+| Work issue | Verified code delivery on `main` | Still required before issue completion |
+| --- | --- | --- |
+| [#254](https://github.com/YoshKoz/ro-miyoo/issues/254) NPC positions/talk | [#274 → 9af195a](https://github.com/YoshKoz/ro-miyoo/commit/9af195a), [#275 → 76c9e0c](https://github.com/YoshKoz/ro-miyoo/commit/76c9e0c), review fixes `f947c07` | Accepted matching-map assets, layout fingerprints and remaining NPC acceptance tests |
+| [#255](https://github.com/YoshKoz/ro-miyoo/issues/255) audio | [#271 → c2d52b9](https://github.com/YoshKoz/ro-miyoo/commit/c2d52b9), [#273 → 918e5a8](https://github.com/YoshKoz/ro-miyoo/commit/918e5a8), [#279 → 131a2d9](https://github.com/YoshKoz/ro-miyoo/commit/131a2d9) | Verify full map/BGM/SFX coverage with permitted local assets |
+| [#256](https://github.com/YoshKoz/ro-miyoo/issues/256) monsters | [#278 → cbd9189](https://github.com/YoshKoz/ro-miyoo/commit/cbd9189), [#280 → 5f8d98f](https://github.com/YoshKoz/ro-miyoo/commit/5f8d98f), [#283 → d90f356](https://github.com/YoshKoz/ro-miyoo/commit/d90f356), fixes `f947c07` | Validate monster mode/AI and complete runtime species/spawn coverage |
+| [#257](https://github.com/YoshKoz/ro-miyoo/issues/257) active skills | [#277 → a751eec](https://github.com/YoshKoz/ro-miyoo/commit/a751eec) | 20-skill target, skill points, prerequisites, UI and save dependency |
+| [#258](https://github.com/YoshKoz/ro-miyoo/issues/258) passive mechanics | [#281 → d36abf6](https://github.com/YoshKoz/ro-miyoo/commit/d36abf6), [#282 → 481ea35](https://github.com/YoshKoz/ro-miyoo/commit/481ea35) | Remaining passive/mastery and racial effects |
+| [#259](https://github.com/YoshKoz/ro-miyoo/issues/259) cards/items | [#284 → f947c07](https://github.com/YoshKoz/ro-miyoo/commit/f947c07) | Complete card coverage, multi-card compounding and save support |
+| [#260](https://github.com/YoshKoz/ro-miyoo/issues/260) quest UI | [#272 → 9737e88](https://github.com/YoshKoz/ro-miyoo/commit/9737e88) | Remaining issue acceptance and real-content verification |
+| [#261](https://github.com/YoshKoz/ro-miyoo/issues/261) character/loot art | [#276 → 9536fcb](https://github.com/YoshKoz/ro-miyoo/commit/9536fcb) | Job bodies/headgear/weapon overlays and approved art sources |
+| [#262](https://github.com/YoshKoz/ro-miyoo/issues/262) decor/memory | [#270 → be5b78e](https://github.com/YoshKoz/ro-miyoo/commit/be5b78e) | Packed decor, on-device memory/load measurements |
+| [#263](https://github.com/YoshKoz/ro-miyoo/issues/263) save chunks | No verified B19-specific port | Save-v11 contract, SKILLS/CARDS/PETS chunk integration and migration tests |
+
+These links establish **code presence**, not that every required host/asset/device acceptance gate has passed. Yoshi reported `bash build.sh test` PASS for the direct port commits; that is not proof of device playtesting.
 
 ## Done
 
@@ -39,29 +70,26 @@ Codex agent counts for the account whose pull request delivered it.
 
 ## Still to build
 
-### Work that exists and is not on `main`
+### G14 lanes — integrated slices with remaining acceptance
 
-Jaap built these parts on his own machine, in the G14 branches. Each part still has to be ported to `main` as a small
-change with its tests.
-The lanes and their commits are listed in the [archived roadmap](docs/archive/roadmap-2026-12-04.md) and in Jaap's handoff
-(#234, closed). Lanes B01 to B09, B12, B13 and B14 are already ported.
+Most listed G14 lanes have now received one or more reviewed commits on `main` (see reconciliation above). The following table tracks **remaining acceptance**, not whether the original PR button was used. Older source snapshots are in the [archived roadmap](docs/archive/roadmap-2026-12-04.md) and the closed handoff #234. Lanes B01–B09, B12–B14 were previously ported.
 
 | Lane | What it adds | State | Assigned to | Issue |
 |---|---|---|---|---|
-| B10, B11 | NPC positions on matching map layouts; talking distance from 2 to 3 tiles | Not ported | Jaap | [#254](https://github.com/YoshKoz/ro-miyoo/issues/254) |
-| B22 | Music coverage per map, conversion per region, sound effects | Not ported | Jaap | [#255](https://github.com/YoshKoz/ro-miyoo/issues/255) |
-| B15 | More monster modes and AI; monster database for all maps | Not ported | Jaap | [#256](https://github.com/YoshKoz/ro-miyoo/issues/256) |
-| B16 | 20 extra active skills (64 to 84), skill points and skill tree | Not ported | Jaap | [#257](https://github.com/YoshKoz/ro-miyoo/issues/257) |
-| B17 | Passive skills, masteries, racial modifiers, shop prices | Not ported | Jaap | [#258](https://github.com/YoshKoz/ro-miyoo/issues/258) |
-| B18 | Cards from 20 to 80, full equipment and card database, several cards on one item | Not ported | Jaap | [#259](https://github.com/YoshKoz/ro-miyoo/issues/259) |
-| B21 | Quest tab, timers for active effects, warp compass | Not ported | Jaap | [#260](https://github.com/YoshKoz/ro-miyoo/issues/260) |
-| B20 | Job bodies, headgear and weapon overlays, loot icons | Not ported | Jaap | [#261](https://github.com/YoshKoz/ro-miyoo/issues/261) |
-| B23 | Packed decor (25 maps: 707 to 126 MiB) and measurement of memory on the device | Not ported | Jaap | [#262](https://github.com/YoshKoz/ro-miyoo/issues/262) |
-| B19 | Save extension for skills, cards and pets | Blocked until save version 11 exists | Jaap | [#263](https://github.com/YoshKoz/ro-miyoo/issues/263) |
+| B10, B11 | NPC positions on matching map layouts; talking distance from 2 to 3 tiles | Ported slices; real-map checks pending | Jaap | [#254](https://github.com/YoshKoz/ro-miyoo/issues/254) |
+| B22 | Music coverage per map, conversion per region, sound effects | Ported slices; asset coverage pending | Jaap | [#255](https://github.com/YoshKoz/ro-miyoo/issues/255) |
+| B15 | More monster modes and AI; monster database for all maps | Ported slices; coverage pending | Jaap | [#256](https://github.com/YoshKoz/ro-miyoo/issues/256) |
+| B16 | 20 extra active skills (64 to 84), skill points and skill tree | One skill ported; rest pending | Jaap | [#257](https://github.com/YoshKoz/ro-miyoo/issues/257) |
+| B17 | Passive skills, masteries, racial modifiers, shop prices | Two mechanics ported; rest pending | Jaap | [#258](https://github.com/YoshKoz/ro-miyoo/issues/258) |
+| B18 | Cards from 20 to 80, full equipment and card database, several cards on one item | RIT2 ported; other work pending | Jaap | [#259](https://github.com/YoshKoz/ro-miyoo/issues/259) |
+| B21 | Quest tab, timers for active effects, warp compass | UI slice ported; acceptance pending | Jaap | [#260](https://github.com/YoshKoz/ro-miyoo/issues/260) |
+| B20 | Job bodies, headgear and weapon overlays, loot icons | Loot icons ported; art pending | Jaap | [#261](https://github.com/YoshKoz/ro-miyoo/issues/261) |
+| B23 | Packed decor (25 maps: 707 to 126 MiB) and measurement of memory on the device | Telemetry ported; decor/device pending | Jaap | [#262](https://github.com/YoshKoz/ro-miyoo/issues/262) |
+| B19 | Save extension for skills, cards and pets | Blocked; no verified save-chunk port | Jaap | [#263](https://github.com/YoshKoz/ro-miyoo/issues/263) |
 
-### Work that nobody has started
+### Remaining roadmap work (including work in progress)
 
-The rows are in build order. "Code to build on" names who wrote the code that this step changes, by `git blame`.
+The rows are arranged by dependency and intended build order; some already have partial implementation or owner claims. "Code to build on" names code authors from the last recorded `git blame` snapshot.
 
 | Step | What still has to be built | Today | Done when | Code to build on | Assigned to | Issue |
 |---|---|---|---|---|---|---|
@@ -91,6 +119,8 @@ players or a server.
 
 ## Who did what
 
+**Historical snapshot from 2026-12-04**; refresh the ledger and `git blame` before describing these numbers as current.
+
 | | Yoshi (`YoshKoz`) | Jaap (`jaaperror`) |
 |---|---|---|
 | Pull requests merged | 119 | 60 |
@@ -98,7 +128,7 @@ players or a server.
 | Code on `main` today | 26,132 lines (52%) | 23,697 lines (48%) |
 | Wrote most of | renderer, interface, input, world loading, saves, NPC script interpreter, co-op network, content pipeline | game rules (jobs, skills, stats, items, storage), NPC service commands, monster and region tools, engine tests |
 
-"Code on `main`" counts the 49,829 lines of C, Python and shell source on `main`, by `git blame`.
+"Code on `main`" counted 49,829 lines of C, Python and shell in the 2026-12-04 `git blame` snapshot.
 A pull request counts for the account that opened it. Code is counted for the account that wrote it. The two rows therefore
 differ: a part of the code that one of you delivered was written by the other.
 
