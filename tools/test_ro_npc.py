@@ -299,6 +299,50 @@ class Compile(unittest.TestCase):
         # F_Double is called from Counter and its duplicate: one copy of the body in the code
         self.assertIn("f ", self.strs)
 
+    def test_renewal_layout_relocates_izlude_and_skips_gm_switch(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            ra = out / "ra"
+            make_rathena(ra)
+            (ra / "npc/pre-re/scripts_main.conf").write_text(
+                "npc: npc/test.txt\nnpc: npc/iz_pre.txt\n", encoding="utf-8"
+            )
+            (ra / "npc/iz_pre.txt").write_text(
+                "-\tscript\tMercenary_Switch\t-1,{\n\tclose;\n}\n"
+                "izlude,55,74,2\tscript\tBonne#izlude\t4_M_01,{\n\tmes \"pre-re bonne\";\n\tclose;\n}\n"
+                "izlude,171,127,3\tscript\tKenny#iz\t4_M_01,{\n\tmes \"kenny\";\n\tclose;\n}\n"
+                "izlude,245,250,4\tduplicate(Mercenary_Switch)\tMercenary Switch#Sword\t4_M_01\n",
+                encoding="utf-8",
+            )
+            (ra / "npc/re").mkdir(parents=True, exist_ok=True)
+            (ra / "npc/re/scripts_main.conf").write_text("npc: npc/re/iz_re.txt\n", encoding="utf-8")
+            (ra / "npc/re/iz_re.txt").write_text(
+                "izlude,7,9,2\tscript\tBonne#izlude\t4_M_01,{\n\tmes \"re bonne\";\n\tclose;\n}\n"
+                "izlude_in,6,8,5\tscript\tKenny#iz\t4_M_01,{\n\tmes \"re kenny\";\n\tclose;\n}\n",
+                encoding="utf-8",
+            )
+            make_map(out / "conv" / "maps", "izlude")
+            make_map(out / "conv" / "maps", "izlude_in")
+            rep = out / "rep.json"
+            rc = ro_npc.main(["--rathena", str(ra), "--conv", str(out / "conv"), "--report", str(rep),
+                              "izlude", "izlude_in"])
+            self.assertEqual(rc, 0)
+            strs_iz, npcs_iz = read_rnpc(out / "conv" / "maps" / "izlude.rnpc")
+            _, npcs_in = read_rnpc(out / "conv" / "maps" / "izlude_in.rnpc")
+            # Bonne relocated to rebuilt-Izlude (7, 9) while keeping pre-re script body; GM switch skipped
+            self.assertEqual([n["name"] for n in npcs_iz], ["Bonne#izlude"])
+            self.assertEqual((npcs_iz[0]["x"], npcs_iz[0]["y"]), (7, MAP_H - 1 - 9))
+            self.assertIn("pre-re bonne", strs_iz)
+            self.assertNotIn("re bonne", strs_iz)
+            # Kenny relocated indoors to izlude_in (6, 8)
+            self.assertEqual([n["name"] for n in npcs_in], ["Kenny#iz"])
+            self.assertEqual((npcs_in[0]["x"], npcs_in[0]["y"]), (6, MAP_H - 1 - 8))
+            import json
+            report = json.loads(rep.read_text())
+            skipped = {s["script"].split()[-1]: s["why"] for s in report["skipped"]}
+            self.assertIn("Switch#Sword", skipped)
+            self.assertIn("GM-only", skipped["Switch#Sword"])
+
 
 class Language(unittest.TestCase):
     """Small sources through the compiler: the constructs rAthena scripts rely on."""
